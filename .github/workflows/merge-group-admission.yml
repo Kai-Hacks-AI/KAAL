@@ -21,7 +21,7 @@ permissions: {}
 
 jobs:
   admission:
-    name: Change Isolation (review)
+    name: Change Isolation (review) (legacy pull_request_target)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
