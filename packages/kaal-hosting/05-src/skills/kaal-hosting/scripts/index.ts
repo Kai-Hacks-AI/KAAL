@@ -1043,3 +1043,5 @@ export { postCheckRun } from "./github/app-checks.js";
 export type { CheckOptions, CheckRequest, PostedCheckFact } from "./github/app-checks.js";
 export { postReview } from "./github/app-reviews.js";
 export type { PostedReviewFact, ReviewOptions, ReviewRequest } from "./github/app-reviews.js";
+export { classifyPlatformFailure } from "./github/platform-failure.js";
+export type { PlatformFailure, PlatformAnswer, FailureKind, FailureBasis } from "./github/platform-failure.js";

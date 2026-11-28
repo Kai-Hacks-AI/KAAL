@@ -2,6 +2,102 @@
   "schema": "kaal-controls/flags@1",
   "flags": [
     {
+      "control": "release/CTL23",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_DELIVERY",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL23",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_DELIVERY",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL23",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_DELIVERY",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL23",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_DELIVERY",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL37",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_FRESHNESS",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL37",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_FRESHNESS",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL37",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_FRESHNESS",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL37",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_FRESHNESS",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL38",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_SYNCHRONIZATION",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL38",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_SYNCHRONIZATION",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL38",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_SYNCHRONIZATION",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL38",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_SYNCHRONIZATION",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL39",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_AUTO_MERGE_METHOD",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL39",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_AUTO_MERGE_METHOD",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL39",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_AUTO_MERGE_METHOD",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL39",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_AUTO_MERGE_METHOD",
+      "value": "advisory"
+    },
+    {
       "control": "release/CTL40",
       "place": "Collecting",
       "name": "KAAL_RELEASE_VERIFY_PROMOTION_ORIGIN",
@@ -48,6 +144,30 @@
       "place": "Wiring",
       "name": "KAAL_RELEASE_VERIFY_PROMOTION_HEAD_EVIDENCE",
       "value": "on"
+    },
+    {
+      "control": "release/CTL42",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_GITHUB_ALONE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL42",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_GITHUB_ALONE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL42",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_GITHUB_ALONE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL42",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_GITHUB_ALONE",
+      "value": "advisory"
     }
   ]
 }
