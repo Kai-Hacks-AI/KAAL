@@ -26,7 +26,7 @@ export async function run() {
   const setting = guideCause({ ...base, kind: 'setting', basis: 'text', platformMessage: 'Dependency graph is not enabled' });
   for (const part of ['setting', base.asked, base.place, 'Dependency graph is not enabled']) assert.ok(setting.includes(part), `the setting line names ${part}`);
   const ambiguous = guideCause({ ...base, kind: 'other', basis: 'text', ambiguous: true, platformMessage: 'Dependency review is not supported on this repository' });
-  assert.match(ambiguous, /may be a rate limit/i); assert.match(ambiguous, /re-run once/i); assert.doesNotMatch(ambiguous, /setting/i, 'an ambiguous claim is never called a setting problem');
+  assert.match(ambiguous, /may be a rate limit/i); assert.match(ambiguous, /re-run once/i); assert.doesNotMatch(ambiguous, /reports a repository setting as off/i, 'an ambiguous claim is never called a setting problem');
   assert.ok(guideCause({ ...base, kind: 'rate-limited', basis: 'budget', limit: { bucket: 'core' } }).includes('budget'), 'the basis is named');
   assert.ok(guideCause({ kind: 'network', asked: base.asked, place: base.place }).includes(base.place));
   assert.ok(guideCause({ ...base, kind: 'other' }).includes(`"${base.platformMessage}"`) || guideCause({ ...base, kind: 'other' }).includes(base.platformMessage), 'the platform message is shown verbatim');
@@ -39,6 +39,10 @@ export async function run() {
   }
   assert.ok(guideCause({ ...base, kind: 'forbidden', basis: 'text' }).includes('403'), 'the status stays beside the basis');
   assert.ok(guideCause({ ...base, kind: 'forbidden', basis: 'text' }).includes(`"${base.platformMessage}"`), 'the message stays verbatim beside the basis');
+  assert.ok(guideCause({ ...base, kind: 'setting', basis: 'corroborated' }).includes('from the corroborated'), 'a corroborated setting names its basis');
+  assert.ok(guideCause({ ...base, kind: 'not-found', basis: 'corroborated' }).includes('from the corroborated'), 'a corroborated missing object names its basis');
+  assert.match(ambiguous, /a setting/i, 'the ambiguous line lists a setting among what it may be');
+  assert.match(ambiguous, /missing object/i, 'and a missing object');
   assert.ok(guideCause({ kind: 'check-error', message: 'boom' }).includes('boom'));
   const { runControl } = await import(pathToFileURL(join(scripts, 'adapter.mjs')).href);
   const cause = { ...base, kind: 'forbidden' };

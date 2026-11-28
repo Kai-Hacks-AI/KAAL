@@ -8,7 +8,7 @@ export function safeCause(cause) {
   const out = {};
   if (text(cause.kind)) out.kind = cause.kind;
   for (const k of ['asked', 'place', 'platformMessage', 'message']) if (text(cause[k])) out[k] = clean(cause[k]);
-  if (['answer', 'text', 'budget'].includes(cause.basis)) out.basis = cause.basis;
+  if (['answer', 'text', 'budget', 'corroborated'].includes(cause.basis)) out.basis = cause.basis;
   if (cause.ambiguous === true && cause.kind === 'other') out.ambiguous = true;
   if (num(cause.status)) out.status = cause.status;
   if (cause.malformed === true) out.malformed = true;
@@ -31,6 +31,6 @@ export function guideCause(cause) {
   if (cause.kind === 'not-found') return `not-found${basis} ${what}`;
   if (cause.kind === 'network') return `network failure${basis} ${what}`;
   if (cause.kind === 'setting') return `the platform reports a repository setting as off${basis} ${what}${said}`;
-  if (cause.ambiguous) return `unclear${basis} ${what}${said}: it may be a rate limit, so re-run once and then report`;
+  if (cause.ambiguous) return `unclear${basis} ${what}${said}: it may be a rate limit, a setting or a missing object: re-run once, then report`;
   return `${cause.kind}${basis} ${what}${said}`;
 }
