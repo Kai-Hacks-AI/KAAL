@@ -4,6 +4,7 @@
 import { AppAdapterError } from "./app-error.js";
 import { attribute } from "./facts.js";
 import { useGrant } from "./grant.js";
+import { classifyPlatformFailure, failureOf } from "./platform-failure.js";
 
 export interface ReadOptions { grant: unknown; fetch?: typeof fetch; api?: string; now?: () => number }
 export interface Compared { status: string; aheadBy: number; behindBy: number; files: string[]; truncated: boolean }
@@ -38,7 +39,7 @@ const checkRepo = (repo: unknown): string => (typeof repo === "string" && /^[\w.
 const word = (value: unknown, what: string): string => (typeof value === "string" && value !== "" ? value : invalid(`${what} is missing`));
 
 /** One GET with the grant's token; the answer's status and JSON. A network error is a named failure. */
-async function get(repo: string, ability: string, o: ReadOptions, route: string, what: string): Promise<{ status: number; json: Json }> {
+async function get(repo: string, ability: string, o: ReadOptions, route: string, what: string): Promise<Answer> {
   const token = useGrant(o.grant, ability, { repo, api: o.api, fetch: o.fetch, now: o.now });
   const doFetch = o.fetch ?? globalThis.fetch;
   let response;
@@ -47,19 +48,26 @@ async function get(repo: string, ability: string, o: ReadOptions, route: string,
       method: "GET",
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "KAAL Hosting", "x-github-api-version": "2022-11-28" },
     });
-  } catch { throw new AppAdapterError(`${what} did not complete`, "READ_FAILED"); }
+  } catch (error) { throw new AppAdapterError(`${what} did not complete`, "READ_FAILED", { failure: classifyPlatformFailure({ error }, { asked: what, place: `GET ${route.split("?")[0]}`, secrets: [token] }) }); }
   let json: Json = null;
   try { json = await response.json(); } catch { /* an answer that is not JSON is read as nothing */ }
-  return { status: response.status, json };
+  const headers: Record<string, string> = {};
+  response.headers.forEach((value, key) => { headers[key.toLowerCase()] = value; });
+  return { status: response.status, json, headers, place: `GET ${route.split("?")[0]}`, token };
 }
-const failed = (what: string, status: number): never => { throw new AppAdapterError(`${what} failed (HTTP ${status})`, "READ_FAILED"); };
+type Answer = { status: number; json: Json; headers: Record<string, string>; place: string; token: string };
+/** A read that failed. With the answer, the failure keeps GitHub's status and headers and is typed; without it (an answer of the wrong shape) it is only named. */
+const failed = (what: string, status: number, answer?: Answer): never => {
+  if (answer === undefined) throw new AppAdapterError(`${what} failed (HTTP ${status})`, "READ_FAILED");
+  throw new AppAdapterError(`${what} failed (HTTP ${status})`, "READ_FAILED", { status, headers: answer.headers, ...failureOf(classifyPlatformFailure({ status, headers: answer.headers, body: answer.json }, { asked: what, place: answer.place, secrets: [answer.token] })) });
+};
 
 async function pagesOf(repo: string, ability: string, o: ReadOptions, route: (page: number) => string, what: string, items: (json: Json) => unknown): Promise<Json[]> {
   const all: Json[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const answer = await get(repo, ability, o, route(page), what);
     const found = items(answer.json);
-    if (answer.status !== 200 || !Array.isArray(found)) return failed(what, answer.status);
+    if (answer.status !== 200 || !Array.isArray(found)) return failed(what, answer.status, answer);
     all.push(...found);
     if (found.length < PAGE) return all;
   }
@@ -82,7 +90,7 @@ export async function compareRevisions(repo: string, base: string, head: string,
   word(head, "the head");
   const answer = await get(repo, "read-contents", o, `/repos/${repo}/compare/${path(base)}...${path(head)}`, "the comparison");
   const c = answer.json;
-  if (answer.status !== 200 || typeof c !== "object" || c === null || !Array.isArray(c.files)) return failed("the comparison", answer.status);
+  if (answer.status !== 200 || typeof c !== "object" || c === null || !Array.isArray(c.files)) return failed("the comparison", answer.status, answer);
   const files: string[] = c.files.flatMap((f: Json) => (typeof f?.previous_filename === "string" ? [f.filename, f.previous_filename] : [f?.filename])).filter((p: unknown) => typeof p === "string");
   return attribute({ status: String(c.status), aheadBy: Number(c.ahead_by), behindBy: Number(c.behind_by), files, truncated: c.files.length >= CUT }, o.grant);
 }
@@ -106,7 +114,7 @@ export async function readRef(repo: string, ref: string, options: ReadOptions): 
   const answer = await get(repo, "read-contents", o, `/repos/${repo}/git/ref/heads/${path(ref)}`, "reading the ref");
   if (answer.status === 404) return null;
   const sha = answer.json?.object?.sha;
-  if (answer.status !== 200 || typeof sha !== "string") return failed("reading the ref", answer.status);
+  if (answer.status !== 200 || typeof sha !== "string") return failed("reading the ref", answer.status, answer);
   return sha;
 }
 
@@ -143,7 +151,7 @@ export async function readPullRequestFacts(request: { repo: string; number: numb
 
   const one = async (ability: string, route: string, what: string): Promise<Json> => {
     const answer = await get(repo, ability, o, route, what);
-    if (answer.status !== 200 || typeof answer.json !== "object" || answer.json === null) return failed(what, answer.status);
+    if (answer.status !== 200 || typeof answer.json !== "object" || answer.json === null) return failed(what, answer.status, answer);
     return answer.json;
   };
   const pull = await one("read-pull-requests", `/repos/${repo}/pulls/${number}`, "reading the pull request");
