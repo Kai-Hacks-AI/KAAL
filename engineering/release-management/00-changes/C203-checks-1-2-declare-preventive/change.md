@@ -14,17 +14,21 @@ Their entries already adopt the flag (release/C201: the seven judge steps carry 
 - **Check 3 has no record here.** Admission is not a control and has no flag (release/C157).
 - **Release owns the declaration, the Owner owns the entries and the flip.** The flags of these five controls at the four places are Controls' change to `flags.json`, on the Owner's go (`advisory`, then `on`). Neither is part of this Change.
 
-## Amendment of a carried Case
-release/T1802 (release/C202, on its collector) asserts that CTL23, CTL37, CTL38, CTL39 and CTL42 declare no station. That was true until their own swap; this Change is that swap's declaration, so the Case's expectation changes by design. The DO changes T1802 only once C202 is on main, and only as this PLAN says: T1802 is rewritten to assert that CTL23, CTL37, CTL38, CTL39 and CTL42 each hold exactly one `stations:` line, the one of T1803 and T1804. The carried expectation and its replacement are both named here, so the change is reviewed, not silent.
+## Migration of the carried Case T1802
+release/T1802 (release/C202, on its collector) asserts that CTL23, CTL37, CTL38, CTL39 and CTL42 declare no station. That pins a temporary delivery state ("not yet"), not enduring behavior, and this Change ends that state by design. So it is not rewritten into another state pin. The migration, in order:
+1. **Acceptance versus permanent.** T1800, T1803 and T1804 are change-specific acceptance evidence: they show the declarations of this delivery are in place. T1805 is the permanent Case: how the real entries behave under each flag value at each station (advisory reports, on blocks, satisfied passes, no flag file fails closed). T1802 is neither; it is a guard that exists only until the declarations land.
+2. **Retire T1802 in the DO of this Change**, after C202 is on main and the collector of C203 is synced with it. The DO deletes the Case file and says so in its description. Nothing else of C202 changes. The PLAN is the record of that retirement, so it is reviewed here, not found in the DO.
+3. **Nothing is left unguarded.** What T1802 protected (no declaration before its own swap) is protected for the future by the order of the Owner's gos and by `adoption-ready`, which names every record that declares no `preventive` where an entry adopts the flag. No new commit-level control is assumed active or added.
 
-## Cases (parked red, ids by hand; on a clash the newer change renumbers)
-- T1803: the records of CTL37, CTL38 and CTL39 are valid to the controls finder with the stations list, declare `preventive` at exactly Collecting, Hotfixing, Promoting and Wiring (each a member of `STATIONS`), and the rest of each record is unchanged.
-- T1804: the same for CTL42 and CTL23.
-- T1805: with these records, the real entries of checks 1 and 2 (the `fixture.mjs` of release/C201) at every station: flag `advisory` reports a violation and exits 0, flag `on` blocks with exit 1, satisfied facts exit 0, no flag file exits 1 (unknown decision), never 0; and no flag value or flag file is written by this Change.
-All red until the DO.
+## Cases (executable, RED on this collector)
+The files are in this folder and are the PLAN's Cases, not a description for the DO. Each fails today for the stated reason and passes against a throwaway copy of the five records with the declaration line (checked, not committed).
+- T1803 (acceptance): CTL37, CTL38, CTL39 are valid records to the controls finder with the stations list, declare `preventive` at exactly Collecting, Hotfixing, Promoting and Wiring (each in `STATIONS`), and keep id, type, status, evidence and the sentence that they gate nothing yet. Red: no station is declared.
+- T1804 (acceptance): the same for CTL42 and CTL23. CTL23 keeps `type: detective` and its own evidence line, because only the station declaration changes here. Red: no station is declared.
+- T1805 (permanent): with these records, the real entries of checks 1 and 2 at every station (the fixture of release/C201): flag `advisory` reports a violation and exits 0, `on` blocks with exit 1, satisfied facts exit 0, and an adopted entry with no flag file exits 1 and runs nothing. Red: the entries ask `detective`, so `on` does not block.
+Ids are by hand; on a clash the newer change renumbers.
 
 ## DO
-The one line in each of the five records, the three Cases, the T1802 amendment above, nothing else.
+The one line in each of the five records, and the retirement of T1802 as above. The three Cases are already in the PLAN. Nothing else.
 
 ## After it
 ACT, PROMOTION. Then, on the Owner's separate go and in this order, per check: the instance's flags (`advisory`, then `on`) and the swap WIRE, after `adoption-ready` for `branching-plain.yml` (swap 2) or `change-isolation-plain.yml` (swap 1) is clean on main.
