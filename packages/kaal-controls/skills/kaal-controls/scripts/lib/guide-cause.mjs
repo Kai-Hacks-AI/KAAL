@@ -27,9 +27,9 @@ export function guideCause(cause) {
   const what = `at ${cause.place} while asking: ${cause.asked}`;
   if (cause.kind === 'check-error') return `the check ended before it judged: ${cause.message}`;
   if (cause.kind === 'rate-limited') { const l = cause.limit ?? {}; return `rate-limited${basis} at ${cause.place} (bucket ${l.bucket ?? 'unknown'}${l.resetAt ? `, resets ${l.resetAt}` : ''}${l.retryAfterSeconds === undefined ? '' : `, retry after ${l.retryAfterSeconds}s`}) while asking: ${cause.asked}`; }
-  if (cause.kind === 'forbidden') return `forbidden (${cause.status ?? 'no status'}) ${what}${said}`;
-  if (cause.kind === 'not-found') return `not-found ${what}`;
-  if (cause.kind === 'network') return `network failure ${what}`;
+  if (cause.kind === 'forbidden') return `forbidden (${cause.status ?? 'no status'})${basis} ${what}${said}`;
+  if (cause.kind === 'not-found') return `not-found${basis} ${what}`;
+  if (cause.kind === 'network') return `network failure${basis} ${what}`;
   if (cause.kind === 'setting') return `the platform reports a repository setting as off${basis} ${what}${said}`;
   if (cause.ambiguous) return `unclear${basis} ${what}${said}: it may be a rate limit, so re-run once and then report`;
   return `${cause.kind}${basis} ${what}${said}`;

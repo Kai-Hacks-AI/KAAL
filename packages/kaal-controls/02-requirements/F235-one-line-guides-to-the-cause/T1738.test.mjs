@@ -30,6 +30,15 @@ export async function run() {
   assert.ok(guideCause({ ...base, kind: 'rate-limited', basis: 'budget', limit: { bucket: 'core' } }).includes('budget'), 'the basis is named');
   assert.ok(guideCause({ kind: 'network', asked: base.asked, place: base.place }).includes(base.place));
   assert.ok(guideCause({ ...base, kind: 'other' }).includes(`"${base.platformMessage}"`) || guideCause({ ...base, kind: 'other' }).includes(base.platformMessage), 'the platform message is shown verbatim');
+  // The supplied classification basis is preserved for every kind that carries one, and absent when not supplied.
+  for (const kind of ['forbidden', 'not-found', 'network']) for (const basis of ['answer', 'text', 'budget']) {
+    const line = guideCause({ ...base, kind, basis });
+    assert.ok(line.includes(`from the ${basis}`), `the ${kind} line names its basis (${basis})`);
+    assert.ok(!line.includes('\n'), 'one line');
+    assert.ok(!guideCause({ ...base, kind }).includes('from the '), `the ${kind} line names no basis when none is supplied`);
+  }
+  assert.ok(guideCause({ ...base, kind: 'forbidden', basis: 'text' }).includes('403'), 'the status stays beside the basis');
+  assert.ok(guideCause({ ...base, kind: 'forbidden', basis: 'text' }).includes(`"${base.platformMessage}"`), 'the message stays verbatim beside the basis');
   assert.ok(guideCause({ kind: 'check-error', message: 'boom' }).includes('boom'));
   const { runControl } = await import(pathToFileURL(join(scripts, 'adapter.mjs')).href);
   const cause = { ...base, kind: 'forbidden' };
