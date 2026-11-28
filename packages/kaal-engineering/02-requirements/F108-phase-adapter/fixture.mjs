@@ -32,3 +32,14 @@ export const adding = (ids, { before = { T1: 'GREEN' }, id = 'c1' } = {}) => fac
   changed: ids.map((i) => file('pkg/00-changes/C9/' + i + '.red.mjs', 'A', 'case')),
 });
 export const implementing = (before, now, { id = 'c1' } = {}) => facts({ id, before: verdicts(before), after: verdicts(now), changed: [file('pkg/lib/x.mjs', 'M', 'implementation')] });
+
+// Runs the command that gathers the facts. `observed` is { '<sha>': { '<id>': verdict } }; `source` the adopter's declaration, or none.
+export function gather(dir, { base, head, observed = {}, source } = {}) {
+  const tmp = mkdtempSync(join(tmpdir(), 'f108-in-'));
+  const args = [entry('gather-commit-facts.mjs'), '--repo', dir, '--base', base, '--head', head];
+  writeFileSync(join(tmp, 'observed.json'), JSON.stringify(observed));
+  args.push('--observed', join(tmp, 'observed.json'));
+  if (source) { writeFileSync(join(tmp, 'source.json'), JSON.stringify(source)); args.push('--source', join(tmp, 'source.json')); }
+  const out = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  return { status: out.status, stdout: out.stdout, stderr: out.stderr, facts: out.status === 0 ? JSON.parse(out.stdout) : null };
+}
