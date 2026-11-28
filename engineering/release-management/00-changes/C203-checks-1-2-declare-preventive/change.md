@@ -21,14 +21,14 @@ release/T1802 (release/C202, on its collector) asserts that CTL23, CTL37, CTL38,
 3. **Nothing is left unguarded.** What T1802 protected (no declaration before its own swap) is protected for the future by the order of the Owner's gos and by `adoption-ready`, which names every record that declares no `preventive` where an entry adopts the flag. No new commit-level control is assumed active or added.
 
 ## Cases (executable, RED on this collector)
-The files are in this folder and are the PLAN's Cases, not a description for the DO. Each fails today for the stated reason and passes against a throwaway copy of the five records with the declaration line (checked, not committed).
+The files are in this folder as `T1803.red.mjs`, `T1804.red.mjs` and `T1805.red.mjs` (executable drafts, as in hosting/C211: the `.red.mjs` name keeps them out of the engineering run, which lists `T<n>.test.mjs`). They are the PLAN's Cases, not a description for the DO, and the DO renames them to `.test.mjs` unchanged. Each fails today for the stated reason and passes against a throwaway copy of the five records with the declaration line (checked, not committed).
 - T1803 (acceptance): CTL37, CTL38, CTL39 are valid records to the controls finder with the stations list, declare `preventive` at exactly Collecting, Hotfixing, Promoting and Wiring (each in `STATIONS`), and keep id, type, status, evidence and the sentence that they gate nothing yet. Red: no station is declared.
 - T1804 (acceptance): the same for CTL42 and CTL23. CTL23 keeps `type: detective` and its own evidence line, because only the station declaration changes here. Red: no station is declared.
 - T1805 (permanent): with these records, the real entries of checks 1 and 2 at every station (the fixture of release/C201): flag `advisory` reports a violation and exits 0, `on` blocks with exit 1, satisfied facts exit 0, and an adopted entry with no flag file exits 1 and runs nothing. Red: the entries ask `detective`, so `on` does not block.
 Ids are by hand; on a clash the newer change renumbers.
 
 ## DO
-The one line in each of the five records, and the retirement of T1802 as above. The three Cases are already in the PLAN. Nothing else.
+The one line in each of the five records, and the retirement of T1802 as above. The three Cases are already in the PLAN as drafts; the DO renames them to `.test.mjs`, unchanged. Nothing else.
 
 ## After it
 ACT, PROMOTION. Then, on the Owner's separate go and in this order, per check: the instance's flags (`advisory`, then `on`) and the swap WIRE, after `adoption-ready` for `branching-plain.yml` (swap 2) or `change-isolation-plain.yml` (swap 1) is clean on main.
