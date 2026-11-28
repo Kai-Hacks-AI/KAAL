@@ -38,6 +38,7 @@ Kai's rule: when we rely on a third party, we must tell the real cause of a fail
    - hosting/T363: a failed `postReview`, and a failed read of reviews, carry the failure beside their code, status and headers: a limit, a refusal to approve one's own pull request, a lost connection, a 404; no token in it; a wrong shape under a 200 has none.
    - hosting/T364: a refused or failed token request (`APP_TOKEN_FAILED`: a limit, a 503, a lost connection, an echoed JWT and token) carries the failure with GitHub's status and headers; the place has no installation number; no key, JWT or token anywhere; a rejected key carries none.
    - hosting/T365: no emitted text holds a credential or an address: the caller's `asked` and `place` (a token, a bearer value, a JWT, an address, a named secret), a bucket from the headers or the budget that is not a plain name, a reset time that is not a UTC ISO time, a status that is not 100 to 599; each text is one line and cut.
+   - hosting/T366: a token the caller used is taken out of the failure of the minting calls whatever its shape: GitHub's answer to the installation lookup and to the token request echoing the very bearer it was sent (known, so only it is taken out, not the letters after it), and a lost connection carrying none of the words of the error.
 
 ## Not in this Change
 
