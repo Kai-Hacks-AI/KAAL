@@ -166,7 +166,7 @@ it("hosting/T365: no emitted text holds a credential or an address: what the cal
   const text = JSON.stringify(f);
   for (const leak of [token, jwt, "Bearer", "https://", "git://", "access_token", "example.invalid", "ghs_"]) assert.equal(text.includes(leak), false, `no ${leak} anywhere in a failure`);
   assert.match(f.asked, /^read \[removed\] with \[removed\]/);
-  assert.equal(f.asked.includes("api.github.com"), false, "an address is taken out of the caller's words too");
+  assert.doesNotMatch(f.asked, /github/, "an address is taken out of the caller's words too");
   // A secret the shapes do not know is taken out when the caller names it, in every field.
   const odd = "plain-secret-value-123";
   const g = classify({ status: 500, body: { message: `x ${odd} y` } }, { asked: `a ${odd}`, place: `p ${odd}`, secrets: [odd] });
