@@ -67,7 +67,11 @@ function guard() {
 describe("guard/N7 [guard/I4] KAAL's check identities", () => {
   it("guard/T32 [guard/N7]: every check identity and OS matrix entry on main before migration is still present", () => {
     for (const [workflow, expected] of Object.entries(FIXTURE.workflows)) {
-      const present = lines(readFileSync(join(WORKFLOWS, workflow), "utf8"));
+      // A swap moves an identity from its pull_request_target workflow to its plain successor: the line may stand in either.
+      const successor = FIXTURE.successors?.[workflow];
+      const present = [workflow, ...(successor && existsSync(join(WORKFLOWS, successor)) ? [successor] : [])].flatMap((f) =>
+        lines(readFileSync(join(WORKFLOWS, f), "utf8")),
+      );
       for (const l of expected) assert.ok(present.includes(l), `${workflow} lost: ${l}`);
     }
     const acceptance = lines(job("ci.yml", "acceptance"));
