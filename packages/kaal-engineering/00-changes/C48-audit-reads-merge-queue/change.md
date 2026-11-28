@@ -41,7 +41,7 @@ A landing on `main` then costs three calls (pull requests of the commit, then th
 
 ## What this Change pins (Cases, plain `.test.mjs`)
 
-- T1762: a push to `main` whose record is a `merge_queue_merge` behind a full page of `pr_merge` records makes at most three calls and reads no list to its last page, and does not say it widened. RED until the DO. (The fixture's pull request has no head in the local repository, so the Landing verdict is not asserted here; T1757 to T1761 pin the verdicts.)
+- T1762: a push to `main` whose record is a `merge_queue_merge` behind a full page of `pr_merge` records makes at most three calls and reads no list to its last page, does not say it widened, and the audit passes with the Landing verdict of the pull request that landed (exit 0). RED until the DO. The fixture gains a `squash` option so the pull request has a head in the local repository and the verdict can be judged.
 - T1763: a commit with no record under either type on full pages widens and never passes on the thin read. GREEN guard.
 - T1764: a merge-queue record does not excuse a `pr_merge` that no merged pull request accounts for. GREEN guard.
 
