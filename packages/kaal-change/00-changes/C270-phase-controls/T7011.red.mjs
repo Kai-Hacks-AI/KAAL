@@ -14,7 +14,7 @@ const run1 = (file, env = {}) => spawnSync(process.execPath, [entry, file], { en
 export function run() {
   const dir = mkdtempSync(join(tmpdir(), 'c270-'));
   const facts = join(dir, 'facts.json');
-  writeFileSync(facts, JSON.stringify({ station: 'Wiring', changes: [{ id: 'change/C5', refactor: true }] }));
+  writeFileSync(facts, JSON.stringify({ station: 'Wiring', changes: [{ id: 'change/C5', refactors: ['change/T20'] }] }));
   const out = run1(facts);
   assert.equal(out.status, 0, 'it blocked: it is detective, a finding is reported and never blocks');
   const answer = JSON.parse(out.stdout);

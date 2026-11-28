@@ -11,11 +11,11 @@ import { adding, implementing } from './fixtures.mjs';
 export const id = 'change/T7009';
 export const tests = ['change/G22'];
 export const closes = ['change/G22'];
-export const title = 'a refactoring is its own loop: planned as a new RED Case and done in its own DO, and an implementation commit that turns no Case is a no-turn finding, not an exemption';
+export const title = 'a refactoring is its own loop inside the same Change: a PLAN step adds a new RED Case, a DO step turns it, and an implementation commit that turns no Case is a no-turn finding, not an exemption';
 const PLAN = [limitPlan, observePlanRed, holdPlanVerdicts];
 const DO = [limitDoTurn, holdDoGreen, freezeDoCases];
 export function run() {
-  // Red, green, then refactor as another red, green loop: every control passes at every step.
+  // Red, green, then refactor as another red, green loop in the same Change: every control passes at every step.
   const plan = [adding(['T20'], { before: { T1: 'GREEN' }, id: 'refactor-plan' })];
   for (const judge of PLAN) assert.equal(judge({ commits: plan }).verdict, 'PASS', judge.name + ' failed the PLAN of a refactoring');
   const done = [implementing({ T1: 'GREEN', T20: 'RED' }, { T1: 'GREEN', T20: 'GREEN' }, { id: 'refactor-do' })];

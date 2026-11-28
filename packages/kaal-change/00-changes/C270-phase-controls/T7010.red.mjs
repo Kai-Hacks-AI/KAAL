@@ -7,7 +7,7 @@ export const id = 'change/T7010';
 export const tests = ['change/G22'];
 export const closes = ['change/G22'];
 export const title = 'place Refactor: a refactoring belongs to the collector, is out of place at Hotfixing and Wiring, and is not judged at Promoting';
-const refactoring = [{ id: 'change/C5', refactor: true }, { id: 'change/C6', refactor: false }];
+const refactoring = [{ id: 'change/C5', refactors: ['change/T20'] }, { id: 'change/C6', refactors: [] }];
 export function run() {
   const home = placeRefactor({ station: 'Collecting', changes: refactoring });
   assert.equal(home.verdict, 'PASS');
@@ -16,13 +16,13 @@ export function run() {
   for (const station of ['Hotfixing', 'Wiring']) {
     const out = placeRefactor({ station, changes: refactoring });
     assert.equal(out.verdict, 'FAIL', station + ' accepted a refactoring');
-    assert.deepEqual(out.findings, [{ kind: 'out-of-place', station, change: 'change/C5' }]);
-    const plain = placeRefactor({ station, changes: [{ id: 'change/C6' }, { id: 'change/C7', refactor: false }] });
+    assert.deepEqual(out.findings, [{ kind: 'out-of-place', station, change: 'change/C5', cases: ['change/T20'] }]);
+    const plain = placeRefactor({ station, changes: [{ id: 'change/C6' }, { id: 'change/C7', refactors: [] }] });
     assert.equal(plain.verdict, 'PASS');
     assert.equal(plain.applies, false, 'a Change that is not a refactoring was judged at ' + station);
   }
   assert.equal(placeRefactor({ station: 'Promoting', changes: refactoring }).applies, false, 'Promoting judged what the collector already did');
-  for (const bad of [{ station: 'Elsewhere', changes: refactoring }, { changes: refactoring }, { station: 'Hotfixing', changes: [{ id: 'change/C5', refactor: 'yes' }] }, { station: 'Hotfixing', changes: 'x' }, { station: 'Wiring' }]) {
+  for (const bad of [{ station: 'Elsewhere', changes: refactoring }, { changes: refactoring }, { station: 'Hotfixing', changes: [{ id: 'change/C5', refactors: 'yes' }] }, { station: 'Hotfixing', changes: 'x' }, { station: 'Wiring' }]) {
     assert.equal(placeRefactor(bad).verdict, 'UNKNOWN', JSON.stringify(bad) + ' was judged');
   }
   assert.deepEqual(placeRefactor({ station: 'Wiring', changes: [...refactoring].reverse() }), placeRefactor({ station: 'Wiring', changes: refactoring }), 'the answer depends on the order');
