@@ -1,9 +1,4 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F240-every-adopting-control-has-its-flags/T1744.test.mjs",
-      "reference": "controls/C182"
-    }
-  ]
+  "expected": []
 }
