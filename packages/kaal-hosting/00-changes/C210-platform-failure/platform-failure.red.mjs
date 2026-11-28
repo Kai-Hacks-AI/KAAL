@@ -31,27 +31,43 @@ it("hosting/T360: an API answer is classified by its status and headers into one
   for (const bad of [{}, { asked: "", place: "p" }, { asked: "a", place: " " }, { asked: 1, place: "p" }, { place: "p" }]) assert.throws(() => hosting.classifyPlatformFailure({ status: 500 }, bad), TypeError, JSON.stringify(bad));
 });
 
-it("hosting/T361: the text of a check that is not an API answer is classified without taking a claim for a cause, and an exhausted budget outweighs the claim (today's Dependency Review)", () => {
+it("hosting/T361: the text of a check that is not an API answer is not taken for a cause: a claim of a setting or a missing object stays ambiguous unless an independent read confirmed it, and only the exhausted budget of the very bucket the call drew on outweighs it (today's Dependency Review)", () => {
   const rate = classify({ text: "API rate limit exceeded for installation. If you reach out to GitHub Support for help" });
   assert.deepEqual([rate.kind, rate.basis, rate.limit.bucket], ["rate-limited", "text", "unknown"], "a limit that says so");
   assert.equal(classify({ text: "You have exceeded a secondary rate limit." }).kind, "rate-limited");
   // The misleading message: it claims a setting; the same check passed on a re-run with nothing changed.
   const asked = { asked: "run Dependency Review at 0b8e39d", place: "workflow job Dependency Review" };
   const claimed = (extra) => hosting.classifyPlatformFailure({ text: DEPENDENCY_REVIEW, ...extra }, asked);
-  const exhausted = claimed({ budget: { remaining: 0, limit: 5000, resetAt: "2026-11-28T09:00:00.000Z", bucket: "core" } });
+  const exhausted = claimed({ bucket: "installation", budget: { remaining: 0, limit: 5000, resetAt: "2026-11-28T09:00:00.000Z", bucket: "installation" } });
   assert.deepEqual([exhausted.kind, exhausted.basis, exhausted.ambiguous], ["rate-limited", "budget", undefined]);
-  assert.deepEqual(exhausted.limit, { bucket: "core", remaining: 0, resetAt: "2026-11-28T09:00:00.000Z" });
+  assert.deepEqual(exhausted.limit, { bucket: "installation", remaining: 0, resetAt: "2026-11-28T09:00:00.000Z" });
   assert.match(exhausted.platformMessage, /^Dependency review is not supported on this repository/, "what the check said is kept, as said");
-  const open = claimed({ budget: { remaining: 4800 } });
-  assert.deepEqual([open.kind, open.basis, open.ambiguous], ["setting", "text", undefined], "with budget left, the claim stands");
-  const unknown = claimed({});
-  assert.deepEqual([unknown.kind, unknown.basis, unknown.ambiguous], ["other", "text", true], "with no budget reading the claim cannot be told from a limit");
-  assert.equal(Object.hasOwn(unknown, "limit"), false);
+  const ambiguous = (why, extra) => {
+    const f = claimed(extra);
+    assert.deepEqual([f.kind, f.basis, f.ambiguous], ["other", "text", true], why);
+    assert.equal(Object.hasOwn(f, "limit"), false, why);
+  };
+  ambiguous("with no budget reading the claim cannot be told from a limit", {});
+  ambiguous("budget left does not make the claim true: a secondary limit or another bucket could have said the same", { bucket: "installation", budget: { remaining: 4800, bucket: "installation" } });
+  ambiguous("the budget of another bucket (a person's token, not the workflow token's) says nothing about this call", { bucket: "installation", budget: { remaining: 0, bucket: "personal" } });
+  ambiguous("a budget that names no bucket is not this call's", { bucket: "installation", budget: { remaining: 0 } });
+  ambiguous("a call that names no bucket is matched by no budget", { budget: { remaining: 0, bucket: "installation" } });
+  ambiguous("neither names a bucket: nothing says they are the same", { budget: { remaining: 0 } });
+  // Only an independent read of the very setting or object confirms what a text claims.
+  const confirmed = claimed({ corroboration: { confirms: "setting", status: 200 } });
+  assert.deepEqual([confirmed.kind, confirmed.basis, confirmed.ambiguous], ["setting", "corroborated", undefined]);
+  assert.equal(confirmed.platformMessage, claimed({}).platformMessage, "the claim stays as the platform said it");
+  ambiguous("a read that confirms another claim", { corroboration: { confirms: "not-found", status: 404 } });
+  ambiguous("a read of the setting that failed", { corroboration: { confirms: "setting", status: 403 } });
+  ambiguous("a read that is not a confirmation", { corroboration: { confirms: "setting", status: 404 } });
   // A claim of a missing object is read the same way.
-  assert.equal(hosting.classifyPlatformFailure({ text: "Resource not found" }, asked).ambiguous, true);
-  assert.equal(hosting.classifyPlatformFailure({ text: "Resource not found", budget: { remaining: 0 } }, asked).kind, "rate-limited");
+  const missing = (extra) => hosting.classifyPlatformFailure({ text: "Resource not found", ...extra }, asked);
+  assert.equal(missing({}).ambiguous, true);
+  assert.equal(missing({ bucket: "core", budget: { remaining: 100, bucket: "core" } }).ambiguous, true);
+  assert.deepEqual([missing({ bucket: "core", budget: { remaining: 0, bucket: "core" } }).kind, missing({ bucket: "core", budget: { remaining: 0, bucket: "core" } }).basis], ["rate-limited", "budget"]);
+  assert.deepEqual([missing({ corroboration: { confirms: "not-found", status: 404 } }).kind, missing({ corroboration: { confirms: "not-found", status: 404 } }).basis], ["not-found", "corroborated"]);
   // A check's own finding is its verdict, not a platform failure.
-  for (const finding of ["Found 2 vulnerable packages: lodash 4.17.20 (high)", "3 tests failed", ""]) assert.equal(hosting.classifyPlatformFailure({ text: finding, budget: { remaining: 0 } }, asked), undefined, finding);
+  for (const finding of ["Found 2 vulnerable packages: lodash 4.17.20 (high)", "3 tests failed", ""]) assert.equal(hosting.classifyPlatformFailure({ text: finding, bucket: "core", budget: { remaining: 0, bucket: "core" } }, asked), undefined, finding);
 });
 
 it("hosting/T362: a failure holds only its own fields, no header, no token, no key and no address, and the platform's message is its words only, with credentials taken out", () => {
