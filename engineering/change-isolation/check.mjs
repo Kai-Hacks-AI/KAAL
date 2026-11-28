@@ -242,7 +242,9 @@ export function deliveryMixed(paths, { read = delivery && (() => delivery.readLo
   let locations;
   try { if (typeof read !== "function" || !delivery) throw new Error("the delivery reader is not reachable from the checker"); locations = read(); } catch (e) { throw new CannotJudge(`the delivery declaration cannot be read: ${e.message}`); }
   if (!paths.some((p) => delivery.isDelivery(p, locations))) return [];
-  return paths.filter((p) => !delivery.isDelivery(p, locations)).map((p) => `delivery travels apart from solution: ${p} is not a delivery path`);
+  // A declared companion (release/C206) travels with delivery: the install judge, not this path rule, judges that it is exactly a retirement's shrink.
+  const companion = (p) => Boolean(locations.companions?.some((c) => c.path === p));
+  return paths.filter((p) => !delivery.isDelivery(p, locations) && !companion(p)).map((p) => `delivery travels apart from solution: ${p} is not a delivery path`);
 }
 
 /**
