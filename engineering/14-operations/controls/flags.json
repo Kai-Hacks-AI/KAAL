@@ -1,0 +1,53 @@
+{
+  "schema": "kaal-controls/flags@1",
+  "flags": [
+    {
+      "control": "release/CTL40",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_ORIGIN",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL40",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_ORIGIN",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL40",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_ORIGIN",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL40",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_ORIGIN",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL41",
+      "place": "Collecting",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_HEAD_EVIDENCE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL41",
+      "place": "Hotfixing",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_HEAD_EVIDENCE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL41",
+      "place": "Promoting",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_HEAD_EVIDENCE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL41",
+      "place": "Wiring",
+      "name": "KAAL_RELEASE_VERIFY_PROMOTION_HEAD_EVIDENCE",
+      "value": "advisory"
+    }
+  ]
+}
