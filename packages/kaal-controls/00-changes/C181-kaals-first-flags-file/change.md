@@ -31,3 +31,11 @@ Not authorized by this PLAN. On its merge into the collector `kaal/controls/kaal
 ## Not here
 
 No WIRE, flip, escalation, ruleset, required check, workflow, record station declaration or npm publish. Nothing is switched on.
+
+## DO (done)
+
+- `engineering/14-operations/controls/flags.json` (`kaal-controls/flags@1`) with the eight entries: `release/CTL40` and `release/CTL41`, each at Collecting, Hotfixing, Promoting and Wiring, all `advisory`, named `KAAL_RELEASE_VERIFY_PROMOTION_ORIGIN` and `KAAL_RELEASE_VERIFY_PROMOTION_HEAD_EVIDENCE`. The two register entries of the PLAN are removed.
+- Evidence: on the base (the PLAN alone) T1742 and T1743 RED (the file is absent), 130 GREEN. With the file the package lane is 132 GREEN, 0 RED, held 0, findings 0.
+- Acceptance evidence of this Change, checked at this DO and not part of the permanent suite: exactly eight entries; the two controls and the four places as above; every value `advisory`; both records declare `type: preventive` (CTL40.md line 5, CTL41.md line 5); no file under `.github` or `.githooks` names `flags.json` or supplies `KAAL_FLAGS` (a search of both found nothing), so nothing reads the file and it is inert.
+- Mutations run on the file, each caught by a Case (PLAN evidence): a control of another capability, a bad name, an unknown value; a flip to `on` or `preventing` passes.
+- No WIRE, flip, escalation, record station declaration or ruleset. Release's T1798 (adoption-ready) reads this file once it is on `main`.
