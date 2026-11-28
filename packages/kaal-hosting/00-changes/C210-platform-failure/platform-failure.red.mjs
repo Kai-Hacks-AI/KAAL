@@ -1,4 +1,4 @@
-// hosting/C210 executable drafts (T360 to T363): one typed platform failure. RED on `main`: `classifyPlatformFailure` does not exist and
+// hosting/C210 executable drafts (T360 to T365): one typed platform failure. RED on `main`: `classifyPlatformFailure` does not exist and
 // an adapter error carries no `failure`. The adapter Cases use the App fixtures of hosting/C114 and the Case drafts of hosting/C174, so
 // they run once those are on `main`. The DO turns them into delivered Cases unchanged (`04-test/package-check/platform-failure.test.mjs`).
 // Nothing reaches GitHub.
@@ -120,4 +120,73 @@ it("hosting/T363: every failed adapter call carries the typed failure beside its
   await as(["read-contents", "read-pull-requests"], () => { throw new Error("offline"); }, (o) => assert.rejects(hosting.listReviews("o/r", 7, o), (e) => seen(e, "READ_FAILED", "network") && e.status === undefined));
   // An answer of the wrong shape is still a named failure, and is not a platform failure.
   await as(["read-contents", "read-pull-requests"], () => ({ status: 200, json: { not: "a list" } }), (o) => assert.rejects(hosting.listReviews("o/r", 7, o), (e) => e.code === "READ_FAILED" && e.failure === undefined));
+});
+
+it("hosting/T364: the calls that mint a token carry the typed failure too, with status and headers, and no key, JWT or token appears in it", async () => {
+  const attempt = async (status, headers = {}, message = "no") => {
+    const { keys, appWorld } = await import("../../04-test/package-check/app-fixtures.mjs");
+    const { privateKey: key, verify: ok } = keys();
+    const inner = appWorld({ verify: ok });
+    const fetch = async (url, init = {}) => {
+      const path = new URL(url).pathname;
+      if (typeof status === "function") return status(url, init, inner);
+      if ((init.method ?? "GET") === "POST" && path === "/app/installations/99/access_tokens") return new Response(JSON.stringify({ message }), { status, headers });
+      return inner.fetch(url, init);
+    };
+    return hosting.mintToken({ app: "dispatcher", appId: "12345", privateKey: key, repo: "o/r", abilities: ["read-contents"] }, { fetch, api: inner.api, now: () => 1_800_000_000_000 }).then(() => assert.fail("a refused mint is not a grant"), (e) => ({ e, key }));
+  };
+  const seen = ({ e, key }, kind) => {
+    assert.equal(e.code, "APP_TOKEN_FAILED");
+    assert.equal(e.failure.kind, kind);
+    assert.equal(Object.isFrozen(e.failure), true);
+    assert.doesNotMatch(JSON.stringify(e.failure) + e.message + JSON.stringify(e.headers ?? {}), /PRIVATE KEY|ghs_|eyJ/, "no key, token or JWT");
+    assert.equal(JSON.stringify(e.failure).includes(key.split("\n")[1] ?? "-"), false);
+    return e;
+  };
+  const limited = seen(await attempt(403, { "retry-after": "60", "x-ratelimit-remaining": "0" }, "API rate limit exceeded for installation"), "rate-limited");
+  assert.equal(limited.status, 403); assert.deepEqual(limited.failure.limit, { bucket: "unknown", remaining: 0, retryAfterSeconds: 60 });
+  assert.match(limited.failure.asked, /token of the App on o\/r/);
+  assert.equal(limited.failure.place, "POST /app/installations/{id}/access_tokens", "the installation's number is not part of the place");
+  const server = seen(await attempt(503, {}, "Service Unavailable"), "other");
+  assert.equal(server.status, 503); assert.equal(server.failure.platformMessage, "Service Unavailable");
+  seen(await attempt(() => { throw new Error("socket hang up"); }), "network");
+  const echoed = seen(await attempt(500, {}, "Bad token eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiIxMjM0NSJ9.c2lnbmF0dXJl and ghs_BOOTSTRAPTOKENVALUE0123456789"), "other");
+  assert.equal(echoed.failure.platformMessage, "Bad token [removed] and [removed]");
+  // The key and installation failures keep their own codes and are not platform failures of a token call.
+  const rejected = await attempt((url, init, inner) => (new URL(url).pathname === "/repos/o/r/installation" ? new Response("{}", { status: 401 }) : inner.fetch(url, init)));
+  assert.equal(rejected.e.code, "APP_KEY_REJECTED");
+  assert.equal(rejected.e.failure, undefined);
+});
+
+it("hosting/T365: no emitted text holds a credential or an address: what the caller says (asked, place), the limit's bucket and reset time, and GitHub's message are taken out or dropped, and each is cut", () => {
+  const token = "ghs_GRANTTOKENVALUE0123456789";
+  const jwt = "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiIxMjM0NSJ9.c2lnbmF0dXJl";
+  const dirty = `read ${token} with Bearer abc.def, ${jwt} at https://api.github.com/repos/o/r?access_token=${token} and git://x/y`;
+  const f = classify({ status: 500, headers: { "x-ratelimit-resource": token }, body: { message: dirty } }, { asked: dirty, place: `GET /repos/o/r?token=${token} ${jwt} https://example.invalid/x`, secrets: [token] });
+  const text = JSON.stringify(f);
+  for (const leak of [token, jwt, "Bearer", "https://", "git://", "access_token", "example.invalid", "ghs_"]) assert.equal(text.includes(leak), false, `no ${leak} anywhere in a failure`);
+  assert.match(f.asked, /^read \[removed\] with \[removed\]/);
+  assert.doesNotMatch(f.asked, /github/, "an address is taken out of the caller's words too");
+  // A secret the shapes do not know is taken out when the caller names it, in every field.
+  const odd = "plain-secret-value-123";
+  const g = classify({ status: 500, body: { message: `x ${odd} y` } }, { asked: `a ${odd}`, place: `p ${odd}`, secrets: [odd] });
+  assert.equal(JSON.stringify(g).includes(odd), false);
+  assert.deepEqual(g.asked, "a [removed]");
+  // The limit holds only a plain name and an ISO time; anything else is dropped, not cleaned.
+  const limit = (headers) => classify({ status: 429, headers }).limit;
+  assert.deepEqual(limit({ "x-ratelimit-resource": "core" }), { bucket: "core" });
+  assert.deepEqual(limit({ "x-ratelimit-resource": "graphql" }), { bucket: "graphql" });
+  for (const bad of [token, "has space", "a/b", "x".repeat(40), "", "-lead", "https://x.invalid", "core\\nsecond"]) assert.deepEqual(limit({ "x-ratelimit-resource": bad }), { bucket: "unknown" }, `bucket ${bad.slice(0, 12)}`);
+  const budget = (extra) => hosting.classifyPlatformFailure({ text: DEPENDENCY_REVIEW, bucket: "installation", budget: { remaining: 0, bucket: "installation", ...extra } }, { asked: "run a check", place: "job" });
+  assert.equal(budget({ resetAt: "2026-11-28T09:00:00.000Z" }).limit.resetAt, "2026-11-28T09:00:00.000Z");
+  assert.equal(budget({ resetAt: "2026-11-28T09:00:00Z" }).limit.resetAt, "2026-11-28T09:00:00Z");
+  for (const bad of [token, "soon", "2026-13-45T99:99:99Z", "2026-11-28", "2026-11-28T09:00:00+01:00", 5, null, "x".repeat(300)]) assert.equal(Object.hasOwn(budget({ resetAt: bad }).limit, "resetAt"), false, `reset ${String(bad).slice(0, 12)}`);
+  const odd2 = hosting.classifyPlatformFailure({ text: DEPENDENCY_REVIEW, bucket: token, budget: { remaining: 0, bucket: token } }, { asked: "run a check", place: "job" });
+  assert.deepEqual([odd2.kind, odd2.ambiguous], ["other", true], "a bucket that is not a plain name is no bucket: nothing matches");
+  assert.equal(JSON.stringify(odd2).includes(token), false);
+  // Each text is one line and cut.
+  const long = classify({ status: 500 }, { asked: "a".repeat(1000), place: `${"p".repeat(1000)}\nsecond line` });
+  assert.equal(long.asked.length, 201); assert.equal(long.place.length, 201); assert.equal(long.place.includes("second"), false);
+  // A status is a status: nothing else is carried in its field.
+  for (const bad of [99, 600, 1.5, NaN, "500", -1]) assert.equal(Object.hasOwn(classify({ status: bad, text: "API rate limit exceeded" }) ?? {}, "status"), false, `status ${String(bad)}`);
 });
