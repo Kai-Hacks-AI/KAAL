@@ -9,13 +9,13 @@ const SRC = join(repo, 'engineering/release-management/05-src');
 const load = (rel) => import(pathToFileURL(join(SRC, rel)).href);
 export const id = 'release/T1805';
 export const tests = ['release/C203'];
-export const title = 'with the declared records, checks 1 and 2 report under advisory, blocks under on at every station, passes satisfied facts, and fails closed without a flag file';
+export const title = 'with the declared records, the preventive controls of checks 1 and 2 report under advisory, blocks under on at every station, passes satisfied facts, and fails closed without a flag file';
 export async function run() {
   const { fromEnv } = await load('lib/entry-flag.mjs');
   const { ENTRIES, exitOfRun, flags, JUDGED, TARGET } = await import(pathToFileURL(join(repo, 'engineering/release-management/00-changes/C201-entries-adopt-the-flag-once/fixture.mjs')).href);
   const recordPath = { 'release/CTL37': 'engineering/release-management/04-controls/CTL37-verify-freshness/CTL37.md', 'release/CTL38': 'engineering/release-management/04-controls/CTL38-verify-synchronization/CTL38.md', 'release/CTL39': 'engineering/release-management/04-controls/CTL39-verify-auto-merge-method/CTL39.md', 'release/CTL42': 'engineering/release-management/04-controls/CTL42-verify-github-alone/CTL42.md', 'release/CTL23': 'engineering/release-management/04-controls/CTL23-verify-delivery/CTL23.md' };
   const dir = mkdtempSync(join(tmpdir(), 'c203-'));
-  for (const [module, ID, how, bad, good] of ENTRIES.filter((e) => recordPath[e[1]])) {
+  for (const [module, ID, how, bad, good] of ENTRIES.filter((e) => recordPath[e[1]] && e[1] !== 'release/CTL23')) { // CTL23 is detective: T1814
     for (const station of JUDGED) {
       const at = (value, withFile = true) => {
         const env = { KAAL_DEFAULT: 'main', GITHUB_RUN_ID: '7', KAAL_CONTROL_RECORD: join(repo, recordPath[ID]), KAAL_FLAGS: join(dir, `${ID.split('/')[1]}-${station}-${String(value)}${withFile ? "" : "-absent"}.json`) };
