@@ -1027,6 +1027,7 @@ export type { RaiseOptions, RaiseRequest, Raised } from "./github/raise.js";
 export type { Check, Gh, GhResult, PullRequest, PullRequestsOptions, Review, Unknown } from "./github/pull-requests.js";
 
 export { renderAppManifest } from "./github/app-manifest.js";
+export { APP_ROLES, checkAppRole } from "./github/app-declaration.js";
 export { checkLogo } from "./github/app-logo.js";
 export type { LogoCheck } from "./github/app-logo.js";
 export { AppAdapterError } from "./github/app-error.js";
@@ -1042,6 +1043,8 @@ export type { FactOrigin } from "./github/facts.js";
 export { postCheckRun } from "./github/app-checks.js";
 export type { CheckOptions, CheckRequest, PostedCheckFact } from "./github/app-checks.js";
 export { postReview } from "./github/app-reviews.js";
+export { enableAutoMerge } from "./github/app-merge.js";
+export type { AutoMergeFact, AutoMergeOptions, AutoMergeRequest } from "./github/app-merge.js";
 export type { PostedReviewFact, ReviewOptions, ReviewRequest } from "./github/app-reviews.js";
 export { classifyPlatformFailure } from "./github/platform-failure.js";
 export type { PlatformFailure, PlatformAnswer, FailureKind, FailureBasis } from "./github/platform-failure.js";
