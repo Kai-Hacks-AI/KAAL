@@ -3,7 +3,7 @@
 import { AppAdapterError } from "./app-error.js";
 
 export type Level = "read" | "write";
-export type Ability = "read-contents" | "read-pull-requests" | "raise-pull-requests" | "approve-pull-requests" | "read-checks" | "post-checks";
+export type Ability = "read-contents" | "read-pull-requests" | "raise-pull-requests" | "approve-pull-requests" | "read-checks" | "post-checks" | "enable-auto-merge";
 
 /** The closed vocabulary. No ability writes contents, workflows, administration or secrets: the Apps never push. */
 export const ABILITY_PERMISSION: Record<Ability, readonly [string, Level]> = {
@@ -13,6 +13,7 @@ export const ABILITY_PERMISSION: Record<Ability, readonly [string, Level]> = {
   "approve-pull-requests": ["pull_requests", "write"],
   "read-checks": ["checks", "read"],
   "post-checks": ["checks", "write"],
+  "enable-auto-merge": ["pull_requests", "write"],
 };
 
 export interface AppDeclaration { app: string; name: string; owner: string; purpose: string; appId: string; abilities: Ability[]; logo?: string }
@@ -41,6 +42,7 @@ export function validateAppDeclaration(value: unknown): AppDeclaration {
     seen.add(a);
   }
   if (seen.has("raise-pull-requests") && seen.has("approve-pull-requests")) return invalid("an App never holds both raise-pull-requests and approve-pull-requests");
+  if (seen.has("enable-auto-merge") && seen.has("approve-pull-requests")) return invalid("an App never holds both enable-auto-merge and approve-pull-requests");
   if (!seen.has("read-contents")) return invalid("every App holds read-contents, since its declaration is read through it");
   let logo: string | undefined;
   if (d.logo !== undefined) {
@@ -58,4 +60,19 @@ export function permissionsOf(abilities: readonly string[]): Record<string, Leve
     if (out[permission] !== "write") out[permission] = level;
   }
   return Object.fromEntries(Object.entries(out).sort(([x], [y]) => (x < y ? -1 : 1)));
+}
+
+/** The standard: which of the allowed abilities each of the three Apps may hold. Every App holds `read-contents`. */
+export const APP_ROLES: Readonly<Record<string, readonly Ability[]>> = Object.freeze({
+  approver: Object.freeze(["read-contents", "read-pull-requests", "read-checks", "approve-pull-requests"] as Ability[]),
+  inspector: Object.freeze(["read-contents", "read-pull-requests", "read-checks", "post-checks"] as Ability[]),
+  dispatcher: Object.freeze(["read-contents", "read-pull-requests", "read-checks", "raise-pull-requests", "enable-auto-merge"] as Ability[]),
+});
+
+/** What a declaration holds that its App's role does not allow, or that its name is not a role at all. A finding, never a throw: the owner of the declaration decides what to do with it. */
+export function checkAppRole(declaration: AppDeclaration): { ok: boolean; findings: string[] } {
+  const role = Object.prototype.hasOwnProperty.call(APP_ROLES, declaration.app) ? APP_ROLES[declaration.app] : undefined;
+  if (role === undefined) return { ok: false, findings: [`${declaration.app} is not one of the three Apps (approver, inspector, dispatcher)`] };
+  const findings = declaration.abilities.filter((a) => !role.includes(a)).map((a) => `the ${declaration.app} may not hold ${a}`);
+  return { ok: findings.length === 0, findings };
 }
