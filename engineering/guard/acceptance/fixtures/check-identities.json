@@ -17,6 +17,11 @@
     "lineage-synchronization.yml": ["name: Branching"],
     "branching-audit.yml": ["name: Branching audit"]
   },
+  "successors": {
+    "change-isolation.yml": "change-isolation-plain.yml",
+    "promotion-source.yml": "promotion-source-plain.yml",
+    "lineage-synchronization.yml": "branching-plain.yml"
+  },
   "matrices": {
     "ci.yml": {
       "Acceptance": ["- { host: Windows, os: windows-latest }", "- { host: macOS, os: macos-latest }"]
