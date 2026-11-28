@@ -16,7 +16,7 @@ export function run() {
   const dir = mkdtempSync(join(tmpdir(), 'c270-'));
   for (const [name, bad] of Object.entries(ENTRIES)) {
     const facts = join(dir, name + '.json');
-    writeFileSync(facts, JSON.stringify({ commits: [bad] }));
+    writeFileSync(facts, JSON.stringify(name === 'freeze-do-cases' ? { phase: 'DO', commits: [bad] } : { commits: [bad] }));
     const out = run1(name, facts);
     assert.equal(out.status, 0, name + ' blocked: it is detective, a finding is reported and never blocks');
     const answer = JSON.parse(out.stdout);
