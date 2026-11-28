@@ -1,4 +1,4 @@
-// hosting/C210 executable drafts (T360 to T365): one typed platform failure. RED on `main`: `classifyPlatformFailure` does not exist and
+// hosting/C210 executable drafts (T360 to T366): one typed platform failure. RED on `main`: `classifyPlatformFailure` does not exist and
 // an adapter error carries no `failure`. The adapter Cases use the App fixtures of hosting/C114 and the Case drafts of hosting/C174, so
 // they run once those are on `main`. The DO turns them into delivered Cases unchanged (`04-test/package-check/platform-failure.test.mjs`).
 // Nothing reaches GitHub.
@@ -189,4 +189,28 @@ it("hosting/T365: no emitted text holds a credential or an address: what the cal
   assert.equal(long.asked.length, 201); assert.equal(long.place.length, 201); assert.equal(long.place.includes("second"), false);
   // A status is a status: nothing else is carried in its field.
   for (const bad of [99, 600, 1.5, NaN, "500", -1]) assert.equal(Object.hasOwn(classify({ status: bad, text: "API rate limit exceeded" }) ?? {}, "status"), false, `status ${String(bad)}`);
+});
+
+it("hosting/T366: a token the caller used is taken out of the minting calls' failures whatever its shape, on the answer of GitHub as on a lost connection", async () => {
+  const { keys, appWorld } = await import("../../04-test/package-check/app-fixtures.mjs");
+  const { privateKey: key, verify: ok } = keys();
+  const inner = appWorld({ verify: ok });
+  // GitHub echoes the very bearer it was sent, followed by letters a credential shape would swallow with it.
+  const echo = (match) => async (url, init = {}) => {
+    const path = new URL(url).pathname;
+    if (!match(path, init)) return inner.fetch(url, init);
+    const bearer = String(init.headers.authorization).slice("Bearer ".length);
+    return new Response(JSON.stringify({ message: `Bad credentials ${bearer}TAIL` }), { status: 500 });
+  };
+  const mint = (fetch) => hosting.mintToken({ app: "dispatcher", appId: "12345", privateKey: key, repo: "o/r", abilities: ["read-contents"] }, { fetch, api: inner.api, now: () => 1_800_000_000_000 }).then(() => assert.fail("a refused mint is not a grant"), (e) => e);
+  const lookup = await mint(echo((path) => path === "/repos/o/r/installation"));
+  assert.equal(lookup.code, "APP_TOKEN_FAILED");
+  assert.equal(lookup.failure.platformMessage, "Bad credentials [removed]TAIL", "the bearer is known, so only it is taken out");
+  const request = await mint(echo((path, init) => (init.method ?? "GET") === "POST" && path === "/app/installations/99/access_tokens"));
+  assert.equal(request.code, "APP_TOKEN_FAILED");
+  assert.equal(request.failure.platformMessage, "Bad credentials [removed]TAIL");
+  // A lost connection carries the kind and no words of the error, so the bearer in them goes nowhere.
+  const lost = await mint(async (url, init = {}) => { throw new Error(`socket closed for ${String(init.headers.authorization)}TAIL`); });
+  assert.equal(lost.failure.kind, "network");
+  assert.equal(/eyJ|Bearer|TAIL/.test(JSON.stringify(lost.failure) + lost.message), false);
 });
