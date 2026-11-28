@@ -29,6 +29,8 @@ export interface PlatformAnswer {
   /** Response headers; only the limit figures are read from them and none is kept. */
   headers?: Record<string, string>;
   body?: unknown;
+  /** The `errors` of a GraphQL answer, which GitHub sends under status 200: the first one, its `type` and its `message`, is read. */
+  errors?: unknown;
   /** A network failure, or whatever was thrown. */
   error?: unknown;
   /** The text of a check that is not an API answer (a job's log tail, a check's output). */
@@ -90,7 +92,9 @@ export function classifyPlatformFailure(answer: PlatformAnswer, context: { asked
   const secrets = context.secrets ?? [];
   const status = typeof answer?.status === "number" && Number.isInteger(answer.status) && answer.status >= 100 && answer.status <= 599 ? answer.status : undefined;
   const bodyMessage = typeof (answer?.body as { message?: unknown } | null | undefined)?.message === "string" ? (answer.body as { message: string }).message : undefined;
-  const said = bodyMessage ?? (typeof answer?.text === "string" && answer.text.trim() !== "" ? answer.text : undefined);
+  const first = Array.isArray(answer?.errors) && typeof answer.errors[0] === "object" && answer.errors[0] !== null ? (answer.errors[0] as { type?: unknown; message?: unknown }) : undefined;
+  const errorMessage = typeof first?.message === "string" ? first.message : undefined;
+  const said = bodyMessage ?? errorMessage ?? (typeof answer?.text === "string" && answer.text.trim() !== "" ? answer.text : undefined);
   const platformMessage = said === undefined ? undefined : clean(said, secrets);
   const base = { asked: clean(context.asked, secrets, CONTEXT_CAP), place: clean(context.place, secrets, CONTEXT_CAP), ...(status === undefined ? {} : { status }), ...(platformMessage === undefined || platformMessage === "" ? {} : { platformMessage }) };
   const make = (kind: FailureKind, basis: FailureBasis, extra: { ambiguous?: true; limit?: PlatformFailure["limit"] } = {}): PlatformFailure =>
@@ -105,6 +109,11 @@ export function classifyPlatformFailure(answer: PlatformAnswer, context: { asked
     limit: { bucket, ...(remaining === undefined ? {} : { remaining }), ...(reset === undefined ? {} : { resetAt: iso(reset) as string }), ...(retryAfter === undefined ? {} : { retryAfterSeconds: retryAfter }) },
   });
 
+  // A GraphQL answer says its failure under status 200: its type names the kind, and no type means it did not say.
+  if (first !== undefined && (status === undefined || (status >= 200 && status < 300))) {
+    if (first.type === "RATE_LIMITED") return limited("answer");
+    return make(first.type === "FORBIDDEN" ? "forbidden" : first.type === "NOT_FOUND" ? "not-found" : "other", "answer");
+  }
   if (status !== undefined && status >= 200 && status < 400 && said === undefined) return undefined;
   if (status === undefined && answer?.error !== undefined && answer.error !== null) return make("network", "answer");
   if (status === 429) return limited("answer");
