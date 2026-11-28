@@ -4,6 +4,7 @@
 import { AppAdapterError } from "./app-error.js";
 import { attribute } from "./facts.js";
 import { useGrant, grantIdentity } from "./grant.js";
+import { classifyPlatformFailure, failureOf } from "./platform-failure.js";
 
 export interface CheckRequest { name: string; revision: string; conclusion: string; title: string; summary: string; externalId?: string }
 export interface CheckOptions { grant: unknown; fetch?: typeof fetch; api?: string; now?: () => number }
@@ -50,13 +51,13 @@ export async function postCheckRun(repo: string, check: CheckRequest, options: C
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "KAAL Hosting", "x-github-api-version": "2022-11-28", "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-  } catch { throw new AppAdapterError("posting the check run did not complete", "CHECK_FAILED"); }
+  } catch (error) { throw new AppAdapterError("posting the check run did not complete", "CHECK_FAILED", { failure: classifyPlatformFailure({ error }, { asked: `post the check run ${name} in ${repo}`, place: "POST /repos/{repo}/check-runs", secrets: [token] }) }); }
   let run: Json = null;
   try { run = await response.json(); } catch { /* an answer that is not JSON is read as nothing */ }
   if (response.status !== 201) {
     const headers: Record<string, string> = {};
     response.headers.forEach((value, key) => { headers[key.toLowerCase()] = value; });
-    throw new AppAdapterError(`posting the check run failed (HTTP ${response.status})`, "CHECK_FAILED", { status: response.status, headers });
+    throw new AppAdapterError(`posting the check run failed (HTTP ${response.status})`, "CHECK_FAILED", { status: response.status, headers, ...failureOf(classifyPlatformFailure({ status: response.status, headers, body: run }, { asked: `post the check run ${name} in ${repo}`, place: "POST /repos/{repo}/check-runs", secrets: [token] })) });
   }
   const who = grantIdentity(options.grant);
   // The external id is reported only as GitHub returned it: the one asked for, or none (GitHub says none as empty, null or nothing).
