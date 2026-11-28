@@ -5,6 +5,7 @@
 import { AppAdapterError } from "./app-error.js";
 import { attribute } from "./facts.js";
 import { useGrant, grantIdentity } from "./grant.js";
+import { classifyPlatformFailure, failureOf } from "./platform-failure.js";
 
 export interface ReviewRequest { revision: string; event: "APPROVE"; body?: string }
 export interface ReviewOptions { grant: unknown; fetch?: typeof fetch; api?: string; now?: () => number }
@@ -46,13 +47,13 @@ export async function postReview(repo: string, number: number, review: ReviewReq
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "KAAL Hosting", "x-github-api-version": "2022-11-28", "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-  } catch { throw new AppAdapterError("posting the review did not complete", "REVIEW_FAILED"); }
+  } catch (error) { throw new AppAdapterError("posting the review did not complete", "REVIEW_FAILED", { failure: classifyPlatformFailure({ error }, { asked: `post an approval of pull request ${number} in ${repo}`, place: "POST /repos/{repo}/pulls/{number}/reviews", secrets: [token] }) }); }
   let made: Json = null;
   try { made = await response.json(); } catch { /* an answer that is not JSON is read as nothing */ }
   if (response.status !== 200) {
     const headers: Record<string, string> = {};
     response.headers.forEach((value, key) => { headers[key.toLowerCase()] = value; });
-    throw new AppAdapterError(`posting the review failed (HTTP ${response.status})`, "REVIEW_FAILED", { status: response.status, headers });
+    throw new AppAdapterError(`posting the review failed (HTTP ${response.status})`, "REVIEW_FAILED", { status: response.status, headers, ...failureOf(classifyPlatformFailure({ status: response.status, headers, body: made }, { asked: `post an approval of pull request ${number} in ${repo}`, place: "POST /repos/{repo}/pulls/{number}/reviews", secrets: [token] })) });
   }
   const who = grantIdentity(options.grant);
   // What GitHub made must be the approval asked for, of that commit, by the App whose grant posted it.
