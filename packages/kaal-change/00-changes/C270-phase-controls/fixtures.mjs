@@ -1,6 +1,6 @@
 // Shared facts for the Cases of change/C270: commits as the judges are given them (change/F80).
 export const verdicts = (o) => Object.fromEntries(Object.entries(o).map(([id, verdict]) => [id, { verdict, digest: 'd:' + id }]));
-export const file = (path, status, role) => ({ path, status, role });
+export const file = (path, status, role, origin = 'own') => ({ path, status, role, origin });
 export const commit = ({ id = 'c1', parents = ['p0'], changed = [], before = {}, after } = {}) => ({ id, parents, changed, before: { cases: before }, after: { cases: after ?? before } });
 // A commit that adds the Cases `ids` as RED next to what is already there.
 export const adding = (ids, { also = [], before = { T1: 'GREEN' }, id = 'c1' } = {}) => commit({
