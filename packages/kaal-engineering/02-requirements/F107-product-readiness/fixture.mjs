@@ -13,11 +13,11 @@ export const AGENTS = ['Orient', 'Discover', 'Consume', 'Do not'];
 const doc = (title, chapters, items) => `# ${title}\n\n${chapters.map((c) => `## ${c}\n\n${items.map((i) => `- \`${i}\` is documented here.`).join('\n')}\n`).join('\n')}`;
 
 /** A product with the public entry points: bin `widget`, skill `widget-skill`, and an internal script `skills/widget-skill/scripts/internal-frob.mjs` that needs no mention. */
-export function product({ readme = true, agents = true, dropChapter = false, nameBin = true, nameSkill = true, ghost = false, internalNamed = false } = {}) {
+export function product({ readme = true, agents = true, dropChapter = false, nameBin = true, nameSkill = true, ghost = false, internalNamed = false, shipSkills = true } = {}) {
   const p = mkdtempSync(join(tmpdir(), 'f107-'));
   mkdirSync(join(p, 'bin'));
   mkdirSync(join(p, 'skills/widget-skill/scripts'), { recursive: true });
-  writeFileSync(join(p, 'package.json'), JSON.stringify({ name: 'widget', version: '1.0.0', bin: { widget: 'bin/widget.mjs' }, files: ['bin', 'skills', 'README.md', 'AGENTS.md'] }));
+  writeFileSync(join(p, 'package.json'), JSON.stringify({ name: 'widget', version: '1.0.0', bin: { widget: 'bin/widget.mjs' }, files: shipSkills ? ['bin', 'skills', 'README.md', 'AGENTS.md'] : ['bin', 'README.md', 'AGENTS.md'] }));
   writeFileSync(join(p, 'bin/widget.mjs'), '');
   writeFileSync(join(p, 'skills/widget-skill/SKILL.md'), '# widget-skill\n');
   writeFileSync(join(p, 'skills/widget-skill/scripts/internal-frob.mjs'), '');

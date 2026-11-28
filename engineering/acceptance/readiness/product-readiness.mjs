@@ -34,6 +34,8 @@ function faultsOf(docs, entries, where) {
   }
   const all = Object.values(docs).join('\n');
   if (Object.keys(docs).length) for (const e of entries) if (!names(all, e)) faults.push(`${where}: the public entry point "${e}" is named in neither document`);
+  // a bullet of "What it can do" or "Discover" that names an entry point this ${where} does not ship is stale
+  for (const n of leadingNames(all)) if (!entries.includes(n)) faults.push(`${where}: the documents name "${n}", which the ${where === 'repository' ? 'package' : 'artifact'} does not ship`);
   return faults;
 }
 
@@ -53,8 +55,10 @@ function check(dir, tgz) {
       if (r.status !== 0) unreadable(`${tgz} is not a tarball`);
       const packed = {};
       for (const f of ['README.md', 'AGENTS.md']) { const p = join(w, 'package', f); if (existsSync(p)) packed[f] = readFileSync(p, 'utf8'); }
-      faults.push(...faultsOf(packed, entries, 'packed artifact'));
-      // a document the artifact names but the package does not ship: names in backticks-free prose are matched against the declared set only for words that look like tools
+      // the artifact is judged against what the artifact ships: its own package.json and its own skills
+      if (!existsSync(join(w, 'package', 'package.json'))) unreadable(`${tgz} holds no package/package.json`);
+      const shipped = entryPoints(JSON.parse(readFileSync(join(w, 'package', 'package.json'), 'utf8')), join(w, 'package'));
+      faults.push(...faultsOf(packed, shipped, 'packed artifact'));
       for (const f of Object.keys(packed)) if (repo[f] !== undefined && repo[f] !== packed[f]) faults.push(`packed artifact: ${f} and the repository's ${f} differ`);
     } finally { rmSync(w, { recursive: true, force: true }); }
   }
@@ -94,10 +98,6 @@ try {
   if (argv.includes('--check')) {
     const dir = option('--check');
     const { faults, entries } = check(dir, option('--packed'));
-    // a bullet that begins with a name the package does not ship
-    const docText = ['README.md', 'AGENTS.md'].map((f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '')).join('\n');
-    const pkgEntries = new Set(entries);
-    for (const n of leadingNames(docText)) if (!pkgEntries.has(n)) faults.push(`the documents name "${n}", which the package does not ship`);
     const unique = [...new Set(faults)];
     if (!unique.length) { console.log(`the documents of ${dir} meet the standard for ${entries.length} public entry points`); process.exit(0); }
     for (const f of unique) console.log(f);
