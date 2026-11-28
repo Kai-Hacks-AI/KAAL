@@ -6,6 +6,7 @@ import { createSign } from "node:crypto";
 import { AppAdapterError } from "./app-error.js";
 import { permissionsOf, validateAppDeclaration, type AppDeclaration } from "./app-declaration.js";
 import { issue, origin, type Grant } from "./grant.js";
+import { classifyPlatformFailure, failureOf } from "./platform-failure.js";
 
 export interface MintRequest { app: string; appId: string; privateKey: string; repo: string; abilities: string[] }
 export interface MintOptions { fetch?: typeof fetch; api?: string; now?: () => number }
@@ -38,7 +39,7 @@ export async function mintToken(request: MintRequest, options: MintOptions = {})
   const now = options.now ?? Date.now;
   const api = origin(options.api);
   const doFetch = options.fetch ?? globalThis.fetch;
-  const call = async (method: "GET" | "POST", path: string, bearer: string, body?: unknown): Promise<{ status: number; json: Json }> => {
+  const call = async (method: "GET" | "POST", path: string, bearer: string, body?: unknown): Promise<{ status: number; json: Json; headers: Record<string, string>; path: string; method: string }> => {
     let response;
     try {
       response = await doFetch(`${api}${path}`, {
@@ -46,15 +47,17 @@ export async function mintToken(request: MintRequest, options: MintOptions = {})
         headers: { authorization: `Bearer ${bearer}`, accept: "application/vnd.github+json", "user-agent": "KAAL Hosting", "x-github-api-version": "2022-11-28", ...(body === undefined ? {} : { "content-type": "application/json" }) },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-    } catch { throw new AppAdapterError("the request to GitHub did not complete", "APP_TOKEN_FAILED"); }
+    } catch (error) { throw new AppAdapterError("the request to GitHub did not complete", "APP_TOKEN_FAILED", { failure: classifyPlatformFailure({ error }, { asked: `ask GitHub for a token of the App on ${repo}`, place: `${method} ${path.replace(/\/[0-9]+(?=\/|$)/g, "/{id}")}`, secrets: [bearer] }) }); }
     let json: Json = null;
     try { json = await response.json(); } catch { /* an answer that is not JSON is read as nothing */ }
-    return { status: response.status, json };
+    const headers: Record<string, string> = {};
+    response.headers.forEach((value, key) => { headers[key.toLowerCase()] = value; });
+    return { status: response.status, json, headers, path, method };
   };
-  const failed = (status: number, what: string, notInstalled = false): never => {
+  const failed = (status: number, what: string, notInstalled = false, answer?: { headers: Record<string, string>; json: Json; path: string; method: string }): never => {
     if (status === 401) throw new AppAdapterError("GitHub rejected the App key", "APP_KEY_REJECTED");
     if (status === 404 && notInstalled) throw new AppAdapterError(`the App is not installed on ${repo}`, "APP_NOT_INSTALLED");
-    throw new AppAdapterError(`${what} failed (HTTP ${status})`, "APP_TOKEN_FAILED");
+    throw new AppAdapterError(`${what} failed (HTTP ${status})`, "APP_TOKEN_FAILED", answer === undefined ? {} : { status, headers: answer.headers, ...failureOf(classifyPlatformFailure({ status, headers: answer.headers, body: answer.json }, { asked: `${what} of the App on ${repo}`, place: `${answer.method} ${answer.path.replace(/\/[0-9]+(?=\/|$)/g, "/{id}")}` })) });
   };
 
   // 2. The App's JWT, and what GitHub says this key's installation is.
@@ -64,13 +67,13 @@ export async function mintToken(request: MintRequest, options: MintOptions = {})
   let jwt: string;
   try { jwt = `${head}.${claims}.${createSign("RSA-SHA256").update(`${head}.${claims}`).sign(privateKey, "base64url")}`; } catch { throw new AppAdapterError("the App key could not sign", "APP_KEY_REJECTED"); }
   const installation = await call("GET", `/repos/${repo}/installation`, jwt);
-  if (installation.status !== 200) return failed(installation.status, "finding the installation", true);
+  if (installation.status !== 200) return failed(installation.status, "finding the installation", true, installation);
   const found = installation.json;
   if (typeof found?.id !== "number" && typeof found?.id !== "string") throw new AppAdapterError("finding the installation gave no installation", "APP_TOKEN_FAILED");
   const name = repo.split("/")[1] as string;
   const tokenFor = async (bearer: string, permissions: Record<string, string>, what: string): Promise<Json> => {
     const answer = await call("POST", `/app/installations/${found.id}/access_tokens`, bearer, { permissions, repositories: [name] });
-    if (answer.status !== 201) return failed(answer.status, what);
+    if (answer.status !== 201) return failed(answer.status, what, false, answer);
     const t = answer.json;
     if (typeof t?.token !== "string" || t.token === "") throw new AppAdapterError(`${what} gave no token`, "APP_GRANT_MISMATCH");
     // What GitHub returned, not what was asked: the permissions, the repository and the time.
