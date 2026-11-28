@@ -28,3 +28,12 @@ Release/C203 (#3111) declares `preventive` in the five records; this Change hold
 ## Not here
 
 No flip, WIRE, escalation, ruleset, required check, workflow, record declaration or npm publish. Nothing is switched on. No change to the eight entries of C181 and none for check 3 (admission has no flag).
+
+## DO (done)
+
+- `engineering/14-operations/controls/flags.json` holds twenty new entries, sorted by control and station: `release/CTL23`, `CTL37`, `CTL38`, `CTL39` and `CTL42`, each at Collecting, Hotfixing, Promoting and Wiring, all `advisory`, named `KAAL_RELEASE_VERIFY_DELIVERY`, `_FRESHNESS`, `_SYNCHRONIZATION`, `_AUTO_MERGE_METHOD` and `_GITHUB_ALONE`. The register entry of the PLAN is removed.
+- Evidence: on the base (the PLAN alone) T1744 RED, 134 GREEN. With the entries the package lane is 135 GREEN, 0 RED, held 0, findings 0.
+- Acceptance evidence of this Change, checked at this DO and not part of the permanent suite: twenty new entries, 28 in all; the eight of C181 unchanged; every new value `advisory`; no file under `.github` or `.githooks` names `flags.json` or supplies `KAAL_FLAGS`, so nothing reads the file and it is inert.
+- Mutations run on the file, each caught by a Case: one entry removed (T1744 names the control and station), the same number in another capability (`core/CTL38`), a name outside the convention, an unknown value.
+- Seen while checking, not changed here: `release/CTL23`'s record says `type: detective`, while release/C203 plans to declare `preventive` stations for it. The flag file does not depend on it (a flag is judged by the record's declaration at the flip), but Release should settle the type before CTL23's flip. No record is touched by this Change.
+- No WIRE, flip, escalation, record declaration or ruleset.
