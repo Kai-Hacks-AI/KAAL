@@ -5,6 +5,7 @@ description: It reveals whether every check the rulesets require is green on the
 type: preventive
 status: designed
 has: [release/I50]
+stations: [Collecting:preventive, Hotfixing:preventive, Promoting:preventive, Wiring:preventive]
 evidence: [fixture:2, real:2, provoked:1:fail]
 ---
 # release/CTL41 verify Promotion head evidence

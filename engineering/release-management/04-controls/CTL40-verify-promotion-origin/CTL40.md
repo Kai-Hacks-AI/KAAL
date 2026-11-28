@@ -5,6 +5,7 @@ description: It reveals whether a pull request into the default branch comes fro
 type: preventive
 status: designed
 has: [release/I50]
+stations: [Collecting:preventive, Hotfixing:preventive, Promoting:preventive, Wiring:preventive]
 evidence: [fixture:2, real:2, provoked:1:fail]
 ---
 # release/CTL40 verify Promotion origin
