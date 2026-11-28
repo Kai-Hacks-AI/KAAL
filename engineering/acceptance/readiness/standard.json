@@ -1,0 +1,6 @@
+{
+  "readme": ["What it is", "What it can do", "Who it is for and when to use it", "How to use it", "What it does not do", "Status"],
+  "agents": ["Orient", "Discover", "Consume", "Do not"],
+  "dimensions": ["purpose", "applicability", "public capabilities", "correct usage", "limitations"],
+  "publicEntryPoints": ["bin", "exports", "skills"]
+}
