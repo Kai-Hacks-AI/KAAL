@@ -26,7 +26,9 @@ export async function run() {
   assert.deepEqual(viaVerdict.cause, clean);
   // basis and ambiguous follow the contract
   assert.deepEqual(safeCause({ kind: 'other', basis: 'text', ambiguous: true, asked: 'a', place: 'p' }), { kind: 'other', basis: 'text', ambiguous: true, asked: 'a', place: 'p' });
-  assert.equal(safeCause({ kind: 'other', basis: 'guess', ambiguous: 'yes', asked: 'a', place: 'p' }).basis, undefined, 'a basis outside the three is dropped');
+  assert.equal(safeCause({ kind: 'setting', basis: 'corroborated', asked: 'a', place: 'p' }).basis, 'corroborated', 'corroborated is a basis of the contract');
+  assert.equal(safeCause({ kind: 'not-found', basis: 'corroborated', asked: 'a', place: 'p' }).basis, 'corroborated');
+  assert.equal(safeCause({ kind: 'other', basis: 'guess', ambiguous: 'yes', asked: 'a', place: 'p' }).basis, undefined, 'a basis outside the four is dropped');
   assert.equal('ambiguous' in safeCause({ kind: 'other', ambiguous: 'yes', asked: 'a', place: 'p' }), false, 'ambiguous is only ever true');
   assert.equal('ambiguous' in safeCause({ kind: 'forbidden', ambiguous: true, asked: 'a', place: 'p' }), false, 'ambiguous belongs to other only');
   // wrongly typed fields are dropped, never coerced

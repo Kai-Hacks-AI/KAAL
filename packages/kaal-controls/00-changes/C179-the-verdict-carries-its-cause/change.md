@@ -38,3 +38,13 @@ A third-party check such as Dependency Review can say "not supported on this rep
 ## Not here
 
 No WIRE, flag, station, required check, ruleset, npm publish or change of `private`. No change to what a check or a record means.
+
+## DO (done)
+
+- `scripts/lib/guide-cause.mjs` (`isFailure`, `safeCause`, `guideCause`) and the `runControl` edit in `scripts/adapter.mjs`, as the PLAN says. The shape is the one Hosting stated for `PlatformFailure` and is kept behind the allowlist, so a change on Hosting's side shows as an unknown field that is dropped and not as a leaked one. Hosting's PLAN is not up yet; if it differs, the allowlist and T1737 to T1739 follow it.
+- Evidence: on the base (the PLAN alone) T1737, T1738 and T1739 RED, the rest 130 GREEN. With the DO the package lane is 133 GREEN, 0 RED, held 0, findings 0; the three register entries are removed in this change.
+- Mutations, each caught: redaction removed (all three Cases RED); `ambiguous` allowed on any kind (T1739); text no longer cleaned (T1739); any value accepted as a failure (T1737); the check-error guide removed (T1738).
+
+- CPO HOLD (28 Nov 2026): the supplied classification basis is kept in the guidance for `forbidden`, `not-found` and `network` as well as the other kinds. T1738 gains the Cases (each of those kinds with each basis, one line, the status and the platform message kept beside it, and no basis named when none is supplied), first RED against the DO as it stood ("the forbidden line names its basis"), then GREEN with the fix in `guideCause`. Two further mutations are caught: the basis dropped from the `not-found` line, and from the `network` line. The verdict is unchanged: only the text of the guidance moved. Hosting's C210 shape stays provisional until its PLAN merges.
+
+- Hosting's hold on its own PLAN (C210, 28 Nov 2026) adds a fourth `basis`, `corroborated`: a text claim of a setting or a missing object is `other` with `ambiguous: true` unless an independent read confirmed it, and then it is `setting` or `not-found` with `basis: "corroborated"`. The allowlist and the guidance follow it: `corroborated` is kept as a basis (T1739), the lines of a corroborated setting and a corroborated missing object name it (T1738), and the ambiguous line says it may be a rate limit, a setting or a missing object, to re-run once and then report, and still never reports a setting that is off. Both Cases were RED first ("corroborated is a basis of the contract") and are GREEN with the change. Controls carries the basis and decides nothing from it. The shape stays provisional until Hosting's PLAN merges.
