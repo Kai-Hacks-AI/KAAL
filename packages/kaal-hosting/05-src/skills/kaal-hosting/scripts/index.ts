@@ -1047,4 +1047,6 @@ export { enableAutoMerge } from "./github/app-merge.js";
 export type { AutoMergeFact, AutoMergeOptions, AutoMergeRequest } from "./github/app-merge.js";
 export type { PostedReviewFact, ReviewOptions, ReviewRequest } from "./github/app-reviews.js";
 export { classifyPlatformFailure } from "./github/platform-failure.js";
+export { createCallCounter, countedFetch, callMeasurements, spentBudget, operationOf } from "./github/call-counter.js";
+export type { CallCounter, CallSnapshot, BucketFact } from "./github/call-counter.js";
 export type { PlatformFailure, PlatformAnswer, FailureKind, FailureBasis } from "./github/platform-failure.js";
