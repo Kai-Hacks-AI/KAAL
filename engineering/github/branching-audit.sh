@@ -65,9 +65,18 @@ narrow_landing() {
     echo "the activity of $REF cannot be read"; exit 2; }
   # a full page may have more behind it, so on a full page every commit of this push must have its record on it:
   # a record missing from a full page could be one the page does not reach
+  # The merge queue records its landings as merge_queue_merge, not pr_merge: a commit missing from a full page
+  # of pr_merge is looked for once on a page of merge_queue_merge, and a commit on neither widens.
   if [ "$(jq length "$F/activity.json")" -ge 100 ]; then
+    local mq=0
     for c in $commits; do
-      [ "$(jq --arg c "$c" '[.[] | select(.after == $c)] | length' "$F/activity.json")" -ge 1 ] || {
+      [ "$(jq --arg c "$c" '[.[] | select(.after == $c)] | length' "$F/activity.json")" -ge 1 ] && continue
+      if [ $mq = 0 ]; then
+        ghc api "repos/$REPO/activity?per_page=100&ref=refs/heads/$REF&activity_type=merge_queue_merge" --jq "$ACT" | jq -s . > "$F/queue.json" || {
+          echo "the merge-queue activity of $REF cannot be read"; exit 2; }
+        mq=1
+      fi
+      [ "$(jq --arg c "$c" '[.[] | select(.after == $c)] | length' "$F/queue.json")" -ge 1 ] || {
         echo "widened: the latest 100 merges of $REF hold no record of ${c:0:7}"; return 1; }
     done
   fi
