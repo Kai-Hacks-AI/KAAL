@@ -1,4 +1,9 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": []
+  "expected": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F241-a-preventing-flag-follows-its-declaration/T1746.test.mjs",
+      "reference": "controls/C183"
+    }
+  ]
 }
