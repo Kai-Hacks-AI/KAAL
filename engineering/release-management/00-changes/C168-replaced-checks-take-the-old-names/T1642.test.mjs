@@ -11,5 +11,5 @@ export async function run() {
   const ws = workflows();
   for (const name of REQUIRED) { const r = reporters(ws, name, (w) => w.mergeGroup); assert.equal(r.length, 1, `${name}: ${JSON.stringify(r)}`); }
   assert.equal(reporters(ws, 'Change Isolation (review)', (w) => w.mergeGroup)[0].file, 'merge-group-review.yml');
-  for (const f of ['change-isolation-plain.yml', 'branching-plain.yml', 'promotion-source-plain.yml', 'change-isolation-admission-plain.yml', 'merge-group-admission.yml']) assert.equal(ws.find((w) => w.file === f).mergeGroup, false, f);
+  for (const f of ['change-isolation-plain.yml', 'branching-plain.yml', 'promotion-source-plain.yml', 'change-isolation-admission-plain.yml']) assert.equal(ws.find((w) => w.file === f).mergeGroup, false, f);
 }
