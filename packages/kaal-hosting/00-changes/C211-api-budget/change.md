@@ -30,7 +30,6 @@ Kai's rule on the API budget: events over polling, Hosting owns the long-term bu
    - hosting/T368: the measures are only those made: nothing counted gives none, calls with no budget header give no budget measure, the budget measures are those of the current bucket with the fewest calls left, a newer answer replaces an older one, a figure with no reset time gives none, and they are dropped after the reset time; every value is a whole number.
    - hosting/T369: a spent budget is handed over exactly as `classifyPlatformFailure` takes it and drives the `budget` basis; nothing is said when it is not known, not spent, already reset, or exhausted with no reset time said; a newer answer with some left ends it; the counter refuses nothing.
    - hosting/T370: a counted fetch returns the answer and the errors untouched, counts a lost connection, and keeps nothing of the request but its operation: no header, query, body, name or token.
-
    - hosting/T371: a counter belongs to one authority: two authorities with a `core` bucket each keep their own figures, their own spent budget and their own measures, a counted fetch records into its own counter only, and an authority that is not a plain name (a token, an address, empty, too long, missing) is refused.
 
 ## Not in this Change
