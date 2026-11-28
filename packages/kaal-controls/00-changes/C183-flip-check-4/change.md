@@ -24,3 +24,15 @@ The collector `kaal/controls/release-flags` (C182) edits the same file; whicheve
 ## Not here
 
 No WIRE, no swap, no ruleset, no required check, no flip of any other control or place, no record change. After this flip a violation of check 4 is judged preventing by every entry that reads the flag, but nothing reads it until the swap WIRE, which is its own Owner go.
+
+## DO (done)
+
+The Owner confirmed the go in words ("Go for the swap", 28 Nov 2026, 17:57) after the decision-card tap, and the CPO approved the PLAN (#3126).
+
+- `engineering/14-operations/controls/flags.json`: the `value` of the eight entries of `release/CTL40` and `release/CTL41` at Collecting, Hotfixing, Promoting and Wiring changed from `advisory` to `on`. Nothing else in the file changed: the diff is eight lines removed and eight added, each only `"value"`.
+- T1746 and its register entry are removed (acceptance evidence, not a permanent rule). T1745 stays.
+- Evidence: on the base (the PLAN alone) T1746 RED, 135 GREEN. With the flip and T1746 removed, the package lane is 135 GREEN, 0 RED, held 0, findings 0, T1745 among them.
+- Acceptance evidence of this Change, checked at this DO and not part of the permanent suite: eight entries `on`, every other entry unchanged by byte comparison outside those eight lines; both records declare `preventive` at the four places (`stations:` line, CTL40.md and CTL41.md line 8); no file under `.github` or `.githooks` supplies `KAAL_FLAGS`, so nothing reads the flag before the swap WIRE.
+- Mutations run, each caught by T1745: an `on` entry for `release/CTL23` at Promoting (its record declares no station); an `on` entry for a control with no record (`release/CTL99`); `Promoting:preventive` removed from the CTL40 record while its entry stays `on`.
+- Noted by the CPO, not done here: T1745 finds records only under `engineering/*/04-controls`. Its discovery scope must be extended before another capability or a package adopts the flag file. Backlog.
+- No WIRE, swap, ruleset, required check, other flip or record change. The swap WIRE is its own Owner go. Release is told when this is on `main` so its readiness check can re-run.
