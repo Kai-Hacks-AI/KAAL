@@ -5,6 +5,7 @@ description: It reveals whether auto-merge is enabled with the method the flow o
 type: preventive
 status: designed
 has: [release/I50]
+stations: [Collecting:preventive, Hotfixing:preventive, Promoting:preventive, Wiring:preventive]
 evidence: [fixture:2, real:2, provoked:1:fail]
 ---
 # release/CTL39 verify Auto-merge method
