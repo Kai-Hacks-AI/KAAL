@@ -26,7 +26,7 @@ function without(legacy, mutate) {
   cpSync(join(REPO, ".github", "workflows"), join(root, ".github", "workflows"), { recursive: true });
   cpSync(join(REPO, ".kaal", "config", "guard"), join(root, ".kaal", "config", "guard"), { recursive: true });
   cpSync(HERE, join(root, "engineering", "guard", "acceptance"), { recursive: true });
-  rmSync(join(root, ".github", "workflows", legacy));
+  rmSync(join(root, ".github", "workflows", legacy), { force: true }); // already absent once its retirement has landed
   mutate?.(root);
   return root;
 }
