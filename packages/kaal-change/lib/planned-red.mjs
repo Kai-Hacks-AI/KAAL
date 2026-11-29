@@ -56,12 +56,14 @@ const rules = (phase, before, after, abandoned) => {
     }
   }
   if (phase === 'ACT') {
-    f.push(...presence(before, after));
     if (size(d) > 0) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
-    else if (f.length === 0) for (const e of entriesOf(after)) f.push(finding('open-entry', e.id));
+    else f.push(...presence(before, after));
+    if (f.length === 0) for (const e of entriesOf(after)) f.push(finding('open-entry', e.id));
   }
-  if (UNCHANGED.has(phase)) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
-  if (UNCHANGED.has(phase)) f.push(...presence(before, after));
+  if (UNCHANGED.has(phase)) {
+    for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
+    if (f.length === 0) f.push(...presence(before, after));
+  }
   return f;
 };
 export const judgePlannedRed = ({ phase, before, after, abandoned = false } = {}) => {
