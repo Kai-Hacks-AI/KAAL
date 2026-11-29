@@ -20,7 +20,12 @@ T1729 asserts today that the package's only dev dependency is `kaal-testing`. Th
 
 - **Moves to Engineering's placement (their PLAN, their Case home `engineering/controls/`):** the register and the observed-RED judgment. The lane runs the package's Cases through Testing, compares them to the register, and holds a PLAN's own Case RED while its Change is open. T1734 (the judge), T1735 (the lane) and T1736 (`changesOf`) test that machinery, so they move with it, rewritten for their new home and root. Their ids and what they hold stay.
 - **Stays in the package:** the Cases themselves, in the Case form (`id`, `tests`, `title`, `run`) that Testing's runner and the package's own `test/cases.test.mjs` both read; the PLAN-red convention (a PLAN parks its red Cases as `T<n>.red.mjs` and the DO renames them), which Engineering already uses.
-- **Order:** Engineering's lane lands first, so that no PLAN Case is ever held by nobody. Only then the DO of this Change removes the package's lane. A PLAN of the package opened between the two parks its Cases as `.red.mjs`.
+- **Order:** Engineering's lane lands first, so that no PLAN Case is ever held by nobody. Only then the DO of this Change removes the package's lane.
+- **The transition, step by step.**
+  1. Today the package's lane runs every `T<n>.test.mjs`, reads `test/plan-register.json` and holds the registered Cases RED. This PLAN adds its two entries (T1889, T1890, reference `controls/C220`) there, and nothing else changes.
+  2. Engineering's lane lands on `main` and runs the package's Cases through Testing, with a register of its own. It executes both `T<n>.test.mjs` and `T<n>.red.mjs` files of the package, so a parked Case is still run, observed RED and held while its Change is open. Parking hides a Case from the package's plain runner only. Until this step is on `main`, no PLAN of the package parks a Case: the package's own lane holds it as today.
+  3. The register moves, it is not deleted. Before the DO, every entry of `test/plan-register.json` that belongs to a Change still open is handed to Engineering's register unchanged (same ids, same references), including any C220 entries that have not yet gone GREEN. The DO removes the file from the package only after Engineering's register holds them, and the C220 entries leave with the Cases turning GREEN, as every PLAN entry does at its DO.
+  4. From then on a PLAN of the package parks its red Cases as `.red.mjs`, registers them in Engineering's register, and its DO renames them.
 
 ## DO
 
