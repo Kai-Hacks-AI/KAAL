@@ -13,8 +13,18 @@ const sections = (body) => {
 };
 const key = (f) => `${f.kind}:${f.chapter ?? ''}`;
 
+const unknown = (cause) => ({ verdict: 'UNKNOWN', applies: true, findings: [], message: `verify Body: unknown, ${cause}` });
+const valid = (d) => d !== null && typeof d === 'object' && Array.isArray(d.chapters) && d.chapters.length > 0 && d.chapters.every((c) => c !== null && typeof c === 'object' && typeof c.name === 'string' && c.name !== '') && (d.visible === undefined || typeof d.visible === 'string');
+
 export function verifyBody({ type, body, declarations }) {
-  const declaration = declarations.find((d) => d.type === type);
+  if (typeof type !== 'string' || type === '') return unknown('the type is not given');
+  if (!Array.isArray(declarations)) return unknown('the declarations are not given');
+  if (typeof body !== 'string') return unknown('the body is not text');
+  const named = declarations.filter((d) => d !== null && typeof d === 'object' && d.type === type);
+  if (named.length === 0) return unknown(`no declaration names the type ${type}`);
+  if (named.length > 1) return unknown(`${named.length} declarations name the type ${type}`);
+  const declaration = named[0];
+  if (!valid(declaration)) return unknown(`the declaration of ${type} is not valid`);
   const declared = declaration.chapters.map((c) => c.name);
   const { preamble, parts } = sections(body);
   const found = parts.map((p) => p.name);
