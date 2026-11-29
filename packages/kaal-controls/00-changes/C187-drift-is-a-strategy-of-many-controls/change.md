@@ -37,3 +37,14 @@ It does not act. Reading the live state, writing a correction, keeping the pin, 
 ## Order and ownership
 
 Controls owns the strategy and the Skill reference; Release owns the ruleset instance (facts: the pin kept in a file on main, the declarations, a list-then-read of the live set, the six declared and five undeclared rulesets) and builds it on this library; Engineering is told of the record fields. It queues behind the delivery promotions.
+
+## DO
+
+Done on the collector `kaal/controls/drift`, synced with main (C185 on main).
+
+1. Added `skills/kaal-controls/scripts/drift.mjs` (`differences`, `judgeDrift`, `judgeCorrected`, `judgeDriftSet`) and `references/drift.md`; patched `scripts/lib/find-controls.mjs` for `strategy: drift`, `declaration:`, `pin-source:` and `identity:`; pointers from `modes.md` and `declaring-controls.md`. SKILL.md is untouched.
+2. T1834 to T1838 are GREEN and the register no longer lists them. The package lane is 139 GREEN, 0 RED, 0 UNKNOWN. The nine mutations of the PLAN were caught against these files.
+3. CPO conditions carried into `drift.md`: judge again just before acting, with main read at that moment, so the pin and the declaration must agree at execution and not only when the correction was planned; a live item no declaration names is reported and never corrected.
+4. What the library could not do, left to the adopter: reading live state, writing a correction, keeping the pin, scheduling an audit, every identity. The re-judge at execution is guidance in the reference, not enforced by the library: the library cannot know when the adopter acts. The AID Change (C188) is where an identity that acts is bound to it.
+
+No WIRE, flag, ruleset, workflow change, activation or npm publish.
