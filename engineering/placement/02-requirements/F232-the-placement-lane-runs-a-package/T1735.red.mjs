@@ -7,7 +7,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const LANE = join(repo, 'engineering/placement/lane/lane.mjs');
-const REGISTER = join(repo, 'engineering/controls/plan-register.json');
 export const id = 'engineering/T1735';
 export const tests = ['engineering/F232'];
 export const title = 'the placement lane passes only when an open PLAN\'s own Case is observed RED and every other Case passes';
@@ -18,7 +17,7 @@ const GREEN = (name) => `import { describe, it } from 'node:test'; describe('Cas
 const ERR = (name) => `import { describe, it } from 'node:test'; describe('Cases', () => it('${name}', () => { throw new Error('before the assertion'); }));\n`;
 const put = (root, path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
 // A fixture package: Change C900 implements I900, F900 serves I900 and T900 tests F900; T901 tests F901, which serves I901 that no Change implements.
-const lane = ({ body, reference = 'controls/C900', caseName = OWN, registered = true, act = false }) => {
+const lane = ({ body, caseName = OWN, registered = true, act = false, register }) => {
   const root = mkdtempSync(join(tmpdir(), 'lane-'));
   try {
     put(root, '00-changes/C900-a/C900.md', '---\nid: controls/C900\ntitle: a\nimplements: [controls/I900]\n---\n');
@@ -29,16 +28,13 @@ const lane = ({ body, reference = 'controls/C900', caseName = OWN, registered = 
     put(root, '02-requirements/F901-b/F901.md', '---\nid: controls/F901\nserves: [controls/I901]\n---\n');
     put(root, OTHER, "export const tests = ['controls/F901'];\n");
     put(root, 'test/fixture.test.mjs', body(caseName));
-    put(root, 'test/plan-register.json', JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: registered ? [{ id: `test/fixture.test.mjs > Cases > ${caseName}`, reference }] : [] }));
-    const r = spawnSync(process.execPath, [LANE, '--root', root, '--register', join(root, 'test/plan-register.json')], { encoding: 'utf8', timeout: 120000 });
+    if (registered) put(root, '00-changes/C900-a/planned-red.json', register ?? JSON.stringify({ schema: 'kaal-change/planned-red@1', entries: [{ id: `test/fixture.test.mjs > Cases > ${caseName}`, reference: 'controls/C900' }] }));
+    const r = spawnSync(process.execPath, [LANE, '--root', root], { encoding: 'utf8', timeout: 120000 });
     return { status: r.status, out: `${r.stdout}${r.stderr}` };
   } finally { rmSync(root, { recursive: true, force: true }); }
 };
 export async function run() {
   assert.ok(existsSync(LANE), 'engineering/placement/lane/lane.mjs is absent');
-  const reg = JSON.parse(readFileSync(REGISTER, 'utf8'));
-  assert.equal(reg.schema, 'kaal-testing/expected-failures@1');
-  assert.ok(Array.isArray(reg.expected));
   const held = lane({ body: RED });
   assert.equal(held.status, 0, held.out); assert.ok(held.out.includes(OWN), 'the held Case is named in the output'); assert.match(held.out, /controls\/C900/, 'its Change is named');
   const green = lane({ body: GREEN });
@@ -47,12 +43,14 @@ export async function run() {
   assert.equal(err.status, 1); assert.match(err.out, /error:/, 'an error before the assertion fails the lane');
   const unreg = lane({ body: RED, registered: false });
   assert.equal(unreg.status, 1); assert.match(unreg.out, /red:/, 'a red Case nobody registered fails the lane');
-  const nochange = lane({ body: RED, reference: 'controls/C999' });
-  assert.equal(nochange.status, 1); assert.match(nochange.out, /nochange:/, 'an entry naming a Change that does not exist fails the lane');
   const foreign = lane({ body: RED, caseName: OTHER });
   assert.equal(foreign.status, 1); assert.match(foreign.out, /foreign:/, 'an unrelated failing Case registered against an open Change fails the lane');
   const closed = lane({ body: RED, act: true });
   assert.equal(closed.status, 1); assert.match(closed.out, /closed:/, 'an entry whose Change has its ACT fails the lane');
   const bad = spawnSync(process.execPath, [LANE, '--root', '/nonexistent-root-for-lane', 'x.test.mjs'], { encoding: 'utf8', timeout: 60000 });
   assert.equal(bad.status, 2, 'invalid input is exit 2, never a pass');
+  const wrong = lane({ body: RED, register: JSON.stringify({ schema: 'kaal-change/planned-red@1', entries: [{ id: `test/fixture.test.mjs > Cases > ${OWN}`, reference: 'controls/C777' }] }) });
+  assert.equal(wrong.status, 2, 'an entry whose reference is not the Change that holds it is exit 2');
+  const broken = lane({ body: RED, register: '{' });
+  assert.equal(broken.status, 2, 'a register that is not JSON is exit 2, never read as empty');
 }
