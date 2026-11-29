@@ -21,6 +21,7 @@ const valid = (d) => d !== null && typeof d === 'object' && Array.isArray(d.chap
 
 export function verifyBody({ type, body, declarations }) {
   if (typeof type !== 'string' || type === '') return unknown('the type is not given');
+  if (type === 'none') return { verdict: 'PASS', applies: false, findings: [], message: 'verify Body: no KAAL type governs this pull request, nothing to judge' };
   if (!Array.isArray(declarations)) return unknown('the declarations are not given');
   if (typeof body !== 'string') return unknown('the body is not text');
   const named = declarations.filter((d) => d !== null && typeof d === 'object' && d.type === type);
