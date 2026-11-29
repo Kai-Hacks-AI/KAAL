@@ -32,3 +32,5 @@ To list every control in a directory, call `findControls(files)` from `scripts/l
 ## Checking
 
 `checkControls(files)` in `scripts/lib/check-controls.mjs` returns every control it found with its status and whether it is valid, and each problem with its recovery; a caller treats any invalid control as a failure. Fix an invalid control by editing its declaration as the recovery says. The check never writes a declaration and never chooses a status: choose the one the evidence supports.
+
+Before a set of declared controls is relied on, count what exists against it. See `adoption.md`.
