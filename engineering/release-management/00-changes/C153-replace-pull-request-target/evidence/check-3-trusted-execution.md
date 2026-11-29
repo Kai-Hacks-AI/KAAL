@@ -13,7 +13,7 @@ The admission `Change Isolation (review, plain pull_request)` gives a pull reque
 | T1 | The workflow on main is byte-equal to its source and has nothing to execute of the pull request: `permissions: {}` at both levels, no `checkout`, no `uses`, no secret, no expression of pull request content | the file on main at the tip, read by script (non-comment lines carry none of these) and Case release/T1576 | produced (below) |
 | T2 | At run time the token carries metadata read only, and the job has exactly the one constant `echo` step | the job logs ("GITHUB_TOKEN Permissions") and the job's steps of every counted admission run | produced for all 96 counted admission runs (below) |
 | T3 | A candidate that edits the admission workflow changes only its own pull request's run: a probe pull request that edits the job to fail or to print a marker shows the edit running in that pull request alone, and a second pull request raised after it shows its own unmodified admission | two probe pull requests, never merged | produced (below) |
-| T4 | The judgment is untouched: `merge-group-review.yml` (on `merge_group`) is unchanged by the swap, and its runs after the swap carry the same verdict as before. The swap changes no file but the ruleset context's source | the 11 merge-group runs of `check-3.md` (verdict unchanged), the diff of the swap (the old `merge-group-admission.yml` removed, nothing else), and one merge-group run after the swap | partly produced: before the swap only |
+| T4 | The judgment is untouched: `merge-group-review.yml` (on `merge_group`) is unchanged by the swap, and its runs after the swap carry the same verdict as before. The swap changes no file but the ruleset context's source | the 11 merge-group runs of `check-3.md` (verdict unchanged), the diff of the swap (the old `merge-group-admission.yml` removed, nothing else), and one merge-group run after the swap | produced (below) |
 
 One finding from the logs: the merge-group run 46037928392 (the first group of #2884) failed at its first step, `Wait for the group's other required checks`; the judging steps were skipped. It is not a refusal by the judge and it is not counted anywhere.
 
@@ -229,6 +229,17 @@ Read by script from the job logs and steps of every admission run counted in `ch
 | probe/c153-check1-mixed-2 | 0a8d350a41aa97cfd0ace4342357cd24fbe2abc4 | 46040120967 | Metadata: read | 1 | yes |
 | probe/c153-check1-mixed-1 | 53c591d7b56b9e3efb7608ca9e6d88557e66ec6a | 46040117248 | Metadata: read | 1 | yes |
 
+## T4 produced (release/C205)
+
+The swap (WIRE #3115, merged 28 November) changed two installed files and no other: `change-isolation-admission-plain.yml` (its job took the required name `Change Isolation (review)`) and `merge-group-admission.yml` (its job took the marker `(legacy pull_request_target)`). It did not touch `merge-group-review.yml`, the workflow that judges on `merge_group`. The statement said the old file would be removed by the swap; the swap renamed its job instead (release/C168, option A), and the removal is the retirement (release/C205).
+
+Merge-group runs of `merge-group-review.yml` after the swap carry the same verdict as before:
+
+| Run | Head | Verdict |
+| --- | --- | --- |
+| [46172507246](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46172507246) | 6d456877 | success |
+| [46173942921](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46173942921) | cf68cb85 | success |
+
 ## Open
 
-T3 is produced; a run of an unedited pull request raised after the two probes is added by the script extension. T4 needs the swap, which is the Owner's go. The extension of T2 to all counted runs is a script run, not a new kind of evidence.
+T3 is produced; a run of an unedited pull request raised after the two probes is added by the script extension. T4 is produced above. The extension of T2 to all counted runs is a script run, not a new kind of evidence.
