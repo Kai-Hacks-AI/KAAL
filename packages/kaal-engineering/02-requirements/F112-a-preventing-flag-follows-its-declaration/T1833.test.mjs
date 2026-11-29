@@ -1,4 +1,4 @@
-// Case controls/T1745 tests: controls/F241
+// Case engineering/T1833 tests: engineering/F112
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,8 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/packages/')[0];
 const FILE = join(repo, 'engineering/14-operations/controls/flags.json');
 const scripts = join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts');
-export const id = 'controls/T1745';
-export const tests = ['controls/F241'];
+export const id = 'engineering/T1833';
+export const tests = ['engineering/F112'];
 export const title = 'every flag entry that is effectively PREVENTING names a control whose record, found by its exact id, declares preventive at that place; an ADVISORY or STOPPED entry needs none; a preventing entry with another mode, no place or no record is refused naming the control and place';
 // An enduring Case: it follows the library's own flagState and the records' own stations line, never a list of its own, so any later flip that is declared passes and one that is ahead of its declaration does not.
 const records = () => {
