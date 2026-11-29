@@ -22,3 +22,11 @@ No new Case: the copy is checked against the package by the acceptance Case that
 ## Not in this Change
 
 Any change to Core's payload, API or Definitions; a WIRE; a release; the layout migration of any package.
+
+## PLAN amendment (29 Nov): the cross-product Case T1888 joins the set
+
+The CPO decided on hosting/C219 (D3) that the Case reading Hosting's Node against Core's Capability Definition is Engineering's. Hosting's Node (`kaal/Hosting.md`, shipped as `dist/kaal/Hosting.md`) must be typed `KAAL Capability`, with a type id equal to the SHA-256 of the exact bytes of Core's `KAAL-Capability.md` (`56fe97bf…bcf02e`, equal on main and on `kaal/core/exchange`). It reads two packages, so it is not a Hosting Case; Hosting keeps its own Case, which judges Hosting alone.
+
+- **F117 and T1888** in `engineering/placement/02-requirements/F117-hosting-is-typed-by-core/`, a `.red.mjs` draft. RED on this tree (Hosting is typed `KAAL Extension`); GREEN over a scratch tree whose Hosting Node is typed `KAAL Capability` with that id; scratch removed. T1888 is Engineering's number (Core confirmed it is free).
+- It reads Hosting's Node at `kaal/` or, after the layout migration, at `13-source/kaal/`, and fails if both exist.
+- The DO of this Change renames it to `.test.mjs` only when it lands with Core's C51 and Hosting's C219 as one set; before that it cannot be GREEN, so it stays a draft in the collector and in the re-land.
