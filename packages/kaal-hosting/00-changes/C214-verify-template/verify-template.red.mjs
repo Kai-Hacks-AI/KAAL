@@ -37,7 +37,7 @@ it("hosting/T1850: a template that is not the render is a finding naming the fil
     "chapter removed": edit((t) => t.replace(/## Refactor[\s\S]*$/, "")),
     "chapter added": edit((t) => t + "## Extra\n\n<!-- more -->\n"),
     "chapters reordered": edit((t) => t.replace("## Change", "## TMP").replace("## Implement", "## Change").replace("## TMP", "## Implement")),
-    "a line added": edit((t) => t.replace("\n", "\nstray\n")),
+    "a line added": edit((t) => "stray\n" + t),
     "a trailing space": edit((t) => t.replace("-->\n", "--> \n")),
     "no final line end": edit((t) => t.slice(0, -1)),
     "CRLF line ends": edit((t) => t.replace(/\n/g, "\r\n")),
