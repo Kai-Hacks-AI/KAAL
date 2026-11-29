@@ -85,7 +85,7 @@ The count is the CPO's to accept. The old workflow `promotion-source.yml` keeps 
 
 ## Soak after the swap
 
-Read from GitHub at 2026-11-29T11:35Z by release (release/C216): every run of `promotion-source-plain.yml` created since the swap WIRE #3153 (2026-11-28T20:59Z) whose display title is a PROMOTION. Both entries run in each run (CTL40 origin, CTL41 head evidence, both flags `on`); the aggregator `Promotion Source` is success only when both are. The rows are the run facts as read; this record is not an independent verification of run success, which the reviewer repeats from GitHub.
+Read from GitHub at 2026-11-29T11:35Z by release (release/C216): every run of `promotion-source-plain.yml` created since the swap WIRE #3153 (2026-11-28T20:59Z) whose display title is a PROMOTION. Both entries run in each run (CTL40 origin, CTL41 head evidence, both flags `on`); the aggregator `Promotion Source` is success only when both are. The rows were read by script at that time. They were then re-read by an independent pass through the GitHub API (release/C216, review of #3266): each of the 13 successful runs is `event: pull_request`, `run_attempt: 1`, workflow `.github/workflows/promotion-source-plain.yml`, conclusion `success`, on the revision named, and its three jobs (origin, head evidence, aggregator `Promotion Source`) are all `success`; the 13 revisions are distinct.
 
 Required 5 per check on distinct revisions; counting **13** successful preventive runs on distinct revisions (a successful aggregator needs both entries, so CTL40 and CTL41 each count 13). The "15 required / 20 counted" above is the evidence before enforcement, not this soak.
 
@@ -107,9 +107,8 @@ Required 5 per check on distinct revisions; counting **13** successful preventiv
 
 ## Failures of the soak, reported apart
 
-Each is a refusal of the preventive check, read in the logs of three of them (`Promotion Source: head evidence: FAIL ... is not green at its head: Branching (failure)`): the collector's head was not green when the promotion was raised or re-run, and the next head passed. They are not counted as successes.
+Nine runs failed. For each of them the API shows the entry `Promotion Source: origin` success, the entry `Promotion Source: head evidence` failure, and so the aggregator failure, and the job log of **every one of the nine** was read (release/C216, review of #3266): each says `Promotion Source: head evidence: FAIL`, then `<collector> is not green at its head: Branching (failure)`. The collectors named are `kaal/release/checks-1-2-declare` (4 runs), `kaal/release/retirement-companions`, `kaal/release/delivery-map-sync`, `kaal/release/dispatcher-app-names`, `kaal/release/check-3-retired` and `kaal/release/wire-removal` (1 each). What is verified is that the preventive entry refused for the one cause it states. Whether the `Branching` failure on each collector head was itself right was not re-judged here. The nine are not counted as successes.
 
-Each is a correct preventive refusal, not a defect of the check: `Promotion Source: head evidence: FAIL ... is not green at its head: Branching (failure)` (three logs read: checks-1-2-declare, retirement-companions, dispatcher-app-names). The collector's head was not green when the promotion was raised or re-run; the next head passed.
 | Revision | Run | Promotion |
 |---|---|---|
 | d86cee297ecca6d4d60cbc8e93676efd6b425a3b | 46252925075 | PROMOTION: release/C203 ACT: the controls of checks 1 and 2  |
