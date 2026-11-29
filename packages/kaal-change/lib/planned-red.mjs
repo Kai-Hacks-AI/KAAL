@@ -63,4 +63,17 @@ export const judgePlannedRed = ({ phase, before, after, abandoned = false }) => 
   }
   return result(rules(phase, before, after, abandoned));
 };
-export const judgeSteps = () => unknown('judging steps comes with its own Case');
+// One commit changes one entry. A commit that changes none (a refactor, a Case never listed) is legitimate.
+export const judgeSteps = ({ phase, before, steps, abandoned = false } = {}) => {
+  if (!Array.isArray(steps)) return unknown('the steps are not a list');
+  const findings = [];
+  let previous = before;
+  for (const [i, step] of steps.entries()) {
+    const r = judgePlannedRed({ phase, before: previous, after: step, abandoned });
+    if (r.verdict === 'UNKNOWN') return r;
+    findings.push(...r.findings);
+    if (size(diff(previous, step)) > 1) findings.push(finding('many-in-one-commit', String(i)));
+    previous = step;
+  }
+  return result(findings);
+};
