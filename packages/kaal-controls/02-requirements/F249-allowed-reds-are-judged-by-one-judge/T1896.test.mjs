@@ -7,7 +7,7 @@ const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 const TDD = join(pkg, 'skills/kaal-controls/scripts/tdd.mjs');
 export const id = 'controls/T1896';
 export const tests = ['controls/F249'];
-export const title = 'judgeAllowedRed holds a RED Case that one open record allows, names an unallowed, stale, absent, closed, overlapping and mis-referenced Case, says UNKNOWN for what it cannot read and for a run not stated complete, and shows a plain RED and a judged PASS';
+export const title = 'judgeAllowedRed holds a RED Case that one open record allows, names an unallowed, stale, absent, closed, overlapping and mis-referenced Case (UNKNOWN still wins over each), says UNKNOWN for what it cannot read and for a run not stated complete, and shows a plain RED and a judged PASS';
 const rec = (kind, holder, ids, open = true) => ({ kind, holder, open, entries: ids.map((id) => ({ id, reference: holder })) });
 const o = (id, state) => ({ id, state });
 export async function run() {
@@ -34,6 +34,12 @@ export async function run() {
     assert.equal(r.verdict, 'UNKNOWN', 'something unreadable or that did not run was not UNKNOWN');
   }
   assert.equal(f([o('a', 'UNKNOWN'), o('b', 'RED')], []).verdict, 'UNKNOWN', 'UNKNOWN does not win over FAIL');
+  // UNKNOWN dominates FAIL whatever else holds about the same Case: closed, overlapping or mis-referenced allowances do not hide it.
+  const closed = rec('planned', 'c/1', ['a'], false);
+  assert.equal(f([o('a', 'UNKNOWN')], [closed]).verdict, 'UNKNOWN', 'an UNKNOWN Case with a closed allowance was not UNKNOWN');
+  assert.equal(f([o('a', 'UNKNOWN'), o('b', 'RED')], [closed]).verdict, 'UNKNOWN', 'a closed allowance let FAIL win over UNKNOWN');
+  assert.equal(f([o('a', 'UNKNOWN')], [rec('planned', 'c/1', ['a']), rec('known', 'd/1', ['a'])]).verdict, 'UNKNOWN', 'an UNKNOWN Case with overlapping allowances was not UNKNOWN');
+  assert.equal(f([o('a', 'UNKNOWN')], [wrong]).verdict, 'UNKNOWN', 'an UNKNOWN Case with a mis-referenced entry was not UNKNOWN');
   assert.equal(f([o('a', 'GREEN')], []).plain, 'GREEN'); assert.equal(f([o('a', 'GREEN')], []).verdict, 'PASS');
   // Execution completeness is an explicit fact: a run that is not stated complete never passes, whatever it shows.
   for (const complete of [undefined, false, 'yes', 1, null]) {
