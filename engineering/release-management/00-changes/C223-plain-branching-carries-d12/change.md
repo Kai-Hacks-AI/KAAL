@@ -18,10 +18,21 @@ The plain source `05-src/wiring/workflows/branching-plain.yml` has neither: no `
 - **Order.** The check 4 removal WIRE first (delivery), then this Change, its copy WIRE, and then the retirement of check 2 as a separate Change.
 
 ## Which control owns which behaviour
-- **Read-at-run auto-merge method:** release/CTL39 (verify Auto-merge method). It is the fact CTL39 judges, so the DO states it in the record CTL39.md in one sentence (the method is read from the pull request when the run judges, not taken from the event). No new control.
+- **Read-at-run auto-merge method:** release/CTL39 (verify Auto-merge method). It is the fact CTL39 judges, so the DO states it in the record CTL39.md in one sentence (the method is read from the pull request when the run judges, not taken from the event).
 - **Auto-merge off is not judged:** release/CTL39 as well, in the checker (`autoMerge` of lineage.ts). Already guarded by T1320 through `branching.sh`; this Change does not touch it.
-- **Freshness (CTL37) and synchronization (CTL38):** no D12 behaviour; unchanged.
-- **The newest event decides (concurrency):** no control owns it. It is a property of how the workflow runs, not a verdict about a pull request. It is Release's Wiring (the source and its install), guarded by Case T1900 on the source. This Change does put workflow-level behaviour into the plain source without a control record, on purpose: a control for it would be a new control for one line of a workflow, and nothing is lost without it as long as T1900 holds. A record is a decision for later, if a second workflow-level property needs one.
+- **Freshness (CTL37) and synchronization (CTL38):** no D12 behaviour; unchanged and independent.
+- **The newest event decides:** a new preventive control, **release/CTL45 verify Newest event**, owned by Release (Amendment 1, below).
+
+## Amendment 1: concurrency is a control of its own
+Review of this PLAN (CPO, after the Owner's alignment on small controls) supersedes the first answer, which left concurrency to Wiring alone. A control is classified by its purpose, not by the size of its implementation or by whether it produces a separate verdict on a pull request.
+- **Control:** release/CTL45 `verify Newest event`, type preventive, owner release management, one Intent: release/I50 (the replacement of the `pull_request_target` Branching check, like CTL37 to CTL39). Ids from Core; the capability is part of the id (release/CTL45), since CTL numbers are claimed per capability.
+- **Purpose:** a superseded execution never determines the current verdict. When a pull request gets a newer event, the verdict of the older run is cancelled and cannot finish after the newer one and stand as the result (release/D12).
+- **Implementation:** Wiring. The `concurrency` group of the workflow source `branching-plain.yml` (this Change) is how the control is realized, and the source stays Release's Wiring. The control record states the purpose, the owner, the Intent and the verification; it does not duplicate the YAML.
+- **Verification:** release/T1900 on the source (the group and the cancellation setting are present, the read-at-run is present, the entries and the aggregator are unchanged) is its Test Case. The record names it.
+- **Operational evidence:** a run cancelled by a newer event of the same pull request, read from the run list after the corrective WIRE. It joins the 5 preventive runs the retirement of check 2 waits for.
+- **Stations and flags:** it declares the four stations of its peers (Collecting, Hotfixing, Promoting, Wiring) as preventive. It has no judging entry of its own, so it adds no flag and no `flags.json` row in this Change; whether it ever needs one is Engineering's decision (flags are Engineering's) and is not made here.
+- **Independence:** CTL37, CTL38 and CTL39 stay as they are. No new strategy, and no broad execution-integrity control: this one is only about the newest event.
+- **Record evidence line:** the record's `evidence` line declares the kinds the control library asks of a control. The DO writes it only with what exists (T1900 as fixture; the run list as real evidence after the WIRE) and says so in the record; nothing is claimed that is not there.
 
 ## Case (executable draft, RED today)
 `T1900.red.mjs` in this folder; the DO renames it to `T1900.test.mjs` unchanged.
@@ -29,10 +40,10 @@ The plain source `05-src/wiring/workflows/branching-plain.yml` has neither: no `
 T1901 and T1902 are not used.
 
 ## DO
-Edit the one source in the two places, add the one sentence to the record CTL39.md, rename T1900. Then run every Case that reads `branching-plain.yml` or the Branching workflows (T1320, T1641, T1642, T1644, the guard acceptance Cases that read the identities, release/T1859 to T1864) and the install judge Cases, and report them in `do.md`. Nothing else.
+Edit the one source in the two places, add the one sentence to the record CTL39.md, write the record CTL45.md (purpose, owner, Intent, stations, verification T1900, operational evidence), rename T1900. Then run every Case that reads `branching-plain.yml` or the Branching workflows (T1320, T1641, T1642, T1644, the guard acceptance Cases that read the identities, release/T1859 to T1864) and the install judge Cases, and report them in `do.md`. Nothing else.
 
 ## Not in this Change
-No WIRE and no installed-file change. No change to the legacy source, to T1320, to a ruleset, flag, credential or baseline. No retirement.
+No WIRE and no installed-file change. No change to the legacy source, to T1320, to a ruleset, flag, credential or baseline, and no flags.json row for CTL45. No retirement.
 
 ## Design: split and overlap
 Split from the retirement of check 2 on purpose: this adds a protection to the gating workflow, the retirement removes one. Overlaps release/C168 and release/D12 only in the properties it carries over.
