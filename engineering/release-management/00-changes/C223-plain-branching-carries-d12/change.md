@@ -13,8 +13,15 @@ The plain source `05-src/wiring/workflows/branching-plain.yml` has neither: no `
   - In the `auto-merge` job, the step that sets `KAAL_AUTO_MERGE` from the event is replaced by a step that reads the method the pull request has now, as the legacy job does (`gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '.auto_merge.merge_method // ""'`; a read that fails is exit 2, never a pass), placed before the judging step, which then takes the value from the environment it set.
   - Job names, the `needs` and `EXPECTED` lists of the aggregator `Branching`, the triggers, the permissions (`contents: read`), the pinned actions and every other step stay as they are.
 - **The install is a WIRE.** `.github/workflows/branching-plain.yml` changes by a copy WIRE, byte-equal to the source, under its own Owner go, travelling alone. It is not part of this Change and happens after it is on main.
-- **T1320 is not touched here.** It keeps reading the legacy source until the retirement of check 2, which re-points it at the plain source. After this Change and its WIRE the plain source passes the same three functions T1320 exports.
+- **T1320 is not touched here, and its expectations stay.** It keeps reading the legacy source until the retirement of check 2, which changes only the file it reads (the plain source) and not one expectation: the three functions it exports, the auto-merge-off verdict and the method judged while auto-merge is on. The protection moves; it is not redefined. After this Change and its WIRE the plain source passes the same three functions.
+- **The retirement waits for the corrected workflow's own runs.** The nine promotion runs counted before cannot show the two missing behaviours, so they do not count for them. After the copy WIRE, the retirement needs 5 successful preventive runs of the corrected `Branching` on distinct promotion revisions (CTL37 and CTL39 applied; CTL38 on synchronizations), and at least one run cancelled by a newer event of the same pull request, read from the run list. Only then is the retirement an Owner decision.
 - **Order.** The check 4 removal WIRE first (delivery), then this Change, its copy WIRE, and then the retirement of check 2 as a separate Change.
+
+## Which control owns which behaviour
+- **Read-at-run auto-merge method:** release/CTL39 (verify Auto-merge method). It is the fact CTL39 judges, so the DO states it in the record CTL39.md in one sentence (the method is read from the pull request when the run judges, not taken from the event). No new control.
+- **Auto-merge off is not judged:** release/CTL39 as well, in the checker (`autoMerge` of lineage.ts). Already guarded by T1320 through `branching.sh`; this Change does not touch it.
+- **Freshness (CTL37) and synchronization (CTL38):** no D12 behaviour; unchanged.
+- **The newest event decides (concurrency):** no control owns it. It is a property of how the workflow runs, not a verdict about a pull request. It is Release's Wiring (the source and its install), guarded by Case T1900 on the source. This Change does put workflow-level behaviour into the plain source without a control record, on purpose: a control for it would be a new control for one line of a workflow, and nothing is lost without it as long as T1900 holds. A record is a decision for later, if a second workflow-level property needs one.
 
 ## Case (executable draft, RED today)
 `T1900.red.mjs` in this folder; the DO renames it to `T1900.test.mjs` unchanged.
@@ -22,7 +29,7 @@ The plain source `05-src/wiring/workflows/branching-plain.yml` has neither: no `
 T1901 and T1902 are not used.
 
 ## DO
-Edit the one source in the two places, rename T1900. Then run every Case that reads `branching-plain.yml` or the Branching workflows (T1320, T1641, T1642, T1644, the guard acceptance Cases that read the identities, release/T1859 to T1864) and the install judge Cases, and report them in `do.md`. Nothing else.
+Edit the one source in the two places, add the one sentence to the record CTL39.md, rename T1900. Then run every Case that reads `branching-plain.yml` or the Branching workflows (T1320, T1641, T1642, T1644, the guard acceptance Cases that read the identities, release/T1859 to T1864) and the install judge Cases, and report them in `do.md`. Nothing else.
 
 ## Not in this Change
 No WIRE and no installed-file change. No change to the legacy source, to T1320, to a ruleset, flag, credential or baseline. No retirement.
