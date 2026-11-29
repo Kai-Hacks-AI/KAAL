@@ -120,7 +120,7 @@ it("hosting/T1854: the judge is pure: the same facts give the same answer in any
   assert.deepEqual(hosting.verifyTemplate({ declarations: [...declarations].reverse(), templates: Object.fromEntries(Object.entries(bad).reverse()) }), a, "order of the declarations or of the files does not matter");
   assert.deepEqual(hosting.verifyTemplate(facts), a, "the same facts, the same answer");
   const source = readFileSync(fileURLToPath(import.meta.resolve("@kaihacksai/kaal-hosting")).replace(/dist[\\/].*$/, "05-src/skills/kaal-hosting/scripts/github/verify-template.ts"), "utf8");
-  for (const word of ["node:", "fetch(", "process.", "readFile", "spawn", "git ", "github.com", "body"]) assert.equal(source.includes(word), false, `the judge's source does not hold ${word}`);
+  for (const word of [/node:/, /fetch\(/, /process\./, /readFile/, /spawn/, /\bgit\b/i, /github/i, /\bbody\b/i]) assert.doesNotMatch(source, word, `the judge's source does not hold ${word}`);
 });
 
 it("hosting/T1855: findings are sorted by file, and a file is judged by its name, not by the declaration line it holds", () => {
