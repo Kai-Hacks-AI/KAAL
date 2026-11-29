@@ -28,6 +28,8 @@ export async function run() {
     { id: 'controls/C901', open: false, expected: [], cases: ['02-requirements/F8-y/T8.test.mjs'] },
   ]);
   assert.deepEqual(changesOf([]), [], 'no Change files, no Changes');
+  const moved = changesOf(files.map((x) => ({ ...x, path: x.path.replace(/^00-changes\//, '01-changes/') })));
+  assert.deepEqual(moved, changesOf(files), 'the Changes folder after the layout migration (01-changes) reads the same as 00-changes');
   assert.throws(() => changesOf([files[0], f('00-changes/C900-a/expected-red.json', '{')]), /expected-red\.json/, 'a register that is not JSON is refused, never read as empty');
   assert.throws(() => changesOf([files[0], f('00-changes/C900-a/expected-red.json', JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [] }))]), /expected-red\.json/, 'a register of another schema is refused');
   assert.deepEqual(changesOf([files[0]]).map((c) => c.expected), [[]], 'a Change with no register expects nothing');
