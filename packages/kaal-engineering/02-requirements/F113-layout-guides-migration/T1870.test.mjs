@@ -7,9 +7,10 @@ export const title = 'the reference carries the settled points as data: the chil
 export async function run() {
   const t = template();
   const source = t.folders.find((f) => f.name === '13-source');
-  for (const c of ['skill', 'scripts', 'unit-tests', 'workflows', 'review-items', 'lib', 'bin', 'payload', 'templates', 'docs']) assert.ok(source.children.includes(c), `13-source does not have ${c}`);
+  for (const c of ['skill', 'scripts', 'unit-tests', 'workflows', 'review-items', 'lib', 'bin', 'payload', 'templates', 'docs', 'build', 'kaal']) assert.ok(source.children.includes(c), `13-source does not have ${c}`);
   assert.equal(source.closed, true, '13-source is no longer closed');
-  assert.deepEqual(t.distMap, { skill: 'skills/<name>', scripts: 'skills/<name>/scripts', lib: 'lib', bin: 'bin', payload: 'payload', templates: 'templates', docs: 'docs' });
+  assert.deepEqual(t.distMap, { skill: 'skills/<name>', scripts: 'skills/<name>/scripts', lib: 'lib', bin: 'bin', payload: 'payload', templates: 'templates', docs: 'docs', kaal: 'kaal', 'AGENTS.md': 'AGENTS.md' });
+  assert.ok(!('build' in t.distMap), 'the build is shipped');
   for (const n of ['tsconfig*.json', '.gitignore', '.gitattributes', '.npmignore']) assert.ok(t.rootTooling?.includes(n), `root tooling lacks ${n}`);
   const homes = { lib: '13-source/lib', src: '13-source/lib', bin: '13-source/bin', docs: '13-source/docs', payload: '13-source/payload', templates: '13-source/templates', scripts: '13-source/scripts', skills: '13-source/skill', test: '13-source/unit-tests', tests: '13-source/unit-tests' };
   for (const [from, to] of Object.entries(homes)) assert.equal(t.homes?.[from], to, `the home of ${from} is not ${to}`);
