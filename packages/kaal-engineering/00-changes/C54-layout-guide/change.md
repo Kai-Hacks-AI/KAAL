@@ -42,9 +42,10 @@ Hosting's PLAN (hosting/C217) found three things the guide did not place. `13-so
 
 ## Cases this Change amends (a Case change is a PLAN amendment)
 
+- T1875 (added by this amendment, found on real data when the tools ran on hosting): the two tools print their whole answer however long it is. Against the first DO, which ended with `process.exit` after a large write, it is RED: hosting's 146 KB answer was cut at 64 KB on a pipe and was not valid JSON.
 - The fixtures of F91 and of eleven older layout Cases (T1230, T1231, T1232, T1234, T1243, T1245, T1331, T1332, T1333, T1334, T1335) wrote a placeholder `package.json`; they now write `{}`, because an unparseable manifest is UNKNOWN. Set-up only, assertions unchanged, GREEN before and after.
 - T1381 (F91) pinned the exact text of the finding for an unnamed folder; it now requires the same words at the start of the one finding, so the finding can add where the folder goes. It stays GREEN before and after.
-- T1223 (F47) pins the children of `13-source`: it now lists the five new ones. RED until the DO.
+- T1223 (F47) pins the children of `13-source`: it now lists the seven new ones (the five of the first PLAN, then `build` and `kaal`). RED until the DO.
 - T1177 (N19) and T1227 (N20) pin the Skill to one script: they now pin the check and its two tools (`check-references.mjs`, `layout-moves.mjs`). RED until the DO.
 
 Each Case was proven satisfiable with a scratch implementation (the whole engineering lane, 94 Cases, passed with it); the scratch is removed and the DO writes the real one.
