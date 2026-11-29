@@ -1,7 +1,7 @@
-// Case engineering/T1876 tests: engineering/F114
+// Case engineering/T1885 tests: engineering/F114
 import assert from 'node:assert/strict';
 import { FILES, entry, repo, runCensus } from './fixture.mjs';
-export const id = 'engineering/T1876';
+export const id = 'engineering/T1885';
 export const tests = ['engineering/F114'];
 export const title = 'the census lists, per top-level entry of engineering/, its files, the files byte-equal to a package file, and the kinds that consume it, and says its basis is a preliminary folder reference';
 export async function run() {

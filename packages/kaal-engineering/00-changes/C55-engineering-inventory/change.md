@@ -25,9 +25,9 @@ Measured, not inferred: of every file under `engineering/`, only the 11 files of
 
 ## What this Change pins (Cases, plain `.test.mjs`, RED until the DO)
 
-- T1876: the census lists, per top-level entry, its files, the files byte-equal to a package or `.kaal` file, and the kinds that consume it, on a fixture; and says its basis is a preliminary folder reference.
-- T1877: `--against` lists unlisted and absent entries, says UNKNOWN (exit 2) for either and PASS (exit 0) when every folder is listed, and exits 2 on an unreadable inventory.
-- T1878: `engineering/placement/inventory.json` is complete in form: every entry has a class from the three, an owner and a purpose; an N+1 entry names its source, equal, of, missing and traceable; no entry requires a destination; the 28 entries of the 29 Nov census (27 folders and `root-files`) are present; and `core` is N+1 with 11 of 12 and `core/LOVE.md` missing.
+- T1885: the census lists, per top-level entry, its files, the files byte-equal to a package or `.kaal` file, and the kinds that consume it, on a fixture; and says its basis is a preliminary folder reference.
+- T1886: `--against` lists unlisted and absent entries, says UNKNOWN (exit 2) for either and PASS (exit 0) when every folder is listed, and exits 2 on an unreadable inventory.
+- T1887: `engineering/placement/inventory.json` is complete in form: every entry has a class from the three, an owner and a purpose; an N+1 entry names its source, equal, of, missing and traceable; no entry requires a destination; the 28 entries of the 29 Nov census (27 folders and `root-files`) are present; and `core` is N+1 with 11 of 12 and `core/LOVE.md` missing.
 
 ## Not in this Change
 

@@ -1,9 +1,9 @@
-// Case engineering/T1877 tests: engineering/F114
+// Case engineering/T1886 tests: engineering/F114
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FILES, repo, runCensus } from './fixture.mjs';
-export const id = 'engineering/T1877';
+export const id = 'engineering/T1886';
 export const tests = ['engineering/F114'];
 export const title = 'with --against the census lists what is unlisted and what is absent, says UNKNOWN for either and PASS when every folder is listed, never FAIL, and exits 2 on an unreadable inventory';
 export async function run() {

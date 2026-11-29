@@ -1,7 +1,7 @@
-// Case engineering/T1878 tests: engineering/F114
+// Case engineering/T1887 tests: engineering/F114
 import assert from 'node:assert/strict';
 import { inventory } from './fixture.mjs';
-export const id = 'engineering/T1878';
+export const id = 'engineering/T1887';
 export const tests = ['engineering/F114'];
 export const title = 'the inventory is complete in form: a class, an owner and a purpose for each entry, the evidence of an N+1 entry, no required destination, the 28 entries of the 29 Nov census, and core as N+1 with 11 of 12 files';
 const CENSUS = ['14-operations', 'acceptance', 'boundaries', 'cases', 'change-isolation', 'collector-capability', 'conformance', 'contracts', 'controls', 'core', 'coverage', 'delivery', 'delivery-admission', 'dependencies', 'execution', 'github', 'guard', 'inventory', 'lanes', 'mnemonics', 'platforms', 'release', 'release-management', 'report', 'research', 'testing', 'verification', 'root-files'];
