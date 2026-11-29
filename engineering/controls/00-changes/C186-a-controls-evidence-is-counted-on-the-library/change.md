@@ -35,3 +35,34 @@ Controls plans it; Engineering owns the adapter's folder and its review; Release
 ## Not here
 
 No WIRE, flag change, workflow change, retirement, activation or migration of check 4. Nothing reads the adapter in a workflow; whether Release's counting script should is a later Change.
+
+## DO (done)
+
+- `packages/kaal-engineering/13-source/controls/soak.mjs`: pure, importing only the library's `provenRuns`. T1820 is renamed `.test.mjs` (its header comment is the only text that changed; no assertion) and the Engineering Cases lane is GREEN, 506 of 506. T1821 ran GREEN against the adapter and is removed; its result is below. Nothing outside the adapter, the two Case files and this note changed; nothing under `packages/kaal-controls`.
+- Mutations of the adapter, each caught by T1820 (six, as planned): counting runs instead of revisions, a missing reference taken as agreement, an unproven run counted, a refusal against `success` not a disagreement, a preventive FAIL not counted as a refusal, ready on either count.
+
+### Acceptance result of T1821 (check 4, the real tables)
+
+- Both entries: 10 A, 3 P, required 5 and 3, ready; no disagreement, unproven or uncounted run among the counted rows. The adapter's counts equal Release's own.
+- The six rows "inspected and not counted" are all `origin` PASS against an old check that failed. Read apart from the test, each of the six revisions (8e69ef50, 82bcde03, 8e6503f4, d5758a25, e15fb77c, e6975f17) carries a `head evidence` REPORT of the sibling entry on the same revision. They are explained: the old check is one check, the new one is two entries, so the old check fails whenever either entry refuses. They are not an unexplained disagreement, and the CPO's condition (a threshold never authorizes retirement with an unexplained disagreement) holds.
+- Fed the three natural agreements as well, the head-evidence P count is 6, not 3: the runs do not tell a provoked refusal from one found by chance.
+
+### What the library had, and what it lacked
+
+Had: which run is execution evidence (`provenRuns`: valid, `real`, by the adapter, established by the adopter by run and revision); one verdict vocabulary for a run; the flag and mode beside each run.
+
+Lacked, in the order the replay met them:
+1. **A composite reference.** One old check is replaced by two entries. Agreement is of the combination (the aggregator `Promotion Source` is what the old check corresponds to), not of each entry with the old check. Compared entry by entry, six honest rows read as disagreements. A reference needs a rule for how entries combine; the library has none, and the adapter had to leave the six as listed disagreements.
+2. **Distinct revisions and a required count.** `provenRuns` returns runs; "once per revision, per situation, at least N" is the adapter's.
+3. **Provoked.** Whether a refusal was provoked is a fact someone asserts about a run; the records carry no field for it, and a count without it over-counts.
+4. **Execution evidence for UNKNOWN.** The library takes PASS, FAIL and REPORT as execution evidence and drops UNKNOWN as unproven. For a soak that means an UNKNOWN run is invisible beside the count, not counted against it. check 4 has no UNKNOWN run, so the replay could not show the cost.
+5. **The records themselves.** The real history is a table of job-log readings, not the records the library judges (`x: real`, `by: adapter`, run and sha). The replay builds them from the table, so the library's proof (established by the adopter) is only as good as that table.
+6. **Census (C185).** The population of counted runs is the runs of one workflow from one WIRE until one read; nothing says the table holds every run in that window (the file says "uninspected: runs after 19:44 UTC"). `judgeCensus` can prove the declared runs against the scans supplied; that the scans cover every run is, again, the adopter's to establish. For a soak the missing run is the failure, so completeness matters most here.
+
+### C179 (provisional until it is on main)
+
+C179's collector (`kaal/controls/cause-in-verdict`) is not on main. Read there, it changes lack 4: a thrown check gives UNKNOWN with its cause (`rate-limited`, `forbidden`, `network`, `setting`), so an UNKNOWN run in a soak can be listed with a cause, and a soak can tell an UNKNOWN caused by the platform from one that hides a real unknown. The adapter does not do this yet and no Case demands it. These conclusions are not final until C179 is on main and the replay is repeated with it; whether the cause of an UNKNOWN belongs in the count's result is the first question of that repeat.
+
+### What this changes for the next control
+
+Before a control is adopted onto the library for its swap and soak: the reference is declared with a combination rule if one old check becomes several entries; each refusal a soak counts says whether it was provoked; the population of runs is enumerated and its completeness stated; and an UNKNOWN is counted as an UNKNOWN, with its cause. None of this activates or retires anything; the retirement of the old check 4 stays a separate Owner go after Release's own count.
