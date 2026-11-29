@@ -1,6 +1,6 @@
 // Case controls/T1890 tests: controls/F248
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -8,9 +8,11 @@ import { fileURLToPath } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 export const id = 'controls/T1890';
 export const tests = ['controls/F248'];
-export const title = 'the package test runs its Cases with Node alone: a passing Case passes, a failing Case fails the run, a Case parked as .red.mjs is never run, and the package holds no register of expected failures and no judge of observed RED';
+export const title = 'the package test runs its Cases with Node alone: a passing Case passes, a failing Case fails the run, a Case that a Change\'s own register lists is not run there and is named as held elsewhere, no Case file is parked as .red.mjs, and the package holds no central register and no judge of observed RED';
 const put = (root, path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
-const GREEN = "export const id = 'x/T1'; export const tests = ['x/F1']; export const title = 't'; export async function run() {}\n";
+const GREEN = "export const id = 'x/T1'; export const tests = ['x/F1']; export const title = 't'; const find = (dir, out = []) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') find(p, out); } else out.push(p); } return out; };
+export async function run() {}\n";
+const HELD = (change, c) => JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [{ id: `test/cases.test.mjs > Cases > ${c}`, reference: `x/${change}` }] });
 const RED = "export const id = 'x/T2'; export const tests = ['x/F1']; export const title = 't'; export async function run() { throw new Error('red'); }\n";
 export async function run() {
   for (const gone of ['test/lane.mjs', 'test/lib/judge-lane.mjs', 'test/lib/changes-of.mjs', 'test/plan-register.json']) assert.ok(!existsSync(join(pkg, gone)), `${gone} is still in the package: observed RED is judged in Engineering's placement`);
@@ -33,7 +35,11 @@ export async function run() {
   };
   assert.equal(runIn({ '02-requirements/F1/T1.test.mjs': GREEN }).status, 0, 'a passing Case did not pass');
   assert.notEqual(runIn({ '02-requirements/F1/T1.test.mjs': GREEN, '02-requirements/F1/T2.test.mjs': RED }).status, 0, 'a failing Case did not fail the run');
-  const parked = runIn({ '02-requirements/F1/T1.test.mjs': GREEN, '02-requirements/F1/T2.red.mjs': RED });
-  assert.equal(parked.status, 0, 'a parked Case was run');
-  assert.ok(!parked.out.includes('T2.red'), 'a parked Case appears in the run');
+  // A Change's own register: the Case it lists is not run here, and is named as held elsewhere, never silently dropped.
+  const held = runIn({ '02-requirements/F1/T1.test.mjs': GREEN, '02-requirements/F1/T2.test.mjs': RED, '00-changes/C1-a/register.json': HELD('C1', '02-requirements/F1/T2.test.mjs') });
+  assert.equal(held.status, 0, 'a Case a Change registers was run, or the run failed');
+  assert.match(held.out, /02-requirements\/F1\/T2\.test\.mjs/, 'the held Case is not named');
+  assert.match(held.out, /skip|held|todo/i, 'the held Case is not marked as held elsewhere');
+  // Nothing is parked: no Case file of the package ends in .red.mjs, and a stray one is never run.
+  assert.ok(!find(pkg).some((f) => /\.red\.mjs$/.test(f)), 'a Case is parked as .red.mjs: a PLAN lists its red Cases in its Change\'s register');
 }
