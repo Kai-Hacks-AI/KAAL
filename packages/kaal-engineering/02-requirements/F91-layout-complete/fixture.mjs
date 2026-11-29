@@ -11,7 +11,7 @@ export const script = join(pkg, 'skills/kaal-engineering/scripts/check-layout.mj
 export const templatePath = join(pkg, 'skills/kaal-engineering/references/package-layout.json');
 export const fixture = (files) => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-'));
-  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), 'x\n'); }
+  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), f === 'package.json' ? '{}\n' : 'x\n'); }
   execFileSync('git', ['-C', dir, 'init', '-q']);
   execFileSync('git', ['-C', dir, 'add', '-A']);
   return dir;

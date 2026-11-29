@@ -13,7 +13,7 @@ const template = () => { assert.ok(existsSync(templatePath), 'the template refer
 const roleOf = (n) => n.replace(/^\d\d-/, '');
 const fixture = (files) => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-'));
-  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), 'x\n'); }
+  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), f === 'package.json' ? '{}\n' : 'x\n'); }
   execFileSync('git', ['-C', dir, 'init', '-q']);
   execFileSync('git', ['-C', dir, 'add', '-A']);
   return dir;

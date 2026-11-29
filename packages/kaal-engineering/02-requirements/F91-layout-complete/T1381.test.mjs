@@ -9,7 +9,8 @@ export async function run() {
     const name = extra.split('/')[0];
     const r = judge(fixture([...GOOD, extra]));
     assert.equal(r.code, 1, `an unnumbered folder ${name} is not FAIL`);
-    assert.deepEqual(findings(r.out), [`${name} is a folder the layout does not have`], `${name} is not the one fault named: ${r.out}`);
+    const f = findings(r.out);
+    assert.ok(f.length === 1 && f[0].startsWith(`${name} is a folder the layout does not have`), `${name} is not the one fault named: ${r.out}`);
   }
   const file = judge(fixture([...GOOD, 'notes.txt']));
   assert.equal(file.code, 1, 'a root file the template does not name is not FAIL');

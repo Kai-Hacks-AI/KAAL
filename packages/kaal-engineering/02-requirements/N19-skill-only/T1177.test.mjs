@@ -8,7 +8,7 @@ const file = join(root, 'packages/kaal-engineering/skills/kaal-engineering/SKILL
 const skill = () => { assert.ok(existsSync(file), 'the Skill packages/kaal-engineering/skills/kaal-engineering/SKILL.md is absent'); return readFileSync(file, 'utf8'); };
 export const id = 'engineering/T1177';
 export const tests = ['engineering/N19'];
-export const title = 'the package is private and ships a Skill only: no bin, no control, no code, and one script only';
+export const title = 'the package is private and ships a Skill only: no bin, no control, no code, and the layout check with its two tools as its only scripts';
 export async function run() {
   const dir = join(root, 'packages/kaal-engineering');
   assert.ok(existsSync(join(dir, 'package.json')), 'packages/kaal-engineering/package.json is absent');
@@ -18,6 +18,6 @@ export async function run() {
   assert.equal(pkg.bin, undefined, 'the package has no command');
   assert.deepEqual([...(pkg.files ?? [])].sort(), ['payload', 'skills'], 'the package ships payload and skills only');
   const scripts = join(dir, 'skills/kaal-engineering/scripts');
-  assert.deepEqual(existsSync(scripts) ? readdirSync(scripts) : [], ['check-layout.mjs'], 'the Skill has the one layout check and no other script');
+  assert.deepEqual(existsSync(scripts) ? readdirSync(scripts) : [], ['check-layout.mjs', 'check-references.mjs', 'layout-moves.mjs'], 'the Skill has the layout check and its two tools and no other script');
   assert.ok(!existsSync(join(dir, '14-operations')), 'the package declares no control');
 }
