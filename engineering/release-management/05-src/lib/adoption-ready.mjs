@@ -1,11 +1,11 @@
 // The readiness of a swap (release/C201): whether the files the base holds put every adopting entry under an enforcing flag at every station its check is judged at.
 // It reads the plain workflow sources for the entries that adopt the flag (each supplies KAAL_CONTROL_RECORD), the control records and the instance's flags.json, and it changes nothing.
-// For each adopting control and each station the helper can resolve, it asks the same helper the entry asks (`resolveEntry`) and reports a gap: the entry cannot be resolved, the record declares no `preventive` at the station, or the flag is not `on`.
+// For each adopting control and each station the helper can resolve, it asks the same helper the entry asks (`resolveEntry`) and reports a gap: the entry cannot be resolved, the record declares no station, or it declares `preventive` and the flag is not `on`. A control the record declares `detective` at the station is ready once its entry resolves (release/C203).
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATIONS } from './stations.mjs';
-import { resolveEntry, PREVENTIVE } from './entry-flag.mjs';
+import { resolveEntry, PREVENTIVE, DETECTIVE } from './entry-flag.mjs';
 import { findControls } from '../../../../packages/kaal-controls/skills/kaal-controls/scripts/find-controls.mjs';
 
 // The stations a pull request's target can have, and so the places an adopting entry resolves its flag at: the ones stationOf returns.
@@ -22,11 +22,13 @@ export function readiness({ recordPaths, recordTexts, flagsText, stations = JUDG
   if (recordPaths.length === 0) gaps.push('no adopting entry: no workflow source supplies a control record');
   for (const path of recordPaths) {
     const text = recordTexts[path];
-    const id = text === undefined ? undefined : findControls([{ path, text }], { stations: STATIONS }).controls.find((c) => c.valid)?.id;
+    const control = text === undefined ? undefined : findControls([{ path, text }], { stations: STATIONS }).controls.find((c) => c.valid);
+    const id = control?.id;
     if (!id) { gaps.push(`${path}: the control record cannot be read`); continue; }
     for (const station of stations) {
       const r = resolveEntry({ id, station, recordText: text, flagsText });
       if (r.stop) gaps.push(`${id}@${station}: ${r.lines.length > 1 ? r.lines.slice(1).map((l) => l.trim()).join('; ') : r.lines[0].replace(`${id}@${station}: `, '')}`);
+      else if (control.stations.find((x) => x.station === station)?.mode === DETECTIVE) continue; // declared detective (release/C203): it reports and gates nothing, so the flag need not be on
       else if (r.mode !== PREVENTIVE) gaps.push(`${id}@${station}: the record declares no preventive`);
       else if (r.flag.value !== 'on') gaps.push(`${id}@${station}: the flag is advisory, not on`);
     }

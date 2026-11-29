@@ -1,4 +1,4 @@
-// Case controls/T1742 tests: controls/F239
+// Case engineering/T1830 tests: engineering/F110
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,8 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/packages/')[0];
 const FILE = join(repo, 'engineering/14-operations/controls/flags.json');
 const scripts = join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts');
-export const id = 'controls/T1742';
-export const tests = ['controls/F239'];
+export const id = 'engineering/T1830';
+export const tests = ['engineering/F110'];
 export const title = 'KAAL\'s flags file is a flag file the library parses, every entry names a control whose record carries that exact id (capability and control), and each control has one flag name in the convention KAAL_<CAPABILITY>_<CONTROL>; a control of another capability with the same number is refused';
 // An enduring Case: it holds for the first file and for every later entry, flip or WIRE. What the first file held is acceptance evidence of C181, not a permanent rule.
 // The ids of the control records of the repository: the `id:` of each record, so `release/CTL40` is not `core/CTL40`.

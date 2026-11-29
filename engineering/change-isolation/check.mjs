@@ -194,7 +194,7 @@ export function appendedEntry(targetText, candidateText) {
  *   target's tip (base) and at the candidate (head); null when the path is absent there.
  * @returns {string[]} violations
  */
-export function check(paths, { ledger = [], facts, carried, attested } = {}) {
+export function check(paths, { ledger = [], facts, carried, attested, read = delivery && (() => delivery.readLocations(declaration)) } = {}) {
   const violations = [];
   const set = [...new Set(paths)].sort();
   let admitted = false;
@@ -227,9 +227,18 @@ export function check(paths, { ledger = [], facts, carried, attested } = {}) {
     else violations.push(...off);
   }
   if (paths.some((p) => GITHUB.test(p))) {
-    for (const p of paths) if (!GITHUB.test(p)) violations.push(`.github travels alone: ${p} is outside .github/`);
+    const companions = declaredCompanions(read);
+    for (const p of paths) if (!GITHUB.test(p) && !companions.has(p)) violations.push(`.github travels alone: ${p} is outside .github/`);
   }
   return violations;
+}
+
+/**
+ * The exact paths of the declared companions (release/C208): a retirement WIRE carries them (release/C206), so rule 1 does not call them outside .github.
+ * Fail closed: when the declaration or its reader cannot be reached there are none, and rule 1 reports them as before.
+ */
+function declaredCompanions(read) {
+  try { return new Set((read()?.companions ?? []).map((c) => c.path)); } catch { return new Set(); }
 }
 
 /**
