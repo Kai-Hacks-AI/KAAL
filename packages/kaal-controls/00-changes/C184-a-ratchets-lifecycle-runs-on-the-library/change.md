@@ -17,6 +17,21 @@ The library already judges a ratchet's whole life: `judgeRun` (a run), `judgeAdo
 
 Engineering's review of the DO found that `carriedChanges` throws a TypeError when the caller passes no `exists` function, while the adapter's rule is that anything unreadable or insufficient is never a pass. This amendment adds one assertion to T1747 (a missing `exists` means the Change does not exist, never a throw) and one sentence to F242. It changes no other Case, scope or sequencing. T1747 stays RED in the register until the DO.
 
+## PLAN amendment 2 (narrow): where the Cases live
+
+Engineering's C53 made `packages/kaal-controls` KAAL-free, with an enduring guard (T1825) that goes RED when a Case inside the package names an engineering file or CTL36. T1747 and T1748 name `packages/kaal-engineering/13-source/controls/ratchet-step.mjs` and release/CTL36's real files, so they are KAAL-subject Cases. The CPO placement decision D3 puts KAAL-specific Cases in `engineering/<capability>/`, not in `packages/`.
+
+This amendment changes where two Cases and one Requirement live, and no assertion:
+
+1. F242, T1747 and T1748 move from `packages/kaal-controls/02-requirements/F242-...` to `engineering/controls/02-requirements/F242-...`. The Case ids, titles, assertions and the `tests: controls/F242` link stay. The path each Case resolves its repository root from changes with the move (from the `/packages/` split to the `/engineering/` split); no other line of a Case changes.
+2. The library's own judgment stays covered where it is: `judgeRatchetStep` and its sibling Cases are in the package and do not move.
+3. The register: T1747 and T1748 are no longer listed because the DO renames them GREEN as before. Nothing in the register changes.
+4. The adapter `ratchet-step.mjs` stays in `packages/kaal-engineering/13-source/controls/`, where Engineering reviewed it. Whether a KAAL-specific adapter belongs in `engineering/controls/` under D3 is Engineering's placement call and a later Change; it is not decided here.
+5. The Case lane that runs `engineering/controls/02-requirements/**` is Engineering's Cases lane, which scans `engineering/<scope>/0n-*/**/T<n>.test.mjs`. Until the DO, nothing is parked there: the PLAN adds no red Case, so nothing parks as `.red.mjs`.
+6. Order: this Change does not promote before the Cases are in place, so main never holds a Case in the package that T1825 rejects, whichever of C53 and C184 promotes first. C53 is on main.
+
+DO addition (still not authorized by this amendment): the move above, T1747 and T1748 GREEN under Engineering's lane, T1825 GREEN, the package lane GREEN with two fewer Cases (136), and the mutations of the PLAN caught as before.
+
 ## DO
 
 Not authorized by this PLAN. On its merge into the collector `kaal/controls/ratchet-lifecycle`:
