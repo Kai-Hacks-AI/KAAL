@@ -5,7 +5,7 @@ const sections = (body) => {
   const preamble = [];
   let fenced = false;
   let commented = false;
-  for (const line of body.split('\n')) {
+  for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
     const m = !fenced && !commented ? /^## (.+)$/.exec(line) : null;
     if (m) out.push({ name: m[1], lines: [] });
     else if (out.length > 0) out[out.length - 1].lines.push(line);
