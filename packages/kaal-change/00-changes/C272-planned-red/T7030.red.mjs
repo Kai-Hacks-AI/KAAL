@@ -6,7 +6,7 @@ export const id = 'change/T7030';
 export const tests = ['change/G24'];
 export const closes = ['change/G24'];
 export const title = 'planned-red: a Hotfix, WIRE, Promotion or SYNC that changes the file is register-changed';
-const e = (n) => ({ id: `change/T${n}`, reference: `T${n}.red.mjs` });
+const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
   const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
