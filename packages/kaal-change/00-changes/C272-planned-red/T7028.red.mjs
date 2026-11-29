@@ -1,0 +1,17 @@
+// Case change/T7028 tests: change/G24
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { judgePlannedRed, judgeSteps } from '../../lib/planned-red.mjs';
+export const id = 'change/T7028';
+export const tests = ['change/G24'];
+export const closes = ['change/G24'];
+export const title = 'planned-red: a DO removes, an addition is a finding';
+const e = (n) => ({ id: `change/T${n}`, reference: `T${n}.red.mjs` });
+const kinds = (r) => r.findings.map((f) => f.kind);
+export function run() {
+  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  assert.equal(judgePlannedRed({ phase: 'DO', before: s([e(1), e(2)]), after: s([e(2)]) }).verdict, 'PASS');
+  assert.deepEqual(kinds(judgePlannedRed({ phase: 'DO', before: s([e(1)]), after: s([e(1), e(2)]) })), ['added-entry']);
+  assert.deepEqual(kinds(judgePlannedRed({ phase: 'DO', before: s([e(1)]), after: s([e(1)]) })), ['nothing-removed']);
+}
+test(id, () => run());
