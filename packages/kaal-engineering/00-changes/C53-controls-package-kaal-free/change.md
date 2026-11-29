@@ -39,3 +39,13 @@ The moved Cases are not new Cases; they arrive in the DO as moves with the same 
 ## Not in this Change
 
 Any WIRE, swap, flip, ruleset or required check; a change to a library function, to the flag file format or to the flags file; the package ledger; T1747, T1748 and the C184 Cases; publication.
+
+## DO (done)
+
+On the CPO's approval of the PLAN (#3214, 29 Nov 2026).
+
+- Moved with `git mv` into `packages/kaal-engineering/02-requirements`: F239 to F110, F240 to F111, F241 to F112 (notes), and T1742 to T1830, T1743 to T1831, T1744 to T1832, T1745 to T1833. The assertions are untouched: the diff of each Case is its header (`id`, `tests`) and nothing else. The notes changed only their ids, the Case ids they name and `serves` (now `engineering/I4`). The paths the Cases compute (`repo` from `/packages/`, the library's scripts, the flags file, the plain workflow sources) hold from the new place unchanged.
+- Reworded in the package, one sentence each and no obligation: A215 and F224 (the flags file is "beside the control records", no KAAL path), F227 (the adopter's workspaces lane), A5 (the adopter's own tooling).
+- T1825 was RED on the PLAN (eleven files) and is GREEN: the package names no KAAL path, real control or real flag outside its `00-changes` and `02-learnings`. It stays as the guard.
+- The four moved Cases are GREEN in their new place. Package lanes: kaal-controls `observed {"GREEN":132,"RED":0,"UNKNOWN":0}; held 0; findings 0`; kaal-engineering 89 tests, 0 failed. Nothing refers to the old ids outside the ledgers of C181 to C183.
+- Not here, as the PLAN says: the package ledger, T1747, T1748 and the C184 adapter Cases (Controls is amending C184 to author the KAAL-subject ones in `packages/kaal-engineering`, and holds its promotion until that lands), any WIRE, flip or ruleset.

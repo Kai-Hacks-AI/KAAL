@@ -1,4 +1,4 @@
-// Case controls/T1743 tests: controls/F239
+// Case engineering/T1831 tests: engineering/F110
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,8 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/packages/')[0];
 const FILE = join(repo, 'engineering/14-operations/controls/flags.json');
 const scripts = join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts');
-export const id = 'controls/T1743';
-export const tests = ['controls/F239'];
+export const id = 'engineering/T1831';
+export const tests = ['engineering/F110'];
 export const title = 'every entry of KAAL\'s flags file holds a value the library recognizes, and the file validates for each control at each place it names; a later flip to on or preventing is accepted and its effective state is told apart from the value, while an unknown value is refused';
 // An enduring Case: it follows the library's own values (`flagState`), never a list of its own, so a valid flip passes and a mistake does not.
 export async function run() {
