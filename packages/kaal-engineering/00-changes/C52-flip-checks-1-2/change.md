@@ -22,3 +22,14 @@ No WIRE, swap, ruleset, required check, retirement, other flip or record change;
 ## Ids
 
 C52, G142 and T1819 were checked against `main` and every remote branch on 29 Nov 2026. Core had assigned C186 and T1819 to Controls for this flip; the Case number T1819 stays, under Engineering's name, and Controls has released C186.
+
+## DO (done)
+
+On the CPO's approval of the PLAN (#3204), under the Owner's go of 29 Nov 2026.
+
+- `engineering/14-operations/controls/flags.json`: the `value` of the sixteen entries of `release/CTL37`, `release/CTL38`, `release/CTL39` and `release/CTL42` at Collecting, Hotfixing, Promoting and Wiring changed from `advisory` to `on`. The diff is sixteen lines removed and sixteen added, each only a `"value"` line. Compared entry by entry, the other twelve entries are equal (CTL23 four `advisory`, CTL40 and CTL41 four `on` each), the file still holds 28 entries and no name, control or place changed.
+- T1819 was RED on the PLAN (sixteen gaps) and is GREEN with the flip; it is acceptance evidence, not an enduring rule, so this DO removes it. T1744 and T1745 stay and are GREEN with the flip, as are T1742 and T1743.
+- `adoption-ready --root .` on this tree: `ready: 7 adopting entries, 4 stations each, every flag on and every record preventive`, exit 0 (before the flip: sixteen gaps).
+- Nothing reads the flag yet: no workflow or hook supplies `KAAL_FLAGS` for these entries before their swap WIREs, so the flip changes no behaviour today.
+- Mutations run on the flipped file, each caught by T1745: an `on` entry for `release/CTL23` at Promoting (its record declares detective); an `on` entry for a control with no record (`release/CTL99`); `Promoting:preventive` removed from the CTL37 record while its entry stays `on`. Each was reverted.
+- Nothing under `packages/kaal-controls` changed. No WIRE, swap, ruleset, retirement or other flip.
