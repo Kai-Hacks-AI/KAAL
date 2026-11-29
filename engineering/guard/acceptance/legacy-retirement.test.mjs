@@ -5,7 +5,6 @@
 //  - the same tree with the identity lines taken out of the successor fails with `lost:`, and so does a swap whose WIRE has not
 //    landed (its successor carries no identity yet), so the retirement of its legacy file is refused until it does;
 //  - with the legacy workflow and its successor both missing, the Cases fail, never skip.
-// A swap WIRE adds its legacy workflow to SWAPPED in the same pull request.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +16,10 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../..");
 const FIXTURE = JSON.parse(readFileSync(join(HERE, "fixtures", "check-identities.json"), "utf8"));
-const SWAPPED = ["promotion-source.yml"];
+const successorLines = (legacy) => readFileSync(join(REPO, ".github", "workflows", FIXTURE.successors[legacy]), "utf8").split(/\r?\n/).map((l) => l.trim());
+// A swap has landed when its successor, as installed, carries every identity line of its legacy workflow. This reads the
+// installed files, so a swap WIRE needs no edit here, and a sync of main cannot turn this file red.
+const SWAPPED = Object.keys(FIXTURE.successors ?? {}).filter((w) => FIXTURE.workflows[w].every((l) => successorLines(w).includes(l)));
 const PENDING = Object.keys(FIXTURE.successors ?? {}).filter((w) => !SWAPPED.includes(w));
 
 /** A copy of what the three Cases read, with a legacy workflow removed as its retirement removes it. */
@@ -47,6 +49,10 @@ const check = (root, expect) => {
 };
 
 describe("guard/N7, guard/A11: KAAL's Cases do not depend on an installed legacy workflow", () => {
+  it("guard/T1848 [guard/N7]: at least one swap has landed, so the positive and negative Cases below are not vacuous", () => {
+    assert.ok(SWAPPED.length > 0, "no successor carries its legacy identity");
+  });
+
   for (const legacy of SWAPPED) {
     it(`guard/T1848 [guard/N7, guard/A11]: with ${legacy} retired, its landed successor carries the identity and the Cases pass`, () => {
       check(without(legacy), (r) => assert.equal(r.status, 0, r.out.split("\n").filter((l) => /not ok|lost|ENOENT|neither/.test(l)).slice(0, 4).join(" | ")));

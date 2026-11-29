@@ -26,3 +26,7 @@ No WIRE, no ruleset edit, no retirement.
 ## Amendment
 
 The CPO held the DO (#3225): its Case manufactured the identity in the successor. The Case now uses the files as installed on main (the check 4 WIRE has landed, so promotion-source passes for real), adds a negative Case (successor without the identity fails with `lost:`) and a Case for each swap whose WIRE has not landed. A swap WIRE adds its legacy workflow to `SWAPPED` in its own pull request.
+
+## Derived swaps
+
+The list of landed swaps is no longer hand-kept: a swap has landed when its installed successor carries every identity line of its legacy workflow (guard/T1848). A sync of main that brings a swap WIRE no longer turns the Cases red, and a swap WIRE needs no edit here. The refusal, the negative strip and the both-missing Cases stay as approved.
