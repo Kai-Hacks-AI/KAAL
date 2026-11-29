@@ -23,6 +23,7 @@ export function plan(template, paths) {
     else if (CONCERN[top]) to = CASE.test(sub) ? `${CONCERN[top][0]}/test-cases/${sub}` : `${CONCERN[top][0]}/${CONCERN[top][1]}/${sub}`;
     else if (top === '04-test') to = `13-source/unit-tests/${sub}`;
     else if (top === '05-src') {
+      if (sub === 'AGENTS.md') { moves.push({ from: p, to: '13-source/AGENTS.md' }); continue; }
       const skill = /^skills\/[^/]+\/(.*)$/.exec(sub);
       if (!skill) { unplaced.push(p); continue; }
       to = skill[1].startsWith('scripts/') ? `13-source/scripts/${skill[1].slice('scripts/'.length)}` : `13-source/skill/${skill[1]}`;

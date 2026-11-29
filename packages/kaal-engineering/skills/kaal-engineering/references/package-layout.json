@@ -106,7 +106,9 @@
         "bin",
         "payload",
         "templates",
-        "docs"
+        "docs",
+        "build",
+        "kaal"
       ],
       "bass": {
         "skill": "Agent to Skill",
@@ -249,7 +251,9 @@
     "bin": "bin",
     "payload": "payload",
     "templates": "templates",
-    "docs": "docs"
+    "docs": "docs",
+    "kaal": "kaal",
+    "AGENTS.md": "AGENTS.md"
   },
   "rootTooling": [
     "tsconfig*.json",
