@@ -1,0 +1,39 @@
+# C220 change
+
+## Reason
+
+Masterplan decisions 1 and 2 (confirmed 29 Nov): no KAAL-to-KAAL dev dependencies; C178 is option A with B. Controls owns plain Cases and must not depend on Testing; the register and the observed-RED judgment belong to Engineering's placement. On main the package has one dev dependency, `kaal-testing: 0.0.1`, used by `test/lane.mjs` (`runCases`) and `test/lib/judge-lane.mjs` (`compareExpectations`), and by the register `test/plan-register.json` (schema `kaal-testing/expected-failures@1`). T1729 and T1735 assert the dependency. T12 already holds that the Skill does not mention kaal-testing, and T1735 holds that it is no runtime dependency.
+
+## PLAN
+
+1. Record the intent I53, the Requirement F248 and the Cases T1889 and T1890 (plain `.test.mjs`), enduring and RED now.
+   - T1889: no `devDependencies`, `peerDependencies` or `optionalDependencies` names a KAAL package; runtime dependencies name only Foundation or Hosting; no module of the package's scripts, library or tests imports another KAAL package.
+   - T1890: `npm test` is Node alone (`node ...`, no lane, no register, no KAAL name); over made-up Cases a passing Case passes, a failing Case fails the run, and a Case parked as `T<n>.red.mjs` is never run; and `test/lane.mjs`, `test/lib/judge-lane.mjs`, `test/lib/changes-of.mjs` and `test/plan-register.json` are gone.
+   - Both run GREEN against a scratch implementation (not committed): the four files removed, `F231`, `F232` and `F233` removed with them, the `test` script `node --test test/cases.test.mjs`, the dev dependency removed, T1729 amended: 98 GREEN, 0 RED. Without it the suite is 134 GREEN and these two RED. Mutations each caught: a dev dependency on a KAAL package (T1889, and T1729), an import of `kaal-testing` in a script (T1889), a peer dependency on another KAAL package (T1889), the test script back on the lane (T1890).
+2. The register lists T1889 and T1890. No script, workflow, record, flag or ruleset change in the PLAN. Core claimed T1891 and T1892 for this Change; they are not used.
+
+## PLAN amendment of an existing Case (named here, not silent)
+
+T1729 asserts today that the package's only dev dependency is `kaal-testing`. The DO changes that one line: the package has no dev dependency. The rest of T1729 is unchanged.
+
+## What moves out, and where it goes
+
+- **Moves to Engineering's placement (their PLAN, their Case home `engineering/controls/`):** the register and the observed-RED judgment. The lane runs the package's Cases through Testing, compares them to the register, and holds a PLAN's own Case RED while its Change is open. T1734 (the judge), T1735 (the lane) and T1736 (`changesOf`) test that machinery, so they move with it, rewritten for their new home and root. Their ids and what they hold stay.
+- **Stays in the package:** the Cases themselves, in the Case form (`id`, `tests`, `title`, `run`) that Testing's runner and the package's own `test/cases.test.mjs` both read; the PLAN-red convention (a PLAN parks its red Cases as `T<n>.red.mjs` and the DO renames them), which Engineering already uses.
+- **Order:** Engineering's lane lands first, so that no PLAN Case is ever held by nobody. Only then the DO of this Change removes the package's lane. A PLAN of the package opened between the two parks its Cases as `.red.mjs`.
+
+## DO
+
+Not authorized by this PLAN, and not before Engineering's lane for the package's Cases is on `main`. On its merge into the collector `kaal/controls/no-testing-dependency`:
+
+1. Remove `test/lane.mjs`, `test/lib/judge-lane.mjs`, `test/lib/changes-of.mjs` and `test/plan-register.json`; remove F231, F232 and F233 with T1734, T1735 and T1736 from the package (they are re-homed by Engineering); set the `test` script to `node --test test/cases.test.mjs`; remove the dev dependency and its entries in `package-lock.json`.
+2. Amend the one line of T1729. T1889 and T1890 GREEN, the package suite GREEN under plain Node.
+3. Evidence in `change.md`: what the package lost with the lane (the observed-RED check for its own PLANs, now Engineering's) and what it gained.
+
+## Not here
+
+The layout migration (a separate Change per the masterplan, which preserves dependencies), naming, and `skills/kaal-controls/scripts/registry.mjs` (a DEPRECATED shim that runs `git` itself, unpublished, with one caller, Engineering's `registry-run.mjs`; masterplan decision 4 says Hosting logic stays out of other packages, so moving its `filesAt` into Engineering is a small separate Change that Controls proposes to Engineering). No WIRE, flag, ruleset, workflow change or publish.
+
+## Order and ownership
+
+Controls owns this Change and the package side. Engineering owns the placement lane and the register. It queues behind the delivery promotions.
