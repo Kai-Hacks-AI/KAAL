@@ -4,7 +4,7 @@ Asked by Kai through the coordinator (29 Nov): KAAL's flags file belongs to KAAL
 
 ## What is true today (read from main, 29 Nov)
 
-Scanning the package outside `00-changes` and `02-learnings` for the names KAAL owns (the paths `engineering/14-operations`, `engineering/release-management`, `engineering/lanes` and `engineering/controls`, `packages/kaal-engineering`, the real control ids `release/CTL<n>` and `change/CTL<n>`, and the real flag names `KAAL_RELEASE_*`, `KAAL_CHANGE_*`) finds eleven files:
+Scanning the package outside `00-changes` and `02-learnings` for the names KAAL owns (the paths `engineering/14-operations`, `engineering/release-management`, `engineering/lanes` and `engineering/controls`, `packages/kaal-engineering`, the real control ids of other capabilities (`release`, `change`, `testing`, `hosting`, `guard`, `core`, `hotfix`, `engineering` followed by `/CTL<n>`; the package's own `controls/CTL1` to `CTL5` stay), the real flag names `KAAL_RELEASE_*` and `KAAL_CHANGE_*`, and the names KAAL's entries use: `KAAL_FLAGS`, `KAAL_STATION`, `KAAL_CONTROL_RECORD`) finds eleven files:
 
 | Files | What they are | Where they go |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Fixtures that use made-up names (`KAAL_X_Y`, `engineering/e/…`, `demo/CTL2`) a
 
 ## The design: three parts
 
-1. **The guard stays, and it moves home.** The four Cases keep their assertions (a body diff shows only the id, the title's package words and the paths); they become Engineering's, with new ids, because a Case is namespaced to its capability: T1742 becomes T1826, T1743 T1827, T1744 T1828, T1745 T1829, and F239, F240, F241 become F110, F111, F112, under `packages/kaal-engineering/02-requirements`. They read the same file; only their owner changes. They were GREEN and are GREEN, so this is a move and no new behaviour.
+1. **The guard stays, and it moves home.** The four Cases keep their assertions (a body diff shows only the id, the title's package words and the paths); they become Engineering's, with new ids, because a Case is namespaced to its capability: T1742 becomes T1830, T1743 T1831, T1744 T1832, T1745 T1833, and F239, F240, F241 become F110, F111, F112, under `packages/kaal-engineering/02-requirements`. They read the same file; only their owner changes. They were GREEN and are GREEN, so this is a move and no new behaviour.
 2. **The few sentences are reworded** in A215, F224, F227 and A5 (Controls' notes) so they say where an adopter keeps its file, with KAAL named nowhere. That is wording and carries no obligation, so it is not a change of any Case. Controls reviews it.
 3. **One enduring Case pins the result**: T1825, RED now, GREEN after the DO. It scans the package outside its ledger and retros for the names above and fails naming every file and name it finds. It is a guard for the product, not acceptance evidence: it stays, so a later change cannot reintroduce a KAAL name into the package unseen. It lives in Engineering, because the list of what is KAAL's is KAAL's.
 
@@ -26,8 +26,8 @@ Fixtures that use made-up names (`KAAL_X_Y`, `engineering/e/…`, `demo/CTL2`) a
 
 ## Design questions, with recommendations
 
-1. **The list of KAAL names in T1825.** Recommend exactly the list in "What is true today", kept as an array in the Case so Controls can extend it. Controls to confirm.
-2. **Moved Cases get new ids.** Recommend yes (namespaced per capability); the old ids T1742 to T1745 end with the move and nothing else refers to them (checked: only their own folders and the ledger of C181 to C183, which stays).
+1. **The list of KAAL names in T1825.** Controls confirmed it on 29 Nov and asked for two more patterns, now in it: the control ids of the other capabilities and the names KAAL's entries use. It is kept as an array in the Case so Controls can extend it.
+2. **Moved Cases get new ids.** Yes; T1826 to T1829 were also given to the drift PLANs of Release and Controls, so these take T1830 to T1833 (namespaced per capability); the old ids T1742 to T1745 end with the move and nothing else refers to them (checked: only their own folders and the ledger of C181 to C183, which stays).
 3. **The ledger.** Recommend leaving the package's `00-changes` and `02-learnings` as they are until after npmjs, as Kai said; T1825 does not scan them.
 
 ## What this Change pins (Case, plain `.test.mjs`, RED until the DO)

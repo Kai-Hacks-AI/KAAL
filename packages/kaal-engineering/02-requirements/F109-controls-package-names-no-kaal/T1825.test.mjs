@@ -9,7 +9,7 @@ export const title = 'the controls package names no KAAL path, real KAAL control
 // The names KAAL owns. Made-up names (KAAL_X_Y, engineering/e/..., demo/CTL2) are fixtures and are not here.
 export const KAAL_NAMES = [
   /engineering\/14-operations/, /engineering\/release-management/, /engineering\/lanes\//, /engineering\/controls\//, /packages\/kaal-engineering/,
-  /\b(release|change)\/CTL\d+/, /\bKAAL_(RELEASE|CHANGE)_[A-Z]/,
+  /\b(release|change|testing|hosting|guard|core|hotfix|engineering)\/CTL\d+/, /\bKAAL_(RELEASE|CHANGE)_[A-Z]/, /\bKAAL_(FLAGS|STATION|CONTROL_RECORD)\b/,
 ];
 const SKIPPED = new Set(['node_modules', '.git', '00-changes', '02-learnings']);
 const walk = (dir) => readdirSync(dir).flatMap((n) => (SKIPPED.has(n) ? [] : statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
