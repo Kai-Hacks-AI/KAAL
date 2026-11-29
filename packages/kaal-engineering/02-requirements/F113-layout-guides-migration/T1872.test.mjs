@@ -1,7 +1,7 @@
-// Case engineering/T1867 tests: engineering/F113
+// Case engineering/T1872 tests: engineering/F113
 import assert from 'node:assert/strict';
 import { GOOD, findings, judge, withManifest } from './fixture.mjs';
-export const id = 'engineering/T1867';
+export const id = 'engineering/T1872';
 export const tests = ['engineering/F113'];
 export const title = 'the check reads the manifest: a package that ships from anywhere but dist is a finding, a built one is not, a manifest that does not parse is not judged';
 export async function run() {

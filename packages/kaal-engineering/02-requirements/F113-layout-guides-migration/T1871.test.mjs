@@ -1,7 +1,7 @@
-// Case engineering/T1866 tests: engineering/F113
+// Case engineering/T1871 tests: engineering/F113
 import assert from 'node:assert/strict';
 import { GOOD, fixture, judge, findings } from './fixture.mjs';
-export const id = 'engineering/T1866';
+export const id = 'engineering/T1871';
 export const tests = ['engineering/F113'];
 export const title = 'the check says where an unnamed folder goes and what an old folder is now called, accepts the root tooling files, and says "no home yet" where there is none';
 export async function run() {

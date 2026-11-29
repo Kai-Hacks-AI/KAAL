@@ -1,7 +1,7 @@
-// Case engineering/T1868 tests: engineering/F113
+// Case engineering/T1873 tests: engineering/F113
 import assert from 'node:assert/strict';
 import { HOSTING, HOSTING_MOVES, fixture, judge, findings, tool, tracked } from './fixture.mjs';
-export const id = 'engineering/T1868';
+export const id = 'engineering/T1873';
 export const tests = ['engineering/F113'];
 export const title = 'layout-moves lists the moves of a hosting-shaped package and changes nothing; with --apply it moves each file and overwrites none, and the check then has nothing the layout does not have';
 export async function run() {

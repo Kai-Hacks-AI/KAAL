@@ -19,7 +19,7 @@ Asked by Kai through the coordinator (29 Nov): plan the reference amendment behi
 
 ## The pilot
 
-Hosting is first and already builds `dist`. Its migration Change, planned by Hosting with Engineering consulting, runs `layout-moves.mjs` (dry run, then apply), `check-layout.mjs` and `check-references.mjs`, and Hosting's Cases move with their assertions unchanged. This Change shows the guide on a hosting-shaped fixture (T1868) and the dry run on the real hosting tree as evidence at the DO, not as a Case, since it changes when Hosting migrates. If hosting finds something the guide missed, that is a PLAN amendment here before the second package starts.
+Hosting is first and already builds `dist`. Its migration Change, planned by Hosting with Engineering consulting, runs `layout-moves.mjs` (dry run, then apply), `check-layout.mjs` and `check-references.mjs`, and Hosting's Cases move with their assertions unchanged. This Change shows the guide on a hosting-shaped fixture (T1873) and the dry run on the real hosting tree as evidence at the DO, not as a Case, since it changes when Hosting migrates. If hosting finds something the guide missed, that is a PLAN amendment here before the second package starts.
 
 ## Design questions, with recommendations
 
@@ -30,11 +30,11 @@ Hosting is first and already builds `dist`. Its migration Change, planned by Hos
 
 ## What this Change pins (Cases, plain `.test.mjs`, RED until the DO)
 
-- T1865: the reference carries the settled points as data (`13-source` children, `distMap`, root tooling names, `homes`, `legacy`).
-- T1866: the check names a home for each unnamed folder, the new name for each legacy folder, accepts root tooling files, and says "no home yet" where there is none.
-- T1867: the check reads the manifest: a package that ships from the root is a finding, a built one is not, an unparseable manifest is not judged.
-- T1868: `layout-moves.mjs` on a hosting-shaped fixture lists the moves, changes nothing as a dry run, applies them without overwriting, and leaves the check with no "does not have" finding.
-- T1869: `check-references.mjs` lists the files that reach into a package by path, ignores imports by name, the package's own files and Markdown, and exits 1 when it finds any.
+- T1870: the reference carries the settled points as data (`13-source` children, `distMap`, root tooling names, `homes`, `legacy`).
+- T1871: the check names a home for each unnamed folder, the new name for each legacy folder, accepts root tooling files, and says "no home yet" where there is none.
+- T1872: the check reads the manifest: a package that ships from the root is a finding, a built one is not, an unparseable manifest is not judged.
+- T1873: `layout-moves.mjs` on a hosting-shaped fixture lists the moves, changes nothing as a dry run, applies them without overwriting, and leaves the check with no "does not have" finding.
+- T1874: `check-references.mjs` lists the files that reach into a package by path, ignores imports by name, the package's own files and Markdown, and exits 1 when it finds any.
 
 ## Cases this Change amends (a Case change is a PLAN amendment)
 

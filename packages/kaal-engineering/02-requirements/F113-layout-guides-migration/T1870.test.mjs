@@ -1,7 +1,7 @@
-// Case engineering/T1865 tests: engineering/F113
+// Case engineering/T1870 tests: engineering/F113
 import assert from 'node:assert/strict';
 import { reference, template, text } from './fixture.mjs';
-export const id = 'engineering/T1865';
+export const id = 'engineering/T1870';
 export const tests = ['engineering/F113'];
 export const title = 'the reference carries the settled points as data: the children of 13-source, where each lands in dist, the root tooling files, the home of each unnamed folder, the new name of each old one';
 export async function run() {

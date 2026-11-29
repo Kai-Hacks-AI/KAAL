@@ -1,10 +1,10 @@
-// Case engineering/T1869 tests: engineering/F113
+// Case engineering/T1874 tests: engineering/F113
 import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fixture, tool } from './fixture.mjs';
-export const id = 'engineering/T1869';
+export const id = 'engineering/T1874';
 export const tests = ['engineering/F113'];
 export const title = 'check-references lists the files outside a package that reach into it by path, and not imports by name, the package\'s own files, other packages or Markdown; it ends non-zero when it finds any';
 export async function run() {
