@@ -32,7 +32,7 @@ Review of this PLAN (CPO, after the Owner's alignment on small controls) superse
 - **Operational evidence:** a run cancelled by a newer event of the same pull request, read from the run list after the corrective WIRE. It joins the 5 preventive runs the retirement of check 2 waits for.
 - **Stations and flags:** it declares the four stations of its peers (Collecting, Hotfixing, Promoting, Wiring) as preventive. It has no judging entry of its own, so it adds no flag and no `flags.json` row in this Change; whether it ever needs one is Engineering's decision (flags are Engineering's) and is not made here.
 - **Independence:** CTL37, CTL38 and CTL39 stay as they are. No new strategy, and no broad execution-integrity control: this one is only about the newest event.
-- **Record evidence line:** the record's `evidence` line declares the kinds the control library asks of a control. The DO writes it only with what exists (T1900 as fixture; the run list as real evidence after the WIRE) and says so in the record; nothing is claimed that is not there.
+- **Record evidence line:** the `evidence` line is the minimum the control asks for (controls/F30), which a preventive control declares with a fixture, a real and a real-failure kind and at least two real runs: `[fixture:1, real:2, provoked:1:fail]`. The control stays `designed` until two real cancelled runs of the installed corrected workflow exist, which needs its WIRE; the record says so.
 
 ## Case (executable draft, RED today)
 `T1900.red.mjs` in this folder; the DO renames it to `T1900.test.mjs` unchanged.
