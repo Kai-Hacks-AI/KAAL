@@ -1,4 +1,4 @@
-// Case release/T1181 tests: CTL23
+// Case release/T1181 tests: CTL23. Amended by release/C203: the record equals its draft plus the one stations line. Executable draft of the amended Case: the DO replaces T1181.test.mjs with this file, unchanged. RED today: the record has no stations line.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -17,7 +17,7 @@ const DECL = 'engineering/release-management/03-architecture/A67-delivery-locati
 const put = (dir, rel, from) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(repo, from ?? rel), join(dir, rel)); };
 export const id = 'release/T1181';
 export const tests = ['release/CTL23'];
-export const title = 'the finder lists release/CTL23 as a detective control that has release/I53, equal to its draft';
+export const title = 'the finder lists release/CTL23 as a detective control that has release/I53, equal to its draft plus the declaration of its stations';
 export async function run() {
   assert.ok(existsSync(FINDER), 'the finder is absent');
   const out = JSON.parse(execFileSync(process.execPath, [FINDER, RM], { encoding: 'utf8' }));
@@ -29,5 +29,7 @@ export async function run() {
   assert.equal(c.title, 'verify Delivery');
   const real = join(RM, '04-controls/CTL23-verify-delivery/CTL23.md');
   assert.ok(existsSync(real), 'CTL23.md is absent');
-  assert.equal(readFileSync(real, 'utf8'), `${draft('CTL23.md')}\n`, 'CTL23.md differs from the draft');
+  // release/C203 (amendment): the record is its draft plus the one declaration line of the stations; nothing else of it differs.
+  const stations = 'stations: [Collecting:detective, Hotfixing:detective, Promoting:detective, Wiring:detective]';
+  assert.equal(readFileSync(real, 'utf8'), `${draft('CTL23.md').replace(/\n(evidence:)/, `\n${stations}\n$1`)}\n`, 'CTL23.md differs from its draft plus the stations line');
 }

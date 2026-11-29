@@ -5,6 +5,7 @@ description: It reveals whether what is proposed to a lineage is a valid synchro
 type: preventive
 status: designed
 has: [release/I50]
+stations: [Collecting:preventive, Hotfixing:preventive, Promoting:preventive, Wiring:preventive]
 evidence: [fixture:2, real:2, provoked:1:fail]
 ---
 # release/CTL38 verify Synchronization
