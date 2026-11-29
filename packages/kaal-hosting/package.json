@@ -1,7 +1,7 @@
 {
   "name": "@kaihacksai/kaal-hosting",
   "version": "0.0.1",
-  "description": "KAAL Hosting: the host-facing KAAL Extension. It provides the filesystem operations and guarantees KAAL needs on Linux, Windows and macOS.",
+  "description": "KAAL Hosting: the host-facing KAAL Capability. It provides the filesystem operations and guarantees KAAL needs on Linux, Windows and macOS.",
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -4,7 +4,7 @@
 npm install @kaihacksai/kaal-hosting
 ```
 
-KAAL Hosting is the host-facing KAAL Extension: it enables KAAL to operate within its host environment. It provides the filesystem operations KAAL needs and the running of installed commands, with the same guarantees on Linux, Windows and macOS. Anything above Hosting states the operation it needs; how the host realizes it is Hosting's concern. Hosting knows paths, bytes and commands only; what the files mean is KAAL Core's concern.
+KAAL Hosting is the host-facing KAAL Capability: it enables KAAL to operate within its host environment. It provides the filesystem operations KAAL needs and the running of installed commands, with the same guarantees on Linux, Windows and macOS. Anything above Hosting states the operation it needs; how the host realizes it is Hosting's concern. Hosting knows paths, bytes and commands only; what the files mean is KAAL Core's concern.
 
 Hosting is also KAAL's one operating-system boundary. It ships a conformance suite that finds where any other capability's code or tests couple to a particular platform instead of going through Hosting.
 
