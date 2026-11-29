@@ -1,5 +1,5 @@
 {
-  "schema": "kaal-engineering/expected-red@1",
+  "schema": "kaal-change/planned-red@1",
   "expected": [
     {
       "id": "test/cases.test.mjs > Cases > 02-requirements/F248-plain-cases-and-no-kaal-dependency/T1889.test.mjs",
