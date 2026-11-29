@@ -1,25 +1,4 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F245-drift-is-judged-planned-and-corrected/T1834.test.mjs",
-      "reference": "controls/C187"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F245-drift-is-judged-planned-and-corrected/T1835.test.mjs",
-      "reference": "controls/C187"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F245-drift-is-judged-planned-and-corrected/T1836.test.mjs",
-      "reference": "controls/C187"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F245-drift-is-judged-planned-and-corrected/T1837.test.mjs",
-      "reference": "controls/C187"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F245-drift-is-judged-planned-and-corrected/T1838.test.mjs",
-      "reference": "controls/C187"
-    }
-  ]
+  "expected": []
 }
