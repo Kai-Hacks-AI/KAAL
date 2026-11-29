@@ -1,4 +1,4 @@
-// Case controls/T1744 tests: controls/F240
+// Case engineering/T1832 tests: engineering/F111
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,8 +7,8 @@ const repo = fileURLToPath(import.meta.url).split('/packages/')[0];
 const FILE = join(repo, 'engineering/14-operations/controls/flags.json');
 const SOURCES = join(repo, 'engineering/release-management/05-src/wiring/workflows');
 const scripts = join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts');
-export const id = 'controls/T1744';
-export const tests = ['controls/F240'];
+export const id = 'engineering/T1832';
+export const tests = ['engineering/F111'];
 export const title = 'every control record a plain workflow source of release names with KAAL_CONTROL_RECORD has a flag entry, identified by the record\'s own id, at every station a target can have (the answers of stationOf), and a control missing at one station is refused naming both';
 // An enduring Case: it follows the sources and the station mapping, never a list of its own, so a later entry, flip or swap does not break it.
 export function missing(records, entries, stations) {
