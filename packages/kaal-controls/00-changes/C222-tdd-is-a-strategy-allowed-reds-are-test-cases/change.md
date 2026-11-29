@@ -39,3 +39,7 @@ The pattern is `<kind>-red`: planned, accepted, known, regression, each stored a
 ## Order
 
 Behind the delivery promotions (check 4 chain, C215, C216). C220 and Engineering's lane are independent of it. It lands before Controls publishes to npmjs.
+
+## DO evidence
+
+Added `scripts/tdd.mjs` (pure), the `strategy: tdd` and `allows:` declaration in `scripts/lib/find-controls.mjs`, and `references/tdd.md`. T1896 to T1899 are GREEN, and their four entries left `planned-red.json` and the temporary mirror `test/plan-register.json` together, so both are empty again. The package lane reports GREEN 138, RED 0, UNKNOWN 0, held 0, findings 0. The ratchet judges as before, no existing control, baseline, workflow or flag changed, and no Case was changed after the PLAN. Not done here: the ratchet's move to accepted-red Cases (CTL36, a WIRE with its own go) and Engineering's lane converging onto this judge (a separate follow-up Change).
