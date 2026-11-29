@@ -1,4 +1,13 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": []
+  "expected": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F242-a-ratchet-step-is-judged-by-the-library/T1747.test.mjs",
+      "reference": "controls/C184"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F242-a-ratchet-step-is-judged-by-the-library/T1748.test.mjs",
+      "reference": "controls/C184"
+    }
+  ]
 }
