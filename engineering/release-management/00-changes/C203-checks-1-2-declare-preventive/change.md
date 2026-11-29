@@ -35,8 +35,15 @@ The Owner settled that check 1's delivery rule (CTL23) stays detective: it revea
 - **T1804 and T1805 are amended in this PLAN** (CTL23 expects `detective`; the permanent behavior Case leaves CTL23 to T1814). The DO renames them unchanged.
 - Nothing else widens: no flag file, flag value, entry or workflow changes; the swap 1 flip and WIRE stay the Owner's separate gos.
 
+## Amendment 2: the carried Case T1181
+release/T1181 (CTL23's own Case) pins `CTL23.md` byte for byte to its draft in release/C101. That is a pin of the record text, and this Change adds one line to that record by design, so the Case cannot stay as it is. It was missed in the PLAN and found by `Engineering` on the DO. Its migration, in order:
+1. **The behavior stays.** The finder still lists CTL23 as a detective control that has release/I53, titled `verify Delivery`; nothing of that changes.
+2. **The pin follows the declaration.** The amended Case asserts that the record equals its draft plus the one `stations:` line of this Change, in front of `evidence:`. It is in this folder as `T1181.red.mjs`, an executable draft that fails today (the record has no stations line) and passes against the record of the DO (checked, not committed).
+3. **The DO replaces `T1181.test.mjs` with that draft, unchanged**, in the same folder as before (`04-controls/CTL23-verify-delivery/`), keeping the id release/T1181. The draft is the Case; the DO moves it.
+4. The C101 draft itself is a historical record and is not edited. T1186 and the other Cases of CTL23 do not read the record text and are not touched. The checks of the other four records pin no record text.
+
 ## DO
-The one line in each of the five records (CTL23's is `detective`), the detective rule in `adoption-ready.mjs`, and the retirement of T1802 as above. The four Cases are already in the PLAN as drafts; the DO renames them to `.test.mjs`, unchanged. Nothing else.
+The one line in each of the five records (CTL23's is `detective`), the detective rule in `adoption-ready.mjs`, the retirement of T1802 as above, and the replacement of `T1181.test.mjs` by its amended draft. The four Cases are already in the PLAN as drafts (and T1181 as the amended Case of CTL23); the DO renames them to `.test.mjs`, unchanged. Nothing else.
 
 ## After it
 ACT, PROMOTION. Then, on the Owner's separate go and in this order, per check: the instance's flags (`advisory`, then `on`) and the swap WIRE, after `adoption-ready` for `branching-plain.yml` (swap 2) or `change-isolation-plain.yml` (swap 1) is clean on main.
