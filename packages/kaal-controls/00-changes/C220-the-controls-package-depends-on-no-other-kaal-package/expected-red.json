@@ -1,0 +1,11 @@
+{
+  "schema": "kaal-engineering/expected-red@1",
+  "expected": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F248-plain-cases-and-no-kaal-dependency/T1889.test.mjs"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F248-plain-cases-and-no-kaal-dependency/T1890.test.mjs"
+    }
+  ]
+}
