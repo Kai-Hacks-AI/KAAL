@@ -5,7 +5,7 @@ import { judgePlannedRed, judgeSteps } from '../../lib/planned-red.mjs';
 export const id = 'change/T7029';
 export const tests = ['change/G24'];
 export const closes = ['change/G24'];
-export const title = 'planned-red: an ACT with a non-empty list is open-entry';
+export const title = 'planned-red: an ACT with a non-empty list is open-entry and one that clears its own register is register-changed';
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
@@ -15,5 +15,8 @@ export function run() {
   const r = judgePlannedRed({ phase: 'ACT', before: s([e(1)]), after: s([e(1)]) });
   assert.deepEqual(kinds(r), ['open-entry']);
   assert.match(r.message, /T1/);
+  const cleared = judgePlannedRed({ phase: 'ACT', before: s([e(1)]), after: s([]) });
+  assert.deepEqual(kinds(cleared), ['register-changed'], 'an ACT cannot clear its own register');
+  assert.equal(cleared.verdict, 'FAIL');
 }
 test(id, () => run());
