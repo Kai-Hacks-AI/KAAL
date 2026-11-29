@@ -11,9 +11,9 @@ export const title = 'the lane judge accepts a Case that a Change expects RED on
 const CASE = '02-requirements/F9-x/T9.test.mjs';
 const t = (name, actual) => ({ id: `f.test.mjs > ${name}`, file: 'f.test.mjs', actual });
 const report = (tests, problems = []) => ({ schema: 'kaal-testing/run-report@1', tests, diagnostics: [], execution: { complete: problems.length === 0, files: ['f.test.mjs'], problems } });
-// The register is what the Changes hold: each Change carries its own expected ids.
-const register = (...ids) => [{ id: 'controls/C900', open: true, cases: [CASE], expected: ids.map((i) => `f.test.mjs > ${i}`) }];
-const OPEN = [{ id: 'controls/C900', open: true, cases: [CASE], expected: [] }];
+// The register is what the Changes hold: each Change carries the ids it plans RED.
+const register = (...ids) => [{ id: 'controls/C900', open: true, cases: [CASE], planned: ids.map((i) => `f.test.mjs > ${i}`) }];
+const OPEN = [{ id: 'controls/C900', open: true, cases: [CASE], planned: [] }];
 export async function run() {
   assert.ok(existsSync(FILE), 'engineering/placement/lane/judge-lane.mjs is absent');
   assert.doesNotMatch(readFileSync(FILE, 'utf8'), /from ['"]node:/, 'the judge imports a platform module, so it is not pure');
@@ -30,8 +30,8 @@ export async function run() {
   assert.deepEqual(finds(judge([t(CASE, 'RED'), t('x', 'UNKNOWN')], register(CASE))), ['unknown:f.test.mjs > x'], 'an unregistered UNKNOWN is found');
   const inc = judge([t(CASE, 'RED')], register(CASE), { problems: [{ file: 'f.test.mjs', kind: 'timeout', detail: 'x' }] });
   assert.equal(inc.ok, false); assert.ok(inc.findings.includes('incomplete'), 'an incomplete run is found');
-  const closed = judge([t(CASE, 'RED')], register(CASE), { changes: [{ id: 'controls/C900', open: false, cases: [CASE], expected: [`f.test.mjs > ${CASE}`] }] });
+  const closed = judge([t(CASE, 'RED')], register(CASE), { changes: [{ id: 'controls/C900', open: false, cases: [CASE], planned: [`f.test.mjs > ${CASE}`] }] });
   assert.equal(closed.ok, false); assert.deepEqual(closed.findings, [`closed:f.test.mjs > ${CASE}`], 'an entry still held by a Change that has its ACT is found');
-  const foreign = judge([t(CASE, 'RED')], register(CASE), { changes: [{ id: 'controls/C900', open: true, cases: ['02-requirements/F8-y/T8.test.mjs'], expected: [`f.test.mjs > ${CASE}`] }] });
+  const foreign = judge([t(CASE, 'RED')], register(CASE), { changes: [{ id: 'controls/C900', open: true, cases: ['02-requirements/F8-y/T8.test.mjs'], planned: [`f.test.mjs > ${CASE}`] }] });
   assert.deepEqual(foreign.findings, [`foreign:f.test.mjs > ${CASE}`], 'an entry for a Case that does not belong to its Change is found');
 }
