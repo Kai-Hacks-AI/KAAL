@@ -11,7 +11,9 @@
     { "path": "package-lock.json", "what": "the root lockfile; generated, judged by comparison with what the solution declares", "wirable": false }
   ],
   "companions": [
-    { "path": "engineering/release-management/04-controls/CTL20-gate-verify-triggers/baseline.json", "shape": "baseline-list", "what": "the ratchet baseline of verify Triggers (release/CTL20): the installed pull_request_target workflows; a retirement WIRE carries the removal of its own entry" },
-    { "path": "engineering/release-management/04-controls/CTL20-gate-verify-triggers/history.jsonl", "shape": "history-line", "what": "the history of that baseline: a retirement WIRE carries exactly one appended line" }
+    { "path": "engineering/release-management/04-controls/CTL20-gate-verify-triggers/baseline.json", "shape": "baseline-list", "ratchet": "CTL20", "what": "the ratchet baseline of verify Triggers (release/CTL20): the installed pull_request_target workflows; a retirement WIRE carries the removal of its own entry" },
+    { "path": "engineering/release-management/04-controls/CTL20-gate-verify-triggers/history.jsonl", "shape": "history-line", "ratchet": "CTL20", "what": "the history of that baseline: a retirement WIRE carries exactly one appended line" },
+    { "path": "engineering/release-management/04-controls/CTL36-verify-workflow-names/baseline.json", "shape": "baseline-keyed", "ratchet": "CTL36", "what": "the ratchet baseline of verify Workflow names (release/CTL36): entries <path>:<rule> of the installed workflows; a retirement WIRE carries the removal of every entry of its own target" },
+    { "path": "engineering/release-management/04-controls/CTL36-verify-workflow-names/history.jsonl", "shape": "history-line", "ratchet": "CTL36", "what": "the history of that baseline: a retirement WIRE carries exactly one appended line" }
   ]
 }
