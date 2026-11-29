@@ -1,0 +1,21 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "expected": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F249-allowed-reds-are-judged-by-one-judge/T1896.test.mjs",
+      "reference": "controls/C222"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F249-allowed-reds-are-judged-by-one-judge/T1897.test.mjs",
+      "reference": "controls/C222"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F249-allowed-reds-are-judged-by-one-judge/T1898.test.mjs",
+      "reference": "controls/C222"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F249-allowed-reds-are-judged-by-one-judge/T1899.test.mjs",
+      "reference": "controls/C222"
+    }
+  ]
+}
