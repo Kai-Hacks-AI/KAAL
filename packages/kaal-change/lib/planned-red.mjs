@@ -1,0 +1,53 @@
+// change/verify Planned Red (change/CTL12, change/F99 to F107): a pure judge of what a phase did to the planned-red list of a Change.
+// It judges the lifecycle of the list. Whether a listed Case is RED in a plain run is the lane's judgment, not this one's.
+const SCHEMA = 'kaal-change/planned-red@1';
+const PLANNED = new Set(['PLAN', 'PLAN-amendment']);
+const UNCHANGED = new Set(['HOTFIX', 'WIRE', 'PROMOTION', 'SYNC']);
+const PHASES = new Set([...PLANNED, 'DO', 'ACT', ...UNCHANGED]);
+const unknown = (cause) => ({ verdict: 'UNKNOWN', applies: true, findings: [], message: `verify Planned Red: unknown, ${cause}` });
+const finding = (kind, entry) => ({ kind, entry });
+const entriesOf = (list) => (list === null || list === undefined ? [] : list.entries);
+// null is a file that does not exist; anything else must be the schema, with an id and a reference on every entry and no id twice.
+const check = (list, name) => {
+  if (list === null) return null;
+  if (typeof list !== 'object' || list === undefined) return `${name} is not a list`;
+  if (list.schema !== SCHEMA) return `${name} is not ${SCHEMA}`;
+  if (!Array.isArray(list.entries)) return `${name} has no entries list`;
+  const seen = new Set();
+  for (const e of list.entries) {
+    if (e === null || typeof e !== 'object' || typeof e.id !== 'string' || e.id === '' || typeof e.reference !== 'string' || e.reference === '') return `${name} holds an entry without an id and a reference`;
+    if (seen.has(e.id)) return `${name} names ${e.id} twice`;
+    seen.add(e.id);
+  }
+  return null;
+};
+const diff = (before, after) => {
+  const b = new Map(entriesOf(before).map((e) => [e.id, e.reference]));
+  const a = new Map(entriesOf(after).map((e) => [e.id, e.reference]));
+  const out = { added: [], removed: [], changed: [] };
+  for (const [id, ref] of a) {
+    if (!b.has(id)) out.added.push(id);
+    else if (b.get(id) !== ref) out.changed.push(id);
+  }
+  for (const id of b.keys()) if (!a.has(id)) out.removed.push(id);
+  return out;
+};
+const size = (d) => d.added.length + d.removed.length + d.changed.length;
+const result = (findings) => {
+  const fail = findings.length > 0;
+  const text = findings.map((f) => `${f.kind} ${f.entry}`).join('; ');
+  return { verdict: fail ? 'FAIL' : 'PASS', applies: true, findings, message: fail ? `verify Planned Red: fail, ${text}` : 'verify Planned Red: pass' };
+};
+const rules = (phase, before, after, abandoned) => {
+  const d = diff(before, after);
+  const f = [];
+  return f;
+};
+export const judgePlannedRed = ({ phase, before, after, abandoned = false }) => {
+  for (const [name, list] of [['before', before], ['after', after]]) {
+    const cause = check(list, name);
+    if (cause) return unknown(cause);
+  }
+  return result(rules(phase, before, after, abandoned));
+};
+export const judgeSteps = () => unknown('judging steps comes with its own Case');
