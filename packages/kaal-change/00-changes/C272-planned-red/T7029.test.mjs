@@ -15,6 +15,7 @@ export function run() {
   const r = judgePlannedRed({ phase: 'ACT', before: s([e(1)]), after: s([e(1)]) });
   assert.deepEqual(kinds(r), ['open-entry']);
   assert.match(r.message, /T1/);
+  for (const [b, a] of [[null, s([])], [s([]), null]]) assert.deepEqual(kinds(judgePlannedRed({ phase: 'ACT', before: b, after: a })), ['register-changed'], 'an ACT cannot create or delete the file');
   const cleared = judgePlannedRed({ phase: 'ACT', before: s([e(1)]), after: s([]) });
   assert.deepEqual(kinds(cleared), ['register-changed'], 'an ACT cannot clear its own register');
   assert.equal(cleared.verdict, 'FAIL');

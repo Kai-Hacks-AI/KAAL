@@ -32,6 +32,8 @@ const diff = (before, after) => {
   for (const id of b.keys()) if (!a.has(id)) out.removed.push(id);
   return out;
 };
+// The file is a fact too: absent and empty are not the same, so a phase that leaves the list as it is may not create or delete the file.
+const presence = (before, after) => ((before === null) === (after === null) ? [] : [finding('register-changed', before === null ? 'created' : 'deleted')]);
 const size = (d) => d.added.length + d.removed.length + d.changed.length;
 const result = (findings) => {
   findings.sort((x, y) => (`${x.kind}:${x.entry}` < `${y.kind}:${y.entry}` ? -1 : `${x.kind}:${x.entry}` > `${y.kind}:${y.entry}` ? 1 : 0));
@@ -54,10 +56,12 @@ const rules = (phase, before, after, abandoned) => {
     }
   }
   if (phase === 'ACT') {
+    f.push(...presence(before, after));
     if (size(d) > 0) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
-    else for (const e of entriesOf(after)) f.push(finding('open-entry', e.id));
+    else if (f.length === 0) for (const e of entriesOf(after)) f.push(finding('open-entry', e.id));
   }
   if (UNCHANGED.has(phase)) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
+  if (UNCHANGED.has(phase)) f.push(...presence(before, after));
   return f;
 };
 export const judgePlannedRed = ({ phase, before, after, abandoned = false } = {}) => {

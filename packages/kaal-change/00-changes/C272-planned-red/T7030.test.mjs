@@ -14,6 +14,7 @@ export function run() {
     assert.equal(judgePlannedRed({ phase, before: s([e(1)]), after: s([e(1)]) }).verdict, 'PASS');
     assert.equal(judgePlannedRed({ phase, before: null, after: null }).verdict, 'PASS');
     assert.deepEqual(kinds(judgePlannedRed({ phase, before: null, after: s([e(1)]) })), ['register-changed']);
+    for (const [b, a] of [[null, s([])], [s([]), null]]) assert.deepEqual(kinds(judgePlannedRed({ phase, before: b, after: a })), ['register-changed'], 'the file is neither created nor deleted');
     assert.deepEqual(kinds(judgePlannedRed({ phase, before: s([e(1)]), after: s([]) })), ['register-changed']);
   }
 }
