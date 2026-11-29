@@ -1,16 +1,26 @@
 // change/verify Body (change/CTL11, change/F94, change/F95): a pure judge of the body of a pull request against the declaration of its type.
-const headings = (body) => body.split('\n').flatMap((line) => { const m = /^## (.+)$/.exec(line); return m ? [m[1]] : []; });
+const sections = (body) => {
+  const out = [];
+  for (const line of body.split('\n')) {
+    const m = /^## (.+)$/.exec(line);
+    if (m) out.push({ name: m[1], lines: [] });
+    else if (out.length > 0) out[out.length - 1].lines.push(line);
+  }
+  return out.map((s) => ({ name: s.name, text: s.lines.join('\n').replace(/<!--[\s\S]*?-->/g, '').trim() }));
+};
 const key = (f) => `${f.kind}:${f.chapter ?? ''}`;
 
 export function verifyBody({ type, body, declarations }) {
   const declared = declarations.find((d) => d.type === type).chapters.map((c) => c.name);
-  const found = headings(body);
+  const parts = sections(body);
+  const found = parts.map((p) => p.name);
   const findings = [];
   for (const name of declared) {
     const count = found.filter((n) => n === name).length;
     if (count === 0) findings.push({ kind: 'missing-chapter', chapter: name });
     if (count > 1) findings.push({ kind: 'repeated-chapter', chapter: name });
   }
+  for (const name of declared) if (parts.find((p) => p.name === name)?.text === '') findings.push({ kind: 'empty-chapter', chapter: name });
   for (const name of new Set(found)) if (!declared.includes(name)) findings.push({ kind: 'extra-chapter', chapter: name });
   const seen = [...new Set(found.filter((n) => declared.includes(n)))];
   const expected = declared.filter((n) => seen.includes(n));
