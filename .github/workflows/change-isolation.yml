@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   change-isolation:
-    name: Change Isolation
+    name: Change Isolation (legacy pull_request_target)
     runs-on: ubuntu-latest
     steps:
       - name: Check out the default branch
