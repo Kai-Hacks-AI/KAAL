@@ -17,7 +17,7 @@ export async function run() {
     f('00-changes/C900-a/C900.md', '---\nid: controls/C900\nimplements: [controls/I9]\n---\n'),
     f('00-changes/C901-b/C901.md', '---\nid: controls/C901\nimplements: [controls/I8]\n---\n'),
     f('00-changes/C901-b/act.md', 'done\n'),
-    f('00-changes/C900-a/register.json', JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [{ id: 't.test.mjs > Cases > 02-requirements/F9-x/T9.test.mjs', reference: 'controls/C900' }] })),
+    f('00-changes/C900-a/expected-red.json', JSON.stringify({ schema: 'kaal-engineering/expected-red@1', expected: [{ id: 't.test.mjs > Cases > 02-requirements/F9-x/T9.test.mjs' }] })),
     f('02-requirements/F9-x/F9.md', '---\nid: controls/F9\nserves: [controls/I9]\n---\n'),
     f('02-requirements/F9-x/T9.test.mjs', "export const tests = ['controls/F9'];\n"),
     f('02-requirements/F8-y/F8.md', '---\nid: controls/F8\nserves: [controls/I8]\n---\n'),
@@ -30,8 +30,7 @@ export async function run() {
   assert.deepEqual(changesOf([]), [], 'no Change files, no Changes');
   const moved = changesOf(files.map((x) => ({ ...x, path: x.path.replace(/^00-changes\//, '01-changes/') })));
   assert.deepEqual(moved, changesOf(files), 'the Changes folder after the layout migration (01-changes) reads the same as 00-changes');
-  assert.throws(() => changesOf([files[0], f('00-changes/C900-a/register.json', '{')]), /register\.json/, 'a register that is not JSON is refused, never read as empty');
-  assert.throws(() => changesOf([files[0], f('00-changes/C900-a/register.json', JSON.stringify({ schema: 'kaal-engineering/other@1', expected: [] }))]), /register\.json/, 'a register of another schema is refused');
-  assert.throws(() => changesOf([files[0], f('00-changes/C900-a/register.json', JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [{ id: 'x', reference: 'controls/C901' }] }))]), /register\.json/, 'an entry that names another Change than the one whose folder holds it is refused');
+  assert.throws(() => changesOf([files[0], f('00-changes/C900-a/expected-red.json', '{')]), /expected-red\.json/, 'a register that is not JSON is refused, never read as empty');
+  assert.throws(() => changesOf([files[0], f('00-changes/C900-a/expected-red.json', JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [] }))]), /expected-red\.json/, 'a register of another schema is refused');
   assert.deepEqual(changesOf([files[0]]).map((c) => c.expected), [[]], 'a Change with no register expects nothing');
 }
