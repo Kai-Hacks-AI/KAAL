@@ -10,10 +10,10 @@ export const id = 'controls/T1890';
 export const tests = ['controls/F248'];
 export const title = 'the package test runs its Cases with Node alone: a passing Case passes, a failing Case fails the run, a Case that a Change\'s own register lists is not run there and is named as held elsewhere, no Case file is parked as .red.mjs, and the package holds no central register and no judge of observed RED';
 const put = (root, path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
-const GREEN = "export const id = 'x/T1'; export const tests = ['x/F1']; export const title = 't'; const find = (dir, out = []) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') find(p, out); } else out.push(p); } return out; };
-export async function run() {}\n";
+const GREEN = "export const id = 'x/T1'; export const tests = ['x/F1']; export const title = 't'; export async function run() {}\n";
 const HELD = (change, c) => JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [{ id: `test/cases.test.mjs > Cases > ${c}`, reference: `x/${change}` }] });
 const RED = "export const id = 'x/T2'; export const tests = ['x/F1']; export const title = 't'; export async function run() { throw new Error('red'); }\n";
+const find = (dir, out = []) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') find(p, out); } else out.push(p); } return out; };
 export async function run() {
   for (const gone of ['test/lane.mjs', 'test/lib/judge-lane.mjs', 'test/lib/changes-of.mjs', 'test/plan-register.json']) assert.ok(!existsSync(join(pkg, gone)), `${gone} is still in the package: observed RED is judged in Engineering's placement`);
   const json = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
