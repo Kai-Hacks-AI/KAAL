@@ -35,6 +35,10 @@ export async function run() {
   // 5. The same place twice is counted once.
   const twice = judgeCensus({ declared: [], scans: [whole('base', ['c']), whole('base', ['c'])] });
   assert.deepEqual(twice.missing, [{ item: 'c', sources: ['base'] }]);
+  // 5b. Two scans of the same place that differ are united, in either order: nothing either one found is dropped.
+  const unite = [{ item: 'c', sources: ['base'] }, { item: 'd', sources: ['base'] }];
+  assert.deepEqual(judgeCensus({ declared: [], scans: [whole('base', ['c']), whole('base', ['d'])] }).missing, unite, 'a later scan of the same place does not replace the earlier one');
+  assert.deepEqual(judgeCensus({ declared: [], scans: [whole('base', ['d']), whole('base', ['c'])] }).missing, unite, 'and the order does not matter');
   // 6. Look-alikes are pointed at, never judged: same name once case, separators and a rule suffix are ignored; a declared and an undeclared one.
   const alike = judgeCensus({ declared: ['wf.yml:generic-name'], scans: [whole('base', ['wf.yml:generic-name', 'WF.yml:Generic_Name'])] });
   assert.equal(alike.verdict, 'FAIL', 'the look-alike is still undeclared, so the verdict stays FAIL');

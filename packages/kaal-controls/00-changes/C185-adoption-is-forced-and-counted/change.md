@@ -12,6 +12,10 @@ Two gaps, one rule. The ratchet library already judges adoption (`judgeAdoption`
    - Both run GREEN against scratch copies of `census.mjs` (about forty lines) and `adoption.md`, not committed. Without them the suite is the 130 existing Cases GREEN and these two RED.
 2. The register lists T1815 and T1816. No script, workflow, record, baseline, flag or ruleset change in the PLAN.
 
+## PLAN amendment (narrow)
+
+The CPO's review of the DO found, as the DO's mutation run had, that T1815 does not protect the union of differing scans of the same place: a library that let a later scan replace an earlier one passes every Case. This amendment adds one assertion to T1815 (two scans of the same place that differ are united, in either order) and one sentence to F243 item 4. It changes no other Case, scope or sequencing. The assertion is GREEN on the merged DO, because the implementation already unites; it cannot be RED first. Its evidence is the mutation: with the union replaced by the later scan, T1815 is RED (137 GREEN, 1 RED), and restored it is 138 GREEN, 0 RED. No library or Skill change.
+
 ## DO
 
 Not authorized by this PLAN. On its merge into the collector `kaal/controls/forced-baseline`:
