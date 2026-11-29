@@ -13,6 +13,10 @@ The library already judges a ratchet's whole life: `judgeRun` (a run), `judgeAdo
    - Both run GREEN against a scratch adapter of about seven lines over `judgeRatchetStep` (not committed), including every line of CTL36's real history. Without it the suite is the existing Cases GREEN and these two RED. That the real history is sound line by line is itself a first finding.
 2. The register lists T1747 and T1748. No script, workflow, record, baseline or ruleset change in the PLAN.
 
+## PLAN amendment (narrow)
+
+Engineering's review of the DO found that `carriedChanges` throws a TypeError when the caller passes no `exists` function, while the adapter's rule is that anything unreadable or insufficient is never a pass. This amendment adds one assertion to T1747 (a missing `exists` means the Change does not exist, never a throw) and one sentence to F242. It changes no other Case, scope or sequencing. T1747 stays RED in the register until the DO.
+
 ## DO
 
 Not authorized by this PLAN. On its merge into the collector `kaal/controls/ratchet-lifecycle`:
