@@ -1,10 +1,10 @@
-// Case release/T1822 tests: release/C209. Canonical form of a ruleset. Executable draft: RED until the DO.
+// Case release/T1842 tests: release/C209. Canonical form of a ruleset. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const load = (f) => import(pathToFileURL(join(repo, 'engineering/release-management/05-src/ruleset-drift', f)).href);
-export const id = 'release/T1822';
+export const id = 'release/T1842';
 export const tests = ['release/C209'];
 export const title = 'the canonical form ignores live-only keys and order; an extra live rule is a difference';
 export async function run() {

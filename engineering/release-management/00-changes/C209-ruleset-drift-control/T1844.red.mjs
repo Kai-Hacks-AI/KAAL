@@ -1,10 +1,10 @@
-// Case release/T1824 tests: release/C209. Drift against the pin. Executable draft: RED until the DO.
+// Case release/T1844 tests: release/C209. Drift against the pin. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const load = (f) => import(pathToFileURL(join(repo, 'engineering/release-management/05-src/ruleset-drift', f)).href);
-export const id = 'release/T1824';
+export const id = 'release/T1844';
 export const tests = ['release/C209'];
 export const title = 'live equal to the pinned declaration passes; a live ruleset without the declared merge queue is DRIFT';
 export async function run() {

@@ -1,10 +1,10 @@
-// Case release/T1826 tests: release/C209. Unknown and the census. Executable draft: RED until the DO.
+// Case release/T1846 tests: release/C209. Unknown and the census. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const load = (f) => import(pathToFileURL(join(repo, 'engineering/release-management/05-src/ruleset-drift', f)).href);
-export const id = 'release/T1826';
+export const id = 'release/T1846';
 export const tests = ['release/C209'];
 export const title = 'a failed read, a missing pin and an unresolvable pin are UNKNOWN; the census names undeclared and missing rulesets';
 export async function run() {

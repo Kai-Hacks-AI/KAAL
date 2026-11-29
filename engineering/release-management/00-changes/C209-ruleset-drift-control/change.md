@@ -18,12 +18,12 @@ Nothing compares the live GitHub rulesets with what the repository declares. `ve
 Combination proposed: 1 now, 2 when the App exists, 3 later with its own go. A WIRE for 2 or 3 is a later Change.
 
 ## Cases (executable drafts, RED today; the DO renames them to `.test.mjs` unchanged)
-- T1822: canonical form ignores live-only keys and key order, and a live rule the declaration lacks is a difference.
-- T1823: the reader uses GET only, paginates, reads each detail, and records a failed list, a failed detail and a truncated page as problems.
-- T1824: live equal to the pinned declaration is PASS; a live ruleset without the declared merge queue is DRIFT naming it (the real gap of `30 - promoting`).
-- T1825: pin behind `main` with live equal to the pin is OUTDATED and passes; with live different it is DRIFT.
-- T1826: a read problem, a missing pin and an unresolvable pin are UNKNOWN with the cause, never a pass; the census names a live undeclared ruleset (unless legacy) and a declared ruleset not live.
-- T1827: detective mode exits 0 on DRIFT and UNKNOWN and reports them; preventive mode exits 1; the mode comes from the flag entry.
+- T1842: canonical form ignores live-only keys and key order, and a live rule the declaration lacks is a difference.
+- T1843: the reader uses GET only, paginates, reads each detail, and records a failed list, a failed detail and a truncated page as problems.
+- T1844: live equal to the pinned declaration is PASS; a live ruleset without the declared merge queue is DRIFT naming it (the real gap of `30 - promoting`).
+- T1845: pin behind `main` with live equal to the pin is OUTDATED and passes; with live different it is DRIFT.
+- T1846: a read problem, a missing pin and an unresolvable pin are UNKNOWN with the cause, never a pass; the census names a live undeclared ruleset (unless legacy) and a declared ruleset not live.
+- T1847: detective mode exits 0 on DRIFT and UNKNOWN and reports them; preventive mode exits 1; the mode comes from the flag entry.
 
 ## DO
 `read-live.mjs`, `canonical.mjs`, the adapter to `judgeDrift` and the CLI under `05-src/ruleset-drift/`, the pins file with the six declared rulesets and the legacy list, and the Cases renamed. The DO waits for Controls' `judgeDrift` to be on `main`; until then the instance adapter has nothing to call and the PLAN stays unmerged on the collector.

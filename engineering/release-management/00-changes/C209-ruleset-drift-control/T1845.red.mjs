@@ -1,10 +1,10 @@
-// Case release/T1825 tests: release/C209. Outdated pin. Executable draft: RED until the DO.
+// Case release/T1845 tests: release/C209. Outdated pin. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const load = (f) => import(pathToFileURL(join(repo, 'engineering/release-management/05-src/ruleset-drift', f)).href);
-export const id = 'release/T1825';
+export const id = 'release/T1845';
 export const tests = ['release/C209'];
 export const title = 'a pin behind main with live equal to the pin is OUTDATED and passes; with live different it is DRIFT';
 export async function run() {

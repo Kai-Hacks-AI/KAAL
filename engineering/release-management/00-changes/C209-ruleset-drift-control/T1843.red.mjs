@@ -1,10 +1,10 @@
-// Case release/T1823 tests: release/C209. The reader. Executable draft: RED until the DO.
+// Case release/T1843 tests: release/C209. The reader. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const load = (f) => import(pathToFileURL(join(repo, 'engineering/release-management/05-src/ruleset-drift', f)).href);
-export const id = 'release/T1823';
+export const id = 'release/T1843';
 export const tests = ['release/C209'];
 export const title = 'the reader uses GET only, paginates, reads each detail, and records every failure as a problem';
 export async function run() {
