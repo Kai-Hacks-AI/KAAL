@@ -48,6 +48,8 @@ No migration of any package, including Hosting. No change to Hosting's `AGENTS.m
 
 1. The existing packages use `00-changes`, `01-intent` and so on, and this layout uses `01-changes`, `02-controls`, `10-intent`. The reference states the target and does not move anything. Is a later migration per package, with the Skill as its guide, what you want?
 
+   **Answer (Owner, 29 Nov 2026):** yes. Migrate per package, with the Skill as the guide, in this order: 1 hosting, 2 foundation, 3 core, 4 controls, 5 guard, 6 testing. All six are to be done before npmjs. Each owning capability runs its own migration Change and Engineering consults. It sits behind the 2 December delivery work. What each owner needs, and what the reference still leaves open, is in `/mnt/project-files/engineering/layout-migration-needs.md`.
+
 ## Owner question
 
 `dist/AGENTS.md` is built from `13-source`, but the layout does not say which file there is its source. Should `13-source` get a child for it (for example `agent/`), or is it generated from the Skill? Not decided here: the template says only "built from 13-source".
