@@ -1,0 +1,412 @@
+{
+  "census": "2026-11-29",
+  "basis": "folder reference, preliminary: a path reference is not proof of operational consumption",
+  "entries": [
+    {
+      "folder": "14-operations",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "KAAL's own flags (controls/flags.json, 28 entries) and CTL2 verify Layout",
+      "consumedBy": [
+        "engineering/release-management",
+        "packages",
+        "workflow"
+      ],
+      "evidence": {
+        "files": 2,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "acceptance",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "embed and execution acceptance Cases, with its own 00-changes",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/lanes",
+        "engineering/release-management"
+      ],
+      "evidence": {
+        "files": 5,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "boundaries",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "Engineering's boundary Test Plan (a PLAN README)",
+      "consumedBy": [
+        "engineering/change-isolation"
+      ],
+      "evidence": {
+        "files": 1,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "cases",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "cases.test.mjs, the Cases over the Case form",
+      "consumedBy": [
+        "engineering/collector-capability",
+        "package.json",
+        "packages"
+      ],
+      "evidence": {
+        "files": 1,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "change-isolation",
+      "class": "X",
+      "owner": "Engineering (route owned by Release)",
+      "purpose": "the Change Isolation check, attestation and the transition ledger",
+      "consumedBy": [
+        "engineering/github",
+        "engineering/release-management",
+        "package.json",
+        "workflow"
+      ],
+      "evidence": {
+        "files": 19,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "collector-capability",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "the collector capability check (C15, C22) with its Changes",
+      "consumedBy": [],
+      "evidence": {
+        "files": 29,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "conformance",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "the Installation Contract conformance plan (a PLAN README)",
+      "consumedBy": [
+        "engineering/change-isolation"
+      ],
+      "evidence": {
+        "files": 1,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "contracts",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "measure.mjs and the race contracts",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/release-management",
+        "package.json"
+      ],
+      "evidence": {
+        "files": 5,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "controls",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "Engineering's own control chain: Changes and records",
+      "consumedBy": [],
+      "evidence": {
+        "files": 24,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "core",
+      "class": "N+1",
+      "owner": "Core (product), Release (deployment)",
+      "purpose": "the KAAL Engine for this repository, a copy of packages/kaal-core/payload",
+      "consumedBy": [
+        "packages"
+      ],
+      "evidence": {
+        "files": 11,
+        "byteEqual": 11
+      },
+      "source": "packages/kaal-core/payload",
+      "equal": 11,
+      "of": 12,
+      "missing": [
+        "core/LOVE.md"
+      ],
+      "provenance": "candidate"
+    },
+    {
+      "folder": "coverage",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "measure.mjs, coverage measurement",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "package.json"
+      ],
+      "evidence": {
+        "files": 1,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "delivery",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "pack.mjs, packing",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/execution",
+        "engineering/release-management",
+        "package.json"
+      ],
+      "evidence": {
+        "files": 2,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "delivery-admission",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "delivery admission (C16) with its Changes",
+      "consumedBy": [],
+      "evidence": {
+        "files": 8,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "dependencies",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "Changes and Defects about the single root lockfile and its overrides",
+      "consumedBy": [],
+      "evidence": {
+        "files": 6,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "execution",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "adopt.mjs, the C51 adoption plan and DO, qualification evidence",
+      "consumedBy": [
+        "engineering/acceptance",
+        "engineering/change-isolation",
+        "engineering/release-management"
+      ],
+      "evidence": {
+        "files": 13,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "github",
+      "class": "X",
+      "owner": "Engineering (wiring by Release)",
+      "purpose": "branching, lineage and change-isolation scripts, holds.json",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/delivery-admission",
+        "engineering/release-management",
+        "package.json",
+        "packages",
+        "workflow"
+      ],
+      "evidence": {
+        "files": 14,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "guard",
+      "class": "content",
+      "owner": "Guard (documents), Engineering",
+      "purpose": "KAAL's own Guard documents, acceptance and consumer harness, not the product",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/execution",
+        "engineering/github",
+        "engineering/release-management",
+        "package.json",
+        "packages",
+        "workflow"
+      ],
+      "evidence": {
+        "files": 30,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "inventory",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "attribute.mjs and measure.mjs",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/collector-capability",
+        "package.json"
+      ],
+      "evidence": {
+        "files": 2,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "lanes",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "the test lanes (suites.mjs, plan.json)",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/execution",
+        "engineering/release-management",
+        "package.json",
+        "packages"
+      ],
+      "evidence": {
+        "files": 10,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "mnemonics",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "the VIVA AQUA mnemonic Change (C2)",
+      "consumedBy": [],
+      "evidence": {
+        "files": 5,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "placement",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "Engineering's Placement: the census and inventory of engineering/, and the Cases that pin them",
+      "consumedBy": [],
+      "evidence": {
+        "files": 5,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "platforms",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "the cross-platform inventory parity plan (a PLAN README)",
+      "consumedBy": [],
+      "evidence": {
+        "files": 1,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "release",
+      "class": "X",
+      "owner": "Release",
+      "purpose": "Engineering's Release engine (release.mjs, run.mjs)",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/release-management",
+        "package.json",
+        "packages",
+        "workflow"
+      ],
+      "evidence": {
+        "files": 4,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "release-management",
+      "class": "content",
+      "owner": "Release",
+      "purpose": "Release's documents, control records, Changes and judge code",
+      "consumedBy": [
+        "engineering/github",
+        "packages",
+        "workflow"
+      ],
+      "evidence": {
+        "files": 1419,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "report",
+      "class": "X",
+      "owner": "Engineering",
+      "purpose": "captures.mjs and measure.mjs",
+      "consumedBy": [
+        "engineering/change-isolation",
+        "engineering/release-management",
+        "package.json"
+      ],
+      "evidence": {
+        "files": 3,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "research",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "research notes on owned trees and representation",
+      "consumedBy": [
+        "engineering/change-isolation"
+      ],
+      "evidence": {
+        "files": 2,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "root-files",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "the KAAL mnemonics (BACCHUS to VIVA-AQUA) and boundary.test.mjs",
+      "consumedBy": [],
+      "evidence": {
+        "files": 15,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "testing",
+      "class": "content",
+      "owner": "Testing",
+      "purpose": "KAAL's Testing content, already in the numbered layout",
+      "consumedBy": [],
+      "evidence": {
+        "files": 79,
+        "byteEqual": 0
+      }
+    },
+    {
+      "folder": "verification",
+      "class": "content",
+      "owner": "Engineering",
+      "purpose": "the consumer verification conformance plan (a PLAN README)",
+      "consumedBy": [],
+      "evidence": {
+        "files": 1,
+        "byteEqual": 0
+      }
+    }
+  ]
+}
