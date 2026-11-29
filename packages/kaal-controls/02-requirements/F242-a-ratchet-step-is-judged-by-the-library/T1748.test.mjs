@@ -19,15 +19,21 @@ export async function run() {
   const lines = history.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
   assert.ok(lines.length > 0, 'the history has at least the adoption line');
   assert.equal(lines[lines.length - 1].to, JSON.parse(baseline).length, 'the baseline is the size the last line ends at');
-  // The first line is the adoption: judged alone, from a base with no ratchet.
-  const first = lines[0];
-  const at = Date.parse(first.at);
-  const window = { from: new Date(at - 864e5).toISOString(), to: new Date(at + 864e5).toISOString() };
-  const adoptedBaseline = JSON.stringify(JSON.parse(baseline));
-  assert.equal(first.from, null, 'the first line starts from nothing known');
-  if (lines.length === 1) {
-    const r = ratchetStep({ base: { baseline: null, history: null }, head: { baseline: adoptedBaseline, history: `${JSON.stringify(first)}\n` }, paths: ['engineering/release-management/00-changes/' + first.change.split('/')[1] + '-x/change.md'], root: 'engineering/release-management/00-changes', capability: first.change.split('/')[0], exists: () => true, window });
-    assert.equal(r.verdict, 'PASS', `the adoption of CTL36 is judged PASS (${r.reason ?? ''})`);
-    assert.equal(r.step, 'adoption');
+  // Every line, in order, is judged as the step it was: the first as the adoption, each later one as progress, on the baseline and history as they stood then.
+  // The baseline before a line is the one after it with the names the line removed put back, so no line is skipped and the whole life is told, not only the first line.
+  let after = JSON.parse(baseline);
+  const stood = [];
+  for (let k = lines.length - 1; k >= 0; k--) { stood[k] = after; after = [...after, ...lines[k].removed]; }
+  const root = 'engineering/release-management/00-changes';
+  for (let k = 0; k < lines.length; k++) {
+    const [capability, change] = lines[k].change.split('/');
+    const at = Date.parse(lines[k].at);
+    const window = { from: new Date(at - 864e5).toISOString(), to: new Date(at + 864e5).toISOString() };
+    const text = (l) => (l.length ? `${l.map((x) => JSON.stringify(x)).join('\n')}\n` : '');
+    const head = { baseline: JSON.stringify(stood[k]), history: text(lines.slice(0, k + 1)) };
+    const base = k === 0 ? { baseline: null, history: null } : { baseline: JSON.stringify(stood[k - 1]), history: text(lines.slice(0, k)) };
+    const r = ratchetStep({ base, head, paths: [`${root}/${change}-x/change.md`], root, capability, exists: () => true, window });
+    assert.equal(r.verdict, 'PASS', `line ${k + 1} (${lines[k].change}) is not a sound step: ${r.reason ?? ''}`);
+    assert.equal(r.step, k === 0 ? 'adoption' : 'progress', `line ${k + 1} is judged as the wrong step`);
   }
 }

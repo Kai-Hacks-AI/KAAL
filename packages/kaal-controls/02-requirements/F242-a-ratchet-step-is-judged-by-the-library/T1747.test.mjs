@@ -33,4 +33,19 @@ export async function run() {
   assert.equal(step(adopted, shrunk, []).verdict, 'UNKNOWN', 'a step that carries no Change cannot be judged');
   assert.equal(step(adopted, { baseline: '{', history: '' }, [`${root}/C2-a/change.md`]).verdict, 'UNKNOWN', 'an unreadable head is unknown, never a pass');
   assert.equal(step({ baseline: null, history: null }, { baseline: null, history: null }).verdict, 'PASS', 'no ratchet on either side is nothing to judge');
+  // 3. The whole life, through the adapter: adoption, retirement, and the rejection of a rewritten or early-ended history.
+  const c1 = [`${root}/C1-a/change.md`], c2 = [`${root}/C2-a/change.md`];
+  const first = line({ to: 1 });
+  const adoption = step({ baseline: null, history: null }, { baseline: JSON.stringify(['a']), history: `${first}\n` }, c1);
+  assert.equal(adoption.verdict, 'PASS'); assert.equal(adoption.step, 'adoption', 'a ratchet with no base is adopted by one line and its Change');
+  assert.equal(step({ baseline: null, history: null }, { baseline: JSON.stringify(['a']), history: '' }, c1).verdict, 'FAIL', 'an adoption without its line is refused');
+  assert.equal(step({ baseline: null, history: null }, { baseline: JSON.stringify(['a']), history: `${first}\n` }, c2).verdict, 'FAIL', 'an adoption whose line names another Change is refused');
+  const paid = `${first}\n${line({ at: '2026-11-26T09:00Z', change: 'x/C2', from: 1, to: 0, removed: ['a'] })}\n`;
+  const retired = step({ baseline: JSON.stringify([]), history: paid }, { baseline: null, history: paid }, c2);
+  assert.equal(retired.verdict, 'PASS'); assert.equal(retired.step, 'retirement', 'an empty baseline whose history ends at zero retires, and the history stays');
+  assert.equal(step({ baseline: JSON.stringify(['a']), history: `${first}\n` }, { baseline: null, history: `${first}\n` }, c2).verdict, 'FAIL', 'a ratchet that still has allowances cannot retire');
+  assert.equal(step({ baseline: JSON.stringify([]), history: paid }, { baseline: null, history: '' }, c2).verdict, 'FAIL', 'a retirement that drops the history is refused');
+  const rewritten = `${line({ to: 3, at: '2026-11-20T10:00Z' })}\n${line({ at: '2026-11-26T09:00Z', change: 'x/C2', from: 3, to: 2, removed: ['c'] })}\n`;
+  assert.equal(step(adopted, { baseline: shrunk.baseline, history: rewritten }, c2).verdict, 'FAIL', 'a history whose earlier line was changed is refused');
+  assert.equal(step(adopted, { baseline: '[]', history: '' }, c2).verdict, 'FAIL', 'a history that was removed is refused');
 }
