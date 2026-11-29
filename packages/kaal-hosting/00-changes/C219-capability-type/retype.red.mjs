@@ -1,24 +1,37 @@
-// hosting/C219 draft Case T1888. It runs from the repository root: node --test retype.red.mjs
-// RED until the DO retypes Hosting's Node. It reads Core's definitions and Hosting's Node as they are in the repository.
+// hosting/C219 draft Case T1894. It runs from the repository root: node --test retype.red.mjs
+// RED until the DO retypes Hosting's Node. It judges Hosting alone: it reads no other package. The DO delivers it unchanged as a
+// package-check Case that scans the installed package. The needles are built from parts so this file does not hold them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, "..", "..", "..", "..");
-const DEFINITIONS = join(ROOT, "packages/kaal-core/payload/core");
-const NODE = join(ROOT, "packages/kaal-hosting/kaal/Hosting.md");
-const OLD_ID = "f72271c291ef6f15a7bea234111616e5213af57160daa11d0db1045e83267a94";
+const PACKAGE = resolve(HERE, "..", "..");
+const ROOT = resolve(PACKAGE, "..", "..");
+const OLD_ID = ["f72271c291ef6f15a7bea2341116", "16e5213af57160daa11d0db1045e83267a94"].join("");
+const OLD_TYPE = ["KAAL", "Extension"].join(" ");
 
-const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const files = (dir) => readdirSync(dir).flatMap((name) => {
+  const path = join(dir, name);
+  return statSync(path).isDirectory() ? files(path) : [path];
+});
 
-test("hosting/T1888 Hosting's Node is a KAAL Capability, by the id of Core's Definition", () => {
-  const capability = sha(readFileSync(join(DEFINITIONS, "KAAL-Capability.md")));
-  const text = readFileSync(NODE, "utf8").replace(/\r\n/g, "\n");
-  assert.ok(text.startsWith(`---\nname: Hosting\ntype:\n  name: KAAL Capability\n  id: ${capability}\n---\n`), text.slice(0, 200));
-  assert.equal(text.includes(OLD_ID), false, "the Extension id is still named");
-  assert.equal(/KAAL Extension/.test(text), false, "the Node still names the Extension");
+test("hosting/T1894 Hosting's Node is a KAAL Capability and no shipped file names the Extension", () => {
+  const out = mkdtempSync(join(tmpdir(), "c219-"));
+  symlinkSync(join(ROOT, "node_modules"), join(out, "node_modules"), "dir");
+  execFileSync(process.execPath, [join(PACKAGE, "04-test/engineering-check/build.mjs"), "--out", out], { cwd: PACKAGE, stdio: "ignore" });
+  const shipped = join(out, "dist");
+
+  const node = readFileSync(join(shipped, "kaal/Hosting.md"), "utf8").replace(/\r\n/g, "\n");
+  assert.match(node, /^---\nname: Hosting\ntype:\n {2}name: KAAL Capability\n {2}id: [0-9a-f]{64}\n---\n/, node.slice(0, 200));
+
+  const named = files(shipped).filter((path) => {
+    const text = readFileSync(path, "utf8");
+    return text.includes(OLD_ID) || text.includes(OLD_TYPE);
+  });
+  assert.deepEqual(named.map((path) => path.slice(shipped.length + 1)), []);
 });
