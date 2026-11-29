@@ -18,6 +18,7 @@ export async function run() {
   assert.deepEqual(carriedChanges({ paths: [`${root}/C2-a/change.md`, `${root}/C2-a/act.md`, 'engineering/y/00-changes/C9-z/change.md', 'README.md'], root, capability, exists }), [{ id: 'x/C2', exists: true }], 'one Change, once, from its own root');
   assert.deepEqual(carriedChanges({ paths: [`${root}/C3-a/change.md`], root, capability, exists }), [{ id: 'x/C3', exists: false }], 'a Change the caller does not know is carried as not existing');
   assert.deepEqual(carriedChanges({ paths: ['a.md'], root, capability, exists }), [], 'no path under the root carries no Change');
+  assert.deepEqual(carriedChanges({ paths: [`${root}/C2-a/change.md`], root, capability }), [{ id: 'x/C2', exists: false }], 'no answer from the caller is not existing, and never a throw');
   // 2. The steps, over made-up files.
   const window = { from: '2026-11-01T00:00Z', to: '2026-12-31T00:00Z' };
   const line = (o) => JSON.stringify({ at: '2026-11-25T12:48Z', change: 'x/C1', from: null, to: 3, removed: [], ...o });
