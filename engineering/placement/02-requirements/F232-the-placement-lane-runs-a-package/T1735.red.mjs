@@ -28,7 +28,7 @@ const lane = ({ body, caseName = OWN, registered = true, act = false, register }
     put(root, '02-requirements/F901-b/F901.md', '---\nid: controls/F901\nserves: [controls/I901]\n---\n');
     put(root, OTHER, "export const tests = ['controls/F901'];\n");
     put(root, 'test/fixture.test.mjs', body(caseName));
-    if (registered) put(root, '00-changes/C900-a/register.json', register ?? JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [{ id: `test/fixture.test.mjs > Cases > ${caseName}`, reference: 'controls/C900' }] }));
+    if (registered) put(root, '00-changes/C900-a/register.json', register ?? JSON.stringify({ schema: 'kaal-engineering/expected-red@1', expected: [{ id: `test/fixture.test.mjs > Cases > ${caseName}`, reference: 'controls/C900' }] }));
     const r = spawnSync(process.execPath, [LANE, '--root', root], { encoding: 'utf8', timeout: 120000 });
     return { status: r.status, out: `${r.stdout}${r.stderr}` };
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -49,7 +49,7 @@ export async function run() {
   assert.equal(closed.status, 1); assert.match(closed.out, /closed:/, 'an entry whose Change has its ACT fails the lane');
   const bad = spawnSync(process.execPath, [LANE, '--root', '/nonexistent-root-for-lane', 'x.test.mjs'], { encoding: 'utf8', timeout: 60000 });
   assert.equal(bad.status, 2, 'invalid input is exit 2, never a pass');
-  const wrong = lane({ body: RED, register: JSON.stringify({ schema: 'kaal-testing/expected-failures@1', expected: [{ id: `test/fixture.test.mjs > Cases > ${OWN}`, reference: 'controls/C777' }] }) });
+  const wrong = lane({ body: RED, register: JSON.stringify({ schema: 'kaal-engineering/expected-red@1', expected: [{ id: `test/fixture.test.mjs > Cases > ${OWN}`, reference: 'controls/C777' }] }) });
   assert.equal(wrong.status, 2, 'an entry whose reference is not the Change that holds it is exit 2');
   const broken = lane({ body: RED, register: '{' });
   assert.equal(broken.status, 2, 'a register that is not JSON is exit 2, never read as empty');
