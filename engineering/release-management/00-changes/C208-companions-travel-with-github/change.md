@@ -11,8 +11,8 @@ release/C206 let a retirement WIRE carry the shrink of its own ratchet baseline 
 - **What does not widen.** The install judge (C206) still judges that a companion is exactly the shrink of one removal; the ratchet (CTL20) still fails a baseline that grows. This Change only stops rule 1 from rejecting what those two judge.
 
 ## Cases (executable drafts, RED today; the DO renames them to `.test.mjs` unchanged)
-- T1815: `check()` with a declaration that lists the two companions: `.github/workflows/old.yml` plus both companions gives no violation; plus a solution path still reports exactly that path; an undeclared file next to the companions is reported; with no declaration reachable the companions are reported. Red: rule 1 reports the companions.
-- T1816: with the real declaration on main, a change of one `.github/workflows` file plus the two CTL20 companion paths passes `check()`, and a change of `.github` plus `engineering/x.md` fails. Red: the first fails today (the shape of #3196).
+- T1817: `check()` with a declaration that lists the two companions: `.github/workflows/old.yml` plus both companions gives no violation; plus a solution path still reports exactly that path; an undeclared file next to the companions is reported; with no declaration reachable the companions are reported. Red: rule 1 reports the companions.
+- T1818: with the real declaration on main, a change of one `.github/workflows` file plus the two CTL20 companion paths passes `check()`, and a change of `.github` plus `engineering/x.md` fails. Red: the first fails today (the shape of #3196).
 
 ## DO
 `check()` reads the declared companions and skips them in rule 1; the two Cases renamed. Nothing else. No workflow, flag, ruleset or declaration change.

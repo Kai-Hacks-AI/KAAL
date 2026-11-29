@@ -1,9 +1,9 @@
-// Case release/T1815 tests: release/C208. Rule 1 of the isolation check does not report a declared companion. Executable draft: RED until the DO.
+// Case release/T1817 tests: release/C208. Rule 1 of the isolation check does not report a declared companion. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
-export const id = 'release/T1815';
+export const id = 'release/T1817';
 export const tests = ['release/C208'];
 export const title = 'a declared companion next to .github is not outside it; an undeclared file is';
 export async function run() {

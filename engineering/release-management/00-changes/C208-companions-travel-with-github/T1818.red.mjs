@@ -1,9 +1,9 @@
-// Case release/T1816 tests: release/C208. The shape of the check 3 removal WIRE passes rule 1 against the real declaration. Executable draft: RED until the DO.
+// Case release/T1818 tests: release/C208. The shape of the check 3 removal WIRE passes rule 1 against the real declaration. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
-export const id = 'release/T1816';
+export const id = 'release/T1818';
 export const tests = ['release/C208'];
 export const title = 'a retirement WIRE with its two CTL20 companions passes rule 1 on the real declaration';
 export async function run() {
