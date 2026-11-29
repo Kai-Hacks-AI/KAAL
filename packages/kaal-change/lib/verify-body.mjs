@@ -1,20 +1,25 @@
 // change/verify Body (change/CTL11, change/F94, change/F95): a pure judge of the body of a pull request against the declaration of its type.
+const bare = (lines) => lines.join('\n').replace(/<!--[\s\S]*?-->/g, '').trim();
 const sections = (body) => {
   const out = [];
+  const preamble = [];
   for (const line of body.split('\n')) {
     const m = /^## (.+)$/.exec(line);
     if (m) out.push({ name: m[1], lines: [] });
     else if (out.length > 0) out[out.length - 1].lines.push(line);
+    else preamble.push(line);
   }
-  return out.map((s) => ({ name: s.name, text: s.lines.join('\n').replace(/<!--[\s\S]*?-->/g, '').trim() }));
+  return { preamble: bare(preamble), parts: out.map((s) => ({ name: s.name, text: bare(s.lines) })) };
 };
 const key = (f) => `${f.kind}:${f.chapter ?? ''}`;
 
 export function verifyBody({ type, body, declarations }) {
-  const declared = declarations.find((d) => d.type === type).chapters.map((c) => c.name);
-  const parts = sections(body);
+  const declaration = declarations.find((d) => d.type === type);
+  const declared = declaration.chapters.map((c) => c.name);
+  const { preamble, parts } = sections(body);
   const found = parts.map((p) => p.name);
   const findings = [];
+  if (declaration.visible !== undefined) { if (preamble !== declaration.visible.trim()) findings.push({ kind: 'missing-visible' }); } else if (preamble !== '') findings.push({ kind: 'stray-text' });
   for (const name of declared) {
     const count = found.filter((n) => n === name).length;
     if (count === 0) findings.push({ kind: 'missing-chapter', chapter: name });
@@ -28,6 +33,6 @@ export function verifyBody({ type, body, declarations }) {
   if (at >= 0) findings.push({ kind: 'out-of-order', chapter: seen[at] });
   findings.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
   const ok = findings.length === 0;
-  const message = ok ? `verify Body: the ${type} body holds its declared chapters` : `verify Body: the ${type} body does not hold its declared chapters: ${findings.map((f) => `${f.kind} ${f.chapter}`).join(', ')}`;
-  return { verdict: ok ? 'PASS' : 'FAIL', applies: true, findings: findings.map((f) => ({ ...f, message: `${type}: ${f.kind} ${f.chapter}` })), message };
+  const message = ok ? `verify Body: the ${type} body holds its declared chapters` : `verify Body: the ${type} body does not hold its declared chapters: ${findings.map((f) => `${f.kind}${f.chapter === undefined ? '' : ' ' + f.chapter}`).join(', ')}`;
+  return { verdict: ok ? 'PASS' : 'FAIL', applies: true, findings: findings.map((f) => ({ ...f, message: `${type}: ${f.kind}${f.chapter === undefined ? '' : ' ' + f.chapter}` })), message };
 }
