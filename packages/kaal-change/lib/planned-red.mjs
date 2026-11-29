@@ -45,6 +45,10 @@ const rules = (phase, before, after, abandoned) => {
     for (const id of d.removed) f.push(finding('removed-entry', id));
     for (const id of d.changed) f.push(finding('changed-entry', id));
   }
+  if (phase === 'DO') {
+    for (const id of d.added) f.push(finding('added-entry', id));
+    for (const id of d.changed) f.push(finding('changed-entry', id));
+  }
   return f;
 };
 export const judgePlannedRed = ({ phase, before, after, abandoned = false }) => {
