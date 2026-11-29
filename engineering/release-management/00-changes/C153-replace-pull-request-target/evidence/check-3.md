@@ -218,6 +218,18 @@ One run of the admission job failed on a head where the old check `Change Isolat
 
 The cause of any failed merge-group run (46037928392, first group of #2884) is not read. Runs created after 19:44 UTC.
 
+## Soak after the swap (release/C205)
+
+Required: 5 runs of the swapped check on distinct revisions, whatever the result (release/C153, "After the swap"). Counted: the runs of the job `Change Isolation (review)` of the plain `pull_request` admission from run 482 (the first with the required name, 28 November 17:36) to run 503, 22 runs, all success, none failed, none UNKNOWN. Run 481 still carried the old job name and is not counted. Five on distinct revisions:
+
+| Run | Head | Result |
+| --- | --- | --- |
+| [46171397083](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46171397083) | 72f6078d | success |
+| [46172039342](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46172039342) | 9be03bb5 | success |
+| [46172465051](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46172465051) | a7061baf | success |
+| [46173195185](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46173195185) | 5d2995f0 | success |
+| [46175202715](https://github.com/Kai-Hacks-AI/KAAL/actions/runs/46175202715) | 4dcc9775 | success |
+
 ## Open
 
 The thresholds above (5 admitted revisions, 5 merge-group runs) are numerical only. The trusted-execution proof is a separate requirement that is NOT yet in this ledger: it is required before the enforcement go, and counts alone do not authorize enforcement. The counts are the CPO's to accept.
