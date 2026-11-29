@@ -11,11 +11,11 @@ const template = () => { const f = join(dir, 'references/package-layout.json'); 
 const folder = (t, n) => t.folders.find((f) => f.name === n);
 export const id = 'engineering/T1223';
 export const tests = ['engineering/F47'];
-export const title = 'the source holds skill, scripts, unit-tests, workflows, lib, bin, payload, templates and docs, and the BASS steps sit on the entries that stand for them';
+export const title = 'the source holds skill, scripts, unit-tests, workflows, lib, bin, payload, templates, docs, build and kaal, and the BASS steps sit on the entries that stand for them';
 export async function run() {
   const t = template();
   const s = folder(t, '13-source');
-  assert.deepEqual([...s.children].sort(), ['bin', 'docs', 'lib', 'payload', 'review-items', 'scripts', 'skill', 'templates', 'unit-tests', 'workflows']);
+  assert.deepEqual([...s.children].sort(), ['bin', 'build', 'docs', 'kaal', 'lib', 'payload', 'review-items', 'scripts', 'skill', 'templates', 'unit-tests', 'workflows']);
   assert.equal(s.bass.skill, 'Agent to Skill');
   assert.equal(s.bass.scripts, 'Skill to Script');
   assert.equal(t.root.find((r) => r.name === 'AGENTS.md').bass, 'Bare to Agent');

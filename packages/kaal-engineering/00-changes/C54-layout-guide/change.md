@@ -36,6 +36,10 @@ Hosting is first and already builds `dist`. Its migration Change, planned by Hos
 - T1873: `layout-moves.mjs` on a hosting-shaped fixture lists the moves, changes nothing as a dry run, applies them without overwriting, and leaves the check with no "does not have" finding.
 - T1874: `check-references.mjs` lists the files that reach into a package by path, ignores the package's own files and Markdown, says development or operational for each reference, lists imports by name apart without failing on them, and exits 1 when it finds a path reference.
 
+## Amendment from the pilot (29 Nov): three homes hosting needed
+
+Hosting's PLAN (hosting/C217) found three things the guide did not place. `13-source` gains two more children: `build` (the package's own build, never shipped, so no `distMap` entry) and `kaal` (the capability definition Core reads, shipped to `kaal` so Core's read path is unchanged). `distMap` gains `kaal` to `kaal` and `AGENTS.md` to `AGENTS.md`: a file `13-source/AGENTS.md` is the source of `dist/AGENTS.md`, and `layout-moves` routes `05-src/AGENTS.md` there. A `kaal` folder at the root is still listed unplaced, since another package's may hold something else. The three Cases it touches (T1870, T1223, T1873) are RED PLAN Cases not yet in main, so they are edited in place.
+
 ## Cases this Change amends (a Case change is a PLAN amendment)
 
 - The fixtures of F91 and of eleven older layout Cases (T1230, T1231, T1232, T1234, T1243, T1245, T1331, T1332, T1333, T1334, T1335) wrote a placeholder `package.json`; they now write `{}`, because an unparseable manifest is UNKNOWN. Set-up only, assertions unchanged, GREEN before and after.
