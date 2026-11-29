@@ -24,7 +24,7 @@ T1729 asserts today that the package's only dev dependency is `kaal-testing`. Th
 
 ## DO
 
-Not authorized by this PLAN, and not before Engineering's lane for the package's Cases is on `main`. On its merge into the collector `kaal/controls/no-testing-dependency`:
+Not authorized by this PLAN, and not before Engineering's lane for the package's Cases is on `main`. On its merge into the collector `kaal/controls/no-kaal-dependency`:
 
 1. Remove `test/lane.mjs`, `test/lib/judge-lane.mjs`, `test/lib/changes-of.mjs` and `test/plan-register.json`; remove F231, F232 and F233 with T1734, T1735 and T1736 from the package (they are re-homed by Engineering); set the `test` script to `node --test test/cases.test.mjs`; remove the dev dependency and its entries in `package-lock.json`.
 2. Amend the one line of T1729. T1889 and T1890 GREEN, the package suite GREEN under plain Node.
