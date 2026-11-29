@@ -1,5 +1,15 @@
 // change/verify Body (change/CTL11, change/F94, change/F95): a pure judge of the body of a pull request against the declaration of its type.
-const bare = (lines) => lines.join('\n').replace(/<!--[\s\S]*?-->/g, '').trim();
+// Removes every closed comment, again until none is left: a removal can join the pieces of a new one (`<!<!---->--`).
+const stripComments = (text) => {
+  let t = text;
+  for (;;) {
+    const open = t.indexOf('<!--');
+    const close = open < 0 ? -1 : t.indexOf('-->', open + 4);
+    if (close < 0) return t;
+    t = t.slice(0, open) + t.slice(close + 3);
+  }
+};
+const bare = (lines) => stripComments(lines.join('\n')).trim();
 const sections = (body) => {
   const out = [];
   const preamble = [];
