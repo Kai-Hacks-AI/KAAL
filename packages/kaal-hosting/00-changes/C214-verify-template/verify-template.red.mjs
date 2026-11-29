@@ -55,7 +55,7 @@ it("hosting/T1850: a template that is not the render is a finding naming the fil
   assert.equal(lines[moved - 1].includes("What this DO delivers."), true, "the line is the first one that differs, counted from 1");
 });
 
-it("hosting/T1851: a declared type with no template and a template with no declaration are findings of their own kind, never judged as a difference, and nothing paired is UNKNOWN", () => {
+it("hosting/T1851: a declared type with no template and a template with no declaration are findings of their own kind, never judged as a difference, and nothing paired is UNKNOWN with every unpaired item still listed", () => {
   const good = rendered();
   const { "sync.md": gone, ...noSync } = good;
   const a = judge(noSync);
@@ -72,7 +72,11 @@ it("hosting/T1851: a declared type with no template and a template with no decla
   const none = judge({ "wire.md": "x" });
   assert.equal(none.verdict, "UNKNOWN", "nothing paired is nothing judged, never a pass");
   assert.match(none.message, /nothing|no template/i);
-  assert.deepEqual(none.findings, [], "the unreadable case gives no finding of its own");
+  assert.deepEqual(unpaired(none).map((u) => `${u.problem}:${u.file}`), ["undeclared:wire.md", "missing:do.md", "missing:hotfix.md", "missing:sync.md"].sort(), "UNKNOWN says nothing could be compared; it does not hide the unpaired items");
+  const seven = ["PLAN", "DO", "ACT", "WIRE", "PROMOTION", "SYNC", "HOTFIX"].map((type) => ({ type, chapters: [{ name: "Change", guidance: "g" }] }));
+  const census = judge({}, seven);
+  assert.equal(census.verdict, "UNKNOWN");
+  assert.deepEqual(census.findings.map((f) => f.name), seven.map((d) => `unpaired:missing:${d.type.toLowerCase()}.md`).sort(), "all seven stay visible, by their stable names, for the census at adoption");
 });
 
 it("hosting/T1852: unreadable facts are UNKNOWN with the cause, never a pass", () => {
