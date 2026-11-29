@@ -34,3 +34,18 @@ Controls owns both libraries and the Skill. It queues behind the delivery promot
 ## Not here
 
 No WIRE, workflow change, flag entry or flip, escalation, ruleset, baseline change, record change or npm publish. Nothing is called and nothing is switched on.
+
+## DO (done)
+
+- `skills/kaal-controls/scripts/census.mjs` (pure, `chooseReference` and `judgeCensus`) and `skills/kaal-controls/references/adoption.md`; one-line pointers in `references/modes.md` and `references/declaring-controls.md`. SKILL.md is not touched: the Skill is at its 600-word limit (T14), so adoption is reached from the two references. The register entries are removed; no Case changes in this DO.
+- Evidence: on the PLAN alone 130 GREEN and T1815 and T1816 RED. With the DO the package lane is 138 GREEN, 0 RED, held 0, findings 0.
+- Mutations run on `census.mjs`, each caught except one: an absent base taken as an adoption; any array accepted as a reference (duplicates); a FAIL ranked above UNKNOWN; skipped paths ignored; a review pointer that fails a PASS; the missing list unsorted. Not caught: merging two scans of the same place by union versus last-wins. The Cases use the same items for the repeated place, so the difference is unobserved. That is a gap in T1815, not in the library; a narrow PLAN amendment can close it if the CPO wants it.
+
+### CPO condition for operational adoption
+
+The CPO approved the PLAN with a condition: before operational adoption, establish that the census population is complete, not only that the supplied scans are consistent with each other. The library cannot know which places exist, so `judgeCensus` proves the declared list against the scans it is given and nothing more. `adoption.md` now says so: that the scans cover every place is the adopter's to establish and write down, and without it the census is partial. This Change does not close the condition. It must be met by the Change that adopts the census for release/CTL36 and for the swap 4 control: each names its scan population (the base, the open collectors, the paths and kinds it skips) and how that list is known to be complete, before the census result is relied on. Whether the library should take the expected places as an input (and say UNKNOWN when a place is absent) is the first question for the CTL36 migration; it changes a Case, so it goes in a PLAN.
+
+### What the library had to add, and what it could not do
+
+- It needed one pure function for the reference and one for the count; `judgeAdoption` and `judgeRatchetStep` are unchanged.
+- It cannot enumerate places, name findings or decide a look-alike pair. Those stay with the adopter and with judgment review.
