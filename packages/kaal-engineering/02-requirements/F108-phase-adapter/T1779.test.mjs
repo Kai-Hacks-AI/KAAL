@@ -11,8 +11,8 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => (n === 'node_modules' || n
 const importsOf = (text) => [...text.matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"\n;]*?from\s*(['"])([^'"]+)\1|import\(\s*(['"])([^'"]+)\3\s*\)/g)].map((m) => m[2] ?? m[4]);
 export function run() {
   // The adapter exists: otherwise nothing is cut.
-  const entries = existsSync(CONTROLS) ? readdirSync(CONTROLS).filter((n) => /^run-(limit-plan|observe-plan-red|hold-plan-verdicts|limit-do-turn|hold-do-green|freeze-do-cases|place-refactor)\.mjs$/.test(n)) : [];
-  assert.equal(entries.length, 7, 'the seven entries of the step controls are not all there: ' + entries.join(', '));
+  const entries = existsSync(CONTROLS) ? readdirSync(CONTROLS).filter((n) => /^run-(limit-plan|observe-plan-red|hold-plan-verdicts|limit-do-turn|hold-do-green|freeze-do-cases|place-refactor|show-refactor-scope)\.mjs$/.test(n)) : [];
+  assert.equal(entries.length, 8, 'the eight entries of the step controls are not all there: ' + entries.join(', '));
   assert.ok(existsSync(join(CONTROLS, 'phase-facts.mjs')) && existsSync(join(CONTROLS, 'gather-commit-facts.mjs')), 'the facts module or its command is absent');
   // Testing depends on no control, no ratchet and no judge of Change.
   const testing = walk(join(ROOT, 'kaal-testing')).filter((f) => /\.(mjs|js|json)$/.test(f) && !/\/(test|02-learnings)\//.test(f));
