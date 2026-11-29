@@ -39,3 +39,23 @@ The library is pure and knows no repository. The only thing a consumer must stil
 ## Not here
 
 No WIRE, workflow change, flip, escalation, ruleset, baseline change, record change or npm publish. Nothing is switched on.
+
+## DO (done)
+
+- `packages/kaal-engineering/13-source/controls/ratchet-step.mjs`: pure, importing only the library's `judgeRatchetStep`. `carriedChanges({paths, root, capability, exists})` takes the Changes of a step from the changed paths only, once each, namespaced; `ratchetStep(...)` gives the library's verdict and adds none of its own. No other file of Engineering changes (`registry-run.mjs` and `evidence-run.mjs` are untouched), no workflow calls it, and nothing under `.github`, no delivery root, no record, baseline or history of CTL36 changes. The two register entries are removed.
+- Evidence: on the base (the PLAN alone) T1747 and T1748 RED, 136 GREEN. With the adapter the package lane is 138 GREEN, 0 RED, held 0, findings 0. T1748 judges every line of the real CTL36 history through the adapter.
+- Mutations run on the adapter, each caught by T1747: a Change taken from outside the root; the capability dropped from the id; `exists` forced true; a Change invented when a step carries none; a missing `exists` function throwing instead of meaning not existing (the narrow PLAN amendment, merged as #3187, names that assertion; this DO adds no Case).
+
+### What the move teaches about the library (evidence)
+
+1. **The library needed nothing added.** `judgeRatchetStep` chose and judged every step (adoption, progress, retirement) from the files. The adapter is about twenty lines and only `carriedChanges` is new logic.
+2. **The one thing a consumer must still compute is the Changes of a step.** It is a ledger convention (`00-changes`, `C<n>-<slug>`, the capability prefix). The library is repository-free, so it does not hold it. Open design question for the CPO and the Owner: offer a generic, parameterized helper in the library (a root and a pattern), or keep it in each adopter. Not decided here.
+3. **A replay is only internally consistent.** The history lines hold the names removed but not the full baseline, so T1748 rebuilds the baseline before each line backwards from the real one. That proves the history chains and each step passes the same judgment, not that the Changes named in old lines are the ones that did it (`exists` is the caller's answer, and a replay has no live source for it). Acceptable for learning, not for enforcement (the CPO's note).
+4. **The library's time window is made for a live request.** A replay of an old line needs a window around that line's own time. A live step takes the window of its pull request. Nothing in the library is wrong; the replay just has to supply one per line.
+5. **The workflow's baseline fallback is not what the library says.** CTL36 and CTL20 take the default branch's baseline when the base holds none (a collector that predates the control). The library says a base without a ratchet is an adoption that needs its one line and its Change, and an unreadable base is UNKNOWN. Adopting the library's step would remove that fallback, or make it a stated, reviewed rule. This is the largest difference found, and it is a real change of behaviour for a later Change and a WIRE.
+6. **`history.jsonl` was written and never read.** Now a step of it is judged, in Cases only; no pull request is judged by it until a workflow calls the adapter.
+
+### Not here, and what is next
+
+No workflow calls the adapter. Calling it on every pull request that touches CTL36's baseline or history is a later Change and a WIRE of `verify-workflow-names.yml`, an Owner go. Moving CTL20 waits until the 2 December retirement WIREs have carried its baseline. The findings above are the input to both.
+
