@@ -26,3 +26,7 @@ No WIRE, no ruleset edit, no retirement.
 ## Amendment
 
 The CPO held the DO (#3225): its Case manufactured the identity in the successor. The Case now uses the files as installed on main (the check 4 WIRE has landed, so promotion-source passes for real), adds a negative Case (successor without the identity fails with `lost:`) and a Case for each swap whose WIRE has not landed. A swap WIRE adds its legacy workflow to `SWAPPED` in its own pull request.
+
+## Derived swaps (amendment)
+
+The list of landed swaps is derived from the installed files, not kept by hand, so a sync of main that brings a swap WIRE cannot turn the Cases red. A swap has landed on the evidence of its WIRE: its successor carries every pinned identity line, and the legacy workflow is absent, or carries none of those lines and is marked `(legacy`. Identity coverage alone is not authorization to retire a legacy workflow; that stays its own WIRE and Owner decision, and the Cases only classify. The non-vacuity Case (at least one swap has landed on the installed tree) is specified here. Seven Cases in `landed.red.mjs`, RED until the DO writes `landed.mjs`.
