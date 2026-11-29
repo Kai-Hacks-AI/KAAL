@@ -101,7 +101,14 @@
         "scripts",
         "unit-tests",
         "workflows",
-        "review-items"
+        "review-items",
+        "lib",
+        "bin",
+        "payload",
+        "templates",
+        "docs",
+        "build",
+        "kaal"
       ],
       "bass": {
         "skill": "Agent to Skill",
@@ -236,5 +243,52 @@
       "pointsTo": "skills/<name>/SKILL.md",
       "repeatsSkill": false
     }
-  ]
+  ],
+  "distMap": {
+    "skill": "skills/<name>",
+    "scripts": "skills/<name>/scripts",
+    "lib": "lib",
+    "bin": "bin",
+    "payload": "payload",
+    "templates": "templates",
+    "docs": "docs",
+    "kaal": "kaal",
+    "AGENTS.md": "AGENTS.md"
+  },
+  "rootTooling": [
+    "tsconfig*.json",
+    ".gitignore",
+    ".gitattributes",
+    ".npmignore"
+  ],
+  "homes": {
+    "lib": "13-source/lib",
+    "src": "13-source/lib",
+    "bin": "13-source/bin",
+    "docs": "13-source/docs",
+    "payload": "13-source/payload",
+    "templates": "13-source/templates",
+    "scripts": "13-source/scripts",
+    "skills": "13-source/skill",
+    "test": "13-source/unit-tests",
+    "tests": "13-source/unit-tests",
+    "plan": [
+      "10-intent",
+      "11-requirements",
+      "12-architecture"
+    ]
+  },
+  "classify": [
+    "capability",
+    "kaal"
+  ],
+  "legacy": {
+    "00-changes": "01-changes",
+    "01-intent": "10-intent",
+    "02-requirements": "11-requirements",
+    "03-architecture": "12-architecture",
+    "04-test": "13-source/unit-tests",
+    "05-src": "13-source",
+    "06-defects": "15-defects"
+  }
 }
