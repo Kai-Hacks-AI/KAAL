@@ -1,9 +1,23 @@
-// change/verify Body (change/CTL11, change/F94): a pure judge of the body of a pull request against the declaration of its type.
+// change/verify Body (change/CTL11, change/F94, change/F95): a pure judge of the body of a pull request against the declaration of its type.
 const headings = (body) => body.split('\n').flatMap((line) => { const m = /^## (.+)$/.exec(line); return m ? [m[1]] : []; });
+const key = (f) => `${f.kind}:${f.chapter ?? ''}`;
 
 export function verifyBody({ type, body, declarations }) {
   const declared = declarations.find((d) => d.type === type).chapters.map((c) => c.name);
   const found = headings(body);
-  const ok = found.length === declared.length && found.every((n, i) => n === declared[i]);
-  return { verdict: ok ? 'PASS' : 'FAIL', applies: true, findings: [], message: `verify Body: the ${type} body ${ok ? 'holds' : 'does not hold'} its declared chapters` };
+  const findings = [];
+  for (const name of declared) {
+    const count = found.filter((n) => n === name).length;
+    if (count === 0) findings.push({ kind: 'missing-chapter', chapter: name });
+    if (count > 1) findings.push({ kind: 'repeated-chapter', chapter: name });
+  }
+  for (const name of new Set(found)) if (!declared.includes(name)) findings.push({ kind: 'extra-chapter', chapter: name });
+  const seen = [...new Set(found.filter((n) => declared.includes(n)))];
+  const expected = declared.filter((n) => seen.includes(n));
+  const at = seen.findIndex((n, i) => n !== expected[i]);
+  if (at >= 0) findings.push({ kind: 'out-of-order', chapter: seen[at] });
+  findings.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  const ok = findings.length === 0;
+  const message = ok ? `verify Body: the ${type} body holds its declared chapters` : `verify Body: the ${type} body does not hold its declared chapters: ${findings.map((f) => `${f.kind} ${f.chapter}`).join(', ')}`;
+  return { verdict: ok ? 'PASS' : 'FAIL', applies: true, findings: findings.map((f) => ({ ...f, message: `${type}: ${f.kind} ${f.chapter}` })), message };
 }
