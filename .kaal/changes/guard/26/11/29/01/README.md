@@ -22,3 +22,7 @@ Narrow. The DO reads a retired workflow through its `successors` entry in one re
 ## Boundary
 
 No WIRE, no ruleset edit, no retirement.
+
+## Amendment
+
+The CPO held the DO (#3225): its Case manufactured the identity in the successor. The Case now uses the files as installed on main (the check 4 WIRE has landed, so promotion-source passes for real), adds a negative Case (successor without the identity fails with `lost:`) and a Case for each swap whose WIRE has not landed. A swap WIRE adds its legacy workflow to `SWAPPED` in its own pull request.
