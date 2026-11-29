@@ -1,11 +1,11 @@
-// hosting/C214 executable drafts (T1849 to T1856): verify Template judges the committed pull request templates against the render of their declarations.
+// hosting/C214 executable drafts (T1849 to T1858): verify Template judges the committed pull request templates against the render of their declarations.
 // RED on `main`: `verifyTemplate` does not exist. They use the declarations of hosting/C113's fixtures and run on a checkout where an implementation
 // exists, where they pass, and a mutant of each rule fails them. The DO turns them into delivered Cases unchanged
 // (`04-test/package-check/verify-template.test.mjs`). They write only to the operating system's temporary directory.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { join } from "node:path";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import * as hosting from "@kaihacksai/kaal-hosting";
@@ -14,6 +14,7 @@ import { DO, HOTFIX, SYNC, declarations } from "../../04-test/package-check/pull
 const rendered = () => Object.fromEntries(declarations.map((d) => [hosting.templateName(d.type), hosting.renderTemplate(d)]));
 const judge = (templates, decls = declarations) => hosting.verifyTemplate({ declarations: decls, templates });
 const differs = (r) => r.findings.filter((f) => f.kind === "differs").map((f) => f.file);
+const unpaired = (r) => r.findings.filter((f) => f.kind === "unpaired").map((f) => ({ file: f.file, problem: f.problem }));
 
 it("hosting/T1849: a committed template that is exactly the render of its declaration passes, for every declared type", () => {
   const withVisible = { ...SYNC, visible: "This pull request is a merge of main and nothing else." };
@@ -23,7 +24,6 @@ it("hosting/T1849: a committed template that is exactly the render of its declar
     const r = judge(files, decls);
     assert.equal(r.verdict, "PASS");
     assert.deepEqual(r.findings, []);
-    assert.deepEqual(r.unpaired, []);
   }
 });
 
@@ -55,22 +55,24 @@ it("hosting/T1850: a template that is not the render is a finding naming the fil
   assert.equal(lines[moved - 1].includes("What this DO delivers."), true, "the line is the first one that differs, counted from 1");
 });
 
-it("hosting/T1851: a declared type with no template and a template with no declaration are listed, never judged, never passed over in silence", () => {
+it("hosting/T1851: a declared type with no template and a template with no declaration are findings of their own kind, never judged as a difference, and nothing paired is UNKNOWN", () => {
   const good = rendered();
   const { "sync.md": gone, ...noSync } = good;
   const a = judge(noSync);
-  assert.equal(a.verdict, "PASS", "what is paired is judged; the missing pair belongs to verify Declarations");
-  assert.deepEqual(a.unpaired, [{ file: "sync.md", problem: "missing" }]);
+  assert.equal(a.verdict, "FAIL", "an unpaired item is a finding: the ratchet, not this judge, allows the ones known at adoption");
+  assert.deepEqual(unpaired(a), [{ file: "sync.md", problem: "missing" }]);
+  assert.deepEqual(differs(a), [], "nothing was compared with a template that is not there");
   const b = judge({ ...good, "wire.md": "hand written\n" });
-  assert.equal(b.verdict, "PASS");
-  assert.deepEqual(b.unpaired, [{ file: "wire.md", problem: "undeclared" }]);
+  assert.equal(b.verdict, "FAIL");
+  assert.deepEqual(unpaired(b), [{ file: "wire.md", problem: "undeclared" }]);
   const both = judge({ ...noSync, "a.md": "x" });
-  assert.deepEqual(both.unpaired.map((u) => u.file), ["a.md", "sync.md"], "sorted by file, whichever kind comes first");
-  for (const r of [a, b, both]) assert.equal(r.message.includes("unpaired"), true, "the message says that some are unpaired");
-  assert.equal(judge({ ...good, "notes.txt": "x", "sub/do.md": "x" }).unpaired.length, 0, "only top-level .md files are templates, as checkTemplates reads them");
+  assert.deepEqual(both.findings.map((f) => f.file), ["a.md", "sync.md"], "sorted by file, whichever kind comes first");
+  for (const r of [a, b, both]) assert.match(r.message, /unpaired/, "the message says that some are unpaired");
+  assert.equal(judge({ ...good, "notes.txt": "x", "sub/do.md": "x" }).verdict, "PASS", "only top-level .md files are templates, as checkTemplates reads them");
   const none = judge({ "wire.md": "x" });
   assert.equal(none.verdict, "UNKNOWN", "nothing paired is nothing judged, never a pass");
   assert.match(none.message, /nothing|no template/i);
+  assert.deepEqual(none.findings, [], "the unreadable case gives no finding of its own");
 });
 
 it("hosting/T1852: unreadable facts are UNKNOWN with the cause, never a pass", () => {
@@ -104,7 +106,7 @@ it("hosting/T1853: one definition: the judge finds exactly what checkTemplates f
     const asked = await hosting.checkTemplates(declarations, dir);
     const judged = judge(files);
     assert.deepEqual(differs(judged), asked.problems.filter((p) => p.problem === "differs").map((p) => p.file));
-    assert.deepEqual(judge(Object.fromEntries(Object.entries(files).filter(([f]) => f !== "sync.md"))).unpaired, [{ file: "sync.md", problem: "missing" }]);
+    assert.deepEqual(unpaired(judge(Object.fromEntries(Object.entries(files).filter(([f]) => f !== "sync.md")))), [{ file: "sync.md", problem: "missing" }]);
     assert.equal(judge(rendered(), [{ ...DO, chapters: [{ ...DO.chapters[0], guidance: "Changed in the declaration." }, ...DO.chapters.slice(1)] }, HOTFIX, SYNC]).verdict, "FAIL", "the declaration is the source: a template that was right is wrong once the declaration moves");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -116,7 +118,7 @@ it("hosting/T1854: the judge is pure: the same facts give the same answer in any
   const before = JSON.stringify(facts);
   const a = hosting.verifyTemplate(facts);
   assert.equal(JSON.stringify(facts), before, "the facts are not changed");
-  assert.equal(Object.isFrozen(a) && Object.isFrozen(a.findings) && Object.isFrozen(a.unpaired), true, "the answer is frozen");
+  assert.equal(Object.isFrozen(a) && Object.isFrozen(a.findings) && a.findings.every(Object.isFrozen), true, "the answer is frozen");
   assert.deepEqual(hosting.verifyTemplate({ declarations: [...declarations].reverse(), templates: Object.fromEntries(Object.entries(bad).reverse()) }), a, "order of the declarations or of the files does not matter");
   assert.deepEqual(hosting.verifyTemplate(facts), a, "the same facts, the same answer");
   const source = readFileSync(fileURLToPath(import.meta.resolve("@kaihacksai/kaal-hosting")).replace(/dist[\\/].*$/, "05-src/skills/kaal-hosting/scripts/github/verify-template.ts"), "utf8");
@@ -134,14 +136,43 @@ it("hosting/T1855: findings are sorted by file, and a file is judged by its name
   assert.equal(judge(good).message.includes("0"), false, "a pass does not announce a count of nothing");
 });
 
-it("hosting/T1856: the control is declared as designed, detective and advisory, and nothing is wired", () => {
+it("hosting/T1856: the control is declared as a ratchet over its unpaired set, designed and advisory, with no baseline written and nothing wired", () => {
   const root = fileURLToPath(new URL("../../../../", import.meta.url));
-  const record = readFileSync(join(root, "packages/kaal-hosting/14-operations/controls/CTL43-verify-template/CTL43.md"), "utf8");
+  const dir = "packages/kaal-hosting/14-operations/controls/CTL43-verify-template";
+  const record = readFileSync(join(root, dir, "CTL43.md"), "utf8");
   assert.match(record, /^id: hosting\/CTL43$/m);
-  assert.match(record, /^type: detective$/m);
+  assert.match(record, /^type: preventive$/m, "a ratchet is a strategy of a preventive control; advisory is the mode, which a flag sets");
+  assert.match(record, /^strategy: ratchet$/m);
   assert.match(record, /^status: designed$/m);
   assert.match(record, /^has: \[hosting\/I26\]$/m);
+  for (const field of ["baseline-source", "owner", "exit"]) assert.match(record, new RegExp(`^${field}: \\S`, "m"), `${field} is declared`);
+  assert.match(record, /^baseline-source: .*baseline\.json$/m);
+  assert.equal(existsSync(join(root, dir, "baseline.json")), false, "the baseline is recorded at adoption, by Hosting's adopting Change, never by this one");
   const flags = readFileSync(join(root, "engineering/14-operations/controls/flags.json"), "utf8");
-  assert.equal(flags.includes("hosting/CTL43"), false, "no flag entry: advisory is the absence of a flip, and entering is Engineering's");
+  assert.equal(flags.includes("hosting/CTL43"), false, "no flag entry: entering is Engineering's");
   for (const file of ["ci.yml", "release.yml", "engineering.yml", "verify-triggers.yml"]) assert.equal(readFileSync(join(root, ".github/workflows", file), "utf8").includes("verifyTemplate"), false, `${file} does not run it`);
+});
+
+it("hosting/T1857: every finding has a stable unique name, so a ratchet can compare them, and only the unpaired ones can be allowed", () => {
+  const good = rendered();
+  const { "sync.md": gone, ...noSync } = good;
+  const named = judge({ ...noSync, "wire.md": "x", "do.md": good["do.md"] + "x" });
+  assert.deepEqual(named.findings.map((f) => f.name), ["differs:do.md", "unpaired:missing:sync.md", "unpaired:undeclared:wire.md"]);
+  assert.equal(new Set(named.findings.map((f) => f.name)).size, named.findings.length, "unique");
+  const other = judge({ ...noSync, "wire.md": "completely other text", "do.md": "z" + good["do.md"].slice(1) });
+  assert.deepEqual(other.findings.map((f) => f.name), named.findings.map((f) => f.name), "the name does not move when the content or the line moves");
+  assert.equal(named.findings.every((f) => /^(differs|unpaired):/.test(f.name) && !/\d/.test(f.name)), true, "the name holds the kind and the file, never a number");
+  assert.deepEqual(named.findings.map((f) => f.kind), ["differs", "unpaired", "unpaired"], "the kind tells the ratchet which findings it may allow: a difference is never one of them");
+});
+
+it("hosting/T1858: the unpaired set is a function of the declarations and the committed templates alone, and the judge knows no ratchet, census or baseline", () => {
+  const good = rendered();
+  const { "sync.md": gone, ...noSync } = good;
+  const facts = { declarations, templates: { ...noSync, "wire.md": "x" } };
+  const base = unpaired(hosting.verifyTemplate(facts));
+  for (const extra of [{ baseline: ["unpaired:missing:sync.md"] }, { census: true }, { mode: "advisory" }]) {
+    assert.deepEqual(unpaired(hosting.verifyTemplate({ ...facts, ...extra })), base, `${Object.keys(extra)} changes nothing: the set is read from the facts, never from a record of an earlier set`);
+  }
+  const source = readFileSync(fileURLToPath(import.meta.resolve("@kaihacksai/kaal-hosting")).replace(/dist[\\/].*$/, "05-src/skills/kaal-hosting/scripts/github/verify-template.ts"), "utf8");
+  for (const word of [/ratchet/i, /census/i, /baseline/i, /kaal-controls/, /flags?\.json/, /\bmode\b/i]) assert.doesNotMatch(source, word, `the judge's source does not hold ${word}`);
 });
