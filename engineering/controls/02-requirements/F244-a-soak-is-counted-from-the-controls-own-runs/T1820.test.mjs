@@ -1,4 +1,4 @@
-// Case controls/T1820 tests: controls/F244. Enduring; parked RED in the PLAN (`.red.mjs`, not run by the lane), renamed to `.test.mjs` by the DO.
+// Case controls/T1820 tests: controls/F244. Enduring.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
