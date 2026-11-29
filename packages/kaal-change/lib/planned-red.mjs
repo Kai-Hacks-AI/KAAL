@@ -46,8 +46,11 @@ const rules = (phase, before, after, abandoned) => {
     for (const id of d.changed) f.push(finding('changed-entry', id));
   }
   if (phase === 'DO') {
-    for (const id of d.added) f.push(finding('added-entry', id));
-    for (const id of d.changed) f.push(finding('changed-entry', id));
+    if (abandoned) for (const e of entriesOf(after)) f.push(finding('not-emptied', e.id));
+    else {
+      for (const id of d.added) f.push(finding('added-entry', id));
+      for (const id of d.changed) f.push(finding('changed-entry', id));
+    }
   }
   if (phase === 'ACT') {
     if (size(d) > 0) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
@@ -72,7 +75,8 @@ export const judgeSteps = ({ phase, before, steps, abandoned = false } = {}) => 
     const r = judgePlannedRed({ phase, before: previous, after: step, abandoned });
     if (r.verdict === 'UNKNOWN') return r;
     findings.push(...r.findings);
-    if (size(diff(previous, step)) > 1) findings.push(finding('many-in-one-commit', String(i)));
+    const emptied = abandoned && phase === 'DO' && entriesOf(step).length === 0;
+    if (size(diff(previous, step)) > 1 && !emptied) findings.push(finding('many-in-one-commit', String(i)));
     previous = step;
   }
   return result(findings);
