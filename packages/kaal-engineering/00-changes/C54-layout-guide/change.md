@@ -36,6 +36,8 @@ Hosting is first and already builds `dist`. Its migration Change, planned by Hos
 - T1873: `layout-moves.mjs` on a hosting-shaped fixture lists the moves, changes nothing as a dry run, applies them without overwriting, and leaves the check with no "does not have" finding.
 - T1874: `check-references.mjs` lists the files that reach into a package by path, ignores the package's own files and Markdown, says development or operational for each reference, lists imports by name apart without failing on them, and exits 1 when it finds a path reference.
 
+- T1875 (added by this amendment, found on real data when the tools ran on hosting): the two tools print their whole answer however long it is. Against the first DO, which ended with `process.exit` after a large write, it is RED: hosting's 146 KB answer was cut at 64 KB on a pipe and was not valid JSON.
+
 ## Cases this Change amends (a Case change is a PLAN amendment)
 
 - The fixtures of F91 and of eleven older layout Cases (T1230, T1231, T1232, T1234, T1243, T1245, T1331, T1332, T1333, T1334, T1335) wrote a placeholder `package.json`; they now write `{}`, because an unparseable manifest is UNKNOWN. Set-up only, assertions unchanged, GREEN before and after.
