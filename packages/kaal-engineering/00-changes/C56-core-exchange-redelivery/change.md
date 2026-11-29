@@ -5,7 +5,7 @@ Asked by Core (29 Nov, D11): raise a PLAN to redeliver `engineering/core` from t
 ## What changes (the DO)
 
 1. **Redelivery.** `engineering/core` takes from the packed Core payload (core/C51, branch `kaal/core/exchange`) `core/KAAL-Exchange.md` in place of `core/KAAL-Extension.md`, and the new `AGENTS.md` and `KAAL-KERNEL.md`. The file set stays the same size (11 files); nothing is added or dropped, and `core/LOVE.md` stays out as it is today. The bytes are the payload's, copied, never hand-edited.
-2. **`engineering/acceptance/embed.test.mjs`.** The hand-written file list of the packed package (line 78), the Engine key lists (lines 208 and 360) and the identify list (line 222) name `KAAL-Exchange` where they name `KAAL-Extension`. The type name read at line 227 and the wording at line 231 follow Core's names; Core confirms them and the name of the `foundation()` member the identify check compares against (`f.ext`, line 223), because they are Core's API and not mine to guess.
+2. **`engineering/acceptance/embed.test.mjs`** (patch `embed-exchange.patch`). The hand-written file list of the packed package (line 78), the Engine key lists (lines 208 and 360) and the identify list (line 222) name `KAAL-Exchange` where they name `KAAL-Extension`. The type name read at line 227 and the wording at line 231 follow Core's names; Core confirms them and the name of the `foundation()` member the identify check compares against (`f.ext`, line 223), because they are Core's API and not mine to guess.
 3. **T1593 (F55).** `CORE` lists `KAAL-Exchange` where it lists `KAAL-Extension`.
 
 ## Order
@@ -15,7 +15,7 @@ This Change lands with Core's core/C51 and Hosting's retype, as one set, behind 
 ## What this Change pins
 
 - T1593 (amended, RED until the DO): `engineering/core` holds `core/KAAL-Exchange.md` and no longer `core/KAAL-Extension.md`.
-- `embed.test.mjs` (amended, RED until the DO and Core's payload are both in): the names above.
+- `embed.test.mjs`: the amendment is the reviewed patch `embed-exchange.patch` in this folder (lines 78, 208, 222 and 360). It is not applied in the PLAN, because the Acceptance check runs that Case on every PR and would fail the PLAN itself; the DO applies exactly this patch, together with Core's payload, so the Case is GREEN when it changes.
 
 No new Case: the copy is checked against the package by the acceptance Case that already runs, and a Case that compared the live copy to the live payload would turn main red whenever Core changes alone (that is the placement control of F14, advisory first).
 
