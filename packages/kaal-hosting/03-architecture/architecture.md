@@ -118,3 +118,7 @@ The standard every App call follows (a summary of the entries above, not a new r
 ## Visible text in a declared type
 
 - **hosting/A46** [hosting/F104, hosting/F105]: `scripts/github/templates.ts` holds the `visible` field: its validator (`visibleText`) and its two renderings, in `renderTemplate` and `renderBody`. `raise.ts` renders the body through `renderBody` from the declaration it read at the base revision and lists `visible` among the authority a caller may not supply. No other module knows the field.
+
+## Verifying the generated templates
+
+- **hosting/A55** [hosting/F118, hosting/F119, hosting/F120, hosting/F121, hosting/F122]: `scripts/github/verify-template.ts` holds `verifyTemplate`, a pure function of the declarations and the committed texts. It takes the expected text from `renderTemplate` and the declarations' validity from `validateDeclaration`, so the bytes and the format have one definition, and it agrees with `checkTemplates` on which templates differ. It imports no file, process, network or Git, reads no clock and keeps no state; the caller reads the templates from a revision. The result and each finding are frozen. It judges Hosting's generator and nothing a caller needs of its own pull requests.
