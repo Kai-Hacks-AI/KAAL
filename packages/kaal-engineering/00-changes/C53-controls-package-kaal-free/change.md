@@ -1,0 +1,41 @@
+# C53 change
+
+Asked by Kai through the coordinator (29 Nov): KAAL's flags file belongs to KAAL (Engineering owns it, Controls is consulted), and what guards it moves out of the package; the key is that `packages/kaal-controls` is clean before npmjs, the rest can wait. Controls' inventory of what moves: T1742 and T1743 (F239), T1744 (F240), T1745 (F241), the notes F239, F240, F241 and A215; to stay: the generic library functions (`flagState`, the flag report), the package's own CTL1 to CTL5 and the KAAL-free guards (T1124, T1125, T1724, T1727, T1728); the package Change ledger can wait until after npmjs. Controls later added T1747, T1748 and the Cases of the C184 adapter (they name engineering files and CTL36), which are not on `main` yet.
+
+## What is true today (read from main, 29 Nov)
+
+Scanning the package outside `00-changes` and `02-learnings` for the names KAAL owns (the paths `engineering/14-operations`, `engineering/release-management`, `engineering/lanes` and `engineering/controls`, `packages/kaal-engineering`, the real control ids `release/CTL<n>` and `change/CTL<n>`, and the real flag names `KAAL_RELEASE_*`, `KAAL_CHANGE_*`) finds eleven files:
+
+| Files | What they are | Where they go |
+| --- | --- | --- |
+| T1742, T1743, T1744, T1745 and the notes F239, F240, F241 | the guards of KAAL's flags file: they read the file, the plain workflow sources and the real controls' records | Engineering, with new ids (below) |
+| A215, F224, F227, A5 | one sentence each that names a KAAL path or lane as the example of an adopter | reworded in place to say "the adopter's instance", reviewed by Controls |
+
+Fixtures that use made-up names (`KAAL_X_Y`, `engineering/e/…`, `demo/CTL2`) are not KAAL's and stay. The package already ships only `skills/`, so the npm artifact itself does not carry these files; the point is the package as a product and its repository checkout, which an agent reads.
+
+## The design: three parts
+
+1. **The guard stays, and it moves home.** The four Cases keep their assertions (a body diff shows only the id, the title's package words and the paths); they become Engineering's, with new ids, because a Case is namespaced to its capability: T1742 becomes T1826, T1743 T1827, T1744 T1828, T1745 T1829, and F239, F240, F241 become F110, F111, F112, under `packages/kaal-engineering/02-requirements`. They read the same file; only their owner changes. They were GREEN and are GREEN, so this is a move and no new behaviour.
+2. **The few sentences are reworded** in A215, F224, F227 and A5 (Controls' notes) so they say where an adopter keeps its file, with KAAL named nowhere. That is wording and carries no obligation, so it is not a change of any Case. Controls reviews it.
+3. **One enduring Case pins the result**: T1825, RED now, GREEN after the DO. It scans the package outside its ledger and retros for the names above and fails naming every file and name it finds. It is a guard for the product, not acceptance evidence: it stays, so a later change cannot reintroduce a KAAL name into the package unseen. It lives in Engineering, because the list of what is KAAL's is KAAL's.
+
+## Order
+
+- This Change is the second after the flip C52, which touches the flags file and not the package. It does not wait for npmjs and does not block the delivery work.
+- T1747, T1748 and the Cases of the C184 adapter are not on `main`. When C184 reaches `main`, T1825 turns RED naming them, and a follow-up Change moves them. This PLAN does not claim them.
+
+## Design questions, with recommendations
+
+1. **The list of KAAL names in T1825.** Recommend exactly the list in "What is true today", kept as an array in the Case so Controls can extend it. Controls to confirm.
+2. **Moved Cases get new ids.** Recommend yes (namespaced per capability); the old ids T1742 to T1745 end with the move and nothing else refers to them (checked: only their own folders and the ledger of C181 to C183, which stays).
+3. **The ledger.** Recommend leaving the package's `00-changes` and `02-learnings` as they are until after npmjs, as Kai said; T1825 does not scan them.
+
+## What this Change pins (Case, plain `.test.mjs`, RED until the DO)
+
+- T1825: no file of `packages/kaal-controls` outside `00-changes` and `02-learnings` names a KAAL path, a real KAAL control or a real KAAL flag. It lists each offence. RED now: eleven files.
+
+The moved Cases are not new Cases; they arrive in the DO as moves with the same assertions, GREEN before and after.
+
+## Not in this Change
+
+Any WIRE, swap, flip, ruleset or required check; a change to a library function, to the flag file format or to the flags file; the package ledger; T1747, T1748 and the C184 Cases; publication.
