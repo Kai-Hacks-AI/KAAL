@@ -41,6 +41,10 @@ const result = (findings) => {
 const rules = (phase, before, after, abandoned) => {
   const d = diff(before, after);
   const f = [];
+  if (PLANNED.has(phase)) {
+    for (const id of d.removed) f.push(finding('removed-entry', id));
+    for (const id of d.changed) f.push(finding('changed-entry', id));
+  }
   return f;
 };
 export const judgePlannedRed = ({ phase, before, after, abandoned = false }) => {
