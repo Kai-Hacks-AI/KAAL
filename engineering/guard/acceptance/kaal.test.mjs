@@ -15,6 +15,18 @@ const FIXTURE = JSON.parse(readFileSync(join(HERE, "fixtures", "check-identities
 const read = (path) => readFileSync(join(REPO, path), "utf8");
 const lines = (text) => text.split(/\r?\n/).map((l) => l.trim());
 
+/**
+ * The installed files that carry a workflow's identity: the workflow itself and, once a swap has removed it, its declared
+ * successor (guard/D20). A workflow with neither fails here: a missing legacy file is accepted only when the successor that
+ * preserves its identity is installed, never silently.
+ */
+function carriers(workflow) {
+  const successor = FIXTURE.successors?.[workflow];
+  const files = [workflow, successor].filter((f) => f && existsSync(join(WORKFLOWS, f)));
+  assert.ok(files.length > 0, `${workflow} is installed neither itself nor as its declared successor ${successor ?? "(none declared)"}`);
+  return files;
+}
+
 /** The text of one job in a workflow, from its key to the next job's key. */
 function job(workflow, key) {
   const text = readFileSync(join(WORKFLOWS, workflow), "utf8");
@@ -68,10 +80,7 @@ describe("guard/N7 [guard/I4] KAAL's check identities", () => {
   it("guard/T32 [guard/N7]: every check identity and OS matrix entry on main before migration is still present", () => {
     for (const [workflow, expected] of Object.entries(FIXTURE.workflows)) {
       // A swap moves an identity from its pull_request_target workflow to its plain successor: the line may stand in either.
-      const successor = FIXTURE.successors?.[workflow];
-      const present = [workflow, ...(successor && existsSync(join(WORKFLOWS, successor)) ? [successor] : [])].flatMap((f) =>
-        lines(readFileSync(join(WORKFLOWS, f), "utf8")),
-      );
+      const present = carriers(workflow).flatMap((f) => lines(readFileSync(join(WORKFLOWS, f), "utf8")));
       for (const l of expected) assert.ok(present.includes(l), `${workflow} lost: ${l}`);
     }
     const acceptance = lines(job("ci.yml", "acceptance"));
@@ -114,18 +123,27 @@ describe("KAAL's own checks run through Guard", () => {
 
   it("guard/T34 [guard/A11]: every Guard-run job keeps its name and runs its check through Guard", () => {
     const { checks } = guard();
+    const skipped = [];
     for (const [workflow, key] of JOBS) {
+      // A legacy job retired by its swap is skipped by name, and only while its declared successor carries the identity (guard/T32).
+      if (!existsSync(join(WORKFLOWS, workflow))) {
+        carriers(workflow);
+        skipped.push(`${workflow} ${key}`);
+        continue;
+      }
       const text = job(workflow, key);
       const run = [...text.matchAll(/kaal-guard run --check ("[^"]+"|\S+)/g)].map((m) => m[1].replace(/"/g, ""));
       assert.ok(run.length > 0, `${workflow} ${key} does not run its check through Guard`);
       for (const name of run) if (!name.includes("${{")) assert.ok(checks[name], `${workflow} ${key} runs ${name}, which KAAL does not declare`);
     }
+    const retirable = JOBS.filter(([w]) => FIXTURE.successors?.[w]).map(([w, k]) => `${w} ${k}`);
+    for (const name of skipped) assert.ok(retirable.includes(name), `${name} is skipped but has no declared successor`);
   });
 
   it("guard/T35 [guard/A11]: the Guard job checks that the workflow files name a job for every ci check", () => {
     const all = Object.keys(guard().checks);
     assert.ok(all.length > 0);
-    const workflows = ["ci.yml", "change-isolation.yml", "promotion-source.yml", "lineage-synchronization.yml", "branching-audit.yml"].map((w) => readFileSync(join(WORKFLOWS, w), "utf8")).join("\n");
+    const workflows = ["ci.yml", "change-isolation.yml", "promotion-source.yml", "lineage-synchronization.yml", "branching-audit.yml"].flatMap(carriers).map((w) => readFileSync(join(WORKFLOWS, w), "utf8")).join("\n");
     assert.match(workflows, /name: Guard\s*$[\s\S]*?kaal-guard verify/m);
   });
 });
