@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-export const root = fileURLToPath(import.meta.url).split('/packages/')[0];
+export const root = fileURLToPath(import.meta.url).split('/engineering/')[0];
 export const census = join(root, 'engineering/placement/census.mjs');
 export const inventoryPath = join(root, 'engineering/placement/inventory.json');
 export const repo = (files) => {
