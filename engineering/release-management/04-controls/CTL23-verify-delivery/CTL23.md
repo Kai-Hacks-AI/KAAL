@@ -5,6 +5,7 @@ description: It reveals whether a change mixes delivery paths with solution path
 type: detective
 status: designed
 has: [release/I53]
+stations: [Collecting:detective, Hotfixing:detective, Promoting:detective, Wiring:detective]
 evidence: [fixture:2, real:1, provoked:1:fail]
 ---
 # release/CTL23 verify Delivery

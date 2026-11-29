@@ -5,6 +5,7 @@ description: It reveals whether a promotion contains the default branch's tip an
 type: preventive
 status: designed
 has: [release/I50]
+stations: [Collecting:preventive, Hotfixing:preventive, Promoting:preventive, Wiring:preventive]
 evidence: [fixture:2, real:2, provoked:1:fail]
 ---
 # release/CTL37 verify Freshness
