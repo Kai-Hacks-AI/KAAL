@@ -3,16 +3,19 @@ const bare = (lines) => lines.join('\n').replace(/<!--[\s\S]*?-->/g, '').trim();
 const sections = (body) => {
   const out = [];
   const preamble = [];
+  let fenced = false;
+  let commented = false;
   for (const line of body.split('\n')) {
-    const m = /^## (.+)$/.exec(line);
+    const m = !fenced && !commented ? /^## (.+)$/.exec(line) : null;
     if (m) out.push({ name: m[1], lines: [] });
     else if (out.length > 0) out[out.length - 1].lines.push(line);
     else preamble.push(line);
+    if (!commented && /^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (!fenced) commented = commented ? !line.includes('-->') : /<!--(?![\s\S]*-->)/.test(line);
   }
   return { preamble: bare(preamble), parts: out.map((s) => ({ name: s.name, text: bare(s.lines) })) };
 };
 const key = (f) => `${f.kind}:${f.chapter ?? ''}`;
-
 const unknown = (cause) => ({ verdict: 'UNKNOWN', applies: true, findings: [], message: `verify Body: unknown, ${cause}` });
 const valid = (d) => d !== null && typeof d === 'object' && Array.isArray(d.chapters) && d.chapters.length > 0 && d.chapters.every((c) => c !== null && typeof c === 'object' && typeof c.name === 'string' && c.name !== '') && (d.visible === undefined || typeof d.visible === 'string');
 
