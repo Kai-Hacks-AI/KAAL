@@ -19,6 +19,12 @@ release/C206 lets a retirement WIRE carry the shrink of one ratchet, CTL20 (`ver
 - T1863: `deliveryMixed` with all four companions: delivery plus the companions gives no violation; plus a solution path reports it. Red: it reports the CTL36 files.
 - T1864: C206's behaviour is unchanged for a CTL20-only removal (the check 3 shape: baseline-list, history line `removed: [target]`), and a keyed history line must spell its `removed` exactly as the baseline does. Red: the history rule is not per ratchet.
 
+## Amendment 1: the carried Case T1811 changes
+Found by running every Case that reads the declaration or the judge against the DO draft (30 files): exactly one fails, release/T1811 (C206), which pins the declaration to the two CTL20 entries. It is a legitimate consequence of this Change, so it changes with it and is named here so the change is reviewed, not found in the DO. The DO edits T1811 in these places only and no other line:
+- the expected list of `json.companions` becomes the four of T1859 (with `ratchet`), and the first `parseLocations` assertion becomes their four shapes in order (`baseline-list`, `history-line`, `baseline-keyed`, `history-line`);
+- its title reads "the declaration lists the baseline and history of each ratchet as companions and the parser refuses a malformed list".
+Its refusal checks (unknown shape, duplicate path, a path under a wirable root, an unsafe path, a list that is not a list, no field means none) stay as they are; T1859 holds the new refusals (missing ratchet, a ratchet without one baseline and one history). Every other carried Case (T1809, T1810, T1812, T1817, T1818 and the Cases of C204) passes unchanged on the DO draft.
+
 ## DO
 The `ratchet` field and the `baseline-keyed` shape in the parser and the declaration, the per-ratchet loop in `wire-judge.mjs`, the companion rule in `deliveryMixed`, the six Cases renamed. Nothing else.
 
