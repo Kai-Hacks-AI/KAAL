@@ -1,13 +1,12 @@
-// hosting/C214 executable drafts (T1849 to T1858): verify Template judges the committed pull request templates against the render of their declarations.
+// hosting/C214 executable drafts (T1849 to T1853, T1855 and T1857): verify Template judges the committed pull request templates against the render of their declarations.
 // RED on `main`: `verifyTemplate` does not exist. They use the declarations of hosting/C113's fixtures and run on a checkout where an implementation
 // exists, where they pass, and a mutant of each rule fails them. The DO turns them into delivered Cases unchanged
-// (`04-test/package-check/verify-template.test.mjs`). They write only to the operating system's temporary directory.
+// (`04-test/package-check/verify-template.test.mjs`, which ships and runs on the installed package). They write only to the operating system's temporary directory.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { join } from "node:path";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { fileURLToPath } from "node:url";
 import * as hosting from "@kaihacksai/kaal-hosting";
 import { DO, HOTFIX, SYNC, declarations } from "../../04-test/package-check/pull-request-fixtures.mjs";
 
@@ -115,20 +114,6 @@ it("hosting/T1853: one definition: the judge finds exactly what checkTemplates f
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-it("hosting/T1854: the judge is pure: the same facts give the same answer in any order, nothing is changed, and it reads nothing of a pull request", () => {
-  const good = rendered();
-  const bad = { ...good, "do.md": good["do.md"] + "x" };
-  const facts = { declarations: structuredClone(declarations), templates: structuredClone(bad) };
-  const before = JSON.stringify(facts);
-  const a = hosting.verifyTemplate(facts);
-  assert.equal(JSON.stringify(facts), before, "the facts are not changed");
-  assert.equal(Object.isFrozen(a) && Object.isFrozen(a.findings) && a.findings.every(Object.isFrozen), true, "the answer is frozen");
-  assert.deepEqual(hosting.verifyTemplate({ declarations: [...declarations].reverse(), templates: Object.fromEntries(Object.entries(bad).reverse()) }), a, "order of the declarations or of the files does not matter");
-  assert.deepEqual(hosting.verifyTemplate(facts), a, "the same facts, the same answer");
-  const source = readFileSync(fileURLToPath(import.meta.resolve("@kaihacksai/kaal-hosting")).replace(/dist[\\/].*$/, "05-src/skills/kaal-hosting/scripts/github/verify-template.ts"), "utf8");
-  for (const word of [/node:/, /fetch\(/, /process\./, /readFile/, /spawn/, /\bgit\b/i, /github/i, /\bbody\b/i]) assert.doesNotMatch(source, word, `the judge's source does not hold ${word}`);
-});
-
 it("hosting/T1855: findings are sorted by file, and a file is judged by its name, not by the declaration line it holds", () => {
   const good = rendered();
   const r = judge({ ...good, "sync.md": good["sync.md"] + "x", "do.md": good["do.md"] + "x", "hotfix.md": good["hotfix.md"] + "x" }, [SYNC, HOTFIX, DO]);
@@ -138,23 +123,6 @@ it("hosting/T1855: findings are sorted by file, and a file is judged by its name
   assert.equal(swapped.verdict, "FAIL", "a template of another type under this name differs");
   assert.deepEqual(differs(swapped), ["do.md", "sync.md"]);
   assert.equal(judge(good).message.includes("0"), false, "a pass does not announce a count of nothing");
-});
-
-it("hosting/T1856: the control is declared as a ratchet over its unpaired set, designed and advisory, with no baseline written and nothing wired", () => {
-  const root = fileURLToPath(new URL("../../../../", import.meta.url));
-  const dir = "packages/kaal-hosting/14-operations/controls/CTL43-verify-template";
-  const record = readFileSync(join(root, dir, "CTL43.md"), "utf8");
-  assert.match(record, /^id: hosting\/CTL43$/m);
-  assert.match(record, /^type: preventive$/m, "a ratchet is a strategy of a preventive control; advisory is the mode, which a flag sets");
-  assert.match(record, /^strategy: ratchet$/m);
-  assert.match(record, /^status: designed$/m);
-  assert.match(record, /^has: \[hosting\/I26\]$/m);
-  for (const field of ["baseline-source", "owner", "exit"]) assert.match(record, new RegExp(`^${field}: \\S`, "m"), `${field} is declared`);
-  assert.match(record, /^baseline-source: .*baseline\.json$/m);
-  assert.equal(existsSync(join(root, dir, "baseline.json")), false, "the baseline is recorded at adoption, by Hosting's adopting Change, never by this one");
-  const flags = readFileSync(join(root, "engineering/14-operations/controls/flags.json"), "utf8");
-  assert.equal(flags.includes("hosting/CTL43"), false, "no flag entry: entering is Engineering's");
-  for (const file of ["ci.yml", "release.yml", "engineering.yml", "verify-triggers.yml"]) assert.equal(readFileSync(join(root, ".github/workflows", file), "utf8").includes("verifyTemplate"), false, `${file} does not run it`);
 });
 
 it("hosting/T1857: every finding has a stable unique name, so a ratchet can compare them, and only the unpaired ones can be allowed", () => {
@@ -169,14 +137,3 @@ it("hosting/T1857: every finding has a stable unique name, so a ratchet can comp
   assert.deepEqual(named.findings.map((f) => f.kind), ["differs", "unpaired", "unpaired"], "the kind tells the ratchet which findings it may allow: a difference is never one of them");
 });
 
-it("hosting/T1858: the unpaired set is a function of the declarations and the committed templates alone, and the judge knows no ratchet, census or baseline", () => {
-  const good = rendered();
-  const { "sync.md": gone, ...noSync } = good;
-  const facts = { declarations, templates: { ...noSync, "wire.md": "x" } };
-  const base = unpaired(hosting.verifyTemplate(facts));
-  for (const extra of [{ baseline: ["unpaired:missing:sync.md"] }, { census: true }, { mode: "advisory" }]) {
-    assert.deepEqual(unpaired(hosting.verifyTemplate({ ...facts, ...extra })), base, `${Object.keys(extra)} changes nothing: the set is read from the facts, never from a record of an earlier set`);
-  }
-  const source = readFileSync(fileURLToPath(import.meta.resolve("@kaihacksai/kaal-hosting")).replace(/dist[\\/].*$/, "05-src/skills/kaal-hosting/scripts/github/verify-template.ts"), "utf8");
-  for (const word of [/ratchet/i, /census/i, /baseline/i, /kaal-controls/, /flags?\.json/, /\bmode\b/i]) assert.doesNotMatch(source, word, `the judge's source does not hold ${word}`);
-});

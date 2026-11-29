@@ -22,7 +22,7 @@ Kai's rules: one control per Change, run as PLAN, DO, ACT, then promotion; advis
 
 1. Regression: Hosting's Cases T1 to T375 stay GREEN. `renderTemplate`, `checkTemplates`, `renderBody`, `validateDeclaration` and every adapter keep their behaviour; the judge calls `renderTemplate` and changes nothing of it. The one new export is `verifyTemplate`.
 2. Accept list: none.
-3. Feature Cases, RED today. Executable drafts in this folder (`verify-template.red.mjs`; they run on a checkout where an implementation exists, where they pass, and a mutant of each rule fails them: a trimmed comparison, a vacuous pass, an unsorted answer, a changed input, a pass on an unpaired item, a name that moves with the content, a wrong kind, a baseline that changes the answer); the DO turns them into delivered Cases **unchanged**.
+3. Feature Cases, RED today. Executable drafts in this folder, in two files by where they run (`verify-template.red.mjs`: T1849 to T1853, T1855 and T1857, which ship with the package and run on the installed package; `verify-template-outer.red.mjs`: T1854, T1856 and T1858, which read the package's sources and the repository, which do not ship, and run as outer tests that reach Hosting through its build by path; they run on a checkout where an implementation exists, where they pass, and a mutant of each rule fails them: a trimmed comparison, a vacuous pass, an unsorted answer, a changed input, a pass on an unpaired item, a name that moves with the content, a wrong kind, a baseline that changes the answer); the DO turns them into delivered Cases **unchanged**.
    - hosting/T1849: a template that is exactly the render passes, for every declared type, with and without intro and `visible` text.
    - hosting/T1850: ten kinds of difference are each a finding naming the file, the type and the first differing line from 1.
    - hosting/T1851: a type with no template and a template with no declaration are findings of kind `unpaired`, never a `differs`, sorted by file, the message says so; non-templates are ignored as `checkTemplates` ignores them; nothing paired is UNKNOWN with every unpaired item still listed, also when all seven types are unpaired.
@@ -51,7 +51,7 @@ Open:
 
 ## DO
 
-Not authorized by this PLAN. On the merged PLAN: `scripts/github/verify-template.ts` (the judge, the types), its export in `index.ts`, `templateName` exported with it, T1849 to T1858 as delivered Cases in `04-test/package-check/verify-template.test.mjs`, the ids in `04-test/package-check/testing.md`, the element texts (F118 to F122, A55) without a Change id in shipped docs, the intent I26, the README and operations entries, and the record `CTL43` (no baseline).
+Not authorized by this PLAN. On the merged PLAN: `scripts/github/verify-template.ts` (the judge, the types), its export in `index.ts`, `templateName` exported with it, T1849 to T1853, T1855 and T1857 as delivered Cases in `04-test/package-check/verify-template.test.mjs` and T1854, T1856 and T1858 as outer tests in `04-test/engineering-check/plan/verify-template.test.mjs` (listed in the package's `test:publisher` script), the ids in `04-test/package-check/testing.md`, the element texts (F118 to F122, A55) without a Change id in shipped docs, the intent I26, the README and operations entries, and the record `CTL43` (no baseline).
 
 ## ACT
 
