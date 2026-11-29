@@ -1,4 +1,13 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": []
+  "expected": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F243-adoption-is-forced-and-counted/T1815.test.mjs",
+      "reference": "controls/C185"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F243-adoption-is-forced-and-counted/T1816.test.mjs",
+      "reference": "controls/C185"
+    }
+  ]
 }
