@@ -23,10 +23,13 @@ export async function run() {
   const guide = join(S, 'references/tdd.md');
   assert.ok(existsSync(guide), 'skills/kaal-controls/references/tdd.md is absent');
   const text = readFileSync(guide, 'utf8');
-  for (const term of ['judgeAllowedRed', 'judgeWeakened', 'planned', 'accepted', 'known', 'regression', '-red.json', 'unallowed', 'stale', 'overlap', 'closed', 'absent', 'plain run', 'strategy: tdd', 'allows:']) assert.ok(text.includes(term), `tdd.md does not name ${term}`);
+  for (const term of ['judgeAllowedRed', 'judgeWeakened', 'planned', 'accepted', 'known', 'regression', '-red.json', 'unallowed', 'stale', 'overlap', 'closed', 'absent', 'plain run', 'complete', 'strategy: tdd', 'allows:']) assert.ok(text.includes(term), `tdd.md does not name ${term}`);
   assert.match(text, /plain run[^.]*RED/i, 'tdd.md does not say a plain run is RED');
   assert.match(text, /GREEN/, 'tdd.md does not say the judged run is GREEN');
   assert.match(text, /UNKNOWN[^.]*never[^.]*(clean|pass)/i, 'tdd.md does not say UNKNOWN is never clean');
+  assert.match(text, /complete[^.]*never[^.]*(pass)/i, 'tdd.md does not say a run not stated complete never passes');
+  assert.match(text, /(runner|lane)[^.]*(observ|hand)[^.]*judgeAllowedRed|one judge/i, 'tdd.md does not say the runner or lane only observes and hands over, and judgeAllowedRed is the one judge');
+  assert.match(text, /removed[^.]*never/i, 'tdd.md does not say a removed Case is never allowed');
   assert.match(text, /helper/i, 'tdd.md does not state the helper limit of the fingerprints');
   assert.doesNotMatch(text, /register|expected-red|OutOfSync/i, 'tdd.md uses a retired word');
   assert.doesNotMatch(text, /KAAL|\.github|GitHub|workflow|ruleset/, 'tdd.md is not setup-agnostic');

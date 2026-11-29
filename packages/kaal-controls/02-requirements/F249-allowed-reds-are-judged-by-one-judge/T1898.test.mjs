@@ -22,7 +22,7 @@ export async function run() {
   for (const { baseline, red } of cases) {
     const census = judgeCensus({ declared: baseline, scans: [{ source: 'run', items: red, skipped: [] }] });
     const observed = [...new Set([...baseline, ...red])].map((id) => ({ id, state: red.includes(id) ? 'RED' : 'GREEN' }));
-    const t = judgeAllowedRed({ observed, allowed: [{ kind: 'accepted', holder: 'r/1', open: true, entries: baseline.map((id) => ({ id, reference: 'r/1' })) }] });
+    const t = judgeAllowedRed({ complete: true, observed, allowed: [{ kind: 'accepted', holder: 'r/1', open: true, entries: baseline.map((id) => ({ id, reference: 'r/1' })) }] });
     assert.deepEqual(t.findings.filter((f) => f.kind === 'unallowed').map((f) => f.id), census.missing.map((m) => m.item), `unallowed differs from the census missing for ${JSON.stringify({ baseline, red })}`);
     assert.deepEqual(t.findings.filter((f) => f.kind === 'stale').map((f) => f.id), census.stale, `stale differs from the census for ${JSON.stringify({ baseline, red })}`);
     assert.equal(t.verdict, census.verdict, `the verdicts differ for ${JSON.stringify({ baseline, red })}`);

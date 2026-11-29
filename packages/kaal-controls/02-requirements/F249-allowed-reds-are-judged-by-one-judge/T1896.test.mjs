@@ -7,7 +7,7 @@ const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 const TDD = join(pkg, 'skills/kaal-controls/scripts/tdd.mjs');
 export const id = 'controls/T1896';
 export const tests = ['controls/F249'];
-export const title = 'judgeAllowedRed holds a RED Case that one open record allows, names an unallowed, stale, absent, closed, overlapping and mis-referenced Case, says UNKNOWN for what it cannot read, and shows a plain RED and a judged PASS';
+export const title = 'judgeAllowedRed holds a RED Case that one open record allows, names an unallowed, stale, absent, closed, overlapping and mis-referenced Case, says UNKNOWN for what it cannot read and for a run not stated complete, and shows a plain RED and a judged PASS';
 const rec = (kind, holder, ids, open = true) => ({ kind, holder, open, entries: ids.map((id) => ({ id, reference: holder })) });
 const o = (id, state) => ({ id, state });
 export async function run() {
@@ -15,13 +15,13 @@ export async function run() {
   const { judgeAllowedRed } = await import(pathToFileURL(TDD).href);
   const kinds = ['planned', 'accepted', 'known', 'regression'];
   for (const k of kinds) {
-    const r = judgeAllowedRed({ observed: [o('a', 'RED'), o('b', 'GREEN')], allowed: [rec(k, 'h/1', ['a'])] });
+    const r = judgeAllowedRed({ complete: true, observed: [o('a', 'RED'), o('b', 'GREEN')], allowed: [rec(k, 'h/1', ['a'])] });
     assert.equal(r.verdict, 'PASS', `${k}: an allowed RED Case did not pass`);
     assert.equal(r.plain, 'RED', `${k}: a plain run does not show the allowed Case RED`);
     assert.deepEqual(r.held, [{ id: 'a', source: k, holder: 'h/1' }], `${k}: the held Case is not named with its source and holder`);
     assert.deepEqual(r.findings, []);
   }
-  const f = (observed, allowed) => judgeAllowedRed({ observed, allowed });
+  const f = (observed, allowed) => judgeAllowedRed({ complete: true, observed, allowed });
   const kind = (r) => r.findings.map((x) => `${x.kind}:${x.id}`);
   assert.deepEqual(kind(f([o('a', 'RED')], [])), ['unallowed:a']); assert.equal(f([o('a', 'RED')], []).verdict, 'FAIL');
   assert.deepEqual(kind(f([o('a', 'GREEN')], [rec('known', 'd/1', ['a'])])), ['stale:a'], 'an allowed Case that passes is not stale');
@@ -35,6 +35,13 @@ export async function run() {
   }
   assert.equal(f([o('a', 'UNKNOWN'), o('b', 'RED')], []).verdict, 'UNKNOWN', 'UNKNOWN does not win over FAIL');
   assert.equal(f([o('a', 'GREEN')], []).plain, 'GREEN'); assert.equal(f([o('a', 'GREEN')], []).verdict, 'PASS');
+  // Execution completeness is an explicit fact: a run that is not stated complete never passes, whatever it shows.
+  for (const complete of [undefined, false, 'yes', 1, null]) {
+    const r = judgeAllowedRed({ complete, observed: [o('a', 'GREEN')], allowed: [] });
+    assert.equal(r.verdict, 'UNKNOWN', `complete=${String(complete)} passed or failed instead of UNKNOWN`);
+    assert.equal(r.reason, 'run-incomplete');
+  }
+  assert.equal(judgeAllowedRed({ complete: false, observed: [o('a', 'RED')], allowed: [rec('planned', 'c/1', ['a'])] }).verdict, 'UNKNOWN', 'an incomplete run with a held RED Case passed');
   const rev = (xs) => [...xs].reverse();
   const A = [o('a', 'RED'), o('b', 'RED'), o('c', 'GREEN')], R = [rec('planned', 'c/1', ['a']), rec('known', 'd/1', ['b', 'c'])];
   assert.deepEqual(f(A, R), f(rev(A), rev(R)), 'the answer depends on the order of the inputs');
