@@ -7,7 +7,7 @@ const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 const TDD = join(pkg, 'skills/kaal-controls/scripts/tdd.mjs');
 export const id = 'controls/T1897';
 export const tests = ['controls/F249'];
-export const title = 'judgeWeakened fails a removed Case always (no record allows deleting the evidence) and fewer assertions unless an open regression record names a Case that stays, reports a changed assertion list and a changed file, passes equal fingerprints, and says UNKNOWN for fingerprints it cannot read';
+export const title = 'judgeWeakened fails a removed Case always (no record allows deleting the evidence) and fewer assertions unless an open regression record names a Case that stays, never lets overlapping allowances authorize a weakening, reports a changed assertion list (even when a regression record names it) and a changed file, passes equal fingerprints, and says UNKNOWN for fingerprints it cannot read';
 const fp = (assertions = 'h1', count = 2, file = 'f1') => ({ file, assertions, count });
 const reg = (ids, open = true) => ({ kind: 'regression', holder: 'e/1', open, entries: ids.map((id) => ({ id, reference: 'e/1' })) });
 export async function run() {
@@ -32,6 +32,16 @@ export async function run() {
   r = j({ a: fp('h1', 2, 'f1') }, { a: fp('h1', 2, 'f2') });
   assert.equal(r.verdict, 'REPORT'); assert.deepEqual(kinds(r), ['refactor:a'], 'a changed file alone was not reported as a refactor');
   assert.equal(j({}, { a: fp() }).verdict, 'PASS', 'a new Case was found');
+  // One valid owner: overlapping regression allowances, or a regression and another kind, never authorize a weakening.
+  const two = [reg(['a']), { ...reg(['a']), holder: 'e/2', entries: [{ id: 'a', reference: 'e/2' }] }];
+  r = j({ a: fp('h1', 3) }, { a: fp('h2', 2) }, two);
+  assert.equal(r.verdict, 'FAIL', 'overlapping regression allowances authorized fewer assertions'); assert.ok(kinds(r).includes('overlap:a') && kinds(r).includes('fewer:a'));
+  const planned = { kind: 'planned', holder: 'c/1', open: true, entries: [{ id: 'a', reference: 'c/1' }] };
+  assert.equal(j({ a: fp('h1', 3) }, { a: fp('h2', 2) }, [reg(['a']), planned]).verdict, 'FAIL', 'a regression record plus another owner authorized fewer assertions');
+  assert.equal(j({ a: fp() }, { a: fp() }, two).verdict, 'FAIL', 'an overlapping allowance was ignored when nothing was weakened');
+  // A changed assertion list at equal count is never a pass, even when a regression record names the Case.
+  r = j({ a: fp('h1', 2) }, { a: fp('h2', 2) }, [reg(['a'])]);
+  assert.equal(r.verdict, 'REPORT', 'a regression record turned a changed assertion list into a pass'); assert.deepEqual(kinds(r), ['changed:a']);
   for (const complete of [undefined, false, 'yes']) assert.equal(judgeWeakened({ complete, base: { a: fp() }, head: { a: fp() }, allowed: [] }).verdict, 'UNKNOWN', `complete=${String(complete)} passed`);
   for (const bad of [j(undefined, {}), j({}, null), j({ a: { file: 'f' } }, { a: fp() }), j({ a: fp() }, { a: { file: 'f', assertions: 'h', count: -1 } }), j({ a: fp() }, {}, 'nope')]) assert.equal(bad.verdict, 'UNKNOWN', 'unreadable input was not UNKNOWN');
 }

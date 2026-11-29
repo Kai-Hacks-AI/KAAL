@@ -40,6 +40,16 @@ The pattern is `<kind>-red`: planned, accepted, known, regression, each stored a
 
 Behind the delivery promotions (check 4 chain, C215, C216). C220 and Engineering's lane are independent of it. It lands before Controls publishes to npmjs.
 
+## PLAN amendment 1 (narrow): three combinations the CPO found in the DO review
+
+Named here, not silent. No new Case id; T1896 and T1897 gain assertions, nothing is loosened.
+
+1. UNKNOWN dominates FAIL for a Case that also has a closed allowance (and an overlapping or mis-referenced one). T1896 gains those combinations.
+2. `judgeWeakened` authorizes a weakening only when exactly one record owns the Case and it is an open regression record that holds the entry; a Case owned by two records is `overlap` (FAIL). T1897 gains two regression records, a regression plus a planned record, and an overlap with nothing weakened.
+3. A changed assertion list at equal count is REPORT even when a regression record names the Case. T1897 gains that. F249 items 2 and 3 say so.
+
+Each new assertion is RED against the DO as first pushed (checked) and GREEN against the amended library; mutations caught: the closed branch bypassing UNKNOWN, a regression record exempting a changed assertion list, an overlap ignored.
+
 ## DO evidence
 
 Added `scripts/tdd.mjs` (pure), the `strategy: tdd` and `allows:` declaration in `scripts/lib/find-controls.mjs`, and `references/tdd.md`. T1896 to T1899 are GREEN, and their four entries left `planned-red.json` and the temporary mirror `test/plan-register.json` together, so both are empty again. The package lane reports GREEN 138, RED 0, UNKNOWN 0, held 0, findings 0. The ratchet judges as before, no existing control, baseline, workflow or flag changed, and no Case was changed after the PLAN. Not done here: the ratchet's move to accepted-red Cases (CTL36, a WIRE with its own go) and Engineering's lane converging onto this judge (a separate follow-up Change).
