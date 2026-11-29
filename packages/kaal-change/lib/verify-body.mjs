@@ -1,10 +1,11 @@
 // change/verify Body (change/CTL11, change/F94, change/F95): a pure judge of the body of a pull request against the declaration of its type.
-// Removes every closed comment, again until none is left: a removal can join the pieces of a new one (`<!<!---->--`).
+// Removes every comment, again until none is left (one that is never closed, to the end of the text): a removal can join the pieces of a new one (`<!<!---->--`).
 const stripComments = (text) => {
   let t = text;
   for (;;) {
     const open = t.indexOf('<!--');
     const close = open < 0 ? -1 : t.indexOf('-->', open + 4);
+    if (open >= 0 && close < 0) return t.slice(0, open); // a comment never closed hides the rest, as a renderer shows it
     if (close < 0) return t;
     t = t.slice(0, open) + t.slice(close + 3);
   }
