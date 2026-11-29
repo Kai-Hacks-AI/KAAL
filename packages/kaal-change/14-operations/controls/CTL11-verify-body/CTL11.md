@@ -5,7 +5,7 @@ description: It reveals when the body of a pull request does not hold the chapte
 type: detective
 status: designed
 has: [change/I37]
-evidence: [fixture:8]
+evidence: [fixture:10]
 ---
 # change/CTL11 verify Body
 
