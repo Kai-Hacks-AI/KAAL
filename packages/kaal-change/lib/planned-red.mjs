@@ -74,6 +74,9 @@ export const judgePlannedRed = ({ phase, before, after, abandoned = false } = {}
 };
 // One commit changes one entry. A commit that changes none (a refactor, a Case never listed) is legitimate.
 export const judgeSteps = ({ phase, before, steps, abandoned = false } = {}) => {
+  if (!PHASES.has(phase)) return unknown(`the phase ${String(phase)} is not given or not known`);
+  const cause = check(before, 'before');
+  if (cause) return unknown(cause);
   if (!Array.isArray(steps)) return unknown('the steps are not a list');
   const findings = [];
   let previous = before;
