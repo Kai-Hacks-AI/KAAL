@@ -7,7 +7,7 @@ compatibility: Node.js 24 or later, npm, and an installed @kaihacksai/kaal-hosti
 
 # Using Hosting
 
-Hosting is the KAAL Extension that crosses the host boundary. Use its public API; leave operating-system decisions to it. This Agent Skill accompanies the same Extension and introduces no new runtime API or authority. Core consumes the API independently of this Skill.
+Hosting is the KAAL Capability that crosses the host boundary. Use its public API; leave operating-system decisions to it. This Agent Skill accompanies the same Capability and introduces no new runtime API or authority. Core consumes the API independently of this Skill.
 
 ## Bare: start with the installed product
 
@@ -19,7 +19,7 @@ Locate the installed package's manifest:
 node --input-type=module -e 'console.log(import.meta.resolve("@kaihacksai/kaal-hosting/package.json"))'
 ```
 
-Its package directory carries the authoritative `docs` (Intent, Requirements, Architecture, Testing and Limitations) and the `payload` Hosting Extension Node. Read those installed documents when a guarantee matters. The package's TypeScript declarations describe callable inputs. This Skill guides their use; it does not replace their contracts. Its own resources remain usable wherever the complete Skill directory is placed.
+Its package directory carries the authoritative `docs` (Intent, Requirements, Architecture, Testing and Limitations) and the `payload` Hosting Node. Read those installed documents when a guarantee matters. The package's TypeScript declarations describe callable inputs. This Skill guides their use; it does not replace their contracts. Its own resources remain usable wherever the complete Skill directory is placed.
 
 ## Agent: establish the task and authority
 

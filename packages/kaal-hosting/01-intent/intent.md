@@ -6,7 +6,7 @@ Every identifier is written as `hosting/<type><number>`: Intent (I), Requirement
 
 ## Purpose
 
-Hosting is the host-facing KAAL Extension: it enables KAAL to operate within its host environment. It provides the filesystem operations KAAL needs and the running of installed commands, with the same guarantees on Linux, Windows and macOS. Anything above Hosting states the operation it needs; how the host realizes it is Hosting's concern. Hosting knows paths, bytes and commands only; what the files mean is KAAL Core's concern.
+Hosting is the host-facing KAAL Capability: it enables KAAL to operate within its host environment. It provides the filesystem operations KAAL needs and the running of installed commands, with the same guarantees on Linux, Windows and macOS. Anything above Hosting states the operation it needs; how the host realizes it is Hosting's concern. Hosting knows paths, bytes and commands only; what the files mean is KAAL Core's concern.
 
 Hosting is also KAAL's one operating-system boundary. It is the only capability whose code, and whose tests, may differ between hosts, and it gives every other capability the means to find out where it reaches past that boundary.
 
