@@ -59,7 +59,8 @@ const rules = (phase, before, after, abandoned) => {
   if (UNCHANGED.has(phase)) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
   return f;
 };
-export const judgePlannedRed = ({ phase, before, after, abandoned = false }) => {
+export const judgePlannedRed = ({ phase, before, after, abandoned = false } = {}) => {
+  if (!PHASES.has(phase)) return unknown(`the phase ${String(phase)} is not given or not known`);
   for (const [name, list] of [['before', before], ['after', after]]) {
     const cause = check(list, name);
     if (cause) return unknown(cause);
