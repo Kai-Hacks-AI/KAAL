@@ -53,6 +53,7 @@ const rules = (phase, before, after, abandoned) => {
     if (size(d) > 0) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
     else for (const e of entriesOf(after)) f.push(finding('open-entry', e.id));
   }
+  if (UNCHANGED.has(phase)) for (const id of [...d.added, ...d.removed, ...d.changed]) f.push(finding('register-changed', id));
   return f;
 };
 export const judgePlannedRed = ({ phase, before, after, abandoned = false }) => {
