@@ -5,10 +5,9 @@
 //  - the same tree with the identity lines taken out of the successor fails with `lost:`, and so does a swap whose WIRE has not
 //    landed (its successor carries no identity yet), so the retirement of its legacy file is refused until it does;
 //  - with the legacy workflow and its successor both missing, the Cases fail, never skip.
-// A swap WIRE adds its legacy workflow to SWAPPED in the same pull request.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -17,8 +16,15 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../..");
 const FIXTURE = JSON.parse(readFileSync(join(HERE, "fixtures", "check-identities.json"), "utf8"));
-const SWAPPED = ["promotion-source.yml"];
-const PENDING = Object.keys(FIXTURE.successors ?? {}).filter((w) => !SWAPPED.includes(w));
+import { landed } from "./landed.mjs";
+const installed = (f) => (existsSync(join(REPO, ".github", "workflows", f)) ? readFileSync(join(REPO, ".github", "workflows", f), "utf8") : null);
+// A swap has landed on the evidence of its WIRE (landed.mjs), read from the installed files: a swap WIRE needs no edit here, and a
+// sync of main cannot turn this file red. The rest are refused, and identity coverage alone does not make one landed.
+const ALL = Object.keys(FIXTURE.successors ?? {});
+const SWAPPED = ALL.filter((w) => landed({ legacy: installed(w), successor: installed(FIXTURE.successors[w]), identity: FIXTURE.workflows[w] }).landed);
+// Only a successor that lacks the identity is refused with `lost:`; a swap in between (identity present, legacy not yet marked) is
+// neither landed nor judged here.
+const PENDING = ALL.filter((w) => landed({ legacy: installed(w), successor: installed(FIXTURE.successors[w]), identity: FIXTURE.workflows[w] }).reason === "identity-missing");
 
 /** A copy of what the three Cases read, with a legacy workflow removed as its retirement removes it. */
 function without(legacy, mutate) {
@@ -47,6 +53,10 @@ const check = (root, expect) => {
 };
 
 describe("guard/N7, guard/A11: KAAL's Cases do not depend on an installed legacy workflow", () => {
+  it("guard/T1848 [guard/N7]: at least one swap has landed, so the positive and negative Cases below are not vacuous", () => {
+    assert.ok(SWAPPED.length > 0, "no successor carries its legacy identity");
+  });
+
   for (const legacy of SWAPPED) {
     it(`guard/T1848 [guard/N7, guard/A11]: with ${legacy} retired, its landed successor carries the identity and the Cases pass`, () => {
       check(without(legacy), (r) => assert.equal(r.status, 0, r.out.split("\n").filter((l) => /not ok|lost|ENOENT|neither/.test(l)).slice(0, 4).join(" | ")));
