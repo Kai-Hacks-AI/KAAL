@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { GOOD, findings, judge, withManifest } from './fixture.mjs';
 export const id = 'engineering/T1872';
 export const tests = ['engineering/F113'];
-export const title = 'the check reads the manifest: a package that ships from anywhere but dist is a finding, a built one is not, a manifest that does not parse is not judged';
+export const title = 'the check reads the manifest: a package that ships from anywhere but dist is a finding, a built one is not, a manifest that does not parse is UNKNOWN, never clean';
 export async function run() {
   for (const m of [{ bin: { x: 'bin/x.mjs' } }, { main: 'lib/index.mjs' }, { exports: { '.': './lib/index.mjs' } }, { exports: { '.': { import: './dist/i.mjs', default: './lib/i.mjs' } } }, { files: ['dist', 'skills'] }, { files: ['lib'] }]) {
     const r = judge(withManifest(GOOD, m));
@@ -14,5 +14,8 @@ export async function run() {
     const r = judge(withManifest(GOOD, m));
     assert.equal(r.code, 0, `${JSON.stringify(m)} is faulted: ${r.out}`);
   }
-  assert.equal(judge(withManifest(GOOD, 'not json')).code, 0, 'a manifest that does not parse is judged');
+  const bad = judge(withManifest(GOOD, 'not json'));
+  assert.equal(bad.code, 2, `a manifest that does not parse is not UNKNOWN: ${bad.out}`);
+  assert.ok(bad.out.startsWith('UNKNOWN') && bad.out.includes('package.json'), `the verdict does not name the manifest: ${bad.out}`);
+  assert.equal(judge(withManifest([...GOOD, 'lib/x.mjs'], 'not json')).code, 1, 'a finding from the files is hidden by an unreadable manifest');
 }

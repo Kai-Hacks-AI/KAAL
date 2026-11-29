@@ -15,6 +15,9 @@ export async function run() {
   const r = tool('check-references.mjs', [dir, 'packages/kaal-x']);
   assert.equal(r.code, 1, `a package that is reached into does not end non-zero: ${r.out}`);
   assert.deepEqual([...new Set(r.json.references.map((x) => x.file))].sort(), ['.github/workflows/ci.yml', 'engineering/data.json', 'packages/kaal-y/code.mjs'], 'the files that reach in are not the expected ones');
+  const kind = Object.fromEntries(r.json.references.map((x) => [x.file, x.consumption]));
+  assert.deepEqual(kind, { '.github/workflows/ci.yml': 'operational', 'engineering/data.json': 'operational', 'packages/kaal-y/code.mjs': 'development' }, 'a reference does not say development or operational');
+  assert.deepEqual(r.json.byName.map((x) => x.file), ['packages/kaal-y/byname.mjs'], 'imports by name are not listed apart');
   assert.ok(r.json.references.every((x) => Number.isInteger(x.line) && x.line >= 1), 'a reference does not say its line');
   const none = tool('check-references.mjs', [dir, 'packages/kaal-y']);
   assert.equal(none.code, 0, `a package nothing reaches into is faulted: ${none.out}`);

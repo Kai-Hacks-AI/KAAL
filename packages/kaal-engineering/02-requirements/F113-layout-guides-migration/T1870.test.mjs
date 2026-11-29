@@ -11,8 +11,10 @@ export async function run() {
   assert.equal(source.closed, true, '13-source is no longer closed');
   assert.deepEqual(t.distMap, { skill: 'skills/<name>', scripts: 'skills/<name>/scripts', lib: 'lib', bin: 'bin', payload: 'payload', templates: 'templates', docs: 'docs' });
   for (const n of ['tsconfig*.json', '.gitignore', '.gitattributes', '.npmignore']) assert.ok(t.rootTooling?.includes(n), `root tooling lacks ${n}`);
-  const homes = { lib: '13-source/lib', src: '13-source/lib', bin: '13-source/bin', docs: '13-source/docs', payload: '13-source/payload', capability: '13-source/payload', kaal: '13-source/payload', templates: '13-source/templates', scripts: '13-source/scripts', skills: '13-source/skill', test: '13-source/unit-tests', tests: '13-source/unit-tests' };
+  const homes = { lib: '13-source/lib', src: '13-source/lib', bin: '13-source/bin', docs: '13-source/docs', payload: '13-source/payload', templates: '13-source/templates', scripts: '13-source/scripts', skills: '13-source/skill', test: '13-source/unit-tests', tests: '13-source/unit-tests' };
   for (const [from, to] of Object.entries(homes)) assert.equal(t.homes?.[from], to, `the home of ${from} is not ${to}`);
+  assert.deepEqual(t.classify, ['capability', 'kaal'], 'capability and kaal are not left to be classified by purpose');
+  for (const n of ['capability', 'kaal']) assert.equal(t.homes?.[n], undefined, `${n} is given a home without looking at what it holds`);
   assert.deepEqual(t.homes?.plan, ['10-intent', '11-requirements', '12-architecture'], 'plan is not left to the owner among the three concerns');
   assert.deepEqual(t.legacy, { '00-changes': '01-changes', '01-intent': '10-intent', '02-requirements': '11-requirements', '03-architecture': '12-architecture', '04-test': '13-source/unit-tests', '05-src': '13-source', '06-defects': '15-defects' });
   const md = text(reference);
