@@ -11,7 +11,7 @@ export const tests = ['controls/F248'];
 export const title = 'the package test runs its Cases with Node alone: a passing Case passes, a failing Case fails the run, a Case that a Change\'s own register lists is not run there and is named as held elsewhere, no Case file is parked as .red.mjs, and the package holds no central register and no judge of observed RED';
 const put = (root, path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
 const GREEN = "export const id = 'x/T1'; export const tests = ['x/F1']; export const title = 't'; export async function run() {}\n";
-const HELD = (_change, c) => JSON.stringify({ schema: 'kaal-engineering/expected-red@1', expected: [{ id: `test/cases.test.mjs > Cases > ${c}` }] });
+const HELD = (_change, c) => JSON.stringify({ schema: 'kaal-engineering/expected-red@1', expected: [{ id: `test/cases.test.mjs > Cases > ${c}`, reference: `x/${_change}` }] });
 const RED = "export const id = 'x/T2'; export const tests = ['x/F1']; export const title = 't'; export async function run() { throw new Error('red'); }\n";
 const find = (dir, out = []) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') find(p, out); } else out.push(p); } return out; };
 export async function run() {
@@ -36,7 +36,7 @@ export async function run() {
   assert.equal(runIn({ '02-requirements/F1/T1.test.mjs': GREEN }).status, 0, 'a passing Case did not pass');
   assert.notEqual(runIn({ '02-requirements/F1/T1.test.mjs': GREEN, '02-requirements/F1/T2.test.mjs': RED }).status, 0, 'a failing Case did not fail the run');
   // A Change's own register: the Case it lists is not run here, and is named as held elsewhere, never silently dropped.
-  const held = runIn({ '02-requirements/F1/T1.test.mjs': GREEN, '02-requirements/F1/T2.test.mjs': RED, '00-changes/C1-a/expected-red.json': HELD('C1', '02-requirements/F1/T2.test.mjs') });
+  const held = runIn({ '02-requirements/F1/T1.test.mjs': GREEN, '02-requirements/F1/T2.test.mjs': RED, '00-changes/C1-a/register.json': HELD('C1', '02-requirements/F1/T2.test.mjs') });
   assert.equal(held.status, 0, 'a Case a Change registers was run, or the run failed');
   assert.match(held.out, /02-requirements\/F1\/T2\.test\.mjs/, 'the held Case is not named');
   assert.match(held.out, /skip|held|todo/i, 'the held Case is not marked as held elsewhere');
