@@ -23,7 +23,7 @@
     "lib/isolation.mjs": "240a2eedd1b7bd44983ef6934069e26cb1e61509504e6a13286f1b721f934068",
     "lib/lifecycle.mjs": "1d7a0b129953fd4f5ce523fe9ab04270b3b8038ef299c09d9a39f8fa293a9a74",
     "lib/record.mjs": "8a9c57ae8fa1a83a5a3ffeaee932bc79af4d9794226b41d317e63020308d6143",
-    "lib/verify-body.mjs": "50fc4ce5ae7b0f91232d6754e74adcdc26700b9d6595b23ecb789f9bc1d30c9e",
+    "lib/verify-body.mjs": "275f06032749982569f0b836f6aa3ecdd14e3f4077875d415b5cce574e309c11",
     "package.json": "e6ba2151f99ff2b88c1d47f9cea2d919bb4b277b0d994900881da1e34c613597",
     "payload/Change-Practice.md": "2089584d0aee5dc9835273b0c17f019895775d055f31c16d373d45f722e91123",
     "skills/kaal-change/SKILL.md": "80aaa4cfdc61174dfe8a14c8426f8060959551b500943d9e947b245cf5685585",

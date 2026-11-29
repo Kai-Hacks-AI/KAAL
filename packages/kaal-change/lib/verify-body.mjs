@@ -39,6 +39,9 @@ export function verifyBody({ type, body, declarations }) {
   if (named.length > 1) return unknown(`${named.length} declarations name the type ${type}`);
   const declaration = named[0];
   if (!valid(declaration)) return unknown(`the declaration of ${type} is not valid`);
+  const names = declaration.chapters.map((c) => c.name);
+  const twice = names.find((n, i) => names.indexOf(n) !== i);
+  if (twice !== undefined) return unknown(`the declaration of ${type} is not valid: the chapter ${twice} is named twice`);
   const declared = declaration.chapters.map((c) => c.name);
   const { preamble, parts } = sections(body);
   const found = parts.map((p) => p.name);
