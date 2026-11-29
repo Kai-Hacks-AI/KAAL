@@ -34,6 +34,7 @@ const diff = (before, after) => {
 };
 const size = (d) => d.added.length + d.removed.length + d.changed.length;
 const result = (findings) => {
+  findings.sort((x, y) => (`${x.kind}:${x.entry}` < `${y.kind}:${y.entry}` ? -1 : `${x.kind}:${x.entry}` > `${y.kind}:${y.entry}` ? 1 : 0));
   const fail = findings.length > 0;
   const text = findings.map((f) => `${f.kind} ${f.entry}`).join('; ');
   return { verdict: fail ? 'FAIL' : 'PASS', applies: true, findings, message: fail ? `verify Planned Red: fail, ${text}` : 'verify Planned Red: pass' };
