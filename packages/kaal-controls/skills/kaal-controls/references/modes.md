@@ -36,3 +36,5 @@ A ratchet is temporary and says how it ends. When the target is achieved and the
 `judgeMode({ mode, findings, baseline, previous })` in `scripts/lib/judge-mode.mjs` does the comparison: `mode` is detective, preventive or ratchet, `findings`, `baseline` and `previous` are lists of names (`previous` is the last accepted baseline), and a verdict comes out (`PASS`, `REPORT`, `FAIL`, `UNKNOWN`). A caller blocks on `FAIL` and `UNKNOWN`. Treat a missing or malformed input as a stop. For a ratchet it also gives the baseline the next run must hold, and says when the baseline is empty and the control becomes preventive.
 
 You supply the rest: where the last accepted baseline is read from, stable finding names, writing the next baseline, making the verdict stop the action, who may change the mode, and the evidence for each.
+
+Adopting a ratchet is explicit: the reference is the base's own list or the adoption rule, and what exists is counted first. See `adoption.md`.
