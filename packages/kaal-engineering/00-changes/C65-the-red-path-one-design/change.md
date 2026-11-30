@@ -15,6 +15,12 @@ Every `<kind>-red.json` grows only through a PLAN. Controls knows no kind.
 | known | next to the defect it concerns (`15-defects`) | Defect (defect/C2) | yes, grown in a PLAN | a filed defect whose Case is red |
 | regression | found in a Change, accepted with the strictest bar, then moved to the element it concerns | no owner agreed | only after the move | fought hardest; counts as planned while it is in the Change folder |
 
+## One shared file format (Kai, 30 Nov: "file format is the same across")
+
+All four `<kind>-red.json` files have the same format; the kind is the file's name and place, never a field and never a schema name. One shape: `{ "schema": "<the shared name>", "entries": [ { "id": "<Case id>", "reference": "<what accounts for it>" } ] }`, with a non-empty unique `id` and a non-empty `reference` on every entry. It is the shape Change's planned list already has (`kaal-change/planned-red@1`) and Testing's expected-failures register already has (`kaal-testing/expected-failures@1`, with the key `expected`). There are no per-kind schema names, so Change's provisional `kaal-change/regression-red@1` and its `planned-red@1` are replaced by the shared name, and Defect's known list uses the same.
+
+**Who owns the name is open and I propose Controls.** The format is what the judge's `baseline` is read from and it names no kind, so the owner of the generic judge is the natural owner of the shared name. Controls' C239 says it keeps no schema in a package, so Controls may prefer the name to live as plain content with Testing's register as the one existing owner. Alternative: Testing, whose register is already this shape. I did not choose; Controls, Change, Defect and Testing settle it. Until then no list changes its name. Engineering reads any `<kind>-red.json` with the shared shape and checks the shape, not the name, in the composition (a malformed list is UNKNOWN).
+
 ## The flow, one answer at each step
 
 1. **Observe.** Testing runs the Cases and reports each as GREEN, RED or UNKNOWN, and whether the run is complete. A parked `.red.mjs` is never run, so it is never observed; no red may be parked (engineering/C63, hosting/C241, release/C230).
