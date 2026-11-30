@@ -24,7 +24,7 @@ Design questions, answered here:
 
 ## Record forms
 
-The accept list: `{ "schema": "kaal-defect/known-red", "entries": [{ "id": "x/T1", "reference": "x/D1" }] }` (the schema name stays until the shared one lands). The script prints `accepted <defect> <case> <outcome>` or `refused <reason> <defect> <case>` (reasons `malformed`, `duplicate`, `no-defect-record`, `case-does-not-point-at-defect`, `case-not-runnable`) or `unverified <reason> <defect> <case>` while discovery is incomplete, and exits 2 on any refusal, unverified entry or unreadable list.
+The accept list: `{ "schema": "kaal-controls/red-list@1", "entries": [{ "id": "x/T1", "reference": "x/D1" }] }`. The script prints `accepted <defect> <case> <outcome>` or `refused <reason> <defect> <case>` (reasons `malformed`, `duplicate`, `no-defect-record`, `case-does-not-point-at-defect`, `case-not-runnable`) or `unverified <reason> <defect> <case>` while discovery is incomplete, and exits 2 on any refusal, unverified entry or unreadable list.
 
 ## DO
 

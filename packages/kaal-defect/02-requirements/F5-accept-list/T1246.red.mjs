@@ -24,7 +24,7 @@ function fixture(extraCases = ['cases']) {
   writeFileSync(join(d, 'places.json'), JSON.stringify([{ context: 'a', defects: join(d, 'defects'), architecture: [], cases: caseDirs }]));
   return d;
 }
-const shape = (l) => (Array.isArray(l) ? { schema: 'kaal-defect/known-red', entries: l.map((e) => ({ id: e.case, reference: e.defect })) } : l);
+const shape = (l) => (Array.isArray(l) ? { schema: 'kaal-controls/red-list@1', entries: l.map((e) => ({ id: e.case, reference: e.defect })) } : l);
 const check = (d, accepted) => {
   writeFileSync(join(d, 'accepted.json'), typeof accepted === 'string' ? accepted : JSON.stringify(shape(accepted)));
   return spawnSync(process.execPath, [script, '--places', join(d, 'places.json'), '--records', join(d, 'records.json'), '--revision', R, '--accepted', join(d, 'accepted.json')], { encoding: 'utf8' });

@@ -12,7 +12,7 @@ export const tests = ['defect/F5'];
 
 const R = 'r1';
 // One Defect x/D1 with two Cases that point at it; the accept list sits in an instance folder away from every place handed over.
-const shape = (l) => (Array.isArray(l) ? { schema: 'kaal-defect/known-red', entries: l.map((e) => ({ id: e.case, reference: e.defect })) } : l);
+const shape = (l) => (Array.isArray(l) ? { schema: 'kaal-controls/red-list@1', entries: l.map((e) => ({ id: e.case, reference: e.defect })) } : l);
 function fixture(accepted) {
   assert.ok(existsSync(script), 'the script scripts/known-defects.mjs is absent');
   const d = mkdtempSync(join(tmpdir(), 'accepted-'));
