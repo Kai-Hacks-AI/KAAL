@@ -1,7 +1,7 @@
 // Guard RED Cases (guard/T1914 to guard/T1917): the declaration walk and `ask`. The Cases write a small repository in a
-// temporary directory, with a judge as a plain module that reads its answer from a file, and run Guard's own scripts. RED until the DO writes them.
+// temporary directory, with a fixed judge module that reads its answer from a file, and run Guard's own scripts. RED until the DO writes them.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -18,7 +18,7 @@ function repo(files, answer = { verdict: "PASS", route: "auto-merge" }) {
   dirs.push(dir);
   mkdirSync(join(dir, ".git"));
   writeFileSync(join(dir, "answer.json"), JSON.stringify(answer));
-  writeFileSync(join(dir, "judge.mjs"), `import { readFileSync } from "node:fs";\nexport const judge = () => JSON.parse(readFileSync(new URL("answer.json", import.meta.url), "utf8"));\n`);
+  copyFileSync(new URL("fixtures/ask-judge.mjs", import.meta.url), join(dir, "judge.mjs"));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(dir, path, ".."), { recursive: true });
     writeFileSync(join(dir, path), text);
@@ -80,7 +80,7 @@ describe("guard/T1916: one answer on every surface", () => {
 describe("guard/T1917: references", () => {
   it("reads a referenced record and hands it to the judge, and keeps none", async () => {
     const dir = repo({ "guard.json": decl({ records: ["planned-red.json"] }), "planned-red.json": "{\"entries\":[]}", "x/file.txt": "x" });
-    writeFileSync(join(dir, "judge.mjs"), `export const judge = (facts, records) => ({ verdict: records["planned-red.json"]?.entries ? "PASS" : "UNKNOWN", route: "auto-merge" });\n`);
+    copyFileSync(new URL("fixtures/ask-judge-records.mjs", import.meta.url), join(dir, "judge.mjs"));
     assert.equal((await ask({ root: dir, action: "merge", target: "x/file.txt", facts })).answer, "allowed");
   });
   it("is cannot judge when a referenced record is missing", async () => {
