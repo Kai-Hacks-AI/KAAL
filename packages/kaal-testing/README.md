@@ -116,6 +116,15 @@ Which files exist is the caller's answer. The count says how much text is tracke
 
 A register of expected failures is a list that someone else keeps: `{ "schema": "kaal-testing/expected-failures@1", "expected": [{ "id": "<a test id from a run report>", "reference": "<opaque text>" }] }`, with unique ids. `kaal-testing run --expect <register.json> <test files>` adds an `expectations` part to the run report and changes nothing else in it. Each registered id is listed as `held` (observed RED, as expected), `notHolding` (observed GREEN: the entry no longer describes the test and its owner removes it), `unconfirmed` (observed UNKNOWN) or `absent` (not in the run; `provisional`, with a reason, when its file was not run or its execution had problems). A RED that no entry lists is `unexpected`. `complete` repeats whether the run was complete. The same comparison is `compareExpectations(report, register)` from `kaal-testing/expectations`. It lists and decides nothing. An invalid register makes the command exit 2 without a report.
 
+## Interfaces
+
+`kaal-testing/interfaces` exports `interfaces()`: plain data that declares the documents Testing produces, how to reach each,
+what each guarantees, what it never says and the facts a reader may take from it.
+Each declaration is proven on the shipped package by a Case.
+The record of observation carries a fingerprint for each Case.
+
+`kaal-testing run` prints its report and then exits `0` when every test is GREEN and the execution is complete, `1` when a test is RED, `3` when nothing is RED but the run cannot be judged (an UNKNOWN test, or an incomplete execution such as a stopped file or a file with no test), and `2` for invalid input, with no report. `observe` and `observe-at` exit `0` whenever they wrote their record. No exit code says whether a result is acceptable.
+
 ## Boundaries
 
 Testing keeps no registry. Its execution runs a capability's own cases as that capability defines them, and adds none.

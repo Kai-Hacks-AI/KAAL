@@ -6,10 +6,10 @@ export const title = 'run --expect embeds the expectations and leaves the report
 export function run() {
   const dir = fixture();
   const plain = runCommand(dir);
-  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(plain.status, 1, plain.stderr);
   writeFileSync(join(dir, 'register.json'), JSON.stringify(FULL));
   const withIt = runCommand(dir, ['--expect', join(dir, 'register.json')]);
-  assert.equal(withIt.status, 0, `run --expect did not produce a report (exit ${withIt.status}): ${withIt.stderr}`);
+  assert.equal(withIt.status, 1, `run --expect did not produce a report (exit ${withIt.status}): ${withIt.stderr}`);
   assert.ok(withIt.report.expectations, 'the report has no expectations');
   assert.equal(withIt.report.expectations.schema, 'kaal-testing/expectations@1');
   assert.deepEqual(withIt.report.expectations.held.map((e) => e.id), ['f.test.mjs > known bug']);

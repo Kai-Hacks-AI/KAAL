@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { cli, fx, load, runFx, SCHEMA } from './lib.mjs';
 export const id = 'testing/T368';
 export const tests = ['testing/F144', 'testing/F145'];
-export const title = 'kaal-testing run prints a schema-valid report and exits 0 whenever it has one, non-zero only for invalid input, and --streams keeps the reporter streams';
+export const title = 'kaal-testing run prints a schema-valid report and exits 0 when all is GREEN and complete, 1 when a test is RED, 3 when it cannot judge and 2 for invalid input, and --streams keeps the reporter streams';
 export async function run() {
   const r = cli(['run', fx('mixed')]);
-  assert.equal(r.status, 0, 'a report with RED is still a report: exit 0');
+  assert.equal(r.status, 1, 'a report with RED exits 1');
   const rep = JSON.parse(r.stdout);
   assert.equal(rep.schema, SCHEMA);
   assert.deepEqual(rep.counts, { GREEN: 1, RED: 2, UNKNOWN: 0 });
@@ -18,7 +18,7 @@ export async function run() {
   assert.ok(Array.isArray(rep.execution.problems));
 
   const bad = cli(['run', fx('loaderror'), fx('green')]);
-  assert.equal(bad.status, 0, 'problems do not change the exit code');
+  assert.equal(bad.status, 3, 'problems in the execution mean the run cannot be judged: exit 3');
   const br = JSON.parse(bad.stdout);
   assert.equal(br.execution.complete, false);
   assert.deepEqual(br.counts, { GREEN: 2, RED: 0, UNKNOWN: 0 });
@@ -30,14 +30,14 @@ export async function run() {
   }
 
   const stopped = cli(['run', '--timeout', '2000', fx('block')]);
-  assert.equal(stopped.status, 0, 'a stopped file is a problem in a report, not a failure of the command');
+  assert.equal(stopped.status, 3, 'a stopped file is a problem in a report and the run cannot be judged: exit 3');
   assert.ok(JSON.parse(stopped.stdout).execution.problems.some((p) => p.kind === 'timeout'));
   assert.equal(cli(['run', '--timeout', '0', fx('green')]).status !== 0, true, 'a bound that is not a positive number is invalid input');
   assert.ok(rep.execution.timeoutMs > 0, 'the default bound is reported');
 
   const dir = mkdtempSync(join(tmpdir(), 'kaal-streams-'));
   const s = cli(['run', '--streams', dir, fx('nested'), fx('parent')]);
-  assert.equal(s.status, 0);
+  assert.equal(s.status, 1, 'the streams run holds a RED test: exit 1');
   const out = JSON.parse(s.stdout);
   const kept = readdirSync(dir);
   assert.equal(kept.length, 2, 'one reporter stream is kept per file');
