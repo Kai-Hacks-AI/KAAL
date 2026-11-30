@@ -40,7 +40,7 @@ The first slice reads only the planned lists. The other three are read by the sa
 
 ### Open questions, not decided here
 
-1. **How a promotion knows a carried accepted, known or regression id grew through a PLAN.** The table lets main take them, because the collector's own pull requests were judged one by one. Whether the promotion should check that again, or trust the collector's history, is open; the Owner decides.
+1. **Decided (Kai, 30 Nov): a promotion does not re-check carried ids.** "Past is past, we fall forward." The table lets main take the collector's accepted, known and regression ids as they are, because the collector's own pull requests were judged one by one.
 2. **Wiring.** Kai: Wiring test Cases direct are red, and the Wiring ratchet is preventive, down only. How a WIRE's own Cases go from red to green with the WIRE, without a red on main, needs analysis end to end with Release; not decided here.
 3. **Who sets the blocking switch** per lane (`flags.json` row or Release's route). Engineering owns `flags.json`; Release owns the slice. Not before the Owner's go.
 
