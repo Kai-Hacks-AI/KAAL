@@ -2,7 +2,7 @@
 
 ## Reason
 
-The Owner decided (30 Nov) that SOAK is a Controls strategy and that Controls owns the soak judge, while Release keeps its acceptance criterion. C226 made the minimum explicit: one earlier advisory run with a verdict (`soakProven`, the reason `unproven-preventing`). The full judge is not there: nothing says how many different revisions ran, nothing takes a number from the setup, and a short soak looks like no soak. The CPO ruled that Controls judges supplied evidence, not platform retrieval. This Change adds one pure function and its Skill reference, and nothing that retrieves or acts.
+The Owner decided (30 Nov) that Controls owns the soak judge, while Release keeps its acceptance criterion; SOAK is the lifecycle rule that governs a control's move from advisory to on, and is neither a type nor a way of judging (amendment 1). C226 made the minimum explicit: one earlier advisory run with a verdict (`soakProven`, the reason `unproven-preventing`). The full judge is not there: nothing says how many different revisions ran, nothing takes a number from the setup, and a short soak looks like no soak. The CPO ruled that Controls judges supplied evidence, not platform retrieval. This Change adds one pure function and its Skill reference, and nothing that retrieves or acts.
 
 ## PLAN
 
@@ -19,7 +19,7 @@ Not authorized by this PLAN. Not before C226 is on `main`: T1929 needs `soakProv
 
 ## Not here
 
-- The declaration `strategy: soak` in a control and the number `need`: the number is Release's criterion, supplied by the caller, and the declaration follows when a setup adopts the judge.
+- How a control declares its lifecycle state, and the number `need`: the number is Release's criterion, supplied by the caller, and the declaration follows when a setup adopts the judge. It is not a `strategy: soak` declaration, because SOAK is no strategy.
 - Retrieving runs from a platform, and any flag, WIRE, retirement or ruleset change.
 - Changing `soakProven` or `unproven-preventing` (C226): the judge adds to the minimum and leaves it as it is.
 - Any publish. The full judge may follow npmjs: only the minimum (C226) is a gate.
@@ -27,3 +27,7 @@ Not authorized by this PLAN. Not before C226 is on `main`: T1929 needs `soakProv
 ## Order
 
 Behind the delivery promotions, and after C226. Promoting cuts a SYNC if the collector is behind `main`.
+
+## PLAN amendment 1: SOAK is the lifecycle rule (Owner, 30 Nov)
+
+The Owner settled that a control has a type (directive, preventive, detective or corrective), a strategy that says how it judges (only those Controls owns entirely), and a lifecycle (off, advisory, on). SOAK governs the move to on, so it is the lifecycle rule and not a strategy. The judge stays in Controls, and Release keeps its criterion. This amendment is wording only, in `C233.md`, in the Reason and the "Not here" list of `change.md`, and in the last paragraph of F253: the word strategy no longer describes SOAK, and the `strategy: soak` declaration is no longer named as a follow-up. No Case, no requirement item and no behaviour changes: T1927 to T1929 are untouched and stay RED and registered.
