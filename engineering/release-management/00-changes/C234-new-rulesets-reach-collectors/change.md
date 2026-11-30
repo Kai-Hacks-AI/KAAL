@@ -14,7 +14,8 @@ Read from the live repository on 30 Nov (rules API per branch name): the pattern
 Each pins the exact patterns and changes by the one pattern, nothing else:
 - release/T480 (C35): line 13, `Integrating.targets` becomes `["kaal/**", "kaal/**/*", "hotfix/**", "wire/**"]`. Line 15 (`parts.map(x => x.target)`) is unchanged because each part keeps its `target`.
 - release/T481 (C35): line 17, `Integrating` includes `["refs/heads/kaal/**", "refs/heads/kaal/**/*", "refs/heads/hotfix/**", "refs/heads/wire/**"]`; line 18, `Collecting` includes `["refs/heads/kaal/**", "refs/heads/kaal/**/*"]`.
-- release/T862 (C66): line 15, the integrating include list gains `refs/heads/kaal/**/*`.
+- release/T862 (C66): line 15, the integrating include list gains `refs/heads/kaal/**/*`. Found when the DO was run, so amended here: line 13 compares `integrating.json` with the draft in C66's `interface.md` and now differs by the pattern, so it compares them except for the name and `conditions.ref_name.include` (which line 15 pins exactly). The draft document is not edited.
+- release/T1795 (C201): its `sample` function knows only `refs/heads/<name>/**` and fails on an unknown pattern. It learns `refs/heads/<name>/**/*` and answers `<name>/example/x`, a three-segment branch, so the Case now also proves that the pattern's station is found for a real collector name (`stationOf` gives Collecting). Nothing else in it changes.
 We widen what the patterns reach, we do not weaken what the Cases check.
 
 ## Equivalent protection
@@ -26,7 +27,7 @@ PLAN, DO, ACT into the collector `kaal/release/collector-ruleset-patterns`, prom
 ## Cases (executable drafts, RED today)
 - T1935: with GitHub's matching (taken from the 30 Nov observations: `kaal/**` matches `kaal/x` and not `kaal/release/a`; `kaal/**/*` matches both; `hotfix/**` does not match `hotfix/a/b`), every real collector name (`kaal/release/check-5-source-retirement`, `kaal/controls/ratchet-red`, `kaal/x`) is matched by the include list of both `integrating.json` and `collecting.json`, and neither matches `hotfix/x`, `wire/x`, `main` or `claude/x`. Red: a collector name with three segments is not matched.
 - T1936: `stages.json` and the sources agree: `judge(GOOD())` passes, and a source holding only `kaal/**` fails with the finding that its refs are not the declared ones. Red: the declaration lacks the pattern.
-- T1937: the Change changes only the two ruleset sources, `stages.json`, `judge.mjs`, `controls.md` and the three named Cases: no ruleset source of 21, 22, 30 or 40, no rule of 20 or 23, and no old ruleset file. Red: the declaration and sources are untouched (this Case reads the sources for exactly the two rules and the unchanged lists of the other rulesets).
+- T1937: the Change changes only the two ruleset sources, `stages.json`, `judge.mjs`, `controls.md` and the named Cases (T480, T481, T862, T1795): no ruleset source of 21, 22, 30 or 40, no rule of 20 or 23, and no old ruleset file. Red: the declaration and sources are untouched (this Case reads the sources for exactly the two rules and the unchanged lists of the other rulesets).
 
 ## DO
 The two JSON edits, `stages.json`, the one line of `judge.mjs`, the `controls.md` rows, the three Case edits, the rename of T1935 to T1937 to `.test.mjs` unchanged. Run the Cases of 05-src/stages, wiring/rulesets, C35, C66 and C168 before and after.
