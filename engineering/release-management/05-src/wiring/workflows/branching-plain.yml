@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: branching-plain-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   freshness:
     name: "Branching: freshness (plain pull_request)"
@@ -141,11 +145,21 @@ jobs:
             || { echo "::error title=Branching: cannot judge::the rules of $BASE_REF cannot be read"; exit 2; }
           echo "KAAL_RULES=$RUNNER_TEMP/rules.json" >> "$GITHUB_ENV"
 
+      # Auto-merge is read when the run judges, not taken from the event: the payload of `opened` (and of any
+      # event that reaches the runner late) is older than the auto-merge the pull request has by then.
+      - name: Read the auto-merge method the pull request has now
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          METHOD=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '.auto_merge.merge_method // ""') \
+            || { echo "::error title=Branching: cannot judge::the auto-merge of pull request $NUMBER cannot be read"; exit 2; }
+          echo "KAAL_AUTO_MERGE=$METHOD" >> "$GITHUB_ENV"
+
       - name: Judge with the default branch's checker
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
           KAAL_DEFAULT: ${{ github.event.repository.default_branch }}
-          KAAL_AUTO_MERGE: ${{ github.event.pull_request.auto_merge.merge_method }}
           KAAL_FLAGS: engineering/14-operations/controls/flags.json
           KAAL_CONTROL_RECORD: engineering/release-management/04-controls/CTL39-verify-auto-merge-method/CTL39.md
         run: node engineering/release-management/05-src/lineage/judge-auto-merge.mjs --head "$HEAD" --base-ref "$BASE_REF"
