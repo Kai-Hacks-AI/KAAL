@@ -18,7 +18,7 @@ The Owner (30 Nov) asked that the choice of a strategy be argued backwards: what
 
 ## The seed and the open list
 
-Seed subjects, each with its answer: how much is wrong and must it not grow (ratchet), does what is live match the record (drift), what path did a change take (merge route), who did the step (trusted steps), what behaviour is required (directive). Three outlets are pitched here for the Owner to confirm, because a question must be able to end outside the strategies: how sure are you that the control is right (the lifecycle rule, advisory first, SOAK governs the move to on), does the thing work (a Case, not a control), and how is the work done (a work method, not a control).
+Seed subjects, each with its answer: how much is wrong and must it not grow (ratchet), does what is live match the record (drift), what path did a change take (merge route), who did the step (trusted steps), what behaviour is required (directive). Three outlets are pitched here for the Owner to confirm, because a question must be able to end outside the strategies: is the control ready to be enforced (the lifecycle rule, advisory first, SOAK governs the move to on; it shows that a control ran and gave a verdict, not that the verdict was right), does the thing work (a Case, not a control), and how is the work done (a work method, not a control).
 
 The trial thread found subjects that are not yet seeds. All map to a strategy that exists, so none is added now; they are the first candidates for the open list:
 - is the evidence itself trustworthy: trusted steps, or a ratchet on a Case;
