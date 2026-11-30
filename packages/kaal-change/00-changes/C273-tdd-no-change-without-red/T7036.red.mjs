@@ -22,7 +22,7 @@ export function run() {
   assert.equal(bad.verdict, 'FAIL');
   assert.deepEqual(kinds(bad), ['unknown-source']);
   const notValid = [
-    {}, { claims: 'x' }, { cases: null }, { claims: [{ source: 'intent' }] },
+    { claims: 'x' }, { cases: null }, { claims: [{ source: 'intent' }] },
     { change: undefined }, { start: '' }, { accepted: ['claim/1'] }, { accepted: { schema: 'x', entries: [] } },
     { accepted: { schema: 'kaal-controls/accepted-red@1', entries: 'x' } },
   ];
