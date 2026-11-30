@@ -25,9 +25,11 @@ export const judgeRedAdded = ({ kind, phase, before, after } = {}) => {
   if (!PHASES.has(phase)) return unknown(`the phase ${String(phase)} is not given or not known`);
   const bad = check(before, 'before') ?? check(after, 'after');
   if (bad) return unknown(bad);
-  const b = new Set(entriesOf(before).map((e) => e.id));
-  const grown = entriesOf(after).filter((e) => !b.has(e.id));
+  // Growth is a new entry, or an entry whose reference changed.
+  const b = new Map(entriesOf(before).map((e) => [e.id, e.reference]));
+  const grown = entriesOf(after).filter((e) => b.get(e.id) !== e.reference);
   const findings = PLAN.has(phase) ? [] : grown.map((e) => ({ kind: 'added-outside-plan', entry: e.id }));
+  findings.sort((x, y) => (x.entry < y.entry ? -1 : x.entry > y.entry ? 1 : 0));
   const text = findings.map((f) => `${kind} ${f.kind} ${f.entry}`).join('; ');
   return { verdict: findings.length ? 'FAIL' : 'PASS', applies: true, findings, message: findings.length ? `verify Red Added: fail, ${text}` : 'verify Red Added: pass' };
 };
