@@ -16,7 +16,7 @@ Kai: "It's not about knowing, it's about accepting it for now on main through CI
 
 Design questions, answered here:
 
-- **Where does the list live?** In the adopter's instance (`.kaal/` or `engineering/`), never in a package. Controls fixes no path and reads no record. Defect knows no path: the caller hands the file over.
+- **Where does the list live?** Next to the Defect record it belongs to, in the adopter's own element folder (Kai: "Grows through plan, sits next to defect in question"), never in a package and not in a Change folder. It grows only through a PLAN. Controls fixes no path and reads no record. Defect knows no path: the caller hands the file over.
 - **What is an entry?** `{ defect, case }`, both ids. The Defect record and the Case file are the only other facts. No state, evidence or reason is stored, so the list cannot go stale as a copy of something else.
 - **Who reduces it for the ratchet?** The adopter's small control for the known kind reads the list and reduces the valid entries to the Case ids a run reports, which Controls' `judgeRedRatchet` takes as its baseline. Controls says that no extra field is needed. That control and its wiring are not in this Change.
 - **Why must the Case be `.test.mjs`?** A parked `.red.mjs` is never run, so a run never observes it and a ratchet over it would see nothing. The pointer in a `.red.mjs` still counts for the Defect's state; it cannot be accepted.
