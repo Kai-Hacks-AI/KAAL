@@ -1,4 +1,4 @@
-// Case release/T1983 tests: release/C247. The judge change is one line. Executable draft: RED until the DO.
+// Case release/T1983 tests: release/C247. The judge change is one line.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 export const id = 'release/T1983';

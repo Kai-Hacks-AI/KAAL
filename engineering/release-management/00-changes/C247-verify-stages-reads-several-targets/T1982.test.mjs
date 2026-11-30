@@ -1,4 +1,4 @@
-// Case release/T1982 tests: release/C247. The judge reads a part's `targets` when it declares them. Executable draft: RED until the DO.
+// Case release/T1982 tests: release/C247. The judge reads a part's `targets` when it declares them.
 import assert from 'node:assert/strict';
 import { GOOD, judge } from '../C35-stages/helper.mjs';
 export const id = 'release/T1982';
