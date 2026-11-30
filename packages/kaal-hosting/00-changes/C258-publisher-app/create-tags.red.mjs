@@ -72,7 +72,7 @@ it("hosting/T2020 [hosting/F131]: createTag refuses before any request, and an e
 });
 
 it("hosting/T2021 [hosting/A58]: app-tags.ts sends no method but POST, and nothing under scripts/github updates or deletes a ref or a tag", () => {
-  const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "05-src", "skills", "kaal-hosting", "scripts", "github");
+  const dir = join(dirname(fileURLToPath(import.meta.url)), "../../05-src/skills/kaal-hosting/scripts/github");
   const tags = readFileSync(join(dir, "app-tags.ts"), "utf8");
   assert.deepEqual([...new Set([...tags.matchAll(/method:\s*"([A-Z]+)"/g)].map((m) => m[1]))], ["POST"]);
   for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts"))) {
