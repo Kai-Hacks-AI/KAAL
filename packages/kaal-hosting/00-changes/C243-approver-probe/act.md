@@ -14,7 +14,7 @@ What the probe does not show:
 
 ## Consequence (not decided here)
 
-The widened App holds `Contents: write` while Hosting's mint refuses it (the installation must equal the declaration). Until hosting/C244 and Review's declaration change land, the Approver posts nothing on a new SYNC and Kai approves by hand. The authority is hypothesis-bound: rollback is the App first (Kai), then the declaration (Review), then the ability (Hosting), and retention is the Owner's decision, taken from this result. The alternative that needs no write access, a write-access reviewer, is not tested.
+The widened App holds `Contents: write` while Hosting's mint refuses it (the installation must equal the declaration). Until hosting/C244 and Review's declaration change land, the Approver posts nothing on a new SYNC and Kai approves by hand. Kai decided on 30 November 2026 to keep it ("I'll keep it"): the Approver retains `Contents: write` permanently, solely so that its approvals are recognised, and no content-writing operation is authorized. A later withdrawal is the Owner's, in the order App (Kai), declaration (Review), ability (Hosting). The alternative that needs no write access, a write-access reviewer, is not tested.
 
 ## Liked
 
