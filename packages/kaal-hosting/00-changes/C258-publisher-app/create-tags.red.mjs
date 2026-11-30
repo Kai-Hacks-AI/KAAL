@@ -16,6 +16,7 @@ const WORLD = {
 };
 const ID = { app: "publisher", appId: "5990001" };
 const NAME = "@kaihacksai/kaal-hosting@1.2.3";
+const ALLOWED = ["@kaihacksai/*@*"];
 const route = (r) => (r.method === "POST" && r.path === "/repos/o/r/git/refs"
   ? { status: 201, json: { ref: r.body.ref, object: { sha: r.body.sha, type: "commit" } } }
   : { status: 404, json: { message: "Not Found" } });
@@ -36,7 +37,7 @@ it("hosting/T2018 [hosting/F130]: create-tags maps to contents write and only th
 it("hosting/T2019 [hosting/F131]: createTag sends one POST of the fixed form with the grant's token, verifies the ref and its commit, and returns a frozen fact Hosting made", async () => {
   const { grant, api } = await granted(["read-contents", "create-tags"], route, WORLD, ID);
   const mark = api.mark();
-  const fact = await hosting.createTag("o/r", { name: NAME, revision: SHA }, { grant, fetch: api.fetch, api: api.api });
+  const fact = await hosting.createTag("o/r", { name: NAME, revision: SHA }, { grant, allowed: ALLOWED, fetch: api.fetch, api: api.api });
   assert.deepEqual(fact, { repo: "o/r", name: NAME, revision: SHA });
   assert.equal(Object.isFrozen(fact), true);
   assert.deepEqual(hosting.factOrigin(fact), { app: "publisher", repo: "o/r" });
@@ -52,7 +53,7 @@ it("hosting/T2019 [hosting/F131]: createTag sends one POST of the fixed form wit
 it("hosting/T2020 [hosting/F131]: createTag refuses before any request, and an existing tag is TAG_EXISTS after one request and is never moved", async () => {
   const { grant, api } = await granted(["read-contents", "create-tags"], route, WORLD, ID);
   const mark = api.mark();
-  const opts = { grant, fetch: api.fetch, api: api.api };
+  const opts = { grant, allowed: ALLOWED, fetch: api.fetch, api: api.api };
   const refused = (code, call) => assert.rejects(call, (e) => e.code === code);
   for (const name of ["", "-x", "/x", "a..b", "a b", "a\u0001b", "a~b", "a^b", "a:b", "a?b", "a*b", "a[b", "a\\b", "a/", "a.lock", "refs/tags/a"]) {
     await refused("INVALID_TAG", hosting.createTag("o/r", { name, revision: SHA }, opts));
@@ -61,11 +62,13 @@ it("hosting/T2020 [hosting/F131]: createTag refuses before any request, and an e
   await refused("INVALID_TAG", hosting.createTag("o/r", { name: NAME, revision: SHA, force: true }, opts));
   await refused("INVALID_TAG", hosting.createTag("o/r", { name: NAME, revision: SHA }, { ...opts, token: "x" }));
   const without = await granted(["read-contents"], route, { ...WORLD, declarations: [{ path: "packages/kaal-review/13-source/github-apps/publisher.json", declaration: PUBLISHER }] }, ID);
-  await assert.rejects(hosting.createTag("o/r", { name: NAME, revision: SHA }, { grant: without.grant, fetch: without.api.fetch, api: without.api.api }));
+  await assert.rejects(hosting.createTag("o/r", { name: NAME, revision: SHA }, { grant: without.grant, allowed: ALLOWED, fetch: without.api.fetch, api: without.api.api }));
+  for (const allowed of [undefined, [], [""], ["*"], ["**"], [1]]) await refused("INVALID_TAG", hosting.createTag("o/r", { name: NAME, revision: SHA }, { ...opts, allowed }));
+  for (const name of ["@other/kaal-hosting@1.2.3", "@kaihacksai/a/b@1", "@kaihacksai/x", "v1.2.3"]) await refused("TAG_OUT_OF_SCOPE", hosting.createTag("o/r", { name, revision: SHA }, opts));
   assert.equal(api.requests.length, mark, "nothing was sent");
   const taken = await granted(["read-contents", "create-tags"], () => ({ status: 422, json: { message: "Reference already exists" } }), WORLD, ID);
   const m = taken.api.mark();
-  await refused("TAG_EXISTS", hosting.createTag("o/r", { name: NAME, revision: SHA }, { grant: taken.grant, fetch: taken.api.fetch, api: taken.api.api }));
+  await refused("TAG_EXISTS", hosting.createTag("o/r", { name: NAME, revision: SHA }, { grant: taken.grant, allowed: ALLOWED, fetch: taken.api.fetch, api: taken.api.api }));
   const sent = taken.api.requests.slice(m);
   assert.equal(sent.length, 1, "no retry and no second call");
   assert.deepEqual(sent.map((r) => r.method), ["POST"], "an existing tag is never moved");
@@ -79,5 +82,6 @@ it("hosting/T2021 [hosting/A58]: app-tags.ts sends no method but POST, and nothi
     const text = readFileSync(join(dir, file), "utf8");
     assert.doesNotMatch(text, /git\/refs?\/[^`"']*[`"'][^]{0,200}method:\s*"(PATCH|DELETE)"/, `${file} updates or deletes a ref`);
     assert.doesNotMatch(text, /method:\s*"DELETE"/, `${file} deletes`);
+    assert.doesNotMatch(text, /@kaihacksai/, `${file} names the consumer's scope`);
   }
 });
