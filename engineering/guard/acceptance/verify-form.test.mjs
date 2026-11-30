@@ -1,4 +1,4 @@
-// Guard RED Cases (guard/T1906): verify's declared form credits a quoted argument with shell parameter expansion, and
+// Guard Cases (guard/T1906): verify's declared form credits a quoted argument with shell parameter expansion, and
 // still refuses a GitHub expression. Static: the Cases write workflow files in a temporary repository and read declarations.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -22,10 +22,10 @@ function declared(step) {
 const RUN = "run: npx --no kaal-guard run --check X --github";
 
 describe("guard/T1906: verify's declared form and shell parameter expansion", () => {
-  it("RED until the fix: the merge-group form, --base-ref \"${BASE_REF#refs/heads/}\", declares the check", () => {
+  it("the merge-group form, --base-ref \"${BASE_REF#refs/heads/}\", declares the check", () => {
     assert.deepEqual(declared(`${RUN} --base "$(git rev-parse HEAD)" --base-ref "\${BASE_REF#refs/heads/}"`), ["X"]);
   });
-  it("RED until the fix: a quoted ${VAR} declares the check", () => {
+  it("a quoted ${VAR} declares the check", () => {
     assert.deepEqual(declared(`${RUN} --head "\${HEAD}"`), ["X"]);
   });
   it("control: a quoted GitHub expression declares nothing", () => {
