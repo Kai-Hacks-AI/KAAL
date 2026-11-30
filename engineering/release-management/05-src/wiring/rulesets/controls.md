@@ -4,14 +4,16 @@ The minimal set 1 (release/C35): six rulesets, each named by its stage number (r
 
 | ruleset | target | rule | check | why |
 | --- | --- | --- | --- | --- |
-| 20 - integrating | `kaal/**`, `hotfix/**`, `wire/**` | required_status_checks | `verify Stages (Integrating)`, `verify Stages (Developing)` | the integration stages exist in Engineering; Integration challenges Developing (the `.githooks` tree is intact, release/C37); the shared home of future common controls |
-| 23 - collecting | `kaal/**` | required_status_checks | `verify Stages (Collecting)` | the collector stage exists in Engineering |
+| 20 - integrating | `kaal/**`, `kaal/**/*`, `hotfix/**`, `wire/**` | required_status_checks | `verify Stages (Integrating)`, `verify Stages (Developing)` | the integration stages exist in Engineering; Integration challenges Developing (the `.githooks` tree is intact, release/C37); the shared home of future common controls |
+| 23 - collecting | `kaal/**`, `kaal/**/*` | required_status_checks | `verify Stages (Collecting)` | the collector stage exists in Engineering |
 | 21 - hotfixing | `hotfix/**` | required_status_checks | `verify Stages (Hotfixing)` | the hotfix stage exists in Engineering |
 | 22 - wiring | `wire/**` | required_status_checks | `verify Stages (Wiring)` | the wiring stage exists in Engineering |
 | 30 - promoting | the default branch (`main`) | required_status_checks, merge_queue | `verify Stages (Promoting)`, `analyze Vulnerabilities (Promoting)` (release/CTL5); the queue lands by squash, one entry at a time (release/C117) | the promoting stage exists in Engineering and the job also judges Publishing; a promotion with a known vulnerability, or whose dependencies cannot be analyzed, does not proceed (release/CTL5, preventive; the report is release/CTL2); a promotion lands through the queue, which builds it on the tip of `main` (release/C117) |
 | 40 - publishing | tags `trial-*@*` | update | none (a tag ruleset cannot require a check) | a published tag cannot be moved; the smallest rule that makes the stage exist |
 
 All six: bypass list empty, no "up to date" (`strict_required_status_checks_policy` false), enforcement active. The branch rulesets that gate integration branches set `do_not_enforce_on_create` so a new branch can be pushed before its first check; `promoting` enforces on create.
+
+A trailing `**` in a ref pattern matches one segment (`kaal/x`), not a collector (`kaal/<capability>/<name>`); `**/*` matches any depth. Both patterns are listed for that reason (release/C234).
 
 ## Detective reports
 

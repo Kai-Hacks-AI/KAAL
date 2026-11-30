@@ -14,8 +14,8 @@ export async function run() {
     assert.deepEqual(contexts(r), n === "Integrating" ? [ctx(n), ctx("Developing")] : n === "Promoting" ? [ctx(n), "analyze Vulnerabilities (Promoting)", "verify Triggers"] : [ctx(n)], `${n}: exactly its own check (Integrating also requires Developing, release/C37; Promoting also requires analyze Vulnerabilities, release/CTL5)`);
     assert.equal(r.rules.find((x) => x.type === "required_status_checks").parameters.strict_required_status_checks_policy, false, `${n}: no up to date`);
   }
-  assert.deepEqual(source("Integrating").conditions.ref_name.include, ["refs/heads/kaal/**", "refs/heads/hotfix/**", "refs/heads/wire/**"]);
-  assert.deepEqual(source("Collecting").conditions.ref_name.include, ["refs/heads/kaal/**"]);
+  assert.deepEqual(source("Integrating").conditions.ref_name.include, ["refs/heads/kaal/**", "refs/heads/kaal/**/*", "refs/heads/hotfix/**", "refs/heads/wire/**"]);
+  assert.deepEqual(source("Collecting").conditions.ref_name.include, ["refs/heads/kaal/**", "refs/heads/kaal/**/*"]);
   assert.deepEqual(source("Hotfixing").conditions.ref_name.include, ["refs/heads/hotfix/**"]);
   assert.deepEqual(source("Wiring").conditions.ref_name.include, ["refs/heads/wire/**"]);
   assert.deepEqual(source("Promoting").conditions.ref_name.include, ["~DEFAULT_BRANCH"]);

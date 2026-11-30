@@ -6,7 +6,8 @@
     "ref_name": {
       "exclude": [],
       "include": [
-        "refs/heads/kaal/**"
+        "refs/heads/kaal/**",
+        "refs/heads/kaal/**/*"
       ]
     }
   },

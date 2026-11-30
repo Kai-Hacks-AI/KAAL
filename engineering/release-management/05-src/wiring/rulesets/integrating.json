@@ -7,6 +7,7 @@
       "exclude": [],
       "include": [
         "refs/heads/kaal/**",
+        "refs/heads/kaal/**/*",
         "refs/heads/hotfix/**",
         "refs/heads/wire/**"
       ]

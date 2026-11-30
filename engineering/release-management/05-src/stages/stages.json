@@ -32,6 +32,7 @@
       "kind": "ruleset",
       "targets": [
         "kaal/**",
+        "kaal/**/*",
         "hotfix/**",
         "wire/**"
       ],
@@ -40,6 +41,10 @@
           "name": "Collecting",
           "ruleset": "23 - collecting",
           "target": "kaal/**",
+          "targets": [
+            "kaal/**",
+            "kaal/**/*"
+          ],
           "rules": [
             {
               "type": "required_status_checks",
