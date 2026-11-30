@@ -21,11 +21,11 @@ export function decideReview({ verdict, currentHead, existing, approval }) {
   return actions;
 }
 
-// The first eligible person to ask for a review: an owner from the CODEOWNERS catch-all, then the repository's fallback, who is
+// The first eligible person to ask for a review: an owner from the CODEOWNERS catch-all who is
 // not the author of the pull request (GitHub does not let the author review it). Teams are not eligible. Null when there is none.
-export function chooseReviewer({ owners = [], fallback = null, author = null }) {
+export function chooseReviewer({ owners = [], author = null }) {
   const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
-  const users = [...owners, fallback].filter((o) => typeof o === 'string' && o && !o.includes('/')).map((o) => o.replace(/^@/, ''));
+  const users = owners.filter((o) => typeof o === 'string' && o && !o.includes('/')).map((o) => o.replace(/^@/, ''));
   return users.find((u) => !same(u, author)) ?? null;
 }
 
