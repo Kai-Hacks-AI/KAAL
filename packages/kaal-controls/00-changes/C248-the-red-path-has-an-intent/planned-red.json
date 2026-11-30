@@ -1,0 +1,8 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F259-a-red-is-judged-through-lists/T1986.test.mjs", "reference": "controls/C248" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F259-a-red-is-judged-through-lists/T1987.test.mjs", "reference": "controls/C248" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F259-a-red-is-judged-through-lists/T1988.test.mjs", "reference": "controls/C248" }
+  ]
+}
