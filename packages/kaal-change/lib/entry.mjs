@@ -35,5 +35,12 @@ export const judgeEntry = (facts = {}) => {
   const findings = [];
   if (claims.length === 0) findings.push(finding('no-claim'));
   for (const c of claims) if (!SOURCES.includes(c.source)) findings.push(finding('unknown-source', c.id));
+  const mismatch = run.change !== facts.change || run.examined !== facts.start;
+  if (mismatch) findings.push(finding('run-mismatch'));
+  for (const c of claims) {
+    const own = cases.filter((k) => k.claim === c.id);
+    if (own.length === 0) findings.push(finding('claim-without-case', c.id));
+    else if (!mismatch && !own.some((k) => run.outcomes.some((o) => o.case === k.id && o.outcome === 'red'))) findings.push(finding('case-not-red', c.id));
+  }
   return result(findings);
 };
