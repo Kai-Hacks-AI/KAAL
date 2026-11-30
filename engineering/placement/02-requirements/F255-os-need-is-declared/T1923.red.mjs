@@ -25,4 +25,3 @@ export async function run() {
     assert.equal(e.needs, undefined, `${e.file}: needs (linux | host) is not a field`);
   }
 }
-}
