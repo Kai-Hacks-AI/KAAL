@@ -1,5 +1,5 @@
 // Writes kaal-guard's shipped verification manifest, packages/kaal-guard/test/verify.json (guard/A18,
-// guard/A19): the inventory of the delivered cases, outer and inner, as a run of them names them, the loop
+// guard/A19): the inventory of the delivered cases (the inner Code loop), as a run of them names them, the loop
 // each belongs to, every product identifier with the cases that cover it, its allocation to the publisher's
 // Engineering Test Plan or why no Test Case verifies it, the declared
 // applicability, and the SHA-256 of every file npm packs except the manifest itself. First it writes the
@@ -21,29 +21,26 @@ if (pack.status !== 0) throw new Error(`npm pack --dry-run failed: ${pack.stderr
 const shipped = JSON.parse(pack.stdout)[0].files.map((f) => f.path).filter((f) => f !== MANIFEST).sort();
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-// The loops: each outer file is its own loop; every file in test/unit/ is the inner Code loop.
-const OUTER = { "intent.test.mjs": "Intent", "requirements.test.mjs": "Requirements", "architecture.test.mjs": "Architecture" };
+// The loop: the package ships only the inner Code loop, every file in test/unit/. The outer acceptance loops are the
+// publisher's, in engineering/guard/acceptance/package/ (guard/C236); their identifiers are allocated in docs/testing.md.
 const caseFiles = (dir) => files(join(PACKAGE, dir)).filter((f) => f.endsWith(".test.mjs")).map((f) => `${dir}/${f}`);
-const loops = { Intent: [], Requirements: [], Architecture: [], Code: caseFiles("test/unit") };
-for (const file of caseFiles("test/acceptance")) {
-  // The Requirements loop is split over requirements.test.mjs and requirements-*.test.mjs (guard/C142); the loop is the same.
-  const loop = OUTER[file.split("/").pop().replace(/^requirements-.*\.test\.mjs$/, "requirements.test.mjs")];
-  if (!loop) throw new Error(`no loop is named for ${file}`);
-  loops[loop].push(file);
-}
+const loops = { Code: caseFiles("test/unit") };
 const loopOf = (file) => Object.keys(loops).find((l) => loops[l].includes(file));
 
-// The trace: one row per outer case, from its title "guard/T<n> [<ids>]: <what it checks>".
-const rows = Object.entries(loops)
-  .filter(([loop]) => loop !== "Code")
-  .flatMap(([loop, list]) =>
-    list.flatMap((file) =>
-      [...readFileSync(join(PACKAGE, file), "utf8").matchAll(/\b(?:it|test)\(\s*"(guard\/T(\d+)) \[([^\]]*)\]: ([^"]*)"/g)].map((m) => ({
-        n: Number(m[2]),
-        row: `| ${m[1]} | ${loop} | ${m[3]} | ${m[4].replaceAll("|", "\\|")} |`,
-      })),
-    ),
-  )
+// The trace: one row per case of the publisher's acceptance suite (guard/C236), from its title "guard/T<n> [<ids>]: <what it checks>".
+// Those cases do not ship; the rows say what the publisher runs, and each identifier they check is allocated in docs/testing.md.
+const SUITE = join(import.meta.dirname, "acceptance", "package");
+const SUITE_LOOP = { "intent.test.mjs": "Intent", "requirements.test.mjs": "Requirements", "architecture.test.mjs": "Architecture" };
+const rows = readdirSync(SUITE)
+  .filter((f) => f.endsWith(".test.mjs"))
+  .flatMap((file) => {
+    const loop = SUITE_LOOP[file.replace(/^requirements-.*\.test\.mjs$/, "requirements.test.mjs")];
+    if (!loop) throw new Error(`no loop is named for ${file}`);
+    return [...readFileSync(join(SUITE, file), "utf8").matchAll(/\b(?:it|test)\(\s*["'`](guard\/T(\d+)) \[([^\]]*)\]: ([^"'`]*)["'`]/g)].map((m) => ({
+      n: Number(m[2]),
+      row: `| ${m[1]} | ${loop} | ${m[3]} | ${m[4].replaceAll("|", "\\|")} |`,
+    }));
+  })
   .sort((a, b) => a.n - b.n);
 const TESTING = join(PACKAGE, "docs", "testing.md");
 /** The text between a marker that opens with `begin` and the one that opens with `end`. */

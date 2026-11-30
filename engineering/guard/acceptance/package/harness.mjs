@@ -1,7 +1,8 @@
 // The harness of kaal-guard's outer acceptance tests. It packs kaal-guard once, builds a starting
 // consumer repository once per test file (a bare remote, a home of its own and the packed tarball
 // installed), and gives each test its own independent copy of it. The only KAAL element it uses is
-// Hosting's process start and environment (@kaihacksai/kaal-hosting, a dependency of the package);
+// Hosting's process start and environment (@kaihacksai/kaal-hosting). That composition is Engineering's: the package declares
+// no KAAL element and nothing in it imports Hosting (guard/C236);
 // the rest is Node built-ins and Git.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -12,10 +13,10 @@ import { dirname, join, relative, resolve } from "node:path";
 import { after } from "node:test";
 import { fileURLToPath } from "node:url";
 
-/** The package under test: two directories up from here. */
-export const PACKAGE = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+/** The package under test: packages/kaal-guard/ of this checkout, packed by the harness and never an installed Guard. */
+export const PACKAGE = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../packages/kaal-guard");
 
-/** The one KAAL element the package declares (guard/N6, guard/A8): Hosting, at this exact version, imported only by this harness. */
+/** The KAAL element this harness composes with, Engineering's own (guard/N6, guard/A8): Hosting, which the package does not declare. */
 export const HOSTING = { name: "@kaihacksai/kaal-hosting", version: "0.0.1" };
 
 /** The name the package is published under (N6), in the Owner's npm scope; its command is kaal-guard. */
