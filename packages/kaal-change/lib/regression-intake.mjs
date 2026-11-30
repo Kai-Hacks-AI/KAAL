@@ -4,9 +4,25 @@ const PLAN = new Set(['PLAN', 'PLAN-amendment']);
 const PHASES = new Set(['PLAN', 'PLAN-amendment', 'DO', 'ACT', 'HOTFIX', 'WIRE', 'PROMOTION', 'SYNC']);
 const unknown = (cause) => ({ verdict: 'UNKNOWN', applies: true, findings: [], message: `verify Regression Intake: unknown, ${cause}` });
 const str = (v) => typeof v === 'string' && v !== '';
+const run = (r) => r !== null && typeof r === 'object' && r.schema === 'kaal-testing/run@1' && str(r.revision) && r.results !== null && typeof r.results === 'object' && Object.values(r.results).every((v) => v === 'GREEN' || v === 'RED');
+// What cannot be judged is UNKNOWN naming the cause, never a pass.
+const invalid = ({ phase, found, revisions, starting, head, destination, acceptance, verified }) => {
+  if (!PHASES.has(phase)) return `the phase ${String(phase)} is not given or not known`;
+  if (found === null || typeof found !== 'object' || !str(found.id) || !str(found.change)) return 'the found Case is not given with an id and a Change';
+  if (revisions === null || typeof revisions !== 'object' || !str(revisions.starting) || !str(revisions.head)) return 'the revisions of the Change are not given';
+  if (!run(starting) || !run(head)) return 'a run record is not kaal-testing/run@1 with a revision and GREEN or RED results';
+  if (destination !== null && destination !== undefined) {
+    if (typeof destination !== 'object' || (destination.kind !== 'control' && destination.kind !== 'defect')) return 'the destination kind is not control or defect';
+    if (typeof destination.exists !== 'boolean') return 'the destination does not say whether the element exists';
+  }
+  if (acceptance !== null && (acceptance === undefined || typeof acceptance !== 'object')) return 'the acceptance is not given';
+  if (verified !== null && (verified === undefined || typeof verified !== 'object' || !str(verified.by) || typeof verified.role !== 'string' || typeof verified.approved !== 'boolean')) return 'the verified fact is not given with by, role and approved';
+  return null;
+};
 export const judgeRegressionIntake = (facts = {}) => {
+  const cause = invalid(facts);
+  if (cause) return unknown(cause);
   const { phase, found, revisions, starting, head, destination, acceptance, verified } = facts;
-  if (destination !== null && destination !== undefined && destination.kind !== 'control' && destination.kind !== 'defect') return unknown('the destination kind is not control or defect');
   const findings = [];
   const add = (kind) => findings.push({ kind, entry: found.id });
   if (starting.revision !== revisions.starting || head.revision !== revisions.head) add('run-mismatch');
