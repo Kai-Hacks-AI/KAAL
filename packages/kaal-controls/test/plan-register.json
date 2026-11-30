@@ -2,6 +2,18 @@
   "schema": "kaal-testing/expected-failures@1",
   "expected": [
     {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F262-a-spent-ratchet-is-seen-and-retired/T2023.test.mjs",
+      "reference": "controls/C260"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F262-a-spent-ratchet-is-seen-and-retired/T2024.test.mjs",
+      "reference": "controls/C260"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F262-a-spent-ratchet-is-seen-and-retired/T2025.test.mjs",
+      "reference": "controls/C260"
+    },
+    {
       "id": "test/cases.test.mjs > Cases > 02-requirements/F263-the-skill-runs-no-git/T2026.test.mjs",
       "reference": "controls/C261"
     }
