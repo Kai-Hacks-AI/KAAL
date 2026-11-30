@@ -20,7 +20,7 @@ T1975 (F265), RED in this PLAN (`.red.mjs`): the source `ci.yml` has a top-level
 
 ## One existing Case changes (found by the DO, so a PLAN amendment first)
 
-T1592 (F101) asserts the source equals the live `ci.yml` outside its `on` and `concurrency` blocks, display name included. After this rename the source and the installed copy differ by that one line until Release's rename WIRE installs it, so T1592 would fail. It now also leaves out the top-level `name:` line; the job names, which are the check contexts, stay compared, and the Case is as strict as before for everything else. Green today and green after the rename.
+T1592 (F101) asserts the source equals the live `ci.yml` outside its `on` and `concurrency` blocks, display name included. After this rename the source and the installed copy differ by that one line until Release's rename WIRE installs it. The Case gets a bounded transition, not an exclusion: only the exact pair source `KAAL tests` and live `KAAL` is tolerated; any other difference in the name still fails, so future drift stays visible. When the WIRE installs the new name, live equals source and the allowance is no longer taken; the WIRE's source change deletes the allowance. Job names, the check contexts, stay compared throughout. Green today and green after the rename.
 
 ## Not here
 
