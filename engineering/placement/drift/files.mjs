@@ -38,7 +38,7 @@ const divergenceStart = (versions, liveText) => {
 export function fileItems({ sources, installed, list, readAt, lastChange, history, now, limit }) {
   const items = [], declared = [], scans = [], unknown = [], ages = {}, every = [];
   let srcNames, instNames;
-  try { srcNames = list(sources); instNames = list(installed); } catch { return { items, declared, scans, ages, every, installedIds: [], unknown: [sources, installed] }; }
+  try { srcNames = list(sources); instNames = list(installed); } catch { return { items, declared, scans, ages, every, installedIds: [], unknown: [sources, installed], listFailed: true }; }
   for (const name of srcNames) {
     const src = `${sources}/${name}`, dst = `${installed}/${name}`;
     every.push(dst);
@@ -49,7 +49,11 @@ export function fileItems({ sources, installed, list, readAt, lastChange, histor
     const item = { id: dst, pin, live: content(live), pinned: content(pinned), main: content(main) };
     // "not yet installed": the install is as it was wired, the source has moved on
     if (live === pinned && main !== live) {
-      const since = divergenceStart(history(src) ?? [], live);
+      // the age needs the history: a history that cannot be read (a failed reader, or not a list) is incomplete evidence
+      let past = null;
+      try { past = history(src); } catch { past = null; }
+      if (!Array.isArray(past)) { unknown.push(dst); continue; }
+      const since = divergenceStart(past, live);
       if (since !== undefined) {
         item.since = since;
         const days = Math.floor((Date.parse(now) - Date.parse(since)) / DAY);
@@ -64,5 +68,8 @@ export function fileItems({ sources, installed, list, readAt, lastChange, histor
 
 /** What Controls' `judgeDriftSet` takes: every declared installed id, one whole scan of the installed ids, and the items. */
 export function judgeInput(result) {
-  return { declared: [...result.every], scans: [{ source: result.installed ?? 'installed', items: [...result.installedIds], skipped: [] }], items: result.items };
+  // what could not be read stays visible: a failed listing is an unreadable scan, an unreadable path is a skipped one
+  const items = result.listFailed ? null : [...result.installedIds];
+  const skipped = result.listFailed ? [] : [...(result.unknown ?? [])];
+  return { declared: [...result.every], scans: [{ source: result.installed ?? 'installed', items, skipped }], items: result.items };
 }

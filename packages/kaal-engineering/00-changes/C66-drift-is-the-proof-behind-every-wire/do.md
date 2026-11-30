@@ -16,3 +16,10 @@ Not here: no WIRE, workflow, schedule or ruleset; Controls' judge is not importe
 - `judgeInput(result)` hands `judgeDriftSet` its three arguments: every declared installed id, one whole scan of the installed ids (`{ source, items, skipped: [] }`) and the items. Engineering imports no Controls code.
 - **Evidence through the actual judge.** T1974 runs the items through Controls' real `drift.mjs` (now on main, #3455): identical content is `pinned` with a PASS census, an edited install is `drift`, a moved source is `outdated`, a source with no install is a stale census entry and an install with no source a missing one. The SYNC (#3478) brought the judge onto this collector; T1974 is renamed `.test.mjs` and runs GREEN against it.
 - T1961, T1962, T1963 and T1966 are GREEN; the placement lane: 143 GREEN, 0 RED, 0 UNKNOWN, held 0.
+
+## Unreadable evidence is UNKNOWN (amendment #3494, F262 clause 5)
+
+- `judgeInput` no longer emits `skipped: []`. A failed listing is a scan whose `items` is `null`; every path that could not be read (live, pinned, main, or the history an outdated item needs) is handed to the scan as `skipped`. The census is UNKNOWN through Controls' actual judge, so a drift run never certifies on incomplete evidence.
+- `fileItems` reports such a path in `unknown` and emits no item for it (the judge also answers `no-item` for a declared id without one).
+- T1984 and T1985 are renamed `.test.mjs` and GREEN through the actual judge (T1984: unreadable installed file, unreadable source, failed listing; T1985: history reader that throws). T1961, T1962, T1963, T1966 and T1974 stay GREEN.
+- Honest limit: a history reader that returns an empty list for an outdated source is still treated as valid with no age, because T1974 and T1961 (approved Cases) hand an empty history. Treating an empty history as incomplete would change those Cases, so it needs its own PLAN amendment if the CPO wants it.
