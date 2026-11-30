@@ -1,17 +1,4 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F252-the-merge-route-is-judged/T1918.test.mjs",
-      "reference": "controls/C229"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F252-the-merge-route-is-judged/T1919.test.mjs",
-      "reference": "controls/C229"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F252-the-merge-route-is-judged/T1920.test.mjs",
-      "reference": "controls/C229"
-    }
-  ]
+  "expected": []
 }
