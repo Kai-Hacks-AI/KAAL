@@ -4,6 +4,10 @@
     {
       "id": "test/cases.test.mjs > Cases > 00-changes/C245-approver-write-contents/T1970.test.mjs",
       "reference": "review/C245"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C245-approver-write-contents/T1971.test.mjs",
+      "reference": "review/C245"
     }
   ]
 }
