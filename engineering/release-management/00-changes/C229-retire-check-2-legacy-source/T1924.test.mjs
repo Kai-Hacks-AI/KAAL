@@ -1,4 +1,4 @@
-// Case release/T1924 tests: release/C229. The ledger of check 2 holds the soak after the corrected install, failures apart, and the coverage of the replaced check. Executable draft: RED until the DO.
+// Case release/T1924 tests: release/C229. The ledger of check 2 holds the soak after the corrected install, failures apart, and the coverage of the replaced check.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

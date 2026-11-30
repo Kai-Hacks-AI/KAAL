@@ -1,4 +1,4 @@
-// Case release/T1922 tests: release/C229. The legacy pull_request_target source of check 2 is gone, and nothing on pull_request_target reports Branching. Executable draft: RED until the DO.
+// Case release/T1922 tests: release/C229. The legacy pull_request_target source of check 2 is gone, and nothing on pull_request_target reports Branching.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
