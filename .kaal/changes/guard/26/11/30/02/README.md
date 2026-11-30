@@ -1,0 +1,43 @@
+# Guard: walk declarations and ask (PLAN)
+
+Capability: Guard. `guard/C228`, Cases `guard/T1914` to `guard/T1917` (ids from Core).
+Collector: kaal/guard/walk-declarations. Destination: main through a separate promotion, queued behind the 2 Dec delivery. Preparing this PLAN does not wait for it.
+
+## Request
+
+Kai's target for Guard: a capability, a Change and a delivery folder declare what is guarded, and Guard walks the folders for those declarations. Guard is a convenience product and a simple surface for an agent: an agent asks "may I do this, and by which route?" and gets one answer from the nearest declaration and Controls' judgment. The same answer comes from the hook and from CI, because all three read the same declarations. Allowed-RED records (`<kind>-red.json`) stay where they belong; the `guard.json` in the folder it guards references them and wires their runs; Guard never holds an allowance, Controls judges.
+
+## Change
+
+Guard is a Skill: deterministic tooling in `skills/kaal-guard/scripts/`, judgement guidance for the agent in `SKILL.md`.
+
+1. **Declaration walk.** `scripts/walk.mjs` finds the nearest `guard.json` from a target path, walking up to the repository root, and reads only that folder's declaration (plus the ones it references).
+2. **Ask.** `scripts/ask.mjs` takes an action and a target (`ask merge #3303`, `ask run planned-red <folder>`), walks to the nearest declaration, gathers facts, calls the judge the declaration names, and prints one JSON answer: `{ answer: "allowed" | "held" | "cannot judge", route, reason }`. It never acts. The judge's PASS is `allowed`, HELD is `held`, FAIL is `held` with its reason, and anything else is `cannot judge`. A missing declaration, a missing judge, an unreadable fact or a judge that answers UNKNOWN is `cannot judge`, never `allowed`.
+3. **References.** A declaration references a record by relative path (`planned-red.json`, a baseline, a defect-folder file) and a judge by control id and station. Guard reads the record and passes it to the judge; it holds none. A reference to a missing record is `cannot judge`.
+4. **One answer for every surface.** The agent, the pre-push hook and a CI step call the same function with the same declaration and facts and print the same JSON (`--surface agent|hook|ci` changes only how the answer is carried: text for an agent, exit status for the hook and CI).
+
+The declaration format, in one folder's `guard.json`:
+
+```json
+{ "guards": [ { "action": "merge", "routes": ["auto-merge", "hotfix"], "judge": { "control": "controls/CTL39", "station": "Promoting" } },
+              { "action": "planned-red", "records": ["planned-red.json"], "judge": { "control": "controls/judgeAllowedRed" } } ] }
+```
+
+The format is the PLAN's proposal; the DO may rename keys but not change what each part means.
+
+## Verification
+
+Four Cases, RED until the DO (engineering/guard/acceptance/walk-declarations.red.mjs):
+
+- guard/T1914: the walk finds the nearest `guard.json` from a target and reads only that declaration; a target with none is `cannot judge`.
+- guard/T1915: ask returns the judge's answer (allowed with route, held with reason) and never acts; a missing judge, an unreadable fact or an UNKNOWN judgment is `cannot judge`, never `allowed`.
+- guard/T1916: the same declaration and facts give the same JSON through `--surface agent`, `hook` and `ci`; only the carrier differs.
+- guard/T1917: a referenced record is read and handed to the judge, Guard keeps none; a reference to a missing record is `cannot judge`.
+
+## Scope
+
+Not in this Change: any judge. Controls owns `judgeAllowedRed` (C222) and the "merged without auto-merge" judgement; Release owns routes, gates and lanes; Engineering owns `flags.json`. Guard calls them through the declaration. No CI or hook is changed here: wiring `ask` into CI is Release's WIRE with its own go. Migrating T32, T34, T35 and the identity pin to declarations follows as separate Changes, each travelling alone. The package layout migration (Guard is 5 of 6) is its own Change.
+
+## Boundary
+
+No WIRE, no ruleset edit, no retirement.
