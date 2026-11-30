@@ -19,13 +19,13 @@ Whether the verdict blocks or only reports is Release's slice and the Owner's go
 | Kind | `previous` | Why |
 | --- | --- | --- |
 | ordinary (DO, ACT, hotfix, WIRE) | the base tip's baseline | red only goes down |
-| PLAN | the base tip's baseline plus the ids Change's PLAN judge names as planned by this pull request | the one phase where red may grow; whether a pull request is a PLAN is Change's judgement (change/C274), injected, never decided here |
+| PLAN (and PLAN amendment) | the base tip's baseline plus the ids this pull request adds (the head's list minus the base's), only when Change's judge (`judgeRedAdded`, change/C274, injected) answers PASS for the phase | the one phase where red may grow; Change's judge names no ids and takes the phase as an input, so Engineering computes the added ids and Change judges whether the phase may add them (the phase source is open, see engineering/C65) |
 | SYNC (a merge of main, or of a collector, into a collector, hotfix or wire branch) | the union of the base tip's baseline and the source tip's baseline | each side was already approved where it landed; a red in the merge that is on neither side is growth and blocks |
 | promotion (collector into main) | the base tip's baseline (main) plus the collector's accepted, known and regression ids; never its planned ids | those three kinds grew through a PLAN and sit next to their control, defect or element, so main takes them; planned never reaches main |
 
 **Zero planned red on a promotion (Kai).** A red may go into a collector and never into main. So a promotion also requires the head's planned baseline to be empty: the answer of the composition for a promotion is blocked, with reason `planned-red-on-promotion`, whenever the head holds any planned id, whatever `previous` says. A collector with any planned red cannot promote. The ratchet itself never learns this; it is the composition's rule for the kind.
 
-The kind of a pull request comes from Git data of the pull request (the base ref and whether the head is a merge commit whose second parent is the source), not from its title or body. A PLAN is the one kind not read from Git: it is Change's answer. Where the kind cannot be established, the composition answers UNKNOWN and blocks.
+The kind of a pull request comes from Git data of the pull request (the base ref and whether the head is a merge commit whose second parent is the source), not from its title or body. Whether a phase may add is Change's answer. Where the kind cannot be established, the composition answers UNKNOWN and blocks.
 
 ### Where each kind sits (Kai, 30 Nov)
 
