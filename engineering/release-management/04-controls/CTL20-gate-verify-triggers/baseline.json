@@ -1,1 +1,1 @@
-[".github/workflows/lineage-synchronization.yml"]
+[".github/workflows/change-isolation.yml", ".github/workflows/lineage-synchronization.yml", ".github/workflows/promotion-source.yml", ".github/workflows/sync-review.yml"]

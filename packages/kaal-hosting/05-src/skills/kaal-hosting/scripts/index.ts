@@ -1011,7 +1011,7 @@ export async function prepare(build: (dir: string) => void | Promise<void>, opti
   };
 }
 
-/** Hosting's own contribution: its Extension Node, as carried in this package. */
+/** Hosting's own contribution: its Node, as carried in this package. */
 export async function contribution(): Promise<Files> {
   return { "Hosting.md": await readBytes(fileURLToPath(new URL("../../../kaal/Hosting.md", import.meta.url))) };
 }
@@ -1020,9 +1020,7 @@ export { readRevision, revision } from "./revision.js";
 export type { RevisionOptions } from "./revision.js";
 
 export { readPullRequests } from "./github/pull-requests.js";
-export { checkTemplates, PullRequestError, renderBody, renderTemplate, templateName } from "./github/templates.js";
-export { verifyTemplate } from "./github/verify-template.js";
-export type { TemplateFinding, TemplateVerdict } from "./github/verify-template.js";
+export { checkTemplates, PullRequestError, renderBody, renderTemplate } from "./github/templates.js";
 export type { Declaration, PullRequestErrorCode, TemplateProblem } from "./github/templates.js";
 export { raisePullRequest } from "./github/raise.js";
 export type { RaiseOptions, RaiseRequest, Raised } from "./github/raise.js";

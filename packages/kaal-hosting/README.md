@@ -4,7 +4,7 @@
 npm install @kaihacksai/kaal-hosting
 ```
 
-KAAL Hosting is the host-facing KAAL Extension: it enables KAAL to operate within its host environment. It provides the filesystem operations KAAL needs and the running of installed commands, with the same guarantees on Linux, Windows and macOS. Anything above Hosting states the operation it needs; how the host realizes it is Hosting's concern. Hosting knows paths, bytes and commands only; what the files mean is KAAL Core's concern.
+KAAL Hosting is the host-facing KAAL Capability: it enables KAAL to operate within its host environment. It provides the filesystem operations KAAL needs and the running of installed commands, with the same guarantees on Linux, Windows and macOS. Anything above Hosting states the operation it needs; how the host realizes it is Hosting's concern. Hosting knows paths, bytes and commands only; what the files mean is KAAL Core's concern.
 
 Hosting is also KAAL's one operating-system boundary. It ships a conformance suite that finds where any other capability's code or tests couple to a particular platform instead of going through Hosting.
 
@@ -14,7 +14,7 @@ It needs Node 24 or later.
 
 | Entry | What it gives you |
 | --- | --- |
-| `@kaihacksai/kaal-hosting` | `read`, `list`, `scratch`, `readFile`, `kind`, `within`, `digest`, `update`, `reconcile`, `initialize`, `execute`, `executeSync`, `startPlan`, `isolatedEnvironment`, `prepare`, `readRevision`, `revision`, `readPullRequests`, `renderTemplate`, `renderBody`, `checkTemplates`, `verifyTemplate`, `raisePullRequest`, `PullRequestError`, `contribution` and `HostingError` |
+| `@kaihacksai/kaal-hosting` | `read`, `list`, `scratch`, `readFile`, `kind`, `within`, `digest`, `update`, `reconcile`, `initialize`, `execute`, `executeSync`, `startPlan`, `isolatedEnvironment`, `prepare`, `readRevision`, `revision`, `readPullRequests`, `renderTemplate`, `renderBody`, `checkTemplates`, `raisePullRequest`, `PullRequestError`, `contribution` and `HostingError` |
 | `@kaihacksai/kaal-hosting/conformance` | `inspect`, `couplings`, `OS_BOUNDARY` and `osBoundary`: inspections of another capability's sources. Importing the main entry does not load it. |
 | `@kaihacksai/kaal-hosting/boundary` | `boundary`, `boundarySuite`, `portability` and `portabilitySuite`: the conformance suite, the only entry that loads `node:test` |
 | `@kaihacksai/kaal-hosting/fixtures` | `facts` and `specialEntries`: host facts established by trying them, and the fixture that needs one |
