@@ -11,19 +11,18 @@ const draft = (name) => norm(readFileSync(join(repo, 'engineering/testing/01-cha
   .split(new RegExp(`^## Draft of ${name.replace('.', '\\.')}$`, 'm'))[1]
   .match(/^`````\n([\s\S]*?)\n`````$/m)[1];
 const PLACED = {
-  'I54.md': '10-intent/I54-case-platforms',
-  'F182.md': '11-requirements/F182-case-platforms-declaration',
-  'F183.md': '11-requirements/F183-cases-for-a-platform',
+  'I54.md': '10-intent/I54-run-platform',
   'F184.md': '11-requirements/F184-report-says-where-it-ran',
-  'F185.md': '11-requirements/F185-observation-not-applicable',
-  'A65.md': '12-architecture/A65-platforms',
+  'A65.md': '12-architecture/A65-platform-of-a-run',
 };
+const WITHDRAWN = ['11-requirements/F182-case-platforms-declaration', '11-requirements/F183-cases-for-a-platform', '11-requirements/F185-observation-not-applicable'];
 
 export const id = 'testing/T433';
-export const tests = ['testing/I54', 'testing/F182', 'testing/F183', 'testing/F184', 'testing/F185', 'testing/A65'];
-export const title = 'testing/I54 and the elements that answer it (F182 to F185, A65) each say what the draft says: a Case declares the platforms it needs as data, a report says where it ran, and Testing places and skips nothing';
+export const tests = ['testing/I54', 'testing/F184', 'testing/A65'];
+export const title = 'testing/I54, F184 and A65 each say what the draft says: a Test Case is OS agnostic and a run report says where it ran; the withdrawn per-Case platform elements (F182, F183, F185) are not placed';
 
 export async function run() {
+  for (const folder of WITHDRAWN) assert.ok(!existsSync(join(ET, folder)), `${folder} is withdrawn and must not be placed`);
   for (const [file, folder] of Object.entries(PLACED)) {
     const real = join(ET, folder, file);
     assert.ok(existsSync(real), `${file} is absent`);

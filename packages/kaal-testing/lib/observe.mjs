@@ -17,7 +17,7 @@ export function observeCases({ report, cases, findings = [], form, revision, exp
   const unreadable = findings.filter((f) => f.kind === 'no-id').flatMap((f) => f.files);
   const evidence = {
     revision, expectedRevision, runId, producedBy,
-    reasons: {}, uncataloged: [], notApplicable: [],
+    reasons: {}, uncataloged: [],
     catalog: { complete: findings.length === 0, findings, unobservable: unreadable, form: { checked: false, findings: [] } },
   };
 
@@ -54,10 +54,7 @@ export function observeCases({ report, cases, findings = [], form, revision, exp
   evidence.uncataloged = report.tests.filter((t) => !cataloged.has(t.file)).map((t) => ({ file: t.file, name: t.name }));
 
   const observed = {};
-  evidence.notApplicable = [];
-  const platform = report.execution.platform;
   for (const c of cases) {
-    if (platform && Array.isArray(c.platforms) && !c.platforms.includes(platform)) { evidence.notApplicable.push({ id: c.id, platforms: c.platforms }); continue; }
     const tests = testsOf.get(c.file) ?? [];
     let why;
     let state = 'UNKNOWN';
