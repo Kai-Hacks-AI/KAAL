@@ -6,7 +6,7 @@ export const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 export const skill = join(pkg, 'skills/kaal-controls');
 export const refs = join(skill, 'references');
 export const TYPES = ['directive', 'preventive', 'detective', 'corrective'];
-export const STRATEGIES = { ratchet: 'modes.md', drift: 'drift.md', allowedred: 'tdd.md', mergeroute: 'merge-route.md', trustedsteps: 'trusted-steps.md' };
+export const STRATEGIES = { ratchet: 'modes.md', drift: 'drift.md', mergeroute: 'merge-route.md', trustedsteps: 'trusted-steps.md' };
 // The portability contract: no particular control, record or place of this repository is needed to select or apply a strategy. Platform terms may explain or exemplify.
 export const NOT_PORTABLE = /\bCTL\d+\b|\b[CITF]\d{2,}\b|\.github\/|\bengineering\/|\bpackages\/|@kaihacksai/;
 const NODE = '(\\w+)(?:\\[([^\\]]*)\\]|\\{([^}]*)\\}|\\(\\[([^\\]]*)\\]\\))?';

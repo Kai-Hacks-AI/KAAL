@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { NOT_PORTABLE, STRATEGIES, TYPES, parseTree, read, reach, refs, section, typesOf } from './tree.mjs';
 export const id = 'controls/T1945';
 export const tests = ['controls/F255'];
-export const title = 'strategy-selection.md holds one diagram from the outcome through the four types to the five strategies with no one-to-one mapping, names where to read each strategy, and lists generic scenarios that the diagram supports';
+export const title = 'strategy-selection.md holds one diagram from the outcome through the four types to the four strategies with no one-to-one mapping, names where to read each strategy, and lists generic scenarios that the diagram supports';
 export async function run() {
   assert.ok(existsSync(join(refs, 'strategy-selection.md')), 'references/strategy-selection.md is absent');
   const text = read(join(refs, 'strategy-selection.md'));
@@ -33,8 +33,8 @@ export async function run() {
   const where = section(text, 'Where to read');
   assert.ok(where, 'no section "## Where to read"');
   const bullets = where.split('\n').filter((l) => l.startsWith('- '));
-  assert.equal(bullets.length, 5, 'Where to read does not hold one bullet per strategy');
-  const names = { ratchet: 'ratchet', drift: 'drift', allowedred: 'allowed red', mergeroute: 'merge route', trustedsteps: 'trusted steps' };
+  assert.equal(bullets.length, Object.keys(STRATEGIES).length, 'Where to read does not hold one bullet per strategy');
+  const names = { ratchet: 'ratchet', drift: 'drift', mergeroute: 'merge route', trustedsteps: 'trusted steps' };
   for (const [s, file] of Object.entries(STRATEGIES)) {
     const b = bullets.filter((l) => l.toLowerCase().startsWith(`- ${names[s]}:`));
     assert.equal(b.length, 1, `Where to read has not one bullet for ${s}`);
