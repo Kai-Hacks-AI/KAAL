@@ -27,3 +27,7 @@ The full soak judge (run counts, distinct revisions, tolerance, graduation and r
 ## Order
 
 Behind the delivery promotions. A gate for publishing Controls, with C222, C220, naming, layout, the KAAL-free Change (C227), docs and the comprehension trial.
+
+## DO evidence
+
+Added `soakProven` to `scripts/stamp.mjs` (`judgeStamp` uses it, its behaviour unchanged), `references/soak.md` and the two link lines in `adapter.md` and `modes.md`. As the CPO asked, the reference says a proof is evidence that the control produced a verdict, not that the verdict was correct and not readiness to graduate. T1907 to T1909 are GREEN and their entries left `planned-red.json` and the temporary mirror together. T1725 (the stamp states) is unchanged and GREEN, and the package lane is GREEN. No Case changed after the PLAN, and no workflow, ruleset, flag or other package was touched. This is an npmjs gate, not a gate of the 2 December delivery.
