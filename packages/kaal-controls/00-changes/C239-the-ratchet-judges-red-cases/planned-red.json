@@ -1,8 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F256-the-ratchet-judges-red-cases/T1947.test.mjs", "reference": "controls/C239" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F256-the-ratchet-judges-red-cases/T1948.test.mjs", "reference": "controls/C239" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F256-the-ratchet-judges-red-cases/T1949.test.mjs", "reference": "controls/C239" }
-  ]
+  "entries": []
 }
