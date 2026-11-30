@@ -7,6 +7,10 @@
 
 One requirement, F259, and three Cases (T1986, T1987, T1988), all RED in this PLAN, listed in the Change's `planned-red.json`, because none of the three holds on main.
 
+## Migration dependency
+
+The Change records its planned reds in `planned-red.json` (`kaal-change/planned-red@1`) only because the placement lane of engineering/C57 reads that file today. The agreed shared format is `kaal-controls/red-list@1` (controls/F260, controls/C249), of which the planned list is one kind. Moving the lane to read lists through red-list@1 is engineering/C65 and C68; when it lands, `planned-red.json` is converted to red-list@1 by the owner of that move, and this Change's register goes with it. This Change does not define or extend the planned-red@1 schema, and I64 states the why of red-list@1, not of planned-red@1.
+
 ## Not here
 
 No lists, no lane change, no workflow, ruleset, WIRE or flag. No wording Case: the Cases test that the elements exist, point at each other and that the old placement claim is gone.
