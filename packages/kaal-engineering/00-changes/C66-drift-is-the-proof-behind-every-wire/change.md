@@ -70,3 +70,10 @@ Both RED in this PLAN (`.red.mjs`), one per commit.
 ## Not here
 
 Any WIRE, workflow, schedule, ruleset, variable, flag or enforcement; the judge (Controls), the age (Controls), A67 (Release), the audit run (Guard). Ruleset and variable drift. The comparison is not yet asked to block anything.
+
+## Amendment: incomplete evidence is UNKNOWN (CPO review of the DO)
+
+`judgeInput` discarded unknown paths and always emitted `skipped: []`, so a drift run that could not read everything could be certified. F262 gets clause 5. Two new Cases, RED in this amendment (`.red.mjs`), one per commit, against Controls' actual judge:
+
+- **T1984 (F262, clause 5).** An unreadable installed file or source, and a failed listing, make the run UNKNOWN through `judgeDriftSet`.
+- **T1985 (F262, clause 5).** History that cannot be read for an outdated source is reported unknown by `fileItems` and the run is UNKNOWN through the judge, never an item without its age.
