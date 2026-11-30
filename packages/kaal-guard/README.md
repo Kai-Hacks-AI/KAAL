@@ -91,6 +91,7 @@ npx kaal-guard run --hook             # the hook checks, as the hook runs them
 npx kaal-guard run --ci               # the ci checks, as Guard's workflow runs them
 npx kaal-guard run --check <name> [--github] [--head <commit>] [--base <commit>] [--base-ref <name>] [--changed <file>]
 npx kaal-guard verify [--github]      # each ci check is declared by a workflow job
+npx kaal-guard ask <action> <target>  # may I do this, and by which route? (guard.json declarations)
 npx kaal-guard init [--hook] [--ci]   # prepares Guard, and activates the surfaces you name
 npx kaal-guard upgrade                # moves only registered, unmodified files to this version's content
 npx kaal-guard remove [--hook] [--ci] # undoes the surfaces you name, or everything; keeps your declarations

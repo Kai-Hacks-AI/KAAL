@@ -13,6 +13,7 @@ import { checkout, gitRoot, readRecord, readState } from "../lib/state.mjs";
 const USAGE = `usage: kaal-guard run (--hook | --ci | --check <name>) [--config <dir>] [--github]
                        [--head <commit>] [--base <commit>] [--base-ref <name>] [--changed <file>]
        kaal-guard verify [--config <dir>] [--github]
+       kaal-guard ask <action> <target> [--facts <file>] [--surface agent|hook|ci]
        kaal-guard (init | remove) [--hook] [--ci] [--config <dir>]
        kaal-guard upgrade [--config <dir>]`;
 
@@ -107,6 +108,10 @@ if (command === "verify") {
   }
   if (results.length === 0) console.log("kaal-guard: no ci checks are declared");
   report(results, options["--github"]);
+}
+if (command === "ask") {
+  const { main } = await import("../skills/kaal-guard/scripts/ask.mjs");
+  process.exit(await main(args, process.cwd()));
 }
 if (command !== "run") cannotJudge(command ? `${command} is not a kaal-guard command in this version` : "no command", USAGE);
 

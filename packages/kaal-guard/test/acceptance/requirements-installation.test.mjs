@@ -13,7 +13,7 @@ import { exit, given, state, hooksPath, snapshot, LOUD, extra, named, link, cann
 // other Test Case: until their Changes land they are RED, and that RED is their evidence.
 
 describe("guard/F19 [guard/I7] Guard's Skill", () => {
-  it("guard/T45 [guard/F19, guard/A13, guard/N11]: the packed package carries skills/kaal-guard/SKILL.md, named kaal-guard, with BASS sections and no script, and names no consumer", () => {
+  it("guard/T45 [guard/F19, guard/A13, guard/N11]: the packed package carries skills/kaal-guard/SKILL.md, named kaal-guard, with BASS sections and no script other than scripts/walk.mjs and scripts/ask.mjs, and names no consumer", () => {
     const c = consumer();
     const { source, files } = c.skill();
     const text = readFileSync(join(source, "SKILL.md"), "utf8");
@@ -22,8 +22,11 @@ describe("guard/F19 [guard/I7] Guard's Skill", () => {
     assert.match(front[1], /^name: kaal-guard$/m, "the Skill is not named kaal-guard");
     assert.match(front[1], /^description: \S/m, "the Skill has no description");
     for (const section of ["Bare", "Agent", "Skill", "Script"]) assert.match(text, new RegExp(`^#{1,6} [^\\n]*\\b${section}\\b`, "m"), `the Skill has no ${section} section (BASS)`);
-    // Script: none (guard/F19), and nothing in the Skill runs.
-    assert.deepEqual(files.filter((f) => f.startsWith("scripts/") || /\.(mjs|cjs|js|sh|ps1|py)$/.test(f)), [], "the Skill carries a script");
+    // Script: exactly walk.mjs and ask.mjs (guard/F19, guard/C228), each importing only Node's own modules and its sibling.
+    assert.deepEqual(files.filter((f) => f.startsWith("scripts/") || /\.(mjs|cjs|js|sh|ps1|py)$/.test(f)).sort(), ["scripts/ask.mjs", "scripts/walk.mjs"], "the Skill carries a script beyond walk.mjs and ask.mjs");
+    for (const f of ["scripts/ask.mjs", "scripts/walk.mjs"]) {
+      for (const [, from] of readFileSync(join(source, f), "utf8").matchAll(/\bfrom\s+"([^"]+)"/g)) assert.match(from, /^(node:[a-z/]+|\.\/(walk|ask)\.mjs)$/, `${f} imports ${from}`);
+    }
     for (const f of files) {
       const body = readFileSync(join(source, f), "utf8");
       assert.doesNotMatch(body, /\bKAAL\b|Kai-Hacks-AI/, `${f} names a particular consumer`);

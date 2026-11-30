@@ -94,7 +94,7 @@ One row per delivered case: its identifier, its loop, the identifiers it checks,
 | guard/T29 | Architecture | guard/A7 | nothing depends on an adapter |
 | guard/T30 | Architecture | guard/A8, guard/N6 | the package declares and imports no KAAL element and references no Engineering path |
 | guard/T31 | Architecture | guard/A8, guard/N6 | the acceptance boundary is closed: its files import only Node built-ins and files inside it |
-| guard/T45 | Requirements | guard/F19, guard/A13, guard/N11 | the packed package carries skills/kaal-guard/SKILL.md, named kaal-guard, with BASS sections and no script, and names no consumer |
+| guard/T45 | Requirements | guard/F19, guard/A13, guard/N11 | the packed package carries skills/kaal-guard/SKILL.md, named kaal-guard, with BASS sections and no script other than scripts/walk.mjs and scripts/ask.mjs, and names no consumer |
 | guard/T47 | Requirements | guard/F21, guard/F22 | a failing and a cannot-judge local run keep their exit statuses, verdict lines and the check's own stdout and stderr byte for byte, and add exactly one reminder line naming an existing Skill path |
 | guard/T48 | Requirements | guard/F21 | a run of only pass, not applicable or held adds no reminder |
 | guard/T49 | Architecture | guard/F21, guard/A15 | with --github, fail and cannot-judge annotations and the step summary name the Skill path, and a passing run's summary does not |

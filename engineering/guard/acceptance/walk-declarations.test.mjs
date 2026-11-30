@@ -1,5 +1,6 @@
-// Guard RED Cases (guard/T1914 to guard/T1917): the declaration walk and `ask`. The Cases write a small repository in a
-// temporary directory (module paths in a guard.json resolve from its own folder), with a fixed judge module that reads its answer from a file, and run Guard's own scripts. RED until the DO writes them.
+// Guard Cases (guard/T1914 to guard/T1917): the declaration walk and `ask`. The Cases write a small repository in a
+// temporary directory (module paths in a guard.json resolve from its own folder), with a fixed judge module that reads
+// its answer from a file, and run Guard's own scripts.
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
