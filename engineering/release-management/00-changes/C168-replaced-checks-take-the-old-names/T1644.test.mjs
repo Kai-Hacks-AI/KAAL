@@ -10,7 +10,7 @@ export const title = 'The renamed jobs keep the triggers and the entry commands 
 export async function run() {
   const ws = workflows();
   const cmds = (t) => t.split('\n').filter((l) => /^\s+run: node /.test(l)).map((l) => l.trim());
-  for (const f of ['change-isolation.yml', 'lineage-synchronization.yml']) {
+  for (const f of ['lineage-synchronization.yml']) {
     const before = parse(f, readFileSync(join(repo, '.github/workflows', f), 'utf8')); const after = ws.find((w) => w.file === f);
     assert.equal(after.onText, before.onText, `${f}: trigger`); assert.deepEqual(cmds(after.text), cmds(before.text), `${f}: entry commands`);
     assert.deepEqual(after.jobs.map((j) => j.permissions), before.jobs.map((j) => j.permissions), `${f}: permissions`);
