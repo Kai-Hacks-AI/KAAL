@@ -5,8 +5,8 @@ import { judgeRedAdded } from '../../lib/red-added.mjs';
 export const id = 'change/T7040';
 export const tests = ['change/G26'];
 export const closes = ['change/G26'];
-export const title = 'red added: a PLAN and a PLAN amendment may add to either kind, and no change passes';
-const KINDS = { planned: 'kaal-change/planned-red@1', regression: 'kaal-change/regression-red@1' };
+export const title = 'red added: a PLAN and a PLAN amendment may add to a planned-red record, and no change passes';
+const KINDS = { planned: 'kaal-change/planned-red@1' };
 const list = (kind, ids = []) => ({ schema: KINDS[kind], entries: ids.map((i) => ({ id: `test/cases.test.mjs > Cases > change/T${i}`, reference: 'change/C274' })) });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
