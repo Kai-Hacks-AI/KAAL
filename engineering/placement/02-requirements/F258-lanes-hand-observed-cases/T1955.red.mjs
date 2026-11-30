@@ -18,6 +18,9 @@ export async function run() {
   const report = { execution: { complete: true }, tests: [{ id: 'a > T1', actual: 'GREEN' }, { id: 'a > T2', actual: 'RED' }, { id: 'a > T3', actual: 'UNKNOWN' }] };
   assert.deepEqual(observe(report), { complete: true, observed: [{ id: 'a > T1', state: 'GREEN' }, { id: 'a > T2', state: 'RED' }, { id: 'a > T3', state: 'UNKNOWN' }] });
   assert.equal(observe({ ...report, execution: { complete: false } }).complete, false, 'an incomplete run is not complete');
+  const neutral = { complete: true, observed: [{ id: 'x', state: 'RED' }] };
+  assert.deepEqual(observe(neutral), neutral, 'a runner-neutral observation passes through unchanged');
+  assert.equal(observe({ complete: false, observed: [] }).complete, false, 'a neutral run that is not complete stays not complete');
   const seen = [];
   const judge = (input) => { seen.push(input); return { verdict: 'PASS', blocked: false, marker: 1 }; };
   const out = compose(report, { baseline: ['a > T2'], previous: ['a > T2'], judgeRedRatchet: judge });
