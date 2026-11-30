@@ -42,11 +42,11 @@ export function summarize(results, file, reminder) {
  * the job lists on a line of its own as `- { check: <name>, … }`. `run --ci` declares every ci check:
  * the consumer's one assignment of all of them to that job, as in the workflow init --ci installs (F17).
  * Names are plain words. The invocation is the whole line: each further argument is a word, plain or
- * quoted, with no shell operator and no GitHub expression, so the step's exit status is Guard's. Nothing
+ * quoted, with no shell operator and no GitHub expression (`${{`; shell parameter expansion such as `"${VAR#prefix}"` is allowed inside quotes), so the step's exit status is Guard's. Nothing
  * else declares anything: verify infers nothing from scripts or other YAML, and Guard never fills in a
  * check no job declares.
  */
-const ARG = String.raw`(?:[^\s"'\\;&|<>()\`#{}]|"(?:[^"\\\`$]|\$(?!\{))*"|'[^']*')+`;
+const ARG = String.raw`(?:[^\s"'\\;&|<>()\`#{}]|"(?:[^"\\\`$]|\$(?!\{\{))*"|'[^']*')+`;
 const INVOCATION = new RegExp(String.raw`^(?:- )?run: (?:npx (?:--no )?)?kaal-guard run(?: ${ARG})*? --check (\$\{\{ matrix\.check \}\}|[^\s"'{}$,#]+)(?: ${ARG})*$`);
 const ENTRY = /^- \{ ?check: ([^\s"'{}$,#]+) ?[,}]/;
 const EVERY = new RegExp(String.raw`^(?:- )?run: (?:npx (?:--no )?)?kaal-guard run --ci(?: ${ARG})*$`);
