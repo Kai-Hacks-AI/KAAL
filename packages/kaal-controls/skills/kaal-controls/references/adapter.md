@@ -14,6 +14,8 @@ A control is a pure check plus a declaration. Everything every control needs is 
 
 A concern joins the adapter only when every control needs it and it can be said in one sentence. The checks stay pure. The adapter reads no file and calls no service.
 
+The steps a strategy leaves to an automated identity are judged by `judgeTrustedSteps`: see `trusted-steps.md`.
+
 ## Four independent facts
 
 Defined, implemented, running and tested are four independent facts, not stages of maturity. Each has its own proof for the specific control and revision, and none implies another.
@@ -27,6 +29,8 @@ The adapter shows execution only. `executed` answers true or null, never false. 
 `runAdapterRatchet` in `scripts/adapter-ratchet.mjs` runs verify Adapter as a ratchet over the delivered controls. The delivered map must be a complete inventory for this revision and scope, and one that is not is unknown and blocked: unknown is never an allowance, so a control cannot hide by being absent from the map.
 
 ## Flags in a file
+
+The route a change takes to merge is judged by `judgeMergeRoute`: see `merge-route.md`.
 
 A control is proven advisory before it blocks: see `soak.md`.
 
