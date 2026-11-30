@@ -1,4 +1,4 @@
-// Case release/T2008 tests: release/C254. The judge reads a Publishing declaration with bypass actors. Executable draft: RED until the DO.
+// Case release/T2008 tests: release/C254. The judge reads a Publishing declaration with bypass actors.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GOOD, judge } from '../C35-stages/helper.mjs';

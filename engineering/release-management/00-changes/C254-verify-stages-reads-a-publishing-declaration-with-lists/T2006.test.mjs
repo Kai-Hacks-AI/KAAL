@@ -1,4 +1,4 @@
-// Case release/T2006 tests: release/C254. The judge reads a Publishing declaration with several targets. Executable draft: RED until the DO.
+// Case release/T2006 tests: release/C254. The judge reads a Publishing declaration with several targets.
 import assert from 'node:assert/strict';
 import { GOOD, judge } from '../C35-stages/helper.mjs';
 export const id = 'release/T2006';
