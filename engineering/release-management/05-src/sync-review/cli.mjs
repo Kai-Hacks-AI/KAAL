@@ -148,7 +148,7 @@ export async function approveJudged(env, deps = realDeps()) {
   const hosting = deps.hosting ?? await import(pathToFileURL(env.KAAL_HOSTING_ENTRY).href);
   let grant, facts;
   try {
-    grant = await hosting.mintToken({ app: 'approver', appId: env.KAAL_APP_APPROVER_ID, privateKey: env.KAAL_APP_APPROVER_KEY, repo: env.KAAL_REPO, abilities: ['approve-pull-requests'] });
+    grant = await hosting.mintToken({ app: 'approver', appId: env.KAAL_APP_APPROVER_ID, privateKey: env.KAAL_APP_APPROVER_KEY, repo: env.KAAL_REPO, abilities: ['approve-pull-requests', 'read-contents', 'read-pull-requests', 'read-checks'] });
     facts = await hosting.readPullRequestFacts({ repo: env.KAAL_REPO, number: Number(env.KAAL_PR), check: 'verify Sync' }, { grant });
   } catch (e) { deps.error('approve Sync: cannot read the facts', String(e?.message ?? e).slice(0, 200)); deps.out('approval', 'skipped'); return 2; }
   const evidence = { pr: { head: facts?.head?.sha, base: facts?.base?.sha }, execution: { trigger: env.KAAL_EVENT_NAME, codeRevision: deps.git(['rev-parse', 'HEAD']).stdout.trim(), checkedOutHead: false } };
