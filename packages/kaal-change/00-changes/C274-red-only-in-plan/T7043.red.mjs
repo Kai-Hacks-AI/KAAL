@@ -14,7 +14,7 @@ export function run() {
   const bad = [
     { kind: 'accepted' }, { kind: 'known' }, { kind: 'regression' }, { kind: undefined }, { kind: '' },
     { phase: undefined }, { phase: 'LAUNCH' }, { phase: 7 },
-    { after: list('planned', [1]) }, { before: { schema: 'x', entries: [] } },
+    { after: { schema: 'kaal-change/regression-red@1', entries: [] } }, { before: { schema: 'x', entries: [] } },
     { after: { schema: KINDS.planned, entries: 'x' } },
     { after: { schema: KINDS.planned, entries: [{ id: 'a' }] } },
     { after: { schema: KINDS.planned, entries: [{ id: 'a', reference: 'r' }, { id: 'a', reference: 'r' }] } },
