@@ -54,7 +54,7 @@ export interface ReadRunJobsOptions {
   pauseMs?: number;
 }
 
-export type RunJobsRead = { jobs: JobRead[]; absent: string[] } | Unknown;
+export type RunJobsRead = { jobs: JobRead[] } | Unknown;
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const line = (text: string) => (text.trim().split("\n")[0] ?? "").slice(0, 300);
@@ -147,6 +147,5 @@ export async function readRunJobs(options: ReadRunJobsOptions): Promise<RunJobsR
     else if (Buffer.byteLength(answer.text) > maxBytes) read.push({ ...fact, read: "too-large", cause: `the log is longer than ${maxBytes} bytes` });
     else read.push({ ...fact, read: "read", log: answer.text });
   }
-  const held = new Set(all.map((j) => j.name));
-  return { jobs: read, absent: (names ?? []).filter((n) => !held.has(n)) };
+  return { jobs: read };
 }
