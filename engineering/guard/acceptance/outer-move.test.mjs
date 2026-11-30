@@ -33,7 +33,7 @@ describe("guard/T1938: no moved Case runs in no lane", () => {
     assert.deepEqual(files.filter((f) => !folder && !script.includes(`engineering/guard/acceptance/package/${f}`)), [], "a moved test file is named by no script");
   });
   it("running the folder passes exactly the 72 Cases of moved-counts.json, none skipped, todo, cancelled or failed", () => {
-    const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...Object.keys(counts).map((f) => join(MOVED, f))], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
+    const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...Object.keys(counts).map((f) => join(MOVED, f))], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
     const tap = run.stdout ?? "";
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     assert.equal(run.status, 0, "the moved suite failed");
@@ -62,7 +62,8 @@ describe("guard/T1939: the package is standalone", () => {
     // each product identifier the Code loop does not cover has its own allocation, naming the file that carries its Cases
     const need = Object.entries(identifiers).filter(([, x]) => !x.codeCovered);
     const files = readdirSync(MOVED).filter((f) => /\.test\.mjs$/.test(f));
-    const carrier = (caseId) => files.find((f) => new RegExp(`\\b${caseId}\\b`).test(readFileSync(join(MOVED, f), "utf8")));
+    const title = (caseId) => new RegExp("\\b(?:it|test)\\(\\s*[\"'`]" + caseId + " \\[");
+    const carrier = (caseId) => files.find((f) => title(caseId).test(readFileSync(join(MOVED, f), "utf8")));
     for (const [id, x] of need) {
       const text = verify.allocated[id];
       assert.equal(typeof text, "string", `${id} has no allocation of its own`);
@@ -78,7 +79,7 @@ describe("guard/T1940: consumer verification says what it did not verify", () =>
   it("the installed package verifies, reports the outer suite as not verified, allocated to the publisher, and counts none of it", () => {
     const dir = mkdtempSync(join(tmpdir(), "guard-consumer-"));
     try {
-      const pack = spawnSync("npm", ["pack", "--silent", "--pack-destination", dir, "-w", "packages/kaal-guard"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
+      const pack = spawnSync("npm", ["pack", "--silent", "--pack-destination", dir], { cwd: PACKAGE, encoding: "utf8", shell: process.platform === "win32" });
       assert.equal(pack.status, 0, pack.stderr);
       const tarball = join(dir, pack.stdout.trim().split("\n").pop());
       writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "consumer", private: true }));
