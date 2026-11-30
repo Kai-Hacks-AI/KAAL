@@ -87,3 +87,7 @@ Hosting's `update` only publishes a new directory, and `initialize` only fills a
 ## Verifying the generated templates
 
 - **hosting/I26.** KAAL code, an agent or a person that keeps pull request templates in a repository can ask Hosting whether each committed template is exactly what its declaration renders, and gets the answer from Hosting alone, from facts it is given: a verdict, with every difference and every template or type left without its pair named. The declaration stays the one source. Hosting judges only the output of its own generator; the pull requests raised, their bodies and any policy of the callers are the callers' to judge.
+
+## Reading runs and keeping one report
+
+- **hosting/I27.** KAAL code, an agent or a person that reports on what a workflow did over time can ask Hosting for the runs of a workflow since a time, for the log of named jobs of a run, and to keep one issue up to date with a report, and gets each from Hosting alone, through the `gh` it already holds. What could not be read is `UNKNOWN` with the cause, never an empty list, a zero or a clean night. Which runs count, what a log means, the schedule and the text of the report are the caller's to judge; Hosting supplies the facts and the write.
