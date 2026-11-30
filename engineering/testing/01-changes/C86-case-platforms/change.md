@@ -1,5 +1,19 @@
 # C86 change
 
+## Amendment 1: Cases are OS agnostic
+
+Kai, 30 Nov: "Test Case should be OS agnostic, except Hosting's own." The CPO approved this PLAN before that line and the DO (#3356) is in the collector, not on `main`. Hosting's `hosts.md` also says a Case is never scoped by `platforms`, and Hosting's boundary audit flags `process.platform` outside Hosting. So:
+
+- **Withdrawn:** `F182` (the `platforms` declaration and the finding `invalid-platforms`), `F183` (`casesFor`) and `F185` (`evidence.notApplicable`). A Case declares no platform and no host fact, and Testing neither lists, filters nor skips Cases by platform. Their files, code and Cases `T434`, `T435` and `T437` are removed in the DO. Nothing narrows silently, because nothing narrows.
+- **Kept:** `F184`, the report says where it ran: `execution.platform` and `compareReports` `platforms: { base, head }`. It is a fact about a run, not a scope. Hosting's own Cases are OS-specific by Hosting's facts and Hosting's rule; the report only says on which platform they ran.
+- **Source of the value:** `process.platform` stays where it is until Hosting ships `platform()` (Hosting's small PLAN, offered). Then `lib/run.mjs` reads it through Hosting and the boundary audit is clean. The names are Node's (`linux`, `darwin`, `win32`), the same strings Hosting uses.
+- **Changed:** `I54` becomes "A run report says where it ran" and `A65` loses the declaration and `casesFor`. The new drafts are in `interface.md`; `T433` compares them with the placed files and is RED until the DO places them; in the DO it is narrowed to compare only `I54`, `F184` and `A65` (the withdrawn drafts have no placed file), which is the one Case change this amendment announces. `T436` is unchanged.
+- **Boundary:** Linux, Windows and macOS remain equal. Engineering's placement and the offloading idea (change-relevant tests through Hosting, a daily full inspection, a daily green is assurance and never promotion authorisation) stand as the CPO approved them, with the OS-needs of a Case coming from Hosting's own Cases and facts and not from a Testing declaration. Engineering's red path (C65) reads `execution.platform` as a fact and treats the platform as Hosting's.
+- **Residual risk:** with no per-Case declaration, a Case that depends on an OS is Hosting's by definition, and finding an undeclared OS dependence in another capability's Case is a comparison of reports from different platforms (what `F184` makes possible), not a declaration.
+
+No code, workflow, WIRE or ruleset changes in this amendment.
+
+
 ## Finding
 
 The OS-need trial (read-only, 30 Nov, `/mnt/project-files/testing/os-need-per-case-trial.md`): only `ci.yml` uses macOS and Windows; about a third of Hosting's files, all of Acceptance and Guard's outer tests need a real operating system, and about two thirds of the Hosting and Guard time spent on Windows and macOS looks OS-independent, but "looks" is a reading of file shape. Hosting's portability test has a per-Case `applicability.platforms` and only four declarations use it; nothing declares "needs Windows" or "needs macOS", so the need is assumed. The trial names Testing's follow-up: a per-Case OS-need declaration (`platforms` data on the Case, default all), plus the evidence that a Linux-only run found nothing the three-OS run found.
