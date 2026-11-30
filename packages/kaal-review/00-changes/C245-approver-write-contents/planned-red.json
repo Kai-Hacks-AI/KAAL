@@ -1,0 +1,17 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F39-approver-authority/T1970.test.mjs",
+      "reference": "review/C245"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F39-approver-authority/T1971.test.mjs",
+      "reference": "review/C245"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F40-approval-decision/T1972.test.mjs",
+      "reference": "review/C245"
+    }
+  ]
+}
