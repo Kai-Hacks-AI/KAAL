@@ -27,3 +27,9 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/ratchet-r
 ## Order
 
 Independent of the 2 Dec delivery gates. Release's C230 amendment cites this section.
+
+## Evidence (DO)
+
+- `scripts/spent-ratchet.mjs` is new (one pure function, no import). `references/modes.md` section `## How it ends` states the loop once.
+- T2023, T2024 and T2025 are GREEN and leave `planned-red.json` and the mirror. The package lane is GREEN with no held entry of C260.
+- The diff holds Markdown, Change files, the two lists and the one new script; no existing script changed.
