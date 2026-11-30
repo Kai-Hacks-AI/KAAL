@@ -4,6 +4,22 @@
 
 A Case that is red because of a defect or a planned change turns CI red. A `<kind>-red.json` list says that red is allowed for now, and Controls' ratchet judges the run against that list: an unlisted red blocks, a listed Case that turned green blocks (stale), a list that grew blocks. CI is green when it is fulfilled, which means no red outside the allowance. Testing observes, the owner of a kind keeps its list, Change guards the door through which a list grows, Controls judges, Engineering composes the pieces and the lanes, Release wires them in order, and Guard answers an agent where the red path stands. No owner reads another's list or imports another's code.
 
+## The core rule: read the test through the list (Kai, 30 Nov)
+
+"The real trick is to turn red green and green red." CI does not read a Case's own colour. It reads each result through the allowance lists of all four kinds:
+
+| The Case is | and it is | CI reads it as |
+| --- | --- | --- |
+| RED | on a list | **green**: the red is allowed for now |
+| GREEN | on a list | **red** (stale allowance): the list must shrink |
+| RED | on no list | **red**: stays red |
+| GREEN | on no list | green |
+| did not run to its assertion, or the run is incomplete | any | **UNKNOWN**: blocks, never green |
+
+The rule is the same for planned, accepted, known and regression, because the four lists have one format and the judge sees only plain ids. A fix therefore travels with the shrinking of its list: the pull request that turns a listed Case green also removes its entry (an ordinary phase may shrink a list, never grow it). Per OS the rule applies to the qualified id: a Case listed `@linux` and red on Linux reads green there; the same Case green on Windows is not in the Windows list and reads green; listed `@linux` and green on Linux reads red.
+
+**Controls' judge already does exactly this** (`judgeRedRatchet`, controls/C239, over `judgeRun`): observed RED not on the baseline is `new-finding` (FAIL); a baseline id that is not RED is `stale-allowance` (FAIL); a baseline id that was not run is UNKNOWN (`listed-case-absent`); a Case that did not run to its assertion or an incomplete run is UNKNOWN; observed RED on the baseline is allowed (PASS); `next` is the baseline to store, and only a PASS carries it. Nothing is missing in the judge. Two things are missing around it, and both are Engineering's composition: the baseline handed to a per-platform job must hold only that platform's qualified entries (else every other entry is `listed-case-absent` and the job is UNKNOWN), and the four lists must be read and merged into one baseline (the first slice reads planned only).
+
 ## The four kinds (Kai, 30 Nov)
 
 Every `<kind>-red.json` grows only through a PLAN. Controls knows no kind.
