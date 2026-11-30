@@ -25,17 +25,23 @@ Every `<kind>-red.json` grows only through a PLAN. Controls knows no kind.
 6. **Wire.** Release places the composition at a station and decides, with the Owner's go, whether the answer blocks or only reports (release/C232 for the first slice).
 7. **Answer.** Guard tells an agent where the red path stands at each flow step, from repository files. Guard never judges, holds an allowance or acts.
 
-## Where the phase comes from (open, one proposal)
+## Where the phase comes from (agreed with Change, 30 Nov)
 
-Change's judge needs the phase of the pull request (PLAN, PLAN amendment, DO, ACT, Hotfix, WIRE, Promotion, SYNC) and does not derive it. Release's slice also takes `phase`. Proposal: Engineering's composition derives it from Git data of the pull request: the base ref, whether the head is a merge commit whose second parent is the source (SYNC), a base of `main` from a collector (Promotion), a base of `wire/**` or `hotfix/**`, and for PLAN versus DO the Change folder the pull request touches (a new Change record, or an edit of its PLAN files, is a PLAN or a PLAN amendment; an edit of the Change's DO and ACT files and the code is not). A phase that cannot be established is UNKNOWN and blocks. This is a proposal for Change and Release to confirm; the rule of what a PLAN is stays Change's.
+Change's judge needs the phase of the pull request and does not derive it. Engineering's composition derives it from the pull request's Git data, by **changed paths**, not by the folder alone (a DO also touches the Change folder):
+
+- **PLAN or PLAN amendment:** every changed path is inside one Change folder and only adds or edits documents and parked `.red.mjs` Cases, with no `.red` to `.test` rename and no library or other package path. An amendment is the same shape on a Change whose PLAN already merged.
+- **DO:** library or code paths, or a rename of a Case to `.test.mjs`.
+- **ACT:** only a retro under `02-learnings/retros`.
+- **SYNC:** a merge commit. **Promotion:** a collector into main. **WIRE and hotfix:** a `wire/**` or `hotfix/**` base.
+- A mix, or a Change folder that cannot be told, is UNKNOWN and blocks.
 
 ## What `previous` is (engineering/C64, amended here)
 
-`previous` is the base's baseline as Git data. Change's judge returns PASS or findings and names no ids, so in a PLAN or a PLAN amendment the composition computes the added ids itself (the head's list minus the base's) and adds them to `previous` only when `judgeRedAdded` answers PASS for that phase. Elsewhere `previous` is the base's baseline, so growth fails in both judges. SYNC is the union of both sides; promotion is main's baseline plus the collector's accepted, known and regression ids, never planned. This replaces "the ids Change's judge names" in C64.
+`previous` is the base's baseline as Git data. Change's judge returns PASS or findings and names no ids, so in a PLAN or a PLAN amendment the composition computes the added ids itself (the head's list minus the base's) and adds them to `previous` only when `judgeRedAdded` answers PASS for that phase. Growth in Change's judge is a new entry or an entry whose `reference` changed, so the added set is every head entry that does not equal a base entry by id and reference, not only new ids. Elsewhere `previous` is the base's baseline, so growth fails in both judges. SYNC is the union of both sides; promotion is main's baseline plus the collector's accepted, known and regression ids, never planned. This replaces "the ids Change's judge names" in C64.
 
-## One run per operating system (proposed with Testing, not decided)
+## One run per operating system (agreed with Testing, 30 Nov)
 
-Testing's C86 lets a Case declare the platforms it runs on, and the required OS jobs are separate checks. A red can belong to one platform. Proposal: in a run on more than one OS, each job judges its own observation. The observed id is the Case id qualified by the platform (`<case>@<platform>`) and a list entry is the qualified id, so "red on Windows only" is an entry that only the Windows job reads. A Case not declared for a platform is not observed there, and an entry for a platform where the Case does not run is a stale-allowance finding. A single-platform lane has no qualifier. Testing owns the platform declaration and the observation; Hosting owns how a platform realizes it.
+Testing keeps the Case id as its identity and adds no platform suffix. Its report carries `execution.platform`, and the Cases that do not apply to a platform are listed in `evidence.notApplicable`, never as UNKNOWN (testing/C86). In a run on more than one OS, each job judges its own observation. Engineering's `observe(report)` qualifies the id as `<case>@<platform>` from `execution.platform` and the Case id, and a list entry is the qualified id, so "red on Windows only" is an entry that only the Windows job reads. A Case not applicable to a platform is not observed there, and an entry for a platform where it does not run is a stale-allowance finding. A single-platform lane has no qualifier. Testing owns the declaration and the report; Hosting owns how a platform realizes it. Testing offered `evidence.platform` as a stated fact in its observation; not needed while the report holds `execution.platform`.
 
 ## Guard's later role
 
@@ -56,7 +62,7 @@ Guard answers "what do you guard" and "may this be red here" from the lists and 
 | PLAN | Fits | Ask |
 | --- | --- | --- |
 | controls/C239 | the judge, generic, no kind | none |
-| change/C274 | the door for planned | state the phase source (see above); keep `judgeRedAdded` pure |
+| change/C274 | the door for planned | none; phase source and growth by id and reference agreed |
 | release/C232 | the advisory slice | take `phase`, `previous` and `planned` from the composition; drop its own promotion route rule once the C64 DO lands (Release agreed) |
 | release/C230 | ratchets that end at zero; parked Cases run | T85 "stays a parked known unlisted red" cannot stand: a known red must run next to its defect, or the Case is removed with its WIRE; no parked red stays |
 | defect/C2 | the known list | the list sits next to the defect (`15-defects`), not in a central accept list in the instance; it grows through a PLAN only |
@@ -75,7 +81,6 @@ Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement; another
 ## Open for the Owner
 
 1. How a WIRE's own Cases go from red to green. Release: a WIRE has no PLAN, so it carries no red. Recommendation: the Case is a draft in the PLAN's Change folder (a record, never run, never on main as red); the WIRE adds the installed file and the Case as a running Case in one pull request; the red-to-green is shown on that pull request (red against the base, green on the head). No red ever reaches main or a WIRE branch. Kai asked for the explanation; the decision is his.
-2. Who owns the regression kind (Kai: CPO, CTO and CEO is the Owner, so this stays open until the Owner says).
-3. The phase source and the per-OS id, once Change, Release and Testing have confirmed.
+2. Decided (Kai, 30 Nov): the regression kind is Change's ("arguably more kaal-change"); change/C275 (CTL15) already keeps it in the Change folder until accepted into one named element.
 
 Decided (Kai, 30 Nov): no promotion re-checks carried ids. "Past is past, we fall forward": a promotion takes the collector's accepted, known and regression ids as they are.
