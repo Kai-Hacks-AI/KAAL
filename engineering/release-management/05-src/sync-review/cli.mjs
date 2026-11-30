@@ -5,7 +5,7 @@
 // a token can write and read no Git object of the candidate: they take the verdict of `verify` as data and check it against the
 // pull request and the base as GitHub says they are now. Usage: node cli.mjs verify | approve | review
 // Environment: KAAL_REPO, KAAL_PR, KAAL_BASE, KAAL_DEFAULT; verify: KAAL_HEAD, KAAL_BODY; approve and review: GH_TOKEN, KAAL_VERDICT;
-// KAAL_SYNC_APPROVE (approve); KAAL_SYNC_REVIEWER (review, a fallback reviewer).
+// KAAL_SYNC_APPROVE (approve).
 // The commands take their effects as `deps` so a Case can run them without GitHub.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -183,7 +183,7 @@ export function review(env, deps = realDeps()) {
     if (tip !== verdict.analyzed.base.tip) verdict = { ...verdict, outcome: 'FAIL', passes: false, reasons: [{ code: 'base-moved', detail: 'the base moved after verify Sync judged this head' }] };
   }
   const repo = env.KAAL_REPO, n = env.KAAL_PR;
-  const reviewer = chooseReviewer({ owners: ownersOf(deps.codeowners()), fallback: env.KAAL_SYNC_REVIEWER || null, author: pull.author });
+  const reviewer = chooseReviewer({ owners: ownersOf(deps.codeowners()), author: pull.author });
   const labels = JSON.parse(deps.api([`repos/${repo}/issues/${n}/labels`])).map((l) => l.name);
   const comments = lines(deps.api([`repos/${repo}/issues/${n}/comments`, '--paginate', '--jq', '.[] | tojson']) || '').map((l) => JSON.parse(l));
   const markers = comments.flatMap((c) => [...(c.body ?? '').matchAll(/<!-- review-sync:([0-9a-f]{7,40}) -->/g)].map((m) => m[1]));
@@ -201,7 +201,7 @@ export function review(env, deps = realDeps()) {
   deps.summary([`review Sync: ${actions.length ? actions.map((a) => a.action).join(', ') : 'nothing to do'}`]);
   // A SYNC that needs a person and has no one to ask is a red run, never a quiet pass.
   if (actions.length && !reviewer && actions.some((a) => a.action === 'request-review')) {
-    deps.error('review Sync: no eligible reviewer', 'this SYNC needs a person and no Code Owner other than its author is listed: add one to .github/CODEOWNERS or set the repository variable KAAL_SYNC_REVIEWER, then ask for a review by hand');
+    deps.error('review Sync: no eligible reviewer', 'this SYNC needs a person and no Code Owner other than its author is listed: add one to .github/CODEOWNERS, then ask for a review by hand');
     return 1;
   }
   return 0;

@@ -20,7 +20,7 @@ export async function run() {
   // the pure parts
   assert.equal(chooseReviewer({ owners: ['kaihacksai'], author: 'someone' }), 'kaihacksai');
   assert.equal(chooseReviewer({ owners: ['kaihacksai'], author: 'KaiHacksAI' }), null, 'the author is not eligible, whatever the case');
-  assert.equal(chooseReviewer({ owners: ['kaihacksai'], fallback: 'cpo', author: 'kaihacksai' }), 'cpo', 'the fallback takes over');
+  assert.equal(chooseReviewer({ owners: ['kaihacksai'], fallback: 'cpo', author: 'kaihacksai' }), null, 'a fallback is not used (release/C233)');
   assert.equal(chooseReviewer({ owners: ['org/team'], author: 'a' }), null, 'a team is not a person to ask');
   assert.equal(chooseReviewer({ owners: [], author: 'a' }), null);
   assert.deepEqual(ownersOf('# c\n* @a @org/t\n/x @b\n'), ['a', 'org/t']);
@@ -109,19 +109,18 @@ export async function run() {
     assert.ok(posted(/issues\/7\/comments/)[0].includes('No reviewer could be requested'));
     assert.equal(posted(/requested_reviewers/).length, 0);
     assert.equal(errors.length, 1);
-    assert.ok(errors[0].includes('CODEOWNERS') && errors[0].includes('KAAL_SYNC_REVIEWER'), 'the failure says what to do');
+    assert.ok(errors[0].includes('CODEOWNERS'), 'the failure says what to do');
     state.codeowners = '* @org/team\n';
     reset();
     assert.equal(review(env({ KAAL_VERDICT: failing }), deps()), 1, 'a team alone is nobody to ask');
     state.codeowners = null;
     reset();
     assert.equal(review(env({ KAAL_VERDICT: failing }), deps()), 1, 'no CODEOWNERS file');
-    // a fallback person turns it into a request
+    // the legacy fallback variable is ignored when present (release/C233): the author alone stays red, with no request
     state.codeowners = '* @kaihacksai\n';
     reset();
-    assert.equal(review(env({ KAAL_VERDICT: failing, KAAL_SYNC_REVIEWER: 'cpo' }), deps()), 0);
-    assert.equal(posted(/requested_reviewers/).length, 1);
-    assert.ok(posted(/requested_reviewers/)[0].includes('reviewers[]=cpo'));
+    assert.equal(review(env({ KAAL_VERDICT: failing, KAAL_SYNC_REVIEWER: 'cpo' }), deps()), 1);
+    assert.equal(posted(/requested_reviewers/).length, 0);
     // another author: the Code Owner is asked
     state.author = 'someone';
     reset();
