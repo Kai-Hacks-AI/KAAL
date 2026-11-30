@@ -77,3 +77,10 @@ Any WIRE, workflow, schedule, ruleset, variable, flag or enforcement; the judge 
 
 - **T1984 (F262, clause 5).** An unreadable installed file or source, and a failed listing, make the run UNKNOWN through `judgeDriftSet`.
 - **T1985 (F262, clause 5).** History that cannot be read for an outdated source is reported unknown by `fileItems` and the run is UNKNOWN through the judge, never an item without its age.
+
+## Amendment: an empty history is incomplete evidence (CPO re-review of the DO)
+
+For an outdated installation (the install is as it was wired, the source has moved on) the age needs a history that holds a version differing from the installed text. An empty history, or one with no such version, cannot establish the divergence; it was read as "valid, no age". F262 clause 5 now says it is UNKNOWN through the judge. One existing Case changes: T1974 handed an empty history for its moved source and now hands one valid version (`A2`); its other expectations are as they were. One new Case, RED here (`.red.mjs`):
+
+- **T2005 (F262, clause 5).** An outdated installation whose history is empty, or holds no version differing from the installed text, is reported unknown by `fileItems` and the run is UNKNOWN through Controls' actual judge; a valid history still gives the age.
+
