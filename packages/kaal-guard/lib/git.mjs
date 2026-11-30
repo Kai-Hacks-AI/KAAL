@@ -5,7 +5,10 @@ import { spawnSync } from "node:child_process";
 
 const NEEDED = [2, 26];
 
-const r = spawnSync("git", ["--version"], { encoding: "utf8" });
+/** The one place Guard runs Git: spawnSync's result for `git <args>` from `cwd`. */
+export const run = (cwd, args, options = {}) => spawnSync("git", args, { cwd, ...options });
+
+const r = run(undefined, ["--version"], { encoding: "utf8" });
 const m = /\bgit version (\d+)\.(\d+)/.exec(r.stdout ?? "");
 const version = m ? [Number(m[1]), Number(m[2])] : undefined;
 if (!version || version[0] < NEEDED[0] || (version[0] === NEEDED[0] && version[1] < NEEDED[1])) {

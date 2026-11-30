@@ -28,3 +28,7 @@ Narrow. No behaviour change: the unit and acceptance Cases pass as before. No la
 ## Boundary
 
 No WIRE, no ruleset edit, no retirement.
+
+## DO-1 (split by the CPO's approval)
+
+The DO splits in two, as the approval allows. DO-1 makes guard/T1924 GREEN: `lib/git.mjs` exports `run`, the one place Guard runs Git, and `lib/state.mjs` and `lib/trusted.mjs` call it. No behaviour changes. guard/T1923 stays RED: it needs the harness move (DO-2), which changes guard/T31, guard/T45, guard/N6 and guard/A8 and follows a narrow PLAN amendment with Engineering. No Case is changed here; the RED file keeps both Cases until DO-2.

@@ -2,14 +2,14 @@
 // never from the candidate. Guard establishes Git provenance only: which revision supplied the
 // checker's files. The checker then runs in the environment at hand; what it imports from elsewhere,
 // its interpreter and the rest of its environment are outside what Guard vouches for.
-import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { run } from "./git.mjs";
 
 /** A repository-relative path that stays inside the repository: no "..", not absolute. */
 export const safePath = (path) => typeof path === "string" && path !== "" && !/^([a-zA-Z]:)?[\\/]/.test(path) && !path.split(/[\\/]/).includes("..");
 
-const git = (root, args, encoding) => spawnSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], ...(encoding ? { encoding } : {}) });
+const git = (root, args, encoding) => run(root, args, { stdio: ["ignore", "pipe", "pipe"], ...(encoding ? { encoding } : {}) });
 
 /**
  * Writes the trusted files, as the base revision holds them, under `into`, at their
