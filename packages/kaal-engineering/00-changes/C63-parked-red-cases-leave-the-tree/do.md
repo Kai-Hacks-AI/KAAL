@@ -14,7 +14,7 @@ All nine are renamed `.test.mjs` and named by `test:engineering`. `npm run test:
 | sha256-path | 3 of 3 (one path reference updated to the renamed handler-deferred file) | none |
 | ledger-in-promotion | 17 | T91, T96, T98 |
 | merge-group | 8 | T115, T116 |
-| handler-deferred | 5 | T167 |
+| handler-deferred | 6 (T167 kept, trimmed) | none |
 | queue-workflows | 4 (T137 twice, T138, T141) | T139, T140, T142 |
 | activation | 2 (T160 live half, T161) | T158, T159, T160 first half |
 
@@ -27,7 +27,7 @@ All nine are renamed `.test.mjs` and named by `test:engineering`. `npm run test:
 | T98 | a change that edits the checker is still refused | Failed on main; cause not traced. Covered by the same `check.test.mjs` Case ("the checker"). |
 | T115 | every `KAAL_DEFAULT` is the real default branch; no workflow names a trial target | Reads `change-isolation.yml`, removed by WIRE #3329 (Check 1). Subject retired. The trusted checker's pin on the default branch is T114, kept. |
 | T116 | the promotion predicate rejects a fork or a non-`kaal` source and accepts `kaal/x` | Its expectation is stale: the live rule is `kaal/<capability>/*`, so `kaal/x` is refused today. The live part is covered by `lineage.test.ts` ("fails a delivery branch of a fork", and the `source` command cases for `claude/x` and "not a promotion", exit 3) and `T450` of delivery-admission. |
-| T167 | only the judging workflows and the handler are deferred | Counts workflows that changed with Check 1's retirement. The handler's judging step and its export of the attestation are held by T162 to T166 (kept). |
+| T167 | the handler cannot override or weaken the merge group's review; only the judging workflows and the handler are deferred | Kept, trimmed to the live assertions (amendment #3470): the handler never names the review check, is never run for a merge group and writes only `Change Isolation`; `merge-group-review.yml` and `change-isolation-review-relay.yml` stay strict; `merge-group.yml` names the flag once; the holders are `change-isolation-plain.yml`, the handler and `merge-group.yml`. Removed from it: `change-isolation.yml` and `merge-group-admission.yml`, retired. |
 | T139, T140 | the admission workflow `merge-group-admission.yml` is its own file, reads nothing | The file no longer exists. Subject retired. |
 | T142 | exactly two workflows report the context | Names the retired Check 1 context. Subject retired. |
 | T158 | helper returns exactly the requested job | A helper of the removed Cases. |

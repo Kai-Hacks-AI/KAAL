@@ -144,3 +144,17 @@ test("engineering/T166 B1 F5: .github, the checker and the ledger are never admi
     });
   }
 });
+
+test("engineering/T167 B1 F5 (live half): the handler cannot override or weaken Change Isolation (review); only the judging workflows and the handler are deferred", () => {
+  // The original expectation named change-isolation.yml and merge-group-admission.yml, retired with Check 1 (WIRE #3329). Its successor is change-isolation-plain.yml.
+  const holders = names.filter((n) => /KAAL_ATTESTATION/.test(text(n)));
+  assert.deepEqual(holders, ["change-isolation-plain.yml", "change-isolation-review.yml", "merge-group.yml"], "exactly the pull request judging workflow, the handler and the group's Change Isolation job name the flag");
+  const h = text(HANDLER);
+  assert.doesNotMatch(h, /Change Isolation \(review\)/, "the handler never names the review check");
+  assert.doesNotMatch(h, /merge_group/, "and is never run for a merge group");
+  assert.match(h, /name="Change Isolation"/, "it writes only the context `Change Isolation`");
+  for (const n of ["merge-group-review.yml", "change-isolation-review-relay.yml"]) {
+    assert.doesNotMatch(text(n), /deferred|KAAL_ATTESTATION/, `${n} stays strict`);
+  }
+  assert.equal(text("merge-group.yml").match(/KAAL_ATTESTATION/g).length, 1, "merge-group.yml: once, in the Change Isolation job only");
+});
