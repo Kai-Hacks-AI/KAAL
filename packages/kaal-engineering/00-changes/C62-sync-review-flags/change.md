@@ -12,7 +12,7 @@
 
 **Who reads them.** Release's entry (`05-src/sync-review/cli.mjs`) reads the flag through the C167 mechanism (`entry-flag.mjs`, the controls library decides the meaning) and the reviewer from the record, both from the base of the pull request as Git data, never from the candidate. Release adapts the entry and T1683 and T1685; this Change does not touch the entry.
 
-**Places (Release, 30 Nov).** A SYNC runs into `kaal/**`, `hotfix/**` and `wire/**`, never into main, so CTL7 and CTL8 each run at `Collecting`, `Hotfixing` and `Wiring` only. CTL7 (verify Sync) is detective and CTL8 (approve Sync) is preventive at all three. Release declares this in its records in its own PLAN (backlog engineering/release/B7, after the check 5 WIRE). The DO adds six rows: `release/CTL8` and `release/CTL7`, each at the three places. CTL8 starts at `advisory` (today's dry run); CTL7 at `advisory` too, because a detective control reports and Release names no other value.
+**Places (Release, 30 Nov).** A SYNC runs into `kaal/**`, `hotfix/**` and `wire/**`, never into main, so CTL7 and CTL8 each run at `Collecting`, `Hotfixing` and `Wiring` only. CTL7 (verify Sync) is detective and CTL8 (approve Sync) is preventive at all three. Release declares this in its records in its own PLAN (backlog engineering/release/B7, after the check 5 WIRE). The DO adds six rows: `release/CTL8` and `release/CTL7`, each at the three places. CTL8 starts at `advisory` (today's dry run). CTL7 is **not** defaulted: D9 says no CTL7 weakening, so each CTL7 row holds the value CTL7 enforces live at that place today, which Release confirms before the DO. A row weaker than the live value is a defect, and the DO does not proceed without Release's confirmed value.
 
 ## One new Case
 

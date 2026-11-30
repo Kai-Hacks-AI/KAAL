@@ -20,6 +20,7 @@ export async function run() {
   const verify = rows.filter((r) => r.control === 'release/CTL7');
   assert.deepEqual(verify.map((r) => r.place).sort(), PLACES, 'release/CTL7 has a row at Collecting, Hotfixing and Wiring');
   for (const r of verify) assert.notEqual(flagState(r.value), 'UNKNOWN', `${r.control}@${r.place}: the value ${r.value} is not recognized`);
+  // D9: no CTL7 weakening. The DO pins each CTL7 value to the live value Release confirms; until then this Case only demands a recognized value.
   assert.equal(rows.filter((r) => r.name === 'KAAL_SYNC_REVIEWER').length, 0, 'the reviewer is data, not a flag');
   const file = join(dir, 'sync-review.json');
   assert.ok(existsSync(file), 'engineering/14-operations/controls/sync-review.json is absent');
