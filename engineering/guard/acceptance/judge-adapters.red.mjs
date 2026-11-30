@@ -49,6 +49,18 @@ describe("guard/T1926: the plain call and refusals", () => {
       assert.ok(answer.next.length > 0);
     }
   });
+  it("RED until the DO: a declaration cannot manufacture completeness or replace a runtime fact", async () => {
+    // Incomplete observed evidence, a declaration that says complete: true: the answer is not a PASS, and the key is named.
+    for (const input of [{ complete: true, kind: "Hotfix" }, { observed: [] }, { records: {} }]) {
+      const answer = await merge(repo(named("mergeRoute", input)), { complete: false, kind: "Plan" });
+      assert.equal(answer.answer, "cannot judge");
+      assert.match(answer.reason, new RegExp(Object.keys(input)[0]), "the reason does not name the refused key");
+    }
+    // A declared key that the runtime facts also carry is refused, whatever its value.
+    const conflict = await merge(repo(named("mergeRoute", { kind: "Hotfix" })), { complete: true, kind: "Plan" });
+    assert.equal(conflict.answer, "cannot judge");
+    assert.match(conflict.reason, /kind/);
+  });
   it("control: without export the call is judge(facts, records), as in guard/C228", async () => {
     const dir = repo({ module: "judge.mjs" });
     writeFileSync(join(dir, "judge.mjs"), 'export const judge = () => ({ verdict: "PASS", route: "hotfix" });\n');
