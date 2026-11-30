@@ -48,3 +48,7 @@ Done on the collector `kaal/controls/drift`, synced with main (C185 on main).
 4. What the library could not do, left to the adopter: reading live state, writing a correction, keeping the pin, scheduling an audit, every identity. The re-judge at execution is guidance in the reference, not enforced by the library: the library cannot know when the adopter acts. The AID Change (C188) is where an identity that acts is bound to it.
 
 No WIRE, flag, ruleset, workflow change, activation or npm publish.
+
+## PLAN amendment 1: the anti-pattern DRIFT (Owner, 30 Nov)
+
+The Owner gave the drift strategy a mnemonic for what it guards against, as KAOS does for SOAK: DRIFT, Deployed Reality Ignores Filed Truth. One change to an existing Case is named here, not silent: T1838 gains one assertion, that `references/drift.md` names it, and its title says so. F245 item 6 gains the same words. `drift.md` gains one short section, "The anti-pattern", which names no setup. No other Case, no code and no behaviour changes, and no entry is added to any register: T1838 stays GREEN.
