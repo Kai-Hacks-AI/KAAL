@@ -1,0 +1,9 @@
+# C241 baseline
+
+The baseline is `main` at 252afe3b, built with `npm run build`; each parked file was run alone with `node --test` (Node 22 in this sandbox).
+
+- **Eight PLAN-time drafts in Change folders pass.** `C117-post-check-run/post-check.red.mjs`, `C169-check-run-contract/post-check-contract.red.mjs`, `C174-post-review/post-review.red.mjs`, `C210-platform-failure/platform-failure.red.mjs`, `C211-api-budget/call-counter.red.mjs`, `C212-app-authority/app-authority.red.mjs` and the two of `C214-verify-template/` pass. They are the drafts a PLAN carried while its Cases were red; the DO delivered each as a package-check Case, so they are records of the red state, not Cases.
+- **Six of the seven files in `06-defects` pass.** `early-return` (D5), `destructured-require` (D6), `one-line-function-body` (D8), `suite-registration` (D11), `guard-before-registrations` (D12) and `guard-scope` (D13) pass: the defects are fixed, and only the names still say red. The records of D5, D6 and D8 still say `confirmed`; D11 to D13 say `answered`.
+- **The seventh, `unscoped-specifiers` (D7), fails, but not by its defect.** It throws `ENOENT` on `<package>/skills`, a path that exists only in the shipped tree, not in the source. The unscoped names it hunts are no longer in any shipped Markdown.
+- **No suite runs any of them.** The files are copied into `dist/docs/defects` (`build.mjs`, `06-defects` to `docs/defects`) and their hashes are in `04-test/package-check/verify.json`. `defects.test.mjs` (publisher) and `defect-mutations.mjs` do not run them. The `.controls.mjs`, `.successor.mjs`, `binding-pattern-boundaries.mjs` and `multiline-conditional-selector.mjs` files beside them are Cases or helpers that already ran as controls.
+- The headers of the seven say "RED by design. No suite, lane or script names it ... run it by hand" and give a path from the repository root that no longer exists.
