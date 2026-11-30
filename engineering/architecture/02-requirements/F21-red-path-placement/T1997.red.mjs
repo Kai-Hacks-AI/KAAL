@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { readRecord } from "../../lib/records.mjs";
+import { readRecord } from "../../../../packages/kaal-architecture/lib/records.mjs";
 const PATH = fileURLToPath(new URL("../../03-architecture/A102-red-path-placement/A102.md", import.meta.url));
 function load() {
   assert.ok(existsSync(PATH), "architecture/A102 does not exist");
@@ -26,4 +26,5 @@ export function run() {
   assert.equal(placement.roles?.composition, 'engineering');
   assert.equal(placement.roles?.observation, 'testing');
   assert.equal(placement.roles?.os, 'hosting');
+  assert.equal(placement.os?.defectOwner, 'violated-contract', 'a single-OS failure is not attributed to Hosting by default');
 }

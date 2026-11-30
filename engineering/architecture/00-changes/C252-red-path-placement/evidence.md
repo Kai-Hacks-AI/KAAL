@@ -14,5 +14,5 @@ Each Case waits for the DO: `03-architecture/A102-red-path-placement/A102.md` wi
 ## Reproduce
 
 ```
-node red.mjs $(find packages/kaal-architecture -name 'T*.red.mjs' | sort -V)
+node red.mjs $(find engineering/architecture -name 'T*.red.mjs' | sort -V)
 ```

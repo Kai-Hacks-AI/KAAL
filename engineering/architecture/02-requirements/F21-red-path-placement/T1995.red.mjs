@@ -1,8 +1,8 @@
-// Case architecture/T1998 tests: architecture/F21
+// Case architecture/T1995 tests: architecture/F21
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { readRecord } from "../../lib/records.mjs";
+import { readRecord } from "../../../../packages/kaal-architecture/lib/records.mjs";
 const PATH = fileURLToPath(new URL("../../03-architecture/A102-red-path-placement/A102.md", import.meta.url));
 function load() {
   assert.ok(existsSync(PATH), "architecture/A102 does not exist");
@@ -11,12 +11,13 @@ function load() {
   assert.ok(m, "A102 has no placement block");
   return { text, placement: JSON.parse(m[1]) };
 }
-export const id = 'architecture/T1998';
+export const id = 'architecture/T1995';
 export const tests = ['architecture/F21'];
-export const title = 'A102 names masterplan 11a decision 2 as superseded and puts the judgment in Controls and the composition in Engineering';
+export const title = 'A102 is a well-formed A-record that addresses F21';
 export function run() {
-  const { placement } = load();
-  assert.equal(placement.supersedes?.item, '11a.2');
-  assert.equal(placement.supersedes?.now?.judgment, 'controls');
-  assert.equal(placement.supersedes?.now?.composition, 'engineering');
+  const { text } = load();
+  const r = readRecord('engineering/architecture/03-architecture/A102-red-path-placement/A102.md', text);
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.id, 'architecture/A102');
+  assert.ok(r.addresses.includes('architecture/F21'));
 }
