@@ -14,7 +14,7 @@ The Owner confirmed (D6) that every package carries a `STRATEGY.md`: direction, 
 
 ## DO
 
-Not authorized by this PLAN. Not before the references that T1931 links are on `main`: drift (C187), allowed-red as `tdd.md` (C222), merge-route (C229) and trusted-steps (C188), because T1931 holds that each link resolves (amendment 1). On its merge into the collector `kaal/controls/strategy`: add `packages/kaal-controls/STRATEGY.md` from the blocks recorded for Controls; the entries of the two Cases leave `planned-red.json` and the mirror as each turns GREEN. Evidence in `change.md`: the package lane GREEN.
+Not authorized by this PLAN. Not before the references that T1931 links are on `main`: drift (C187), merge-route (C229) and trusted-steps (C188), and the ratchet reference `modes.md` with the red-Case section (C239), because T1931 holds that each link resolves (amendments 1 and 2). On its merge into the collector `kaal/controls/strategy`: add `packages/kaal-controls/STRATEGY.md` from the blocks recorded for Controls; the entries of the two Cases leave `planned-red.json` and the mirror as each turns GREEN. Evidence in `change.md`: the package lane GREEN.
 
 ## Not here
 
@@ -25,7 +25,7 @@ Not authorized by this PLAN. Not before the references that T1931 links are on `
 
 ## Order
 
-Behind the delivery promotions, and after C187, C222, C229 and C188 are on `main`. Whether this gates npmjs is not stated by the Owner: it is not treated as a gate.
+Behind the delivery promotions, and after C187, C229, C188 and C239 are on `main`. Whether this gates npmjs is not stated by the Owner: it is not treated as a gate.
 
 ## PLAN amendment 1: the three axes of the model (Owner, 30 Nov)
 
@@ -36,3 +36,13 @@ The Owner settled a model of controls on three axes, and the approved PLAN state
 - **Lifecycle:** off, then advisory, then on. SOAK governs the move to on. It is neither a type nor a way of judging, so it is no longer listed as a strategy.
 
 What changes: F254 now has five sections (Promise, Types, Strategies, Lifecycle, Never) and items 3 to 5 say what each holds; the old item 3 (strategies ratchet, drift, tdd and soak) is replaced. T1930 changes one assertion, the list of sections. T1931 changes the strategies it asserts (ratchet, drift, allowed-red, merge-route, trusted-steps, with `tdd.md` as the allowed-red link) and adds the Types lines, the corrective and directive wording, and the Lifecycle line that makes SOAK neither a type nor a strategy; its title says so. The DO precondition now names the merge-route and trusted-steps references too. Both Cases stay RED and in `planned-red.json` and in the mirror; nothing else changes, and no code.
+
+## PLAN amendment 2: a red that is accepted is no strategy (Owner, 30 Nov)
+
+The Owner decided that every accepted red goes through the ratchet, which Controls owns end to end, and that Controls knows no reason a red is accepted (controls/C239, PLAN #3401). Allowed red is therefore not a strategy of its own, and the strategies that Controls owns entirely are four: ratchet, drift, merge-route and trusted-steps. The ratchet reference is `modes.md`, which now also leads to the red Cases (C239); the earlier link to `adoption.md` named the guide of adopting a ratchet or a control, which both ratchet and drift use. Named here, not silent:
+
+- F254 item 4 lists four strategies and no allowed-red, links `modes.md` for ratchet, and says that a red accepted for a reason is no strategy of its own.
+- T1931: `WANT` loses allowed-red and `tdd`, and ratchet maps to `modes`; the title and the list assertion say four strategies; the line that refuses `tdd` as a strategy also refuses allowed red.
+- The DO precondition no longer names C222 (`tdd.md`) and names C239 instead.
+
+Both Cases stay RED and in `planned-red.json` and in the mirror; nothing else changes, and no code. The C222 collector is not promoted as it is (C239).
