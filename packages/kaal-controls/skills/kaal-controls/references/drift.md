@@ -42,6 +42,10 @@ UNKNOWN is never clean. Live state that could not be read, a declaration that co
 
 Adoption is explicit. A pin is never defaulted: with no pin the answer is UNKNOWN. Before relying on a drift control, count the live items against the declared ones, as in `adoption.md`, and establish that the live scan is complete.
 
+## The anti-pattern
+
+DRIFT also names what this strategy guards against: Deployed Reality Ignores Filed Truth. Live state moves away from what is declared, and nobody compares them, or the difference is seen and left, or the declaration is quietly changed to match what is live. A drift control makes the difference a finding with its cause, in every mode, so that the declaration and the live state are never allowed to disagree unseen.
+
 ## What is yours
 
 Reading the live state and the declarations, making them canonical, keeping the pin, choosing the mode and any scheduling stay with the adopter.
