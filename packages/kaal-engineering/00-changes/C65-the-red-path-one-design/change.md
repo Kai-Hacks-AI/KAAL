@@ -20,6 +20,18 @@ The rule is the same for planned, accepted, known and regression, because the fo
 
 **Controls' judge already does exactly this** (`judgeRedRatchet`, controls/C239, over `judgeRun`): observed RED not on the baseline is `new-finding` (FAIL); a baseline id that is not RED is `stale-allowance` (FAIL); a baseline id that was not run is UNKNOWN (`listed-case-absent`); a Case that did not run to its assertion or an incomplete run is UNKNOWN; observed RED on the baseline is allowed (PASS); `next` is the baseline to store, and only a PASS carries it. Nothing is missing in the judge. Two things are missing around it, and both are Engineering's composition: for Hosting's own Cases, if they use platform-qualified ids, the baseline handed to a platform's job must hold only that platform's entries (else every other entry is `listed-case-absent` and the job is UNKNOWN); and the four lists must be read and merged into one baseline (the first slice reads planned only).
 
+## What validates a carried allowance (CPO review, 30 Nov)
+
+An accepted, known or regression entry is validated before it can reach a promotion, at the points where it entered and stayed in the collector, and not at the promotion:
+
+1. **It entered through a judged PLAN.** A new entry (or an entry whose reference changed) is added only in a PLAN or PLAN amendment, and Change's judge (`judgeRedAdded`) answers FAIL (`added-outside-plan`) for any other phase. An entry that came in any other way was blocked when it entered and could not have been carried.
+2. **It was read through the list on every pull request into the collector.** Each such pull request's lane run is judged by the ratchet: the entry's Case was observed RED (allowed), or it was GREEN, which is a stale allowance and fails until the entry is removed. So an entry still on the collector's tip is one whose Case was red in the collector's last judged run.
+3. **A SYNC carries only what both sides already held**, as the `previous` rule above says; a red on neither side blocks.
+
+The promotion then carries these already-validated allowances. It adds **no test run of its own** and no new origin check, and it does not run the carried Cases again for this purpose. The lane run every pull request gets is unchanged and is not a re-validation of the allowances. What the promotion does add is one rule that is not a re-check: zero planned ids on the head.
+
+**An unvalidated allowance does not become valid by being carried.** Where the judgement above did not run, as in the advisory first slices (nothing yet blocks), an entry has no validation to carry, and promoting it validates nothing. Enforcement of the points above is what makes an entry validated; until each is on and enforced, the claim is limited to what Controls' judge and Change's judge report, advisory.
+
 ## Design principle: any runner works, kaal-testing enriches (Kai, 30 Nov)
 
 The red path takes plain observed Case ids from any test runner (node:test or anything else) through one minimal, runner-neutral observation, and `kaal-testing` is an optional enricher on top, never a requirement.
@@ -119,4 +131,4 @@ Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement; another
 1. Decided (Kai, 30 Nov): the WIRE question is dropped. A WIRE is not a Change. The source Change carries the red-first Cases as usual, and the WIRE only installs what main already holds. Its proof is the drift strategy (`verify --github`: the installed state matches the filed truth). Between a promotion and its WIRE, drift reports "not yet installed", which is detective and not a CI red, so no red is ever carried by a WIRE and no red-to-green is needed for one.
 2. Decided (Kai, 30 Nov): the regression kind is Change's ("arguably more kaal-change"); change/C275 (CTL15) already keeps it in the Change folder until accepted into one named element.
 
-Decided (Kai, 30 Nov): no promotion re-checks carried ids. "Past is past, we fall forward": a promotion takes the collector's accepted, known and regression ids as they are.
+Decided (Kai, 30 Nov): a promotion does not re-check carried ids ("past is past, we fall forward"). What that rests on is stated in "What validates a carried allowance" above.
