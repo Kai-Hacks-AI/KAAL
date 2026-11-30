@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { casesAreGreen, applicableCasesAreGreen } from '../../05-src/phase/lib/cases-green.mjs';
 export const id = 'release/T1920';
 export const tests = ['release/C228'];
-export const title = "the allowed ids come only from Controls' answer: PASS entries are allowed, and UNKNOWN, a malformed file or an unreadable export allows nothing";
+export const title = "the allowed ids come only from the ratchet's PASS answer: the listed ids observed RED are allowed, and BLOCK, UNKNOWN, a malformed list or an unreadable export allows nothing";
 export async function run() {
   const { allowedFrom } = await import('../../05-src/phase/lib/allowed-red.mjs');
-  const entries = [{ id: 'release/T2', reference: 'controls/R1' }, { id: 'release/T3', reference: 'controls/R1' }];
-  const judge = (verdicts) => async () => ({ verdict: 'PASS', allowed: verdicts });
-  assert.deepEqual(await allowedFrom({ entries, judge: judge(['release/T2']) }), ['release/T2'], 'only the ids Controls answers PASS for');
-  assert.deepEqual(await allowedFrom({ entries, judge: async () => ({ verdict: 'UNKNOWN', allowed: ['release/T2'] }) }), [], 'UNKNOWN allows nothing');
-  assert.deepEqual(await allowedFrom({ entries, judge: async () => { throw new Error('the export cannot be read'); } }), [], 'an unreadable export allows nothing');
-  assert.deepEqual(await allowedFrom({ entries: 'not a list', judge: judge(['release/T2']) }), [], 'a malformed file allows nothing');
+  const ids = ['release/T2', 'release/T3'];
+  const observed = { 'release/T1': 'GREEN', 'release/T2': 'RED', 'release/T3': 'GREEN' };
+  const pass = async (i) => ({ verdict: 'PASS', next: i.baseline });
+  assert.deepEqual(await allowedFrom({ ids: ['release/T2'], observed, previous: ['release/T2'], judge: pass }), ['release/T2'], 'a PASS allows the listed ids that are observed RED');
+  assert.deepEqual(await allowedFrom({ ids, observed, previous: ids, judge: async () => ({ verdict: 'BLOCK' }) }), [], 'BLOCK allows nothing');
+  assert.deepEqual(await allowedFrom({ ids, observed, previous: ids, judge: async () => ({ verdict: 'UNKNOWN' }) }), [], 'UNKNOWN allows nothing');
+  assert.deepEqual(await allowedFrom({ ids, observed, previous: ids, judge: async () => { throw new Error('the export cannot be read'); } }), [], 'an unreadable export allows nothing');
+  assert.deepEqual(await allowedFrom({ ids: 'not a list', observed, previous: ids, judge: pass }), [], 'a malformed list allows nothing');
 }
