@@ -2,7 +2,7 @@
 
 ## PLAN
 
-1. Amend defect/F1 with the rule that a record carries no list of Test Cases, and add the gap G116. The Test Cases T1992, T1993 and T1994 sit beside F1 as `T<n>.red.mjs`.
+1. Amend defect/F1 with the rule that a record carries no list of Test Cases, and add the gap G116. The Test Cases T1992, T1993 and T1994 sit beside F1 as `T<n>.test.mjs` and are listed in `planned-red.json`.
 2. Observe the expected RED against `main` (`evidence.md`) and show that each can pass on a throwaway copy that holds `draft/`.
 3. The PLAN changes no package file besides the F1 text. `draft/` holds the intended script change for review only.
 
@@ -19,7 +19,7 @@ Assigned by Core: Change defect/C3, gap G116, Test Cases T1992, T1993, T1994. No
 
 ## DO
 
-Not authorized by this PLAN. On its merge, which is the go for the DO: apply `draft/` to the script, rename the Cases to `.test.mjs` when green, and add one sentence to the Skill reference on records. Nothing is wired to CI.
+Not authorized by this PLAN. On its merge, which is the go for the DO: apply `draft/` to the script, remove the three entries from `planned-red.json` as each Case turns green, and add one sentence to the Skill reference on records. Nothing is wired to CI.
 
 ## ACT
 
