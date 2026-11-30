@@ -1,4 +1,4 @@
-// Case release/T1923 tests: release/C229. The carried Cases lose their subject and nothing else. Executable draft: RED until the DO.
+// Case release/T1923 tests: release/C229. The carried Cases lose their subject and nothing else.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
