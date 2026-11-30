@@ -16,6 +16,7 @@ const valid = () => ({
   head: runOf('bbb222', 'RED'),
   destination: { element: 'controls/CTL1', kind: 'control', exists: true },
   acceptance: { by: 'kai', role: 'owner', reason: 'the clock is under review', exit: 'change/C300' },
+  verified: { by: 'kai', role: 'owner', approved: true },
 });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {

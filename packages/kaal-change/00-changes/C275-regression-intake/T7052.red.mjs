@@ -16,13 +16,14 @@ const valid = () => ({
   head: runOf('bbb222', 'RED'),
   destination: { element: 'controls/CTL1', kind: 'control', exists: true },
   acceptance: { by: 'kai', role: 'owner', reason: 'the clock is under review', exit: 'change/C300' },
+  verified: { by: 'kai', role: 'owner', approved: true },
 });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
   const bad = [
     { phase: undefined }, { phase: 'LAUNCH' }, { found: null }, { found: { id: '', change: 'c' } },
     { revisions: { starting: '', head: 'b' } }, { starting: { schema: 'x', revision: 'aaa111', results: {} } },
-    { starting: runOf('aaa111', 'MAYBE') }, { head: undefined }, { acceptance: 'kai' },
+    { starting: runOf('aaa111', 'MAYBE') }, { head: undefined }, { acceptance: 'kai' }, { verified: 'kai' }, { verified: { by: 'kai', role: 'owner' } }, { verified: { by: '', role: 'owner', approved: true } },
   ];
   for (const o of bad) {
     const r = judgeRegressionIntake({ ...valid(), ...o });
@@ -30,7 +31,7 @@ export function run() {
     assert.ok(r.message.length > 0, 'no cause');
   }
   assert.equal(judgeRegressionIntake().verdict, 'UNKNOWN');
-  const input = { ...valid(), phase: 'DO', acceptance: { by: 'a', role: 'agent', reason: '', exit: '' } };
+  const input = { ...valid(), phase: 'DO', acceptance: { by: 'a', role: 'agent', reason: '', exit: '' }, verified: { by: 'a', role: 'agent', approved: true } };
   const copy = JSON.stringify(input);
   const r = judgeRegressionIntake(input);
   assert.equal(JSON.stringify(input), copy, 'input changed');
