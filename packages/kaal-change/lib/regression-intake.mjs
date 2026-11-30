@@ -8,6 +8,8 @@ export const judgeRegressionIntake = (facts = {}) => {
   const { phase, found, revisions, starting, head, destination, acceptance, verified } = facts;
   const findings = [];
   const add = (kind) => findings.push({ kind, entry: found.id });
+  if (starting.revision !== revisions.starting || head.revision !== revisions.head) add('run-mismatch');
+  else if (starting.results[found.id] !== 'GREEN' || head.results[found.id] !== 'RED') add('not-a-regression');
   {
     if (verified === null || verified.approved === false) add('acceptance-not-verified');
     else {
