@@ -28,3 +28,7 @@ Release's route rules and gates, reviews and required checks, a hotfix's own gat
 ## Order
 
 Behind the delivery promotions. Guard's target PLAN calls it.
+
+## DO evidence
+
+Added `scripts/merge-route.mjs` (pure, no import), `references/merge-route.md` (a guard or a person advises and never executes the merge through this judgement; route eligibility is separate from required reviews and checks) and the link line in `adapter.md`. T1918 to T1920 are GREEN, and their entries left `planned-red.json` and the temporary mirror together. The package lane is GREEN. No Case changed after the PLAN, and no workflow, ruleset, flag or other package was touched.
