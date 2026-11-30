@@ -117,7 +117,7 @@ sh node_modules/@kaihacksai/kaal-guard/templates/pre-push "$@" || exit 1
 
 ## CI, and what verify does not say
 
-A job declares a check with a step whose whole `run:` line is `kaal-guard run`, `npx kaal-guard run` or `npx --no kaal-guard run` with `--check <name>`. Further arguments are words, plain or quoted, such as `--head "$HEAD"`; a shell operator after the invocation, such as `|| true`, `;`, `|` or `&`, or a `${{ }}` expression other than `${{ matrix.check }}`, makes the step declare nothing, because its exit status would no longer be Guard's. Prefer `npx --no`: where the package is not installed it fails, instead of fetching whatever the registry holds under the command's name:
+A job declares a check with a step whose whole `run:` line is `kaal-guard run`, `npx kaal-guard run` or `npx --no kaal-guard run` with `--check <name>`. Further arguments are words, plain or quoted, such as `--head "$HEAD"` or `--base-ref "${BASE_REF#refs/heads/}"` (shell parameter expansion is allowed inside quotes); a shell operator after the invocation, such as `|| true`, `;`, `|` or `&`, or a `${{ }}` expression other than `${{ matrix.check }}`, makes the step declare nothing, because its exit status would no longer be Guard's. Prefer `npx --no`: where the package is not installed it fails, instead of fetching whatever the registry holds under the command's name:
 
 ```yaml
 - run: npx --no kaal-guard run --check unit --github
