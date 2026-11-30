@@ -37,6 +37,8 @@ export const judgeRegressionIntake = (facts = {}) => {
     else {
       if (verified.role !== 'owner' && verified.role !== 'cpo') add('accepter-not-principal');
       if (verified.by !== acceptance?.by) add('approver-mismatch');
+      if (verified.accepts.id !== found.id) add('approval-for-other-case');
+      if (verified.accepts.revision !== acceptance?.revision) add('approval-for-other-revision');
     }
   }
   if (!PLAN.has(phase)) add('intake-outside-plan');
