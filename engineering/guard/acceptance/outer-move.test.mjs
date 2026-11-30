@@ -32,7 +32,7 @@ describe("guard/T1938: no moved Case runs in no lane", () => {
     const folder = script.includes("engineering/guard/acceptance/package/") || script.includes("engineering/guard/acceptance/package ");
     assert.deepEqual(files.filter((f) => !folder && !script.includes(`engineering/guard/acceptance/package/${f}`)), [], "a moved test file is named by no script");
   });
-  it("running the folder passes exactly the 225 Cases of moved-counts.json, none skipped, todo, cancelled or failed", () => {
+  it("running the folder passes exactly the 72 Cases of moved-counts.json, none skipped, todo, cancelled or failed", () => {
     const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...Object.keys(counts).map((f) => join(MOVED, f))], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
     const tap = run.stdout ?? "";
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -66,7 +66,8 @@ describe("guard/T1939: the package is standalone", () => {
     for (const [id, x] of need) {
       const text = verify.allocated[id];
       assert.equal(typeof text, "string", `${id} has no allocation of its own`);
-      assert.ok(text.includes("engineering/guard/acceptance/package/"), `${id}'s allocation does not name the Engineering assurance`);
+      assert.match(text, /the publisher's Engineering Test Plan/, `${id}'s allocation does not name the Engineering Test Plan`);
+      assert.doesNotMatch(text, /engineering\//, `${id}'s allocation names a path of the publisher's repository (guard/A8)`);
       for (const caseId of x.cases) assert.ok(text.includes(carrier(caseId)), `${id}'s allocation does not name ${carrier(caseId)}, which carries ${caseId}`);
       assert.ok(!verify.coverage[id], `${id} is still counted as covered`);
     }
@@ -86,7 +87,8 @@ describe("guard/T1940: consumer verification says what it did not verify", () =>
       const run = spawnSync("npm", ["explore", "@kaihacksai/kaal-guard", "--", "npm", "test"], { cwd: dir, encoding: "utf8", shell: process.platform === "win32" });
       const out = `${run.stdout}${run.stderr}`;
       assert.match(out, /not verified by this run, allocated to the publisher/i);
-      assert.ok(out.includes("engineering/guard/acceptance/package/"), "the report does not name the publisher's Engineering assurance");
+      assert.match(out, /the publisher's Engineering Test Plan/, "the report does not name the publisher's Engineering Test Plan");
+      assert.doesNotMatch(out, /engineering\/guard/, "the report names a path of the publisher's repository (guard/A8)");
       for (const [id, x] of Object.entries(identifiers).filter(([, x]) => !x.codeCovered)) assert.ok(out.includes(id), `${id} is not listed as not verified`);
       assert.match(out, /\bverified\b/);
     } finally {
