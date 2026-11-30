@@ -49,3 +49,7 @@ Twelve mutants of the reference, each one edit, each caught by the Case that nam
 - The reference was not run against Testing's existing Cases. `readCase`'s result gains `platforms` and `invalid`, and two existing Cases read it (`T367`, `T390`); the DO has to keep them GREEN and says so.
 - It does not show that any Case is OS-independent. A declaration is a claim by the Case's author; the trial's evidence (a Linux-only run found nothing a three-platform history found) is a comparison of reports that Engineering performs with the `platforms` fact this Change adds.
 - `C85` adds `fingerprint` to the same Case entries in `lib/cases.mjs`; the second of the two to land takes a SYNC.
+
+## Amendment 1
+
+T433 is now RED on the collector (the drafts of I54 and A65 differ from the placed files) until the DO places them, as designed. T434, T435 and T437 still pass and test requirements this amendment withdraws; the DO removes them with the code. T436 is unchanged and GREEN. No mutants or reference were rerun for this amendment: the only code it keeps, `F184`, is unchanged.
