@@ -20,6 +20,13 @@ describe("guard/T1938: no moved Case runs in no lane", () => {
     assert.deepEqual(ids.filter((id) => !engineering.has(id)), [], "an identifier is carried by no Engineering test");
     assert.deepEqual(ids.filter((id) => shipped.has(id)), [], "an identifier is still carried by the package's acceptance suite");
   });
+  it("RED until the DO: the root test:engineering script runs every moved test file, by its path or by the folder", () => {
+    const script = JSON.parse(readFileSync(fileURLToPath(new URL("../../../package.json", import.meta.url)), "utf8")).scripts["test:engineering"];
+    const files = existsSync(MOVED) ? readdirSync(MOVED).filter((f) => /\.test\.mjs$/.test(f)) : [];
+    assert.ok(files.length > 0, "no moved test file");
+    const folder = script.includes("engineering/guard/acceptance/package/") || script.includes("engineering/guard/acceptance/package ");
+    assert.deepEqual(files.filter((f) => !folder && !script.includes(`engineering/guard/acceptance/package/${f}`)), [], "a moved test file is named by no script");
+  });
 });
 
 describe("guard/T1939: the package is standalone", () => {
@@ -34,6 +41,9 @@ describe("guard/T1939: the package is standalone", () => {
   it("RED until the DO: the shipped manifest lists only the Code loop and allocates each moved identifier to the publisher", () => {
     const verify = JSON.parse(readFileSync(join(PACKAGE, "test/verify.json"), "utf8"));
     assert.deepEqual(Object.keys(verify.loops), ["Code"]);
-    assert.deepEqual(ids.filter((id) => !(id in verify.allocated) && !Object.values(verify.allocated).some(Boolean)), []);
+    const engineering = carried(tests(MOVED));
+    const allocated = Object.keys(verify.allocated).filter((id) => /^guard\/T\d/.test(id));
+    assert.deepEqual(allocated.filter((id) => !engineering.has(id)), [], "an allocated identifier is carried by no Engineering test");
+    assert.deepEqual(ids.filter((id) => !engineering.has(id)), []);
   });
 });
