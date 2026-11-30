@@ -46,3 +46,16 @@ No WIRE, no ruleset edit, no retirement, no publication.
 ## Correction
 
 The first draft counted 225 Cases and 73 inner Cases from `it(` text. The suite has 72 Cases (3, 28, 14, 20 and 7 by file), one for each of its 72 identifiers, as the runner counts them. The shipped manifest names the publisher's Engineering Test Plan and the suite files by name and no path of the publisher's repository, because guard/A8 forbids one in a shipped file; guard/T1939 and guard/T1940 say so.
+
+## Amendment: Cases that read the old path
+
+Running the whole Engineering suite after the move shows five Cases of the verification itself that assumed the old structure. Each keeps its promise. Only what it reads or plants changes.
+
+| Case | Change |
+|---|---|
+| guard/T109 | The delivered summary accounts for one loop, Code. The Case asserts that loop and still empties it to prove the run names it. |
+| guard/T113 | The delivered harness is gone. The planted failing case makes its own fixture in the temporary directory, removes it, and fails. The run must leave that directory empty. |
+| guard/N14, guard/T111 | The cited identifiers are read from the moved suite folder, not the package. |
+| guard/I8 (guard/T101 and its neighbours) | No assertion changes. They fail only on a host without Node 24. |
+
+No Case is added, removed or weakened.
