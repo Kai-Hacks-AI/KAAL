@@ -15,8 +15,8 @@ const invalid = ({ phase, found, revisions, starting, head, destination, accepta
     if (typeof destination !== 'object' || (destination.kind !== 'control' && destination.kind !== 'defect')) return 'the destination kind is not control or defect';
     if (typeof destination.exists !== 'boolean') return 'the destination does not say whether the element exists';
   }
-  if (acceptance !== null && (acceptance === undefined || typeof acceptance !== 'object')) return 'the acceptance is not given';
-  if (verified !== null && (verified === undefined || typeof verified !== 'object' || !str(verified.by) || typeof verified.role !== 'string' || typeof verified.approved !== 'boolean')) return 'the verified fact is not given with by, role and approved';
+  if (acceptance !== null && (acceptance === undefined || typeof acceptance !== 'object' || !str(acceptance.revision))) return 'the acceptance is not given with the revision that carries it';
+  if (verified !== null && (verified === undefined || typeof verified !== 'object' || !str(verified.by) || typeof verified.role !== 'string' || typeof verified.approved !== 'boolean' || verified.accepts === null || typeof verified.accepts !== 'object' || !str(verified.accepts.id) || !str(verified.accepts.revision))) return 'the verified fact is not given with by, role, approved and the Case and revision it accepts';
   return null;
 };
 export const judgeRegressionIntake = (facts = {}) => {
