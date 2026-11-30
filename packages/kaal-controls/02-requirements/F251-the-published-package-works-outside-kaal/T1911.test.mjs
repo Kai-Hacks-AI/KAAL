@@ -16,8 +16,10 @@ export async function run() {
   const obs = (control) => ({ control, revision: 's', installed: true, operationalEvidence: true, testing: 'operational' });
   const tm = ['defined', 'implemented', 'running', 'tested'].map((fact) => ({ control: 'c/CTL1', fact, revision: 's', followsEvidence: true }));
   const due = (change, extra = {}) => findRecordDue({ discrepancies: ['running:lags:c/CTL1'], unknown: [], owners: { 'c/CTL1': 'alpha' }, timing: tm, observed: [obs('c/CTL1')], revision: 's', change, ...extra });
-  assert.deepEqual(due({ owner: 'alpha' }), ['record-due:running:lags:c/CTL1'], 'the owner\'s change was not applicable');
-  assert.deepEqual(due({ owner: 'beta' }), [], 'an unrelated owner\'s change owed a record');
+  // a library that cannot take the shape fails by assertion, not by an error that would leave the Case UNKNOWN
+  const safe = (f) => { try { return f(); } catch (e) { return `threw: ${e.message}`; } };
+  assert.deepEqual(safe(() => due({ owner: 'alpha' })), ['record-due:running:lags:c/CTL1'], 'the owner\'s change was not applicable');
+  assert.deepEqual(safe(() => due({ owner: 'beta' })), [], 'an unrelated owner\'s change owed a record');
   for (const bad of [undefined, null, {}, { owner: '' }, { owner: 3 }, 'alpha']) assert.throws(() => due(bad), /findRecordDue/, `${JSON.stringify(bad)} was not refused`);
   // the old shape is not read: a pull request naming a capability is no change
   assert.throws(() => due(undefined, { pr: { capability: 'alpha' } }), /findRecordDue/, 'a pull request with a capability was read');
