@@ -42,3 +42,11 @@ The layout migration (a separate Change per the masterplan, which preserves depe
 ## Order and ownership
 
 Controls owns this Change and the package side. Engineering owns the placement lane and the register. It queues behind the delivery promotions.
+
+## DO evidence
+
+Engineering's placement lane (C57) is on `main` (#3352) and holds the re-homed F231 to F233 and T1735 and T1736 in `engineering/placement/`. The package no longer holds `test/lane.mjs`, `test/lib/judge-lane.mjs`, `test/lib/changes-of.mjs` or `test/plan-register.json`, nor F231 to F233 with T1734 to T1736. The `test` script is `node --test test/cases.test.mjs`. The dev dependency on `kaal-testing` is gone from `package.json` and from the package's entry in the root `package-lock.json` (the workspace `kaal-testing` stays for the packages that use it). `test/cases.test.mjs` skips a Case that a Change's `planned-red.json` lists and names it as held elsewhere, and runs the rest. One line of T1729 changed, as the PLAN named: the package has no dev dependency. T1889 and T1890 are GREEN, their two entries left `planned-red.json`, and the package suite is GREEN under plain Node: 98 tests, 0 failing.
+
+**What the package lost:** the observed-RED check of its own PLANs (a PLAN's Case held RED while its Change is open). It is now Engineering's placement lane, which reads the Changes' `planned-red.json`. Until a collector is synced with `main`, a Change on it that still keeps a mirror in the removed central file (C226, C229, C233, C234, C188) loses its mirror at this DO's promotion: its `planned-red.json` is the authority and is unchanged.
+
+**What it gained:** a package suite that needs no other KAAL package, a lane that cannot disagree with the Change's own register, and a plain runner that never silently drops a held Case.
