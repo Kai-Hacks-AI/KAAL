@@ -11,7 +11,7 @@ const load = async (f) => {
 };
 export const id = 'engineering/T1965';
 export const tests = ['engineering/F259'];
-export const title = 'outside a PLAN, an entry whose reference changed with its id unchanged is growth and blocks, even when every id is on the base list';
+export const title = 'outside a PLAN, an entry whose reference changed with its id unchanged is newly accepted and blocks, even when every id is on the base list and the source carries nothing new';
 export async function run() {
   const { previousBaseline } = await load('previous.mjs');
   const e = (...x) => x.map(([id, reference]) => ({ id, reference }));
@@ -19,7 +19,7 @@ export async function run() {
   const baseE = e(['x', 'r'], ['y', 'r']);
   const changedRef = e(['x', 'r'], ['y', 'r-other']); // same ids, y's reference changed
   for (const kind of ['ordinary', 'sync', 'do', 'act']) {
-    const out = previousBaseline({ kind, base, source: base, baseEntries: baseE, headEntries: changedRef, phasePasses: false });
+    const out = previousBaseline({ kind, base, source: base, sourceEntries: baseE, baseEntries: baseE, headEntries: changedRef, phasePasses: false });
     assert.equal(out.blocked, 'red-grew-outside-plan', `${kind}: a changed reference with the same id blocks`);
     assert.deepEqual([...out.previous].sort(), ['x', 'y'], `${kind}: previous stays the base's baseline`);
   }
