@@ -23,6 +23,7 @@ export const judgeRegressionIntake = (facts = {}) => {
       if (verified.by !== acceptance?.by) add('approver-mismatch');
     }
   }
+  if (!PLAN.has(phase)) add('intake-outside-plan');
   findings.sort((x, y) => (x.kind < y.kind ? -1 : x.kind > y.kind ? 1 : 0));
   const text = findings.map((f) => `${f.kind} ${f.entry}`).join('; ');
   return { verdict: findings.length ? 'FAIL' : 'PASS', applies: true, findings, message: findings.length ? `verify Regression Intake: fail, ${text}` : 'verify Regression Intake: pass' };
