@@ -20,7 +20,11 @@ async function judged(entry, dir, facts) {
   for (const name of entry.records ?? []) {
     const file = join(dir, name);
     if (!existsSync(file)) return { ...cannot(`the record ${name} that ${dir}/guard.json references does not exist`, "restore the record or remove the reference"), declared: entry.routes };
-    records[name] = JSON.parse(readFileSync(file, "utf8"));
+    try {
+      records[name] = JSON.parse(readFileSync(file, "utf8"));
+    } catch (e) {
+      return { ...cannot(`the record ${name} that ${dir}/guard.json references cannot be read: ${e.message}`, "fix or restore the record, then ask again"), declared: entry.routes };
+    }
   }
   let verdict;
   try {
@@ -41,14 +45,18 @@ function combine(each) {
   if (unable.length) return cannot(unable.map((a) => a.reason).filter(Boolean).join("; "), unable.map((a) => a.next).filter(Boolean).join(" "));
   const holding = each.filter((a) => a.answer === "held");
   if (holding.length) return held(holding.map((a) => a.reason).filter(Boolean).join("; "), holding.map((a) => a.next).filter(Boolean).join(" "));
-  const declared = each.map((a) => a.declared).filter(Array.isArray);
-  const routes = declared.length ? declared.reduce((common, r) => common.filter((x) => r.includes(x))) : [];
-  if (declared.length && routes.length === 0) {
+  // Fail closed: an allowed answer needs a usable permitted route, so every declaration must say which routes it permits.
+  if (each.some((a) => !Array.isArray(a.declared))) {
+    return cannot("a declaration permits no route list, so no route can be allowed", "declare the permitted routes in the guard entry (\"routes\": [...]), then ask again");
+  }
+  const declared = each.map((a) => a.declared);
+  const routes = declared.reduce((common, r) => common.filter((x) => r.includes(x)));
+  if (routes.length === 0) {
     return held("no route is permitted by every declaration", `the declarations permit ${declared.map((r) => `[${r.join(", ")}]`).join(" and ")}, which have no route in common: change the action, or ask the owner of the parent declaration`);
   }
   const named = [...new Set(each.map((a) => a.route).filter(Boolean))];
   const route = named.length === 1 ? named[0] : named.length === 0 ? (routes[0] ?? null) : undefined;
-  if (route === undefined || (declared.length && route !== null && !routes.includes(route))) {
+  if (route === undefined || route === null || !routes.includes(route)) {
     return held(`the judges' routes (${named.join(", ")}) are not one route permitted by every declaration`, `use one of: ${routes.join(", ") || "no permitted route"}`);
   }
   return { answer: "allowed", route, routes, reason: "", next: "" };
@@ -84,8 +92,15 @@ export async function ask({ root, action, target, facts, surface }) {
 export async function main(args, root) {
   const [action, target, ...rest] = args;
   const option = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
-  const facts = option("--facts") ? JSON.parse(readFileSync(option("--facts"), "utf8")) : undefined;
-  const result = await ask({ root, action, target, facts, surface: option("--surface") ?? "agent" });
+  let facts;
+  try {
+    facts = option("--facts") ? JSON.parse(readFileSync(option("--facts"), "utf8")) : undefined;
+  } catch (e) {
+    facts = null;
+  }
+  const result = facts === null
+    ? carry(cannot("the facts file cannot be read", "pass --facts <file> with the facts as JSON, complete: true only if you read every fact"), option("--surface") ?? "agent")
+    : await ask({ root, action, target, facts, surface: option("--surface") ?? "agent" });
   console.log(result.text);
   console.log(JSON.stringify({ ...result, text: undefined, exit: undefined }));
   return result.exit;

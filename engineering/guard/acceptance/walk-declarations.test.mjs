@@ -52,6 +52,13 @@ describe("guard/T1915: ask", () => {
     const dir = repo({ "guard.json": decl(), "x/file.txt": "x" }, { verdict: "HELD", reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
     assert.deepEqual(await ask({ root: dir, action: "merge", target: "x/file.txt", facts }), { answer: "held", route: null, routes: [], reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
   });
+  it("fails closed when no route list is declared: cannot judge with guidance, never allowed with no route", async () => {
+    const dir = repo({ "guard.json": JSON.stringify({ guards: [{ action: "merge", judge: { module: "judge.mjs" } }] }), "x/file.txt": "x" });
+    const result = await ask({ root: dir, action: "merge", target: "x/file.txt", facts });
+    assert.equal(result.answer, "cannot judge");
+    assert.equal(result.route, null);
+    assert.match(result.next, /routes/);
+  });
   it("stacks: a nested declaration never bypasses a parent's; the stricter answer wins and the routes are the intersection", async () => {
     // The parent's judge holds; the nested declaration's judge would allow. The answer is held, with the parent's reason and guidance.
     const held = repo({ "guard.json": decl(), "a/guard.json": decl({ judge: { module: "allow.mjs" }, routes: ["auto-merge", "hotfix", "direct"] }), "a/file.txt": "x" }, { verdict: "HELD", reason: "parent holds", next: "ask the parent's owner" });
@@ -116,6 +123,13 @@ describe("guard/T1917: references", () => {
     const dir = repo({ "guard.json": decl({ records: ["planned-red.json"] }), "planned-red.json": "{\"entries\":[]}", "x/file.txt": "x" });
     copyFileSync(new URL("fixtures/ask-judge-records.mjs", import.meta.url), join(dir, "judge.mjs"));
     assert.equal((await ask({ root: dir, action: "merge", target: "x/file.txt", facts })).answer, "allowed");
+  });
+  it("is cannot judge, with guidance, when a referenced record is malformed", async () => {
+    const dir = repo({ "guard.json": decl({ records: ["planned-red.json"] }), "planned-red.json": "{ not json", "x/file.txt": "x" });
+    const result = await ask({ root: dir, action: "merge", target: "x/file.txt", facts });
+    assert.equal(result.answer, "cannot judge");
+    assert.match(result.reason, /planned-red\.json/);
+    assert.ok(result.next.length > 0);
   });
   it("is cannot judge when a referenced record is missing", async () => {
     const dir = repo({ "guard.json": decl({ records: ["planned-red.json"] }), "x/file.txt": "x" });

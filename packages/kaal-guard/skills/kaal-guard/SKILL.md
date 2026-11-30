@@ -86,7 +86,7 @@ Guard walks every `guard.json` from the target up to the repository root. They s
 | --- | --- | --- |
 | `allowed` | 0 | Go ahead, by the named `route`. |
 | `held` | 1 | Do not act. The `reason` says why and `next` says what to do: for example enable auto-merge, or raise it as a hotfix. |
-| `cannot judge` | 2 | A declaration, judge, record or fact is missing. Fix that; it is never a go-ahead. |
+| `cannot judge` | 2 | A declaration, its permitted `routes`, a judge, a record (or its JSON) or a fact is missing or unreadable. Fix that; it is never a go-ahead. |
 
 The hook, CI and an agent get the same answer. On CI it is also printed as an error annotation with the same text. Guard never acts, never holds an allowance, and never judges: the declaration names the judge.
 
