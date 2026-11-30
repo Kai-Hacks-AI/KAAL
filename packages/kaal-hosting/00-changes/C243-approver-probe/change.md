@@ -1,0 +1,42 @@
+# C243 change
+
+## From
+
+A review from the Approver does not clear the merge box on a SYNC. Two causes fit and the reads do not tell them apart: the App has no write access (GitHub counts required reviews only from accounts with write access), or the rule's `require_extra_approval_for_unattributed_changes` asks for a second approval on a SYNC's merge commit. On `main` a third cause holds for certain: a code-owner review is required and the App is not the code owner.
+
+## To
+
+One observation, made on a throwaway SYNC on a throwaway collector, with no permission changed. (hosting/C243)
+
+1. **Setup (the DO).** A throwaway collector `kaal/hosting/approver-probe` cut from `main` six commits back. A SYNC PR into it (title `SYNC: ...`, head a merge of current `main`), the same shape as #3440, with auto-merge on and the same checks. Nobody reviews it by hand and nobody comments: only the Approver acts on it, through Release's own Approver route.
+2. **Reading (Hosting).** With the existing read-only commands (`kaal-hosting-pulls` and the REST reads of the PR's reviews, `mergeable_state`, checks and auto-merge), before the Approver acts and at intervals after it: the reviews (login, state, commit, association), the merge state, the checks, the open threads and whether the PR merged.
+3. **Reading rules, fixed before the run.** `counts`: the PR merges, or its merge state is `clean`, with the Approver's APPROVED on the head, every required check green and no other approving review. `does not count`: the Approver's APPROVED is on the head, every check is green, no thread is open and no other approval exists, and the merge state stays `blocked` for ten minutes with auto-merge on. Anything else (a check pending or failed, a missing approval, another approval present, a merge state still `unknown`) is `unknown`, never read as either.
+4. **Reported, not decided.** The answer (`counts`, `does not count` or `unknown`, with the readings) goes to Kai in the ACT. If it does not count, the probe says which of the two causes remain: a PR into `main` is explained by CODEOWNERS alone. Widening the App to `Contents: write`, a write-access user reviewer, or any ruleset change is Kai's and is not done here.
+5. **Clean up.** The throwaway SYNC is closed unmerged if it did not merge, and the collector is left for Kai to delete.
+
+## Because
+
+Kai must choose between widening the App (an Owner go) and a write-access reviewer, and the reads cannot tell which cause holds. A probe on a throwaway PR answers it without touching a permission.
+
+## FAR (because of Features we have to Accept Regression)
+
+1. Regression: none. No code, Case, ruleset, permission or flag changes.
+2. Accept list: none.
+3. Feature Cases: none. The Change is a measurement, not code: its red observation is the one in the From (a SYNC that the Approver approved and GitHub still blocked, #3440). T1964, offered by Core, is handed back unused. If the CPO wants a recorded Case, the observation is kept as a record in the Change folder.
+
+## Not in this Change
+
+A permission, ruleset, CODEOWNERS or flag change, a WIRE, a new App, key or installation, the Approver's workflow, and any call Hosting makes with a token it holds (it holds none). Widening or the user reviewer.
+
+## Questions
+
+1. **How the Approver reviews a given PR** is Release's route. Hosting needs Release to run it on the throwaway SYNC, as it does for a real one, and to say if the Approver only acts on a SYNC with a particular title or author. Hosting does not use the App key.
+2. **A Change with no Case.** This PLAN adds none, because it adds no code. If Controls' "no change without red" wants a Case for a measurement, say so and the observation of #3440 becomes one.
+
+## DO
+
+Not authorized by this PLAN until it is approved. Then: cut the throwaway collector and the SYNC (as in the To), ask Release to run the Approver, and take the readings. The readings are recorded in `do-record.md`.
+
+## ACT
+
+The result and the retrospective, in the ACT template's chapters, after the DO.
