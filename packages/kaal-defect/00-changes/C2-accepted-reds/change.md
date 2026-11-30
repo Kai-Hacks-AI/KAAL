@@ -1,0 +1,31 @@
+# C2 change
+
+## PLAN
+
+1. Add the gap G148, the Intent I2, the Requirement F5 and the Architecture A2 under `packages/kaal-defect/`. Their Test Cases T1247 (I2), T1219 and T1246 (F5) sit beside the element they test as `T<n>.red.mjs`.
+2. Observe the expected RED against `main` (`evidence.md`) and show that each Test Case can pass on a throwaway copy that holds `draft/`.
+3. The PLAN changes no package file. `draft/` holds the intended script and Skill changes for review only.
+
+## Ids
+
+Proposed, to be confirmed by the allocator: Change defect/C2, Intent defect/I2, Requirement defect/F5, Architecture defect/A2, Test Cases T1219, T1246 and T1247, gap G148.
+
+## Why an accept list, and where it lives
+
+Kai: "It's not about knowing, it's about accepting it for now on main through CI." A Case that points at a recorded Defect only knows it. The accept list is the deliberate record that a red is tolerated for now. Per the product decisions already taken, an accepted failing control stays FAIL flagged ACCEPTED, delivery needs all passing or an accepted FAIL, fixing a Defect voids acceptance, and the adopter owns the acceptance lifecycle. This Change keeps those words and does not restate them as a second rule.
+
+Design questions, answered here:
+
+- **Where does the list live?** In the adopter's instance (`.kaal/` or `engineering/`), never in a package. Controls fixes no path and reads no record. Defect knows no path: the caller hands the file over.
+- **What is an entry?** `{ defect, case }`, both ids. The Defect record and the Case file are the only other facts. No state, evidence or reason is stored, so the list cannot go stale as a copy of something else.
+- **Who reduces it for the ratchet?** The adopter's small control for the known kind reads the list and reduces the valid entries to the Case ids a run reports, which Controls' `judgeRedRatchet` takes as its baseline. Controls says that no extra field is needed. That control and its wiring are not in this Change.
+- **Why must the Case be `.test.mjs`?** A parked `.red.mjs` is never run, so a run never observes it and a ratchet over it would see nothing. The pointer in a `.red.mjs` still counts for the Defect's state; it cannot be accepted.
+- **Who grows and shrinks it?** Growing is a deliberate change made in a PLAN, which Change's own control judges. Shrinking is Controls' ratchet. Defect does neither and never writes the list.
+
+## Record forms
+
+The accept list: `[{ "defect": "x/D1", "case": "x/T1" }]`. The script prints `accepted <defect> <case> <outcome>` or `refused <reason> <defect> <case>` (reasons `malformed`, `duplicate`, `no-defect-record`, `case-does-not-point-at-defect`, `case-not-runnable`) or `unverified <reason> <defect> <case>` while discovery is incomplete, and exits 2 on any refusal, unverified entry or unreadable list.
+
+## DO
+
+Not authorized by this PLAN. On the merge of this PLAN into the collector, which is the go for the DO: apply `draft/` to `packages/kaal-defect/skills/kaal-defect/`, move the three Cases to `.test.mjs` when green. Nothing is published, wired to CI or registered as a control.
