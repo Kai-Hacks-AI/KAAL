@@ -1,9 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F261-held-cases-run-in-the-placement-lane/T2004.test.mjs",
-      "reference": "controls/C253"
-    }
-  ]
+  "entries": []
 }
