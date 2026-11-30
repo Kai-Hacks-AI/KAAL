@@ -1,0 +1,80 @@
+# C65 change
+
+## The red path in one paragraph
+
+A Case that is red because of a defect or a planned change turns CI red. A `<kind>-red.json` list says that red is allowed for now, and Controls' ratchet judges the run against that list: an unlisted red blocks, a listed Case that turned green blocks (stale), a list that grew blocks. CI is green when it is fulfilled, which means no red outside the allowance. Testing observes, the owner of a kind keeps its list, Change guards the door through which a list grows, Controls judges, Engineering composes the pieces and the lanes, Release wires them in order, and Guard answers an agent where the red path stands. No owner reads another's list or imports another's code.
+
+## The four kinds (Kai, 30 Nov)
+
+Every `<kind>-red.json` grows only through a PLAN. Controls knows no kind.
+
+| Kind | Sits | Owner of its control | Reaches main | Note |
+| --- | --- | --- | --- | --- |
+| planned | in the Change folder (`planned-red.json`) | Change (change/C274) | never; a promotion carries zero planned red | the red a PLAN writes before the DO |
+| accepted | next to the control it concerns | the control's owner | yes, grown in a PLAN | a finding or a Case tolerated for now |
+| known | next to the defect it concerns (`15-defects`) | Defect (defect/C2) | yes, grown in a PLAN | a filed defect whose Case is red |
+| regression | found in a Change, accepted with the strictest bar, then moved to the element it concerns | no owner agreed | only after the move | fought hardest; counts as planned while it is in the Change folder |
+
+## The flow, one answer at each step
+
+1. **Observe.** Testing runs the Cases and reports each as GREEN, RED or UNKNOWN, and whether the run is complete. A parked `.red.mjs` is never run, so it is never observed; no red may be parked (engineering/C63, hosting/C241, release/C230).
+2. **Adapt.** Engineering's pure `observe(report)` gives `{ complete, observed }` (engineering/C64).
+3. **Allow.** Each owner keeps its list where the table says; Engineering reads the lists that are handed to it and builds `baseline` and `previous` (C64).
+4. **Door.** Change's pure judge (`judgeRedAdded`, change/C274) says whether a phase may add to the planned list. It takes the phase as an input.
+5. **Judge.** Controls' `judgeRedRatchet` (controls/C239) answers PASS, FAIL or UNKNOWN; the composition returns its answer unchanged.
+6. **Wire.** Release places the composition at a station and decides, with the Owner's go, whether the answer blocks or only reports (release/C232 for the first slice).
+7. **Answer.** Guard tells an agent where the red path stands at each flow step, from repository files. Guard never judges, holds an allowance or acts.
+
+## Where the phase comes from (open, one proposal)
+
+Change's judge needs the phase of the pull request (PLAN, PLAN amendment, DO, ACT, Hotfix, WIRE, Promotion, SYNC) and does not derive it. Release's slice also takes `phase`. Proposal: Engineering's composition derives it from Git data of the pull request: the base ref, whether the head is a merge commit whose second parent is the source (SYNC), a base of `main` from a collector (Promotion), a base of `wire/**` or `hotfix/**`, and for PLAN versus DO the Change folder the pull request touches (a new Change record, or an edit of its PLAN files, is a PLAN or a PLAN amendment; an edit of the Change's DO and ACT files and the code is not). A phase that cannot be established is UNKNOWN and blocks. This is a proposal for Change and Release to confirm; the rule of what a PLAN is stays Change's.
+
+## What `previous` is (engineering/C64, amended here)
+
+`previous` is the base's baseline as Git data. Change's judge returns PASS or findings and names no ids, so in a PLAN or a PLAN amendment the composition computes the added ids itself (the head's list minus the base's) and adds them to `previous` only when `judgeRedAdded` answers PASS for that phase. Elsewhere `previous` is the base's baseline, so growth fails in both judges. SYNC is the union of both sides; promotion is main's baseline plus the collector's accepted, known and regression ids, never planned. This replaces "the ids Change's judge names" in C64.
+
+## One run per operating system (proposed with Testing, not decided)
+
+Testing's C86 lets a Case declare the platforms it runs on, and the required OS jobs are separate checks. A red can belong to one platform. Proposal: in a run on more than one OS, each job judges its own observation. The observed id is the Case id qualified by the platform (`<case>@<platform>`) and a list entry is the qualified id, so "red on Windows only" is an entry that only the Windows job reads. A Case not declared for a platform is not observed there, and an entry for a platform where the Case does not run is a stale-allowance finding. A single-platform lane has no qualifier. Testing owns the platform declaration and the observation; Hosting owns how a platform realizes it.
+
+## Guard's later role
+
+Guard answers "what do you guard" and "may this be red here" from the lists and records in the repository, with no GitHub call, at each flow step: Developing (hook), Integrating (CI), Promoting (queue), Publishing, Operations. The owner of a control subscribes through `guard.json`. Guard learns no kind and holds no list. This is a later Guard Change after the first slice and is not part of this design's DOs.
+
+## Release's wiring order (Release decides each step; each WIRE has its own Owner go)
+
+1. controls/C239 and change/C274 on main.
+2. engineering/C64 DO: the composition and the `previous` rule, with fakes for both judges.
+3. release/C232: the advisory slice, five outcomes on a throwaway collector.
+4. The Engineering lane hands its report over, advisory (a `flags.json` row at `advisory`, Engineering's).
+5. Each further lane hands over once its runner returns a report (Testing, Hosting): Workspaces, Acceptance, Hosting, Guard.
+6. release/C228: `hold Act` takes the judge.
+7. The Owner's go per station, advisory to on: Collecting, Integrating, Promoting, then Wiring. Wiring's ratchet is preventive, down only (Kai).
+
+## The map of the open PLANs
+
+| PLAN | Fits | Ask |
+| --- | --- | --- |
+| controls/C239 | the judge, generic, no kind | none |
+| change/C274 | the door for planned | state the phase source (see above); keep `judgeRedAdded` pure |
+| release/C232 | the advisory slice | take `phase`, `previous` and `planned` from the composition; drop its own promotion route rule once the C64 DO lands (Release agreed) |
+| release/C230 | ratchets that end at zero; parked Cases run | T85 "stays a parked known unlisted red" cannot stand: a known red must run next to its defect, or the Case is removed with its WIRE; no parked red stays |
+| defect/C2 | the known list | the list sits next to the defect (`15-defects`), not in a central accept list in the instance; it grows through a PLAN only |
+| hosting/C241 | parked Cases run; empty Hosting list | none; it answers the per-OS question by running on three hosts |
+| engineering/C63 | parked Cases of Engineering | none |
+| engineering/C64 | lanes and `previous` | amended here on the PLAN rule |
+
+## One new Case
+
+T1958 (F261), RED in this PLAN (`.red.mjs`): `engineering/placement/red-path/RED-PATH.md` exists and holds the four kinds each with where it sits and its growth door, the seven flow steps, the phase source, the per-OS rule and the map of PLANs. RED today: the file does not exist. The DO writes the enduring record from this design and removes nothing from it.
+
+## Not here
+
+Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement; another owner's PLAN; the Owner's go on any station. The masterplan is not edited.
+
+## Open for the Owner
+
+1. Whether a promotion re-checks that carried accepted, known and regression ids grew through a PLAN, or trusts the collector.
+2. How a WIRE's own Cases go from red to green (Release: a WIRE has no PLAN, so it carries no red).
+3. Who owns the regression kind.
+4. The phase source and the per-OS id, once Change, Release and Testing have confirmed.
