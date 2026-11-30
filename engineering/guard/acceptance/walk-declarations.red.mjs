@@ -1,5 +1,5 @@
 // Guard RED Cases (guard/T1914 to guard/T1917): the declaration walk and `ask`. The Cases write a small repository in a
-// temporary directory, with a judge as a plain module, and run Guard's own scripts. RED until the DO writes them.
+// temporary directory, with a judge as a plain module that reads its answer from a file, and run Guard's own scripts. RED until the DO writes them.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,7 +17,8 @@ function repo(files, answer = { verdict: "PASS", route: "auto-merge" }) {
   const dir = mkdtempSync(join(tmpdir(), "guard-ask-"));
   dirs.push(dir);
   mkdirSync(join(dir, ".git"));
-  writeFileSync(join(dir, "judge.mjs"), `export const judge = (facts, record) => (${JSON.stringify(answer)});\n`);
+  writeFileSync(join(dir, "answer.json"), JSON.stringify(answer));
+  writeFileSync(join(dir, "judge.mjs"), `import { readFileSync } from "node:fs";\nexport const judge = () => JSON.parse(readFileSync(new URL("answer.json", import.meta.url), "utf8"));\n`);
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(dir, path, ".."), { recursive: true });
     writeFileSync(join(dir, path), text);
