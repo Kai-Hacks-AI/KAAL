@@ -14,13 +14,14 @@ export const tests = ['engineering/F262'];
 export const title = 'one item per source: pinned, drift, outdated with its age, and the census findings, with unreadable files UNKNOWN';
 export async function run() {
   const { fileItems } = await load();
-  // a fake repository: text by `ref:path`, the commit where a path last changed, and the time of a source's last change
+  // a fake repository: text by `ref:path`, the commit where a path last changed, and a source's versions on main since the pin
   const files = { 'pin:src/a.yml': 'A1', 'tip:src/a.yml': 'A1', 'tip:out/a.yml': 'A1',
     'pin:src/b.yml': 'B1', 'tip:src/b.yml': 'B1', 'tip:out/b.yml': 'B-EDITED',
     'pin:src/c.yml': 'C1', 'tip:src/c.yml': 'C2', 'tip:out/c.yml': 'C1',
     'tip:out/orphan.yml': 'O' };
   const io = { list: (dir) => (dir === 'src' ? ['a.yml', 'b.yml', 'c.yml', 'd.yml'] : ['a.yml', 'b.yml', 'c.yml', 'orphan.yml']),
-    readAt: (ref, path) => files[`${ref}:${path}`] ?? null, lastChange: (path) => (path.startsWith('out/') ? 'pin' : { at: '2026-11-20T00:00:00Z' }) };
+    readAt: (ref, path) => files[`${ref}:${path}`] ?? null, lastChange: (path) => 'pin',
+    history: (path) => (path === 'src/c.yml' ? [{ at: '2026-11-20T00:00:00Z', text: 'C2' }] : []) };
   const out = fileItems({ sources: 'src', installed: 'out', ...io, now: '2026-11-30T00:00:00Z', limit: { days: 7 } });
   const byId = new Map(out.items.map((i) => [i.id, i]));
   assert.equal(byId.get('out/a.yml').live.text, byId.get('out/a.yml').pinned.text, 'a: equal everywhere');

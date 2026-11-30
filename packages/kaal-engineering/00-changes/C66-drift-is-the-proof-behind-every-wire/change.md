@@ -17,14 +17,14 @@ DRIFT is Deployed Reality Ignores Filed Truth (Kai, 30 Nov). The filed truth is 
 
 ## What Engineering builds (first slice: installed files)
 
-A module in `engineering/placement/drift/`, `files.mjs`, pure but for the reads it is handed (`readAt(ref, path)`, `lastChange(path)`, `list(dir)`). For each source file under a declared source folder it builds one item for `judgeDriftSet`:
+A module in `engineering/placement/drift/`, `files.mjs`, pure but for the reads it is handed (`readAt(ref, path)`, `lastChange(path)` (the pin of an installed file), `history(path)` (the source's versions on main since the pin, oldest first, each `{at, text}`), `list(dir)`). For each source file under a declared source folder it builds one item for `judgeDriftSet`:
 
 - **id** the installed path.
 - **live** the installed file as it is on the tip of main (workflows run from the default branch), as plain data: its path and its sha-256 and text.
 - **pin** the commit at which the installed file last changed (the WIRE that put it there).
 - **pinned** the source as it stood at that pin; **main** the source at the tip.
 
-Reading it: live equal to pinned and main equal to pinned is `pinned`. An installed file that differs from the source at its pin is `drift` (it was edited after its WIRE). A source that changed on main after the install is `outdated`: "not yet installed". The age is the time since the source's last change on main (`lastChange`), computed here from `since`, `now` and a `limit` (see below), not by the judge. An installed file with no source, or a source with no installed file, is a census finding (live without declaration, declared without live). A removal declared by a WIRE is judged as `wire-judge` judges it (the target is gone and the preimage hash matches) and is not reported as a missing install. The comparison reuses `wire-judge`'s rule (a copy is equal when the text is equal; a move or a removal by sha-256) and adds no second rule: the shared part is one function both call, in a follow-up if it needs moving.
+Reading it: live equal to pinned and main equal to pinned is `pinned`. An installed file that differs from the source at its pin is `drift` (it was edited after its WIRE). A source that changed on main after the install is `outdated`: "not yet installed". The age is the time since the divergence began: the earliest change in the unbroken run of source versions that all differ from the installed file (`history`), so repeated source edits do not reset it and a version equal to the installed file ends the run; computed here from `since`, `now` and a `limit` (see below), not by the judge. An installed file with no source, or a source with no installed file, is a census finding (live without declaration, declared without live). A removal declared by a WIRE is judged as `wire-judge` judges it (the target is gone and the preimage hash matches) and is not reported as a missing install. The comparison reuses `wire-judge`'s rule (a copy is equal when the text is equal; a move or a removal by sha-256) and adds no second rule: the shared part is one function both call, in a follow-up if it needs moving.
 
 Everything goes into the judge as plain data; the judge is injected, as in the red path. No package gains a code dependency on Controls through this.
 
@@ -40,7 +40,7 @@ Everything goes into the judge as plain data; the judge is injected, as in the r
 
 **The pin** (the last commit that changed the installed file) is the WIRE only for wired files; for a hand-installed file it is another commit. That is fine for drift and the report says which it is.
 
-**The age lives in Engineering's composition (Kai, 30 Nov, via Controls).** Controls' judge gets no clock and no `overdue`; it stays as it is. The composition computes the age of a "not yet installed" item from `since` (the time the source last changed on main) and a stated `limit`, with `now` handed in as an input, and reports `{ since, days, overdue }` beside the judge's answer. It is a detective report in the daily run and gates nothing, so it is not a timing-dependent check in the sense of B5 (nothing waits on it and nothing fails on its clock); a clock only decides a label. The limit is data of the instance, set by Release with the schedule.
+**The age lives in Engineering's composition (Kai, 30 Nov, via Controls).** Controls' judge gets no clock and no `overdue`; it stays as it is. The composition computes the age of a "not yet installed" item from `since` (the time the current divergence began) and a stated `limit`, with `now` handed in as an input, and reports `{ since, days, overdue }` beside the judge's answer. It is a detective report in the daily run and gates nothing, so it is not a timing-dependent check in the sense of B5 (nothing waits on it and nothing fails on its clock); a clock only decides a label. The limit is data of the instance, set by Release with the schedule.
 
 ## Detective, read-only, daily
 
@@ -62,6 +62,7 @@ Each is its own PLAN by its owner; none is written by Engineering.
 
 Both RED in this PLAN (`.red.mjs`), one per commit.
 
+- **T1966 (F262, item 3).** Repeated source changes while the installation stays outdated keep the first `since`, so an overdue installation stays overdue; a source version equal to the installed file ends the run and the next difference starts a new one; a source equal to the installed file has no age.
 - **T1961 (F262).** `fileItems` gives, for a source and its installed file: `pinned` data when both are equal at the pin and on main; `drift` data when the installed text differs from the source at its pin; `outdated` data with a `since` when the source changed on main after the install; a census finding for an installed file with no source and for a source with no installed file; and UNKNOWN when a file cannot be read. The judge is a fake that records its inputs.
 - **T1962 (F263).** The module holds no write: it imports no file writer or network module, receives only readers, and names no mode other than `audit`.
 
