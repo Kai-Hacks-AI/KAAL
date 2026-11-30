@@ -33,9 +33,10 @@ const runFixture = (marker) => {
 export async function run() {
   const on = runFixture('1');
   assert.notEqual(on.status, 0, 'with the marker the held Case did not fail the run');
-  assert.match(on.out, new RegExp(`not ok \\d+ - ${HELD.replace(/[.]/g, '\\.')}`), 'with the marker the held Case was not reported as failed');
+  const lines = on.out.split('\n').map((l) => l.trim());
+  assert.ok(lines.some((l) => /^not ok \d+ - /.test(l) && l.includes(HELD)), 'with the marker the held Case was not reported as failed');
   assert.doesNotMatch(on.out, /# SKIP/, 'with the marker a Case was skipped');
-  assert.match(on.out, new RegExp(`\\nok \\d+ - ${FREE.replace(/[.]/g, '\\.')}|\\n    ok \\d+ - ${FREE.replace(/[.]/g, '\\.')}`), 'with the marker the free Case did not pass');
+  assert.ok(lines.some((l) => /^ok \d+ - /.test(l) && l.includes(FREE)), 'with the marker the free Case did not pass');
   for (const marker of [undefined, '', '0', 'true', 'yes']) {
     const off = runFixture(marker);
     assert.equal(off.status, 0, `with the marker ${JSON.stringify(marker)} the run failed`);
