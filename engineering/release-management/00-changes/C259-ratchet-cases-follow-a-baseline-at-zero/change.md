@@ -1,24 +1,22 @@
-# release/C259: the ratchet Cases follow a baseline that reaches zero (prerequisite of the check 2 WIRE)
+# release/C259: a ratchet that reaches zero has ended (prerequisite of the check 2 WIRE)
 
 ## Reason
-Found on 30 Nov by building the check 2 WIRE on fresh `main` after release/C229 and the ledger promoted: the WIRE removes `.github/workflows/lineage-synchronization.yml`, shrinks CTL20 from 1 entry to 0 and CTL36 from 3 to 2, one history line each. The real install judge (`wire-judge.mjs`) accepts exactly those five paths. Running every Case file of release-management, change-isolation and github on that tree, one fails: release/T1523 (C134), `CTL20-gate-verify-triggers: history-without-change`. T1523 takes the first entry of each baseline as the one to remove (`const [gone, ...rest] = baseline`), which for an empty baseline is `undefined`, so the Case cannot judge a ratchet that has reached zero. The release/C229 PLAN said T1522 and T1523 "only follow the baseline and history of the WIRE itself"; that is true of T1522 and not of T1523 once CTL20 empties. The red is observed: T1523 on the WIRE tree. A WIRE changes only its declared files and a red Case may not be skipped, so the Case is amended first, here.
+Found on 30 Nov by building the check 2 WIRE on fresh `main` after release/C229 and the ledger promoted: the WIRE removes `.github/workflows/lineage-synchronization.yml`, shrinks CTL20 from 1 entry to 0 and CTL36 from 3 to 2, one history line each. The real install judge (`wire-judge.mjs`) accepts exactly those five paths. Running every Case file of release-management, change-isolation and github on that tree, one fails: release/T1523 (C134), `CTL20-gate-verify-triggers: history-without-change`. T1523 takes the first entry of each baseline as the one to remove (`const [gone, ...rest] = baseline`), which for an empty baseline is `undefined`. The release/C229 PLAN said T1522 and T1523 "only follow the baseline and history of the WIRE itself"; true of T1522, not of T1523 once CTL20 empties. The red is observed: T1523 on the WIRE tree.
+
+Owner direction (30 Nov, CPO handover): a ratchet that cannot go on because no entry is left is the cue to turn it into a pure preventive control, not to teach the ratchet to live at zero. So this Change does not teach the ratchet library anything about zero. A ratchet at zero has ended: its remaining life is the exit (baseline, history and filter removed, any occurrence fails), which is release/C230's DO and comes right after the WIRE.
 
 ## The contract
-- release/T1523 (C134): for a ratchet whose baseline holds at least one entry it does exactly what it does today. For a ratchet whose baseline is empty it asserts instead what a ratchet at zero must do (the Cases of release/T2022 below), so the Case is green on both sides of the WIRE and still fails when `judgeProgress` fails. Nothing is removed from what it checks; a branch is added for the zero case.
-- release/T2022 (new): `judgeProgress` over a baseline at zero (base `{ baseline: [], history: [<a line ending at 0>] }`): head with no change passes; head with an entry added fails with `baseline-grew`; head with a history line and no change fails with `history-without-change`.
-- No source change: `ratchet.mjs`, both baselines and both histories stay as on `main`. No WIRE, ruleset, flag or workflow.
+- release/T1523 (C134) judges each ratchet that still has an entry exactly as today. A ratchet whose baseline is empty is an ended ratchet: the Case does not judge a shrink of it (there is no entry to take) and says so by name in its title and a comment, pointing at the exit of release/C230. That is the only change to it: one skip, for the empty baseline, applied to the ratchets of the loop (CTL20 and CTL36).
+- Nothing else: `ratchet.mjs`, both baselines and both histories stay as on `main`. No new Case, no WIRE, ruleset, flag or workflow.
 
 ## Equivalent protection
-Nothing is weakened. T1523 keeps every assertion for a non-empty baseline. The zero case gains three assertions that nobody checked before: a ratchet at zero cannot grow and cannot get a history line without a shrink.
+Nothing is weakened. While a baseline holds an entry, T1523 checks everything it checks today; a baseline at zero has nothing left to shrink, and what guards it afterwards is the preventive control it becomes in release/C230 (any occurrence fails). Until that exit lands, the baseline library (`judgeProgress`) still fails growth and a history line without a shrink, as T1120 and T1554 of Controls pin.
 
 ## Carried Cases
-release/T1523 (C134) only, as named. Its expectations for a non-empty baseline do not change. The Cases of release-management, change-isolation and github run before and after; all must pass.
-
-## Cases
-- T2022: as above. It passes today (the library already judges zero correctly); the red of this Change is T1523 on the check 2 WIRE tree, recorded here and in the DO, and the DO shows T1523 green on that tree.
+release/T1523 (C134) only, as named. The Cases of release-management, change-isolation and github run before and after; all must pass.
 
 ## Order
-PLAN, DO and ACT into the collector `kaal/release/ratchet-at-zero`, then SYNC and promotion at the CPO's timing. Then the check 2 WIRE from fresh `main`, alone.
+PLAN, DO and ACT into the collector `kaal/release/ratchet-at-zero`, then SYNC and promotion at the CPO's timing. Then the check 2 WIRE from fresh `main`, alone, then release/C230's DO (CTL20 becomes preventive).
 
 ## Not in this Change
-No WIRE, no baseline or history edit, no change to `ratchet.mjs`, no other Case. The C230 exit at zero (baseline, history, filter) stays C230's DO, after the WIRE.
+No WIRE, no baseline or history edit, no change to `ratchet.mjs`, no new strategy. The exit at zero is C230's.
