@@ -23,6 +23,8 @@ The declaration format, in one folder's `guard.json`:
               { "action": "planned-red", "records": ["planned-red.json"], "judge": { "control": "controls/judgeAllowedRed" } } ] }
 ```
 
+For the merge ask, the judge is Controls' `judgeMergeRoute({ complete, kind, route, policy })` (C229, pure; not on main yet, so referenced by its Change): `policy` is `{ direct: [<kind>, ...] }` and may be carried by the `merge` entry of `guard.json`, `complete: true` only when Guard read every fact, and the verdict maps as PASS to allowed with the route in `allowed`, FAIL `direct-merge-not-allowed` to held, UNKNOWN to cannot judge. For the planned-red ask it is `judgeAllowedRed` (C222). Guard writes neither.
+
 The format is the PLAN's proposal; the DO may rename keys but not change what each part means.
 
 ## Verification
