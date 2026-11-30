@@ -12,11 +12,11 @@
 
 **Who reads them.** Release's entry (`05-src/sync-review/cli.mjs`) reads the flag through the C167 mechanism (`entry-flag.mjs`, the controls library decides the meaning) and the reviewer from the record, both from the base of the pull request as Git data, never from the candidate. Release adapts the entry and T1683 and T1685; this Change does not touch the entry.
 
-**Open for Release:** the places CTL7 and CTL8 run (the stations their records declare; the records declare none today), so the rows can name them. I do not invent them; the DO adds the rows once Release names the places in a PLAN of its own.
+**Places (Release, 30 Nov).** A SYNC runs into `kaal/**`, `hotfix/**` and `wire/**`, never into main, so CTL7 and CTL8 each run at `Collecting`, `Hotfixing` and `Wiring` only. CTL7 (verify Sync) is detective and CTL8 (approve Sync) is preventive at all three. Release declares this in its records in its own PLAN (backlog engineering/release/B7, after the check 5 WIRE). The DO adds six rows: `release/CTL8` and `release/CTL7`, each at the three places. CTL8 starts at `advisory` (today's dry run); CTL7 at `advisory` too, because a detective control reports and Release names no other value.
 
 ## One new Case
 
-T1924 (F256), RED in this PLAN (`.red.mjs`): `flags.json` holds a recognized row for `release/CTL8` named `KAAL_SYNC_APPROVE` in each place the record declares, none of its rows names `KAAL_SYNC_REVIEWER`, and the reviewer record is a whole `kaal-engineering/sync-review@1`.
+T1924 (F256), RED in this PLAN (`.red.mjs`): `flags.json` holds a row for `release/CTL8` named `KAAL_SYNC_APPROVE` at `Collecting`, `Hotfixing` and `Wiring`, each `advisory`, and a recognized row for `release/CTL7` at the same three places, none of its rows names `KAAL_SYNC_REVIEWER`, and the reviewer record is a whole `kaal-engineering/sync-review@1`.
 
 ## Not here
 
