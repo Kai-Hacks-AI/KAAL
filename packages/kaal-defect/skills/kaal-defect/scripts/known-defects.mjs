@@ -115,6 +115,9 @@ export function toFix(tree, records, revision) {
   return g;
 }
 
+/** The shared red-list schema identifier; a plain string, no dependency on Controls. */
+const RED_LIST_SCHEMA = 'kaal-controls/red-list@1';
+
 /**
  * The acceptance of known reds, judged against a discovered tree. `list` is what the caller hands over as the accept list: the shared red-list file `{ schema, entries: [{ id, reference }] }`, where `id` is the Case id and `reference` the Defect id (the kind is the file's name and place, never a field).
  * An accepted entry names a recorded Defect and a Case that points at it and really runs (`T<n>.test.mjs`, never a parked `.red.mjs`). The list is
@@ -123,6 +126,7 @@ export function toFix(tree, records, revision) {
  */
 export function judgeAccepted(list, tree, records = [], revision) {
   if (!list || typeof list !== 'object' || !Array.isArray(list.entries)) return [{ line: 'refused malformed list', ok: false }];
+  if (list.schema !== RED_LIST_SCHEMA) return [{ line: `refused schema ${JSON.stringify(list.schema) ?? 'missing'}`, ok: false }];
   const seen = new Set();
   const out = list.entries.map((raw) => {
     if (!raw || typeof raw.id !== 'string' || typeof raw.reference !== 'string') return { line: `refused malformed ${JSON.stringify(raw)}`, ok: false };
@@ -148,9 +152,9 @@ if (process.argv[1] && process.argv[1].endsWith('known-defects.mjs')) {
   if (a.includes('--list')) { for (const [o, ds] of Object.entries(toFix(tree, records, revision))) console.log(`${o}: ${ds.join(', ')}`); for (const l of incompleteLines(tree)) console.log(l); }
   else for (const l of report(tree, records, revision)) console.log(l);
   if (a.includes('--accepted')) {
-    let list;
-    try { list = JSON.parse((await readFile(opt('--accepted'))).toString('utf8')); } catch (e) { list = null; console.log(`incomplete accepted ${opt('--accepted')} (${e.code ?? 'unreadable'})`); process.exitCode = 2; }
-    if (list) for (const r of judgeAccepted(list, tree, records, revision)) { console.log(r.line); if (!r.ok) process.exitCode = 2; }
+    let list, read = false;
+    try { list = JSON.parse((await readFile(opt('--accepted'))).toString('utf8')); read = true; } catch (e) { list = null; console.log(`incomplete accepted ${opt('--accepted')} (${e.code ?? 'unreadable'})`); process.exitCode = 2; }
+    if (read) for (const r of judgeAccepted(list, tree, records, revision)) { console.log(r.line); if (!r.ok) process.exitCode = 2; }
   }
   if (tree.incomplete.length) process.exitCode = 2; // incomplete discovery is no complete answer; empty output with exit 0 is a verified empty one
 }
