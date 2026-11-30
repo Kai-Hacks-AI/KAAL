@@ -1,7 +1,7 @@
 // The consumer's verification of the installed package (guard/A18, guard/F31–guard/F36, guard/F38–guard/F40):
 // what `npm explore @kaihacksai/kaal-guard -- npm test` runs. It checks the prerequisites, the installed
 // files against the shipped manifest (test/verify.json) and the consumer, runs every loop the package owns
-// against the installed copy (the outer acceptance cases in test/acceptance/ and the inner Code tests in
+// against the installed copy (the inner Code tests in
 // test/unit/), judges each loop, each product identifier's coverage, allocation to the publisher or
 // lack of any Test Case, and each declared applicability, and ends in exactly one result:
 // verified (exit 0), failed (1) or cannot verify (2). It realizes Testing's consumer-verification

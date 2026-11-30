@@ -55,16 +55,15 @@ describe("Architecture conformance", () => {
     assert.deepEqual(Object.keys(manifest.bin ?? {}), ["kaal-guard"], "the package's command is kaal-guard");
     for (const field of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
       const kaal = Object.keys(manifest[field] ?? {}).filter((n) => /^(@[^/]+\/)?kaal-/.test(n));
-      assert.deepEqual(kaal, field === "dependencies" ? [HOSTING.name] : [], `${field} names a KAAL element other than Hosting in dependencies`);
+      assert.deepEqual(kaal, [], `${field} names a KAAL element`);
     }
-    assert.equal(manifest.dependencies?.[HOSTING.name], HOSTING.version, "Hosting is not declared at its exact version");
     assert.ok(!manifest.bundleDependencies && !manifest.bundledDependencies, "the package bundles dependencies");
     const engineering = ["engineering", ""].join("/");
     const engine = [".kaal", ""].join("/");
     for (const f of files(PACKAGE)) {
       const text = readFileSync(join(PACKAGE, f), "utf8");
-      // Hosting is imported by the shipped test harness and by nothing else (bin/ and lib/ import no KAAL element).
-      if (/\.(mjs|js|cjs)$/.test(f)) for (const s of specifiers(text)) assert.ok(!/^(@[^/]+\/)?kaal-/.test(s) || s === NAME || s.startsWith(`${NAME}/`) || (s === HOSTING.name && f === "test/acceptance/harness.mjs"), `${f} imports ${s}`);
+      // The package imports no KAAL element, Hosting included: its acceptance harness is Engineering's (guard/C236).
+      if (/\.(mjs|js|cjs)$/.test(f)) for (const s of specifiers(text)) assert.ok(!/^(@[^/]+\/)?kaal-/.test(s) || s === NAME || s.startsWith(`${NAME}/`), `${f} imports ${s}`);
       assert.ok(!text.includes(engineering), `${f} references an Engineering path`);
       // The .kaal namespace is not a KAAL Engine (guard/F1): only Guard's own config and state directories in it are allowed.
       const own = text.replaceAll(`${engine}config/guard`, "").replaceAll(`${engine}state/guard`, "");

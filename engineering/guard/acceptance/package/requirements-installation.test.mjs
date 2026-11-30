@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
-import { CONFIG, consumer, declaration, exec, HOSTING, NAME, RECORD, sha256, SKILL, verdicts } from "./harness.mjs";
+import { CONFIG, consumer, declaration, exec, NAME, RECORD, sha256, SKILL, verdicts } from "./harness.mjs";
 import { exit, given, state, hooksPath, snapshot, LOUD, extra, named, link, cannotJudge } from "./requirements-support.mjs";
 
 // guard/T45–guard/T59 are planned in guard/C12 and written in guard/C13, before any code. They run like every
@@ -29,7 +29,7 @@ describe("guard/F19 [guard/I7] Guard's Skill", () => {
       assert.doesNotMatch(body, /\bKAAL\b|Kai-Hacks-AI/, `${f} names a particular consumer`);
     }
     const manifest = JSON.parse(readFileSync(join(c.dir, "node_modules", ...NAME.split("/"), "package.json"), "utf8"));
-    assert.deepEqual(Object.keys(manifest.dependencies ?? {}), [HOSTING.name], "the Skill brought a runtime dependency beyond the declared Hosting (guard/N11)");
+    assert.deepEqual(Object.keys(manifest.dependencies ?? {}), [], "the Skill brought a runtime dependency (guard/N11)");
   });
 });
 

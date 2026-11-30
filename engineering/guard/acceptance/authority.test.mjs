@@ -3,7 +3,7 @@
 // and each exactly once. Planned in guard/C102; written in guard/C103.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -94,7 +94,7 @@ function audit({ product, engineering, cited }) {
 
 /** The identifiers the titles of the delivered cases cite. */
 function cited() {
-  const dir = join(PRODUCT, "test/acceptance");
+  const dir = resolve(dirname(fileURLToPath(import.meta.url)), "package");
   const ids = new Set();
   for (const file of readdirSync(dir).filter((f) => f.endsWith(".test.mjs"))) {
     for (const m of readFileSync(join(dir, file), "utf8").matchAll(/\b(?:describe|it|test)\(\s*"([^"]*)"/g)) {

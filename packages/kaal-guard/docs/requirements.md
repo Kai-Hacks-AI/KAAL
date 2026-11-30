@@ -193,7 +193,7 @@ When Core manages the installation, Core's installation record holds the same fa
 A consumer can verify the installed package with one command. Before `0.0.4`, the package kept a `test` script but shipped no tests, so `npm explore @kaihacksai/kaal-guard -- npm test` ran 0 tests and exited 0: a false green, which guard/F31–guard/F36 remove.
 
 - **guard/F31** [guard/I8] **Delivered cases.**
-  - **What ships.** The package ships its outer acceptance cases (`test/acceptance/`, with their harness) and a verification entry. Its inner Code tests ship from guard/F39 on. The Test Cases of the verification itself do not ship, so a delivered run never verifies its own verifier; the publisher runs them before each release.
+  - **What ships.** The package ships its inner Code tests and a verification entry. Its outer acceptance cases, with their harness, are the publisher's and do not ship: the identifiers they check are allocated to the publisher's Engineering Test Plan one by one (guard/F38), so a consumer needs no other KAAL element installed to verify. The Test Cases of the verification itself do not ship, so a delivered run never verifies its own verifier; the publisher runs them before each release.
   - **Inventory.** The entry declares the inventory of the delivered cases by name, so a case that did not run is detected.
   - **Package under test.** The cases exercise the installed copy as their package under test. The harness resolves that as its own package directory, which, once installed, is the installed copy.
 
@@ -285,7 +285,7 @@ The package carries its complete consumer-facing specification and its Test Case
 
 - **guard/N4** [guard/I2, guard/I5] Every fail or cannot-judge verdict says what to do next.
 
-- **guard/N6** [guard/I5] The Embed package depends on no other KAAL element but `@kaihacksai/kaal-hosting`, which it declares as a runtime dependency at the exact version `0.0.1` and imports only in the test harness it ships (`test/acceptance/harness.mjs`), never in `bin/` or `lib/`. It is published to npm as `@kaihacksai/kaal-guard`, under the Owner's npm scope, first as `@kaihacksai/kaal-guard@0.0.1`. Its command is `kaal-guard`. It is published only with the Owner's authorization.
+- **guard/N6** [guard/I5] The Embed package depends on no other KAAL element: it declares none, as a dependency of any kind, and imports none, in `bin/`, `lib/`, `skills/` or its tests. It is published to npm as `@kaihacksai/kaal-guard`, under the Owner's npm scope, first as `@kaihacksai/kaal-guard@0.0.1`. Its command is `kaal-guard`. It is published only with the Owner's authorization.
   - **The package's own tests.** The package's own test files pass on Node 24, run from the package, and none of a retired suite runs. The package's `npm test` is the consumer's verification (guard/F32).
 
 - **guard/N10** [guard/I7] The Skill has one canonical source, `skills/kaal-guard/` in the package, and one standalone deployment, `.agents/skills/kaal-guard/`. Which further deployments and instruction pointers a repository needs is decided only by Core's Agent Realization, when Core manages the installation. As documented: Codex discovers `.agents/skills/` ([docs](https://learn.chatgpt.com/docs/build-skills)), Claude Code discovers natively only `.claude/skills/` ([docs](https://code.claude.com/docs/en/skills)), and GitHub Copilot discovers both ([docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-skills)). Standalone, Claude Code reaches the Skill through instruction-based access (guard/F24).

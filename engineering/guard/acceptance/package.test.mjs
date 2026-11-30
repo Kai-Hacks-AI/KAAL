@@ -419,7 +419,7 @@ describe("guard/I8 consumer verification of the installed package", { timeout: 3
     const { first } = whole();
     const s = observed(t, "the whole delivered suite, first run", first);
     assert.equal(s.result, "verified", `the whole suite gave ${s.result}: ${JSON.stringify(s.causes)}`);
-    assert.deepEqual(Object.keys(s.loops ?? {}).sort(), ["Architecture", "Code", "Intent", "Requirements"], `the summary does not account for the four loops: ${JSON.stringify(Object.keys(s.loops ?? {}))}`);
+    assert.deepEqual(Object.keys(s.loops ?? {}).sort(), ["Code"], `the summary does not account for the one delivered loop: ${JSON.stringify(Object.keys(s.loops ?? {}))}`);
     for (const [loop, l] of Object.entries(s.loops)) {
       t.diagnostic(`observed on ${process.platform}: the ${loop} loop executed ${l.executed} of ${l.declared} cases`);
       assert.ok(l.executed > 0, `the ${loop} loop executed no case`);
@@ -496,12 +496,10 @@ describe("guard/I8 consumer verification of the installed package", { timeout: 3
     t.diagnostic(`observed on ${process.platform}: the whole delivered suite and one delivered case left ${leftover.map((l) => l.length).join(" and ")} entries in their temporary directories: ${JSON.stringify(leftover.map((l) => l.slice(0, 8)))}`);
     assert.deepEqual(leftover, [[], []], "a passing run left entries in its temporary directory");
 
-    // A delivered case that makes a fixture with the delivered harness, then fails.
+    // A delivered case that makes a fixture in the temporary directory, then fails.
     const c = consumer();
-    const harness = readFileSync(join(c.installed, "test", "acceptance", "harness.mjs"));
     const name = `${MINI} > guard/T0 makes a fixture, then fails`;
-    reduce(c, `import { it } from "node:test";\nimport { consumer } from "./harness.mjs";\nit("guard/T0 makes a fixture, then fails", () => {\n  consumer({ install: false });\n  throw new Error("planted to fail");\n});\n`, [name]);
-    writeFileSync(join(c.installed, "test", "acceptance", "harness.mjs"), harness);
+    reduce(c, `import { it } from "node:test";\nimport { mkdtempSync, rmSync } from "node:fs";\nimport { tmpdir } from "node:os";\nimport { join } from "node:path";\nit("guard/T0 makes a fixture, then fails", () => {\n  const d = mkdtempSync(join(tmpdir(), "kaal-guard-planted-"));\n  try {\n    throw new Error("planted to fail");\n  } finally {\n    rmSync(d, { recursive: true });\n  }\n});\n`, [name]);
     rewrite(c, () => {});
     const tmp = scratch("kaal-guard-verify-tmp-");
     const r = c.verify(temporary(tmp));
