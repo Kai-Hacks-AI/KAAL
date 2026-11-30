@@ -1,0 +1,58 @@
+// engineering/F262, F263, F264: drift compares installed files with their sources on main.
+// It is handed readers only. It writes nothing and calls nothing; its one mode is audit.
+// Layer 1, compareFiles: one finding per path over local text. Layer 2, fileItems: the plain data
+// for Controls' injected drift judge, plus the age of a source that waits for its install.
+
+const DAY = 86_400_000;
+
+// A reader that fails, or finds nothing where a file is expected, is an unreadable path.
+const tryRead = (read, ...args) => {
+  try { const text = read(...args); return typeof text === 'string' ? text : null; } catch { return null; }
+};
+
+/** Layer 1. One `{ path, state }` per pair: same, differs, missing (no installed file) or unreadable. */
+export function compareFiles({ pairs, read }) {
+  return pairs.map(({ source, target }) => {
+    let src, dst;
+    try { src = read(source); dst = read(target); } catch { return { path: target, state: 'unreadable' }; }
+    if (typeof src !== 'string') return { path: target, state: 'unreadable' };
+    if (dst === null || dst === undefined) return { path: target, state: 'missing' };
+    if (typeof dst !== 'string') return { path: target, state: 'unreadable' };
+    return { path: target, state: src === dst ? 'same' : 'differs' };
+  });
+}
+
+// The start of the current divergence: the earliest version in the unbroken trailing run of
+// source versions that all differ from the installed text. A version equal to it ends the run.
+const divergenceStart = (versions, liveText) => {
+  let start;
+  for (let i = versions.length - 1; i >= 0 && versions[i].text !== liveText; i--) start = versions[i].at;
+  return start;
+};
+
+/** Layer 2. Plain items for the injected judge, the census findings and the age of each outdated item. */
+export function fileItems({ sources, installed, list, readAt, lastChange, history, now, limit }) {
+  const items = [], declared = [], scans = [], unknown = [], ages = {};
+  let srcNames, instNames;
+  try { srcNames = list(sources); instNames = list(installed); } catch { return { items, declared, scans, ages, unknown: [sources, installed] }; }
+  for (const name of srcNames) {
+    const src = `${sources}/${name}`, dst = `${installed}/${name}`;
+    if (!instNames.includes(name)) { declared.push(dst); continue; }
+    let pin, live, pinned, main;
+    try { pin = lastChange(dst); live = tryRead(readAt, 'tip', dst); pinned = tryRead(readAt, pin, src); main = tryRead(readAt, 'tip', src); } catch { live = null; }
+    if (live === null || pinned === null || main === null) { unknown.push(dst); continue; }
+    const item = { id: dst, pin, live: { path: dst, text: live }, pinned: { path: src, text: pinned }, main: { path: src, text: main } };
+    // "not yet installed": the install is as it was wired, the source has moved on
+    if (live === pinned && main !== live) {
+      const since = divergenceStart(history(src) ?? [], live);
+      if (since !== undefined) {
+        item.since = since;
+        const days = Math.floor((Date.parse(now) - Date.parse(since)) / DAY);
+        ages[dst] = { since, days, overdue: days > limit.days };
+      }
+    }
+    items.push(item);
+  }
+  for (const name of instNames) if (!srcNames.includes(name)) scans.push(`${installed}/${name}`);
+  return { items, declared, scans, ages, unknown: unknown.length ? unknown : undefined };
+}
