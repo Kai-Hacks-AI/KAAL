@@ -12,17 +12,17 @@ It already runs on Controls' generic ratchet over findings (`judge-run --mode ra
 ## The 16 parked `.red.mjs` Cases (never run, so never observed)
 Run by hand against `main` on 30 Nov, each Case answers by itself; the decision follows the answer.
 - **12 pass today.** They are delivered and only parked: release/T283 (C27), T81 and T84 (C5), T72 (I4), T73, T74, T75 (F7 to F9), T76, T77, T78, T79, T80 (the A24 tree). They are not red, so they need no ratchet and no kind. The DO renames them to `.test.mjs`, content unchanged, so a lane runs them; any that fails when run in the lanes is held back and named in a PLAN amendment, never edited.
-- **T1123 (CTL19, release/I50: no workflow uses `pull_request_target`)** is red until the check 2 WIRE lands, then green. It stays parked until then and is renamed in the DO that follows the WIRE. It never needs a red entry.
+- **T1123 (CTL19, release/I50: no workflow uses `pull_request_target`)** is red until the check 2 WIRE lands, then green. It stays parked only until then (it is never observed, never listed) and is renamed in the DO that follows the WIRE.
 - **T85, T86 (C5 gaps G25, G26) and T583 (C48 gap G71)** are red today and are not about the 2 December delivery:
   - T583 (a real merge-queue run recorded in `acceptance.md`): closed by recording the run, a record only. Release does it in the DO; a promotion has gone through the merge queue with the check.
-  - T85 (the old workflow `dependency-review.yml` still present): a pending removal WIRE of that installed file, under its own go, after the check 2 and check 5 work. Until then it stays a parked, known, unlisted red; it becomes an observed red Case under the "known" control of its owner only when that control exists, and is renamed green by the removal WIRE's source Change.
-  - T86 (a replay of `transition.md` is absent): the replay was meant as the equivalence evidence of the swap; the soak ledgers (`evidence/check-*.md`) now hold it from the run history. The Case is **dropped** with a line in this Change's retro naming where its claim is met. This is the one weakening this PLAN proposes; it is the Owner's to refuse.
-Net after the DO: 12 Cases run green, T583 runs green, T1123 and T85 are the only parked ones, T86 is dropped.
+  - T85 (the old workflow `dependency-review.yml` still present): a parked file is never observed, and a known red must run next to its defect or leave with its WIRE, so T85 cannot stay parked and unlisted. It is **dropped** here, and the removal of `dependency-review.yml` becomes backlog B11 (a WIRE under its own Owner go) whose own source Change writes a fresh Case, red first. This is a second weakening, small: the claim moves to the Change that will deliver it.
+  - T86 (a replay of `transition.md` is absent): the replay was meant as the equivalence evidence of the swap; the soak ledgers (`evidence/check-*.md`) now hold it from the run history. The Case is **dropped** with a line in this Change's retro naming where its claim is met. The two drops (T85, T86) are the weakenings this PLAN proposes; they are the Owner's to refuse.
+Net after the DO: 12 Cases run green, T583 runs green, T1123 is the only parked one (until the check 2 WIRE lands, then it is renamed in the DO that follows it, and it is never listed), T85 and T86 are dropped.
 
 ## Cases (executable drafts, RED today)
 - T1925: CTL20 is a plain control: no `baseline.json` or filter, its record has no `strategy: ratchet`. Red: it is a ratchet with one entry. Green only after the check 2 WIRE; the DO waits for it.
 - T1926: CTL36's record states it stays a findings ratchet over `judge-run` and ends when the last workflow is renamed (no red-Case shape). Red: the record says nothing of the move.
-- T1927: no `.red.mjs` Case remains in release-management except T85 and T1123 (named). Red: 16 parked.
+- T1927: no `.red.mjs` Case remains in release-management except T1123 (named). Red: 16 parked.
 
 ## DO
 After C239 is on `main` (for the record of the decision) and the check 2 WIRE has landed: the CTL20 exit; the 12 renames; the T583 record; the retro line for T86; the CTL36 record text. Run the Cases before and after.
