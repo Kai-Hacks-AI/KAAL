@@ -157,7 +157,7 @@ export async function approveJudged(env, deps = realDeps()) {
   if (answer.decision !== 'approve') { deps.out('approval', 'skipped'); return 0; }
   if (env.KAAL_SYNC_APPROVE !== 'on') { deps.out('approval', 'would-approve'); return 0; }
   try {
-    await hosting.postReview({ revision: facts.head.sha, event: 'APPROVE' }, { grant });
+    await hosting.postReview(env.KAAL_REPO, Number(env.KAAL_PR), { revision: facts.head.sha, event: 'APPROVE' }, { grant });
     deps.out('approval', 'approved');
     return 0;
   } catch (e) { deps.out('approval', 'refused'); deps.error('approve Sync: the approval was refused', String(e?.message ?? e).slice(0, 200)); return 1; }
