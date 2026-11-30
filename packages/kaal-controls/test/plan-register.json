@@ -1,4 +1,13 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": []
+  "expected": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F254-the-strategy-file-states-promise-strategies-and-limits/T1930.test.mjs",
+      "reference": "controls/C234"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F254-the-strategy-file-states-promise-strategies-and-limits/T1931.test.mjs",
+      "reference": "controls/C234"
+    }
+  ]
 }
