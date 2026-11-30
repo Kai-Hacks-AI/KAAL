@@ -1,0 +1,61 @@
+# C64 change
+
+## Design
+
+### (a) Lanes hand observations, not exit codes
+
+One pure adapter, `observe(report) -> { complete, observed }`, in `engineering/placement/lane/`. `report` is what Testing's runner already returns (`runCases`: `report.execution.complete`, and for each test an `id` and an `actual`). `observed` is a list of `{ id, state }`, `state` one of RED, GREEN, UNKNOWN as `judgeRedRatchet` requires; a Case that did not run to its assertion stays UNKNOWN, an incomplete run gives `complete: false`. The adapter judges nothing and knows no allowance. The Case id is the id Testing already gives (the placement lane's `caseOf`); the DO keeps ids unique within a run and reports a duplicate as it is, so the judge answers UNKNOWN.
+
+The composition, one module in Engineering, is `compose(report, { baseline, previous, judgeRedRatchet })`: it calls `observe`, passes the four inputs to the judge it is handed (injected, as Release's `hold Act` takes it; no KAAL-to-KAAL dependency) and returns the judge's answer unchanged. It fails closed when the judge is absent.
+
+**First slice, the Engineering lane only.** The placement lane already holds a report and the planned reds of the Change records, so it is the one lane that can hand over now: `baseline` is the planned ids (`planned-red.json` of every open Change, as `changesOf` reads them). The other lanes pass an empty `baseline` once they hand a report over, so a run with no red is PASS exactly as the exit code says, and any red or UNKNOWN is blocked. They cannot hand over until their runner returns a report: Workspaces and Acceptance go through `evidence.mjs`, Hosting and Guard through their own commands. That is Testing's exit-code work (testing/C85, blocked on Release B6) and Hosting's, not decided here; this Change names the dependency and does not build it.
+
+Whether the verdict blocks or only reports is Release's slice and the Owner's go. This composition returns the verdict and never exits on it.
+
+### (b) What `previous` is
+
+`previous` is the baseline of the pull request's base as Git data, never read from the head. `baseline` is the head's. `judgeRedRatchet` calls growth `baseline` minus `previous`. The composition builds `previous` by the kind of pull request:
+
+| Kind | `previous` | Why |
+| --- | --- | --- |
+| ordinary (DO, ACT, hotfix, WIRE) | the base tip's baseline | red only goes down |
+| PLAN (and PLAN amendment) | the base tip's baseline plus the ids this pull request adds (the head's list minus the base's), only when Change's judge (`judgeRedAdded`, change/C274, injected) answers PASS for the phase | the one phase where red may grow; Change's judge names no ids and takes the phase as an input, so Engineering computes the added ids and Change judges whether the phase may add them (the phase source is open, see engineering/C65) |
+| SYNC (a merge of main, or of a collector, into a collector, hotfix or wire branch) | the union of the base tip's baseline and the source tip's baseline | each side was already approved where it landed; a red in the merge that is on neither side is growth and blocks |
+| promotion (collector into main) | the base tip's baseline (main) plus the collector's accepted, known and regression ids; never its planned ids | those three kinds grew through a PLAN and sit next to their control, defect or element, so main takes them; planned never reaches main |
+
+**Zero planned red on a promotion (Kai).** A red may go into a collector and never into main. So a promotion also requires the head's planned baseline to be empty: the answer of the composition for a promotion is blocked, with reason `planned-red-on-promotion`, whenever the head holds any planned id, whatever `previous` says. A collector with any planned red cannot promote. The ratchet itself never learns this; it is the composition's rule for the kind.
+
+The kind of a pull request comes from Git data of the pull request (the base ref and whether the head is a merge commit whose second parent is the source), not from its title or body. Whether a phase may add is Change's answer. Where the kind cannot be established, the composition answers UNKNOWN and blocks.
+
+### Where each kind sits (Kai, 30 Nov)
+
+Every `<kind>-red.json` grows only through a PLAN. `baseline` is the union of the lists of the four kinds, each read where it sits:
+
+- **planned** sits in the Change folder (`planned-red.json`) and never reaches main.
+- **accepted** sits next to its control and grows through a PLAN.
+- **known** sits next to its defect (`15-defects`) and grows through a PLAN.
+- **regression** is found in a Change, accepted with the strictest bar, then moved to the element it concerns. While it is in the Change folder it counts as planned, so it cannot promote until it has moved.
+
+The first slice reads only the planned lists. The other three are read by the same composition once each owner's control hands its list over; where they sit is the owner's, and this Change reads no list that is not handed to it.
+
+### Open questions, not decided here
+
+1. **Decided (Kai, 30 Nov): a promotion does not re-check carried ids.** "Past is past, we fall forward." The table lets main take the collector's accepted, known and regression ids as they are, because the collector's own pull requests were judged one by one.
+2. (Closed, Kai 30 Nov) The WIRE question is dropped: the source Change owns the red-first Cases, a WIRE installs what main already holds, and drift verifies the installation. No WIRE carries red. See engineering/C65.
+3. **Who sets the blocking switch** per lane (`flags.json` row or Release's route). Engineering owns `flags.json`; Release owns the slice. Not before the Owner's go.
+
+## Three new Cases
+
+All three are RED in this PLAN (`.red.mjs`), one per commit.
+
+- **T1955 (F258).** `observe` maps a report to `{ complete, observed }`: an incomplete execution gives `complete: false`; a Case that did not run to its assertion is UNKNOWN; RED and GREEN stay as they are; and `compose` returns the judge's answer unchanged and answers blocked when no judge is handed over.
+- **T1956 (F259).** `previousBaseline` for each kind: ordinary is the base's baseline; PLAN is the base's plus the ids this pull request adds, which Engineering computes by comparing the head's entries with the base's by id and reference (a new entry, or an entry whose reference changed, is added), and only when Change's judge passes the phase (Change's judge authorises the phase and returns no ids); SYNC is the union of both sides and an id on neither side is growth; promotion is main's baseline plus the collector's accepted, known and regression ids, never planned; an unestablished kind is UNKNOWN.
+- **T1957 (F260).** A promotion whose head lists any planned id is blocked with `planned-red-on-promotion`, and the same promotion with an empty planned list passes when it only shrinks.
+
+## Not here
+
+Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement. Release's `sliceExit` (C232) and `hold Act` (C228) are Release's; they read the composed pieces from this module by injection after the DO. Controls' judge is not changed. Change's PLAN judge (change/C274) is not written here.
+
+## Order
+
+The DO needs controls/C239 and change/C274 on main to import nothing from them (both arrive by injection), so the DO can run in the collector before they land, with fakes for the judges in the Cases. Nothing before 2 Dec is promoted.
