@@ -2,7 +2,7 @@
   "schema": "kaal-change/planned-red@1",
   "entries": [
     {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/N8-skill-is-setup-agnostic/T2026.test.mjs",
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F263-the-skill-runs-no-git/T2026.test.mjs",
       "reference": "controls/C261"
     }
   ]

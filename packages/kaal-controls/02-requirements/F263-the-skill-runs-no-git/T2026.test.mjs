@@ -1,4 +1,4 @@
-// Case controls/T2026 tests: controls/N8
+// Case controls/T2026 tests: controls/F263
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 let pkg = dirname(fileURLToPath(import.meta.url));
 while (!existsSync(join(pkg, 'package.json'))) pkg = dirname(pkg);
 export const id = 'controls/T2026';
-export const tests = ['controls/N8'];
+export const tests = ['controls/F263'];
 export const title = 'the Skill scripts run no git: no script imports child_process or starts a process, the registry shim is gone, and the registry library still answers from injected files';
 const files = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : [p]; });
 export async function run() {
