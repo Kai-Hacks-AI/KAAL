@@ -13,6 +13,7 @@ export async function run() {
   assert.equal(newestEventDecides(text), true, 'an older event\'s run can finish after a newer one and leave its failure as the verdict');
   assert.equal(autoMergeReadAtRun(text), true, 'the auto-merge method is not read from the pull request when the run judges');
   assert.equal(autoMergeFromEvent(text), false, 'the verdict judges the auto-merge method the event carried');
+  assert.match(text, /^\s+group: branching-plain-\$\{\{ github\.event\.pull_request\.number \}\}\s*$/m, 'the group must name the plain workflow: a group is shared across workflows, and the legacy group would cancel the required run');
   const code = text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
   for (const name of ['Branching: freshness (plain pull_request)', 'Branching: synchronization (plain pull_request)', 'Branching: auto-merge (plain pull_request)']) assert.ok(code.includes(`name: "${name}"`), `the entry ${name} is gone`);
   assert.match(code, /^\s+name: Branching$/m);
