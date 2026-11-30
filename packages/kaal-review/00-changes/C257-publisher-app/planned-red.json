@@ -8,6 +8,10 @@
     {
       "id": "test/cases.test.mjs > Cases > 02-requirements/F42-publisher-authority/T2016.test.mjs",
       "reference": "review/C257"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F42-publisher-authority/T2017.test.mjs",
+      "reference": "review/C257"
     }
   ]
 }
