@@ -22,10 +22,22 @@ What `main` has (read 30 Nov): `readCase` reads `id` and `tests` from a Case fil
 
 ## Boundary with the other capabilities
 
-- **Testing** owns the declaration form, the list of Cases that apply, and the platform fact in its documents. It does not decide which platforms matter, where a Case runs or whether a run on one platform is enough.
-- **Engineering** places the operating-system matrix from the declarations and runs the Linux-only trial (the trial's follow-up owner). The trial's evidence, that a Linux-only run found nothing the three-platform history found, is a comparison of reports that this Change makes possible and Engineering performs.
-- **Release** owns how often the operating-system lanes run, the path filter, the nightly backstop and which routes may skip them. Nothing here changes a lane, a gate or a route.
-- **Hosting** keeps its portability facts table and its four `applicability.platforms` declarations; moving them to the Case form is Hosting's later and separate choice. This Change does not touch Hosting.
+Linux, Windows and macOS are equal supported platforms. Nothing here makes one of them the default or the host: a Case that declares nothing needs all of them, and the declaration is the actual set of platforms the Case needs, not "Linux or host".
+
+- **Testing** owns the Case declarations, which Cases apply to a platform, and the verdicts. It states the platform a run happened on and what did not apply to it. It does not decide which platforms matter for a change, where a Case runs or whether a run on one platform is enough.
+- **Hosting** supplies the OS-specific execution for all capabilities: running a Case's test on a real Linux, Windows or macOS is Hosting's ability, for every capability, not a Testing or an Engineering one. Hosting keeps its portability facts table and its four `applicability.platforms` declarations; moving them to the Case form is Hosting's later and separate choice. This Change does not touch Hosting.
+- **Engineering** places the matrix from the declarations (record `engineering/placement/os-need.json`, #3342) and classifies existing files; it does not own OS-matrix execution. Its record keeps the classification rationale apart from the evidence confidence (`estimated` or `observed`), as #3342 does. The comparison of reports that shows a Linux-only run found nothing a three-platform run found is made possible here and performed by Engineering.
+- **Release** owns how often the operating-system lanes run, the path filter, any scheduled run and which routes may skip a lane. Nothing here changes a lane, a gate, a route or a schedule.
+
+## Offloading, and what daily results are
+
+The opportunity this Change keeps open, as direction only: change-relevant standing tests run through Hosting on the platforms a change needs (`casesFor` gives that set), and a daily complete inspection runs every Case on all three platforms, which catches drift and undeclared platform dependencies (a Case declaring `linux` that fails on Windows is a finding for the next declaration). That may lower the cost per change without lowering assurance. Testing's part is only the documents: each run report names its platform, and each observation lists in `evidence.notApplicable` what it left out, so a complete inspection is a run whose notApplicable is empty on every platform.
+
+A daily green result is assurance. It is not promotion authorisation: promotion evidence must stay relevant to the change, and Testing's documents never say "green yesterday, therefore fine" (I3, Testing decides nothing). No CI, ruleset, schedule, WIRE or implementation change comes from this PLAN, before the 2 December delivery or in its DO; the schedule and the lanes are Release's, the execution is Hosting's, the placement is Engineering's (#3342).
+
+## Applicability is never silent
+
+Narrowing is always visible. Undeclared applicability means all platforms. Invalid applicability is a finding (`invalid-platforms`) and means all platforms. A Case that does not apply to the platform of a report is listed with its declared platforms in `evidence.notApplicable`; it is never dropped without a trace and never marked as passed.
 
 ## Design questions
 
