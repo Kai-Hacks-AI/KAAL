@@ -28,3 +28,7 @@ Reading history, naming actors, creating or changing an App, credentials, permis
 ## Order
 
 Behind the delivery promotions. It does not depend on another Controls Change.
+
+## DO evidence
+
+Added `scripts/trusted-steps.mjs` (pure, no import), `references/trusted-steps.md` and the link line in `adapter.md`. T1839 to T1841 are GREEN, and their entries left `planned-red.json` and the temporary mirror together. The package lane is GREEN. No Case changed after the PLAN, and no workflow, ruleset, flag, App or other package was touched.

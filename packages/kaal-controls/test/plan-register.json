@@ -1,17 +1,4 @@
 {
   "schema": "kaal-testing/expected-failures@1",
-  "expected": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F247-trusted-steps-are-judged-from-declared-actors/T1839.test.mjs",
-      "reference": "controls/C188"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F247-trusted-steps-are-judged-from-declared-actors/T1840.test.mjs",
-      "reference": "controls/C188"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F247-trusted-steps-are-judged-from-declared-actors/T1841.test.mjs",
-      "reference": "controls/C188"
-    }
-  ]
+  "expected": []
 }
