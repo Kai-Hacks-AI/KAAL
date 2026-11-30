@@ -8,7 +8,7 @@ DRIFT is Deployed Reality Ignores Filed Truth (Kai, 30 Nov). The filed truth is 
 
 | Piece | Owner | What exists today (observed) | What this design asks |
 | --- | --- | --- | --- |
-| The judge | Controls | `judgeDrift` and `judgeDriftSet` with modes pinned, audit and correcting, states pinned, drift, outdated and unknown, and a census of live items against declared ones; pure, dependency-free; in the collector `kaal/controls/drift` (C187), not on main | reaches main; adds the age: an outdated state older than a stated limit is reported `overdue` (controls' own Change) |
+| The judge | Controls | `judgeDrift` and `judgeDriftSet` with modes pinned, audit and correcting, states pinned, drift, outdated and unknown, and a census of live items against declared ones; pure, dependency-free; in the collector `kaal/controls/drift` (C187), not on main | reaches main; no clock is added to it (the age is Engineering's) |
 | Filed truth for files | Release | `05-src/wiring/workflows/` and `hooks/` hold the sources; `A67-delivery-locations` declares which roots are wirable | declare in A67 the one mapping from a source folder to its installed folder (`wiring/workflows/<name>` to `.github/workflows/<name>`), as data |
 | The comparison, composed | Engineering | none; `wire-judge.mjs` is the install judge at merge | this Change: reads the sources and the installed files, hands plain data to the injected judge |
 | Running it | Guard | the Operations audit run is Guard's C235; Guard answers from repository files | the audit run subscribes the drift control and runs it in `audit` mode; Guard never judges, holds no allowance, acts nothing |
@@ -24,7 +24,7 @@ A module in `engineering/placement/drift/`, `files.mjs`, pure but for the reads 
 - **pin** the commit at which the installed file last changed (the WIRE that put it there).
 - **pinned** the source as it stood at that pin; **main** the source at the tip.
 
-Reading it: live equal to pinned and main equal to pinned is `pinned`. An installed file that differs from the source at its pin is `drift` (it was edited after its WIRE). A source that changed on main after the install is `outdated`: "not yet installed". The age is the time since the source's last change on main (`lastChange`), handed on as `since` for Controls' `overdue`. An installed file with no source, or a source with no installed file, is a census finding (live without declaration, declared without live). A removal declared by a WIRE is judged as `wire-judge` judges it (the target is gone and the preimage hash matches) and is not reported as a missing install. The comparison reuses `wire-judge`'s rule (a copy is equal when the text is equal; a move or a removal by sha-256) and adds no second rule: the shared part is one function both call, in a follow-up if it needs moving.
+Reading it: live equal to pinned and main equal to pinned is `pinned`. An installed file that differs from the source at its pin is `drift` (it was edited after its WIRE). A source that changed on main after the install is `outdated`: "not yet installed". The age is the time since the source's last change on main (`lastChange`), computed here from `since`, `now` and a `limit` (see below), not by the judge. An installed file with no source, or a source with no installed file, is a census finding (live without declaration, declared without live). A removal declared by a WIRE is judged as `wire-judge` judges it (the target is gone and the preimage hash matches) and is not reported as a missing install. The comparison reuses `wire-judge`'s rule (a copy is equal when the text is equal; a move or a removal by sha-256) and adds no second rule: the shared part is one function both call, in a follow-up if it needs moving.
 
 Everything goes into the judge as plain data; the judge is injected, as in the red path. No package gains a code dependency on Controls through this.
 
@@ -40,7 +40,7 @@ Everything goes into the judge as plain data; the judge is injected, as in the r
 
 **The pin** (the last commit that changed the installed file) is the WIRE only for wired files; for a hand-installed file it is another commit. That is fine for drift and the report says which it is.
 
-**Age: provisional.** Controls will not add the clock to the judge on its own: timing-dependent checks are a standing design concern (B5), so it puts the age to Kai. The judge stays pure if `now`, `since` and `limit` are inputs, but `overdue` is still a time rule. Until Kai decides, this PLAN hands `since` as data and asks for no `overdue`; "not yet installed" is reported with its `since` and no verdict about it.
+**The age lives in Engineering's composition (Kai, 30 Nov, via Controls).** Controls' judge gets no clock and no `overdue`; it stays as it is. The composition computes the age of a "not yet installed" item from `since` (the time the source last changed on main) and a stated `limit`, with `now` handed in as an input, and reports `{ since, days, overdue }` beside the judge's answer. It is a detective report in the daily run and gates nothing, so it is not a timing-dependent check in the sense of B5 (nothing waits on it and nothing fails on its clock); a clock only decides a label. The limit is data of the instance, set by Release with the schedule.
 
 ## Detective, read-only, daily
 
@@ -52,7 +52,7 @@ Rulesets, repository variables, Apps and secrets have no filed truth today. Rule
 
 ## Per-owner PLANs by element id
 
-1. **controls:** the drift judge reaches main (C187, a promotion Kai times; until then the composition imports it from the collector for the PLAN). The age (`overdue`) is provisional on Kai's decision.
+1. **controls:** the drift judge reaches main (C187, a promotion Kai times; until then the composition imports it from the collector for the PLAN).
 2. **release:** extracts `pairHolds` from `wire-judge`; A67 declares the mapping per source file and what is installed by hand; the daily schedule is a WIRE with Kai's go.
 3. **guard:** C235's audit run subscribes the drift control through `guard.json`.
 4. **engineering:** this Change, C66.

@@ -21,12 +21,14 @@ export async function run() {
     'tip:out/orphan.yml': 'O' };
   const io = { list: (dir) => (dir === 'src' ? ['a.yml', 'b.yml', 'c.yml', 'd.yml'] : ['a.yml', 'b.yml', 'c.yml', 'orphan.yml']),
     readAt: (ref, path) => files[`${ref}:${path}`] ?? null, lastChange: (path) => (path.startsWith('out/') ? 'pin' : { at: '2026-11-20T00:00:00Z' }) };
-  const out = fileItems({ sources: 'src', installed: 'out', ...io });
+  const out = fileItems({ sources: 'src', installed: 'out', ...io, now: '2026-11-30T00:00:00Z', limit: { days: 7 } });
   const byId = new Map(out.items.map((i) => [i.id, i]));
   assert.equal(byId.get('out/a.yml').live.text, byId.get('out/a.yml').pinned.text, 'a: equal everywhere');
   assert.notEqual(byId.get('out/b.yml').live.text, byId.get('out/b.yml').pinned.text, 'b: the installed file was edited after its install');
   assert.notEqual(byId.get('out/c.yml').main.text, byId.get('out/c.yml').pinned.text, 'c: the source moved on, not yet installed');
   assert.equal(typeof byId.get('out/c.yml').since, 'string', 'c: carries when its source last changed');
+  assert.deepEqual(out.ages['out/c.yml'], { since: '2026-11-20T00:00:00Z', days: 10, overdue: true }, 'c: not yet installed for 10 days against a limit of 7 is overdue, computed here and not by the judge');
+  assert.equal(out.ages['out/a.yml'], undefined, 'a: nothing waits, so no age');
   assert.ok(out.declared.includes('out/d.yml') && !out.scans.some((s) => s.includes('out/d.yml')), 'd: declared, not installed, is a census finding');
   assert.ok(out.scans.includes('out/orphan.yml'), 'an installed file with no source is a census finding');
   const bad = fileItems({ sources: 'src', installed: 'out', ...io, readAt: () => undefined });
