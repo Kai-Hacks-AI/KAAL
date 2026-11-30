@@ -1,4 +1,4 @@
-// Case engineering/T1973 tests: engineering/F262
+// Case engineering/T1974 tests: engineering/F262
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const FILES = join(repo, 'engineering/placement/drift/files.mjs');
 const JUDGE = join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts/drift.mjs');
-export const id = 'engineering/T1973';
+export const id = 'engineering/T1974';
 export const tests = ['engineering/F262'];
 export const title = 'the items pass through the actual Controls drift judge: identical content is pinned whatever its path, an edited install is drift, a moved source is outdated, and a source with no install is a census finding';
 export async function run() {
