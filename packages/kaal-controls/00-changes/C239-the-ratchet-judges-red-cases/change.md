@@ -34,3 +34,7 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/ratchet-r
 ## Order
 
 PLAN, DO and ACT may run now in the collector. Independent of the 2 Dec delivery gates and of C222's collector, and not before the layout migration moves the Skill, if that moves it.
+
+## DO evidence
+
+The DO adds `scripts/red-ratchet.mjs` and `references/red-cases.md`, and one sentence in `references/modes.md` that leads to it. The three Cases are GREEN and their entries have left `planned-red.json` and the mirror. The package lane: 137 GREEN, 0 RED, 0 UNKNOWN, none held. The diff changes no existing script, control or declaration, and nothing outside the package.
