@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { NOT_PORTABLE, STRATEGIES, TYPES, parseTree, read, refs, section, typesOf } from './tree.mjs';
 export const id = 'controls/T1946';
 export const tests = ['controls/F255'];
-export const title = 'each of the five strategy references has the six sections in order and lists as eligible exactly the types the diagram leads to it, drift keeps detecting and correcting apart, ratchet and drift do not name each other, and none names a control id';
+export const title = 'each of the five strategy references has the six sections in order and lists as eligible exactly the types the diagram leads to it, drift keeps detecting and correcting apart, ratchet and drift do not name each other, and none depends on a particular control, record or repository path';
 const SECTIONS = ['Purpose and applicability', 'Eligible control types', 'Required declarations and evidence', 'How to apply it', 'How outcomes are judged', 'Completion, transition or retirement'];
 export async function run() {
   assert.ok(existsSync(join(refs, 'strategy-selection.md')), 'references/strategy-selection.md is absent');
@@ -20,7 +20,7 @@ export async function run() {
     const eligible = section(text, 'Eligible control types').split('\n').filter((l) => /^- \*\*/.test(l)).map((l) => /^- \*\*([^*]+)\*\*/.exec(l)[1].toLowerCase());
     assert.deepEqual([...eligible].sort(), [...typesOf(t.edges, s)].sort(), `${file} lists eligible types that differ from the diagram`);
     eligible.forEach((e) => assert.ok(TYPES.includes(e), `${file} lists the type "${e}"`));
-    assert.doesNotMatch(text, NOT_PORTABLE, `${file} names a control id or a KAAL-specific word`);
+    assert.doesNotMatch(text, NOT_PORTABLE, `${file} depends on a particular control, record or repository path`);
   }
   // independence
   assert.doesNotMatch(read(join(refs, 'modes.md')), /drift/i, 'modes.md names drift');

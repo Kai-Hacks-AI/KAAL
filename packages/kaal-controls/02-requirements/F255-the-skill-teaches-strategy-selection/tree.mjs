@@ -7,7 +7,8 @@ export const skill = join(pkg, 'skills/kaal-controls');
 export const refs = join(skill, 'references');
 export const TYPES = ['directive', 'preventive', 'detective', 'corrective'];
 export const STRATEGIES = { ratchet: 'modes.md', drift: 'drift.md', allowedred: 'tdd.md', mergeroute: 'merge-route.md', trustedsteps: 'trusted-steps.md' };
-export const NOT_PORTABLE = /\bCTL\d+\b|\bKAAL\b|\bWIRE\b|\bRelease\b|\bGitHub\b|\bruleset\b|\bworkflow\b/;
+// The portability contract: no particular control, record or place of this repository is needed to select or apply a strategy. Platform terms may explain or exemplify.
+export const NOT_PORTABLE = /\bCTL\d+\b|\b[CITF]\d{2,}\b|\.github\/|\bengineering\/|\bpackages\/|@kaihacksai/;
 const NODE = '(\\w+)(?:\\[([^\\]]*)\\]|\\{([^}]*)\\}|\\(\\[([^\\]]*)\\]\\))?';
 const EDGE = new RegExp(`^\\s*${NODE}\\s*(-->|-\\.->)(?:\\|([^|]*)\\|)?\\s*${NODE}\\s*$`);
 export function parseTree(text) {

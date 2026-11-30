@@ -17,7 +17,11 @@ export async function run() {
   for (const n of TYPES) assert.ok(edges.some((e) => e.from === 'type' && e.to === n), `type is not joined to ${n}`);
   for (const [n, l] of labels) if (l !== undefined) assert.ok(l.length > 0 && l.length <= 70 && !/[.!?]/.test(l), `the label of ${n} is not a short label`);
   for (const e of edges) if (e.label !== undefined) assert.ok(e.label.length <= 70 && !/[.!?]/.test(e.label), `an edge label of ${e.from} is not short`);
-  assert.deepEqual([...reach(edges, 'directive')].filter((n) => n in STRATEGIES), [], 'a directive control reaches a strategy');
+  // type and strategy stay independent: the diagram forbids no strategy for a type, and says eligibility is the strategy's own purpose
+  assert.ok(edges.some((e) => e.from === 'directive'), 'the directive type leads nowhere in the diagram');
+  assert.match(text, /eligib[a-z]* is each strategy's own purpose/i, 'the file does not say that eligibility is each strategy\'s own purpose');
+  assert.match(text, /directive[^.\n]*often[^.\n]*no (enforcement )?strategy/i, 'the file does not say that a directive often needs no strategy');
+  assert.doesNotMatch(text, /directive[^.\n]*(never|cannot|may not|must not|only)[^.\n]*strateg/i, 'the file forbids a strategy for a directive control');
   // no one-to-one mapping
   const types = Object.fromEntries(Object.keys(STRATEGIES).map((s) => [s, typesOf(edges, s)]));
   for (const [s, ts] of Object.entries(types)) assert.ok(ts.length >= 1, `${s} is reached from no type`);
@@ -55,7 +59,7 @@ export async function run() {
   }
   assert.ok(used.has('ratchet') && used.has('drift'), 'the scenarios do not cover ratchet and drift');
   assert.ok(rows.some((r) => r[2].includes(',')), 'no scenario uses two strategies');
-  assert.doesNotMatch(text, NOT_PORTABLE, 'the file names a control id or a KAAL-specific word');
+  assert.doesNotMatch(text, NOT_PORTABLE, 'the file depends on a particular control, record or repository path');
   // it points and does not copy
   const own = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 40 && !l.startsWith('#') && !l.startsWith('|'));
   const known = new Set(readdirSync(refs).filter((f) => f.endsWith('.md') && f !== 'strategy-selection.md').flatMap((f) => read(join(refs, f)).split('\n').map((l) => l.trim()).filter((l) => l.length > 40)));

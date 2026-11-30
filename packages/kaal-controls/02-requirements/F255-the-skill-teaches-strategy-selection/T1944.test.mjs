@@ -20,5 +20,5 @@ export async function run() {
   assert.match(sec, /more than one strategy/i, 'the section does not say more than one strategy may apply');
   assert.ok(sec.includes('references/strategy-selection.md'), 'the section does not link the tree');
   assert.ok(existsSync(join(refs, 'strategy-selection.md')), 'references/strategy-selection.md is absent');
-  assert.doesNotMatch(sec, NOT_PORTABLE, 'the section names a control id or a KAAL-specific word');
+  assert.doesNotMatch(sec, NOT_PORTABLE, 'the section depends on a particular control, record or repository path');
 }
