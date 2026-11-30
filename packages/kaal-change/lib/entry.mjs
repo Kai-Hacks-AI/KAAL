@@ -24,6 +24,7 @@ const invalid = (f) => {
 };
 const finding = (kind, claim = '') => ({ kind, claim });
 const result = (findings) => {
+  findings.sort((x, y) => (`${x.kind}:${x.claim}` < `${y.kind}:${y.claim}` ? -1 : `${x.kind}:${x.claim}` > `${y.kind}:${y.claim}` ? 1 : 0));
   const fail = findings.length > 0;
   const text_ = findings.map((f) => `${f.kind} ${f.claim}`.trim()).join('; ');
   return { verdict: fail ? 'FAIL' : 'PASS', applies: true, findings, message: fail ? `verify Entry: fail, ${text_}` : 'verify Entry: pass' };
@@ -41,6 +42,7 @@ export const judgeEntry = (facts = {}) => {
     const own = cases.filter((k) => k.claim === c.id);
     if (own.length === 0) findings.push(finding('claim-without-case', c.id));
     else if (!mismatch && !own.some((k) => run.outcomes.some((o) => o.case === k.id && o.outcome === 'red'))) findings.push(finding('case-not-red', c.id));
+    if (c.debt === true && !accepted.entries.some((e) => e.id === c.id)) findings.push(finding('debt-not-accepted', c.id));
   }
   return result(findings);
 };
