@@ -159,7 +159,7 @@ export async function runCases({ files, root, timeoutMs = DEFAULT_TIMEOUT_MS, st
   tests.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const counts = { GREEN: 0, RED: 0, UNKNOWN: 0 };
   for (const t of tests) counts[t.actual] += 1;
-  return { schema: SCHEMA, counts, tests, diagnostics, execution: { complete: problems.length === 0, timeoutMs, node: process.versions.node, files: unique, problems } };
+  return { schema: SCHEMA, counts, tests, diagnostics, execution: { complete: problems.length === 0, timeoutMs, node: process.versions.node, platform: process.platform, files: unique, problems } };
 }
 
 /**
@@ -192,6 +192,7 @@ export function compareReports(base, head) {
     changed,
     added,
     removed,
+    platforms: { base: base.execution.platform ?? null, head: head.execution.platform ?? null },
     complete: base.execution.complete && head.execution.complete,
     problems: { base: base.execution.problems, head: head.execution.problems },
     diagnostics: { base: base.diagnostics, head: head.diagnostics },

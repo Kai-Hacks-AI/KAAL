@@ -9,12 +9,22 @@ const CASE_FILE = /(^|\/)T(\d+)\.(red|test)\.mjs$/;
 const SKIPPED = new Set(['node_modules', '.git']);
 const ID = /^export const id = (['"])([^'"]+)\1/gm;
 const TESTS = /^export const tests = \[([^\]]*)\]/m;
+const PLATFORMS = /^export const platforms = (.*)$/gm;
 
 const strings = (text) => [...text.matchAll(/(['"])([^'"]*)\1/g)].map((m) => m[2]).filter(Boolean);
 
 /** The ids and claims one Case file declares, read as text, in either quote form. A file may declare no id, or more than one. */
 export function readCase(text) {
-  return { ids: [...text.matchAll(ID)].map((m) => m[2]), tests: strings(text.match(TESTS)?.[1] ?? '') };
+  const decl = [...text.matchAll(PLATFORMS)];
+  let platforms = null; let invalid = false;
+  if (decl.length > 1) invalid = true;
+  else if (decl.length === 1) {
+    const m = decl[0][1].trim().match(/^\[([^\]]*)\];?$/);
+    const names = m ? strings(m[0]) : [];
+    if (!m || names.length === 0 || names.some((n) => !/^[a-z0-9]+$/.test(n)) || new Set(names).size !== names.length || m[1].replace(/(['"])[^'"]*\1/g, '').replace(/[,\s]/g, '') !== '') invalid = true;
+    else platforms = names;
+  }
+  return { ids: [...text.matchAll(ID)].map((m) => m[2]), tests: strings(text.match(TESTS)?.[1] ?? ''), platforms, invalid };
 }
 
 /**
@@ -28,9 +38,10 @@ export async function collectCases(root) {
   for (const entry of await list(root, { skip: [...SKIPPED], links: 'skip' })) {
     const file = entry.path;
     if (entry.kind !== 'file' || !CASE_FILE.test(file)) continue;
-    const { ids, tests } = readCase((await readFile(join(root, file))).toString('utf8'));
+    const { ids, tests, platforms, invalid } = readCase((await readFile(join(root, file))).toString('utf8'));
+    if (invalid) findings.push({ kind: 'invalid-platforms', files: [file], detail: 'the file declares platforms that are not a non-empty list of distinct names' });
     if (ids.length === 0) findings.push({ kind: 'no-id', files: [file], detail: 'the file declares no export const id' });
-    else found.push({ id: ids[0], file, tests, parked: file.endsWith('.red.mjs') });
+    else found.push({ id: ids[0], file, tests, parked: file.endsWith('.red.mjs'), platforms });
   }
   const filesOf = new Map();
   for (const c of found) filesOf.set(c.id, [...(filesOf.get(c.id) ?? []), c.file]);
@@ -43,4 +54,9 @@ export async function collectCases(root) {
     .sort((a, b) => number(a) - number(b) || a.id.localeCompare(b.id) || a.file.localeCompare(b.file));
   findings.sort((a, b) => a.kind.localeCompare(b.kind) || a.files[0].localeCompare(b.files[0]));
   return { cases, findings };
+}
+
+/** The Cases that declare nothing or declare the platform, in the order given. */
+export function casesFor(cases, platform) {
+  return cases.filter((c) => c.platforms === null || c.platforms === undefined || c.platforms.includes(platform));
 }
