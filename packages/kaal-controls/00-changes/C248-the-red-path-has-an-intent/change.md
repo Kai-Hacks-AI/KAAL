@@ -1,0 +1,12 @@
+# C248 change
+
+## What is built (in the DO)
+
+1. `01-intent/I64-a-red-is-judged-through-lists/I64.md`, id `controls/I64`: why a red result is read through lists and not by the runner. It states the four verdicts (a listed red is green, a listed green is stale red, an unlisted red is red, a Case that did not run is UNKNOWN), that Controls owns the format `kaal-controls/red-list@1`, and that a list grows only in a PLAN.
+2. `controls/I36` and `controls/I53` each name `controls/I64` and no longer say the register lives in Engineering's placement.
+
+One requirement, F259, and three Cases (T1986, T1987, T1988), all RED in this PLAN (`.red.mjs`) because none of the three holds on main.
+
+## Not here
+
+No lists, no lane change, no workflow, ruleset, WIRE or flag. No wording Case: the Cases test that the elements exist, point at each other and that the old placement claim is gone.
