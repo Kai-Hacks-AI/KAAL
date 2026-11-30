@@ -26,3 +26,7 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/ratchet-r
 ## Order
 
 Independent of the 2 Dec delivery gates. The DO lands in the collector that holds C239.
+
+## DO evidence
+
+The DO adds `references/red-list.md` and one pointer paragraph in `references/red-cases.md`. T1959 and T1960 are GREEN and their entries have left `planned-red.json` and the mirror. The diff touches Markdown under `skills/` and the two Change files only, and changes no script, control or declaration.
