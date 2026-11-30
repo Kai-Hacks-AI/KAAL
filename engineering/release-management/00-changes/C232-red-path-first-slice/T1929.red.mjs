@@ -13,13 +13,13 @@ const ratchet = ({ complete, observed, baseline, previous }) => {
   return { verdict: 'PASS' };
 };
 const addedInPlan = ({ added, phase }) => ({ verdict: added.length && phase !== 'PLAN' ? 'FAIL' : 'PASS' });
-const run1 = (over) => sliceExit({ target: 'collector', planned: ['r/T1'], complete: true, observed: [{ id: 'r/T1', state: 'RED' }], baseline: ['r/T1'], previous: ['r/T1'], phase: 'DO', judgeRedRatchet: ratchet, judgeAddedInPlan: addedInPlan, ...over });
+const run1 = (over) => sliceExit({ target: 'collector', planned: ['r/T1'], added: [], complete: true, observed: [{ id: 'r/T1', state: 'RED' }], baseline: ['r/T1'], previous: ['r/T1'], phase: 'DO', judgeRedRatchet: ratchet, judgeAddedInPlan: addedInPlan, ...over });
 export async function run() {
   assert.equal((await run1({})).exit, 0, 'one accepted red observed RED passes');
   assert.equal((await run1({ baseline: [], previous: [] })).exit, 1, 'an unlisted red blocks');
   assert.equal((await run1({ observed: [{ id: 'r/T1', state: 'GREEN' }] })).exit, 1, 'a stale entry blocks');
-  assert.equal((await run1({ baseline: ['r/T1', 'r/T2'], observed: [{ id: 'r/T1', state: 'RED' }, { id: 'r/T2', state: 'RED' }] })).exit, 1, 'a grown list outside a PLAN blocks');
-  assert.equal((await run1({ baseline: ['r/T1', 'r/T2'], observed: [{ id: 'r/T1', state: 'RED' }, { id: 'r/T2', state: 'RED' }], phase: 'PLAN' })).exit, 0, 'the same growth in a PLAN passes');
+  assert.equal((await run1({ baseline: ['r/T1', 'r/T2'], added: ['r/T2'], observed: [{ id: 'r/T1', state: 'RED' }, { id: 'r/T2', state: 'RED' }] })).exit, 1, 'a grown list outside a PLAN blocks');
+  assert.equal((await run1({ baseline: ['r/T1', 'r/T2'], added: ['r/T2'], observed: [{ id: 'r/T1', state: 'RED' }, { id: 'r/T2', state: 'RED' }], phase: 'PLAN' })).exit, 0, 'the same growth in a PLAN passes');
   assert.equal((await run1({ complete: false })).exit, 2, 'an incomplete run is exit 2');
   assert.equal((await run1({ target: 'main' })).exit, 1, 'a planned red listed on a promotion into main blocks');
   assert.equal((await run1({ target: 'main', planned: [], baseline: [], previous: [], observed: [{ id: 'r/T1', state: 'GREEN' }] })).exit, 0, 'a promotion with no planned red passes');

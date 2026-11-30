@@ -13,20 +13,20 @@ A throwaway collector `kaal/release/red-path-slice` (deleted after the ACT) hold
 | "A red may be added only in a PLAN" | Change (change/C274) | injected; asked only with the phase of the pull request |
 | The composition and the exit code | Release (this Change); Engineering places the injection | `05-src/red-path/slice.mjs` |
 
-Release's part is small and pure: `sliceExit({ complete, observed, baseline, previous, phase, target, planned, judgeRedRatchet, judgeAddedInPlan })` returns `{ exit, verdict, reason }`. A missing judge, an incomplete run or an UNKNOWN answer is exit 2 and never passes. Nothing in it names a kind, reads a file other than what it is handed, or imports another capability.
+Release's part is small and pure: `sliceExit({ complete, observed, baseline, previous, added, phase, target, planned, judgeRedRatchet, judgeAddedInPlan })` returns `{ exit, verdict, reason }`. `observed`, `complete`, `previous`, `added` (the ids the baseline gained over `previous`) and `phase` all come from Engineering's composition (engineering/C64, C65) as arguments: Change's judge names no ids, Engineering computes them and Change's judge is given the phase. A missing judge, an incomplete run or an UNKNOWN answer is exit 2 and never passes. Nothing in it names a kind, reads a file other than what it is handed, or imports another capability.
 
 ## The five outcomes (each run by hand on a pull request into the throwaway collector, and recorded)
 1. **An unlisted red blocks.** The red Case is observed RED and its id is not accepted: FAIL, exit 1.
 2. **A stale entry blocks.** The accepted id is observed GREEN: FAIL (`stale-allowance`), exit 1.
 3. **A grown list in a pull request that is not a PLAN blocks.** The accepted list gains an id outside a PLAN: FAIL, exit 1. The same growth in a PLAN passes: exit 0.
 4. **An incomplete run gives exit 2.** Testing's observation is incomplete or one Case did not run to its assertion: UNKNOWN, exit 2, never PASS.
-5. **A promotion into `main` with a planned red still listed blocks.** `target` is `main` and `planned` (the plain ids Change's record lists) is not empty: FAIL, exit 1, whatever the ratchet says. This is Release's route rule, the one place the word main appears; the same list with `target` a collector passes. With `planned` empty the promotion passes.
+5. **A promotion into `main` with a planned red still listed blocks.** `target` is `main` and `planned` (the plain ids Change's record lists) is not empty: FAIL, exit 1, whatever the ratchet says. This is Release's route rule, kept until Engineering's composition (`guardPromotion`, engineering/C64 DO) is on `main`; then the DO of this Change drops it so there is one place. The same list with `target` a collector passes. With `planned` empty the promotion passes.
 And the positive control: with the one id accepted and observed RED, nothing grown, the result is PASS, exit 0.
 
 ## Dependencies, by element id
 - **controls/C239** (`judgeRedRatchet`, DO in collector `kaal/controls/ratchet-red`): on `main` first.
 - **change/C274** (red is added only in a PLAN; DO in review): on `main` first; Change names the exported function.
-- **Engineering:** the placement of the injection (the composition module), the lane handover and the rule for what `previous` is across a SYNC and a promotion (main merged into a collector). This PLAN asks Engineering for that rule and fixes none of it; until it exists the slice reads `previous` from the base of the pull request, as CTL36 does.
+- **Engineering (engineering/C64, C65):** the composition (`compose`, `observe`), the rule for `previous` across a SYNC and a promotion, the ids a list gained and the phase source. The order is Engineering's proposal and Release's to change: C239 and C274 on `main`, then the C64 DO, then this Change's DO, then the lane advisory. Until the C64 DO is on `main` the slice reads `previous` from the base of the pull request, as CTL36 does.
 - **Testing:** the observation as it exists (`kaal-testing observe`); nothing new.
 
 ## Advisory means
