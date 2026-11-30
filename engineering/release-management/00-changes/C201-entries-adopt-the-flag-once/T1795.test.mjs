@@ -10,7 +10,7 @@ export async function run() {
   const { stationOf, STATIONS } = await load('lib/stations.mjs');
   const dir = join(SRC, 'wiring/rulesets');
   // a branch of each pattern the ruleset sources use; a pattern that is none of these is one the mapping has not been told about
-  const sample = (p) => (p === '~DEFAULT_BRANCH' ? 'main' : /^refs\/heads\/([a-z]+)\/\*\*$/.exec(p) ? `${/^refs\/heads\/([a-z]+)\//.exec(p)[1]}/example/x` : undefined);
+  const sample = (p) => (p === '~DEFAULT_BRANCH' ? 'main' : /^refs\/heads\/([a-z]+)\/\*\*(\/\*)?$/.exec(p) ? `${/^refs\/heads\/([a-z]+)\//.exec(p)[1]}/example/x` : undefined);
   let seen = 0;
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     const rs = JSON.parse(readFileSync(join(dir, f), 'utf8'));
