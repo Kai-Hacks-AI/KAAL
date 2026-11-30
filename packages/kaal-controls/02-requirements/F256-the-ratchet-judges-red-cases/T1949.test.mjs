@@ -14,7 +14,7 @@ export async function run() {
   for (const w of ['judgeRedRatchet', 'observed', 'baseline', 'previous', 'complete', 'UNKNOWN', 'run-incomplete', 'listed-case-absent', 'stale-allowance', 'new-finding', 'baseline-grew']) assert.ok(doc.includes(w), `red-cases.md does not name ${w}`);
   assert.match(doc, /a red is observed[^.\n]*never (declared|read from)/i, 'it does not say that a red is observed and never declared');
   assert.match(doc, /not the library's to say/i, 'it does not say that the reason and the list are not the library\'s to say');
-  assert.match(doc, /plain (list of )?(Case )?ids/i, 'it does not tell a consumer to hand over plain ids');
+  assert.match(doc, /consumer hands over plain (Case )?ids/i, 'it does not tell a consumer to hand over plain ids');
   assert.doesNotMatch(doc, /\b(planned|known|regression|PLAN)\b/, 'it names a reason a red is accepted');
   assert.doesNotMatch(doc, /\b[CITF]\d{2,}\b|\bCTL\d+\b|\.github\/|\bengineering\/|\bpackages\/|@kaihacksai/, 'it names a record, a control or a path of this repository');
   const modes = readFileSync(join(refs, 'modes.md'), 'utf8');
