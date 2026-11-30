@@ -7,7 +7,7 @@ const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const dir = join(repo, 'engineering/14-operations/controls');
 export const id = 'engineering/T1924';
 export const tests = ['engineering/F256'];
-export const title = 'the approve Sync switch is an advisory flag row, CTL7 stays on, and the reviewer is never a flag';
+export const title = 'the approve Sync switch is an advisory flag row, CTL7 stays on, and no flag names the dropped reviewer variable';
 export async function run() {
   const { parseFlags } = await import(pathToFileURL(join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts/flags.mjs')).href);
   const rows = parseFlags(readFileSync(join(dir, 'flags.json'), 'utf8'));
@@ -19,5 +19,5 @@ export async function run() {
   const verify = rows.filter((r) => r.control === 'release/CTL7');
   assert.deepEqual(verify.map((r) => r.place).sort(), PLACES, 'release/CTL7 has a row at Collecting, Hotfixing and Wiring');
   for (const r of verify) assert.equal(r.value, 'on', `${r.control}@${r.place}: CTL7 stays on (D9, no weakening), never advisory or off`);
-  assert.equal(rows.filter((r) => r.name === 'KAAL_SYNC_REVIEWER').length, 0, 'the reviewer is data, not a flag');
+  assert.equal(rows.filter((r) => r.name === 'KAAL_SYNC_REVIEWER').length, 0, 'KAAL_SYNC_REVIEWER is dropped, not a flag');
 }
