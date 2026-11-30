@@ -35,11 +35,12 @@ describe("guard/T1921: the strategy is carried in the shared shape", () => {
 });
 
 describe("guard/T1922: the strategy states the boundary", () => {
-  it("RED until the DO: it names no consumer and no plan, and Never says Guard does not judge, hold an allowance or act", () => {
+  it("RED until the DO: it names no consumer and no plan, and Never says Guard does not judge, hold an allowance or act, nor consult GitHub for a repository fact", () => {
     const body = text();
     assert.doesNotMatch(body, /\bKAAL\b|Kai-Hacks-AI/, "STRATEGY.md names a particular consumer");
     assert.doesNotMatch(body, /\b\d{4}-\d{2}-\d{2}\b|\bTODO\b|\b(will|planned|roadmap|upcoming|next)\b/i, "STRATEGY.md states a date or a plan");
     const never = section(body, "Never");
+    assert.match(never, /GitHub/);
     assert.match(never, /judge/i);
     assert.match(never, /allowance/i);
     assert.match(never, /\bact\b/i);

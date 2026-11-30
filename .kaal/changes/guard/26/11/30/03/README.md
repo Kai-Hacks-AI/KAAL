@@ -20,8 +20,9 @@ The strategy follows the shared package-level shape the CPO set in Controls C234
   - Promotion: the pull request into main, the merge queue and the WIRE verify answer from the same declarations.
   - Publishing: the pre-publish check answers the same before anything leaves.
   - Operations: the audit, a scheduled daily or weekly full walk that reports drift and holds loudly, assurance that never authorizes a promotion; its schedule and wiring are Release's.
+  One engine answers all five: owners declare what is to be guarded (a capability or a Change subscribes through its `guard.json`, however that file is named), and Guard is wired in at every step, including cron for the audit; the wiring points are Release's, and cron is one more wiring point, not a mode. It answers straight from the declarations and local facts, and consults GitHub only for a fact that exists nowhere else.
   Who it serves and how it grows are expressed here, not as headings: a repository with declared checks and the agents and people working in it; one declared form, nested declarations stack and the strictest wins; a missing piece is cannot judge; the interfaces it aligns with Controls and Testing, by id. It stays portable: it names no consumer.
-- **Never**: Guard's boundary, as bullets. It never judges a check, never holds an allowance, never acts, never names a consumer; Controls judges, Testing proves, and Core is optional.
+- **Never**: Guard's boundary, as bullets. It never judges a check, never holds an allowance, never acts, never names a consumer, never consults GitHub for a fact the repository holds, Controls judges, Testing proves, and Core is optional.
 
 It copies no intent, requirement or change, and holds no date or plan: it states what is the case.
 

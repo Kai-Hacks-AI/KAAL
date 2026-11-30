@@ -14,7 +14,7 @@ Every identifier is written Capability-qualified, as `<capability>/<id>`, in def
 | Test | Checks | Loop | Where |
 | --- | --- | --- | --- |
 | guard/T1921: the package carries STRATEGY.md at its root, in its `files`, with the frontmatter `owner: guard` and the sections Promise, Strategies and Never in order, the promise one sentence, and Strategies one bullet per flow step in order (Development, Integration, Promotion, Publishing, Operations) | guard/N7, guard/A11 | Architecture | Engineering |
-| guard/T1922: STRATEGY.md names no particular consumer and states no date or plan, and its Never section says Guard does not judge, does not hold an allowance and does not act | guard/N7, guard/A11 | Architecture | Engineering |
+| guard/T1922: STRATEGY.md names no particular consumer and states no date or plan, and its Never section says Guard does not judge, does not hold an allowance, does not act and does not consult GitHub for a fact the repository holds | guard/N7, guard/A11 | Architecture | Engineering |
 | guard/T3: an External delivery works in a fresh repository and leaves nothing from KAAL in it | guard/I6, guard/N5, guard/F8, guard/A10 | Intent | Engineering |
 | guard/T5: KAAL's pre-push hook runs its local checks through Guard | guard/I4 | Intent | Engineering |
 | guard/T32: every KAAL check identity and OS matrix entry on `main` before migration is still present | guard/N7 | Requirements | Engineering |
