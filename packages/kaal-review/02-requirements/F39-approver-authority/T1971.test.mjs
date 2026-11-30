@@ -1,10 +1,10 @@
-// Case review/T1971 tests: review/F33. The two declarations together stay in with the five abilities of the Approver, and an App that signs and approves, or approves and raises, is still out.
+// Case review/T1971 tests: review/F39, which holds the two declarations under review/F33. The two declarations together stay in with the five abilities of the Approver, and an App that signs and approves, or approves and raises, is still out.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const id = 'review/T1971';
-export const tests = ['review/F33'];
+export const tests = ['review/F39'];
 export const title = 'the Inspector and the Approver with write-contents together are in under the separation of Apps, an Approver that also signs checks is out, an App that approves and raises is out, and no App other than the Approver approves';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
