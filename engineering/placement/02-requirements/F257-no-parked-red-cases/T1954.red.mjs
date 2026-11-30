@@ -1,10 +1,10 @@
-// Case engineering/T1953 tests: engineering/F257
+// Case engineering/T1954 tests: engineering/F257
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
-export const id = 'engineering/T1953';
+export const id = 'engineering/T1954';
 export const tests = ['engineering/F257'];
 export const title = 'no parked red Case stays in engineering/change-isolation or engineering/github, and the four kept Cases run in the engineering lane';
 const KEPT = ['change-isolation/attest-target', 'change-isolation/review-unreadable', 'github/bind-group', 'github/sha256-path'];
