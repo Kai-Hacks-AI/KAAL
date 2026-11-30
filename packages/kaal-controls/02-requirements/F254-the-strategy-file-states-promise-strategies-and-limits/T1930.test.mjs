@@ -7,7 +7,7 @@ const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 const FILE = join(pkg, 'STRATEGY.md');
 export const id = 'controls/T1930';
 export const tests = ['controls/F254'];
-export const title = 'STRATEGY.md exists at the package root with owner controls and the three sections Promise, Strategies and Never in order, a promise of one sentence, and nothing that copies an intent, a requirement or a change, or states a date or a plan';
+export const title = 'STRATEGY.md exists at the package root with owner controls and the five sections Promise, Types, Strategies, Lifecycle and Never in order, a promise of one sentence, and nothing that copies an intent, a requirement or a change, or states a date or a plan';
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 export async function run() {
   assert.ok(existsSync(FILE), 'STRATEGY.md is absent at the package root');
@@ -17,7 +17,7 @@ export async function run() {
   assert.deepEqual(fm[1].split('\n').map((l) => l.trim()).filter(Boolean), ['owner: controls'], 'the frontmatter is not exactly owner: controls');
   const body = text.slice(fm[0].length);
   const heads = [...body.matchAll(/^#{1,6} .*$/gm)].map((m) => m[0]);
-  assert.deepEqual(heads.slice(1), ['## Promise', '## Strategies', '## Never'], 'the sections are not Promise, Strategies and Never in order');
+  assert.deepEqual(heads.slice(1), ['## Promise', '## Types', '## Strategies', '## Lifecycle', '## Never'], 'the sections are not Promise, Types, Strategies, Lifecycle and Never in order');
   assert.match(heads[0], /^# /, 'the title is not first');
   const section = (name) => body.split(new RegExp(`^## ${name}$`, 'm'))[1].split(/^## /m)[0].trim();
   const promise = section('Promise');

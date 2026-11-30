@@ -14,7 +14,7 @@ The Owner confirmed (D6) that every package carries a `STRATEGY.md`: direction, 
 
 ## DO
 
-Not authorized by this PLAN. Not before the drift (C187), tdd (C222) and soak (C226) references are on `main`, because T1931 holds that each link resolves. On its merge into the collector `kaal/controls/strategy`: add `packages/kaal-controls/STRATEGY.md` from the blocks recorded for Controls; the entries of the two Cases leave `planned-red.json` and the mirror as each turns GREEN. Evidence in `change.md`: the package lane GREEN.
+Not authorized by this PLAN. Not before the references that T1931 links are on `main`: drift (C187), allowed-red as `tdd.md` (C222), merge-route (C229) and trusted-steps (C188), because T1931 holds that each link resolves (amendment 1). On its merge into the collector `kaal/controls/strategy`: add `packages/kaal-controls/STRATEGY.md` from the blocks recorded for Controls; the entries of the two Cases leave `planned-red.json` and the mirror as each turns GREEN. Evidence in `change.md`: the package lane GREEN.
 
 ## Not here
 
@@ -25,4 +25,14 @@ Not authorized by this PLAN. Not before the drift (C187), tdd (C222) and soak (C
 
 ## Order
 
-Behind the delivery promotions, and after C187, C222 and C226 are on `main`. Whether this gates npmjs is not stated by the Owner: it is not treated as a gate.
+Behind the delivery promotions, and after C187, C222, C229 and C188 are on `main`. Whether this gates npmjs is not stated by the Owner: it is not treated as a gate.
+
+## PLAN amendment 1: the three axes of the model (Owner, 30 Nov)
+
+The Owner settled a model of controls on three axes, and the approved PLAN states it differently, so the Requirement and one Case change. Named here, not silent:
+
+- **Type, one per control:** directive, preventive, detective, corrective. The directive type is the required `has:` anchor to an Intent, and the other records direct from there. A corrective control is carried out as a Change and never by Controls.
+- **Strategy, how a control judges:** only a strategy that Controls owns entirely stays here: ratchet, drift (its anti-pattern is DRIFT), allowed-red, merge-route and trusted-steps. TDD as a method moves to Change (C273); Controls keeps the allowed-red judges as the generic mechanism, and `tdd.md` stays their guide until the wording moves, which is a separate Change after the 2 Dec delivery.
+- **Lifecycle:** off, then advisory, then on. SOAK governs the move to on. It is neither a type nor a way of judging, so it is no longer listed as a strategy.
+
+What changes: F254 now has five sections (Promise, Types, Strategies, Lifecycle, Never) and items 3 to 5 say what each holds; the old item 3 (strategies ratchet, drift, tdd and soak) is replaced. T1930 changes one assertion, the list of sections. T1931 changes the strategies it asserts (ratchet, drift, allowed-red, merge-route, trusted-steps, with `tdd.md` as the allowed-red link) and adds the Types lines, the corrective and directive wording, and the Lifecycle line that makes SOAK neither a type nor a strategy; its title says so. The DO precondition now names the merge-route and trusted-steps references too. Both Cases stay RED and in `planned-red.json` and in the mirror; nothing else changes, and no code.
