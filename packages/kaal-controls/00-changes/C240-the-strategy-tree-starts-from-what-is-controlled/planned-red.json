@@ -1,0 +1,8 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F257-the-strategy-tree-starts-from-what-is-controlled/T1950.test.mjs", "reference": "controls/C240" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F257-the-strategy-tree-starts-from-what-is-controlled/T1951.test.mjs", "reference": "controls/C240" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F257-the-strategy-tree-starts-from-what-is-controlled/T1952.test.mjs", "reference": "controls/C240" }
+  ]
+}

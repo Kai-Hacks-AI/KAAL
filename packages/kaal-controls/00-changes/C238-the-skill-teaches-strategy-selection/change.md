@@ -49,3 +49,7 @@ The Owner decided that every accepted red goes through the ratchet, which Contro
 - C238.md and I60.md drop allowed red from their lists.
 
 The three Cases stay RED and in `planned-red.json` and in the mirror; nothing else changes, and no code. The C222 collector is not promoted as it is (C239).
+
+## PLAN amendment 2: the order is argued from what is controlled (Owner, 30 Nov)
+
+The order of the steps, the direction of the diagram and the scenarios are now held by controls/C240 (F257, T1950 to T1952), which names the amendments of F255, T1944, T1945, T1946 and `tree.mjs`. Everything else here stands.
