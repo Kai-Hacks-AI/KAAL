@@ -13,7 +13,7 @@ Check 5 (`approve Sync` and `review Sync`) is replaced: the plain `pull_request`
 release/T759 (release/C58) pins the fallback in three places. The DO changes only these, and nothing else in it:
 - line 23: the fallback no longer takes over. `chooseReviewer({ owners: ['kaihacksai'], fallback: 'cpo', author: 'kaihacksai' })` is `null`.
 - line 112: the failure message names `CODEOWNERS` and no longer names `KAAL_SYNC_REVIEWER`.
-- lines 119 to 122: a `KAAL_SYNC_REVIEWER` in the environment no longer turns the failing SYNC into a request; the run stays a visible failure (exit 1) with no request.
+- lines 119 to 122: the input keeps `KAAL_SYNC_REVIEWER: 'cpo'` in the environment, and the expectation changes: it no longer turns the failing SYNC into a request; the run stays a visible failure (exit 1) with no `requested_reviewers` call. The legacy variable is proved ignored while present.
 Every other assertion in T759 stays. We narrow what the Case may do, we do not weaken what it checks: a SYNC that needs a person and has none still fails visibly.
 
 ## Equivalent protection
@@ -24,7 +24,7 @@ PLAN, DO, ACT into the collector `kaal/release/check-5-source-retirement`, promo
 
 ## Cases (executable drafts, RED today)
 - T1932: `chooseReviewer` ignores a fallback and answers null where only the author is a Code Owner; `cli.mjs` and `review.mjs` do not mention `KAAL_SYNC_REVIEWER`; the failure message names `CODEOWNERS`. Red: the fallback is read and named.
-- T1933: T759 no longer pins the fallback: it holds no `fallback: 'cpo'` expectation of `'cpo'`, no `KAAL_SYNC_REVIEWER` and the failing SYNC with the variable in the environment exits 1. Red: T759 still pins it.
+- T1933: T759 no longer pins the fallback: it holds no expectation that a fallback takes over, and it proves the legacy variable is ignored when present: the failing SYNC with `KAAL_SYNC_REVIEWER: 'cpo'` in the environment and the author as the only Code Owner exits 1 and requests no reviewer (CPO review of the DO, 30 Nov). Red: T759 still pins the fallback or never sets the variable.
 - T1934: the source `sync-act.yml` passes no `KAAL_SYNC_REVIEWER`, still reads `vars.KAAL_SYNC_APPROVE`, `vars.KAAL_APP_APPROVER_ID` and `secrets.KAAL_APP_APPROVER_KEY`, and the install is unchanged until the WIRE (`.github/workflows/sync-act.yml` is not in the DO's diff). Red: the source still passes the variable.
 
 ## DO
