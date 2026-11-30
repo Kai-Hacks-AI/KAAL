@@ -6,10 +6,10 @@
 //   - The checkout state, untracked, in Git's metadata: whether Guard set core.hooksPath, in which
 //     configuration scope and to what. Without extensions.worktreeConfig it is shared by every worktree
 //     in the common directory; with it, each worktree has its own.
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { Refusal, SURFACES, undefinedMember } from "./config.mjs";
+import { run } from "./git.mjs";
 import { safePath } from "./trusted.mjs";
 
 /** The installation record, from the repository's top level. */
@@ -17,7 +17,7 @@ export const RECORD = ".kaal/state/guard/installation.json";
 
 /** Runs Git from `cwd`: { status, out }. */
 export function git(cwd, ...args) {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  const r = run(cwd, args, { encoding: "utf8" });
   return { status: r.status, out: (r.stdout ?? "").trim() };
 }
 
