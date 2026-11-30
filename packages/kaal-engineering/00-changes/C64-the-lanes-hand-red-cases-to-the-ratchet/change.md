@@ -41,7 +41,7 @@ The first slice reads only the planned lists. The other three are read by the sa
 ### Open questions, not decided here
 
 1. **Decided (Kai, 30 Nov): a promotion does not re-check carried ids.** "Past is past, we fall forward." The table lets main take the collector's accepted, known and regression ids as they are, because the collector's own pull requests were judged one by one.
-2. **Wiring.** Kai: Wiring test Cases direct are red, and the Wiring ratchet is preventive, down only. How a WIRE's own Cases go from red to green with the WIRE, without a red on main, needs analysis end to end with Release; not decided here.
+2. (Closed, Kai 30 Nov) The WIRE question is dropped: the source Change owns the red-first Cases, a WIRE installs what main already holds, and drift verifies the installation. No WIRE carries red. See engineering/C65.
 3. **Who sets the blocking switch** per lane (`flags.json` row or Release's route). Engineering owns `flags.json`; Release owns the slice. Not before the Owner's go.
 
 ## Three new Cases
@@ -49,7 +49,7 @@ The first slice reads only the planned lists. The other three are read by the sa
 All three are RED in this PLAN (`.red.mjs`), one per commit.
 
 - **T1955 (F258).** `observe` maps a report to `{ complete, observed }`: an incomplete execution gives `complete: false`; a Case that did not run to its assertion is UNKNOWN; RED and GREEN stay as they are; and `compose` returns the judge's answer unchanged and answers blocked when no judge is handed over.
-- **T1956 (F259).** `previousBaseline` for each kind: ordinary is the base's baseline; PLAN is the base's plus exactly the ids Change's judge names, and nothing else; SYNC is the union of both sides and an id on neither side is growth; an unestablished kind is UNKNOWN.
+- **T1956 (F259).** `previousBaseline` for each kind: ordinary is the base's baseline; PLAN is the base's plus the ids this pull request adds, which Engineering computes by comparing the head's entries with the base's by id and reference (a new entry, or an entry whose reference changed, is added), and only when Change's judge passes the phase (Change's judge authorises the phase and returns no ids); SYNC is the union of both sides and an id on neither side is growth; promotion is main's baseline plus the collector's accepted, known and regression ids, never planned; an unestablished kind is UNKNOWN.
 - **T1957 (F260).** A promotion whose head lists any planned id is blocked with `planned-red-on-promotion`, and the same promotion with an empty planned list passes when it only shrinks.
 
 ## Not here
