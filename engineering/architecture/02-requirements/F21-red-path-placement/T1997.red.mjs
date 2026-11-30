@@ -13,7 +13,7 @@ function load() {
 }
 export const id = 'architecture/T1997';
 export const tests = ['architecture/F21'];
-export const title = 'between two products only data crosses: every edge names its via, none is an import, and the judge is injected into the composition';
+export const title = 'between two products only data crosses, OS and tools go to Hosting, shared semantics to Foundation: every edge names its via, none is an import, and the judge is injected into the composition';
 export function run() {
   const { placement } = load();
   const edges = placement.edges ?? [];
@@ -26,5 +26,7 @@ export function run() {
   assert.equal(placement.roles?.composition, 'engineering');
   assert.equal(placement.roles?.observation, 'testing');
   assert.equal(placement.roles?.os, 'hosting');
+  assert.equal(placement.roles?.tools, 'hosting');
+  assert.equal(placement.roles?.sharedSemantics, 'foundation');
   assert.equal(placement.os?.defectOwner, 'violated-contract', 'a single-OS failure is not attributed to Hosting by default');
 }
