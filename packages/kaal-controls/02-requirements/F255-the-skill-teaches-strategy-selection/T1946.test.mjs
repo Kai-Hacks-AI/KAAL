@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { NOT_PORTABLE, STRATEGIES, TYPES, parseTree, read, refs, section, typesOf } from './tree.mjs';
 export const id = 'controls/T1946';
 export const tests = ['controls/F255'];
-export const title = 'each of the four strategy references has the six sections in order and lists as eligible exactly the types the diagram leads to it, drift keeps detecting and correcting apart, ratchet and drift do not name each other, and none depends on a particular control, record or repository path';
+export const title = 'each of the four strategy references has the six sections in order and lists as eligible exactly the types the diagram leads on to from its strategy, drift keeps detecting and correcting apart, ratchet and drift do not name each other, and none depends on a particular control, record or repository path';
 const SECTIONS = ['Purpose and applicability', 'Eligible control types', 'Required declarations and evidence', 'How to apply it', 'How outcomes are judged', 'Completion, transition or retirement'];
 export async function run() {
   assert.ok(existsSync(join(refs, 'strategy-selection.md')), 'references/strategy-selection.md is absent');
