@@ -14,7 +14,11 @@ One new ability and its role, nothing that uses it. (hosting/C244)
    - hosting/T1968: `write-contents` validates; `permissionsOf(["read-contents","write-contents"])` is `{ contents: "write" }`; the rendered manifest holds `contents: write`; `checkAppRole` allows it for the `approver` and names it for the `inspector` and the `dispatcher`.
    - hosting/T1969: the adoption check. An installation holding `contents: write` under a declaration that lists `write-contents` mints; the same installation under a declaration that lists only `read-contents` is refused `APP_INSTALLATION_MISMATCH`, and a declaration that lists `write-contents` over an installation with `contents: read` is refused the same way.
 4. **Amended Case (this PLAN is the amendment).** hosting/T319 (`app-manifest.test.mjs`) drops its row "an ability that writes contents: `write-contents`"; its rows for `write-workflows`, `administration` and `write-secrets` stay.
-5. **Order of the Changes.** Hosting's ability reaches `main`, and a Hosting build that Release's workflows run, before Review's declaration change lands. Kai widens the App by hand when he chooses. Between the widening and the declaration, the Approver cannot mint (above); SYNCs then take Kai's hand approval, as they do today.
+5. **Hypothesis-bound, not permanent (CPO review).** `write-contents` is held on a hypothesis: that GitHub counts the Approver's review only once the App can write. The App's underlying write authority is not removed by Hosting having no operation that uses it, so it is authority all the same. The ability and the App's `Contents: write` therefore stay only while the C243 result supports them, and the Owner decides retention.
+   - **If the probe fails** (the review is still not counted once the App holds write, probe #3457 read at its settled state): the App is narrowed back to `Contents: read` by Kai, Review's declaration returns to `read-contents`, and Hosting removes `write-contents` (its entry, its role line, T1968, T1969 and this Change's F129 and A57) in a Change of its own. Until the App is narrowed, the Approver cannot mint (the adoption check), which is the safe direction.
+   - **If it succeeds**: Kai decides, in the C243 ACT, whether the App keeps the permission (retained, with the reason filed in the declaration's owner record) or another route is taken (a write-access reviewer); nothing retains it by default.
+   - Rollback order is the reverse of adoption: App first (Kai), then declaration (Review), then ability (Hosting).
+6. **Order of the Changes.** Hosting's ability reaches `main`, and a Hosting build that Release's workflows run, before Review's declaration change lands. Kai widens the App by hand when he chooses. Between the widening and the declaration, the Approver cannot mint (above); SYNCs then take Kai's hand approval, as they do today.
 
 ## Because
 
@@ -32,4 +36,4 @@ The declaration change (Review's), the widening of the App (Kai's), any WIRE, ru
 
 ## Questions
 
-1. Is `write-contents` permanent, or only for as long as the C243 result needs it? As written it stays, the declaration owner may drop it from the Approver later, and Hosting removes it only on request.
+1. Retention is the Owner's decision, taken from the C243 result, as stated in To 5. Nothing here makes the ability permanent.
