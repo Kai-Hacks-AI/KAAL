@@ -13,13 +13,17 @@ export const judgeRegressionIntake = (facts = {}) => {
   else if (starting.results[found.id] !== 'GREEN' || head.results[found.id] !== 'RED') add('not-a-regression');
   if (!destination) add('no-destination');
   else if (!destination.exists) add('unknown-element');
-  {
+  if (!acceptance) add('not-accepted');
+  else {
+    if (!str(acceptance.reason)) add('no-reason');
+    if (!str(acceptance.exit)) add('no-exit');
     if (verified === null || verified.approved === false) add('acceptance-not-verified');
     else {
       if (verified.role !== 'owner' && verified.role !== 'cpo') add('accepter-not-principal');
       if (verified.by !== acceptance?.by) add('approver-mismatch');
     }
   }
+  findings.sort((x, y) => (x.kind < y.kind ? -1 : x.kind > y.kind ? 1 : 0));
   const text = findings.map((f) => `${f.kind} ${f.entry}`).join('; ');
   return { verdict: findings.length ? 'FAIL' : 'PASS', applies: true, findings, message: findings.length ? `verify Regression Intake: fail, ${text}` : 'verify Regression Intake: pass' };
 };
