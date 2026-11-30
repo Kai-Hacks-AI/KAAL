@@ -1,2 +1,3 @@
 {"at":"2026-11-25T12:48Z","change":"release/C134","from":null,"to":5,"removed":[]}
 {"at":"2026-11-29T11:05Z","change":"release/C205","from":5,"to":4,"removed":[".github/workflows/merge-group-admission.yml"]}
+{"at":"2026-11-30T08:14Z","change":"release/C216","from":4,"to":3,"removed":[".github/workflows/promotion-source.yml"]}
