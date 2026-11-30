@@ -1,0 +1,8 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F255-the-skill-teaches-strategy-selection/T1944.test.mjs", "reference": "controls/C238" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F255-the-skill-teaches-strategy-selection/T1945.test.mjs", "reference": "controls/C238" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F255-the-skill-teaches-strategy-selection/T1946.test.mjs", "reference": "controls/C238" }
+  ]
+}

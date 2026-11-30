@@ -1,0 +1,35 @@
+# C238 change
+
+## Reason
+
+The CPO agreed (30 Nov) that an agent must be able to choose a strategy from the Skill alone. The Skill teaches the four types and then points at one reference per strategy, with no way from "what must be controlled" to "which strategy". The agreed model has two independent dimensions: the type (directive, preventive, detective, corrective) and the strategy (how a control judges). A strategy is reusable across eligible controls and is no framework of its own; a type does not fix a strategy; a control may follow several. The principle: the Skill teaches selection, the references teach application, and each control supplies its own declaration and evidence. This Change adds the selection, and gives the five references of the strategies Controls owns entirely (ratchet, drift, allowed-red, merge-route, trusted-steps) one common shape. It is guidance only. Soak is the lifecycle rule and is not in the tree.
+
+## PLAN
+
+1. Record the intent I60, the Requirement F255 and the Cases T1944, T1945 and T1946 (plain `.test.mjs`, with the helper `tree.mjs` beside them, which is no Case), enduring and RED now.
+   - T1944: `SKILL.md` has the section `## Choosing a strategy`: five numbered steps (outcome, type, behaviour, strategies, reference), at most 20 lines, the statements that a type does not fix a strategy and that more than one strategy may apply, a link to `references/strategy-selection.md` that exists, and no control id or KAAL-specific word.
+   - T1945: `strategy-selection.md` holds one `flowchart TD` that parses, reaches the four types and the five strategies from `start`, gives a directive control no strategy, has no one-to-one mapping (drift is reached from more than one type, and a dotted edge joins two strategies used together), keeps labels short and without sentences, lists `## Where to read` with one linked and existing reference per strategy, and `## Scenarios` of at least five generic rows that the diagram supports and that cover ratchet and drift and one case of two strategies. No line of it copies a line of a reference.
+   - T1946: each of the five references has the six sections in order (Purpose and applicability, Eligible control types, Required declarations and evidence, How to apply it, How outcomes are judged, Completion, transition or retirement), and its eligible types equal the types the diagram leads to it. `drift.md` has `## Detecting divergence` (detective, never the corrective control) and `## Authorised correction` (corrective, carried out as a Change, names the identity). `modes.md` never names drift and `drift.md` never names a ratchet. None of them names a control id or a KAAL-specific word.
+   - All three run GREEN against a scratch copy of the package (references taken from the drift, allowed-red, merge-route and trusted-steps collectors, and the scratch files described under DO). Each of these mutations is caught: the dotted edge or an edge to a second type removed, an unreadable or sentence-long label, a misspelt eligible type, a section renamed or removed, drift naming a ratchet, modes naming drift, a control id in a reference, a broken link, a scenario the diagram does not support, a missing step or sentence in `SKILL.md`, and the detecting section speaking of the corrective control or the correction not saying it is carried out as a Change.
+2. `00-changes/C238-.../planned-red.json` (schema `kaal-change/planned-red@1`, `{ id, reference }`, `reference: controls/C238`) lists T1944 to T1946. `test/plan-register.json` mirrors them until C220's DO removes the lane. No script, workflow, flag or ruleset change in the PLAN.
+
+## DO
+
+Not authorized by this PLAN. Not before the references that it reshapes are on `main`: drift (C187), allowed-red as `tdd.md` (C222), merge-route (C229) and trusted-steps (C188), the same condition as C234. On its merge into the collector `kaal/controls/strategy-selection`, Markdown only:
+- `SKILL.md` gains the section `## Choosing a strategy`: the five steps, two sentences and one link.
+- `references/strategy-selection.md` is new: the diagram, `## Where to read` and `## Scenarios`. The diagram is the Mermaid one the CPO suggested. It sits in `references/` and the steps stay in text in `SKILL.md`, because an agent follows text more reliably than a diagram; the Owner confirms.
+- The five references get the six sections. They are reorganised only where needed: existing paragraphs keep their words and move under the new headings, and each reference gains short sections for what it lacks (eligible types, completion or retirement). `modes.md` keeps its name, which the Skill and `declaring-controls.md` already use. The one-line pointer to drift that C187 adds to `modes.md` leaves it (the pointer is in `declaring-controls.md` and in the tree), and the words "the way a ratchet does" leave `drift.md`.
+- `drift.md` separates `## Detecting divergence` from `## Authorised correction` without changing what the judge does.
+
+Evidence in `change.md`: the diff touches Markdown under `skills/` only, no script, no control and no declaration; the package lane stays GREEN; the entries of the three Cases leave `planned-red.json` and the mirror as each turns GREEN.
+
+## Not here
+
+- A comprehension check. That an agent unfamiliar with KAAL really picks the right strategy is not shown by a Case, which proves structure only. It is offered as one more question to the comprehension trial (#2933) with scenarios that are not in the file. That is evidence, not a gate of this Change, and until it is run the claim stays unknown.
+- Any change to a script, judge, control or declaration, a new strategy, and the wording that moves TDD out of Controls (Change C273 and a separate wording Change after 2 Dec); `tdd.md` keeps its text and gains headings only.
+- C234's `STRATEGY.md` maps ratchet to `adoption.md`, which is the adoption guide shared with drift. Whether its ratchet link should now be `modes.md` is a one-line question for a later amendment of C234. Not decided here.
+- Any gate, WIRE, flag, ruleset, workflow, migration or publish. Nothing is activated.
+
+## Order
+
+Independent of the 2 Dec delivery gates. After C187, C222, C229 and C188 are on `main`, and not before the layout migration moves the Skill if that moves it. Whether it counts as the npmjs docs gate is not stated by the Owner: it is not treated as a gate.
