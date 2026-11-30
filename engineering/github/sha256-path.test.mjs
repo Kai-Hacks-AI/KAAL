@@ -23,7 +23,7 @@ describe("Foundation's SHA-256 path in the Change Isolation judge", () => {
     assert.ok(n < 0 || n < o, "the new path must be tried before the old one");
   });
   it("T3 (RED until the fix): no Engineering test requires the old path to exist", () => {
-    for (const f of ["engineering/change-isolation/carried-entry.test.mjs", "engineering/guard/acceptance/package.test.mjs", "engineering/github/handler-deferred.red.mjs"]) {
+    for (const f of ["engineering/change-isolation/carried-entry.test.mjs", "engineering/guard/acceptance/package.test.mjs", "engineering/github/handler-deferred.test.mjs"]) {
       const s = read(f);
       assert.ok(s.includes(NEW), `${f} does not know the new layout path`);
     }

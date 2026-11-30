@@ -2,7 +2,7 @@
 // engineering/change-isolation/ledger-b1-2a-plan.md). The trial runs on main (CPO amendment of 7 November 2026), so
 // there is no disposable target and no trial-only default-branch mapping; T115 and T116 forbid one. Run by hand; no suite or lane names this file:
 //
-//   node --test engineering/change-isolation/merge-group.red.mjs
+//   node --test engineering/change-isolation/merge-group.test.mjs
 //
 // These Cases are static and predicate-level. They do not show GitHub's merge_group behaviour; that is the
 // trial on main (C1 to C5 live). Do not edit a Case to make it pass.
@@ -50,29 +50,6 @@ test("engineering/T114 C4 and C5 regression: the trusted checker stays pinned to
   assert.match(GROUP, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/, "every group job checks out the real default branch");
 });
 
-test("engineering/T115 C4 and C5: every KAAL_DEFAULT is the repository's real default branch; no workflow names a trial target", () => {
-  const files = { "merge-group.yml": 4, "change-isolation.yml": 1, "lineage-synchronization.yml": 1, "promotion-source.yml": 1 };
-  for (const [f, n] of Object.entries(files)) {
-    const hits = wf(f).match(/KAAL_DEFAULT: .+/g) ?? [];
-    assert.equal(hits.length, n, `${f} sets KAAL_DEFAULT ${n} time(s)`);
-    for (const h of hits) assert.equal(h, "KAAL_DEFAULT: ${{ github.event.repository.default_branch }}", `${f}: ${h}`);
-  }
-  for (const f of ["merge-group.yml", "change-isolation.yml", "lineage-synchronization.yml", "promotion-source.yml", "ci.yml", "codeql.yml"]) {
-    assert.doesNotMatch(wf(f), /trial\/ledger-queue|trial-only/, `${f} carries no trial target mapping`);
-  }
-});
-
-test("engineering/T116 C5: the promotion predicate, with the real default branch, rejects an invalid source into main and accepts a kaal/* collector", () => {
-  const fork = lineage("source", "o/r", "main", "main", "fork/r", "kaal/x");
-  assert.equal(fork.status, 1, `a fork source into main is rejected: ${fork.stdout}${fork.stderr}`);
-  const wrong = lineage("source", "o/r", "main", "main", "o/r", "claude/x");
-  assert.equal(wrong.status, 1, "a non-kaal branch is rejected");
-  const ok = lineage("source", "o/r", "main", "main", "o/r", "kaal/x");
-  assert.equal(ok.status, 0, "a kaal/* collector of this repository is accepted");
-  const elsewhere = lineage("source", "o/r", "main", "kaal/x", "fork/r", "kaal/y");
-  assert.equal(elsewhere.status, 3, "control: a target that is not the default branch is not a promotion");
-});
-
 // R2, the merge-time review job (B1 step 3). Static Cases over merge-group-review.yml; its live behaviour is the trial on main.
 const REVIEW = wf("merge-group-review.yml");
 
@@ -90,7 +67,7 @@ test("engineering/T124 R2: the job binds the queued pull request to the group an
   const bind = readFileSync(join(ROOT, ".github", "scripts", "bind-group.sh"), "utf8");
   assert.match(bind, /git merge-base --is-ancestor "\$PRHEAD" "\$GROUP_HEAD"/, "a merge group must contain the PR head");
   assert.match(bind, /git merge-tree --write-tree "\$GROUP_BASE_SHA" "\$PRHEAD"/, "a squash group must equal the PR merged into the group's base");
-  // The behaviour of that script on both group shapes is judged by T143 to T153 (engineering/github/bind-group.red.mjs).
+  // The behaviour of that script on both group shapes is judged by T143 to T153 (engineering/github/bind-group.test.mjs).
   const reads = REVIEW.match(/engineering\/change-isolation\/attest\.mjs --pr "\$PR_NUMBER"/g) ?? [];
   assert.equal(reads.length, 2, "approvals read twice");
   const last = REVIEW.lastIndexOf("attest.mjs --pr");

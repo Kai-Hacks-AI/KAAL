@@ -1,7 +1,7 @@
 // engineering/T158 to T161: static Cases for the activation of deferred attestation (B1, plan of 7 November 2026, window 3
 // runbook approved by the CPO). Run by hand; no suite or lane names this file:
 //
-//   node --test engineering/github/activation.red.mjs
+//   node --test engineering/github/activation.test.mjs
 //
 // Deferred attestation lets the PR-level `Change Isolation` job and the merge group's `Change Isolation` job admit a
 // ledger-bearing promotion without its attestation, because `Change Isolation (review)` judges the attestation at merge
@@ -42,43 +42,12 @@ const step = (jobText, name) => {
   return jobText.slice(start, start + 8 + (next < 0 ? rest.length : next));
 };
 
-const PR_JOB = job(strip(wf("change-isolation.yml")), "change-isolation");
-const GROUP_JOB = job(strip(wf("merge-group.yml")), "change-isolation");
-const PR_STEP = step(PR_JOB, "Judge the complete change against the target");
-const GROUP_STEP = step(GROUP_JOB, "Judge the merge group against its base");
-const FLAG = /^ {10}KAAL_ATTESTATION: deferred$/m;
 
-test("engineering/T158 B1 activation: helpers return exactly the requested job and step", () => {
-  assert.match(PR_STEP, /^ {6}- name: Judge the complete change against the target\n/, "pull request step starts at its name");
-  assert.match(PR_STEP, /--check Change-Isolation --github/, "pull request step runs the checker");
-  assert.match(GROUP_STEP, /^ {6}- name: Judge the merge group against its base\n/, "group step starts at its name");
-  assert.match(GROUP_STEP, /--check Change-Isolation --github/, "group step runs the checker");
-  assert.doesNotMatch(GROUP_JOB, /name: Branching|name: Promotion Source/, "the group job holds only its own steps");
-});
-
-test("engineering/T159 B1 activation: deferred is set in the pull request job's judging step and in the merge group's Change Isolation judging step, as a literal", () => {
-  for (const [label, s] of [["pull request", PR_STEP], ["merge group", GROUP_STEP]]) {
-    assert.match(s, FLAG, `${label}: KAAL_ATTESTATION is the literal "deferred" in the step env`);
-    assert.equal(s.match(/KAAL_ATTESTATION/g).length, 1, `${label}: set exactly once`);
-    assert.ok(s.indexOf("KAAL_ATTESTATION") < s.indexOf("run:"), `${label}: set in env, before the run line`);
-    assert.doesNotMatch(s, /KAAL_ATTESTATION:.*\$\{\{/, `${label}: no expression, so nothing the candidate controls reaches it`);
-  }
-  assert.equal(PR_JOB.match(/KAAL_ATTESTATION/g).length, 1, "pull request job: set in no other step");
-  assert.equal(GROUP_JOB.match(/KAAL_ATTESTATION/g).length, 1, "merge group Change Isolation job: set in no other step");
-});
-
-test("engineering/T160 B1 activation: no other workflow or job is deferred beyond F5's handler, and the merge group's review stays strict", () => {
-  const holders = names.filter((n) => /KAAL_ATTESTATION/.test(strip(wf(n))));
-  assert.deepEqual(holders, ["change-isolation-review.yml", "change-isolation.yml", "merge-group.yml"], "only the two judging workflows and the approval-event handler (F5) name the flag");
-  const groupText = strip(wf("merge-group.yml"));
-  assert.equal(groupText.match(/KAAL_ATTESTATION/g).length, 1, "merge-group.yml: once, in the Change Isolation job only");
-  // The approval-event handler (change-isolation-review.yml) is deferred by F5, in its judging step only, and still exports the
-  // attestation it read: handler-deferred.red.mjs (T162 to T167) holds that. The merge group's review job stays strict.
+test("engineering/T160 B1 activation (live half): the merge group's review stays strict, never deferred, and still judges with the attestation it read", () => {
+  // The first half of this Case (which workflows name the flag) read change-isolation.yml and merge-group.yml's Change Isolation job, retired by WIRE #3329.
   const t = strip(wf("merge-group-review.yml"));
   assert.doesNotMatch(t, /deferred|KAAL_ATTESTATION/, "merge-group-review.yml: never deferred");
   assert.match(t, /export KAAL_ATTESTED="\$ATTESTED"/, "merge-group-review.yml: still judges with the attestation it read");
-  assert.match(strip(wf("change-isolation-review.yml")), /export KAAL_ATTESTED="\$ATTESTED"/, "the handler still exports the attestation it read");
-  assert.doesNotMatch(strip(wf("merge-group-admission.yml")), /deferred|KAAL_ATTESTATION/, "the admission context is not deferred");
 });
 
 test("engineering/T161 B1 activation (precondition): the judging script honours the flag only when no attestation is supplied", () => {

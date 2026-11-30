@@ -1,7 +1,7 @@
 // engineering/T111: when the merge group's review job cannot read what it must judge, it ends red and passes nothing on its
 // behalf (B1 plan, Case B1-5, script half). Run by hand; no suite or lane names this file:
 //
-//   node --test engineering/change-isolation/review-unreadable.red.mjs
+//   node --test engineering/change-isolation/review-unreadable.test.mjs
 //
 // The job's three reads of GitHub (the branch's rules, the queued pull request, the reviews) are each run against a GitHub
 // that fails every read: a stub `gh` on PATH for the two shell steps, a failing `fetch` for the attestation adapter. Each must
