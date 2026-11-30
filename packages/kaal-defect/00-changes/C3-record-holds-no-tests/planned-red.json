@@ -1,17 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F1-inventory/T1992.test.mjs",
-      "reference": "defect/C3"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F1-inventory/T1993.test.mjs",
-      "reference": "defect/C3"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F1-inventory/T1994.test.mjs",
-      "reference": "defect/C3"
-    }
-  ]
+  "entries": []
 }

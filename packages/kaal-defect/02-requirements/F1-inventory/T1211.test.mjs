@@ -26,7 +26,7 @@ function fixture({ contexts, records = [] }) {
     for (const i of defects) writeFileSync(join(d, ctx, 'anywhere', i.replace('/', '-') + '.md'), `---\nid: ${i}\n---\n# ${i}\n`);
     mkdirSync(join(d, ctx, 'elsewhere'), { recursive: true });
     for (const [el, ids] of Object.entries(addresses)) writeFileSync(join(d, ctx, 'elsewhere', el.replace('/', '-') + '.md'), `---\nid: ${el}\naddresses: [${ids.join(', ')}]\n---\n`);
-    for (const [c, target] of Object.entries(cases)) writeFileSync(join(d, ctx, `T${c.split('T')[1]}.red.mjs`), `// Case ${c} tests: ${target}\n`);
+    for (const [c, target] of Object.entries(cases)) writeFileSync(join(d, ctx, `T${c.split('T')[1]}.test.mjs`), `// Case ${c} tests: ${target}\n`);
   }
   writeFileSync(join(d, 'records.json'), JSON.stringify(records));
   writeFileSync(join(d, 'places.json'), JSON.stringify(places));
