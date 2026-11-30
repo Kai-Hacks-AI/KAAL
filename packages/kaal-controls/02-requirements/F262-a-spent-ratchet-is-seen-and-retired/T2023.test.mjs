@@ -17,8 +17,9 @@ export async function run() {
   assert.match(sec, /then: `?'?preventive/, 'it does not name then: preventive');
   assert.match(sec, /ratchet itself still passes/i, 'it does not say that the ratchet itself still passes');
   assert.match(sec, /detective/i, 'it does not say that judgeSpent is a detective control');
-  assert.match(sec, /one for each ratchet/i, 'it does not say there is one control for each ratchet');
-  assert.match(sec, /keeps? the history|history[^.\n]*(kept|stays)/i, 'it does not say that the history stays');
+  assert.match(sec, /one (detective )?control for all ratchets/i, 'it does not say there is one control for all ratchets');
+  assert.match(sec, /plain list/i, 'it does not say the output is a plain list');
+  assert.match(sec, /keeps the history, which ends at 0/i, 'it does not say that the history stays');
   assert.match(sec, /ends? at 0|ending at 0/i, 'it does not say that the history ends at 0');
   assert.match(sec, /never zero/i, 'it does not say that an unreadable input is never zero');
   assert.doesNotMatch(sec, /someone must notice an empty baseline/i, 'it still leaves the noticing to someone');
