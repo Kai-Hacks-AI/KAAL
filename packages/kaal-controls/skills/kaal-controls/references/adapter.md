@@ -14,6 +14,8 @@ A control is a pure check plus a declaration. Everything every control needs is 
 
 A concern joins the adapter only when every control needs it and it can be said in one sentence. The checks stay pure. The adapter reads no file and calls no service.
 
+The steps a strategy leaves to an automated identity are judged by `judgeTrustedSteps`: see `trusted-steps.md`.
+
 ## Four independent facts
 
 Defined, implemented, running and tested are four independent facts, not stages of maturity. Each has its own proof for the specific control and revision, and none implies another.
