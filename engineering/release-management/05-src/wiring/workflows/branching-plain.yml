@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: branching-${{ github.event.pull_request.number }}
+  group: branching-plain-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
