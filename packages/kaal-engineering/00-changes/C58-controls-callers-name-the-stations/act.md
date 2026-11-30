@@ -20,7 +20,7 @@ One source of the stations that both Release and the callers read, decided by Re
 
 ## Closed
 
-G150 of this Change, the callers that named no stations, is closed by T1896 (GREEN). The engineering lane stayed green. No library, workflow, flag, ruleset or WIRE changed, and nothing was published.
+G148 of this Change, the callers that named no stations, is closed by T1896 (GREEN). The engineering lane stayed green. No library, workflow, flag, ruleset or WIRE changed, and nothing was published.
 
 ## Sentence
 
