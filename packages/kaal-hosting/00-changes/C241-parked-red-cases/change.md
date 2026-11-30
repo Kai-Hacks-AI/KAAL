@@ -19,7 +19,7 @@ A parked file proves nothing: fourteen are green and one is broken, and none of 
 
 1. Regression: every Case of Hosting stays GREEN. The seven renamed Cases are run on Linux, macOS and Windows by the existing lanes; any that is red on a host in the DO is not hidden: it is listed and brought back by a PLAN amendment, never skipped.
 2. Accept list: none.
-3. Feature Case, RED today (`parked-red.red.mjs`, hosting/T1953): no `.red.mjs` file lies in Hosting except in a Change folder that has no `act.md`, each of the historical drafts is a `.red-draft.txt`, and each of the seven defect Case files named above is a `.test.mjs` file in `04-test/package-check` that a suite runs. It fails today on the fifteen files.
+3. Feature Case, RED today (`parked-red.red-draft.txt`, hosting/T1953): no `.red.mjs` file lies in Hosting except in a Change folder that has no `act.md`, each of the historical drafts is a `.red-draft.txt`, and each of the seven defect Case files named above is a `.test.mjs` file in `04-test/package-check` that a suite runs. It fails today on the fifteen files.
 
 ## Not in this Change
 

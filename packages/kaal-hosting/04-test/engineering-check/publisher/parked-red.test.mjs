@@ -1,5 +1,5 @@
 // hosting/C241 (T1953): no `.red.mjs` file is parked in Hosting. Delivered from the draft of the PLAN
-// (`00-changes/C241-parked-red-cases/parked-red.red.mjs`); the scan below also finds a parked file nested under a finished Change.
+// (`00-changes/C241-parked-red-cases/parked-red.red-draft.txt`); the scan below also finds a parked file nested under a finished Change.
 // It reads the source tree, so it lives with the publisher Cases and is not shipped.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
