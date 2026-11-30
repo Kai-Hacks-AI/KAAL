@@ -1,7 +1,7 @@
 {
-  "intent.test.mjs": 11,
-  "requirements.test.mjs": 86,
-  "requirements-configuration.test.mjs": 54,
-  "requirements-installation.test.mjs": 64,
-  "architecture.test.mjs": 10
+  "intent.test.mjs": 3,
+  "requirements.test.mjs": 28,
+  "requirements-configuration.test.mjs": 14,
+  "requirements-installation.test.mjs": 20,
+  "architecture.test.mjs": 7
 }
