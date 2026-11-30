@@ -19,7 +19,7 @@ export async function run() {
     const files = { ...text, ...more };
     const out = fileItems({ sources: 'src', installed: 'out', now: '2026-11-30T00:00:00Z', limit: { days: 7 },
       list: (dir) => names[dir], readAt: (ref, path) => files[`${ref}:${path}`] ?? null,
-      lastChange: () => 'pin', history: () => [] });
+      lastChange: () => 'pin', history: () => [{ at: '2026-11-20T00:00:00Z', text: 'A2' }] });
     return judgeDriftSet({ ...judgeInput(out), mode: 'audit' });
   };
   const state = (r, id) => r.items.find((i) => i.id === id)?.state;
