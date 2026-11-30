@@ -29,9 +29,15 @@ The blanket relocation of I39 to I41 and C181 to C183 that this PLAN first propo
 | I41 | a flip only prevents where the control declares it: a rule of `validateFlags` | product (stays); to be confirmed as already a product Requirement |
 | C183 | the flip of KAAL's check 4 flags | consumer: Release and Engineering |
 
-The shape of the control id (`<capability>/CTL<n>`) and of `has:` remain open Owner questions. This PLAN infers no decision on either, and changes neither.
+The shape of `has:` remains an open Owner question. This PLAN infers no decision on it and changes nothing about it. The control id is decided in amendment 2.
 
 Station validation must not regress for KAAL: Engineering's callers (`13-source/controls/registry-run.mjs`, `evidence-run.mjs`) hand the seven stations of this repository to `findControls` and `registryAt` **before** C227's DO lands, so KAAL's validation is never looser than today. The extra argument is ignored by the library as it is now, so Engineering's change can land first. C227's DO is held until it is on `main`. Controls asks Engineering for that Change; the demand record's caller passes `change.owner` in the same way.
+
+## PLAN amendment 2: the shape of the control id (Owner decision A)
+
+The Owner decided that a control id is qualified: `<owner>/CTL<n>`, as in `release/CTL45`. The owner is the adopter's own name for whoever owns the control. The library holds no list of owners and no registry or allocator of numbers, and a bare `CTL43` is not an id. This is the shape the library reads today (`find-controls.mjs` accepts `<name>/CTL<n>`), so no library behaviour, Case or requirement text changes. T1913 already holds it: its made-up setup uses the owner `shop`, which is no capability of KAAL, and asserts that the controls are found, registered, stamped and judged as given.
+
+The DO adds nothing for this decision except one sentence in `references/declaring-controls.md`, written for the adopter: the id is `<owner>/CTL<n>`, the owner is yours, and the number is counted by you within that owner. Nobody else allocates it. Core's id-claims work concerns the ids of KAAL's own records and is unaffected.
 
 ## PLAN amendment of existing Cases (named here, not silent)
 
@@ -52,7 +58,7 @@ Not authorized by this PLAN. Not before C220's DO is on `main`, because T1913 ho
 ## Not here
 
 - Retiring Engineering's T1825 grep guard (F109): Engineering's call, after T1913 is on `main`.
-- The control id shape and the `has:` list of Intents: open Owner questions, not decided or inferred here. The classification table above is a proposal about ownership, not a move.
+- The `has:` list of Intents: an open Owner question, not decided or inferred here. The classification table above is a proposal about ownership, not a move.
 - An `exports` map, the incremental adoption ladder, and the status-model contradiction: separate Changes from the same assessment.
 - No WIRE, flag, ruleset, workflow change or publish.
 
