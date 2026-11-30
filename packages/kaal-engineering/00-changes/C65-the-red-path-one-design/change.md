@@ -114,9 +114,9 @@ T1958 (F261), RED in this PLAN (`.red.mjs`): `engineering/placement/red-path/RED
 
 Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement; another owner's PLAN; the Owner's go on any station. The masterplan is not edited.
 
-## Open for the Owner
+## Decided by the Owner (30 Nov), nothing left open
 
-1. How a WIRE's own Cases go from red to green. Release: a WIRE has no PLAN, so it carries no red. Recommendation: the Case is a draft in the PLAN's Change folder (a record, never run, never on main as red); the WIRE adds the installed file and the Case as a running Case in one pull request; the red-to-green is shown on that pull request (red against the base, green on the head). No red ever reaches main or a WIRE branch. Kai asked for the explanation; the decision is his.
+1. Decided (Kai, 30 Nov): the WIRE question is dropped. A WIRE is not a Change. The source Change carries the red-first Cases as usual, and the WIRE only installs what main already holds. Its proof is the drift strategy (`verify --github`: the installed state matches the filed truth). Between a promotion and its WIRE, drift reports "not yet installed", which is detective and not a CI red, so no red is ever carried by a WIRE and no red-to-green is needed for one.
 2. Decided (Kai, 30 Nov): the regression kind is Change's ("arguably more kaal-change"); change/C275 (CTL15) already keeps it in the Change folder until accepted into one named element.
 
 Decided (Kai, 30 Nov): no promotion re-checks carried ids. "Past is past, we fall forward": a promotion takes the collector's accepted, known and regression ids as they are.
