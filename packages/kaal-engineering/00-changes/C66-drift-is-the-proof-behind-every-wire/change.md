@@ -28,6 +28,20 @@ Reading it: live equal to pinned and main equal to pinned is `pinned`. An instal
 
 Everything goes into the judge as plain data; the judge is injected, as in the red path. No package gains a code dependency on Controls through this.
 
+## Two layers (amended with Guard, Release and Controls, 30 Nov)
+
+**Layer 1, `compareFiles` (what Guard's audit takes).** Pure and synchronous over local inputs only: the installed files and the sources as files already in the checkout (main's tip), no network, no git history. It returns one finding per path, `{ path, state }`, with `state` one of `same`, `differs`, `missing` or `unreadable`; a path it cannot read is `unreadable`, never `same`. A source with no installed file is `missing`. Guard turns any `unreadable` into exit 2, any `differs` or `missing` into exit 1 (detective, in audit mode nothing blocks) and all `same` into exit 0, and passes the folder `guard.json` guards as the root. The comparison of one pair is Release's one pure `pairHolds(kind, { source, target, preimage, sha256, hash })`, which Release extracts from `wire-judge` (the tests are inline there today) and which both call. The first slice sends it plain texts for `copy` and `removal`; `move` comes later. The merge-time rules of `wire-judge` (`wirableTarget`, the companions) are not state rules and drift does not reuse them.
+
+**Layer 2, `fileItems` (what Controls' judge takes).** It needs git history (the pin and the age), so it takes injected readers. It tells drift (an installed file edited after its WIRE) from outdated ("not yet installed"), which layer 1 cannot, and hands the plain data to Controls' judge. Guard does not need it for the first audit; the daily run can add it.
+
+**The mapping is data per source file (Release, A67):** workflows map by name (`wiring/workflows/<n>` to `.github/workflows/<n>`), but hooks do not (`hooks/pre-push-dispatcher` installs as `.githooks/pre-push`, and `.githooks/` also holds `new` and `old` with no source), so A67 declares a folder rule plus explicit entries for names that differ, and lists what is installed by hand. No list lives in my module.
+
+**Census on day one (Release, observed):** many installed workflows have no source (ci, codeql, engineering, release, sync-review, merge-group and about ten more) and three sources are not installed (show-wip-page, verify-adapter, verify-history). These are real, and the census marks an installed file with no filed truth as "no filed truth yet", not as drift, until A67 declares it or it is declared hand-installed.
+
+**The pin** (the last commit that changed the installed file) is the WIRE only for wired files; for a hand-installed file it is another commit. That is fine for drift and the report says which it is.
+
+**Age: provisional.** Controls will not add the clock to the judge on its own: timing-dependent checks are a standing design concern (B5), so it puts the age to Kai. The judge stays pure if `now`, `since` and `limit` are inputs, but `overdue` is still a time rule. Until Kai decides, this PLAN hands `since` as data and asks for no `overdue`; "not yet installed" is reported with its `since` and no verdict about it.
+
 ## Detective, read-only, daily
 
 The run is read-only: it holds no write permission, never corrects (the `correcting` mode is not used here), and reports. A drift or an overdue "not yet installed" is a finding with its cause, never a CI red and never a block. It runs in `audit` mode daily beside the nightly run. It neither authorizes nor blocks a promotion by itself, as for the nightly OS run: "run what a change needs, inspect everything daily".
@@ -38,8 +52,8 @@ Rulesets, repository variables, Apps and secrets have no filed truth today. Rule
 
 ## Per-owner PLANs by element id
 
-1. **controls:** the drift judge reaches main (C187) and gains the age (`overdue`).
-2. **release:** A67 declares the source-to-installed mapping; the daily schedule is a WIRE with Kai's go.
+1. **controls:** the drift judge reaches main (C187, a promotion Kai times; until then the composition imports it from the collector for the PLAN). The age (`overdue`) is provisional on Kai's decision.
+2. **release:** extracts `pairHolds` from `wire-judge`; A67 declares the mapping per source file and what is installed by hand; the daily schedule is a WIRE with Kai's go.
 3. **guard:** C235's audit run subscribes the drift control through `guard.json`.
 4. **engineering:** this Change, C66.
 Each is its own PLAN by its owner; none is written by Engineering.
