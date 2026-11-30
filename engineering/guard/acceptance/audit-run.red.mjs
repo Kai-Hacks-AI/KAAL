@@ -5,8 +5,9 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
-const { audit } = await import(new URL("../../../packages/kaal-guard/skills/kaal-guard/scripts/audit.mjs", import.meta.url).href);
+const { audit, guards } = await import(new URL("../../../packages/kaal-guard/skills/kaal-guard/scripts/audit.mjs", import.meta.url).href);
 const dirs = [];
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
@@ -52,5 +53,28 @@ describe("guard/T1933: drift is a finding, and the run continues", () => {
     assert.equal(result.exit, 2);
     assert.match(result.text, /::error title=Guard cannot judge::[^\n]*broken/);
     assert.match(result.text, /::error title=Guard cannot judge::[^\n]*nojudge/);
+  });
+});
+
+describe("guard/T1934: what do you guard, answered without GitHub", () => {
+  it("RED until the DO: every subscription is listed from the declarations alone, with the network refused and no GitHub environment", async () => {
+    const dir = repo({ a: { judge: PASS }, "b/c": { judge: FAIL } });
+    const saved = { fetch: globalThis.fetch, token: process.env.GITHUB_TOKEN, gh: process.env.GH_TOKEN };
+    globalThis.fetch = () => { throw new Error("the network was used"); };
+    delete process.env.GITHUB_TOKEN;
+    delete process.env.GH_TOKEN;
+    try {
+      const listed = await guards({ root: dir });
+      assert.deepEqual(listed.map((g) => g.dir).sort(), ["a", "b/c"]);
+      assert.ok(listed.every((g) => g.action === "merge" && Array.isArray(g.routes)));
+    } finally {
+      globalThis.fetch = saved.fetch;
+      if (saved.token !== undefined) process.env.GITHUB_TOKEN = saved.token;
+      if (saved.gh !== undefined) process.env.GH_TOKEN = saved.gh;
+    }
+  });
+  it("RED until the DO: the script imports nothing that reaches the network or runs a command", () => {
+    const source = readFileSync(fileURLToPath(new URL("../../../packages/kaal-guard/skills/kaal-guard/scripts/audit.mjs", import.meta.url)), "utf8");
+    assert.doesNotMatch(source, /node:(http|https|net|tls|dns|child_process)|\bfetch\(|api\.github/);
   });
 });
