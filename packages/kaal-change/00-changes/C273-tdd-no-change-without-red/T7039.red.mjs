@@ -12,18 +12,18 @@ const START = 'rev-start';
 const claim = (n, source = 'intent', extra = {}) => ({ id: `claim/${n}`, source, ...extra });
 const kase = (n, c) => ({ id: `change/T${n}`, claim: `claim/${c}` });
 // Testing's run record: the declared Cases were run against the examined revision
-const run = (ids = [], over = {}) => ({ schema: 'kaal-testing/run@1', id: 'run/1', change: CHANGE, examined: START, complete: true, outcomes: ids.map((n) => ({ case: `change/T${n}`, outcome: 'red' })), ...over });
+const runOf = (ids = [], over = {}) => ({ schema: 'kaal-testing/run@1', id: 'run/1', change: CHANGE, examined: START, complete: true, outcomes: ids.map((n) => ({ case: `change/T${n}`, outcome: 'red' })), ...over });
 const record = (ids = []) => ({ schema: 'kaal-controls/accepted-red@1', entries: ids.map((i) => ({ id: i, reference: 'controls/C220' })) });
-const facts = (o = {}) => ({ change: CHANGE, start: START, claims: [], cases: [], run: run(), accepted: record(), ...o });
+const facts = (o = {}) => ({ change: CHANGE, start: START, claims: [], cases: [], run: runOf(), accepted: record(), ...o });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
   const debt = claim(1, 'architecture', { debt: true });
   const base = { claims: [debt], cases: [kase(9001, 1)] };
-  assert.equal(judgeEntry(facts({ ...base, run: run([9001]), accepted: record(['claim/1']) })).verdict, 'PASS');
-  assert.deepEqual(kinds(judgeEntry(facts({ ...base, run: run([9001]), accepted: record(['claim/2']) }))), ['debt-not-accepted']);
-  assert.deepEqual(kinds(judgeEntry(facts({ ...base, run: run([9001]) }))), ['debt-not-accepted']);
+  assert.equal(judgeEntry(facts({ ...base, run: runOf([9001]), accepted: record(['claim/1']) })).verdict, 'PASS');
+  assert.deepEqual(kinds(judgeEntry(facts({ ...base, run: runOf([9001]), accepted: record(['claim/2']) }))), ['debt-not-accepted']);
+  assert.deepEqual(kinds(judgeEntry(facts({ ...base, run: runOf([9001]) }))), ['debt-not-accepted']);
   // the entry never stands in for the run
-  const green = run([], { outcomes: [{ case: 'change/T9001', outcome: 'green' }] });
+  const green = runOf([], { outcomes: [{ case: 'change/T9001', outcome: 'green' }] });
   assert.deepEqual(kinds(judgeEntry(facts({ ...base, run: green, accepted: record(['claim/1']) }))), ['case-not-red']);
   const sorted = judgeEntry(facts({ claims: [debt, claim(2, 'whim')], cases: [], accepted: record() }));
   const keys = sorted.findings.map((f) => `${f.kind}:${f.claim}`);
