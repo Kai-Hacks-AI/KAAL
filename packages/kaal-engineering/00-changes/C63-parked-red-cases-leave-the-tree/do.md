@@ -1,6 +1,6 @@
 # C63 DO
 
-Built from the approved PLAN (#3279's sibling #3429) and its amendments (#3454, and the one naming T160's live half). Nine files leave the parked state; none is dropped whole.
+Built from the approved PLAN (#3429) and its amendments (#3454, and the one naming T160's live half). Nine files leave the parked state; none is dropped whole.
 
 All nine are renamed `.test.mjs` and named by `test:engineering`. `npm run test:engineering`: 875 pass, 0 fail. The placement lane: 140 GREEN, 0 RED, 0 UNKNOWN, held 0, findings 0. T1954 was RED in the PLAN (nine parked files) and is GREEN.
 
