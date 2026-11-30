@@ -6,7 +6,7 @@
 
 ## 1. What `main` has (read, not run for this claim)
 
-`runCases` and `compareExpectations` are the only producers of the run report and of the comparison with a register; `observeAt` and `assembleObservation` produce `kaal-testing/observation@1` with `evidence.revision`, `expectedRevision`, `runId`, `producedBy` and `execution.complete`; `collectCases` returns `{ id, file, tests, parked }` and nothing else. The commands exit `2` with a usage and no arguments (run on `run`, `observe`, `observe-at` and `mutate`), and `run` exits `0` on a report with a RED test (run on a two-test fixture). No module in `lib/` hashes a Case.
+`runCases` and `compareExpectations` are the only producers of the run report and of the comparison with a register; `observeAt` and `assembleObservation` produce `kaal-testing/observation@1` with `evidence.revision`, `expectedRevision`, `runId`, `producedBy` and `execution.complete`; `collectCases` returns `{ id, file, tests, parked }` and nothing else. The commands exit `2` with a usage and no arguments (run on `run`, `observe`, `observe-at` and `mutate`), and `run` exits `0` on a report with a RED test (run on a two-test fixture; superseded by the CPO decision, see 4). No module in `lib/` hashes a Case.
 
 ## 2. RED on this PLAN tree
 
@@ -25,9 +25,11 @@
 
 With the seven drafts placed (`KAAL_TESTING_DIR`) and a throwaway reference outside the repository (a copy of the package with `lib/interfaces.mjs`, the export, a fingerprint in `lib/cases.mjs`, its copy in `lib/observe.mjs` and one README section; not committed, and implying no wording of the DO), all six Cases are GREEN (`KAAL_TESTING_PKG`). The reference is the only reason this section can say the Cases are satisfiable.
 
+The reference's `run` command also sets the exit code as declared (`1` on RED, `3` on UNKNOWN or an incomplete execution, `0` otherwise, `2` unchanged); `T429` runs it on a GREEN, a RED, an UNKNOWN, a RED-and-UNKNOWN, a stopped and an empty file and on invalid input, all as declared. It does not run the existing `T368`, which asserts the old exit `0` and changes in the DO.
+
 ## 4. Can each Case fail for the right reason
 
-Eleven mutants of the reference, each one edit, each caught by the Case that names its element and by no Case that does not:
+Mutants of the reference, each one edit, each caught by the Case that names its element and by no Case that does not:
 
 | Mutant | Caught by |
 | --- | --- |
@@ -40,8 +42,13 @@ Eleven mutants of the reference, each one edit, each caught by the Case that nam
 | `assertions` taken from the raw text | `T430` |
 | `count` always `0` | `T430` |
 | `fingerprints` not carried into the record | `T430` |
-| the `exit` entry no longer saying that no exit carries a verdict | `T429`, `T432` |
-| `run` exiting `1` when a test is RED | `T429` |
+| `run` exiting `0` when a test is RED | `T429` |
+| UNKNOWN not giving `3` | `T429` |
+| an incomplete (stopped) execution not giving `3` | `T429` |
+| UNKNOWN outranking RED | `T429` |
+| the `exit` entry no longer naming code `3` | `T429` |
+| the `exit` entry no longer saying no exit says a result is acceptable | `T429` |
+| no report on standard output when a test is RED | `T429` |
 
 A first fixture of `T430` had a trailing comma in the reformatted Case, which is a real text difference and not a reformatting; the Case was corrected, not the reference. The reference's first assertion scanner also mixed up its position after a string inside a call; `T430` caught it (the changed value did not move the fingerprint) before the fix.
 
