@@ -23,7 +23,7 @@ Check 2 (`Branching`) was swapped by the WIRE #3231. The plain `pull_request` wo
 The first text said the two Cases assert that no installed workflow carries a `(legacy` job. That is red until the WIRE removes the installed file, and the Case would fail on the DO's own tree. The assertion is instead that no installed `(legacy` job is a required context, green before and after the WIRE. T1923 is unchanged.
 
 ## Amendment 2
-Applying the whole DO and running the Case files found one more carried Case: release/T1904 (release/C224) asserts that T1641, T1644 and T1866 still name `lineage-synchronization.yml`. That was true only until this Change. T1904 loses those three assertions and keeps all others (the `change-isolation.yml` ones, the T1571 ones). Named here so the DO does not find it.
+Applying the whole DO and running the Case files found one more carried Case: release/T1904 (release/C224) asserts that T1641, T1644 and T1866 still name `lineage-synchronization.yml`. That was true only until this Change. T1904 loses those two assertions (one for T1641 and T1644, one for T1866) and keeps all others (the `change-isolation.yml` ones, the T1571 ones). Named here so the DO does not find it.
 
 ## Cases (executable drafts, RED today)
 `T1922`, `T1923`, `T1924` in this folder; the DO renames them to `.test.mjs` unchanged.
