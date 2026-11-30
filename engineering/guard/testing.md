@@ -14,6 +14,8 @@ Every identifier is written Capability-qualified, as `<capability>/<id>`, in def
 | Test | Checks | Loop | Where |
 | --- | --- | --- | --- |
 | guard/T3: an External delivery works in a fresh repository and leaves nothing from KAAL in it | guard/I6, guard/N5, guard/F8, guard/A10 | Intent | Engineering |
+| guard/T1923: every runtime dependency in `package.json` is imported by `lib/` or `bin/`, and Hosting, used only by the test harness, is a `devDependency` | guard/N7, guard/A11 | Architecture | Engineering |
+| guard/T1924: Git is read in one module: `lib/git.mjs` is the only module of `lib/` that runs git through `child_process` | guard/N7, guard/A11 | Architecture | Engineering |
 | guard/T5: KAAL's pre-push hook runs its local checks through Guard | guard/I4 | Intent | Engineering |
 | guard/T32: every KAAL check identity and OS matrix entry on `main` before migration is still present | guard/N7 | Requirements | Engineering |
 | guard/T33–guard/T35: KAAL's `guard.json`, its Guard-run jobs and its `Guard` job | guard/A11 | Architecture | Engineering |
