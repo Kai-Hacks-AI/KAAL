@@ -32,8 +32,6 @@ describe("guard/T1938: no moved Case runs in no lane", () => {
     const folder = script.includes("engineering/guard/acceptance/package/") || script.includes("engineering/guard/acceptance/package ");
     assert.deepEqual(files.filter((f) => !folder && !script.includes(`engineering/guard/acceptance/package/${f}`)), [], "a moved test file is named by no script");
   });
-});
-
   it("RED until the DO: running the folder passes exactly the 225 Cases of moved-counts.json, none skipped, todo, cancelled or failed", () => {
     const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...Object.keys(counts).map((f) => join(MOVED, f))], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
     const tap = run.stdout ?? "";
