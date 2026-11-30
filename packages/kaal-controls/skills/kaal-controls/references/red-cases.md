@@ -20,6 +20,10 @@ A Case can be red on purpose. The ratchet judges a list of such Cases the way it
 
 UNKNOWN is never clean. An incomplete run (`run-incomplete`), a Case that ended before its assertion, a listed id that was not run (`listed-case-absent`: an id that is not in the run is not a resolved one), a malformed or repeated observation and a list that is not plain ids are each UNKNOWN and block.
 
+## The shape of a list
+
+The lists share one format, stated in [red-list.md](red-list.md).
+
 ## What is yours
 
 Why a red is listed, who may add to the list, when, and in which file the list is kept are not the library's to say. Running the Cases, reading the list and acting on the verdict are the adopter's, and one control for each reason keeps those rules where they belong.
