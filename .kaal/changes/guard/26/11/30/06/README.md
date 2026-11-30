@@ -15,7 +15,8 @@ PLAN of the boundary, travelling alone: guard/T1932 and guard/T1933 in engineeri
 2. **Loud.** The answer carries the same carrier fields as `ask`: exit 0 when everything is allowed, 1 when anything is held, 2 when anything cannot be judged. On ci each held or unjudged declaration is an `::error` annotation naming its folder, and the summary says how many.
 3. **Drift is a finding.** A judge module that does not load, a referenced record that is missing or malformed, or a `guard.json` that cannot be parsed is cannot judge naming the file. It is reported, never repaired, never removed.
 4. **Assurance only.** The audit reads and reports. It writes no file, holds no allowance, acts on nothing and authorizes no promotion or merge: an audit that passes is not an approval, as the Testing daily inspection is not. Controls judges, as `ask` does.
-5. **Schedule and wiring are not Guard's.** Guard supplies the walk and the report. The daily or weekly schedule and the workflow are Release's (Operations), a WIRE with its own go.
+5. **One engine, one more wiring point.** Owners subscribe to being guarded through their `guard.json`; the audit asks the same declarations as the hook, CI and the merge queue, with the same engine and the same answer. Cron is one more wiring point, not a mode. It answers from the declarations and local facts and consults GitHub only for a fact that exists nowhere else.
+6. **Schedule and wiring are not Guard's.** Guard supplies the walk and the report. The daily or weekly schedule and the workflow are Release's (Operations), a WIRE with its own go.
 
 Guard needs no audit and enforce mode in a declaration: `ask` is the per-change answer, `audit` is the operational walk. The mode idea is not pursued.
 
