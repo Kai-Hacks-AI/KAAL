@@ -40,7 +40,6 @@ jobs:
       KAAL_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       KAAL_RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
       KAAL_RUN_EVENT: ${{ github.event.workflow_run.event }}
-      KAAL_VERDICT_FILE: ${{ runner.temp }}/sync-verdict/verdict.json
     steps:
       # The default branch builds Hosting; the code that posts the verdict is never the candidate's.
       - name: Check out the default branch
@@ -73,6 +72,7 @@ jobs:
           KAAL_APP_INSPECTOR_ID: ${{ vars.KAAL_APP_INSPECTOR_ID }}
           KAAL_APP_INSPECTOR_KEY: ${{ secrets.KAAL_APP_INSPECTOR_KEY }}
           KAAL_HOSTING_ENTRY: ${{ github.workspace }}/packages/kaal-hosting/dist/skills/kaal-hosting/scripts/index.js
+          KAAL_VERDICT_FILE: ${{ runner.temp }}/sync-verdict/verdict.json
         run: node engineering/release-management/05-src/sync-review/cli.mjs sign
 
   approve:
@@ -136,7 +136,6 @@ jobs:
       KAAL_RUN_EVENT: ${{ github.event.workflow_run.event }}
       KAAL_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
       KAAL_BASE: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
-      KAAL_VERDICT_FILE: ${{ runner.temp }}/sync-verdict/verdict.json
       KAAL_APPROVAL: ${{ needs.approve.outputs.approval }}
       # The person to ask when CODEOWNERS names nobody but the author. Without one, a SYNC that needs a person fails this job.
       KAAL_SYNC_REVIEWER: ${{ vars.KAAL_SYNC_REVIEWER }}
@@ -178,5 +177,6 @@ jobs:
       - name: Put a SYNC that needs a person in front of one
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          KAAL_VERDICT_FILE: ${{ runner.temp }}/sync-verdict/verdict.json
         run: |
           node engineering/release-management/05-src/sync-review/cli.mjs review
