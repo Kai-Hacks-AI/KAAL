@@ -735,6 +735,7 @@
   "files": {
     "LICENSE": "2301f51f2129a54f556e2cdf8ee32401e22b375b3eb58772f37740c02b8e99af",
     "README.md": "a7dcb33c953ce9c6560a4bcfb3a6cf2c7e6e6a0afe118dfe3b17ce07b4e344e6",
+    "STRATEGY.md": "9de5895d7b8186617850304fdd19897f89beb055539dea2f91a38a3820c6b8f5",
     "bin/kaal-guard.mjs": "7b4b16be89374a72d25fe890382a8b68c7a8e929e56c715efc38cb9a7d75e97a",
     "contract.json": "fcfa9645e793c14bd9c3512b0c018a5f6d1c2cdef7d6dd20b7ff3450ddc48a3e",
     "docs/architecture.md": "e9f3e338b2940bef4b7baa6336dbd13ab5c766d3bc0ff26937d4569d7a962dea",
@@ -752,7 +753,7 @@
     "lib/runner.mjs": "46057c71dec99b55c2ccaa3b3f0d1dcbebff6290fdf541f77b29f46dafe60727",
     "lib/state.mjs": "0c785c2bc4ad892cfdf47a865088f0373cb93ce11fcf299f7d2196d708545836",
     "lib/trusted.mjs": "d216f081085ce1a3b202ddb8bec09ecd3993d1acfc5bbe5f62e6947c9d9ccdb7",
-    "package.json": "e4218a790a7904c7821c7d602e1b0dc48072e7a0ab957f69718ed01f683c8af5",
+    "package.json": "78c5cbc08285c440b0e520e91a437f9d46408e7b6b02f253dafe286d9cfb4298",
     "skills/kaal-guard/.gitattributes": "1c6803649686447b5a771e3eb8639d30fee8725a269fa78fdd6fca1ff5e190a6",
     "skills/kaal-guard/SKILL.md": "bc856bb457dede8b4a7c5302d2c6977e056e79064d41b9284e7c4afa04a69ed0",
     "templates/guard.yml": "3635321ec5949c64b7a03206f5958a65d1351662b43baeb4efccb75131c59070",

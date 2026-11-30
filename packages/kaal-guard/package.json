@@ -18,6 +18,7 @@
     "templates",
     "skills",
     "contract.json",
+    "STRATEGY.md",
     "docs",
     "test/acceptance",
     "test/unit",
