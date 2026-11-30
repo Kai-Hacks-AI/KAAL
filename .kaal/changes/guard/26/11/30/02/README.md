@@ -36,6 +36,10 @@ Four Cases, RED until the DO (engineering/guard/acceptance/walk-declarations.red
 - guard/T1916: the same declaration and facts give the complete same answer (answer, route, routes, reason, next) through `--surface agent`, `hook` and `ci`, held answers included; only the carrier (`text`, exit status) differs; on `ci` the output also carries the answer text with `next`, word for word the text `ask` prints for an agent, as an error annotation and a summary line.
 - guard/T1917: a referenced record is read and handed to the judge, Guard keeps none; a reference to a missing record is `cannot judge`.
 
+## Amendment
+
+The DO found that guard/T45 (`requirements-installation.test.mjs`) asserts the Skill carries no script, and the Script bullet of guard/F19 says "none", so scripts in the Skill need a narrow amendment before the DO changes the Case. guard/F19's Script bullet now names the two scripts, and guard/T45 expects exactly them, each importing only Node's own modules and its sibling, with no consumer named. The Skill is an installed directory asset, so the scripts are catalogued in `contract.json` and installed with the Skill; the lifecycle Cases that list the installed files follow. The Case that expresses this is `engineering/guard/acceptance/skill-scripts.red.mjs`, RED until the DO, which then changes guard/T45 itself and removes the RED file.
+
 ## Scope
 
 Not in this Change: any judge. Controls owns `judgeAllowedRed` (C222) and the "merged without auto-merge" judgement; Release owns routes, gates and lanes; Engineering owns `flags.json`. Guard calls them through the declaration. No CI or hook is changed here: wiring `ask` into CI is Release's WIRE with its own go. Migrating T32, T34, T35 and the identity pin to declarations follows as separate Changes, each travelling alone. The package layout migration (Guard is 5 of 6) is its own Change.

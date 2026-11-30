@@ -123,7 +123,7 @@ Guard does not tell a check where it is running. Equal facts, the same tree, the
 - *Bare*: how to read a verdict line, its `do:` line and the check's own output, with no Skill needed;
 - *Agent*: how the repository's agent instruction files may point to the Skill;
 - *Skill*: the verdicts and what each asks of the resolver, how to reproduce a check with the same facts (`kaal-guard run --check <name>`), what belongs to the repository and what to Guard, and what never resolves a verdict (editing a check's declaration to silence it, `--no-verify`, or changing a trusted checker in the candidate);
-- *Script*: none. A script is added only when a deterministic step justifies one, and never with a runtime or LLM dependency of its own.
+- *Script*: two deterministic scripts, `scripts/walk.mjs` (the declarations on the way up from a target) and `scripts/ask.mjs` (the answer to "may I do this, and by which route?"), each a plain Node module with no runtime or LLM dependency of its own, run only by an explicit command. A further script is added only when a deterministic step justifies one, by its own Change.
 
 The Skill names no particular consumer and invents no consumer-specific fix.
 
