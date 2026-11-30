@@ -1,4 +1,4 @@
-// Case release/T1931 tests: release/C232. The slice is advisory: no workflow, ruleset, flag row or installed file, and the four outcomes are recorded. Executable draft: RED until the DO.
+// Case release/T1931 tests: release/C232. The slice is advisory: no workflow, ruleset, flag row or installed file, and the five outcomes are recorded. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
