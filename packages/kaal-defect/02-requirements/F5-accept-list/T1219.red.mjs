@@ -12,6 +12,7 @@ export const tests = ['defect/F5'];
 
 const R = 'r1';
 // One Defect x/D1 with two Cases that point at it; the accept list sits in an instance folder away from every place handed over.
+const shape = (l) => (Array.isArray(l) ? { schema: 'kaal-defect/known-red', entries: l.map((e) => ({ id: e.case, reference: e.defect })) } : l);
 function fixture(accepted) {
   assert.ok(existsSync(script), 'the script scripts/known-defects.mjs is absent');
   const d = mkdtempSync(join(tmpdir(), 'accepted-'));
@@ -20,7 +21,7 @@ function fixture(accepted) {
   writeFileSync(join(d, 'cases', 'T1.test.mjs'), '// Case x/T1 tests: x/D1\n');
   writeFileSync(join(d, 'cases', 'T2.test.mjs'), '// Case x/T2 tests: x/D1\n');
   writeFileSync(join(d, 'places.json'), JSON.stringify([{ context: 'a', defects: join(d, 'defects'), architecture: [], cases: [join(d, 'cases')] }]));
-  writeFileSync(join(d, 'instance', 'accepted.json'), JSON.stringify(accepted));
+  writeFileSync(join(d, 'instance', 'accepted.json'), JSON.stringify(shape(accepted)));
   return d;
 }
 const rec = (c, outcome) => ({ case: c, run: '1', revision: R, outcome, complete: true });

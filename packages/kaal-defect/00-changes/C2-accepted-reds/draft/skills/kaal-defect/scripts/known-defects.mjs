@@ -116,16 +116,17 @@ export function toFix(tree, records, revision) {
 }
 
 /**
- * The acceptance of known reds, judged against a discovered tree. `list` is what the caller hands over as the accept list: an array of { defect, case }.
+ * The acceptance of known reds, judged against a discovered tree. `list` is what the caller hands over as the accept list: the shared red-list file `{ schema, entries: [{ id, reference }] }`, where `id` is the Case id and `reference` the Defect id (the kind is the file's name and place, never a field).
  * An accepted entry names a recorded Defect and a Case that points at it and really runs (`T<n>.test.mjs`, never a parked `.red.mjs`). The list is
  * the deliberate acceptance and holds no state; the Case's own outcome is shown beside it, so a Case that turned GREEN stays visible. Nothing is
  * written. While discovery is incomplete a missing record or pointer is `unverified`, since it may sit in the location that could not be read.
  */
 export function judgeAccepted(list, tree, records = [], revision) {
-  if (!Array.isArray(list)) return [{ line: 'refused malformed list', ok: false }];
+  if (!list || typeof list !== 'object' || !Array.isArray(list.entries)) return [{ line: 'refused malformed list', ok: false }];
   const seen = new Set();
-  const out = list.map((e) => {
-    if (!e || typeof e.defect !== 'string' || typeof e.case !== 'string') return { line: `refused malformed ${JSON.stringify(e)}`, ok: false };
+  const out = list.entries.map((raw) => {
+    if (!raw || typeof raw.id !== 'string' || typeof raw.reference !== 'string') return { line: `refused malformed ${JSON.stringify(raw)}`, ok: false };
+    const e = { defect: raw.reference, case: raw.id };
     const key = `${e.defect} ${e.case}`;
     const no = (reason) => ({ line: `${tree.incomplete.length && /^(no-defect-record|case-does-not-point)/.test(reason) ? 'unverified' : 'refused'} ${reason} ${key}`, ok: false });
     if (seen.has(key)) return no('duplicate');

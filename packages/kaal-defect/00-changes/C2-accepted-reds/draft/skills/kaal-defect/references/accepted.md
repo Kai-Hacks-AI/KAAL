@@ -1,6 +1,6 @@
 # Accepted reds
 
-Knowing a Defect is not accepting its red. A Case that points at a recorded Defect and is `RED` shows that the Defect exists (`confirmed`); it does not make a red tolerable on main. Acceptance is a deliberate record that the adopter owns: a list of `{ "defect": "<defect id>", "case": "<case id>" }`, one entry for each accepted red. It lives in the adopter's instance, never in a package, and the caller hands it over with `--accepted <file>`; the Skill knows no path. The list holds no state, evidence or reason.
+Knowing a Defect is not accepting its red. A Case that points at a recorded Defect and is `RED` shows that the Defect exists (`confirmed`); it does not make a red tolerable on main. Acceptance is a deliberate record that the adopter owns: a file `{ "schema": "…", "entries": [{ "id": "<case id>", "reference": "<defect id>" }] }` (the one format of every red list; the kind is the file, never a field), one entry for each accepted red. It lives in the adopter's instance, never in a package, and the caller hands it over with `--accepted <file>`; the Skill knows no path. The list holds no state, evidence or reason.
 
 An entry is valid only if the Defect has a record in the places handed over, the Case points at that Defect, and the Case is a runnable `T<n>.test.mjs`. A parked `.red.mjs` is never run, so it cannot be accepted.
 
