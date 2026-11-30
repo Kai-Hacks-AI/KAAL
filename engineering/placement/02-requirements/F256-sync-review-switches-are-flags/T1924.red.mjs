@@ -1,13 +1,13 @@
 // Case engineering/T1924 tests: engineering/F256
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 const dir = join(repo, 'engineering/14-operations/controls');
 export const id = 'engineering/T1924';
 export const tests = ['engineering/F256'];
-export const title = 'the approve Sync switch is a recognized flag row, and the reviewer is a record, never a flag';
+export const title = 'the approve Sync switch is an advisory flag row, CTL7 stays on, and the reviewer is never a flag';
 export async function run() {
   const { parseFlags } = await import(pathToFileURL(join(repo, 'packages/kaal-controls/skills/kaal-controls/scripts/flags.mjs')).href);
   const rows = parseFlags(readFileSync(join(dir, 'flags.json'), 'utf8'));
@@ -20,9 +20,4 @@ export async function run() {
   assert.deepEqual(verify.map((r) => r.place).sort(), PLACES, 'release/CTL7 has a row at Collecting, Hotfixing and Wiring');
   for (const r of verify) assert.equal(r.value, 'on', `${r.control}@${r.place}: CTL7 stays on (D9, no weakening), never advisory or off`);
   assert.equal(rows.filter((r) => r.name === 'KAAL_SYNC_REVIEWER').length, 0, 'the reviewer is data, not a flag');
-  const file = join(dir, 'sync-review.json');
-  assert.ok(existsSync(file), 'engineering/14-operations/controls/sync-review.json is absent');
-  const rec = JSON.parse(readFileSync(file, 'utf8'));
-  assert.equal(rec.schema, 'kaal-engineering/sync-review@1');
-  assert.ok(typeof rec.reviewer === 'string' && rec.reviewer.length > 0, 'reviewer is empty');
 }

@@ -21,3 +21,7 @@ T1924 (F256), RED in this PLAN (`.red.mjs`): `flags.json` holds a row for `relea
 ## Not here
 
 No `sync-review.yml`, workflow, variable, ruleset, WIRE or approve-on change; no entry change (Release). Not urgent for 2 December.
+
+## PLAN amendment (30 Nov): the reviewer record is its own Case
+
+T1924 asked for the flag rows and the reviewer record together. The reviewer login is the value of the live `KAAL_SYNC_REVIEWER` variable, which neither Release nor Engineering can read from here, and it is Kai's to give. The flag rows must not wait on it. So T1924 now covers the flag rows only (CTL8 `advisory` and CTL7 `on` at Collecting, Hotfixing, Wiring, and no row for the reviewer), and the reviewer record is T1925 (F256 point 2), RED in this PLAN and left RED until the login is given and moved unchanged into the record. Nothing else changes.
