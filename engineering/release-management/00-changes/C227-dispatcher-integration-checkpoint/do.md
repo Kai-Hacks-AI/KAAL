@@ -12,3 +12,6 @@ No workflow, no WIRE, no flag row, no SYNC raising, no App permission. Stage 2 (
 
 ## Evidence
 T1908 to T1917 pass; the full Case sweep is green.
+
+## Correction
+The first DO PR (#3404) edited the comments of T1908 to T1915 but left them as `.red.mjs`, which the test globs exclude, so the eight Cases were not run by any lane. This second DO PR renames them to `.test.mjs`, content unchanged. They were run by hand before (pass) and now run in the lanes: all Case files of release-management, change-isolation and github pass.
