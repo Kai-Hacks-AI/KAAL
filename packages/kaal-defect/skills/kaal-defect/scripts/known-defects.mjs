@@ -39,6 +39,7 @@ export async function readTree(places, host = { list, readFile, kind }) {
   const defects = new Map(); // id -> { context }
   const addressedBy = new Map(); // defect id -> [contexts of the Architecture elements that address it]
   const pointing = new Map(); // defect id -> [case ids]
+  const caseFile = new Map(); // case id -> the base name of the file that holds it
   const incomplete = []; // locations handed over that could not be discovered
   // Every file under a folder, read as text through Hosting alone (`host` is that seam). A folder that is missing, is not a folder or cannot be listed
   // is recorded as incomplete discovery; only an existing folder with no file is empty.
@@ -66,12 +67,13 @@ export async function readTree(places, host = { list, readFile, kind }) {
       const l = t.match(/^addresses:\s*\[(.*)\]\s*$/m)?.[1] ?? ''; // the Architecture —addresses→ Defect relationship
       for (const id of l.split(',').map((x) => x.trim()).filter((x) => DEFECT.test(x))) { const c = addressedBy.get(id) ?? addressedBy.set(id, []).get(id); if (!c.includes(context)) c.push(context); }
     }
-    for (const c of cases) for (const [, t] of await files(context, 'cases', c, (p) => /^T\d+\.(red|test)\.mjs$/.test(base(p)))) {
+    for (const c of cases) for (const [p, t] of await files(context, 'cases', c, (p) => /^T\d+\.(red|test)\.mjs$/.test(base(p)))) {
       const h = /^\/\/ Case (\S+) tests: (.*)$/.exec(t.split('\n')[0]);
+      if (h) caseFile.set(h[1], base(p));
       if (h) for (const d of h[2].split(',').map((x) => x.trim()).filter((x) => DEFECT.test(x))) (pointing.get(d) ?? pointing.set(d, []).get(d)).push(h[1]);
     }
   }
-  return { defects, addressedBy, pointing, incomplete };
+  return { defects, addressedBy, pointing, caseFile, incomplete };
 }
 
 /**
@@ -113,6 +115,34 @@ export function toFix(tree, records, revision) {
   return g;
 }
 
+/** The shared red-list schema identifier; a plain string, no dependency on Controls. */
+const RED_LIST_SCHEMA = 'kaal-controls/red-list@1';
+
+/**
+ * The acceptance of known reds, judged against a discovered tree. `list` is what the caller hands over as the accept list: the shared red-list file `{ schema, entries: [{ id, reference }] }`, where `id` is the Case id and `reference` the Defect id (the kind is the file's name and place, never a field).
+ * An accepted entry names a recorded Defect and a Case that points at it and really runs (`T<n>.test.mjs`, never a parked `.red.mjs`). The list is
+ * the deliberate acceptance and holds no state; the Case's own outcome is shown beside it, so a Case that turned GREEN stays visible. Nothing is
+ * written. While discovery is incomplete a missing record or pointer is `unverified`, since it may sit in the location that could not be read.
+ */
+export function judgeAccepted(list, tree, records = [], revision) {
+  if (!list || typeof list !== 'object' || !Array.isArray(list.entries)) return [{ line: 'refused malformed list', ok: false }];
+  if (list.schema !== RED_LIST_SCHEMA) return [{ line: `refused schema ${JSON.stringify(list.schema) ?? 'missing'}`, ok: false }];
+  const seen = new Set();
+  const out = list.entries.map((raw) => {
+    if (!raw || typeof raw.id !== 'string' || typeof raw.reference !== 'string') return { line: `refused malformed ${JSON.stringify(raw)}`, ok: false };
+    const e = { defect: raw.reference, case: raw.id };
+    const key = `${e.defect} ${e.case}`;
+    const no = (reason) => ({ line: `${tree.incomplete.length && /^(no-defect-record|case-does-not-point)/.test(reason) ? 'unverified' : 'refused'} ${reason} ${key}`, ok: false });
+    if (seen.has(key)) return no('duplicate');
+    seen.add(key);
+    if (!tree.defects.has(e.defect)) return no('no-defect-record');
+    if (!(tree.pointing.get(e.defect) ?? []).includes(e.case)) return no('case-does-not-point-at-defect');
+    if (!/^T\d+\.test\.mjs$/.test(tree.caseFile.get(e.case) ?? '')) return no('case-not-runnable');
+    return { line: `accepted ${key} ${caseOutcome(e.case, records, revision)}`, ok: true, key };
+  });
+  return out.sort((a, b) => (a.line < b.line ? -1 : 1));
+}
+
 if (process.argv[1] && process.argv[1].endsWith('known-defects.mjs')) {
   const a = process.argv.slice(2); const opt = (k) => a[a.indexOf(k) + 1];
   const json = async (k) => JSON.parse((await readFile(opt(k))).toString('utf8'));
@@ -121,5 +151,10 @@ if (process.argv[1] && process.argv[1].endsWith('known-defects.mjs')) {
   const revision = opt('--revision');
   if (a.includes('--list')) { for (const [o, ds] of Object.entries(toFix(tree, records, revision))) console.log(`${o}: ${ds.join(', ')}`); for (const l of incompleteLines(tree)) console.log(l); }
   else for (const l of report(tree, records, revision)) console.log(l);
+  if (a.includes('--accepted')) {
+    let list, read = false;
+    try { list = JSON.parse((await readFile(opt('--accepted'))).toString('utf8')); read = true; } catch (e) { list = null; console.log(`incomplete accepted ${opt('--accepted')} (${e.code ?? 'unreadable'})`); process.exitCode = 2; }
+    if (read) for (const r of judgeAccepted(list, tree, records, revision)) { console.log(r.line); if (!r.ok) process.exitCode = 2; }
+  }
   if (tree.incomplete.length) process.exitCode = 2; // incomplete discovery is no complete answer; empty output with exit 0 is a verified empty one
 }
