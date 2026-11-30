@@ -39,6 +39,15 @@ export async function run() {
   assert.deepEqual(registryAt(files, 'Review', mine).map((r) => r.id), ['demo/CTL1']);
   assert.deepEqual(registryAt(files, 'Build').map((r) => r.id), ['demo/CTL2'], 'the registry without a list did not read the stations');
   assert.deepEqual(registryAt([{ path: 'x/CTL3.md', text: item({ id: 'demo/CTL3', stations: '[Deploy:preventive]' }) }], 'Deploy', mine), [], 'a control at a station outside the list was registered');
+  // has: names the adopter's own Intents, each as <owner>/I<n>
+  const hasOf = (has) => findControls([{ path: 'x/CTL1.md', text: item({ has }) }]).controls[0];
+  assert.equal(hasOf('[acme/I7, shop/I12]').valid, true, 'Intents of the adopter\'s own owners were refused');
+  for (const bad of ['[I7]', '[acme/I]', '[acme/7]', '[Acme/I7]', '[https://example.org/intent]', '[acme/I7, nope]']) {
+    const c = hasOf(bad);
+    assert.equal(c.valid, false, `${bad} passed as has:`);
+    assert.equal(c.problems[0].field, 'has');
+    assert.ok(/<owner>\/I<n>/.test(c.problems[0].recovery), `${bad}: the recovery does not name the shape`);
+  }
   // no published file names two of the seven stations of this repository
   const seven = ['Developing', 'Collecting', 'Integrating', 'Hotfixing', 'Wiring', 'Promoting', 'Publishing'];
   const offenders = walk(SK).filter((f) => /\.(md|mjs|json)$/.test(f)).filter((f) => seven.filter((s) => readFileSync(f, 'utf8').includes(s)).length >= 2).map((f) => relative(pkg, f));

@@ -29,15 +29,17 @@ The blanket relocation of I39 to I41 and C181 to C183 that this PLAN first propo
 | I41 | a flip only prevents where the control declares it: a rule of `validateFlags` | product (stays); to be confirmed as already a product Requirement |
 | C183 | the flip of KAAL's check 4 flags | consumer: Release and Engineering |
 
-The shape of `has:` remains an open Owner question. This PLAN infers no decision on it and changes nothing about it. The control id is decided in amendment 2.
+The control id and the shape of `has:` are decided in amendment 2.
 
 Station validation must not regress for KAAL: Engineering's callers (`13-source/controls/registry-run.mjs`, `evidence-run.mjs`) hand the seven stations of this repository to `findControls` and `registryAt` **before** C227's DO lands, so KAAL's validation is never looser than today. The extra argument is ignored by the library as it is now, so Engineering's change can land first. C227's DO is held until it is on `main`. Controls asks Engineering for that Change; the demand record's caller passes `change.owner` in the same way.
 
-## PLAN amendment 2: the shape of the control id (Owner decision A)
+## PLAN amendment 2: the control id and `has:` (Owner decisions)
 
 The Owner decided that a control id is qualified: `<owner>/CTL<n>`, as in `release/CTL45`. The owner is the adopter's own name for whoever owns the control. The library holds no list of owners and no registry or allocator of numbers, and a bare `CTL43` is not an id. This is the shape the library reads today (`find-controls.mjs` accepts `<name>/CTL<n>`), so no library behaviour, Case or requirement text changes. T1913 already holds it: its made-up setup uses the owner `shop`, which is no capability of KAAL, and asserts that the controls are found, registered, stamped and judged as given.
 
-The DO adds nothing for this decision except one sentence in `references/declaring-controls.md`, written for the adopter: the id is `<owner>/CTL<n>`, the owner is yours, and the number is counted by you within that owner. Nobody else allocates it. Core's id-claims work concerns the ids of KAAL's own records and is unaffected.
+The Owner also decided that `has:` takes the same shape: every entry is `<owner>/I<n>`, the adopter's own Intent, and `has:` stays required (a control with no `has:` is refused as today). A free-form reference is not accepted. Today the library requires a non-empty list but does not read the shape of its entries, so this is new behaviour. It is held by one added assertion block in the existing Case T1910 (named here, not silent): `has: [acme/I7, shop/I12]` is valid, and `[I7]`, `[acme/I]`, `[acme/7]`, `[Acme/I7]`, a URL and a list with one bad entry each give a problem on field `has` whose recovery names `<owner>/I<n>`. T1910 is already in `planned-red.json`, so no entry is added. F251 item 1 gains the same sentence. Control ids stay as they are.
+
+The DO adds, for the control id, one sentence in `references/declaring-controls.md`, written for the adopter: the id is `<owner>/CTL<n>`, the owner is yours, and the number is counted by you within that owner. Nobody else allocates it. A second sentence there says that `has:` lists the adopter's own Intents as `<owner>/I<n>`. Core's id-claims work concerns the ids of KAAL's own records and is unaffected.
 
 ## PLAN amendment of existing Cases (named here, not silent)
 
@@ -51,14 +53,14 @@ The DO changes only what these assert about the three couplings, nothing else in
 
 Not authorized by this PLAN. Not before C220's DO is on `main`, because T1913 holds that no installed file names a KAAL package, and `package.json` still names `kaal-testing` as a dev dependency until then. And not before Engineering's callers pass the stations (amendment 1). On its merge into the collector `kaal/controls/kaal-free`:
 
-1. `findControls(files, { stations })` and `registryAt(files, station, { stations })` as F251 item 1, with the two references rewritten for the adopter's stations; `findRecordDue` takes `change.owner`; `judge-self.mjs` moves to `test/lib/` with its two imports; the existing Cases above are amended as named.
+1. `findControls` reads each `has:` entry as `<owner>/I<n>` and recovers on `has` otherwise (amendment 2); `findControls(files, { stations })` and `registryAt(files, station, { stations })` as F251 item 1, with the two references rewritten for the adopter's stations; `findRecordDue` takes `change.owner`; `judge-self.mjs` moves to `test/lib/` with its two imports; the existing Cases above are amended as named.
 2. The entries of the four Cases leave `planned-red.json` and the mirror as each turns GREEN.
 3. Evidence in `change.md`: the package lane GREEN, the tarball file list, and T1825 untouched.
 
 ## Not here
 
 - Retiring Engineering's T1825 grep guard (F109): Engineering's call, after T1913 is on `main`.
-- The `has:` list of Intents: an open Owner question, not decided or inferred here. The classification table above is a proposal about ownership, not a move.
+- The `has:` shape is decided (amendment 2), and nothing about it is open. The classification table above is a proposal about ownership, not a move.
 - An `exports` map, the incremental adoption ladder, and the status-model contradiction: separate Changes from the same assessment.
 - No WIRE, flag, ruleset, workflow change or publish.
 
