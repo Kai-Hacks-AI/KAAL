@@ -70,9 +70,13 @@ export function judge(facts) {
     if (typeof publishing.ruleset !== "string" || !publishing.ruleset) pub("the stage declares no ruleset name");
     else if (p.name !== publishing.ruleset) pub(`the ruleset is named ${p.name}, not ${publishing.ruleset}`);
     if (p.target !== "tag") pub(`the target is ${p.target}, not tag`);
-    if (!same(p.conditions?.ref_name?.include, [`refs/tags/${publishing.target}`])) pub("the tag pattern is not the agreed one");
-    if (!same(p.bypass_actors, [])) pub("the bypass list is not empty");
-    if (!same((p.rules ?? []).map((x) => x.type), [publishing.rule])) pub(`the only rule must be ${publishing.rule}`);
+    // a declaration holds lists (`targets`, `rules`, `bypass`) or, as before, one `target`, one `rule` and no bypass actor (release/C254)
+    const tags = (publishing.targets ?? [publishing.target]).map((t) => `refs/tags/${t}`);
+    const rules = publishing.rules ?? [publishing.rule];
+    const bypass = publishing.bypass ?? [];
+    if (!same(p.conditions?.ref_name?.include, tags)) pub("the tag pattern is not the agreed one");
+    if (!same(p.bypass_actors, bypass)) pub(publishing.bypass ? "the bypass list is not the declared one" : "the bypass list is not empty");
+    if (!same((p.rules ?? []).map((x) => x.type).sort(), [...rules].sort())) pub(publishing.rules ? `the rules must be ${rules.join(", ")}` : `the only rule must be ${publishing.rule}`);
   }
   return { kind: findings.length ? "fail" : "pass", findings, checks: [...new Set(findings.map((f) => f.check))] };
 }
