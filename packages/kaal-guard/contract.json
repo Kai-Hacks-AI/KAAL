@@ -57,10 +57,17 @@
       "5e885fab6fa481e2cac05134e2ca78d93a83ebb8b0f75a3c3e756500054428ee"
     ],
     ".agents/skills/kaal-guard/SKILL.md": [
-      "bc856bb457dede8b4a7c5302d2c6977e056e79064d41b9284e7c4afa04a69ed0"
+      "bc856bb457dede8b4a7c5302d2c6977e056e79064d41b9284e7c4afa04a69ed0",
+      "f6aa130110f6292b4aa86fd2641d459577b4bb7e3231a18b80fd845ceeb700fe"
     ],
     ".agents/skills/kaal-guard/.gitattributes": [
       "1c6803649686447b5a771e3eb8639d30fee8725a269fa78fdd6fca1ff5e190a6"
+    ],
+    ".agents/skills/kaal-guard/scripts/walk.mjs": [
+      "bf29495527eb531ad8028ab25db027440a849dd7cdf97724ee2839df5317568b"
+    ],
+    ".agents/skills/kaal-guard/scripts/ask.mjs": [
+      "308d52ce81ddbdd64e7179a0ec043c2c825f528b72283cf5876f834fbc41bae2"
     ]
   },
   "record": ".kaal/state/guard/installation.json",

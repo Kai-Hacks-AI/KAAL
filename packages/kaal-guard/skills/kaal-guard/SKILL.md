@@ -72,6 +72,24 @@ When you write or change a check, have its failure print, for a person or an age
 
 Guard parses none of this. It is guidance, not a format, and a check that ignores it loses nothing.
 
+## Ask: may I do this, and by which route?
+
+Before an action that a `guard.json` guards, such as a merge, ask first:
+
+```
+npx --no kaal-guard ask <action> <target> --facts <file> [--surface agent|hook|ci]
+```
+
+Guard walks every `guard.json` from the target up to the repository root. They stack: a nested one adds to its parents and never bypasses them. Each names a judge, which is Controls' judgment of the facts you pass (`complete: true` only if you read every fact). The answer is one of:
+
+| Answer | Exit status | What it asks |
+| --- | --- | --- |
+| `allowed` | 0 | Go ahead, by the named `route`. |
+| `held` | 1 | Do not act. The `reason` says why and `next` says what to do: for example enable auto-merge, or raise it as a hotfix. |
+| `cannot judge` | 2 | A declaration, its permitted `routes`, a judge, a record (or its JSON) or a fact is missing or unreadable. Fix that; it is never a go-ahead. |
+
+The hook, CI and an agent get the same answer. On CI it is also printed as an error annotation with the same text. Guard never acts, never holds an allowance, and never judges: the declaration names the judge.
+
 ## Script
 
-None. Every step above is a command Guard already provides.
+`scripts/walk.mjs` finds the declarations on the way up from a target, and `scripts/ask.mjs` answers the question above. Every other step above is a command Guard already provides.
