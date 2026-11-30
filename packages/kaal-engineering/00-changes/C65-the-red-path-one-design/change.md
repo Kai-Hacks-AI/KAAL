@@ -20,6 +20,14 @@ The rule is the same for planned, accepted, known and regression, because the fo
 
 **Controls' judge already does exactly this** (`judgeRedRatchet`, controls/C239, over `judgeRun`): observed RED not on the baseline is `new-finding` (FAIL); a baseline id that is not RED is `stale-allowance` (FAIL); a baseline id that was not run is UNKNOWN (`listed-case-absent`); a Case that did not run to its assertion or an incomplete run is UNKNOWN; observed RED on the baseline is allowed (PASS); `next` is the baseline to store, and only a PASS carries it. Nothing is missing in the judge. Two things are missing around it, and both are Engineering's composition: the baseline handed to a per-platform job must hold only that platform's qualified entries (else every other entry is `listed-case-absent` and the job is UNKNOWN), and the four lists must be read and merged into one baseline (the first slice reads planned only).
 
+## Design principle: any runner works, kaal-testing enriches (Kai, 30 Nov)
+
+The red path takes plain observed Case ids from any test runner (node:test or anything else) through one minimal, runner-neutral observation, and `kaal-testing` is an optional enricher on top, never a requirement.
+
+**The minimal input** is what the judge already takes: `{ complete: boolean, observed: [ { id, state } ] }`, `state` one of RED, GREEN, UNKNOWN, with `id` a non-empty unique string. An optional `platform` string qualifies the ids in a run on more than one OS. Nothing else is required: no report schema, no evidence, no registry. A runner without kaal-testing gets there with a thin adapter (for node:test, the reporter's per-test results, with `complete` set only when the run ended normally and the counts add up; otherwise `complete: false`, so the judge answers UNKNOWN, never green).
+
+**What kaal-testing adds**, on top and never as a precondition: a guarantee of completeness (`execution.complete`), the UNKNOWN state for a Case that did not run to its assertion, the platform (`execution.platform`) and the Cases not applicable to it (`evidence.notApplicable`), and the evidence record. Engineering's `observe(report)` accepts the neutral shape as it is and maps a kaal-testing report into it; it is one adapter among others. A lane may start with a neutral adapter now and move to kaal-testing's report when its runner returns one (testing/C85), without any change in the judge or the lists.
+
 ## The four kinds (Kai, 30 Nov)
 
 Every `<kind>-red.json` grows only through a PLAN. Controls knows no kind.
