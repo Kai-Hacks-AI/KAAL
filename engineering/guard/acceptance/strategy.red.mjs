@@ -12,6 +12,7 @@ const text = () => {
   return readFileSync(`${PACKAGE}STRATEGY.md`, "utf8");
 };
 
+const STEPS = ["Development", "Integration", "Promotion", "Publishing", "Operations"];
 const section = (body, name) => (body.split(new RegExp(`^## ${name}$`, "m"))[1] ?? "").split(/^## /m)[0].trim();
 
 describe("guard/T1921: the strategy is carried in the shared shape", () => {
@@ -25,6 +26,10 @@ describe("guard/T1921: the strategy is carried in the shared shape", () => {
     const promise = section(body, "Promise");
     assert.ok(promise.length > 0 && promise.length <= 200, "the promise is not one to 200 characters");
     assert.equal((promise.match(/[.!?](\s|$)/g) ?? []).length, 1, "the promise is not one sentence");
+    const bullets = section(body, "Strategies").split("\n").filter((l) => /^\s*[-*] /.test(l)).map((l) => l.replace(/^\s*[-*] /, "").trim());
+    assert.deepEqual(STEPS.map((step) => bullets.findIndex((b) => b.startsWith(step))).every((i) => i >= 0), true, "Strategies does not name every flow step");
+    const order = STEPS.map((step) => bullets.findIndex((b) => b.startsWith(step)));
+    assert.deepEqual(order, [...order].sort((x, y) => x - y), "the flow steps are not left to right");
     assert.ok(JSON.parse(readFileSync(`${PACKAGE}package.json`, "utf8")).files.includes("STRATEGY.md"), "package.json files does not ship STRATEGY.md");
   });
 });
