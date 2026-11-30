@@ -74,7 +74,8 @@ Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement; another
 
 ## Open for the Owner
 
-1. Whether a promotion re-checks that carried accepted, known and regression ids grew through a PLAN, or trusts the collector.
-2. How a WIRE's own Cases go from red to green (Release: a WIRE has no PLAN, so it carries no red).
-3. Who owns the regression kind.
-4. The phase source and the per-OS id, once Change, Release and Testing have confirmed.
+1. How a WIRE's own Cases go from red to green. Release: a WIRE has no PLAN, so it carries no red. Recommendation: the Case is a draft in the PLAN's Change folder (a record, never run, never on main as red); the WIRE adds the installed file and the Case as a running Case in one pull request; the red-to-green is shown on that pull request (red against the base, green on the head). No red ever reaches main or a WIRE branch. Kai asked for the explanation; the decision is his.
+2. Who owns the regression kind (Kai: CPO, CTO and CEO is the Owner, so this stays open until the Owner says).
+3. The phase source and the per-OS id, once Change, Release and Testing have confirmed.
+
+Decided (Kai, 30 Nov): no promotion re-checks carried ids. "Past is past, we fall forward": a promotion takes the collector's accepted, known and regression ids as they are.
