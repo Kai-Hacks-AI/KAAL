@@ -2,15 +2,16 @@
 
 ## What is built (in the DO)
 
-`engineering/placement/package-scope/scope.mjs`, pure: `judgeScope({ names, allowed })`, where `names` is the `name` of every `packages/*/package.json` and `allowed` is the ratchet list (names that may stay unscoped today). The caller reads the files.
+`engineering/placement/package-scope/scope.mjs`, pure: `judgeScope({ names, allowed, previous, exceptions })`, where `names` is the `name` of every `packages/*/package.json`, `allowed` is the exception list on the head (names that may stay unscoped today), `previous` is the same list on the base, and `exceptions` is the names the Owner has explicitly excepted (empty by default). The caller reads the files.
 
 - A name that starts with `@kaihacksai/` passes.
 - An unscoped name that is in `allowed` passes.
 - An unscoped name not in `allowed` fails: a new unscoped package.
 - A name in `allowed` that is now scoped, or no longer exists, fails as a stale allowance, so the list can only shrink.
-- A package.json without a name is UNKNOWN.
+- A name on `allowed` that is not on `previous` and not in `exceptions` fails: the list only shrinks. A PLAN cannot grow it; only an explicit Owner exception can.
+- A package.json without a name, or an unreadable `previous`, is UNKNOWN.
 
-The ratchet list starts as the seven names above, next to the control. It grows only through a PLAN (Kai's red path rule).
+The exception list starts as the seven names above, next to the control. It only shrinks: unlike the red lists, a PLAN does not authorise growth here. A new unscoped package needs an explicit Owner exception (CPO review, 30 Nov).
 
 One new Case: T1977 (F267), RED in this PLAN (`.red.mjs`), because `scope.mjs` does not exist yet.
 
