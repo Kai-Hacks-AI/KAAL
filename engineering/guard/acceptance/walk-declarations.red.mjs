@@ -1,5 +1,5 @@
 // Guard RED Cases (guard/T1914 to guard/T1917): the declaration walk and `ask`. The Cases write a small repository in a
-// temporary directory, with a fixed judge module that reads its answer from a file, and run Guard's own scripts. RED until the DO writes them.
+// temporary directory (module paths in a guard.json resolve from its own folder), with a fixed judge module that reads its answer from a file, and run Guard's own scripts. RED until the DO writes them.
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,6 +33,10 @@ describe("guard/T1914: the declaration walk", () => {
     const dir = repo({ "guard.json": decl({ at: "root" }), "a/guard.json": decl({ at: "a" }), "a/b/file.txt": "x" });
     assert.equal(walk(dir, "a/b/file.txt").declaration.guards[0].at, "a");
   });
+  it("stacks: every guard.json from the target up to the root applies, nearest first", () => {
+    const dir = repo({ "guard.json": decl({ at: "root" }), "a/guard.json": decl({ at: "a" }), "a/b/file.txt": "x" });
+    assert.deepEqual(walk(dir, "a/b/file.txt").declarations.map((d) => d.guards[0].at), ["a", "root"]);
+  });
   it("answers none for a target with no declaration", () => {
     assert.equal(walk(repo({ "a/file.txt": "x" }), "a/file.txt").declaration, null);
   });
@@ -41,11 +45,26 @@ describe("guard/T1914: the declaration walk", () => {
 describe("guard/T1915: ask", () => {
   it("returns the judge's allowed answer with its route, and never acts", async () => {
     const dir = repo({ "guard.json": decl(), "x/file.txt": "x" });
-    assert.deepEqual(await ask({ root: dir, action: "merge", target: "x/file.txt", facts }), { answer: "allowed", route: "auto-merge", reason: "" });
+    assert.deepEqual(await ask({ root: dir, action: "merge", target: "x/file.txt", facts }), { answer: "allowed", route: "auto-merge", routes: ["auto-merge", "hotfix"], reason: "", next: "" });
   });
-  it("returns held with the judge's reason", async () => {
-    const dir = repo({ "guard.json": decl(), "x/file.txt": "x" }, { verdict: "HELD", reason: "auto-merge is off" });
-    assert.deepEqual(await ask({ root: dir, action: "merge", target: "x/file.txt", facts }), { answer: "held", route: null, reason: "auto-merge is off" });
+  it("returns held with the judge's reason and its guidance on what to do next", async () => {
+    const dir = repo({ "guard.json": decl(), "x/file.txt": "x" }, { verdict: "HELD", reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
+    assert.deepEqual(await ask({ root: dir, action: "merge", target: "x/file.txt", facts }), { answer: "held", route: null, routes: [], reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
+  });
+  it("stacks: a nested declaration never bypasses a parent's; the stricter answer wins and the routes are the intersection", async () => {
+    // The parent's judge holds; the nested declaration's judge would allow. The answer is held, with the parent's reason and guidance.
+    const held = repo({ "guard.json": decl(), "a/guard.json": decl({ judge: { module: "allow.mjs" }, routes: ["auto-merge", "hotfix", "direct"] }), "a/file.txt": "x" }, { verdict: "HELD", reason: "parent holds", next: "ask the parent's owner" });
+    copyFileSync(new URL("fixtures/ask-judge-allow.mjs", import.meta.url), join(held, "a", "allow.mjs"));
+    const answer = await ask({ root: held, action: "merge", target: "a/file.txt", facts });
+    assert.equal(answer.answer, "held");
+    assert.equal(answer.reason, "parent holds");
+    // Both allow: the routes are the intersection, so a nested declaration cannot widen what its parent permits.
+    const both = repo({ "guard.json": decl({ routes: ["auto-merge", "hotfix"] }), "a/guard.json": decl({ judge: { module: "allow.mjs" }, routes: ["hotfix", "direct"] }), "a/file.txt": "x" });
+    copyFileSync(new URL("fixtures/ask-judge-allow.mjs", import.meta.url), join(both, "a", "allow.mjs"));
+    assert.deepEqual((await ask({ root: both, action: "merge", target: "a/file.txt", facts })).routes, ["hotfix"]);
+    // Cannot judge anywhere in the stack is cannot judge overall.
+    const cannot = repo({ "guard.json": decl(), "a/guard.json": JSON.stringify({ guards: [{ action: "merge", routes: ["hotfix"] }] }), "a/file.txt": "x" });
+    assert.equal((await ask({ root: cannot, action: "merge", target: "a/file.txt", facts })).answer, "cannot judge");
   });
   it("is cannot judge, never allowed, without a declaration, without a judge, with an incomplete fact set or an UNKNOWN judgment", async () => {
     const some = repo({ "guard.json": decl(), "x/file.txt": "x" });
@@ -61,9 +80,16 @@ describe("guard/T1915: ask", () => {
 describe("guard/T1916: one answer on every surface", () => {
   it("gives the same JSON through agent, hook and ci; only the carrier differs", async () => {
     const dir = repo({ "guard.json": decl(), "x/file.txt": "x" });
-    const answers = [];
-    for (const surface of ["agent", "hook", "ci"]) answers.push((await ask({ root: dir, action: "merge", target: "x/file.txt", facts, surface })).answer);
-    assert.deepEqual([...new Set(answers)], ["allowed"]);
+    const whole = async (surface, root) => {
+      const { text, exit, ...rest } = await ask({ root, action: "merge", target: "x/file.txt", facts, surface });
+      return rest;
+    };
+    const held = repo({ "guard.json": decl(), "x/file.txt": "x" }, { verdict: "HELD", reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
+    for (const root of [dir, held]) {
+      const agent = await whole("agent", root);
+      assert.deepEqual(await whole("hook", root), agent);
+      assert.deepEqual(await whole("ci", root), agent);
+    }
   });
   it("answers loud on ci: the refusal names what was refused, why and the next route, in the same text as the agent surface", async () => {
     const dir = repo({ "guard.json": decl(), "x/file.txt": "x" }, { verdict: "HELD", reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
