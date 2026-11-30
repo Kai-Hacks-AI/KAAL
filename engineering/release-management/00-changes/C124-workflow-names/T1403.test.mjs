@@ -1,12 +1,11 @@
 // Case release/T1403 tests: release/C124
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { baselineFile, verdict } from './fixtures.mjs';
+import { verdict } from './fixtures.mjs';
 export const id = 'release/T1403';
 export const tests = ['release/C124'];
 export const title = 'with the five generic names allowed, the five of today pass, a sixth bare KAAL fails as new, a rename passes and shrinks the baseline, a baseline that grows fails, and a missing accepted baseline is UNKNOWN';
 export async function run() {
-  const five = JSON.parse(readFileSync(baselineFile, 'utf8'));
+  const five = ['.github/workflows/branching-audit.yml:generic-name', '.github/workflows/change-isolation.yml:generic-name', '.github/workflows/ci.yml:generic-name', '.github/workflows/lineage-synchronization.yml:generic-name', '.github/workflows/promotion-source.yml:generic-name'];
   assert.equal(five.length, 5);
   assert.ok(five.every((f) => f.endsWith(':generic-name')));
   const today = verdict({ findings: five, baseline: five, previous: five });

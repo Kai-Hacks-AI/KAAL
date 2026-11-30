@@ -37,6 +37,8 @@ A ratchet is temporary and says how it ends. When the target is achieved and the
 
 You supply the rest: where the last accepted baseline is read from, stable finding names, writing the next baseline, making the verdict stop the action, who may change the mode, and the evidence for each.
 
+A control is proven advisory before it blocks: see `soak.md`.
+
 Adopting a ratchet is explicit: the reference is the base's own list or the adoption rule, and what exists is counted first. See `adoption.md`.
 
 A control can also guard live state against its SHA-pinned declaration: `strategy: drift`, with the modes pinned, audit and correcting. See `drift.md`.
