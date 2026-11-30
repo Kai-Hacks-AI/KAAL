@@ -54,7 +54,9 @@ export function fileItems({ sources, installed, list, readAt, lastChange, histor
       try { past = history(src); } catch { past = null; }
       if (!Array.isArray(past)) { unknown.push(dst); continue; }
       const since = divergenceStart(past, live);
-      if (since !== undefined) {
+      // an outdated installation needs a version that differs from it: an empty or non-divergent history cannot establish the age
+      if (since === undefined) { unknown.push(dst); continue; }
+      {
         item.since = since;
         const days = Math.floor((Date.parse(now) - Date.parse(since)) / DAY);
         ages[dst] = { since, days, overdue: days > limit.days };
