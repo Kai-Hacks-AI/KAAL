@@ -1,17 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F262-a-spent-ratchet-is-seen-and-retired/T2023.test.mjs",
-      "reference": "controls/C260"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F262-a-spent-ratchet-is-seen-and-retired/T2024.test.mjs",
-      "reference": "controls/C260"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F262-a-spent-ratchet-is-seen-and-retired/T2025.test.mjs",
-      "reference": "controls/C260"
-    }
-  ]
+  "entries": []
 }
