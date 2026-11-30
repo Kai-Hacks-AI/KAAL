@@ -1,4 +1,4 @@
-// Guard RED Cases (guard/T1932 and guard/T1933): `audit` walks every declaration below the root, reports each, finds
+// Guard RED Cases (guard/T1935 and guard/T1936): `audit` walks every declaration below the root, reports each, finds
 // drift loudly and writes nothing. RED until the DO. The Cases write a small repository with fixed judge modules.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -27,7 +27,7 @@ function repo(folders) {
 }
 const run = (dir) => audit({ root: dir, facts: { complete: true }, surface: "ci" });
 
-describe("guard/T1932: the audit walks everything and reports", () => {
+describe("guard/T1935: the audit walks everything and reports", () => {
   it("RED until the DO: every declaration is reported in one run, the exit is the worst answer, held ones are loud", async () => {
     const dir = repo({ a: { judge: PASS }, b: { judge: FAIL } });
     const before = JSON.stringify(readdirSync(dir, { recursive: true }).sort());
@@ -45,7 +45,7 @@ describe("guard/T1932: the audit walks everything and reports", () => {
   });
 });
 
-describe("guard/T1933: drift is a finding, and the run continues", () => {
+describe("guard/T1936: drift is a finding, and the run continues", () => {
   it("RED until the DO: a missing judge and a guard.json that cannot be parsed are reported as cannot judge naming the file", async () => {
     const dir = repo({ a: { judge: PASS }, broken: { json: "{ not json" }, nojudge: {} });
     const result = await run(dir);
@@ -56,7 +56,7 @@ describe("guard/T1933: drift is a finding, and the run continues", () => {
   });
 });
 
-describe("guard/T1934: what do you guard, answered without GitHub", () => {
+describe("guard/T1937: what do you guard, answered without GitHub", () => {
   it("RED until the DO: every subscription is listed from the declarations alone, with the network refused and no GitHub environment", async () => {
     const dir = repo({ a: { judge: PASS }, "b/c": { judge: FAIL } });
     const saved = { fetch: globalThis.fetch, token: process.env.GITHUB_TOKEN, gh: process.env.GH_TOKEN };
