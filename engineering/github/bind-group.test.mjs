@@ -1,7 +1,7 @@
 // engineering/T143 to T152: executable Cases for the step that binds a merge group to the queued pull request (B1 F3,
 // plan of 7 November 2026, approved by the CPO with the refinements named here). Run by hand; no suite or lane names this file:
 //
-//   node --test engineering/github/bind-group.red.mjs
+//   node --test engineering/github/bind-group.test.mjs
 //
 // A GitHub squash queue builds ONE commit on the base whose tree is the pull request applied to that base; a merge queue
 // builds a merge commit. The first live trial failed closed because the binding assumed the second shape only.

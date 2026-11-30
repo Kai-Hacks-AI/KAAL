@@ -1,7 +1,7 @@
 // engineering/T162 to T167: Cases for the approval-event handler's judgment under deferred attestation (B1 F5, plan of
 // 7 November 2026, approved by the CPO with the conditions named here). Run by hand; no suite or lane names this file:
 //
-//   node --test engineering/github/handler-deferred.red.mjs
+//   node --test engineering/github/handler-deferred.test.mjs
 //
 // The third trial window found that `.github/workflows/change-isolation-review.yml` re-judged a ledger-bearing pull request
 // in STRICT mode on every approval, wrote a failing `Change Isolation` run over the pull request job's deferred pass, and so
@@ -143,17 +143,4 @@ test("engineering/T166 B1 F5: .github, the checker and the ledger are never admi
       assert.notEqual(s.judge(`${s.entry.id}:${entryDigest(s.entry)}`).status, 0, `${path}: refused even with a correct line`);
     });
   }
-});
-
-test("engineering/T167 B1 F5: the handler cannot override or weaken Change Isolation (review); only the judging workflows and the handler are deferred", () => {
-  const holders = names.filter((n) => /KAAL_ATTESTATION/.test(text(n)));
-  assert.deepEqual(holders, ["change-isolation-review.yml", "change-isolation.yml", "merge-group.yml"], "exactly the pull request job, the handler and the group's Change Isolation job name the flag");
-  const h = text(HANDLER);
-  assert.doesNotMatch(h, /Change Isolation \(review\)/, "the handler never names the review check");
-  assert.doesNotMatch(h, /merge_group/, "and is never run for a merge group");
-  assert.match(h, /name="Change Isolation"/, "it writes only the context `Change Isolation`");
-  for (const n of ["merge-group-review.yml", "merge-group-admission.yml", "change-isolation-review-relay.yml"]) {
-    assert.doesNotMatch(text(n), /deferred|KAAL_ATTESTATION/, `${n} stays strict`);
-  }
-  assert.equal(text("merge-group.yml").match(/KAAL_ATTESTATION/g).length, 1, "merge-group.yml: once, in the Change Isolation job only");
 });

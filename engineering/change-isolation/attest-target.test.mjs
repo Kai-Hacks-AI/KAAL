@@ -1,7 +1,7 @@
 // Defect: a target branch that holds no ledger makes the attestation adapter end in "cannot judge", so the approval-event
 // handler completes Change Isolation as failed on a synchronization that gives that very branch its ledger (#1204, kaal/foundation).
 // RED on main today: Case 1 fails. Case 2 and 3 are controls that pass before and after the fix. Run by hand:
-//   node --test engineering/change-isolation/attest-target.red.mjs
+//   node --test engineering/change-isolation/attest-target.test.mjs
 // Do not edit a Case to make it pass.
 import assert from "node:assert/strict";
 import { test } from "node:test";
