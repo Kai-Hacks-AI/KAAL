@@ -168,6 +168,42 @@
       "place": "Wiring",
       "name": "KAAL_RELEASE_VERIFY_GITHUB_ALONE",
       "value": "on"
+    },
+    {
+      "control": "release/CTL7",
+      "place": "Collecting",
+      "name": "KAAL_SYNC_VERIFY",
+      "value": "on"
+    },
+    {
+      "control": "release/CTL7",
+      "place": "Hotfixing",
+      "name": "KAAL_SYNC_VERIFY",
+      "value": "on"
+    },
+    {
+      "control": "release/CTL7",
+      "place": "Wiring",
+      "name": "KAAL_SYNC_VERIFY",
+      "value": "on"
+    },
+    {
+      "control": "release/CTL8",
+      "place": "Collecting",
+      "name": "KAAL_SYNC_APPROVE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL8",
+      "place": "Hotfixing",
+      "name": "KAAL_SYNC_APPROVE",
+      "value": "advisory"
+    },
+    {
+      "control": "release/CTL8",
+      "place": "Wiring",
+      "name": "KAAL_SYNC_APPROVE",
+      "value": "advisory"
     }
   ]
 }
