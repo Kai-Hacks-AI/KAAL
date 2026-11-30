@@ -12,9 +12,9 @@ Kai's target for Guard: a capability, a Change and a delivery folder declare wha
 Guard is a Skill: deterministic tooling in `skills/kaal-guard/scripts/`, judgement guidance for the agent in `SKILL.md`.
 
 1. **Declaration walk.** `scripts/walk.mjs` finds the nearest `guard.json` from a target path, walking up to the repository root, and reads only that folder's declaration (plus the ones it references).
-2. **Ask.** `scripts/ask.mjs` takes an action and a target (`ask merge #3303`, `ask run planned-red <folder>`), walks to the nearest declaration, gathers facts, calls the judge the declaration names, and prints one JSON answer: `{ answer: "allowed" | "held" | "cannot judge", route, reason }`. It never acts. The judge's PASS is `allowed`, HELD is `held`, FAIL is `held` with its reason, and anything else is `cannot judge`. A missing declaration, a missing judge, an unreadable fact or a judge that answers UNKNOWN is `cannot judge`, never `allowed`.
+2. **Ask.** `scripts/ask.mjs` takes an action and a target (`ask merge #3303`, `ask run planned-red <folder>`), walks to the nearest declaration, gathers facts, calls the judge the declaration names, and prints one JSON answer: `{ answer: "allowed" | "held" | "cannot judge", route, reason, next }`, where `next` is the guidance for the agent: what was refused, why, and which route to take next ("enable auto-merge", "raise it as a hotfix"). It never acts. The judge's PASS is `allowed`, HELD is `held`, FAIL is `held` with its reason, and anything else is `cannot judge`. A missing declaration, a missing judge, an unreadable fact or a judge that answers UNKNOWN is `cannot judge`, never `allowed`.
 3. **References.** A declaration references a record by relative path (`planned-red.json`, a baseline, a defect-folder file) and a judge by control id and station. Guard reads the record and passes it to the judge; it holds none. A reference to a missing record is `cannot judge`.
-4. **One answer for every surface.** The agent, the pre-push hook and a CI step call the same function with the same declaration and facts and print the same JSON (`--surface agent|hook|ci` changes only how the answer is carried: text for an agent, exit status for the hook and CI).
+4. **One answer for every surface.** The agent, the pre-push hook and a CI step call the same function with the same declaration and facts and print the same JSON (`--surface agent|hook|ci` changes only how the answer is carried: text for an agent, exit status for the hook and CI). On CI Guard answers loud: besides the exit status it prints the same answer text as `ask`, as a workflow error annotation and in the step summary, so the agent reading the log is told what was refused, why and which route to take, not only that a check is red.
 
 The declaration format, in one folder's `guard.json`:
 
@@ -31,7 +31,7 @@ Four Cases, RED until the DO (engineering/guard/acceptance/walk-declarations.red
 
 - guard/T1914: the walk finds the nearest `guard.json` from a target and reads only that declaration; a target with none is `cannot judge`.
 - guard/T1915: ask returns the judge's answer (allowed with route, held with reason) and never acts; a missing judge, an unreadable fact or an UNKNOWN judgment is `cannot judge`, never `allowed`.
-- guard/T1916: the same declaration and facts give the same JSON through `--surface agent`, `hook` and `ci`; only the carrier differs.
+- guard/T1916: the same declaration and facts give the same JSON through `--surface agent`, `hook` and `ci`; only the carrier differs; on `ci` the output also carries the answer text with `next`, word for word the text `ask` prints for an agent, as an error annotation and a summary line.
 - guard/T1917: a referenced record is read and handed to the judge, Guard keeps none; a reference to a missing record is `cannot judge`.
 
 ## Scope

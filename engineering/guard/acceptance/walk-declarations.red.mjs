@@ -64,6 +64,16 @@ describe("guard/T1916: one answer on every surface", () => {
     for (const surface of ["agent", "hook", "ci"]) answers.push((await ask({ root: dir, action: "merge", target: "x/file.txt", facts, surface })).answer);
     assert.deepEqual([...new Set(answers)], ["allowed"]);
   });
+  it("answers loud on ci: the refusal names what was refused, why and the next route, in the same text as the agent surface", async () => {
+    const dir = repo({ "guard.json": decl(), "x/file.txt": "x" }, { verdict: "HELD", reason: "auto-merge is off", next: "enable auto-merge, or raise it as a hotfix" });
+    const agent = await ask({ root: dir, action: "merge", target: "x/file.txt", facts, surface: "agent" });
+    const ci = await ask({ root: dir, action: "merge", target: "x/file.txt", facts, surface: "ci" });
+    assert.match(agent.next, /enable auto-merge/);
+    assert.equal(ci.next, agent.next);
+    assert.match(ci.text, /auto-merge is off/);
+    assert.match(ci.text, /enable auto-merge/);
+    assert.match(ci.text, /^::error /m);
+  });
 });
 
 describe("guard/T1917: references", () => {
