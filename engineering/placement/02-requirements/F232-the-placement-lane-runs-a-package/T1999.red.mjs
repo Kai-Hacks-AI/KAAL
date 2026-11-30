@@ -28,7 +28,10 @@ export async function run() {
     const lane = spawnSync(process.execPath, [LANE, '--root', root], { encoding: 'utf8', timeout: 120000 });
     const out = `${lane.stdout}${lane.stderr}`;
     assert.equal(lane.status, 0, `the lane over the real suite must pass with the held Case observed RED:\n${out}`);
-    assert.ok(out.includes(CASE) && /controls\/C900/.test(out), 'the held Case is named with its Change');
+    assert.ok(out.includes(`held (planned RED): test/cases.test.mjs > Cases > ${CASE} [controls/C900]`), `the Case is held: it ran and was observed RED, named with its Change:\n${out}`);
+    const counts = JSON.parse(/observed (\{.*?\});/.exec(out)?.[1] ?? 'null');
+    assert.deepEqual(counts, { GREEN: 0, RED: 1, UNKNOWN: 0 }, `the run observed the Case RED by its assertion: not skipped, not UNKNOWN, not GREEN:\n${out}`);
+    assert.match(out, /findings 0/, 'the lane has no finding');
     const plain = spawnSync(process.execPath, ['--test', 'test/cases.test.mjs'], { cwd: root, encoding: 'utf8', timeout: 120000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('NODE_TEST') && k !== 'KAAL_PLACEMENT_LANE')) });
     assert.equal(plain.status, 0, 'the suite alone, without the marker, still skips the held Case and passes');
   } finally { rmSync(root, { recursive: true, force: true }); }
