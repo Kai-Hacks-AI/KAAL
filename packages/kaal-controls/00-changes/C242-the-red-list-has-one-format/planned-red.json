@@ -1,0 +1,7 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F258-the-red-list-format/T1959.test.mjs", "reference": "controls/C242" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F258-the-red-list-format/T1960.test.mjs", "reference": "controls/C242" }
+  ]
+}
