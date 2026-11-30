@@ -18,6 +18,10 @@ It is specific (not the bare `KAAL`), says what the workflow does (it runs KAAL'
 
 T1975 (F265), RED in this PLAN (`.red.mjs`): the source `ci.yml` has a top-level `name` that is not the bare `KAAL`, is not empty and is not the name of another workflow source or installed workflow; and its job names are exactly the five it has today. RED today: the name is `KAAL`.
 
+## One existing Case changes (found by the DO, so a PLAN amendment first)
+
+T1592 (F101) asserts the source equals the live `ci.yml` outside its `on` and `concurrency` blocks, display name included. After this rename the source and the installed copy differ by that one line until Release's rename WIRE installs it, so T1592 would fail. It now also leaves out the top-level `name:` line; the job names, which are the check contexts, stay compared, and the Case is as strict as before for everything else. Green today and green after the rename.
+
 ## Not here
 
 No WIRE, no rename of the installed copy, no ruleset, no CTL36 change (Release owns the baseline shrink and the exit). `branching-audit.yml` has no Engineering source; its name is Release's.
