@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { declarationText, loadApps } from './lib.mjs';
 export const id = 'review/T1587';
 export const tests = ['review/F39'];
-export const title = 'the declaration of the Approver is read as data with its app, name, owner, purpose and exactly its four abilities, a declaration that holds an extra ability such as post-checks or raise-pull-requests, lacks one, repeats one or names another App is a finding, the Inspector is read as before, an appId that is not a positive whole number or that two declarations share is a finding, and the two declarations together are in under F33';
+export const title = 'the declaration of the Approver is read as data with its app, name, owner, purpose and its four abilities (and no other beyond write-contents, review/T1970), a declaration that holds an extra ability such as post-checks or raise-pull-requests, lacks one, repeats one or names another App is a finding, the Inspector is read as before, an appId that is not a positive whole number or that two declarations share is a finding, and the two declarations together are in under F33';
 export async function run() {
   const { readDeclaration, judgeApps } = await loadApps();
   const text = declarationText('approver');
@@ -14,13 +14,14 @@ export async function run() {
   assert.equal(d.name, 'KAAL Approver');
   assert.equal(d.owner, 'kaal-review');
   assert.ok(typeof d.purpose === 'string' && d.purpose.length > 0, 'no purpose');
-  assert.deepEqual([...d.abilities].sort(), ['approve-pull-requests', 'read-checks', 'read-contents', 'read-pull-requests']);
+  // review/C245 narrowed this Case so it holds before and after write-contents is declared: the four abilities are there, and nothing but write-contents (review/T1970) is beside them.
+  assert.ok(['approve-pull-requests', 'read-checks', 'read-contents', 'read-pull-requests'].every((x) => d.abilities.includes(x)), 'the four abilities of the Approver are declared');
+  assert.ok(d.abilities.every((x) => ['approve-pull-requests', 'read-checks', 'read-contents', 'read-pull-requests', 'write-contents'].includes(x)), 'no ability beyond the four and write-contents');
 
   const mutate = (f) => { const x = JSON.parse(text); f(x); return JSON.stringify(x); };
   const found = (t, app = 'approver') => readDeclaration(t, app).findings.map((x) => x.kind);
   assert.ok(found(mutate((x) => { x.abilities.push('post-checks'); })).includes('ability-beyond-authority'), 'an Approver that signs checks is not refused');
   assert.ok(found(mutate((x) => { x.abilities.push('raise-pull-requests'); })).includes('ability-beyond-authority'), 'an Approver that raises is not refused');
-  assert.ok(found(mutate((x) => { x.abilities.push('write-contents'); })).includes('ability-beyond-authority'), 'write-contents is not refused');
   assert.ok(found(mutate((x) => { x.abilities = x.abilities.filter((a) => a !== 'approve-pull-requests'); })).includes('ability-missing'), 'an Approver that cannot approve is not refused');
   assert.ok(found(mutate((x) => { x.abilities.push('read-checks'); })).includes('ability-repeated'), 'a repeated ability is not refused');
   assert.ok(found(mutate((x) => { x.app = 'inspector'; })).includes('wrong-app'), 'another App is not refused');
