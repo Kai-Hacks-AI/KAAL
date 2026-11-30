@@ -2,13 +2,13 @@
 
 ## PLAN
 
-1. Add the gap G148, the Intent I2, the Requirement F5 and the Architecture A2 under `packages/kaal-defect/`. Their Test Cases T1247 (I2), T1219 and T1246 (F5) sit beside the element they test as `T<n>.red.mjs`.
+1. Add the gap G115, the Intent I2, the Requirement F5 and the Architecture A2 under `packages/kaal-defect/`. Their Test Cases T1247 (I2), T1219 and T1246 (F5) sit beside the element they test as `T<n>.red.mjs`.
 2. Observe the expected RED against `main` (`evidence.md`) and show that each Test Case can pass on a throwaway copy that holds `draft/`.
 3. The PLAN changes no package file. `draft/` holds the intended script and Skill changes for review only.
 
 ## Ids
 
-Proposed, to be confirmed by the allocator: Change defect/C2, Intent defect/I2, Requirement defect/F5, Architecture defect/A2, Test Cases T1219, T1246 and T1247, gap G148.
+Proposed, to be confirmed by the allocator: Change defect/C2, Intent defect/I2, Requirement defect/F5, Architecture defect/A2, Test Cases T1219, T1246 and T1247, gap G115.
 
 ## Why an accept list, and where it lives
 
@@ -29,3 +29,5 @@ The accept list: `[{ "defect": "x/D1", "case": "x/T1" }]`. The script prints `ac
 ## DO
 
 Not authorized by this PLAN. On the merge of this PLAN into the collector, which is the go for the DO: apply `draft/` to `packages/kaal-defect/skills/kaal-defect/`, move the three Cases to `.test.mjs` when green. Nothing is published, wired to CI or registered as a control.
+
+Naming: `defect/C2` is Change 2 of the defect capability, not a global C2. The gap is `defect/G115`, the next Defect number, written with the capability so it cannot be read as another capability's G148. T1219, T1246 and T1247 are the Case numbers Defect already holds for these elements; they are unused on every ref and sit below the current range only because Defect's Cases began there.
