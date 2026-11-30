@@ -1,0 +1,17 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F250-the-soak-minimum-is-explicit/T1907.test.mjs",
+      "reference": "controls/C226"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F250-the-soak-minimum-is-explicit/T1908.test.mjs",
+      "reference": "controls/C226"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F250-the-soak-minimum-is-explicit/T1909.test.mjs",
+      "reference": "controls/C226"
+    }
+  ]
+}
