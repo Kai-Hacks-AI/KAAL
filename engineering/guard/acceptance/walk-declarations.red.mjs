@@ -29,9 +29,9 @@ const decl = (extra = {}) => JSON.stringify({ guards: [{ action: "merge", routes
 const facts = { complete: true, type: "Plan" };
 
 describe("guard/T1914: the declaration walk", () => {
-  it("finds the nearest guard.json from a target, reading only that declaration", () => {
+  it("lists the nearest guard.json first and reads only declarations on the way up from the target", () => {
     const dir = repo({ "guard.json": decl({ at: "root" }), "a/guard.json": decl({ at: "a" }), "a/b/file.txt": "x" });
-    assert.equal(walk(dir, "a/b/file.txt").declaration.guards[0].at, "a");
+    assert.equal(walk(dir, "a/b/file.txt").declarations[0].guards[0].at, "a");
   });
   it("stacks: every guard.json from the target up to the root applies, nearest first", () => {
     const dir = repo({ "guard.json": decl({ at: "root" }), "a/guard.json": decl({ at: "a" }), "a/b/file.txt": "x" });
@@ -59,9 +59,16 @@ describe("guard/T1915: ask", () => {
     assert.equal(answer.answer, "held");
     assert.equal(answer.reason, "parent holds");
     // Both allow: the routes are the intersection, so a nested declaration cannot widen what its parent permits.
-    const both = repo({ "guard.json": decl({ routes: ["auto-merge", "hotfix"] }), "a/guard.json": decl({ judge: { module: "allow.mjs" }, routes: ["hotfix", "direct"] }), "a/file.txt": "x" });
+    const both = repo({ "guard.json": decl({ routes: ["auto-merge", "hotfix"] }), "a/guard.json": decl({ judge: { module: "allow.mjs" }, routes: ["hotfix", "direct"] }), "a/file.txt": "x" }, { verdict: "PASS", route: "hotfix" });
     copyFileSync(new URL("fixtures/ask-judge-allow.mjs", import.meta.url), join(both, "a", "allow.mjs"));
-    assert.deepEqual((await ask({ root: both, action: "merge", target: "a/file.txt", facts })).routes, ["hotfix"]);
+    const merged = await ask({ root: both, action: "merge", target: "a/file.txt", facts });
+    assert.deepEqual([merged.answer, merged.routes, merged.route], ["allowed", ["hotfix"], "hotfix"]);
+    // An empty intersection leaves no usable route: held, never allowed. A route a judge names outside the intersection is held too.
+    const empty = repo({ "guard.json": decl({ routes: ["auto-merge"] }), "a/guard.json": decl({ judge: { module: "allow.mjs" }, routes: ["hotfix"] }), "a/file.txt": "x" });
+    copyFileSync(new URL("fixtures/ask-judge-allow.mjs", import.meta.url), join(empty, "a", "allow.mjs"));
+    const none = await ask({ root: empty, action: "merge", target: "a/file.txt", facts });
+    assert.deepEqual([none.answer, none.route, none.routes], ["held", null, []]);
+    assert.ok(none.next.length > 0);
     // Cannot judge anywhere in the stack is cannot judge overall.
     const cannot = repo({ "guard.json": decl(), "a/guard.json": JSON.stringify({ guards: [{ action: "merge", routes: ["hotfix"] }] }), "a/file.txt": "x" });
     assert.equal((await ask({ root: cannot, action: "merge", target: "a/file.txt", facts })).answer, "cannot judge");
