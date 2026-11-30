@@ -5,29 +5,33 @@ import { judgeEntry } from '../../lib/entry.mjs';
 export const id = 'change/T7037';
 export const tests = ['change/G25'];
 export const closes = ['change/G25'];
-export const title = 'entry: a claim without a Case, a Case with no observation and an observation for another Change or start or not RED are findings';
+export const title = 'entry: a claim without a Case, a Case that is not RED in the run, and a run for another Change or start are findings';
 const SOURCES = ['intent', 'functional', 'non-functional', 'architecture', 'operations', 'defects'];
 const CHANGE = 'change/C273';
 const START = 'rev-start';
 const claim = (n, source = 'intent', extra = {}) => ({ id: `claim/${n}`, source, ...extra });
 const kase = (n, c) => ({ id: `change/T${n}`, claim: `claim/${c}` });
-const seen = (n, over = {}) => ({ case: `change/T${n}`, change: CHANGE, start: START, result: 'red', examined: START, record: { schema: 'kaal-testing/observation@1', id: `obs/${n}` }, ...over });
+// Testing's run record: the declared Cases were run against the examined revision
+const run = (ids = [], over = {}) => ({ schema: 'kaal-testing/run@1', id: 'run/1', change: CHANGE, examined: START, complete: true, outcomes: ids.map((n) => ({ case: `change/T${n}`, outcome: 'red' })), ...over });
 const record = (ids = []) => ({ schema: 'kaal-controls/accepted-red@1', entries: ids.map((i) => ({ id: i, reference: 'controls/C220' })) });
-const facts = (o = {}) => ({ change: CHANGE, start: START, claims: [], cases: [], observations: [], accepted: record(), ...o });
+const facts = (o = {}) => ({ change: CHANGE, start: START, claims: [], cases: [], run: run(), accepted: record(), ...o });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const none = judgeEntry(facts({ claims: [claim(1), claim(2, 'defects')], cases: [kase(9001, 1)], observations: [seen(9001)] }));
+  const none = judgeEntry(facts({ claims: [claim(1), claim(2, 'defects')], cases: [kase(9001, 1)], run: run([9001]) }));
   assert.deepEqual(kinds(none), ['claim-without-case']);
   assert.match(none.message, /claim\/2/);
-  const unseen = judgeEntry(facts({ claims: [claim(1)], cases: [kase(9001, 1)] }));
-  assert.deepEqual(kinds(unseen), ['case-not-observed']);
-  for (const over of [{ change: 'change/C1' }, { start: 'rev-other' }, { examined: 'rev-other' }, { result: 'green' }]) {
-    const r = judgeEntry(facts({ claims: [claim(1)], cases: [kase(9001, 1)], observations: [seen(9001, over)] }));
-    assert.deepEqual(kinds(r), ['observation-mismatch'], JSON.stringify(over));
+  const w = { claims: [claim(1)], cases: [kase(9001, 1)] };
+  for (const outcome of ['green', 'error', 'skipped']) {
+    const r = judgeEntry(facts({ ...w, run: run([], { outcomes: [{ case: 'change/T9001', outcome }] }) }));
+    assert.deepEqual(kinds(r), ['case-not-red'], outcome);
   }
-  const one = judgeEntry(facts({ claims: [claim(1)], cases: [kase(9001, 1), kase(9002, 1)], observations: [seen(9001, { start: 'rev-other' }), seen(9002)] }));
-  assert.equal(one.verdict, 'PASS', 'one valid observation is enough');
-  const flag = judgeEntry(facts({ claims: [claim(1)], cases: [{ ...kase(9001, 1), red: true }] }));
-  assert.deepEqual(kinds(flag), ['case-not-observed'], 'a flag from the caller is not evidence');
+  for (const over of [{ change: 'change/C1' }, { examined: 'rev-other' }]) {
+    const r = judgeEntry(facts({ ...w, run: run([9001], over) }));
+    assert.deepEqual(kinds(r), ['run-mismatch'], JSON.stringify(over));
+  }
+  const one = judgeEntry(facts({ claims: [claim(1)], cases: [kase(9001, 1), kase(9002, 1)], run: run([9001], { outcomes: [{ case: 'change/T9001', outcome: 'red' }, { case: 'change/T9002', outcome: 'green' }] }) }));
+  assert.equal(one.verdict, 'PASS', 'one Case that is RED is enough for the claim');
+  const flag = judgeEntry(facts({ claims: [claim(1)], cases: [{ ...kase(9001, 1), red: true }], run: run([]) }));
+  assert.equal(flag.verdict, 'UNKNOWN', 'a flag on a Case is not an outcome');
 }
 test(id, () => run());
