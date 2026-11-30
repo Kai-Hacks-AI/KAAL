@@ -116,10 +116,10 @@ export async function run() {
     state.codeowners = null;
     reset();
     assert.equal(review(env({ KAAL_VERDICT: failing }), deps()), 1, 'no CODEOWNERS file');
-    // a fallback in the environment is not read (release/C233): the author alone stays red, with no request
+    // the legacy fallback variable is ignored when present (release/C233): the author alone stays red, with no request
     state.codeowners = '* @kaihacksai\n';
     reset();
-    assert.equal(review(env({ KAAL_VERDICT: failing }), deps()), 1);
+    assert.equal(review(env({ KAAL_VERDICT: failing, KAAL_SYNC_REVIEWER: 'cpo' }), deps()), 1);
     assert.equal(posted(/requested_reviewers/).length, 0);
     // another author: the Code Owner is asked
     state.author = 'someone';
