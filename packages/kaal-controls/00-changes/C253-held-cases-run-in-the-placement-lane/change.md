@@ -18,3 +18,7 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/held-case
 - The lane that sets the marker and judges the observed RED (Engineering C57), and how it reads the lists.
 - A Case in this package, and a change to F248 or T1890.
 - Any WIRE, flag, ruleset, promotion or publish.
+
+## DO evidence
+
+The DO changes `test/cases.test.mjs` only: a Case that a register lists is skipped unless `KAAL_PLACEMENT_LANE` is exactly `1`, and the header comment says so. The package test passes with and without the marker. The red-first proof is `engineering/T1999` (Engineering, #3501), which is GREEN only once Engineering's lane DO, which sets the marker, is also on main. The diff touches `test/cases.test.mjs` and this file only.

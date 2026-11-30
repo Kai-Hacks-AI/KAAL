@@ -1,5 +1,5 @@
 // Runs every Case of this package: each T<n>.test.mjs exports run(), and a failing assertion fails the test.
-// A Case that a Change's own register (00-changes/<change>/planned-red.json) lists is not run here: it is named as held elsewhere, where the placement lane runs it and judges it observed RED.
+// A Case that a Change's own register (00-changes/<change>/planned-red.json) lists is not run here: it is named as held elsewhere. The placement lane sets KAAL_PLACEMENT_LANE=1, and then it runs and is judged observed RED.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -29,7 +29,7 @@ for (const path of registers) {
 describe('Cases', () => {
   for (const path of cases.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
     const name = path.slice(root.length);
-    if (held.has(name)) { it(name, { skip: `held elsewhere by ${held.get(name)}: the placement lane runs it` }, () => {}); continue; }
+    if (held.has(name) && process.env.KAAL_PLACEMENT_LANE !== '1') { it(name, { skip: `held elsewhere by ${held.get(name)}: the placement lane runs it` }, () => {}); continue; }
     it(name, async () => { const c = await import(pathToFileURL(path).href); await c.run(); });
   }
 });
