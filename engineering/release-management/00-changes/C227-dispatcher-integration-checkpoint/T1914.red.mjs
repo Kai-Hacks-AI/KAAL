@@ -1,4 +1,4 @@
-// Case release/T1914 tests: release/C227. Scenario G of the CPO handover (30 Nov). Executable draft: RED until the DO builds 05-src/promotion-raise/next.mjs.
+// Case release/T1914 tests: release/C227. Scenario G of the CPO handover (30 Nov).
 import assert from 'node:assert/strict';
 import { M1, M2, TIP, TIP2, candidate, facts, sync, evidence, next } from './facts.mjs';
 export const id = 'release/T1914';
