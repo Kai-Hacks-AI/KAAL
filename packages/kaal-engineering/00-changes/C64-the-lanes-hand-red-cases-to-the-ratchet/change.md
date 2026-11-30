@@ -21,15 +21,26 @@ Whether the verdict blocks or only reports is Release's slice and the Owner's go
 | ordinary (DO, ACT, hotfix, WIRE) | the base tip's baseline | red only goes down |
 | PLAN | the base tip's baseline plus the ids Change's PLAN judge names as planned by this pull request | the one phase where red may grow; whether a pull request is a PLAN is Change's judgement (change/C274), injected, never decided here |
 | SYNC (a merge of main, or of a collector, into a collector, hotfix or wire branch) | the union of the base tip's baseline and the source tip's baseline | each side was already approved where it landed; a red in the merge that is on neither side is growth and blocks |
-| promotion (collector into main) | the base tip's baseline (main) | nothing is carried from the collector |
+| promotion (collector into main) | the base tip's baseline (main) plus the collector's accepted, known and regression ids; never its planned ids | those three kinds grew through a PLAN and sit next to their control, defect or element, so main takes them; planned never reaches main |
 
 **Zero planned red on a promotion (Kai).** A red may go into a collector and never into main. So a promotion also requires the head's planned baseline to be empty: the answer of the composition for a promotion is blocked, with reason `planned-red-on-promotion`, whenever the head holds any planned id, whatever `previous` says. A collector with any planned red cannot promote. The ratchet itself never learns this; it is the composition's rule for the kind.
 
 The kind of a pull request comes from Git data of the pull request (the base ref and whether the head is a merge commit whose second parent is the source), not from its title or body. A PLAN is the one kind not read from Git: it is Change's answer. Where the kind cannot be established, the composition answers UNKNOWN and blocks.
 
+### Where each kind sits (Kai, 30 Nov)
+
+Every `<kind>-red.json` grows only through a PLAN. `baseline` is the union of the lists of the four kinds, each read where it sits:
+
+- **planned** sits in the Change folder (`planned-red.json`) and never reaches main.
+- **accepted** sits next to its control and grows through a PLAN.
+- **known** sits next to its defect (`15-defects`) and grows through a PLAN.
+- **regression** is found in a Change, accepted with the strictest bar, then moved to the element it concerns. While it is in the Change folder it counts as planned, so it cannot promote until it has moved.
+
+The first slice reads only the planned lists. The other three are read by the same composition once each owner's control hands its list over; where they sit is the owner's, and this Change reads no list that is not handed to it.
+
 ### Open questions, not decided here
 
-1. **Known and accepted reds on main.** Kai: these are a separate route. A promotion that carries a known red (filed defect) or an accepted one (ratchet debt) that main does not hold would read as growth under the table, so it blocks until the Owner says how those reach main. The first slice has only planned reds, so this does not bite yet.
+1. **How a promotion knows a carried accepted, known or regression id grew through a PLAN.** The table lets main take them, because the collector's own pull requests were judged one by one. Whether the promotion should check that again, or trust the collector's history, is open; the Owner decides.
 2. **Wiring.** Kai: Wiring test Cases direct are red, and the Wiring ratchet is preventive, down only. How a WIRE's own Cases go from red to green with the WIRE, without a red on main, needs analysis end to end with Release; not decided here.
 3. **Who sets the blocking switch** per lane (`flags.json` row or Release's route). Engineering owns `flags.json`; Release owns the slice. Not before the Owner's go.
 

@@ -15,12 +15,13 @@ export const title = 'previous is the base baseline, a PLAN adds only the ids Ch
 export async function run() {
   const { previousBaseline } = await load('previous.mjs');
   const base = ['x', 'y'], source = ['y', 'z'];
+  const kinds = { planned: ['p'], accepted: ['a'], known: ['k'], regression: ['r'] };
   assert.deepEqual([...previousBaseline({ kind: 'ordinary', base }).previous].sort(), ['x', 'y'], 'ordinary: the base\'s baseline');
   assert.deepEqual([...previousBaseline({ kind: 'plan', base, planned: ['n1'] }).previous].sort(), ['n1', 'x', 'y'], 'PLAN: the base\'s plus exactly what Change names');
   assert.deepEqual([...previousBaseline({ kind: 'plan', base, planned: [] }).previous].sort(), ['x', 'y'], 'PLAN naming nothing adds nothing');
   assert.deepEqual([...previousBaseline({ kind: 'sync', base, source }).previous].sort(), ['x', 'y', 'z'], 'SYNC: both sides');
-  assert.deepEqual([...previousBaseline({ kind: 'promotion', base, source }).previous].sort(), ['x', 'y'], 'promotion: only the base (main), nothing from the collector');
-  for (const bad of [{ kind: 'other', base }, { kind: 'ordinary' }, { kind: 'sync', base }, { kind: 'plan', base }]) {
+  assert.deepEqual([...previousBaseline({ kind: 'promotion', base, sourceKinds: kinds }).previous].sort(), ['a', 'k', 'r', 'x', 'y'], 'promotion: main plus the accepted, known and regression ids of the collector, never planned');
+  for (const bad of [{ kind: 'other', base }, { kind: 'ordinary' }, { kind: 'sync', base }, { kind: 'plan', base }, { kind: 'promotion', base }]) {
     assert.equal(previousBaseline(bad).unknown !== undefined, true, `unestablished input is unknown: ${JSON.stringify(bad)}`);
   }
 }
