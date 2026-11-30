@@ -24,11 +24,11 @@ Reproduced on `kaal/hosting` 4b8f700 (Node 24). Production code with a one-line 
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T137 | RED: ESM named-import query in a one-line function body | [one-line-function-body.red.mjs](one-line-function-body.red.mjs) |
+| hosting/T137 | RED: ESM named-import query in a one-line function body | [one-line-function-body.test.mjs](../04-test/package-check/one-line-function-body.test.mjs) |
 | hosting/T138 | RED: CommonJS destructured query in a one-line function body | same file |
 | hosting/T139 | control, passes today: the same call on its own line is a finding | same file |
 
-**Case version:** the Git blob id of `one-line-function-body.red.mjs`, `665ff5206675e49c47a9b6c388a698171baa6502`. Run by hand after `npm run build -w @kaihacksai/kaal-hosting`: `node --test packages/kaal-hosting/06-defects/one-line-function-body.red.mjs`. **Confirming Run (5 Nov, Node 24, Linux):** hosting/T139 passes; hosting/T137 and hosting/T138 fail.
+**Case version:** the Git blob id of `one-line-function-body.test.mjs`, `230bd6507eec32416ea55a2197bbe04ed737ba73`. Run by hand after `npm run build -w @kaihacksai/kaal-hosting`: `node --test packages/kaal-hosting/04-test/package-check/one-line-function-body.test.mjs`. **Confirming Run (5 Nov, Node 24, Linux):** hosting/T139 passes; hosting/T137 and hosting/T138 fail.
 
 **Answered** only by a later Run in which hosting/T137 and hosting/T138 pass, at this Case version, in the Change that fixes `couplings.ts`, with hosting/T139 still passing.
 

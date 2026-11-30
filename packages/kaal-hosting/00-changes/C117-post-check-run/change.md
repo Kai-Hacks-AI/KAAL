@@ -23,7 +23,7 @@ The Inspector's token has its own installation budget, which is the fix: the con
 
 1. Regression: Hosting's Cases T1 to T340 stay GREEN (T341 to T344 once C116 is delivered). Nothing existing changes; `AppAdapterError`'s new fields are absent unless a call sets them.
 2. Accept list: none. The App fixtures' stand-in gains one optional field, `headers`, on an answer, which no earlier Case sets.
-3. Feature Cases, RED today. Executable drafts in this folder (`post-check.red.mjs`; they run on a checkout of the C114 collector, where they pass against an implementation); the DO turns them into delivered Cases **unchanged**.
+3. Feature Cases, RED today. Executable drafts in this folder (`post-check.red-draft.txt`; they run on a checkout of the C114 collector, where they pass against an implementation); the DO turns them into delivered Cases **unchanged**.
    - hosting/T345: one POST of the fixed form with the grant's token (no read, no retry); the run returned as a frozen fact attributed to the App; no external id means none sent and none returned.
    - hosting/T346: a missing, forged, foreign, read-only grant, another repository, any authority key in the check and any other option are refused before any call.
    - hosting/T347: each invalid name, revision, conclusion, title, summary and external id is refused before any call; the seven conclusions and the edge lengths are posted.

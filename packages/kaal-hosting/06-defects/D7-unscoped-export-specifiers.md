@@ -20,12 +20,12 @@ Owner: Hosting. Raised on 4 November 2026 from the CPO/Owner's finding 5 (legacy
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T108 | RED: no shipped Markdown names an export subpath without the scope | [unscoped-specifiers.red.mjs](unscoped-specifiers.red.mjs) |
+| hosting/T108 | RED: no shipped Markdown names an export subpath without the scope | [unscoped-specifiers.test.mjs](../04-test/package-check/unscoped-specifiers.test.mjs) |
 | hosting/T109 | control, passes today: the package declares exactly the subpaths the Case checks | same file |
 
 Host-fact and request identifiers such as `kaal-hosting/special-entries` and `kaal-hosting/<rule>@…` are not export subpaths and are not matched.
 
-**Case version:** the Git blob id of `unscoped-specifiers.red.mjs`, `6e9ba6d112db6985920ae49b5323a4c76b21f9a6`. Run by hand from the repository root: `node --test packages/kaal-hosting/defects/unscoped-specifiers.red.mjs`. **Confirming Run (4 Nov, Node 22 sandbox, 35df842):** hosting/T109 passes; hosting/T108 fails naming `HOSTS.md:3`, `:7` and `:29`.
+**Case version:** the Git blob id of `unscoped-specifiers.test.mjs`, `ea4c02ebb548631337f1852e3ddc196fd7475c6b`. Run by hand from the repository root: `node --test packages/kaal-hosting/04-test/package-check/unscoped-specifiers.test.mjs`. **Confirming Run (4 Nov, Node 22 sandbox, 35df842):** hosting/T109 passes; hosting/T108 fails naming `HOSTS.md:3`, `:7` and `:29`.
 
 **Answered** only by a later Run in which hosting/T108 passes, at this Case version, in the Change that corrects HOSTS.md, with hosting/T109 still passing.
 
