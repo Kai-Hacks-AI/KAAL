@@ -21,7 +21,7 @@ export async function run() {
     assert.equal(await run({}), 0);
     assert.equal(x.w.outs.approval, 'would-approve');
     const posts = [];
-    const hosting = { mintToken: async () => ({ g: 1 }), readPullRequestFacts: async () => ({ head: { sha: 'h'.repeat(40) }, base: { sha: 'b'.repeat(40) } }), postReview: async (r) => { posts.push(r); } };
+    const hosting = { mintToken: async () => ({ g: 1 }), readPullRequestFacts: async () => ({ head: { sha: 'h'.repeat(40) }, base: { sha: 'b'.repeat(40) } }), postReview: async (repo, number, r) => { posts.push(r); } };
     const cred = { KAAL_APP_APPROVER_ID: '1', KAAL_APP_APPROVER_KEY: 'k', KAAL_EVENT_NAME: 'workflow_run' };
     assert.equal(await run({ ...cred, KAAL_SYNC_APPROVE: 'on' }, { hosting }), 0);
     assert.equal(x.w.outs.approval, 'would-approve', 'no judgment installed: still a dry run');
