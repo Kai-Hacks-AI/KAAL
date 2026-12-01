@@ -4,7 +4,11 @@
 Owner ruling (Kai, 1 Dec, for now): Controls owns the AID apps in 0.0.1, so the Dispatcher too; Hosting keeps every GitHub mechanic. architecture/C290 (PLAN #3600) states the concept and says the filed records stay until their owners change them. release/C73 is Release's filing of the Dispatcher: its identity, its first action (raise the PROMOTION) and its boundary. Owner agreed that old owner records are retired (1 Dec, "old owners: agree"). This PLAN is Release's step.
 
 ## What changes (DO, docs only)
-1. `release/C73` gets a short, dated note at its top: it no longer is the Dispatcher's owner record; the owner is Controls (architecture/C290, provisional A230 in kaal-controls), the GitHub mechanics are Hosting's. The text of C73 below stays as filed: it is the history of what was built (the identity, the one write `POST /pulls`, the boundary of release/I35, idempotence, the seat as replaceable policy).
+1. `release/C73` gets a dated note at its top, in this wording (the DO writes it as here; only the date is the DO's):
+
+   > **Note (1 Dec 2026, release/C291): historical record, not the ownership record.** This Change documents the Dispatcher's original Release implementation: its identity, its first action (raise the PROMOTION) and its boundary. It is **no longer the authoritative ownership record** of the Dispatcher. Current ownership: the Dispatcher actor, its strategy and the judgements that say whether it may act belong to **Controls** (architecture/C290); the GitHub mechanics (tokens, abilities, reads and writes) belong to **Hosting**; **Release** keeps only its own consumer-specific promotion use of the Dispatcher (the workflows and the promotion flow that wire it). The text below is kept as filed, as the history of what was built. Do not read it as saying that Release owns the Dispatcher actor.
+
+   The text of C73 below the note stays exactly as filed.
 2. The same pointer on the Change records that restate the Dispatcher's authority and are not history of a build: none found beyond C73; release/C72 (the decision) and release/C93 (event raise) stay as filed, they record what was built.
 3. No code moves here. The parts the architecture assessment names (`gather.mjs` to Hosting; the dispatch policy in `raise.mjs` beside its REST calls; `decideRaise` reading the PR envelope) are each a refactor Change in the owner's capability, not this one.
 
@@ -22,3 +26,6 @@ No WIRE, workflow, ruleset, permission, flag or App change. No file moves. No ed
 
 ## Design: split and overlap
 Split: none. Overlap: architecture/C290 (states the ruling; moves nothing), hosting/C212 (role table), controls (receives the record); release/C265 and C266 (held, unaffected).
+
+## Revision 1 (CPO hold on #3604)
+The proposed note of item 1 now separates historical ownership from current ownership: C73 documents the original Release implementation and is no longer the authoritative ownership record; Controls owns the Dispatcher actor and strategy, Hosting the platform mechanics, Release its specific promotion use. Documentation only, as before: no code, Case, workflow, flag or permission change.
