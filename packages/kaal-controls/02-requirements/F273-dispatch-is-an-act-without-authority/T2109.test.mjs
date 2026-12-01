@@ -12,7 +12,7 @@ export function run() {
   const m = /```json relations\n([\s\S]*?)\n```/.exec(text);
   assert.ok(m, 'A231 has no relations record');
   const r = JSON.parse(m[1]);
-  assert.equal(r.strategy, 'dispatch'); assert.equal(r.family, 'act'); assert.equal(r['app-is-control'], false);
+  assert.equal(r.strategy, 'dispatch'); assert.equal(r.family, 'actor'); assert.equal(r['app-is-control'], false);
   assert.equal(r.deterministic, true); assert.equal(r['hidden-reasoning'], false);
   for (const k of ['purpose', 'conditions', 'invariants']) assert.ok(r[k] && r[k].length > 0, `${k} is stated`);
   assert.deepEqual(r.decision, { allow: 'controls-give-go', refuse: 'no-act-and-name-the-cause', unknown: 'no-act' });
@@ -24,7 +24,7 @@ export function run() {
   assert.deepEqual(r['consumer-owns'], ['readiness', 'sequencing', 'priority', 'capacity', 'composition']);
   assert.deepEqual(r.composition, { 'all-pass': 'building-block', 'invariant-of-dispatch': false });
   assert.deepEqual(r['stale-work'], { 'identified-by': 'judge', 'retired-by': 'corrective-action-through-hosting', 'fourth-strategy': false });
-  assert.deepEqual(r['control-set'], { pattern: 'expected-control-set-per-act-strategy', owner: 'controls', dispatch: r['control-set'].dispatch });
+  assert.deepEqual(r['control-set'], { pattern: 'expected-control-set-per-actor-strategy', owner: 'controls', dispatch: r['control-set'].dispatch });
   const f = r['control-set'].dispatch;
   assert.deepEqual({ name: f.name, status: f.status, mandatory: f.mandatory, exhaustive: f.exhaustive, members: f.members, 'simultaneous-pass-required': f['simultaneous-pass-required'] }, { name: 'raise', status: 'candidate', mandatory: false, exhaustive: false, members: ['ready', 'accept', 'insert', 'stationary', 'executed'], 'simultaneous-pass-required': false });
   assert.equal(f.flow.kind, 'sequence'); assert.equal(f.flow.direction, 'left-to-right'); assert.equal(f.flow.frozen, false);
