@@ -142,6 +142,10 @@ The six Requirements no test checks are core/F7 and core/F8 (ownership of Skill 
 | core/F138 | publisher only | core/T145 |
 | core/F139 | publisher only | core/T146 |
 | core/F140 | publisher only | core/T148 |
+| core/F147 | publisher only | core/T2050 |
+| core/F148 | publisher only | core/T2051, core/T2052 |
+| core/F149 | publisher only | core/T2053 |
+| core/F150 | publisher only | core/T2053 |
 | core/N1 | no test | none |
 | core/N2 | publisher only | core/T8 |
 | core/N3 | no test | none |
@@ -164,3 +168,4 @@ The six Requirements no test checks are core/F7 and core/F8 (ownership of Skill 
 | core/N20 | publisher only | core/T86 |
 | core/N23 | publisher only | core/T91 |
 | core/N34 | publisher only | core/T145, core/T146, core/T147 |
+| core/N36 | publisher only | core/T2053 |

@@ -50,6 +50,7 @@ The `kaal` command is `cli.ts`. It is the only way to reach the lifecycle: no en
 - **`records.ts`**: reads installation records through Hosting. Internal.
 - **`lifecycle.ts`**: `init`, `version`, `upgrade` and `remove` of `./.kaal`, planned by Core and applied by Hosting (core/A20–core/A23).
 - **`id-claims.ts`**: `judgeIdClaims`, `nextClaim` and `idClaimLane`, which builds the claim's row for the fast lane's table for the consumer's folder (core/A69, core/A70). Pure. The folder, the first claimable numbers and the owner of each use are the adopter's.
+- **`skill-script-contract.ts`**: `judgeScriptReport`, which judges one observed run of a Skill command against the Skill Script Contract Definition (core/A75). Pure, imports nothing, runs nothing. Exported as `kaal-core/skill-script-contract`.
 - **`registration.ts`**: `assemble(registrations)`, pure (core/A25, core/A26, core/A39). It returns scopes, kinds, instances, findings, untraced instances, shared terms, and `outgoing(scope, id)`. `cycles` is `null`, and `incoming` and `reach` return `null`: unavailable without Graph, never empty.
 
 ## The payload
@@ -80,6 +81,12 @@ A registration is a typed artifact of Core's Type `Core/Registration` (core/A25)
 - **core/A69** [core/F133, core/F134, core/F135]: The claim file is the shape of F133 and nothing else. Where the claim files live is the consumer's choice: Core proposes a default folder, `00-claims/`, which the consumer may override. `idClaimLane(folder?)` returns the row for the lane's table (release/C191) for the chosen folder, or null for a folder that is not a plain path ending in `/`: add only, the folder as its one root, name pattern `^([a-z]+-[1-9][0-9]*)\.json$` whose capture, the whole file name, is the uniqueness key. Two capabilities claiming one number write one path, and the second is refused. Whether the lane accepts the folder is Release's judgment of the row.
 - **core/A70** [core/F136, core/F137, core/F138, core/F139, core/F140, core/N34]: `judgeIdClaims` and `nextClaim` are pure functions in `src/id-claims.ts`.
 - **core/A71** [core/F137, core/F138]: The control that runs the judge on a Change is Change's, with the owner of each path from Engineering's ownership data. Activating the lane is the Owner's decision.
+
+## Skill script contract
+
+- **core/A75** [core/F147, core/F148, core/F149, core/F150, core/N36]: The contract has two parts that say one thing. `payload/core/Skill-Script-Contract.md` is the Definition, which is what a capability's author and agent read. `src/skill-script-contract.ts` is `judgeScriptReport`, which is what a Case or a check applies to an observed run. The Definition is the source: the judge states each rule once and cites the Definition's rule number in its finding, so the two cannot drift without a Case failing. The judge never runs a command, reads a file or imports a package.
+
+The judge covers what one observed run shows: the command name, the exit code against the verdict, the report shape and its verbosity. It cannot see the script path, the `SKILL.md` declaration, the exported pure function, direct invocation, or reads through Hosting with no git. Nothing enforces those yet. Engineering's check for them needs its own PLAN.
 
 ## Release acceptance
 
