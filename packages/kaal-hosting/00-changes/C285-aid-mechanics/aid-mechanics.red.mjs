@@ -1,4 +1,4 @@
-// hosting/C285 draft Cases T2076 to T2079. RED on main: no `mergedAt`, no `createDraftPullRequest`, no `APP_ACTS`.
+// hosting/C285 draft Cases T2076 to T2079. RED on main: no `mergedAt`, no `createDraftPullRequest`, no `roles` parameter.
 // Delivered by the DO into 04-test/package-check/app-pulls.test.mjs; T2080 (reads the source) into 04-test/engineering-check/plan/app-pulls.test.mjs.
 import assert from "node:assert/strict";
 import { it } from "node:test";
@@ -50,11 +50,13 @@ it("hosting/T2078 [hosting/F134]: refusals come before any request, and GitHub's
   await assert.rejects(hosting.createDraftPullRequest("o/r", REQUEST, { grant: other.grant, fetch: other.api.fetch, api: other.api.api }), (e) => e.code !== "PULL_REQUEST_EXISTS");
 });
 
-it("hosting/T2079 [hosting/F135]: each App has one neutral act as text, no act belongs to two Apps, and checkAppRole names the act", () => {
-  assert.deepEqual({ ...hosting.APP_ACTS }, { approver: "approve", inspector: "attest", dispatcher: "dispatch" });
-  assert.equal(new Set(Object.values(hosting.APP_ACTS)).size, 3);
-  assert.equal(hosting.actOf("dispatcher"), "dispatch");
-  assert.equal(hosting.actOf("publisher"), undefined);
-  const finding = hosting.checkAppRole({ app: "dispatcher", abilities: ["read-contents", "write-contents"] }).findings[0];
-  assert.match(finding, /dispatcher \(dispatch\) may not hold write-contents/);
+it("hosting/T2079 [hosting/F135]: checkAppRole judges against a supplied roles table and not the built-in one, refuses a malformed table, and is unchanged without it", () => {
+  const decl = (app, abilities) => ({ app, abilities });
+  const roles = { reviewer: ["read-contents", "approve-pull-requests"] };
+  assert.deepEqual(hosting.checkAppRole(decl("reviewer", ["read-contents", "approve-pull-requests"]), roles), { ok: true, findings: [] });
+  assert.equal(hosting.checkAppRole(decl("approver", ["read-contents"]), roles).ok, false, "a built-in name is not a role of a supplied table that omits it");
+  for (const bad of [{ x: ["not-an-ability"] }, { x: "read-contents" }, { x: ["raise-pull-requests", "approve-pull-requests"] }]) {
+    assert.throws(() => hosting.checkAppRole(decl("x", []), bad));
+  }
+  assert.deepEqual(hosting.checkAppRole(decl("dispatcher", ["read-contents", "raise-pull-requests"])), { ok: true, findings: [] }, "without roles: today's answer");
 });
