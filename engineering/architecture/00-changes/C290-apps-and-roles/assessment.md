@@ -2,6 +2,25 @@
 
 The concept (C290): the Dispatcher initiates, the Inspector attests, the Approver consents. Everything below is KAAL's use today, kept out of the diagram.
 
+## The series of controls per app against what exists today
+
+Each series states a workflow expectation; today's controls are one example of meeting it, read from the same code.
+
+| App and fact | Where it exists today (example) |
+| --- | --- |
+| Approver, Shaped | SYNC ancestry: the parents of the head are the base tip and main (`not-sync-ancestry` in `judgeApproval`) |
+| Approver, Compliant | the Inspector's signed check at exactly this head, over every run of it (`verify Sync`) |
+| Approver, Independent | not the app's own pull request, trusted execution (code of main, trusted trigger, head not checked out) |
+| Inspector, Authentic | the verdict comes from the verify workflow's own completed run of the trusted file (release/C173 provenance) |
+| Inspector, Bound | the pull request as it is now: open, same repository, collector base, and the head, base ref and base sha equal the verdict's |
+| Inspector, Once | one check per head: a refused or second post posts nothing |
+| Dispatcher, Ready | the ACT controls (demand Act, verify Act): C265 |
+| Dispatcher, Unclaimed | no other open promotion carries these Changes: C266 |
+| Dispatcher, Room | the seat (`oneAtATime`, capacity) |
+| Dispatcher, Unmoved | the tip read right before the write is the revision evaluated |
+
+Gaps: Dispatcher Ready and Unclaimed read the PR envelope today (title and body) until C265 and C266 land, and Room and Unmoved are inside the raise code, not controls a consumer wires. The Inspector's Once is a Case on the sign step, not a control.
+
 ## Does the Controls and Hosting split build cleanly?
 
 Read from main on 1 Dec: `kaal-review/13-source/scripts/judge-approval.mjs`, `judge-app.mjs`, `engineering/release-management/05-src/promotion-raise/*`, Hosting's `app-declaration.ts`, the package dependencies. Hosting depends on no KAAL package; Review depends on Hosting; Controls may depend on Foundation and Hosting only. So Controls owning the judgements and calling Hosting for mechanics points the allowed way, and Hosting's role table must take the neutral act names as plain text, never import them.

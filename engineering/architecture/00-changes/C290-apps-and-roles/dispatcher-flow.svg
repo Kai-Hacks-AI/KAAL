@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 150" width="2180" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Dispatcher: Work to Dispatch</title>
+  <desc id="d">The input Work enters a frame labelled WORKFLOW EXPECTATION, where Controls do the judging, as a series in this order: DETECTIVE Controls establishing Ready, then DETECTIVE Controls establishing Unclaimed, then PREVENTIVE Controls establishing Room, then PREVENTIVE Controls establishing Unmoved. The series ends in an ALLOW gate, a Brick diamond. The ALLOW leaves the frame and reaches the Dispatcher, a box labelled ACTS outside the frame, which then performs the act Dispatch. The Dispatcher is not a control: a control allows it to decide to act.</desc>
+  <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
+  <rect width="1090" height="150" fill="#f3ede2"/>
+  <rect x="170" y="20" width="600" height="110" fill="none" stroke="#3a4a52" stroke-width="1"/>
+  <text x="470" y="118" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">WORKFLOW EXPECTATION</text>
+  <rect x="20" y="51" width="110" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="75" y="73" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Work</text>
+  <line x1="130" y1="73" x2="190" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="190" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="242" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DETECTIVE</text>
+  <text x="242" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Ready</text>
+  <rect x="316" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="368" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DETECTIVE</text>
+  <text x="368" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Unclaimed</text>
+  <rect x="442" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="494" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">PREVENTIVE</text>
+  <text x="494" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Room</text>
+  <rect x="568" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="620" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">PREVENTIVE</text>
+  <text x="620" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Unmoved</text>
+  <line x1="294" y1="73" x2="316" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="420" y1="73" x2="442" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="546" y1="73" x2="568" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="672" y1="73" x2="694" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <path d="M722 45 L750 73 L722 101 L694 73 Z" fill="#8d3a2c"/>
+  <text x="722" y="75" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ALLOW</text>
+  <line x1="750" y1="73" x2="810" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="810" y="31" width="120" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="870" y="47" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ACTS</text>
+  <text x="870" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Dispatcher</text>
+  <line x1="930" y1="73" x2="970" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="970" y="51" width="100" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="1020" y="73" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Dispatch</text>
+</svg>

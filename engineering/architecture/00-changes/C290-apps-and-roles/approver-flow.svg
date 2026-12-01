@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 964 150" width="1928" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Approver: Change to Approve</title>
+  <desc id="d">The input Change enters a frame labelled WORKFLOW EXPECTATION, where Controls do the judging, as a series in this order: DETECTIVE Controls establishing Shaped, then DETECTIVE Controls establishing Compliant, then PREVENTIVE Controls establishing Independent. The series ends in an ALLOW gate, a Brick diamond. The ALLOW leaves the frame and reaches the Approver, a box labelled ACTS outside the frame, which then performs the act Approve. The Approver is not a control: a control allows it to decide to act.</desc>
+  <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
+  <rect width="964" height="150" fill="#f3ede2"/>
+  <rect x="170" y="20" width="474" height="110" fill="none" stroke="#3a4a52" stroke-width="1"/>
+  <text x="407" y="118" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">WORKFLOW EXPECTATION</text>
+  <rect x="20" y="51" width="110" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="75" y="73" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Change</text>
+  <line x1="130" y1="73" x2="190" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="190" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="242" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DETECTIVE</text>
+  <text x="242" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Shaped</text>
+  <rect x="316" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="368" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DETECTIVE</text>
+  <text x="368" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Compliant</text>
+  <rect x="442" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="494" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">PREVENTIVE</text>
+  <text x="494" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Independent</text>
+  <line x1="294" y1="73" x2="316" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="420" y1="73" x2="442" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="546" y1="73" x2="568" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <path d="M596 45 L624 73 L596 101 L568 73 Z" fill="#8d3a2c"/>
+  <text x="596" y="75" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ALLOW</text>
+  <line x1="624" y1="73" x2="684" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="684" y="31" width="120" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="744" y="47" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ACTS</text>
+  <text x="744" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Approver</text>
+  <line x1="804" y1="73" x2="844" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="844" y="51" width="100" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="894" y="73" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Approve</text>
+</svg>
