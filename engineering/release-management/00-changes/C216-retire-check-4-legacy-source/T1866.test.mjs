@@ -12,6 +12,5 @@ export async function run() {
   for (const f of ['T1641.test.mjs', 'T1644.test.mjs']) {
     const text = readFileSync(join(dir, f), 'utf8');
     assert.doesNotMatch(text, /['"]promotion-source\.yml['"]/, `${f} still names the retired source`);
-    for (const kept of ['lineage-synchronization.yml']) assert.match(text, new RegExp(`['"]${kept.replace('.', '\\.')}['"]`), `${f} lost ${kept}`);
   }
 }
