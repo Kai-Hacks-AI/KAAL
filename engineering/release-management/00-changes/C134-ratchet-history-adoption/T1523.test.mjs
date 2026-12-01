@@ -12,6 +12,8 @@ export async function run() {
     const dir = `${repo}/engineering/release-management/04-controls/${f}`;
     const history = readFileSync(`${dir}/history.jsonl`, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
     const baseline = JSON.parse(readFileSync(`${dir}/baseline.json`, 'utf8'));
+    // release/C259: a ratchet whose baseline is empty is spent, so there is no shrink to judge; its retirement is release/C230
+    if (baseline.length === 0) continue;
     const [gone, ...rest] = baseline;
     const last = history[history.length - 1];
     const line = { at: '2999-01-01T00:00Z', change: 'release/C999', from: baseline.length, to: rest.length, removed: [gone] };
