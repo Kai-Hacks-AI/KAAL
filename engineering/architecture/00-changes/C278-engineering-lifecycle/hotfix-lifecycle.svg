@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1026 330" width="1539" height="495" role="img" aria-labelledby="t d">
   <title id="t">Hotfix lifecycle</title>
-  <desc id="d">One container, Hotfixing, holds Defect, Fix and Check from left to right. A validation gate follows Check and leads to Promotion in its own container, Promoting. Correct returns from Check to Fix below the flow. Verification is at Check; validation is at the gate. A hotfix is not a PDCA cycle: Fix carries planning and doing together.</desc>
+  <desc id="d">One container, Hotfixing, holds Defect, Fix and Check from left to right. A validation gate follows Check and leads to Promotion in its own container, Promoting. correct returns from Check to Fix below the flow. Verification is at Check; validation is at the gate. A hotfix is not a PDCA cycle: Fix carries planning and doing together.</desc>
   <defs><marker id="a-struct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-feed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
   <rect width="1026" height="330" fill="#f3ede2"/>
   <rect x="40" y="64" width="696" height="200" rx="3" fill="#f3ede2" stroke="#3a4a52" stroke-width="1.5"/>
@@ -15,13 +15,13 @@
   <text x="545" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Check</text>
   <rect x="806" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
   <text x="881" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Promotion</text>
-  <path d="M680,130 L708,158 L680,186 L652,158 Z" fill="#fbf7ee" stroke="#8d3a2c" stroke-width="1.5"/>
+  <path d="M680,130 L708,158 L680,186 L652,158 Z" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
   <line x1="220" y1="158" x2="270" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
   <line x1="420" y1="158" x2="470" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
   <line x1="620" y1="158" x2="652" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
   <line x1="708" y1="158" x2="806" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
   <path d="M545,186 L545,232 L345,232 L345,186" fill="none" stroke="#6e7a4c" stroke-width="1.5" marker-end="url(#a-feed)"/>
-  <text x="445" y="224" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="14" font-style="italic" fill="#6e7a4c">Correct</text>
+  <text x="445" y="224" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="14"  fill="#6e7a4c">correct</text>
   <text x="680" y="120" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5" fill="#5b5246">VALIDATE</text>
   <text x="545" y="120" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5" fill="#5b5246">VERIFY</text>
 </svg>

@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [dir, route] = process.argv.slice(2);
 const SPEC = {
-  hotfix: { title: 'Hotfix lifecycle', name: 'Hotfixing', els: ['Defect', 'Fix', 'Check'], back: { label: 'Correct', from: 2, to: 1 },
-    desc: 'One container, Hotfixing, holds Defect, Fix and Check from left to right. A validation gate follows Check and leads to Promotion in its own container, Promoting. Correct returns from Check to Fix below the flow. Verification is at Check; validation is at the gate. A hotfix is not a PDCA cycle: Fix carries planning and doing together.' },
-  wire: { title: 'WIRE lifecycle', name: 'Wiring', els: ['Source', 'Wire', 'Check'], back: { label: 'Return', from: 2, to: 0 },
-    desc: 'One container, Wiring, holds Source, Wire and Check from left to right. A validation gate follows Check and leads to Promotion in its own container, Promoting. Return leads from Check back to Source below the flow. Verification is at Check; validation is at the gate. A WIRE develops nothing: it installs what Source already holds.' },
+  hotfix: { title: 'Hotfix lifecycle', name: 'Hotfixing', els: ['Defect', 'Fix', 'Check'], back: { label: 'correct', from: 2, to: 1 },
+    desc: 'One container, Hotfixing, holds Defect, Fix and Check from left to right. A validation gate follows Check and leads to Promotion in its own container, Promoting. correct returns from Check to Fix below the flow. Verification is at Check; validation is at the gate. A hotfix is not a PDCA cycle: Fix carries planning and doing together.' },
+  wire: { title: 'WIRE lifecycle', name: 'Wiring', els: ['Source', 'Wire', 'Check'], back: { label: 'return', from: 2, to: 0 },
+    desc: 'One container, Wiring, holds Source, Wire and Check from left to right. A validation gate follows Check and leads to Promotion in its own container, Promoting. return leads from Check back to Source below the flow. Verification is at Check; validation is at the gate. A WIRE develops nothing: it installs what Source already holds.' },
 }[route];
 if (!dir || !SPEC) { console.error('usage: node route-diagrams.mjs <khai-cvi package dir> <hotfix|wire>'); process.exit(2); }
 const t = JSON.parse(readFileSync(join(dir, 'tokens.json'), 'utf8'));
@@ -26,7 +26,7 @@ const container = (b, name) => `<rect x="${b.x}" y="${CT}" width="${b.w}" height
   ${txt(b.x + b.w / 2, CT + 28, name, display, 18, c.ink, `font-weight="${W}"`)}`;
 const element = (x, name) => `<rect x="${x}" y="${CY - EH / 2}" width="${EW}" height="${EH}" rx="2" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>
   ${txt(x + EW / 2, CY + 6, name, display, 20, c.ink, `font-weight="${W}"`)}`;
-const gate = `<path d="M${GX},${CY - GS / 2} L${GX + GS / 2},${CY} L${GX},${CY + GS / 2} L${GX - GS / 2},${CY} Z" fill="${c['paper-warm']}" stroke="${c.brick}" stroke-width="1.5"/>`;
+const gate = `<path d="M${GX},${CY - GS / 2} L${GX + GS / 2},${CY} L${GX},${CY + GS / 2} L${GX - GS / 2},${CY} Z" fill="${c.brick}" stroke="${c.brick}" stroke-width="1.5"/>`;
 const flow = (x1, x2) => `<line x1="${x1}" y1="${CY}" x2="${x2}" y2="${CY}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-struct)"/>`;
 const mk = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
 const mid = (i) => EX[i] + EW / 2;
@@ -48,7 +48,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h
   ${flow(EX[2] + EW, GX - GS / 2)}
   ${flow(GX + GS / 2, PX)}
   ${back}
-  ${txt((mid(from) + mid(to)) / 2, FB - 8, label, body, 14, c.marsh, 'font-style="italic"')}
+  ${txt((mid(from) + mid(to)) / 2, FB - 8, label, body, 14, c.marsh)}
   ${ctx(GX, CY - GS / 2 - 10, 'VALIDATE')}
   ${ctx(mid(2), CY - EH / 2 - 10, 'VERIFY')}
 </svg>
