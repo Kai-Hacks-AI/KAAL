@@ -1,0 +1,9 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F43-apps-owned-by-controls/T2075.test.mjs",
+      "reference": "review/C284"
+    }
+  ]
+}
