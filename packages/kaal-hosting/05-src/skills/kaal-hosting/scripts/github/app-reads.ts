@@ -8,7 +8,7 @@ import { classifyPlatformFailure, failureOf } from "./platform-failure.js";
 
 export interface ReadOptions { grant: unknown; fetch?: typeof fetch; api?: string; now?: () => number }
 export interface Compared { status: string; aheadBy: number; behindBy: number; files: string[]; truncated: boolean }
-export interface PullRequestFact { number: number; title: string; state: string; merged: boolean; head: { ref: string; sha: string }; base: { ref: string }; body: string }
+export interface PullRequestFact { number: number; title: string; state: string; merged: boolean; mergedAt: string | null; head: { ref: string; sha: string }; base: { ref: string }; body: string }
 export interface ReviewFact { state: string; commit: string; by: { login: string; type: string } }
 export interface CheckRunFact { id: number; name: string; revision: string; status: string; conclusion: string | null; signer: string }
 export interface PullRequestFacts {
@@ -103,7 +103,7 @@ export async function listPullRequests(repo: string, query: { state: string; bas
   if (query.base !== undefined) word(query.base, "the base");
   const filter = `${query.base === undefined ? "" : `&base=${encodeURIComponent(query.base)}`}${query.head === undefined ? "" : `&head=${encodeURIComponent(query.head)}`}`;
   const all = await pages(repo, "read-pull-requests", o, (n) => `/repos/${repo}/pulls?state=${query.state}${filter}&per_page=${PAGE}&page=${n}`, "listing the pull requests");
-  return attribute(all.map((p) => ({ number: p.number, title: String(p.title ?? ""), state: String(p.state), merged: p.merged_at != null, head: { ref: String(p.head?.ref ?? ""), sha: String(p.head?.sha ?? "") }, base: { ref: String(p.base?.ref ?? "") }, body: String(p.body ?? "") })), o.grant);
+  return attribute(all.map((p) => ({ number: p.number, title: String(p.title ?? ""), state: String(p.state), merged: p.merged_at != null, mergedAt: typeof p.merged_at === "string" ? p.merged_at : null, head: { ref: String(p.head?.ref ?? ""), sha: String(p.head?.sha ?? "") }, base: { ref: String(p.base?.ref ?? "") }, body: String(p.body ?? "") })), o.grant);
 }
 
 /** The commit a branch points at, or null when the branch does not exist: an absent ref is a fact, not a failure. */

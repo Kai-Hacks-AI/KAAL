@@ -25,7 +25,7 @@ it("hosting/T322: listBranches, compareRevisions, listPullRequests and readRef s
   assert.equal(branches[0], "kaal/c/b0");
   assert.deepEqual(calls().map((r) => `${r.path}?page=${r.query.page}&per_page=${r.query.per_page}`), ["/repos/o/r/git/matching-refs/heads/kaal/?page=1&per_page=100", "/repos/o/r/git/matching-refs/heads/kaal/?page=2&per_page=100"]);
   assert.deepEqual(await hosting.compareRevisions("o/r", "main", "kaal/c/b0", opts), { status: "diverged", aheadBy: 3, behindBy: 1, files: ["a.md"], truncated: false });
-  assert.deepEqual(await hosting.listPullRequests("o/r", { state: "closed", base: "kaal/c/b0" }, opts), [{ number: 5, title: "PLAN", state: "closed", merged: true, head: { ref: "claude/w", sha: "b".repeat(40) }, base: { ref: "kaal/c/b0" }, body: "b" }]);
+  assert.deepEqual(await hosting.listPullRequests("o/r", { state: "closed", base: "kaal/c/b0" }, opts), [{ number: 5, title: "PLAN", state: "closed", merged: true, mergedAt: "2026-11-25T10:00:00Z", head: { ref: "claude/w", sha: "b".repeat(40) }, base: { ref: "kaal/c/b0" }, body: "b" }]);
   const last = calls().at(-1);
   assert.deepEqual({ state: last.query.state, base: last.query.base }, { state: "closed", base: "kaal/c/b0" });
   assert.equal(await hosting.readRef("o/r", "kaal/c/b0", opts), "c".repeat(40));
