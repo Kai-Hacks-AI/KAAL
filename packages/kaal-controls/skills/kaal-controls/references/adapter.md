@@ -14,6 +14,8 @@ A control is a pure check plus a declaration. Everything every control needs is 
 
 A concern joins the adapter only when every control needs it and it can be said in one sentence. The checks stay pure. The adapter reads no file and calls no service.
 
+The steps a strategy leaves to an automated identity are judged by `judgeTrustedSteps`: see `trusted-steps.md`.
+
 ## Four independent facts
 
 Defined, implemented, running and tested are four independent facts, not stages of maturity. Each has its own proof for the specific control and revision, and none implies another.
@@ -27,5 +29,9 @@ The adapter shows execution only. `executed` answers true or null, never false. 
 `runAdapterRatchet` in `scripts/adapter-ratchet.mjs` runs verify Adapter as a ratchet over the delivered controls. The delivered map must be a complete inventory for this revision and scope, and one that is not is unknown and blocked: unknown is never an allowance, so a control cannot hide by being absent from the map.
 
 ## Flags in a file
+
+The route a change takes to merge is judged by `judgeMergeRoute`: see `merge-route.md`.
+
+A control is proven advisory before it blocks: see `soak.md`.
 
 A flag can live in a file `flags.json` (`kaal-controls/flags@1`) that the adopter owns and the library only reads: `parseFlags`, `flagSource`, `validateFlags`, `decideOutcome` in `scripts/flags.mjs`, the states in `scripts/stamp.mjs` and the report in `scripts/flag-status.mjs`. Each entry names a control, a place, the flag and its value: `preventing` (also the legacy `on`), `advisory` (also `off`) or `stopped`. The adopter reads the file at the base revision of the change under review, runs `validateFlags` first and stops when it is not ok: an unknown decision (a missing file, a missing entry, a value not understood) is a configuration failure for every control type, a red job with no verdict and not a state of STAMP. `toBoundary(name, value)` turns the value into the `boundary.flag` this adapter reads, gives `null` for a stopped control that is not run, and throws on an unknown value. `judgeStamp` keeps the declared decision, the observed signal (OK, Torn, Mute) and what blocked in separate fields, and names every mismatch. Under Preventing only a pass is permitted. `node scripts/flag-status-command.mjs --flags flags.json --controls controls.json --runs runs.json` prints the report and exits 0, 1 for a configuration failure or 2 for an input it cannot read. The library ships no flags.
