@@ -17,11 +17,11 @@ const CTL = { y: 24, h: 60 };
 const APP = { y: 128, h: 120 };
 const PRINCIPLE = { y: 292, h: 60 };
 // Each app is assigned a job and acts only when the controls that govern that job give the go (Controls govern, A108).
-// Kind of authority and kind of act. The three jobs are disjoint: no act belongs to two apps (A112 relations, T2094).
+// Kind of authority and kind of act. The acts are platform-neutral (approve work, inspect work, dispatch work); every GitHub mechanic is Hosting's. The three jobs are disjoint: no act belongs to two apps (A230 relations, T2094).
 const APPS = [
-  { name: 'Approver', authority: 'CONSENTS', act: 'grants consent' },
-  { name: 'Inspector', authority: 'ATTESTS', act: 'records what is true' },
-  { name: 'Dispatcher', authority: 'INITIATES', act: 'moves ready work on' },
+  { name: 'Approver', authority: 'CONSENTS', act: 'approves work' },
+  { name: 'Inspector', authority: 'ATTESTS', act: 'inspects work' },
+  { name: 'Dispatcher', authority: 'INITIATES', act: 'dispatches work' },
 ].map((a, i) => ({ ...a, x: X0 + i * (COL.w + COL.gap) }));
 
 const mid = (x) => x + COL.w / 2;
@@ -32,7 +32,7 @@ const marker = (id, fill) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" re
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and grants consent, the Inspector ATTESTS and records what is true, the Dispatcher INITIATES and moves ready work on. Across the top, a band labelled GOVERNANCE and named Controls, with an arrow down to each app: an app acts only when its controls give the go. Below the apps, a band labelled PRINCIPLE reads: No act belongs to two apps.</desc>
+  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and approves work, the Inspector ATTESTS and inspects work, the Dispatcher INITIATES and dispatches work. Across the top, a band labelled GOVERNANCE and named Controls, with an arrow down to each app: an app acts only when its controls give the go. Below the apps, a band labelled PRINCIPLE reads: No act belongs to two apps.</desc>
   <defs>${marker('a-sea', c.sea)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   <rect x="${X0}" y="${CTL.y}" width="${3 * COL.w + 2 * COL.gap}" height="${CTL.h}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>

@@ -7,7 +7,7 @@ export const tests = ['architecture/F32'];
 export const title = 'the diagram uses khai-cvi colours and fonts read at build time, each app carries its centred authority label above its name and its act below it, and nothing else is drawn: no station, lifecycle, Publisher, Promoter or legend';
 export function run() {
   const { ts, rs, by } = layout(assert);
-  const APPS = [["Approver", "CONSENTS", "grants consent"], ["Inspector", "ATTESTS", "records what is true"], ["Dispatcher", "INITIATES", "moves ready work on"]];
+  const APPS = [["Approver", "CONSENTS", "approves work"], ["Inspector", "ATTESTS", "inspects work"], ["Dispatcher", "INITIATES", "dispatches work"]];
   for (const [n, auth, act] of APPS) {
     const nm = ts.find((x) => x.s === n), a = ts.find((x) => x.s === auth), c = ts.find((x) => x.s === act); assert.ok(nm && a && c, n);
     assert.match(nm.font, /^Newsreader/); assert.match(a.font, /^'?IBM Plex Mono/); assert.equal(a.fill, "#5b5246");

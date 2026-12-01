@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { relations } from "./lib.mjs";
 export const id = 'architecture/T2090';
 export const tests = ['architecture/F32'];
-export const title = 'A112 is subordinate to A105 and defines each AID app as a job (kind of authority and act) that it performs only when its controls give the go, with no reference to where KAAL uses it';
+export const title = 'A230 is subordinate to A105 and defines each AID app as a job (kind of authority and act) that it performs only when its controls give the go, with no reference to where KAAL uses it';
 export function run() {
   const r = relations(assert);
   assert.equal(r.parent, "architecture/A105");
@@ -11,7 +11,7 @@ export function run() {
   assert.deepEqual(r.apps.map((a) => a.app), ["approver", "inspector", "dispatcher"], "exactly the three AID apps in mnemonic order; no Publisher and no Promoter");
   const by = Object.fromEntries(r.apps.map((a) => [a.app, a]));
   assert.deepEqual([by.approver.authority, by.inspector.authority, by.dispatcher.authority], ["consent", "attestation", "initiation"]);
-  assert.deepEqual([by.approver.act, by.inspector.act, by.dispatcher.act], ["grants-consent", "records-what-is-true", "moves-ready-work-on"]);
+  assert.deepEqual([by.approver.act, by.inspector.act, by.dispatcher.act], ["approves-work", "inspects-work", "dispatches-work"]);
   assert.equal(r.principle, "no-act-belongs-to-two-apps");
   assert.equal(r["acts-only-when"], "controls-give-go", "an app acts only when the controls that govern its job give the go");
   assert.ok(r.apps.every((a) => a["authorised-by"] === "controls"), "every app is authorised by controls");

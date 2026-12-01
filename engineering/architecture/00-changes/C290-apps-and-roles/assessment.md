@@ -2,9 +2,27 @@
 
 The concept (C290): the Dispatcher initiates, the Inspector attests, the Approver consents. Everything below is KAAL's use today, kept out of the diagram.
 
+## Does the Controls and Hosting split build cleanly?
+
+Read from main on 1 Dec: `kaal-review/13-source/scripts/judge-approval.mjs`, `judge-app.mjs`, `engineering/release-management/05-src/promotion-raise/*`, Hosting's `app-declaration.ts`, the package dependencies. Hosting depends on no KAAL package; Review depends on Hosting; Controls may depend on Foundation and Hosting only. So Controls owning the judgements and calling Hosting for mechanics points the allowed way, and Hosting's role table must take the neutral act names as plain text, never import them.
+
+**Already clean.** `judgeApproval` decides `approve` or `abstain` over data, reads and posts nothing. `decideRaise` and the seat policy (`seat.mjs`) are pure. Everything that touches GitHub already has a Hosting home: tokens, `postCheckRun`, `postReview`, `raisePullRequest`, `enableAutoMerge`, the role table. Controls already judges and signs per control.
+
+**Not separable as it stands:**
+
+1. `judgeApproval` carries platform and KAAL words as constants: the check name `verify Sync`, the signer slug `kaal-inspector`, the trigger `workflow_run`, and GitHub's head, base, parents and author. A neutral Approver needs neutral facts (work, revision, attestations by control id with their signer, author, trusted execution) with Hosting mapping GitHub onto them.
+2. `raise.mjs` mixes dispatch policy (do not dispatch twice for one revision, refuse when the tip moved) with GitHub's REST calls, the `<!-- kaal-dispatch -->` body marker, the 422 text and `draft: true`. The policy is Controls', the calls Hosting's; today one file.
+3. `decideRaise` reads KAAL's envelope (`ACT:` and `SYNC:` titles, the `## Change` body, `main`) and `gather.mjs` returns GitHub API shapes (`ahead_by`, `merged_at`). C265 already moves the decision to collector content; the facts still have to be neutralised.
+4. `gather.mjs` is pure GitHub reading and belongs in Hosting; it sits in Release.
+5. Hosting's `APP_ROLES` maps GitHub abilities per app name. It becomes the mapping of a neutral act to abilities, kept in step with Controls' record by a Case that Controls owns, since Hosting cannot import Controls.
+6. `judge-app.mjs` judges App declarations, workflows and self-modification: GitHub App authority, not the neutral act. It stays with its owner or Hosting and is not part of the Inspector's concept.
+7. Controls' library calls no GitHub and reads files only. Owning AID therefore means owning the neutral concept, record, diagram and judgements, not running an App. Workflows (`dispatcher.yml`, `dispatcher-raise.yml`, `sync-act.yml`), App ids and keys are KAAL's consumer wiring and must not ship in the published package (review/A3: the Skill stays free of KAAL's own Apps).
+
+None of these is impossible; each needs a refactor Change in its owner's capability. This PLAN commissions none.
+
 ## Ownership today against the ruling
 
-Ruling (Owner, 1 Dec, for now): Hosting owns the shared mechanics, Engineering owns the automation. Filed today: Review owns the Approver and Inspector, Release the Dispatcher, Hosting the standard (hosting/C212). So the filing differs from the ruling for the apps themselves; moving those records is a Change for the owners, not done here.
+Ruling (Owner, 1 Dec, for now): Controls owns AID in 0.0.1, Hosting every GitHub mechanic. Filed today: Review owns the Approver and Inspector, Release the Dispatcher, Hosting the standard (hosting/C212). So the filing differs from the ruling; moving those records is a Change for the owners, not done here.
 
 ## Example mapping: KAAL's stations and lifecycle
 
