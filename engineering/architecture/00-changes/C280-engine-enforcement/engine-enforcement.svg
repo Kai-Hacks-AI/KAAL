@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="1440" height="960" role="img" aria-labelledby="t d">
   <title id="t">Engine Enforcement: Capabilities, Testing, Controls, Guard and Review</title>
-  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, seven equal station boxes, each connected from Guard: Developing, Collecting, Integrating, Promoting, Publishing, Hotfixing and Wiring.</desc>
+  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-marsh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
   <rect width="720" height="480" fill="#f3ede2"/>
   <rect x="39" y="24" width="642" height="52" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
@@ -17,25 +17,16 @@
   <rect x="39" y="260" width="642" height="60" fill="#8d3a2c"/>
   <text x="360" y="290" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#f3ede2">Guard</text>
   <text x="53" y="276" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ENGINE ENFORCEMENT</text>
-  <line x1="81" y1="320" x2="81" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="174" y1="320" x2="174" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="267" y1="320" x2="267" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="360" y1="320" x2="360" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="453" y1="320" x2="453" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="546" y1="320" x2="546" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="639" y1="320" x2="639" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="39" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="81" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Developing</text>
-  <rect x="132" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="174" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Collecting</text>
-  <rect x="225" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="267" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Integrating</text>
-  <rect x="318" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="360" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Promoting</text>
-  <rect x="411" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="453" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Publishing</text>
-  <rect x="504" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="546" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Hotfixing</text>
-  <rect x="597" y="390" width="84" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="639" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="400" fill="#16130f">Wiring</text>
+  <line x1="112.5" y1="320" x2="112.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="277.5" y1="320" x2="277.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="442.5" y1="320" x2="442.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="607.5" y1="320" x2="607.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="39" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="112.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Developing</text>
+  <rect x="204" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="277.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Integrating</text>
+  <rect x="369" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="442.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Promoting</text>
+  <rect x="534" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="607.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Publishing</text>
 </svg>
