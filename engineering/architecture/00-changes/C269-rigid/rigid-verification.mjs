@@ -31,7 +31,7 @@ const cx = Rx + BW / 2, tcx = L + BW / 2;
 
 // Legend: both entries centred as one group (sample + gap + label, entry gap, sample + gap + label).
 const SAMPLE = 20, GAP = 6, ENTRY_GAP = 24, LS = 11, ly = 290;
-const entries = [['Structure: traces', 'struct'], ['Verification: tests', 'verify']];
+const entries = [['Structure: traces', 'struct'], ['Assurance: tests and reviews', 'verify']];
 const approx = (s) => s.length * LS * 0.445;       // Source Serif 4 average advance, measured from the package font (0.437 to 0.454 em)
 const widths = entries.map(([s]) => SAMPLE + GAP + approx(s));
 let x = (V.w - (widths[0] + ENTRY_GAP + widths[1])) / 2;
@@ -43,13 +43,13 @@ const legend = entries.map(([s, k], i) => {
 }).join('\n  ');
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V.w} ${V.h}" width="${V.w * OUT}" height="${V.h * OUT}" role="img" aria-labelledby="t d">
-  <title id="t">RIGID verification model</title>
-  <desc id="d">A Test Case verifies Intent, Requirements, Architecture and Defect. Requirements trace to Intent, Architecture traces to Requirements, and Architecture traces to Defect.</desc>
+  <title id="t">RIGID assurance model</title>
+  <desc id="d">Testing and Review verify and validate Intent, Requirements, Architecture and Defect. Shared targets do not make verification and validation equivalent or exhaustive. Requirements trace to Intent, Architecture traces to Requirements, and Architecture traces to Defect.</desc>
   <defs>${mk('a-verify', c.marsh)}${mk('a-struct', c.sea)}</defs>
   <rect width="${V.w}" height="${V.h}" fill="${c.paper}"/>
   <rect x="${TC.x}" y="${TC.y}" width="${TC.w}" height="${TC.h}" rx="2" fill="${c.brick}" stroke="${c.brick}" stroke-width="1"/>
-  ${text(tcx, 83, 'VERIFIES', mono, 9, c.paper, 'letter-spacing="1"')}
-  ${text(tcx, 103, 'Test Case', display, 18, c.paper, `font-weight="${t['font-weight']['display-min']}"`)}
+  ${text(tcx, 56, 'VERIFY AND VALIDATE', mono, 9, c.paper, 'letter-spacing="1"')}
+  ${[['Testing', 82], ['&amp;', 104], ['Review', 126]].map(([w, y]) => text(tcx, y, w, display, 20, c.paper, `font-weight="${t['font-weight']['display-min']}"`)).join('\n  ')}
   ${card(boxes.intent, 'Intent', 'WHY')}
   ${card(boxes.req, 'Requirements', 'WHAT')}
   ${card(boxes.arch, 'Architecture', 'WHERE')}
