@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // Regression Cases for the Boundary Check scan (hosting/C102), one per Codex finding shape raised in review.
 // They reach the scan through the built command, as test/plan/boundary-check.test.mjs does.
 import assert from "node:assert/strict";

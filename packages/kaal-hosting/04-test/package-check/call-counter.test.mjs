@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C211 (T367 to T371): the calls Hosting's callers make are counted, and what GitHub said about the budget is kept as a fact. Delivered from the
 // drafts of the PLAN (`00-changes/C211-api-budget/call-counter.red.mjs`), unchanged but for this header. Nothing reaches GitHub.
 import assert from "node:assert/strict";
