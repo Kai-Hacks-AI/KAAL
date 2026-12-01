@@ -63,6 +63,11 @@ Every statement in these documents carries a stable identifier. `core/I…` is a
 - **core/I50.** A claim is exact. It names one id, never a range or a block, and a number that is claimed and never used stays a gap and is never reused.
 - **core/I51.** Core judges what it is given and holds no list of branches. A second claim of a number cannot land, because the file name is the number. Core says whether the content used what was claimed, by whom, and whether the claims are well formed.
 
+### Skill scripts
+
+- **core/I54.** A Skill's agent-facing commands behave alike in every capability: one way to name them, one exit contract, one machine-readable form, one verbose report on success and on failure that gives the cause and the corrective action, and one way to read files, through Hosting. An agent that learned one command can use any other.
+- **core/I55.** A capability meets the contract without depending on Core. The contract is stated once by Core, as a Definition that sits beside the Skill standard, and as one pure judge that any capability's own Cases, or Engineering's check, can apply to a command's observed report. Nothing is imported by the package under judgment.
+
 ### Release
 
 - **core/I22.** kaal-core 0.0.1 releases Core with registration, and a consumer receives documents that explain the package and tests that verify the installed copy.
