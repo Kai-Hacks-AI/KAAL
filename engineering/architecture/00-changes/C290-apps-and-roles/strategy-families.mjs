@@ -1,4 +1,5 @@
-// Generates strategy-families.svg: the two families of strategies that Controls provides, Judge and Act, the consumer that selects and wires them, and Hosting.
+// Generates strategy-families.svg: Judge versus Act, the two families of strategies that Controls provides, explained by the picture alone.
+// A Judge reads evidence and changes nothing; its verdict (PASS, FAIL or UNKNOWN) is all it produces. An Act changes the world, and only on a PASS.
 // Colours and type families are read from the @kaihacksai/khai-cvi package (tokens.json); nothing is copied into KAAL.
 // Usage: node strategy-families.mjs <path-to-khai-cvi-package> > strategy-families.svg
 import { readFileSync } from 'node:fs';
@@ -10,33 +11,42 @@ const c = t.color, f = t['font-family'];
 const stack = (a) => a.map((n) => (n.includes(' ') ? `'${n}'` : n)).join(', ');
 const display = stack(f.display), mono = stack(f.mono);
 const W = t['font-weight']['display-min'];
-const VB = { w: 720, h: 458 }, X0 = 39, FULL = 642, MID = X0 + FULL / 2;
-const CONSUMER = { y: 24, h: 52 }, CTL = { y: 108, h: 242 }, HOST = { y: 378, h: 52 };
-// Two families of strategies, named Judge and Act. The Judge strategies judge; the Act strategies act. Controls provides both; the Act family is not an exhaustive actor model.
-const ROWS = [
-  { label: 'JUDGE', y: 188, h: 48, names: ['Ratchet', 'Drift', 'Routing', 'Assignment'], w: 140, gap: 14 },
-  { label: 'ACT', y: 270, h: 56, names: ['Approve', 'Inspect', 'Dispatch'], w: 190, gap: 18 },
-];
+const JUDGE = ['Ratchet', 'Drift', 'Routing', 'Assignment'], ACT = ['Approve', 'Inspect', 'Dispatch'];
+const FRAME = { y: 20, h: 300, w: 200 }, SB = { w: 150, h: 40, gap: 12 }, GAP = 44, SIDE = { w: 110, h: 50 }, VERD = { w: 170, h: 64 };
+const MID = FRAME.y + FRAME.h / 2;
+const evidence = { x: 20, w: SIDE.w };
+const jf = { x: evidence.x + evidence.w + GAP, w: FRAME.w };
+const verdict = { x: jf.x + jf.w + GAP, w: VERD.w };
+const af = { x: verdict.x + verdict.w + GAP, w: FRAME.w };
+const effect = { x: af.x + af.w + GAP, w: SIDE.w };
+const VB = { w: effect.x + effect.w + 20, h: FRAME.y + FRAME.h + 20 };
 const mono11 = (x, y, s, fill) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="${fill}">${s}</text>`;
 const disp = (x, y, s, size, fill) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="${size}" font-weight="${W}" fill="${fill}">${s}</text>`;
-const band = (y, h, ctx, nm, fill) => `<rect x="${X0}" y="${y}" width="${FULL}" height="${h}" fill="${fill}" stroke="${c.sea}" stroke-width="1"/>
-  ${mono11(MID, y + 14, ctx, c['ink-soft'])}
-  ${disp(MID, y + 35, nm, 22, c.ink)}`;
-const up = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>`;
-const row = (r) => {
-  const total = r.names.length * r.w + (r.names.length - 1) * r.gap, x0 = MID - total / 2;
-  return `${mono11(MID, r.y - 14, r.label, c['ink-soft'])}\n  ` + r.names.map((n, i) => { const x = x0 + i * (r.w + r.gap); return `<rect x="${x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>\n  ${disp(x + r.w / 2, r.y + r.h / 2, n, 20, c.ink)}`; }).join('\n  ');
+const box = (x, y, w, h, fill = c['paper-warm']) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${c.sea}" stroke-width="1"/>`;
+const arrow = (x1, x2) => `<line x1="${x1}" y1="${MID}" x2="${x2}" y2="${MID}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>`;
+const frame = (fr, label, caption, names) => {
+  const total = names.length * SB.h + (names.length - 1) * SB.gap, y0 = MID - total / 2 - 4, bx = fr.x + (fr.w - SB.w) / 2;
+  return `<rect x="${fr.x}" y="${FRAME.y}" width="${fr.w}" height="${FRAME.h}" fill="none" stroke="${c.sea}" stroke-width="1"/>
+  ${mono11(fr.x + fr.w / 2, FRAME.y + 14, label, c['ink-soft'])}
+  ${names.map((n, i) => `${box(bx, y0 + i * (SB.h + SB.gap), SB.w, SB.h)}\n  ${disp(bx + SB.w / 2, y0 + i * (SB.h + SB.gap) + SB.h / 2, n, 19, c.ink)}`).join('\n  ')}
+  ${caption.split(' · ').map((l, i, a) => mono11(fr.x + fr.w / 2, FRAME.y + FRAME.h - 14 - (a.length - 1 - i) * 15, l, c['ink-soft'])).join('\n  ')}`;
 };
+const plain = (b, s) => `${box(b.x, MID - SIDE.h / 2, b.w, SIDE.h)}\n  ${disp(b.x + b.w / 2, MID, s, 18, c.ink)}`;
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
-  <title id="t">The two families of strategies that Controls provides</title>
-  <desc id="d">A band named Controls holds two rows. The first row, labelled JUDGE, has Ratchet, Drift, Routing and Assignment. The second row, labelled ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
+  <title id="t">Judge versus Act</title>
+  <desc id="d">From left to right: Evidence enters a frame labelled JUDGE, holding the strategies Ratchet, Drift, Routing and Assignment, captioned READS, CHANGES NOTHING. Its only product is a Brick box named Verdict, labelled PASS, FAIL, UNKNOWN. The Verdict enters a frame labelled ACT, holding the strategies Approve, Inspect and Dispatch, captioned CHANGES THE WORLD, ONLY ON PASS. Its product is the Effect. A Judge only reads and says; an Act only changes something, and only after a pass.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c.sea}"/></marker></defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
-  ${band(CONSUMER.y, CONSUMER.h, 'POLICY · COMPOSITION · WIRING', 'Consumer', c['paper-warm'])}
-  ${band(CTL.y, CTL.h, 'GOVERNANCE', 'Controls', c.paper)}
-  ${ROWS.map(row).join('\n  ')}
-  ${band(HOST.y, HOST.h, 'MECHANICS · ACTOR-NEUTRAL', 'Hosting', c['paper-warm'])}
-  ${up(MID, CTL.y, CONSUMER.y + CONSUMER.h)}
-  ${up(MID, HOST.y, CTL.y + CTL.h)}
+  ${plain(evidence, 'Evidence')}
+  ${arrow(evidence.x + evidence.w, jf.x)}
+  ${frame(jf, 'JUDGE', 'READS · CHANGES NOTHING', JUDGE)}
+  ${arrow(jf.x + jf.w, verdict.x)}
+  <rect x="${verdict.x}" y="${MID - VERD.h / 2}" width="${verdict.w}" height="${VERD.h}" fill="${c.brick}" stroke="${c.sea}" stroke-width="1"/>
+  ${mono11(verdict.x + verdict.w / 2, MID - 12, 'PASS · FAIL · UNKNOWN', c.paper).replace('font-size="11"', 'font-size="9"')}
+  ${disp(verdict.x + verdict.w / 2, MID + 12, 'Verdict', 20, c.paper)}
+  ${arrow(verdict.x + verdict.w, af.x)}
+  ${frame(af, 'ACT', 'CHANGES THE WORLD · ONLY ON PASS', ACT)}
+  ${arrow(af.x + af.w, effect.x)}
+  ${plain(effect, 'Effect')}
 </svg>
 `);

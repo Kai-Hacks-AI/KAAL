@@ -3,26 +3,28 @@ import assert from "node:assert/strict";
 import { families, relations, near } from "./lib.mjs";
 export const id = 'architecture/T2110';
 export const tests = ['architecture/F32'];
-export const title = 'the families diagram draws, inside Controls, the Judge strategies of the record in one row labelled JUDGE above the Act strategies of the record in one row labelled ACT, with the Consumer above and Hosting below, one upward arrow from Controls to the Consumer, one upward arrow from Hosting to Controls, and nothing else (no wiring line)';
+export const title = 'the families diagram explains Judge versus Act by itself: left to right Evidence, a JUDGE frame stacking the Judge strategies of the record (captioned READS, CHANGES NOTHING), a Brick Verdict of PASS, FAIL, UNKNOWN, an ACT frame stacking the Act strategies of the record (captioned CHANGES THE WORLD, ONLY ON PASS), and Effect, joined by four left-to-right arrows, with no Hosting and no Consumer';
 export function run() {
-  const r = relations(assert).family, { by, ts, rs, ls, s } = families(assert);
+  const r = relations(assert).family, { s, rs, ts, ls, by } = families(assert);
   const cap = (x) => x.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
-  const con = by("Consumer"), ctl = by("Controls"), host = by("Hosting");
-  assert.ok(con.y + con.h < ctl.y && ctl.y + ctl.h < host.y, "Consumer, Controls, Hosting down the page");
-  const rows = [[r.judge, "JUDGE"], [r.act, "ACT"]].map(([names, label]) => {
-    const bs = names.map((n) => by(cap(n))), lab = ts.find((x) => x.s === label) ?? assert.fail(label);
-    for (const b of bs) { near(assert, b.y, bs[0].y, "one row"); near(assert, b.w, bs[0].w, "equal"); assert.ok(b.x > ctl.x && b.x + b.w < ctl.x + ctl.w && b.y > ctl.y && b.y + b.h < ctl.y + ctl.h, "inside Controls"); }
-    for (let i = 1; i < bs.length; i++) assert.ok(bs[i].x > bs[i - 1].x + bs[i - 1].w, "in the record's order, left to right");
-    assert.ok(lab.y < bs[0].y && lab.y > ctl.y, "the row label sits above its row, inside Controls");
-    return bs[0];
+  const frames = [...s.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none"/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] })).sort((a, b) => a.x - b.x);
+  assert.equal(frames.length, 2, "a JUDGE frame and an ACT frame");
+  const [jf, af] = frames, label = (n) => ts.find((x) => x.s === n) ?? assert.fail(`no label ${n}`);
+  const inside = (b, f) => b.x > f.x && b.x + b.w < f.x + f.w && b.y > f.y && b.y + b.h < f.y + f.h;
+  const stacks = [[r.judge, jf, "JUDGE", ["READS", "CHANGES NOTHING"]], [r.act, af, "ACT", ["CHANGES THE WORLD", "ONLY ON PASS"]]].map(([names, f, lab, cap2]) => {
+    const bs = names.map((n) => by(cap(n)));
+    for (const b of bs) { near(assert, b.x, bs[0].x, "one column"); near(assert, b.w, bs[0].w, "equal"); assert.ok(inside(b, f), "inside its frame"); }
+    for (let i = 1; i < bs.length; i++) assert.ok(bs[i].y > bs[i - 1].y + bs[i - 1].h, "in the record's order, top to bottom");
+    const l = label(lab); near(assert, l.x, f.x + f.w / 2, "label centred"); assert.ok(l.y > f.y && l.y < bs[0].y, "the frame label sits above its strategies");
+    for (const c of cap2) { const t = label(c); assert.ok(t.y > bs.at(-1).y + bs.at(-1).h && t.y < f.y + f.h, "the caption sits below the strategies, inside the frame"); }
+    return bs;
   });
-  assert.ok(rows[0].y + rows[0].h < rows[1].y, "the Judge strategies sit above the Act strategies");
-  assert.deepEqual(ts.map((x) => x.s).sort(), [...r.judge, ...r.act].map(cap).concat(["Consumer", "POLICY · COMPOSITION · WIRING", "Controls", "GOVERNANCE", "Hosting", "MECHANICS · ACTOR-NEUTRAL", "JUDGE", "ACT"]).sort(), "no other label");
-  assert.equal(rs.length, 3 + r.judge.length + r.act.length);
-  const arrows = ls.filter((l) => !l.dashed), wiring = ls.filter((l) => l.dashed);
-  assert.equal(arrows.length, 2); for (const l of arrows) assert.ok(l.x1 === l.x2 && l.y2 < l.y1, "arrows point upward");
-  assert.ok(arrows.some((l) => Math.abs(l.y1 - ctl.y) <= 0.5 && Math.abs(l.y2 - (con.y + con.h)) <= 0.5), "Controls enable the Consumer");
-  for (const l of arrows) near(assert, l.x1, con.x + con.w / 2, "both enabling arrows are on the centre line");
-  assert.ok(arrows.some((l) => Math.abs(l.y1 - host.y) <= 0.5 && Math.abs(l.y2 - (ctl.y + ctl.h)) <= 0.5), "Hosting enables Controls");
-  assert.equal(wiring.length, 0, "no wiring line is drawn here");
+  const ev = by("Evidence"), vd = by("Verdict"), ef = by("Effect");
+  assert.ok(ev.x + ev.w < jf.x && jf.x + jf.w < vd.x && vd.x + vd.w < af.x && af.x + af.w < ef.x, "Evidence, JUDGE, Verdict, ACT, Effect from left to right");
+  assert.ok(vd.fill === "#8d3a2c" && rs.filter((x) => x.fill === "#8d3a2c").length === 1, "only the Verdict is Brick");
+  assert.deepEqual(ts.map((x) => x.s).sort(), [...r.judge, ...r.act].map(cap).concat(["Evidence", "Effect", "Verdict", "PASS · FAIL · UNKNOWN", "JUDGE", "ACT", "READS", "CHANGES NOTHING", "CHANGES THE WORLD", "ONLY ON PASS"]).sort(), "no other label (no Hosting, no Consumer)");
+  assert.equal(rs.length, 3 + r.judge.length + r.act.length, "boxes: Evidence, Verdict, Effect and one per strategy");
+  const ends = [[ev.x + ev.w, jf.x], [jf.x + jf.w, vd.x], [vd.x + vd.w, af.x], [af.x + af.w, ef.x]];
+  assert.equal(ls.length, 4); assert.ok(ls.every((l) => !l.dashed && l.y1 === l.y2 && l.x2 > l.x1), "four plain arrows, left to right");
+  for (const [a, b] of ends) assert.ok(ls.some((l) => Math.abs(l.x1 - a) <= 0.5 && Math.abs(l.x2 - b) <= 0.5), "each stage feeds the next");
 }
