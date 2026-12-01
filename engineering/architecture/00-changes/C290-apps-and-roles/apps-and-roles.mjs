@@ -25,9 +25,9 @@ const FULL = 642;   // the width of every band; the apps sit inside Controls wit
 // Each app is assigned a job and acts only when the controls that govern that job give the go (Controls govern, A108).
 // Kind of authority and kind of act. The acts are platform-neutral (approve work, attest work, dispatch work); every GitHub mechanic is Hosting's. The three jobs are disjoint: no act belongs to two apps (A230 relations, T2094).
 const APPS = [
-  { name: 'Approver', authority: 'CONSENTS', act: 'approves work' },
-  { name: 'Inspector', authority: 'ATTESTS', act: 'inspects work' },
-  { name: 'Dispatcher', authority: 'INITIATES', act: 'dispatches work' },
+  { name: 'Approve', authority: 'CONSENTS', act: 'approves work' },
+  { name: 'Inspect', authority: 'ATTESTS', act: 'inspects work' },
+  { name: 'Dispatch', authority: 'INITIATES', act: 'dispatches work' },
 ].map((a, i) => ({ ...a, x: X0 + PADX + i * (COL.w + COL.gap) }));
 
 const mid = (x) => x + COL.w / 2;
@@ -45,10 +45,10 @@ const marker = (id, fill) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" re
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and approves work, the Inspector ATTESTS and inspects work, the Dispatcher INITIATES and dispatches work. Across the top, a band labelled WIRING and named Consumer, with an arrow down to a larger band labelled GOVERNANCE and named Controls, which contains the three apps: Controls own the apps. All arrows point upward and mean enables, or provides interface: Hosting enables each app with mechanics, Controls enable each app with the go (an ALLOW diamond), and each app enables the consumer's workflow. The consumer's wiring is configuration, a dashed line without an arrowhead from the Consumer into Controls. Each app carries a bottom label WORKFLOW PER CONTEXT. A band labelled MECHANICS and named Hosting sits at the bottom: an app uses mechanics only through Hosting.</desc>
+  <desc id="d">Three equal actor-strategy boxes in a row, in the order of the mnemonic: Approve, Inspect, Dispatch (concrete apps are realizations of these). Each carries a centred authority label above its name and a short act below it: Approve CONSENTS and approves work, Inspect ATTESTS and inspects work, Dispatch INITIATES and dispatches work. Across the top, a band labelled POLICY, COMPOSITION and WIRING and named Consumer, with an arrow down to a larger band labelled GOVERNANCE and named Controls, which contains the three apps: Controls own the apps. All arrows point upward and mean enables, or provides interface: Hosting enables each app with mechanics, Controls enable each app with the go (an ALLOW diamond), and each app enables the consumer's workflow. The consumer's wiring is configuration, a dashed line without an arrowhead from the Consumer into Controls. Each app carries a bottom label WORKFLOW PER CONTEXT. A band labelled MECHANICS and named Hosting sits at the bottom: an app uses mechanics only through Hosting.</desc>
   <defs>${marker('a-sea', c.sea)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
-  ${band(CONSUMER.y, CONSUMER.h, 'WIRING', 'Consumer', c['paper-warm'])}
+  ${band(CONSUMER.y, CONSUMER.h, 'POLICY · COMPOSITION · WIRING', 'Consumer', c['paper-warm'])}
   ${wire(X0 + 321, CONSUMER.y + CONSUMER.h, CTL.y)}
   ${band(CTL.y, CTL.h, 'GOVERNANCE', 'Controls', c.paper)}
   ${APPS.map((a) => `${rect(a.x, APP.y, APP.h, c['paper-warm'], c.sea)}

@@ -34,3 +34,11 @@ export function flow(assert, app) {
   return { s, rs, ts, ls, frame, diamond, box };
 }
 export const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+// The families diagram: strategy-families.svg.
+export function families(assert) {
+  const p = DIR + "strategy-families.svg"; if (!existsSync(p)) throw new Error("controls/A230 strategy-families diagram does not exist");
+  const s = readFileSync(p, "utf8"), rs = rects(s), ts = texts(s), ls = lines(s);
+  const by = (n) => boxOf(assert, rs, ts.find((x) => x.s === n) ?? assert.fail(`no label ${n}`));
+  return { s, rs, ts, ls, by };
+}
