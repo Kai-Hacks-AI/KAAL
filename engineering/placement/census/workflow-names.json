@@ -82,11 +82,6 @@
       "finding": null
     },
     {
-      "file": ".github/workflows/lineage-synchronization.yml",
-      "name": "KAAL",
-      "finding": "generic-name"
-    },
-    {
       "file": ".github/workflows/merge-group-review.yml",
       "name": "KAAL merge group review",
       "finding": null
@@ -107,8 +102,13 @@
       "finding": null
     },
     {
-      "file": ".github/workflows/sync-review.yml",
-      "name": "sync review",
+      "file": ".github/workflows/sync-act.yml",
+      "name": "sync act",
+      "finding": null
+    },
+    {
+      "file": ".github/workflows/sync-verify-plain.yml",
+      "name": "sync verify",
       "finding": null
     },
     {
