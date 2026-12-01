@@ -1,4 +1,4 @@
-// Case release/T2014 tests: release/C268. verify Triggers is plain when no baseline file exists anywhere; unreadable is UNKNOWN; no history is read. Executable draft: RED until the DO.
+// Case release/T2014 tests: release/C268. verify Triggers is plain when no baseline file exists anywhere; unreadable is UNKNOWN; no history is read.
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];

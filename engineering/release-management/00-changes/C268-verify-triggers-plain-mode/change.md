@@ -24,3 +24,6 @@ PLAN, DO, ACT into the collector `kaal/release/triggers-plain-mode`, then SYNC a
 
 ## Not in this Change
 No baseline or history file edit, no CTL20 record change, no workflow, ruleset, flag or permission change.
+
+## Amendment 1 (CPO review of the DO, #3564): evidence that absent is told from unreadable
+The DO first took every failure of `git cat-file -e` for absence. A baseline whose blob is missing from the object store would then have read as absent and, with no baseline anywhere, been judged plain (possibly PASS): an unreadable fact taken for zero. The DO now establishes absence only from a tree that was read successfully (`ls-tree` of the path succeeds and lists nothing), reads a listed path whose blob fails as unreadable (`null`, UNKNOWN), and lets an unreadable tree make `read()` throw (the command answers UNKNOWN, exit 2). One new Case, release/T2016, proves the four situations on real git repositories (path absent from a read tree, path present, listed path with its blob object deleted, tree object deleted) and is red against the first `read()`. No other Case or file is added.
