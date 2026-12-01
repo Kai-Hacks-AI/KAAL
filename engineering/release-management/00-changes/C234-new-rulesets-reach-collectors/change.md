@@ -34,3 +34,8 @@ The two JSON edits, `stages.json`, the one line of `judge.mjs`, the `controls.md
 
 ## Not in this Change
 No live import, no ruleset edit, no check or rule added to 20 or 23 (S2 and later). No change to `old integration` or any legacy ruleset. No WIRE.
+
+## Amendment 2 (found when the DO took `main` after release/C247 landed)
+The DO takes `main` after release/C247 (the base judge reads `targets`) and runs every Case file again: release/T1982 (C247) fails on this tree, and on this tree only. Its third part builds a declaration with two Collecting patterns over the source it reads from the real files and expects "the refs are" to be reported because the source holds only `kaal/**`. After this Change the real source holds both patterns, so the part passes and the assertion fails. The Case assumed a fact of the files that this Change moves; its subject (the judge reports a source with fewer patterns than declared) is unchanged.
+
+Carried Case changed, named here and not found in the DO: **release/T1982 (C247), the third part** only. It sets the Collecting ruleset source's include list to the single `refs/heads/<target>` itself, so it no longer depends on the real files, and keeps its assertion (`fail`, finding "Collecting: the refs are"). The first two parts and every other assertion stay. We widen what the Case controls, we do not weaken what it checks.
