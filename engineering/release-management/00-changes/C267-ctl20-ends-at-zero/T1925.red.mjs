@@ -1,11 +1,11 @@
-// Case release/T1925 tests: release/C230. The retirement of CTL20 meets the acceptance criterion of judgeRetirement (kaal-controls): the baseline is gone, the history is kept, sound and ends at 0. Executable draft: RED until the DO.
+// Case release/T1925 tests: release/C267. The retirement of CTL20 meets the acceptance criterion of judgeRetirement (kaal-controls): the baseline is gone, the history is kept, sound and ends at 0. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 export const id = 'release/T1925';
-export const tests = ['release/C230'];
+export const tests = ['release/C267'];
 export const title = 'CTL20 is retired as judgeRetirement requires: no baseline file, history kept byte for byte, sound, ending at 0; the judge refuses each way of getting it wrong';
 const FROZEN = [
   { at: '2026-11-25T12:48Z', change: 'release/C134', from: null, to: 5, removed: [] },

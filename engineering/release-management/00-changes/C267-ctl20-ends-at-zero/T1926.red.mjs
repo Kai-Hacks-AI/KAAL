@@ -1,9 +1,9 @@
-// Case release/T1926 tests: release/C230. verify Triggers is plain when the base holds no baseline file, and reads no ratchet history. Executable draft: RED until the DO.
+// Case release/T1926 tests: release/C267. verify Triggers is plain when the base holds no baseline file, and reads no ratchet history. Executable draft: RED until the DO.
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 export const id = 'release/T1926';
-export const tests = ['release/C230'];
+export const tests = ['release/C267'];
 export const title = 'verify Triggers fails any use of pull_request_target when the base holds no baseline file, judges a present baseline as today, and stays UNKNOWN on an unreadable one; no history is read';
 export async function run() {
   const { judge, BASELINE } = await import(pathToFileURL(`${repo}/engineering/release-management/05-src/triggers/verify-triggers.mjs`).href);

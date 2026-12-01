@@ -1,9 +1,9 @@
-# release/C230: CTL20 ends at zero and becomes a plain preventive control, history kept
+# release/C267: CTL20 ends at zero and becomes a plain preventive control, history kept
 
 ## Reason
 The check 2 WIRE (#3530) has merged: `lineage-synchronization.yml`, the last workflow on `pull_request_target`, is gone and the CTL20 baseline is `[]`, spent (release/C229, release/C259). Owner direction (30 Nov): a ratchet at zero is the cue to turn it into a pure preventive control. CPO review of #3530: "CTL20 retirement follows separately, preserving history." Controls' library already judges this step: `judgeRetirement` accepts a retirement when the baseline file is gone, the history is kept, sound and ends at 0 (it fails with `retired-early`, `history-removed`, `history-incomplete`, `history-invalid`).
 
-This PLAN is narrowed to CTL20 alone. The earlier draft of C230 (never raised) also carried CTL36, twelve parked Cases, T583, T85 and T86. Those are not part of this Change: each becomes its own small Change later (CTL36 needs a workflow rename, which is a WIRE and needs the Owner's own go).
+This PLAN is narrowed to CTL20 alone. The earlier draft of this Change (never raised, first numbered C230, which is Guard's) also carried CTL36, twelve parked Cases, T583, T85 and T86. Those are not part of this Change: each becomes its own small Change later (CTL36 needs a workflow rename, which is a WIRE and needs the Owner's own go).
 
 ## The contract
 - `04-controls/CTL20-gate-verify-triggers/baseline.json` is removed. `history.jsonl` stays as the record and is not edited: it ends with the C229 line `from 1 to 0`.
