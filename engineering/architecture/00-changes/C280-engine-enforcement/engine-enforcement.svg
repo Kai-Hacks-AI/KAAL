@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="1440" height="960" role="img" aria-labelledby="t d">
   <title id="t">Engine Enforcement: Capabilities, Testing, Controls, Guard and Review</title>
-  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
+  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. Testing points to Controls twice: a dashed Marsh arrow for the detection machinery it provides and a solid Sea arrow for the controls it implements, as a capability. A solid Sea arrow leads from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-marsh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
   <rect width="720" height="480" fill="#f3ede2"/>
   <rect x="39" y="24" width="642" height="52" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
@@ -11,7 +11,8 @@
   <text x="360" y="158" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Controls</text>
   <rect x="501" y="116" width="180" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
   <text x="591" y="158" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Capabilities</text>
-  <line x1="219" y1="158" x2="270" y2="158" stroke="#6e7a4c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a-marsh)"/>
+  <line x1="219" y1="144" x2="270" y2="144" stroke="#6e7a4c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a-marsh)"/>
+  <line x1="219" y1="172" x2="270" y2="172" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
   <line x1="501" y1="158" x2="450" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
   <line x1="360" y1="200" x2="360" y2="260" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
   <rect x="39" y="260" width="642" height="60" fill="#8d3a2c"/>
