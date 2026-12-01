@@ -12,9 +12,11 @@ const display = stack(f.display), mono = stack(f.mono);
 const W = t['font-weight']['display-min'];
 
 // Grid (user units). Three equal columns over x39 to x681: 3*200 + 2*21 = 642. Order is the mnemonic: Approve, Inspect, Dispatch.
-const VB = { w: 720, h: 312 }, X0 = 39, COL = { w: 200, gap: 21 };
-const APP = { y: 40, h: 120 };
-const NEVER = { y: 204, h: 72 };
+const VB = { w: 720, h: 392 }, X0 = 39, COL = { w: 200, gap: 21 };
+const CTL = { y: 24, h: 60 };
+const APP = { y: 128, h: 120 };
+const NEVER = { y: 292, h: 72 };
+// Each app is assigned a job and acts only when the controls that govern that job give the go (Controls govern, A108).
 // Kind of authority, kind of act, and what the app never does (hosting/C212: an App that approves never raises or merges,
 // the Inspector never approves, the Dispatcher never approves or signs).
 const APPS = [
@@ -31,10 +33,14 @@ const marker = (id, fill) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" re
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and grants consent, the Inspector ATTESTS and records what is true, the Dispatcher INITIATES and moves ready work on. Below each app, joined by an arrow, a second box labelled NEVER names what that app does not do: the Approver raises or merges, the Inspector approves, the Dispatcher approves or signs.</desc>
+  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and grants consent, the Inspector ATTESTS and records what is true, the Dispatcher INITIATES and moves ready work on. Across the top, a band labelled GOVERNANCE and named Controls, with an arrow down to each app: an app acts only when its controls give the go. Below each app, joined by an arrow, a second box labelled NEVER names what that app does not do: the Approver raises or merges, the Inspector approves, the Dispatcher approves or signs.</desc>
   <defs>${marker('a-sea', c.sea)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
-  ${APPS.map((a) => `${rect(a.x, APP.y, APP.h, c['paper-warm'], c.sea)}
+  <rect x="${X0}" y="${CTL.y}" width="${3 * COL.w + 2 * COL.gap}" height="${CTL.h}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>
+  <text x="${X0 + 321}" y="${CTL.y + 17}" text-anchor="middle" dominant-baseline="central" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="${c['ink-soft']}">GOVERNANCE</text>
+  <text x="${X0 + 321}" y="${CTL.y + 41}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="22" font-weight="${W}" fill="${c.ink}">Controls</text>
+  ${APPS.map((a) => `<line x1="${mid(a.x)}" y1="${CTL.y + CTL.h}" x2="${mid(a.x)}" y2="${APP.y}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  ${rect(a.x, APP.y, APP.h, c['paper-warm'], c.sea)}
   ${mono11(a.x, APP.y + 17, a.authority, c['ink-soft'])}
   ${disp(a.x, APP.y + 56, a.name, 24, c.ink)}
   ${disp(a.x, APP.y + 92, a.act, 16, c['ink-soft'])}

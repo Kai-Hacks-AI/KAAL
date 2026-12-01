@@ -1,30 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 312" width="1440" height="624" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392" width="1440" height="784" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and grants consent, the Inspector ATTESTS and records what is true, the Dispatcher INITIATES and moves ready work on. Below each app, joined by an arrow, a second box labelled NEVER names what that app does not do: the Approver raises or merges, the Inspector approves, the Dispatcher approves or signs.</desc>
+  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and grants consent, the Inspector ATTESTS and records what is true, the Dispatcher INITIATES and moves ready work on. Across the top, a band labelled GOVERNANCE and named Controls, with an arrow down to each app: an app acts only when its controls give the go. Below each app, joined by an arrow, a second box labelled NEVER names what that app does not do: the Approver raises or merges, the Inspector approves, the Dispatcher approves or signs.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
-  <rect width="720" height="312" fill="#f3ede2"/>
-  <rect x="39" y="40" width="200" height="120" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="139" y="57" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CONSENTS</text>
-  <text x="139" y="96" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Approver</text>
-  <text x="139" y="132" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">grants consent</text>
-  <line x1="139" y1="160" x2="139" y2="204" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="39" y="204" width="200" height="72" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
-  <text x="139" y="221" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">NEVER</text>
-  <text x="139" y="252" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">raises or merges</text>
-  <rect x="260" y="40" width="200" height="120" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="360" y="57" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ATTESTS</text>
-  <text x="360" y="96" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Inspector</text>
-  <text x="360" y="132" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">records what is true</text>
-  <line x1="360" y1="160" x2="360" y2="204" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="260" y="204" width="200" height="72" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
-  <text x="360" y="221" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">NEVER</text>
-  <text x="360" y="252" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">approves</text>
-  <rect x="481" y="40" width="200" height="120" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="581" y="57" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">INITIATES</text>
-  <text x="581" y="96" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Dispatcher</text>
-  <text x="581" y="132" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">moves ready work on</text>
-  <line x1="581" y1="160" x2="581" y2="204" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="481" y="204" width="200" height="72" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
-  <text x="581" y="221" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">NEVER</text>
-  <text x="581" y="252" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">approves or signs</text>
+  <rect width="720" height="392" fill="#f3ede2"/>
+  <rect x="39" y="24" width="642" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="360" y="41" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">GOVERNANCE</text>
+  <text x="360" y="65" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Controls</text>
+  <line x1="139" y1="84" x2="139" y2="128" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="39" y="128" width="200" height="120" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="139" y="145" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CONSENTS</text>
+  <text x="139" y="184" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Approver</text>
+  <text x="139" y="220" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">grants consent</text>
+  <line x1="139" y1="248" x2="139" y2="292" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="39" y="292" width="200" height="72" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="139" y="309" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">NEVER</text>
+  <text x="139" y="340" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">raises or merges</text>
+  <line x1="360" y1="84" x2="360" y2="128" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="260" y="128" width="200" height="120" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="360" y="145" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ATTESTS</text>
+  <text x="360" y="184" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Inspector</text>
+  <text x="360" y="220" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">records what is true</text>
+  <line x1="360" y1="248" x2="360" y2="292" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="260" y="292" width="200" height="72" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="360" y="309" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">NEVER</text>
+  <text x="360" y="340" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">approves</text>
+  <line x1="581" y1="84" x2="581" y2="128" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="481" y="128" width="200" height="120" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="581" y="145" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">INITIATES</text>
+  <text x="581" y="184" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Dispatcher</text>
+  <text x="581" y="220" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">moves ready work on</text>
+  <line x1="581" y1="248" x2="581" y2="292" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="481" y="292" width="200" height="72" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="581" y="309" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">NEVER</text>
+  <text x="581" y="340" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">approves or signs</text>
 </svg>

@@ -15,7 +15,7 @@ export function run() {
     assert.ok(a.y < nm.y - 8 && c.y > nm.y + 8, `${auth} above, ${act} below ${n}`);
     const b = by(n); assert.ok(a.y > b.y && c.y < b.y + b.h, "all inside the app box");
   }
-  assert.deepEqual(ts.map((x) => x.s).sort(), [...APPS.flat(), "NEVER", "NEVER", "NEVER", "raises or merges", "approves", "approves or signs"].sort(), "no other label");
+  assert.deepEqual(ts.map((x) => x.s).sort(), [...APPS.flat(), "Controls", "GOVERNANCE", "NEVER", "NEVER", "NEVER", "raises or merges", "approves", "approves or signs"].sort(), "no other label");
   assert.ok(rs.every((r) => ["#fbf7ee", "#f3ede2"].includes(r.fill)), "boxes are Paper-warm or Paper");
   const gen = readFileSync(DIR + "apps-and-roles.mjs", "utf8").replace(/^\/\/.*$/gm, "");
   assert.match(gen, /khai-cvi|tokens\.json/); assert.ok(!/#[0-9a-fA-F]{6}\b/.test(gen), "the generator copies no colour");
