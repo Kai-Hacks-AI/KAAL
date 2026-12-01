@@ -22,3 +22,7 @@ Authorized by this PLAN once approved, in its collector: `test/cases.test.mjs` s
 ## Order
 
 It unblocks every PLAN that carries planned REDs, first C264 (#3547), and changes nothing else.
+
+## Amendment 1: PLAN and DO land together
+
+The PLAN cannot pass Engineering on its own: its held Case T2071 is observed UNKNOWN until the gate exists, and the gate is the DO. The Owner chose (1 Dec) to put the one-line DO into the PLAN's pull request, with T2071 off the register. This holds for this Change only; it is the bootstrap of the register mechanism. Evidence: T2071 GREEN; `npm test` unchanged for held Cases (still skipped and named); T1890 GREEN under the lane's environment; Engineering's lane over this tree reports no finding.
