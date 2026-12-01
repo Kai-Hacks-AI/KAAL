@@ -23,18 +23,22 @@ Authorized by this PLAN once approved, in its collector: `scripts/shim-callers.m
 - The shims are deleted one by one as their last caller goes: `registry` first, by C261 (waiting for Engineering's registry-run), the other five by their own small Changes. When the baseline is empty the ratchet is spent and retired as every ratchet at zero.
 - An agent that has installed the package needs a runnable entry that is not a shim: the libraries are called from code, and the command lines were the shims. The non-shim entries, which read through Hosting under Core's script contract (#3582), are planned in the Skill step. This PR does not answer how an agent runs the Skill from the installed package; that answer is that step's.
 
-## Question for the PR: the order of the seven Controls adoption PLANs
+## The order of the Controls adoption PLANs (aligned with the Owner, 1 Dec)
 
-1. This one: the shim callers judge (npmjs gate: no unpublished script is needed by anyone).
+The CPO's approval of #3626 states the Owner-aligned roadmap, which replaces the order first proposed here:
+
+1. This one: the shim callers judge (no unpublished script is needed by anyone).
 2. The runnable entries of the Skill, from the installed package, with no shim.
 3. AGENTS.md and CLAUDE.md for the package, and a README that is current.
 4. A check that runs the Skill from the installed package.
-5. The split of the strategies into libraries (names ratchet, drift, merge-route, trusted-steps decided there).
-6. The apps move in (after Architecture's C290 and Engineering's `apps` layout row), with their logos.
-7. KAAL's own adoption of each library, one caller at a time, from `.kaal`.
-Steps 2 to 4 come before the first publish, which Kai does by hand; 5 to 7 follow. Is that the order?
+5. KAAL's own adoption of all seven strategies before publication: Ratchet, Drift, Routing, Assignment, Approve Work, Inspect Work and Dispatch Work, one caller at a time, from `.kaal`. The AID apps are before npmjs. There is no standalone split of the strategies into libraries without a demonstrated need.
+6. The independent adoption trial #2933 on a frozen release candidate, which is mandatory before the Owner authorises publication. Nothing here authorises publication.
 
 ## Not here
 
 - Any change to the published files: the six shims stay excluded.
 - Any change to the callers, a scanner, a baseline file, a lane, a workflow, WIRE, flag, ruleset, promotion or publish.
+
+## Amendment 1: a shim is never its own caller, and the order
+
+The CPO (review of #3635) found that the reference and this PLAN say a shim is never its own caller while no Case verifies it. T2073 now holds it: a shim's own file that imports itself or its path is no finding, a shim's file that imports another shim is a finding, and a file that is no shim still is a finding for the same import. The DO implements the exclusion: a file is skipped for a shim when its path is that shim or ends in a slash and that shim. The order of the adoption PLANs above replaces the one first proposed here, as the CPO asked.
