@@ -38,3 +38,7 @@ Steps 2 to 4 come before the first publish, which Kai does by hand; 5 to 7 follo
 
 - Any change to the published files: the six shims stay excluded.
 - Any change to the callers, a scanner, a baseline file, a lane, a workflow, WIRE, flag, ruleset, promotion or publish.
+
+## DO evidence
+
+`scripts/shim-callers.mjs` (one pure function, no import) and `references/shim-callers.md` are new, and nothing else in the package changed. T2072, T2073 and T2074 are GREEN and leave `planned-red.json`, which is now empty. The package lane is GREEN, and Engineering's placement lane over the tree reports no finding. The diff holds Markdown, Change files and the one new script. The six shims are still unpublished and still in place: they go when their callers have moved.
