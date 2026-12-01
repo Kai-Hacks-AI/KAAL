@@ -18,6 +18,16 @@ Read from main on 1 Dec: `kaal-review/13-source/scripts/judge-approval.mjs`, `ju
 6. `judge-app.mjs` judges App declarations, workflows and self-modification: GitHub App authority, not the neutral act. It stays with its owner or Hosting and is not part of the Inspector's concept.
 7. Controls' library calls no GitHub and reads files only. Owning AID therefore means owning the neutral concept, record, diagram and judgements, not running an App. Workflows (`dispatcher.yml`, `dispatcher-raise.yml`, `sync-act.yml`), App ids and keys are KAAL's consumer wiring and must not ship in the published package (review/A3: the Skill stays free of KAAL's own Apps).
 
+**The frame (Kai's model).** The app is clean on its own, uses mechanics only through Hosting, has a strategy per scope (the check), expects the consumer to wire controls to execute it, and serves many contexts with one workflow per context. Each part above is one of three moves:
+
+| Part | Move |
+| --- | --- |
+| 1 `judgeApproval` constants (check name, signer slug, trigger) | neutralise: the scope of a context (which check, which signer) is configuration the consumer's workflow supplies, not a constant of the app |
+| 2 `raise.mjs` policy beside REST | split: dispatch policy stays in the app, every call moves behind Hosting |
+| 3 `decideRaise` envelope and GitHub-shaped facts | neutralise the facts; the decision reads content (C265) |
+| 4 `gather.mjs` in Release | move behind Hosting |
+| 5 `judge-app.mjs`, workflows, App ids | leave to the consumer and Hosting: the wiring, one workflow per context |
+
 None of these is impossible; each needs a refactor Change in its owner's capability. This PLAN commissions none.
 
 ## Ownership today against the ruling

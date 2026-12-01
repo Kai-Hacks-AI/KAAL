@@ -12,6 +12,11 @@ export function run() {
   const by = Object.fromEntries(r.apps.map((a) => [a.app, a]));
   assert.deepEqual([by.approver.authority, by.inspector.authority, by.dispatcher.authority], ["consent", "attestation", "initiation"]);
   assert.deepEqual([by.approver.act, by.inspector.act, by.dispatcher.act], ["approves-work", "inspects-work", "dispatches-work"]);
+  assert.equal(r["wired-by"], "consumer", "the app is clean on its own; a consumer wires it up");
+  assert.equal(r["uses-mechanics-through"], "hosting", "an app uses mechanics only through Hosting");
+  assert.deepEqual(r.strategy, { per: "scope", scope: "check" }, "a strategy based on its scope, the check");
+  assert.deepEqual(r.contexts, { per: "app", count: "many", workflow: "one-per-context" }, "one app serves many contexts, with one workflow per context");
+  assert.equal(r.expects, "controls-wired-to-execute-strategy");
   assert.equal(r.principle, "no-act-belongs-to-two-apps");
   assert.equal(r["acts-only-when"], "controls-give-go", "an app acts only when the controls that govern its job give the go");
   assert.ok(r.apps.every((a) => a["authorised-by"] === "controls"), "every app is authorised by controls");
