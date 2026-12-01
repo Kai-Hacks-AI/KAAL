@@ -86,7 +86,9 @@ export function judgeScriptReport(report: unknown): ScriptVerdict {
   }
 
   const known = Object.hasOwn(EXIT, verdict);
-  if (verdict !== "" && !known) findings.push({ rule: "verdict", message: `the verdict ${JSON.stringify(verdict)} is not PASS, FAIL or UNKNOWN` });
+  // A report that states no verdict is not a pass (core/C292): the shape finding already covers a --json report without one.
+  if (verdict === "" && !findings.some((f) => f.rule === "shape")) findings.push({ rule: "verdict", message: "the report states no verdict: it must state PASS, FAIL or UNKNOWN" });
+  else if (verdict !== "" && !known) findings.push({ rule: "verdict", message: `the verdict ${JSON.stringify(verdict)} is not PASS, FAIL or UNKNOWN` });
   if (r.exit !== 0 && r.exit !== 1 && r.exit !== 2) findings.push({ rule: "exit", message: `the exit code ${r.exit} is not 0, 1 or 2` });
   else if (known && EXIT[verdict] !== r.exit) findings.push({ rule: "exit", message: `the exit code ${r.exit} does not match the verdict ${verdict}` });
   if (known && !findings.some((f) => f.rule === "shape")) {
