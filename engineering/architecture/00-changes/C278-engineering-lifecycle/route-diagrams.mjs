@@ -17,10 +17,10 @@ const stack = (a) => a.map((n) => (n.includes(' ') ? `'${n}'` : n)).join(', ');
 const display = stack(f.display), mono = stack(f.mono), body = stack(f.body);
 const W = t['font-weight']['display-min'];
 
-const VB = { w: 1026, h: 330 }, CY = 158, EW = 150, EH = 56, GS = 56, CT = 64, CH = 200;
-const A = { x: 40, w: 696 }, B = { x: 776, w: 210 };
-const EX = [70, 270, 470], GX = 680, PX = 806;
-const FB = CY + EH / 2 + 46;
+const VB = { w: 1020, h: 312 }, CY = 158, EW = 150, EH = 56, GS = 56, CT = 44, CH = 216;   // the grid of engineering-lifecycle.mjs
+const A = { x: 40, w: 698 }, B = { x: 774, w: 206 };
+const EX = [68, 274, 480], GX = 682, PX = 802;
+const FB = CY + EH / 2 + 40;
 const txt = (x, y, s, fam, size, fill, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam}" font-size="${size}" ${extra} fill="${fill}">${s}</text>`;
 const container = (b, name) => `<rect x="${b.x}" y="${CT}" width="${b.w}" height="${CH}" rx="3" fill="${c.paper}" stroke="${c.sea}" stroke-width="1.5"/>
   ${txt(b.x + b.w / 2, CT + 28, name, display, 18, c.ink, `font-weight="${W}"`)}`;
