@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 405" width="960" height="607.5" role="img" aria-labelledby="t d">
+  <title id="t">Promoting and the paths that meet it</title>
+  <desc id="d">Promoting is the central circle. Developing, below it, Hotfixing, lower left, and Wiring, lower right, each synchronize with it by a pair of parallel solid arrows in opposite directions, a synchronized pull. One dashed arrow leaves the circle upward to Publishing, above it: a push. The legend explains the two arrows. Promotion is a separate common lifecycle that every path enters when it is ready.</desc>
+  <defs><marker id="a-struct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-push" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
+  <rect width="640" height="405" fill="#f3ede2"/>
+  <rect x="245" y="20" width="150" height="44" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="320" y="48" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Publishing</text>
+  <rect x="55" y="233" width="150" height="44" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="130" y="261" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Hotfixing</text>
+  <rect x="435" y="233" width="150" height="44" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="510" y="261" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Wiring</text>
+  <rect x="245" y="299" width="150" height="44" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="320" y="327" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Developing</text>
+  <circle cx="320" cy="168" r="50" fill="#8d3a2c"/>
+  <text x="320" y="174" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#f3ede2">Promoting</text>
+  <line x1="276.48" y1="192.6" x2="205" y2="233" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="205" y1="247" x2="284.88" y2="201.85" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="363.52" y1="192.6" x2="435" y2="233" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="435" y1="247" x2="355.12" y2="201.85" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="314" y1="217.64" x2="314" y2="299" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="326" y1="299" x2="326" y2="217.64" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="320" y1="118" x2="320" y2="64" stroke="#6e7a4c" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a-push)"/>
+  <line x1="40" y1="365" x2="600" y2="365" stroke="#c9bea7" stroke-width="1"/>
+  <line x1="178" y1="380" x2="218" y2="380" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="218" y1="390" x2="178" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <text x="228" y="390" font-family="'Source Serif 4', Georgia, serif" font-size="14" fill="#16130f">Synchronized Pull</text>
+  <line x1="384" y1="385" x2="424" y2="385" stroke="#6e7a4c" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a-push)"/>
+  <text x="434" y="390" font-family="'Source Serif 4', Georgia, serif" font-size="14" fill="#16130f">Push</text>
+</svg>

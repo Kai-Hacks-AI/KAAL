@@ -1,0 +1,47 @@
+// Case architecture/T2058 tests: architecture/F27
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const DIR = fileURLToPath(new URL("../../03-architecture/A106-engineering-lifecycle/", import.meta.url));
+export const id = 'architecture/T2058';
+export const tests = ['architecture/F27'];
+export const title = 'the diagram has two containers, four equal elements in one row, two equal Brick gates, a dashed Brick boundary between the containers, Sea flow, Marsh feedback routed below (Refine, Correct) and above (Amend), the labels where the model puts them, and nothing operational';
+export function run() {
+  assert.ok(existsSync(DIR + "A106.md"), "architecture/A106 does not exist");
+  const svg = readFileSync(DIR + "engineering-lifecycle.svg", "utf8");
+  const num = (s) => s.split(" ").map(Number);
+  const rects = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).map(Number)).filter((r) => r[2] < 900);
+  const cont = rects.filter((r) => r[3] > 150), el = rects.filter((r) => r[3] <= 150);
+  assert.equal(cont.length, 2, "two containers"); assert.equal(cont[0][3], cont[1][3]); assert.equal(cont[0][1], cont[1][1]);
+  assert.equal(el.length, 4, "four elements"); assert.equal(new Set(el.map((r) => r[2] + "x" + r[3])).size, 1, "equal elements"); assert.equal(new Set(el.map((r) => r[1])).size, 1, "one row");
+  const [dev, lrn] = cont[0][0] < cont[1][0] ? cont : [cont[1], cont[0]];
+  const xs = el.map((r) => r[0]).sort((a, b) => a - b);
+  assert.ok(xs.slice(0, 3).every((x) => x > dev[0] && x < dev[0] + dev[2]), "plan, do, check inside Developing");
+  assert.ok(xs[3] > lrn[0] && xs[3] < lrn[0] + lrn[2], "act inside Learning");
+  const gates = [...svg.matchAll(/<path d="M([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+) Z" fill="#8d3a2c" stroke="#8d3a2c"/g)].map((m) => m.slice(1).map(Number));
+  assert.equal(gates.length, 2, "two filled Brick diamonds"); for (const g of gates) assert.equal(g[2] - g[6], 56); assert.equal(new Set(gates.map((g) => g[1])).size, 1);
+  assert.ok(gates[0][0] > xs[0] + el[0][2] && gates[0][0] < xs[1], "first gate between plan and do");
+  assert.ok(gates[1][0] > xs[2] + el[0][2] && gates[1][0] < xs[3], "second gate between check and act");
+  const lines = [...svg.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"([^>]*)\/>/g)].map((m) => ({ p: m.slice(1, 5).map(Number), a: m[5] }));
+  const rub = lines.filter((l) => /#8d3a2c/.test(l.a) && /stroke-dasharray/.test(l.a));
+  assert.equal(rub.length, 1, "one dashed Brick line"); assert.equal(rub[0].p[0], rub[0].p[2], "vertical");
+  assert.ok(rub[0].p[0] > dev[0] + dev[2] && rub[0].p[0] < lrn[0], "between the containers");
+  const flow = lines.filter((l) => /#3a4a52/.test(l.a)); assert.equal(flow.length, 5, "five forward connectors"); for (const l of flow) assert.equal(l.p[1], l.p[3], "horizontal");
+  const rowY = el[0][1] + el[0][3] / 2, bottom = cont[0][1] + cont[0][3];
+  const fb = [...svg.matchAll(/<path d="M([^"]*)" fill="none" stroke="#6e7a4c"/g)].map((m) => m[1].split(" L").map((p) => p.split(",").map(Number)));
+  assert.equal(fb.length, 3, "three Marsh routes");
+  assert.equal(fb.filter((p) => Math.max(...p.map((q) => q[1])) > rowY && Math.max(...p.map((q) => q[1])) < bottom).length, 2, "two routed below the flow");
+  assert.equal(fb.filter((p) => Math.min(...p.map((q) => q[1])) < el[0][1]).length, 1, "one routed above the flow");
+  assert.ok(Math.min(...fb[2].map((q) => q[1])) > cont[0][1], "amend runs inside Developing, not above it");
+  assert.ok(!/font-style="italic"/.test(svg), "relationship labels are not italic");
+  const T = (w) => { const m = new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)"[^>]*>${w}</text>`, "g"); return [...svg.matchAll(m)].map((x) => [+x[1], +x[2]]); };
+  assert.equal(T("VALIDATE").length, 2); assert.ok(T("VALIDATE")[0][1] < rowY && T("VALIDATE")[1][1] > rowY, "VALIDATE above the first gate, below the second");
+  assert.equal(T("VERIFY").length, 1); assert.ok(T("VERIFY")[0][1] < rowY, "VERIFY above Check");
+  assert.equal(T("RUBICON").length, 1); assert.ok(T("RUBICON")[0][1] > bottom, "RUBICON beneath the containers");
+  const [refine, correct, amend] = ["refine", "correct", "amend"].map((w) => { assert.equal(T(w).length, 1, w); return T(w)[0]; });
+  assert.ok(refine[1] < Math.max(...fb[0].map((q) => q[1])) && correct[1] < Math.max(...fb[1].map((q) => q[1])), "Refine and Correct above their segments");
+  assert.ok(amend[1] > Math.min(...fb[2].map((q) => q[1])), "Amend below its segment");
+  assert.ok(!/<(h1|tspan)\b/.test(svg), "no headline");
+  const words = [...svg.matchAll(/>([^<]+)</g)].map((m) => m[1]).join(" ");
+  assert.ok(!/CTL\d|\bC\d{2,}\b|#\d+|kaal\/|hotfix\/|wire\/|\bPRs?\b/.test(words), "nothing operational in the conceptual diagram");
+}

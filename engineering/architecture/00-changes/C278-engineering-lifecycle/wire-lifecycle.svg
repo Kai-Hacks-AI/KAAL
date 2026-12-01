@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 698 312" width="1047" height="468" role="img" aria-labelledby="t d">
+  <title id="t">WIRE lifecycle</title>
+  <desc id="d">One container, Wiring, holds Source, Install and Check from left to right. Correct returns from Check to Install below the flow: wiring may correct the installation, not modify its source. Verification is at Check. A WIRE develops nothing: it installs what Source already holds. Validation and Promotion are outside this diagram.</desc>
+  <defs><marker id="a-struct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-feed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
+  <rect width="698" height="312" fill="#f3ede2"/>
+  <rect x="40" y="44" width="618" height="216" rx="3" fill="#f3ede2" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="349" y="72" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Wiring</text>
+  <rect x="68" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="143" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Source</text>
+  <rect x="274" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="349" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Install</text>
+  <rect x="480" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="555" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Check</text>
+  <line x1="218" y1="158" x2="274" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="424" y1="158" x2="480" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <path d="M555,186 L555,226 L349,226 L349,186" fill="none" stroke="#6e7a4c" stroke-width="1.5" marker-end="url(#a-feed)"/>
+  <text x="452" y="218" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="14"  fill="#6e7a4c">correct</text>
+  <text x="555" y="120" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5" fill="#5b5246">VERIFY</text>
+</svg>
