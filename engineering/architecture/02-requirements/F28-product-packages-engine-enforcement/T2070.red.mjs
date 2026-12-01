@@ -1,4 +1,4 @@
-// Case architecture/T2066 tests: architecture/F28
+// Case architecture/T2070 tests: architecture/F28
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -6,7 +6,7 @@ import { join } from "node:path";
 const ARCH = fileURLToPath(new URL("../../", import.meta.url));
 const SVG = "product-packages-engine-enforcement.svg";
 function walk(d) { return readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; }); }
-export const id = 'architecture/T2066';
+export const id = 'architecture/T2070';
 export const tests = ['architecture/F28'];
 export const title = 'the shared architecture README embeds the one canonical SVG beside A107, in conceptual order, with no duplicate asset';
 export function run() {
