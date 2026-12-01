@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 export const id = 'controls/T2106';
 export const tests = ['controls/F272'];
-export const title = 'the same inputs give the same decision, the inputs are not changed, and a handover already dispatched, whatever its outcome including closed unsuccessfully, is not dispatched again while another handover is';
+export const title = 'the same inputs give the same decision, the inputs are not changed, and a handover already dispatched, whatever its outcome including closed unsuccessfully, is not dispatched again, an unreadable ledger never authorizes, and another handover is dispatched';
 export async function run() {
   assert.ok(existsSync(join(pkg, 'skills/kaal-controls/scripts/dispatch.mjs')), 'dispatch.mjs is absent');
   const { decideDispatch, allPass } = await import(pathToFileURL(join(pkg, 'skills/kaal-controls/scripts/dispatch.mjs')).href);
@@ -23,6 +23,12 @@ export async function run() {
     const r = decideDispatch({ ...input, dispatched: [{ ...handover, outcome }] });
     assert.equal(r.act, 'no-act', `a retry re-raised a handover that is ${outcome}`); assert.equal(r.cause, 'already-dispatched');
   }
+  for (const bad of [undefined, null, 'none', {}, { length: 0 }]) {
+    const r = decideDispatch({ handover, authorization: { handover, verdict: 'PASS' }, dispatched: bad });
+    assert.equal(r.act, 'no-act', 'an unreadable ledger was read as empty'); assert.equal(r.cause, 'unknown');
+  }
+  assert.equal(decideDispatch({ handover, authorization: { handover, verdict: 'PASS' } }).cause, 'unknown', 'a missing ledger was read as empty');
+  assert.equal(decideDispatch({ handover, authorization: { handover, verdict: 'PASS' }, dispatched: [] }).act, 'dispatch', 'a known-empty ledger needs no evidence of execution');
   const others = [
     { from: { id: 'p1', revision: 'a0' }, to: handover.to },
     { from: handover.from, to: { id: 'w1', revision: 'r1' } },

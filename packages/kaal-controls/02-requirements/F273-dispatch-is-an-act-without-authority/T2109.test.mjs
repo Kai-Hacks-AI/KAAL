@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 export const id = 'controls/T2109';
 export const tests = ['controls/F273'];
-export const title = 'A231 states Dispatch Work on its own (purpose, conditions, decision with UNKNOWN never authorizing, invariants, boundaries), tells strategy, actor and realization apart, and names what the consumer owns, makes all-PASS a building block, states the expected Control Set of Dispatch as a candidate, retires stale work by a corrective action and keeps KAAL realizations illustrative';
+export const title = 'A231 states Dispatch Work on its own (purpose, conditions, decision with UNKNOWN never authorizing, invariants, boundaries), tells strategy, actor and realization apart, names what the consumer owns, makes all-PASS a building block, and states the Dispatcher workflow as a candidate spanning Ready, Accept, Insert, Stationary and Executed, each guarding one risk, with the actor stitching action, handover and evidence between them';
 export function run() {
   const text = readFileSync(join(pkg, '03-architecture/A231-dispatch-work-strategy/A231.md'), 'utf8');
   const m = /```json relations\n([\s\S]*?)\n```/.exec(text);
@@ -24,17 +24,19 @@ export function run() {
   assert.deepEqual(r['consumer-owns'], ['readiness', 'sequencing', 'priority', 'capacity', 'composition']);
   assert.deepEqual(r.composition, { 'all-pass': 'building-block', 'invariant-of-dispatch': false });
   assert.deepEqual(r['stale-work'], { 'identified-by': 'judge', 'retired-by': 'corrective-action-through-hosting', 'fourth-strategy': false });
-  assert.deepEqual(r['control-set'], { pattern: 'expected-control-set-per-actor-strategy', owner: 'controls', dispatch: r['control-set'].dispatch });
+  assert.equal(r['control-set'].pattern, 'expected-control-set-per-actor-strategy'); assert.equal(r['control-set'].owner, 'controls');
   const f = r['control-set'].dispatch;
   assert.deepEqual({ name: f.name, status: f.status, mandatory: f.mandatory, exhaustive: f.exhaustive, members: f.members, 'simultaneous-pass-required': f['simultaneous-pass-required'] }, { name: 'raise', status: 'candidate', mandatory: false, exhaustive: false, members: ['ready', 'accept', 'insert', 'stationary', 'executed'], 'simultaneous-pass-required': false });
+  assert.deepEqual(r['control-set'].workflow, { owner: 'controls', 'consumer-provides': ['concrete-controls', 'judgements', 'policy', 'wiring'], mechanics: 'hosting', 'applies-to': ['approver', 'inspector', 'dispatcher'], challenge: 'self-adoption' });
   assert.equal(f.flow.kind, 'sequence'); assert.equal(f.flow.direction, 'left-to-right'); assert.equal(f.flow.frozen, false);
-  assert.deepEqual(f.flow.steps, ['ready', 'accept', 'act', 'insert', 'executed']);
-  assert.ok(f.flow['observed-after-act'].includes('stationary') && f.members.includes('stationary'), 'Stationary stays in the candidate set');
-  assert.equal(f.stitches.length, f.flow.steps.length - 1, 'one stitch between each pair of steps');
+  assert.equal(f.flow['actor-spans'], 'whole-workflow', 'the Dispatcher spans the workflow and is not a step between two Controls');
+  assert.deepEqual(f.flow.steps, f.members, 'the flow is the members in order, with no free-floating act step');
+  assert.deepEqual(f.guards, { ready: 'incomplete-work', accept: 'unauthorized-movement', insert: 'lost-or-duplicate-handover', stationary: 'premature-source-removal', executed: 'premature-closure-or-redispatch' });
+  assert.equal(f.stitches.length, f.flow.steps.length - 1, 'one stitch between each pair of consecutive Controls');
   f.stitches.forEach((x, i) => { assert.deepEqual(x.between, [f.flow.steps[i], f.flow.steps[i + 1]]); for (const k of ['action', 'handover', 'evidence']) assert.ok(x[k], `stitch ${i}: ${k} is named`); });
+  assert.deepEqual(f['previous-dispatch'], { known: ['never-dispatched', 'dispatched-open', 'executed', 'closed-unsuccessfully'], unknown: 'no-act', 'unreadable-ledger-is-empty': false, 'execution-prerequisite-of-dispatch': false });
   assert.deepEqual(f.outcomes, ['never-dispatched', 'dispatched-open', 'executed', 'closed-unsuccessfully']);
   assert.equal(f['retry-after-closed-unsuccessfully'], 'no-act');
-  assert.deepEqual(f.members, ['ready', 'accept', 'insert', 'stationary', 'executed'], 'no Control was added to the candidate set');
   assert.deepEqual(r.performer, ['human', 'agent', 'program']);
   assert.equal(JSON.stringify(r).match(/github|pull-request|check-run|promotion|sync|collector/i), null, 'the record names a platform or a KAAL object');
 }
