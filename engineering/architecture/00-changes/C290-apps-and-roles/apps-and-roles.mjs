@@ -54,7 +54,7 @@ process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.
   ${disp(a.x, APP.y + 56, a.name, 24, c.ink)}
   ${disp(a.x, APP.y + 90, a.act, 16, c['ink-soft'])}
   ${mono11(a.x, APP.y + 118, 'WORKFLOW PER CONTEXT', c['ink-soft'])}
-  ${up(a.x + 30, HOST.y, APP.y + APP.h)}
+  ${up(mid(a.x), HOST.y, APP.y + APP.h)}
 `).join('\n  ')}
   ${band(HOST.y, HOST.h, 'MECHANICS', 'Hosting', c['paper-warm'])}
 </svg>

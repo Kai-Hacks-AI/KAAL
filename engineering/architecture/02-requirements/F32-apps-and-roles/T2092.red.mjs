@@ -20,7 +20,7 @@ export function run() {
   for (const app of a) {
     const within = (l) => l.x1 > app.x && l.x1 < app.x + app.w;
     const mech = arrows.filter((l) => within(l) && Math.abs(l.y1 - host.y) <= 0.5);
-    assert.equal(mech.length, 1, "Hosting enables the app"); near(assert, mech[0].y2, app.y + app.h, "arriving at the app's bottom edge");
+    assert.equal(mech.length, 1, "Hosting enables the app"); near(assert, mech[0].x1, app.x + app.w / 2, "entering the actor at its centre"); near(assert, mech[0].y2, app.y + app.h, "arriving at the app's bottom edge");
     assert.equal(arrows.filter((l) => within(l) && Math.abs(l.y1 - app.y) <= 0.5).length, 0, "no arrow from an actor to the Consumer");
   }
   assert.equal(rs.length, 6, "Consumer, Controls, three apps, Hosting");
