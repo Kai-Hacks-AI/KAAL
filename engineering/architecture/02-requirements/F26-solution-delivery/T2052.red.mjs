@@ -18,5 +18,5 @@ export function run() {
   const { principle: p } = load();
   assert.deepEqual(p.generations.map((g) => [g.solution, g.delivery, g.state]), [["N", ".kaal", "published"], ["N+1", "engineering", "prospective"]]);
   for (const s of ["npmjs", "execution environments", "git hooks", "github workflows"]) assert.ok(p.subordinate.map((x) => x.toLowerCase()).includes(s), `${s} is not named subordinate`);
-  for (const r of ["RIGID", "Developing and Integrating", "Engineering lifecycle", "Controls and verification", "Promotion and release", "Distribution and provisioning", "Human and agent interaction"]) assert.ok(p.elaboratedSeparately.includes(r), `${r} is not listed`);
+  for (const r of ["RIGID", "Developing and Learning, with RUBICON as the transition", "Engineering lifecycle", "Controls and verification", "Promotion and release", "Distribution and provisioning", "Human and agent interaction"]) assert.ok(p.elaboratedSeparately.includes(r), `${r} is not listed`);
 }
