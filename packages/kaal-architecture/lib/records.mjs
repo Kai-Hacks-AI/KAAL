@@ -69,3 +69,43 @@ export function nextId(namespace, ids) {
 export function addressing(id, records) {
   return records.filter((r) => Array.isArray(r.addresses) && r.addresses.includes(id)).map((r) => r.id);
 }
+
+// F23: reads the `## Interface` section of an A-record: lines `- <kind> <name>: <what an observer sees>`. The name is what a user calls or
+// reads, never a source path or a language construct. Returns { entries: [{ kind, name, observable }], problems }.
+const KINDS = ['operation', 'command', 'format'];
+export function readInterface(text) {
+  const entries = [];
+  const problems = [];
+  const lines = String(text).split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s+Interface\s*$/.test(l));
+  if (start < 0) return { entries, problems: ['no ## Interface section'] };
+  for (const line of lines.slice(start + 1)) {
+    if (/^#{1,2}\s/.test(line)) break;
+    if (!/^\s*-\s/.test(line)) continue;
+    const m = /^\s*-\s+(\S+)\s+([^:]*?)\s*:\s*(.*?)\s*$/.exec(line);
+    if (!m) { problems.push(`not <kind> <name>: <observable result>: ${line.trim()}`); continue; }
+    const [, kind, name, observable] = m;
+    if (!KINDS.includes(kind)) { problems.push(`unknown kind ${kind}: ${line.trim()}`); continue; }
+    if (!observable) { problems.push(`${name} has no observable result`); continue; }
+    if (/[\\/]/.test(name) || /\.(?:[cm]?[jt]sx?|rs|cs|py|go|java)$/i.test(name) || /\s/.test(name)) {
+      problems.push(`${name} is a source path or language construct, not a name a user calls or reads`);
+      continue;
+    }
+    entries.push({ kind, name, observable });
+  }
+  if (entries.length === 0 && problems.length === 0) problems.push('the Interface section declares no entry');
+  return { entries, problems };
+}
+
+// F22, N2: the KAAL capabilities, other than Foundation and Hosting, that a package.json depends on in any dependency field. Third-party
+// libraries are allowed. Returns the sibling names, empty when there is none.
+export function kaalSiblingDependencies(pkg) {
+  const fields = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies', 'bundledDependencies', 'bundleDependencies'];
+  const names = new Set();
+  for (const f of fields) {
+    const v = pkg && pkg[f];
+    if (Array.isArray(v)) v.forEach((n) => names.add(n));
+    else if (v && typeof v === 'object') Object.keys(v).forEach((n) => names.add(n));
+  }
+  return [...names].filter((n) => /(?:^|\/)kaal-/.test(n) && !/(?:^|\/)kaal-(?:hosting|foundation)$/.test(n));
+}
