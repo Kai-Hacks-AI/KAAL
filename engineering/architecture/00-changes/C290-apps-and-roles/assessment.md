@@ -2,6 +2,10 @@
 
 The concept (C290): the Dispatcher initiates, the Inspector attests, the Approver consents. Everything below is KAAL's use today, kept out of the diagram.
 
+## Ownership today against the ruling
+
+Ruling (Owner, 1 Dec, for now): Hosting owns the shared mechanics, Engineering owns the automation. Filed today: Review owns the Approver and Inspector, Release the Dispatcher, Hosting the standard (hosting/C212). So the filing differs from the ruling for the apps themselves; moving those records is a Change for the owners, not done here.
+
 ## Example mapping: KAAL's stations and lifecycle
 
 Stations are the four conceptual ones of A108; the lifecycle is A106.
