@@ -6,9 +6,9 @@ import { join } from 'node:path';
 const [dir, route] = process.argv.slice(2);
 const SPEC = {
   hotfix: { title: 'Hotfix lifecycle', name: 'Hotfixing', els: ['Defect', 'Fix', 'Check'], back: { label: 'correct', from: 2, to: 1 },
-    desc: 'One container, Hotfixing, holds Defect, Fix and Check from left to right. A validation gate follows Check, and an arrow leaves it to the right: the path is ready for Promotion, which is a separate common lifecycle and is not drawn here. correct returns from Check to Fix below the flow. Verification is at Check; validation is at the gate. A hotfix is not a PDCA cycle: Fix carries planning and doing together.' },
+    desc: 'One container, Hotfixing, holds Defect, Fix and Check from left to right. A validation gate follows Check and ends the diagram. Promotion is a separate common lifecycle and is not drawn here. correct returns from Check to Fix below the flow. Verification is at Check; validation is at the gate. A hotfix is not a PDCA cycle: Fix carries planning and doing together.' },
   wire: { title: 'WIRE lifecycle', name: 'Wiring', els: ['Source', 'Wire', 'Check'], back: { label: 'return', from: 2, to: 0 },
-    desc: 'One container, Wiring, holds Source, Wire and Check from left to right. A validation gate follows Check, and an arrow leaves it to the right: the path is ready for Promotion, which is a separate common lifecycle and is not drawn here. return leads from Check back to Source below the flow. Verification is at Check; validation is at the gate. A WIRE develops nothing: it installs what Source already holds.' },
+    desc: 'One container, Wiring, holds Source, Wire and Check from left to right. A validation gate follows Check and ends the diagram. Promotion is a separate common lifecycle and is not drawn here. return leads from Check back to Source below the flow. Verification is at Check; validation is at the gate. A WIRE develops nothing: it installs what Source already holds.' },
 }[route];
 if (!dir || !SPEC) { console.error('usage: node route-diagrams.mjs <khai-cvi package dir> <hotfix|wire>'); process.exit(2); }
 const t = JSON.parse(readFileSync(join(dir, 'tokens.json'), 'utf8'));
@@ -17,8 +17,8 @@ const stack = (a) => a.map((n) => (n.includes(' ') ? `'${n}'` : n)).join(', ');
 const display = stack(f.display), mono = stack(f.mono), body = stack(f.body);
 const W = t['font-weight']['display-min'];
 
-const VB = { w: 850, h: 312 }, CY = 158, EW = 150, EH = 56, GS = 56, CT = 44, CH = 216;   // the grid of engineering-lifecycle.mjs
-const A = { x: 40, w: 698 }, OUT = 810;   // the container, and where the outgoing arrow ends
+const VB = { w: 778, h: 312 }, CY = 158, EW = 150, EH = 56, GS = 56, CT = 44, CH = 216;   // the grid of engineering-lifecycle.mjs
+const A = { x: 40, w: 698 };
 const EX = [68, 274, 480], GX = 682;
 const FB = CY + EH / 2 + 40;
 const txt = (x, y, s, fam, size, fill, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam}" font-size="${size}" ${extra} fill="${fill}">${s}</text>`;
@@ -44,7 +44,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h
   ${flow(EX[0] + EW, EX[1])}
   ${flow(EX[1] + EW, EX[2])}
   ${flow(EX[2] + EW, GX - GS / 2)}
-  ${flow(GX + GS / 2, OUT)}
   ${back}
   ${txt((mid(from) + mid(to)) / 2, FB - 8, label, body, 14, c.marsh)}
   ${ctx(GX, CY - GS / 2 - 10, 'VALIDATE')}
