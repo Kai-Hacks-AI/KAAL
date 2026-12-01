@@ -22,6 +22,7 @@ export function run() {
   const arrows = ls.filter((l) => !l.dashed), wiring = ls.filter((l) => l.dashed);
   assert.equal(arrows.length, 2); for (const l of arrows) assert.ok(l.x1 === l.x2 && l.y2 < l.y1, "arrows point upward");
   assert.ok(arrows.some((l) => Math.abs(l.y1 - ctl.y) <= 0.5 && Math.abs(l.y2 - (con.y + con.h)) <= 0.5), "Controls enable the Consumer");
+  for (const l of arrows) near(assert, l.x1, con.x + con.w / 2, "both enabling arrows are on the centre line");
   assert.ok(arrows.some((l) => Math.abs(l.y1 - host.y) <= 0.5 && Math.abs(l.y2 - (ctl.y + ctl.h)) <= 0.5), "Hosting enables Controls");
   assert.equal(wiring.length, 1); assert.ok(Math.abs(Math.min(wiring[0].y1, wiring[0].y2) - (con.y + con.h)) <= 0.5 && Math.abs(Math.max(wiring[0].y1, wiring[0].y2) - ctl.y) <= 0.5, "the wiring joins Consumer and Controls");
   assert.ok(!/<line[^>]*stroke-dasharray[^>]*marker-end/.test(s), "and has no arrowhead");

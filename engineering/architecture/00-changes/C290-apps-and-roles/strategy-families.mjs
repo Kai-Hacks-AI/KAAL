@@ -37,7 +37,7 @@ process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.
   ${band(CTL.y, CTL.h, 'GOVERNANCE', 'Controls', c.paper)}
   ${ROWS.map(row).join('\n  ')}
   ${band(HOST.y, HOST.h, 'MECHANICS · ACTOR-NEUTRAL', 'Hosting', c['paper-warm'])}
-  ${up(X0 + 150, CTL.y, CONSUMER.y + CONSUMER.h)}
+  ${up(MID, CTL.y, CONSUMER.y + CONSUMER.h)}
   ${wire(X0 + FULL - 150, CTL.y, CONSUMER.y + CONSUMER.h)}
   ${up(MID, HOST.y, CTL.y + CTL.h)}
 </svg>
