@@ -18,3 +18,5 @@ Five rules:
 5. **Reads.** The command reads files through Hosting and runs no git itself.
 
 The contract states expectations. Core holds the definition and a pure judge of one observed run. Whether a package meets it is evidence from the package's own Case, or from Engineering's check, never a dependency of the package on Core.
+
+What is judged today: Core's judge reads one observed run and judges rule 3 (exit code against verdict), rule 4 (the report's shape and its verbosity) and the kebab-case command name of rule 1. A report cannot show the rest, and nothing enforces it yet: the path and the `SKILL.md` declaration (rule 1), the exported pure function and direct invocation (rule 2), and reads through Hosting with no git (rule 5). An Engineering check for those needs its own PLAN.

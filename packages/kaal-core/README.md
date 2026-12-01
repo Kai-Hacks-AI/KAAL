@@ -205,7 +205,7 @@ installationConformance(contract);
 import { judgeIdClaims, nextClaim, idClaimLane, DEFAULT_CLAIM_ROOT } from "kaal-core/id-claims";
 ```
 
-`kaal-core/skill-script-contract` judges one observed run of a Skill's command against the Skill Script Contract Definition: a lowercase kebab-case name, exit 0 for `PASS`, 1 for `FAIL` and 2 for `UNKNOWN`, one `{ verdict, cause, recovery }` object with `--json`, and a cause and a corrective action on every failure. `judgeScriptReport({ command, exit, json, stdout })` is pure, runs nothing and imports nothing. It returns `pass`, `fail` with the rule of each finding (`name`, `exit`, `verdict`, `shape` or `verbose`), or `unknown` with the fact named for a report it cannot read. A package meets the contract by what its commands do and takes no dependency on Core.
+`kaal-core/skill-script-contract` judges one observed run of a Skill's command against the Skill Script Contract Definition: a lowercase kebab-case name, exit 0 for `PASS`, 1 for `FAIL` and 2 for `UNKNOWN`, one `{ verdict, cause, recovery }` object with `--json`, and a cause and a corrective action on every failure. `judgeScriptReport({ command, exit, json, stdout })` is pure, runs nothing and imports nothing. It returns `pass`, `fail` with the rule of each finding (`name`, `exit`, `verdict`, `shape` or `verbose`), or `unknown` with the fact named for a report it cannot read. A package meets the contract by what its commands do and takes no dependency on Core. The judge sees one report only. It does not check the script's path or `SKILL.md` declaration, the exported pure function and direct invocation, or reads through Hosting with no git: nothing enforces those yet.
 
 ```js
 import { judgeScriptReport } from "kaal-core/skill-script-contract";
