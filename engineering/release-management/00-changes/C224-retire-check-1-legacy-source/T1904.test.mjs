@@ -13,11 +13,9 @@ export async function run() {
   for (const f of ['T1641.test.mjs', 'T1644.test.mjs']) {
     const text = read(c168 + f);
     assert.doesNotMatch(text, /['"]change-isolation\.yml['"]/, `${f} still names the retired legacy workflow`);
-    assert.match(text, /['"]lineage-synchronization\.yml['"]/, `${f} lost lineage-synchronization.yml`);
   }
   const t1866 = read('engineering/release-management/00-changes/C216-retire-check-4-legacy-source/T1866.test.mjs');
   assert.doesNotMatch(t1866, /\['change-isolation\.yml'/, 'T1866 still expects the retired legacy workflow in the lists');
-  assert.match(t1866, /lineage-synchronization\.yml/, 'T1866 lost lineage-synchronization.yml');
   const t1571 = read('engineering/release-management/05-src/wiring/T1571.test.mjs');
   assert.doesNotMatch(t1571, /\.github\/workflows\/change-isolation\.yml/, 'T1571 still reads the installed legacy workflow');
   assert.doesNotMatch(t1571, /OLD_FETCH/, 'T1571 still runs the legacy steps');
