@@ -1,19 +1,19 @@
 // Case architecture/T2090 tests: architecture/F32
 import assert from "node:assert/strict";
-import { relations, STATIONS } from "./lib.mjs";
+import { relations } from "./lib.mjs";
 export const id = 'architecture/T2090';
 export const tests = ['architecture/F32'];
-export const title = 'A112 is subordinate to A105 and states the three AID apps, the stations each plays at and the two hand-offs between them, as a consumer concept with no package dependency';
+export const title = 'A112 is subordinate to A105 and defines each AID app by its kind of authority and kind of act, and what it never does, with no reference to where KAAL uses it';
 export function run() {
   const r = relations(assert);
   assert.equal(r.parent, "architecture/A105");
   assert.equal(r.mnemonic, "AID", "Approve, Inspect, Dispatch: the settled mnemonic, not a new reading");
-  assert.deepEqual([...r.apps].sort(), ["approver", "dispatcher", "inspector"], "exactly the three AID apps; no Publisher and no Promoter");
-  assert.deepEqual(r.stations, STATIONS);
-  assert.equal(r["station-level"], "conceptual");
-  assert.deepEqual(r.plays, { dispatcher: ["Promoting"], inspector: ["Integrating", "Promoting"], approver: ["Promoting"] }, "Developing and Publishing carry no AID app");
-  assert.deepEqual(r.roles, { dispatcher: "raises-promotion", inspector: "signs-verdicts", approver: "approves-sync" });
-  assert.deepEqual(r.handoffs, [{ from: "lifecycle:ACT", to: "dispatcher", kind: "trigger" }, { from: "dispatcher", to: "inspector", kind: "raises-for" }, { from: "inspector", to: "approver", kind: "signed-check-consumed" }]);
-  assert.equal(r.model, "consumer");
-  assert.deepEqual(r.dependencies ?? [], []);
+  assert.deepEqual(r.apps.map((a) => a.app), ["approver", "inspector", "dispatcher"], "exactly the three AID apps in mnemonic order; no Publisher and no Promoter");
+  const by = Object.fromEntries(r.apps.map((a) => [a.app, a]));
+  assert.deepEqual([by.approver.authority, by.inspector.authority, by.dispatcher.authority], ["consent", "attestation", "initiation"]);
+  assert.deepEqual([by.approver.act, by.inspector.act, by.dispatcher.act], ["grants-consent", "records-what-is-true", "moves-ready-work-on"]);
+  assert.deepEqual(by.approver.never, ["raise", "merge"]); assert.deepEqual(by.inspector.never, ["approve"]); assert.deepEqual(by.dispatcher.never, ["approve", "sign"]);
+  assert.equal(new Set(r.apps.map((a) => a.authority)).size, 3, "no two apps share an authority");
+  for (const k of ["stations", "plays", "handoffs"]) assert.ok(!(k in r), `${k}: where KAAL uses an app is an example mapping, not the definition`);
+  assert.equal(r.model, "consumer"); assert.deepEqual(r.dependencies ?? [], []);
 }

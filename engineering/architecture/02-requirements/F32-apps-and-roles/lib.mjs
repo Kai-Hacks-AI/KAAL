@@ -3,7 +3,6 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 export const DIR = fileURLToPath(new URL("../../03-architecture/A112-apps-and-roles/", import.meta.url));
 export const TOL = 0.5;
-export const STATIONS = ["Developing", "Integrating", "Promoting", "Publishing"];
 export const near = (assert, a, b, m) => assert.ok(Math.abs(a - b) <= TOL, `${m}: ${a} vs ${b}`);
 export function svg() { const p = DIR + "apps-and-roles.svg"; if (!existsSync(p)) throw new Error("architecture/A112 diagram does not exist"); return readFileSync(p, "utf8"); }
 export function rects(s) { return [...s.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="(#[0-9a-f]{6})" stroke="(#[0-9a-f]{6})"/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4], fill: m[5], stroke: m[6] })); }

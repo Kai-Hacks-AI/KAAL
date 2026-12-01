@@ -1,8 +1,23 @@
-# Assessment: AID apps, target against what is filed and observed
+# Assessment: the AID concept, and KAAL's use of it as one example
+
+The concept (C290): the Dispatcher initiates, the Inspector attests, the Approver consents. Everything below is KAAL's use today, kept out of the diagram.
+
+## Example mapping: KAAL's stations and lifecycle
+
+Stations are the four conceptual ones of A108; the lifecycle is A106.
+
+| App | Where KAAL uses it |
+| --- | --- |
+| Dispatcher | raises the PROMOTION once a collector's ACT has merged (RUBICON already crossed), at Promoting; the same for hotfix and wire branches |
+| Inspector | signs the verdict of each control as a check at Integrating and Promoting (for example `verify Sync`); the Integrating placement is my reading, Review confirms |
+| Approver | approves a clean SYNC at Promoting, only on the Inspector's signed check |
+| none | Developing and Publishing carry no AID app |
+
+## Observed against target
 
 Read from main on 1 Dec: review/A3 and A5, release/C73 and C173, hosting/C212 and `app-declaration.ts` (role table), `.github/workflows/dispatcher*.yml`, `sync-act.yml`; PRs #3557/#3558 (C265, C266), #3507/#3508 (C258, C257); the Promoting thread's 1 Dec observations as filed in `control-timeline.md` section 8. Live rulesets and variables were not read; the observations are Promoting's, not re-verified here.
 
-## Target against observed
+
 
 | Target | Observed | Gap |
 | --- | --- | --- |
@@ -24,4 +39,4 @@ One reading in the drawing is mine: the Inspector at Integrating as well as Prom
 
 ## Recommendation
 
-No Promoter: the queue plus the Dispatcher's auto-merge cover merging, and the gaps are fixes to the Dispatcher, not a new app. The Publisher is a real fourth identity but not an AID duty (AID stays Approve, Inspect, Dispatch); it is needed only when tags are created automatically, so it can wait until after the first manual publish. Keep both out of the diagram unless you decide otherwise.
+No Promoter: the queue plus the Dispatcher's auto-merge cover merging, and the gaps are fixes to the Dispatcher, not a new app. The Publisher is a real fourth identity but not an AID duty (AID stays Approve, Inspect, Dispatch); it is needed only when tags are created automatically, so it can wait until after the first manual publish. Keep both out of the diagram unless you decide otherwise. Neither fits the three authorities: a Promoter would consent-and-merge in one app, which the concept forbids; the Publisher would be a fourth authority (create release tags) of its own.
