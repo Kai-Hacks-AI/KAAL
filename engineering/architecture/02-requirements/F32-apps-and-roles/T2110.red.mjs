@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { families, relations, near } from "./lib.mjs";
 export const id = 'architecture/T2110';
 export const tests = ['architecture/F32'];
-export const title = 'the families diagram draws, inside Controls, the Judge strategies of the record in one row labelled JUDGE above the Act strategies of the record in one row labelled ACT, with the Consumer above and Hosting below, one upward arrow from Controls to the Consumer, a dashed wiring line without an arrowhead, one upward arrow from Hosting to Controls, and nothing else';
+export const title = 'the families diagram draws, inside Controls, the Judge strategies of the record in one row labelled JUDGE above the Act strategies of the record in one row labelled ACT, with the Consumer above and Hosting below, one upward arrow from Controls to the Consumer, one upward arrow from Hosting to Controls, and nothing else (no wiring line)';
 export function run() {
   const r = relations(assert).family, { by, ts, rs, ls, s } = families(assert);
   const cap = (x) => x.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -24,6 +24,5 @@ export function run() {
   assert.ok(arrows.some((l) => Math.abs(l.y1 - ctl.y) <= 0.5 && Math.abs(l.y2 - (con.y + con.h)) <= 0.5), "Controls enable the Consumer");
   for (const l of arrows) near(assert, l.x1, con.x + con.w / 2, "both enabling arrows are on the centre line");
   assert.ok(arrows.some((l) => Math.abs(l.y1 - host.y) <= 0.5 && Math.abs(l.y2 - (ctl.y + ctl.h)) <= 0.5), "Hosting enables Controls");
-  assert.equal(wiring.length, 1); assert.ok(Math.abs(Math.min(wiring[0].y1, wiring[0].y2) - (con.y + con.h)) <= 0.5 && Math.abs(Math.max(wiring[0].y1, wiring[0].y2) - ctl.y) <= 0.5, "the wiring joins Consumer and Controls");
-  assert.ok(!/<line[^>]*stroke-dasharray[^>]*marker-end/.test(s), "and has no arrowhead");
+  assert.equal(wiring.length, 0, "no wiring line is drawn here");
 }

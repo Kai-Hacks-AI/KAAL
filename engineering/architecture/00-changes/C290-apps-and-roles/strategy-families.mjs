@@ -23,14 +23,13 @@ const band = (y, h, ctx, nm, fill) => `<rect x="${X0}" y="${y}" width="${FULL}" 
   ${mono11(MID, y + 14, ctx, c['ink-soft'])}
   ${disp(MID, y + 35, nm, 22, c.ink)}`;
 const up = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>`;
-const wire = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" stroke-dasharray="2 3"/>`;
 const row = (r) => {
   const total = r.names.length * r.w + (r.names.length - 1) * r.gap, x0 = MID - total / 2;
   return `${mono11(MID, r.y - 14, r.label, c['ink-soft'])}\n  ` + r.names.map((n, i) => { const x = x0 + i * (r.w + r.gap); return `<rect x="${x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>\n  ${disp(x + r.w / 2, r.y + r.h / 2, n, 20, c.ink)}`; }).join('\n  ');
 };
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The two families of strategies that Controls provides</title>
-  <desc id="d">A band named Controls holds two rows. The first row, labelled JUDGE, has Ratchet, Drift, Routing and Assignment. The second row, labelled ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables, and a dashed line without an arrowhead is the consumer's wiring. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
+  <desc id="d">A band named Controls holds two rows. The first row, labelled JUDGE, has Ratchet, Drift, Routing and Assignment. The second row, labelled ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c.sea}"/></marker></defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   ${band(CONSUMER.y, CONSUMER.h, 'POLICY · COMPOSITION · WIRING', 'Consumer', c['paper-warm'])}
@@ -38,7 +37,6 @@ process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.
   ${ROWS.map(row).join('\n  ')}
   ${band(HOST.y, HOST.h, 'MECHANICS · ACTOR-NEUTRAL', 'Hosting', c['paper-warm'])}
   ${up(MID, CTL.y, CONSUMER.y + CONSUMER.h)}
-  ${wire(X0 + FULL - 150, CTL.y, CONSUMER.y + CONSUMER.h)}
   ${up(MID, HOST.y, CTL.y + CTL.h)}
 </svg>
 `);

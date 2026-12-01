@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 458" width="1440" height="916" role="img" aria-labelledby="t d">
   <title id="t">The two families of strategies that Controls provides</title>
-  <desc id="d">A band named Controls holds two rows. The first row, labelled JUDGE, has Ratchet, Drift, Routing and Assignment. The second row, labelled ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables, and a dashed line without an arrowhead is the consumer's wiring. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
+  <desc id="d">A band named Controls holds two rows. The first row, labelled JUDGE, has Ratchet, Drift, Routing and Assignment. The second row, labelled ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
   <rect width="720" height="458" fill="#f3ede2"/>
   <rect x="39" y="24" width="642" height="52" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
@@ -29,6 +29,5 @@
   <text x="360" y="392" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">MECHANICS · ACTOR-NEUTRAL</text>
   <text x="360" y="413" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Hosting</text>
   <line x1="360" y1="108" x2="360" y2="76" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="531" y1="108" x2="531" y2="76" stroke="#3a4a52" stroke-width="1.5" stroke-dasharray="2 3"/>
   <line x1="360" y1="378" x2="360" y2="350" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
 </svg>
