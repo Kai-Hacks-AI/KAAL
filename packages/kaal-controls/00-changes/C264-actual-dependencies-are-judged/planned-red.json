@@ -1,0 +1,8 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F264-actual-dependencies-are-judged/T2037.test.mjs", "reference": "controls/C264" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F264-actual-dependencies-are-judged/T2038.test.mjs", "reference": "controls/C264" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F264-actual-dependencies-are-judged/T2039.test.mjs", "reference": "controls/C264" }
+  ]
+}
