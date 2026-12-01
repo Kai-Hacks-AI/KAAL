@@ -11,5 +11,8 @@ export function run() {
   const text = readFileSync(join(pkg, '03-architecture/A233-haptic-definition/A233.md'), 'utf8');
   const r = JSON.parse(/```json relations\n([\s\S]*?)\n```/.exec(text)[1]);
   assert.deepEqual(r.maturity, { direction: 'program', where: 'appropriate', 'improves-only-on-evidence': true, 'removes-participation': false, 'is-authority': false });
+  assert.equal(r['maturity-field'], false, 'a maturity field was introduced');
+  assert.deepEqual(r['human-agent-governed-by'], ['directive', 'preventive', 'detective', 'corrective']);
+  assert.equal(r.program, 'embodies-controlled-behaviour-subject-to-verification');
   assert.ok(r.kinds.includes('human') && r.kinds.includes('agent'), 'maturity removed a kind');
 }

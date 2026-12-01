@@ -4,7 +4,9 @@
 
 Kai (1 Dec): Controls owns HAPTIC. The model is Judge (how to judge: Ratchet, Drift, Routing, Assignment; A110, #3605), Act (AID, how to act: Approve, Inspect, Dispatch; #3600, Dispatch PLAN #3629) and HAPTIC (who can judge or act). Any Human, Agent or Program can perform any strategy, subject to the consumer's policy. HAPTIC keeps its maturity dimension.
 
-Owner/CPO alignment on this PR (1 Dec): the table Judge / Act (AID) / HAPTIC is right; preserve the full mnemonic Humans Agents Programs To Improve Control and its improvement intent; HAPTIC already exists, so recover its original definition from history before consolidating; this is consolidation, not invention; HAPTIC is a principle, not an authorization mechanism, so the proposed `decideActor` engine is removed.
+Owner/CPO alignment on this PR (1 Dec): the table Judge / Actor (AID) / HAPTIC is right; preserve the full mnemonic Humans Agents Programs To Improve Control and its improvement intent; HAPTIC already exists, so recover its original definition from history before consolidating; this is consolidation, not invention; HAPTIC is a principle, not an authorization mechanism, so the proposed `decideActor` engine is removed.
+
+Final Owner/CPO alignment (1 Dec): the families are Judge and Actor (AID), not Act. HAPTIC is a deliberately simplified progression: Human and Agent are not deterministically controllable, so Directive, Preventive, Detective and Corrective Controls govern their behaviour; deterministic Programs can embody controlled behaviour directly, subject to verification. Establish the principle first; no mandatory maturity field, no `decideActor` engine without demonstrated need.
 
 ## Recovered original
 
@@ -13,7 +15,7 @@ Owner/CPO alignment on this PR (1 Dec): the table Judge / Act (AID) / HAPTIC is 
 ## PLAN
 
 1. I70, F274 (original definition and actors), F275 (a principle, not an authorization mechanism), F276 (improvement and maturity intent), F277 (the package README states the model once), A233 (the consolidated definition, with the original recorded).
-2. Cases: T2111, T2112 (the original kept and its origin commit real), T2113 (no authorization mechanism exists), T2114 are GREEN with the PLAN. T2115 (the README states the Judge / Act / HAPTIC table and the full mnemonic) is RED and listed in `planned-red.json`.
+2. Cases: T2111, T2112 (the original kept and its origin commit real), T2113 (no authorization mechanism exists), T2114 are GREEN with the PLAN. T2115 (the README states the Judge / Actor / HAPTIC table and the full mnemonic) is RED and listed in `planned-red.json`.
 
 ## Reconciliation (other capabilities' own Changes; not edited here)
 
@@ -31,7 +33,7 @@ Not authorized. After CPO and Owner alignment: restore the Definition under Cont
 
 ## Open questions for Kai (answer in this PR)
 
-1. Q1 answered (Judge / Act (AID) / HAPTIC). Which wording is authoritative for the mnemonic: "Human < Agent < Program To Improve Controls" (original) or "Humans Agents Programs To Improve Control" (1 Dec)? A233 records both and treats the 1 Dec wording as the mnemonic, the original as its origin.
+1. Q1 answered (Judge / Actor (AID) / HAPTIC). Which wording is authoritative for the mnemonic: "Human < Agent < Program To Improve Controls" (original) or "Humans Agents Programs To Improve Control" (1 Dec)? A233 records both and treats the 1 Dec wording as the mnemonic, the original as its origin.
 2. Answered (Owner): HAPTIC is a simplified conceptual maturity model (Human and Agent non-deterministic, Program deterministic); it is no technical taxonomy, and the judgement or action is classified, not its deployment mechanism. A233 states it and T2111 pins it.
 3. (open) Maturity stays a description, not a per-Control field (engineering/controls README already says "mechanism level" in prose).
 
