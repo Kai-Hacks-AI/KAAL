@@ -29,7 +29,13 @@ Beside the baseline keep a history: a list that only grows, one line each time t
 
 ## How it ends
 
-A ratchet is temporary and says how it ends. When the target is achieved and the baseline is empty, remove the baseline and everything made only for the ratchet, and continue as an ordinary preventive control. A ratchet is declared on a preventive control, never as a station mode: `strategy: ratchet`, with `baseline-source:` (the path of the baseline file, a JSON list of unique finding names; the accepted baseline is read from the base as Git data and never from the change under review, and a file that is missing or not such a list is listed as a problem), `owner:` and `exit:` (one sentence on what the control becomes when its baseline is empty). One missing is listed as a problem. Only their presence is checked and nothing forces the ratchet to end, so someone must notice an empty baseline. A deadline is the planner's, not a field of the control. The ratchet needs a detective control's findings to judge; correcting them is separate work.
+A ratchet is temporary and says how it ends. Zero entries is the cue, and the library is loud about it in three steps.
+
+1. **The cue.** A ratchet whose baseline is an empty list is spent: the judge answers `spent` with `then: 'preventive'`. The ratchet itself still passes, so a spent ratchet blocks no work.
+2. **The detective control.** `judgeSpent({ ratchets })` in `scripts/spent-ratchet.mjs` is one detective control for all ratchets. Each ratchet is `{ name, baseline }`, and its output is a plain list of the spent ones: it is red with `spent-not-retired` while that list is not empty and green when it is empty. A baseline that cannot be read is listed as unreadable and gives UNKNOWN, never zero. It reveals and blocks nothing.
+3. **The act.** The owner makes one retirement change. It removes the baseline and everything made only for the ratchet (the filter, `baseline-source:`, `owner:`, `exit:` and `strategy: ratchet`), keeps the history, which ends at 0, as a record that the control does not read, and leaves an ordinary preventive control. `judgeRetirement` judges that change: it passes only when the base baseline is empty and the history is kept, unchanged, sound and ending at 0, and it fails with `retired-early`, `history-removed`, `history-incomplete` or `history-invalid`.
+
+A ratchet is declared on a preventive control, never as a station mode: `strategy: ratchet`, with `baseline-source:` (the path of the baseline file, a JSON list of unique finding names; the accepted baseline is read from the base as Git data and never from the change under review, and a file that is missing or not such a list is listed as a problem), `owner:` and `exit:` (one sentence on what the control becomes when its baseline is empty). One missing is listed as a problem. Only their presence is checked, and the detective control above is what notices an empty baseline. A deadline is the planner's, not a field of the control. The ratchet needs a detective control's findings to judge; correcting them is separate work.
 
 ## The script
 
@@ -42,3 +48,5 @@ A control is proven advisory before it blocks: see `soak.md`.
 Adopting a ratchet is explicit: the reference is the base's own list or the adoption rule, and what exists is counted first. See `adoption.md`.
 
 A control can also guard live state against its SHA-pinned declaration: `strategy: drift`, with the modes pinned, audit and correcting. See `drift.md`.
+
+A ratchet can judge Cases that are red on purpose as well as findings. See `red-cases.md`.
