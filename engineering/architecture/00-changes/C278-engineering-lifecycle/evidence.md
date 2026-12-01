@@ -11,6 +11,7 @@ The RED of this PLAN, observed in the tree of this PLAN. Node 24, Linux.
 | T2058 | F27 | RED: the same (the diagram) |
 | T2059 | F27 | RED: the same (the mapping) |
 | T2060 | F27 | RED: the same (the Hotfix and WIRE diagrams) |
+| T2061 | F27 | RED: the same (the Promotion diagram) |
 
 ## Reproduce
 
@@ -18,4 +19,4 @@ The RED of this PLAN, observed in the tree of this PLAN. Node 24, Linux.
 for f in $(find engineering/architecture -name 'T20[56][0-9].red.mjs' | sort); do node -e "import('./$f').then(m=>{try{m.run();console.log('PASS',m.id)}catch(e){console.log('RED ',m.id,e.message)}})"; done
 ```
 
-The draft diagram was checked against T2054 to T2059 by copying A106.md, `mapping.json` and the svg to a scratch `03-architecture/A106-engineering-lifecycle/` (not committed): all seven pass.
+The draft diagram was checked against T2054 to T2059 by copying A106.md, `mapping.json` and the svg to a scratch `03-architecture/A106-engineering-lifecycle/` (not committed): all eight pass.

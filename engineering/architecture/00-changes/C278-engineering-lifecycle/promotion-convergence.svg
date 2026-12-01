@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 686 400" width="1029" height="600" role="img" aria-labelledby="t d">
+  <title id="t">Paths into Promotion</title>
+  <desc id="d">Two containers. Paths holds three equal rows, Development, Hotfix and Wire, each ending at its own validation gate. An arrow leaves each gate; the three join and enter Promotion, the one element of the second container. Promotion is a separate common lifecycle that every path enters when it is ready.</desc>
+  <defs><marker id="a-struct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
+  <rect width="686" height="400" fill="#f3ede2"/>
+  <rect x="40" y="44" width="290" height="316" rx="3" fill="#f3ede2" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="185" y="72" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Paths</text>
+  <rect x="440" y="44" width="206" height="316" rx="3" fill="#f3ede2" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="543" y="72" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Promoting</text>
+  <rect x="68" y="98" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="143" y="132" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Development</text>
+  <path d="M270,98 L298,126 L270,154 L242,126 Z" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
+  <line x1="218" y1="126" x2="242" y2="126" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="270" y="88" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5" fill="#5b5246">VALIDATE</text>
+  <rect x="68" y="186" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="143" y="220" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Hotfix</text>
+  <path d="M270,186 L298,214 L270,242 L242,214 Z" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
+  <line x1="218" y1="214" x2="242" y2="214" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="270" y="176" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5" fill="#5b5246">VALIDATE</text>
+  <rect x="68" y="274" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="143" y="308" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Wire</text>
+  <path d="M270,274 L298,302 L270,330 L242,302 Z" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
+  <line x1="218" y1="302" x2="242" y2="302" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="270" y="264" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5" fill="#5b5246">VALIDATE</text>
+  <line x1="298" y1="126" x2="390" y2="126" stroke="#3a4a52" stroke-width="1.5"/>
+  <line x1="390" y1="126" x2="390" y2="302" stroke="#3a4a52" stroke-width="1.5"/>
+  <line x1="298" y1="302" x2="390" y2="302" stroke="#3a4a52" stroke-width="1.5"/>
+  <line x1="298" y1="214" x2="468" y2="214" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <rect x="468" y="186" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="543" y="220" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Promotion</text>
+</svg>
