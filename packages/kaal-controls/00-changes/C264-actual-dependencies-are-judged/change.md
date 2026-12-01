@@ -34,3 +34,7 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/dependenc
 ## Order
 
 Independent of the delivery chain. Nothing here blocks a promotion or a publish.
+
+## DO evidence
+
+`scripts/dependencies.mjs` (one pure function, no import) and `references/dependencies.md` are new, and nothing else in the package changed. T2037, T2038 and T2039 are GREEN and leave `planned-red.json`, which is now empty. The package lane is GREEN, and Engineering's placement lane over the tree reports no finding. The diff holds Markdown, Change files and the one new script.
