@@ -1,36 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 840" width="1300" height="840" role="img" aria-labelledby="t d">
   <title id="t">RIGID verification model</title>
   <desc id="d">A Test Case verifies Intent, Requirements and Architecture. Intent, Requirements and Architecture are related structurally. A Defect, what not, sits below the Test Case, aligned with Architecture.</desc>
   <defs><marker id="a-verify" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker><marker id="a-struct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
-  <rect width="1200" height="760" fill="#f3ede2"/>
+  <rect width="1300" height="840" fill="#f3ede2"/>
   
-  <rect x="100" y="60" width="320" height="300" rx="3" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
-  <text x="124" y="94" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#f3ede2"></text>
-  <text x="124" y="330" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#f3ede2">Test Case</text>
+  <rect x="80" y="60" width="340" height="340" rx="3" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
+  <text x="250" y="218" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#f3ede2">VERIFIES</text>
+  <text x="250" y="252" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#f3ede2">Test Case</text>
   
-  <rect x="700" y="60" width="400" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
-  <text x="724" y="94" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHY</text>
-  <text x="724" y="140" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Intent</text>
+  <rect x="800" y="60" width="400" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="1000" y="103" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHY</text>
+  <text x="1000" y="137" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Intent</text>
   
-  <rect x="700" y="250" width="400" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
-  <text x="724" y="284" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHAT</text>
-  <text x="724" y="330" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Requirements</text>
+  <rect x="800" y="290" width="400" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="1000" y="333" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHAT</text>
+  <text x="1000" y="367" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Requirements</text>
   
-  <rect x="700" y="440" width="400" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
-  <text x="724" y="474" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHERE</text>
-  <text x="724" y="520" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Architecture</text>
+  <rect x="800" y="520" width="400" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="1000" y="563" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHERE</text>
+  <text x="1000" y="597" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Architecture</text>
   
-  <rect x="100" y="440" width="320" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
-  <text x="124" y="474" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHAT NOT</text>
-  <text x="124" y="520" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Defect</text>
-  <line x1="420" y1="115" x2="698" y2="115" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
-  <line x1="420" y1="305" x2="698" y2="305" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
-  <line x1="420" y1="340" x2="698" y2="480" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
-  <line x1="260" y1="360" x2="260" y2="438" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
-  <line x1="900" y1="170" x2="900" y2="248" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
-  <line x1="900" y1="360" x2="900" y2="438" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
-  <line x1="420" y1="510" x2="698" y2="510" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
-  <g transform="translate(100 640)" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="1.8" fill="#5b5246">
+  <rect x="80" y="520" width="340" height="110" rx="3" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="250" y="563" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="2.4" fill="#5b5246">WHAT NOT</text>
+  <text x="250" y="597" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="31px" font-weight="400" fill="#16130f">Defect</text>
+  <line x1="420" y1="115" x2="798" y2="115" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
+  <line x1="420" y1="345" x2="798" y2="345" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
+  <line x1="420" y1="400" x2="798" y2="535" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
+  <line x1="250" y1="400" x2="250" y2="518" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
+  <line x1="1000" y1="170" x2="1000" y2="288" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
+  <line x1="1000" y1="400" x2="1000" y2="518" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
+  <line x1="798" y1="575" x2="422" y2="575" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
+  <g transform="translate(80 740)" font-family="'IBM Plex Mono', monospace" font-size="11px" letter-spacing="1.8" fill="#5b5246">
     <line x1="0" y1="0" x2="56" y2="0" stroke="#3a4a52" stroke-width="2" marker-end="url(#a-struct)"/>
     <text x="72" y="4">STRUCTURE: TRACES TO</text>
     <line x1="0" y1="32" x2="56" y2="32" stroke="#6e7a4c" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#a-verify)"/>
