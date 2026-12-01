@@ -8,7 +8,10 @@ export function judgeShimCallers({ complete, shims, files } = {}) {
   const findings = new Set();
   for (const { path, text } of files) {
     for (const [, specifier] of text.matchAll(SPECIFIER)) {
-      for (const shim of shims) if (specifier === shim || specifier.endsWith(`/${shim}`)) findings.add(`${path}>${shim}`);
+      for (const shim of shims) {
+        if (path === shim || path.endsWith(`/${shim}`)) continue;
+        if (specifier === shim || specifier.endsWith(`/${shim}`)) findings.add(`${path}>${shim}`);
+      }
     }
   }
   const list = [...findings].sort();
