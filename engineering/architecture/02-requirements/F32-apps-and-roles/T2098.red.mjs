@@ -15,7 +15,7 @@ export function run() {
   assert.equal(k.authorization, "explicit", "the actor needs explicit authorization");
   assert.ok(!("required-controls" in k), "all-must-pass is not an invariant of AID");
   assert.deepEqual(r.composition, { owner: "consumer", "building-blocks": "provided-by-controls", "default-all-must-pass": "a-building-block-not-an-invariant-of-aid", language: "not-introduced", richer: "open-question" }, "composition is the consumer's, with building blocks from Controls, and no language without a demonstrated consumer need");
-  assert.deepEqual(r.family, { judge: ["ratchet", "drift", "merge-route", "trusted-steps"], act: ["approve", "inspect", "dispatch"], "provided-by": "controls", exhaustive: false, "concrete-apps": "realizations" }, "two families from Controls, Judge and Act; the Act family is not an exhaustive actor model; concrete apps are realizations");
+  assert.deepEqual(r.family, { judge: ["ratchet", "drift", "routing", "assignment"], act: ["approve", "inspect", "dispatch"], "provided-by": "controls", exhaustive: false, "concrete-apps": "realizations" }, "two families from Controls, Judge and Act; the Act family is not an exhaustive actor model; concrete apps are realizations");
   assert.deepEqual(r["consumer-owns"], ["authorization-policy", "composition", "workflow"]);
   assert.equal(r["consumer-selects"], "building-blocks-provided-by-controls");
   assert.deepEqual(r["act-strategies"].map((a) => [a.strategy, a.demand]), [["approve", "partly-used"], ["inspect", "no-confirmed-demand"], ["dispatch", "used"]], "demand is stated per app");
