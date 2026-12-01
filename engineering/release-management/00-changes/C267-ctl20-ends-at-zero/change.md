@@ -23,7 +23,7 @@ Nothing is weakened. Today a new use is held by the ratchet (growth fails); afte
 release/T1129, T1132, T1133, T1134 (CTL20), T1126 (CTL19), T1522 and T1523 (C134, the loop narrows to CTL36), and the C206 and C215 retirement Cases (fixtures with their own baselines, unchanged). All Cases of release-management, change-isolation and github run before and after; all must pass.
 
 ## Order
-PLAN, DO and ACT into the collector `kaal/release/ctl20-ends-at-zero`, then SYNC and promotion at the CPO's timing. No WIRE, no workflow change, no ruleset change.
+PLAN, DO and ACT into the collector `kaal/release/ctl20-retirement`, then SYNC and promotion at the CPO's timing. No WIRE, no workflow change, no ruleset change.
 
 ## Not in this Change
 No other ratchet, no parked Case, no CTL36 change, no rename of any workflow, no ruleset, flag or permission.

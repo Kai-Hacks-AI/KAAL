@@ -29,13 +29,18 @@ try { ({ judgeMode } = await import(new URL('../../../../packages/kaal-controls/
 // The findings of a tree: the sorted paths of the workflows that use the trigger.
 export const findingsOf = (tree) => Object.keys(tree).filter((p) => /\.ya?ml$/.test(p) && uses(tree[p])).sort();
 
-const listOf = (text) => { try { const x = JSON.parse(text); return Array.isArray(x) ? x : null; } catch { return null; } };
+const listOf = (text) => { if (text === null || text === undefined) return null; try { const x = JSON.parse(text); return Array.isArray(x) ? x : null; } catch { return null; } };
 
 // previous: the accepted baseline, the baseline file of the base, read as Git data, never a file of the pull request. baseline: the baseline file of the head. A pull request that resolves a use names it out of the file in the same change, or the allowance is stale (controls' ratchet says so).
 // fallback: the baseline file of the default branch, as text. It is the accepted baseline only when the base holds no baseline file at all, a base that predates the control (a collector not yet synced); a base whose file is unreadable stays UNKNOWN. The head cannot widen it: a name the head's file adds to the allowance is growth against it.
 export function judge({ base, head, fallback }) {
   if (!base || !head || !Object.keys(base).length) return { verdict: 'UNKNOWN', reasons: ['the base or the head workflows could not be read'] };
   if (!judgeMode) return { verdict: 'UNKNOWN', reasons: ['judge-mode is absent on the base'] };
+  // release/C267: when neither the base nor the default branch holds a baseline file the ratchet has ended (release/CTL20 is a plain preventive control): any use fails, with no allowance. Nothing of the ratchet history is read. A baseline file that is present but unreadable (null) is not absence: it stays UNKNOWN below.
+  if (base[BASELINE] === undefined && fallback === undefined) {
+    const used = findingsOf(head);
+    return { verdict: used.length ? 'FAIL' : 'PASS', reasons: used.map((p) => `${p} uses ${TARGET}: no workflow may`), base: 0, head: used.length, findings: used, previous: [] };
+  }
   const fromDefault = base[BASELINE] === undefined && fallback !== undefined;
   const previous = listOf(fromDefault ? fallback : base[BASELINE]);
   if (!previous) return { verdict: 'UNKNOWN', reasons: ['the accepted baseline of the base could not be read'] };
@@ -63,7 +68,10 @@ export function read(root, ref) {
   git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
   const out = {};
   for (const p of git('ls-tree', '-r', '--name-only', ref, '--', '.github/workflows').split('\n').filter((x) => /\.ya?ml$/.test(x))) out[p] = git('show', `${ref}:${p}`);
-  try { out[BASELINE] = git('show', `${ref}:${BASELINE}`); } catch { /* absent: the judge answers UNKNOWN */ }
+  // absent (the path is not in the tree) is told from unreadable (it is there and cannot be read: null, which the judge answers UNKNOWN)
+  let there = true;
+  try { git('cat-file', '-e', `${ref}:${BASELINE}`); } catch { there = false; }
+  if (there) { try { out[BASELINE] = git('show', `${ref}:${BASELINE}`); } catch { out[BASELINE] = null; } }
   return out;
 }
 

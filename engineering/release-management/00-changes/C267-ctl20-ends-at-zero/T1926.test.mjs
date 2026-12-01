@@ -1,4 +1,4 @@
-// Case release/T1926 tests: release/C267. verify Triggers is plain when the base holds no baseline file, and reads no ratchet history. Executable draft: RED until the DO.
+// Case release/T1926 tests: release/C267. verify Triggers is plain when the base holds no baseline file, and reads no ratchet history.
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
