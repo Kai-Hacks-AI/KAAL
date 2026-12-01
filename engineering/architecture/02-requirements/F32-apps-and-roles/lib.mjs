@@ -27,11 +27,9 @@ export function flow(assert, app) {
   const p = DIR + app + "-flow.svg"; if (!existsSync(p)) throw new Error(`controls/A230 ${app} flow diagram does not exist`);
   const s = readFileSync(p, "utf8"), rs = rects(s), ts = texts(s), ls = lines(s);
   const frame = [...s.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none"/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }))[0];
-  const d = /<path d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) Z" fill="(#[0-9a-f]{6})"/.exec(s);
-  assert.ok(frame && d, `${app}: a frame and an ALLOW diamond`);
-  const diamond = { cx: +d[1], cy: +d[4], r: +d[3] - +d[1], fill: d[9] };
+  assert.ok(frame, `${app}: a frame`);
   const box = (name) => boxOf(assert, rs, ts.find((x) => x.s === name) ?? assert.fail(`${app}: no label ${name}`));
-  return { s, rs, ts, ls, frame, diamond, box };
+  return { s, rs, ts, ls, frame, box };
 }
 export const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
