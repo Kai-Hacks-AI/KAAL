@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="1440" height="960" role="img" aria-labelledby="t d">
+  <title id="t">Engine Enforcement: Capabilities, Testing, Controls, Guard and Review</title>
+  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and is labelled ENGINE ENFORCEMENT. Each of Review, Testing, Controls, Capabilities and Guard carries a centred contextual label above its name: VALIDATION, VERIFICATION, GOVERNANCE, OWNERSHIP and ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
+  <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-marsh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
+  <rect width="720" height="480" fill="#f3ede2"/>
+  <rect x="39" y="24" width="642" height="52" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="360" y="36" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">VALIDATION</text>
+  <text x="360" y="61" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Review</text>
+  <rect x="39" y="116" width="180" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="129" y="133" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">VERIFICATION</text>
+  <text x="129" y="166" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Testing</text>
+  <rect x="270" y="116" width="180" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="360" y="133" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">GOVERNANCE</text>
+  <text x="360" y="166" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Controls</text>
+  <rect x="501" y="116" width="180" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="591" y="133" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">OWNERSHIP</text>
+  <text x="591" y="166" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Capabilities</text>
+  <line x1="219" y1="158" x2="270" y2="158" stroke="#6e7a4c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a-marsh)"/>
+  <line x1="501" y1="158" x2="450" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="360" y1="200" x2="360" y2="260" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="39" y="260" width="642" height="60" fill="#8d3a2c"/>
+  <text x="360" y="301" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#f3ede2">Guard</text>
+  <text x="360" y="272" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ENGINE ENFORCEMENT</text>
+  <line x1="112.5" y1="320" x2="112.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="277.5" y1="320" x2="277.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="442.5" y1="320" x2="442.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <line x1="607.5" y1="320" x2="607.5" y2="390" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="39" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="112.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Developing</text>
+  <rect x="204" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="277.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Integrating</text>
+  <rect x="369" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="442.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Promoting</text>
+  <rect x="534" y="390" width="147" height="60" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="607.5" y="420" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Publishing</text>
+</svg>
