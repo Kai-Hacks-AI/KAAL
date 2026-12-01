@@ -7,7 +7,7 @@
 ## 1. What exists
 
 - The spike harness (36 lines), three loaders (16, 41 and 2 lines) and a 16-line closed-vocabulary check; the real JavaScript `judge-mode.mjs`, a 68-line Rust and a 55-line C# implementation of the F34 command line; 19 Cases in three forms that load to identical Case lists; 27 seeded defects, all caught.
-- No stateful chaining in the harness, no command line for F39 (`judgeRatchetStep` takes one JSON object and returns one JSON answer, so an adapter of a few lines is enough; this was called once, not yet built), no plain ids that map to native Cases, and no measured agent trial.
+- The spike's Gherkin and vector forms were generated once from the Markdown by a short script that was not kept; the pilot keeps a deterministic generator. No stateful chaining in the harness, no command line for F39 (`judgeRatchetStep` takes one JSON object and returns one JSON answer, so an adapter of a few lines is enough; this was called once, not yet built), no plain ids that map to native Cases, and no measured agent trial.
 - The native `controls/T1112` is GREEN on `main`. It chains four runs, the last two using `improved.next` as the reference.
 
 ## 2. RED on this PLAN tree (observed)
@@ -22,7 +22,7 @@ Throwaway prototypes of the five Cases, which check that the placed files, speci
 | `testing/T443` | `testing/F187` item 5 | RED: `records/mutation.json is absent` |
 | `testing/T444` | `testing/F187` items 6, 7 | RED: `records/comparison.json is absent` |
 
-5 RED, 0 GREEN, 0 import or syntax errors. These are RED because nothing is placed, which is the planned state; they do not yet show that the shape checks can fail for the right reason, and the DO writes those and shows each one failing on a seeded fault (a missing field, a wrong hash, a defect caught only natively, a missing measured value) before relying on it.
+5 RED, 0 GREEN, 0 import or syntax errors. After the amendment the Cases do not require GREEN implementations; the prototypes check presence only, so the observation is unchanged. These are RED because nothing is placed, which is the planned state; they do not yet show that the shape checks can fail for the right reason, and the DO writes those and shows each one failing on a seeded fault (a missing field, a wrong hash, a defect caught only natively, a missing measured value) before relying on it.
 
 ## 3. GREEN is reachable
 
