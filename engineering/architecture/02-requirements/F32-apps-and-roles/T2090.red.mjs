@@ -1,9 +1,9 @@
-// Case architecture/T2071 tests: architecture/F30
+// Case architecture/T2090 tests: architecture/F32
 import assert from "node:assert/strict";
 import { relations, STATIONS } from "./lib.mjs";
-export const id = 'architecture/T2071';
-export const tests = ['architecture/F30'];
-export const title = 'A109 is subordinate to A105 and states the three AID apps, the stations each plays at and the two hand-offs between them, as a consumer concept with no package dependency';
+export const id = 'architecture/T2090';
+export const tests = ['architecture/F32'];
+export const title = 'A112 is subordinate to A105 and states the three AID apps, the stations each plays at and the two hand-offs between them, as a consumer concept with no package dependency';
 export function run() {
   const r = relations(assert);
   assert.equal(r.parent, "architecture/A105");

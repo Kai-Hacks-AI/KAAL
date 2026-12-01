@@ -1,8 +1,8 @@
-// Case architecture/T2072 tests: architecture/F30
+// Case architecture/T2091 tests: architecture/F32
 import assert from "node:assert/strict";
 import { layout, near, STATIONS } from "./lib.mjs";
-export const id = 'architecture/T2072';
-export const tests = ['architecture/F30'];
+export const id = 'architecture/T2091';
+export const tests = ['architecture/F32'];
 export const title = 'the four stations are equal boxes in one row, each app sits in the station column(s) it plays at (Dispatcher and Approver under Promoting, Inspector spanning Integrating and Promoting), none under Developing or Publishing';
 export function run() {
   const { by } = layout(assert);

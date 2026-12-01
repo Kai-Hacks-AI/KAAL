@@ -1,9 +1,9 @@
-// Case architecture/T2074 tests: architecture/F30
+// Case architecture/T2093 tests: architecture/F32
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { layout, DIR, STATIONS } from "./lib.mjs";
-export const id = 'architecture/T2074';
-export const tests = ['architecture/F30'];
+export const id = 'architecture/T2093';
+export const tests = ['architecture/F32'];
 export const title = 'the diagram uses khai-cvi colours and fonts read at build time, each app box carries its centred role label above its name, and nothing else is drawn: no Publisher, no Promoter, no legend';
 export function run() {
   const { ts, rs, by } = layout(assert);

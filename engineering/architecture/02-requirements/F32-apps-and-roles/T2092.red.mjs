@@ -1,8 +1,8 @@
-// Case architecture/T2073 tests: architecture/F30
+// Case architecture/T2092 tests: architecture/F32
 import assert from "node:assert/strict";
 import { layout, near } from "./lib.mjs";
-export const id = 'architecture/T2073';
-export const tests = ['architecture/F30'];
+export const id = 'architecture/T2092';
+export const tests = ['architecture/F32'];
 export const title = 'the lifecycle chips run PLAN, DO, CHECK, RUBICON, ACT across Developing and Integrating with PROMOTION under Promoting, and the hand-offs are arrows from ACT to the Dispatcher, from the Dispatcher to the Inspector and from the Inspector to the Approver';
 export function run() {
   const { by, ls, s } = layout(assert);
