@@ -11,7 +11,7 @@ The RED of this PLAN, observed in the tree of this PLAN. Node 24, Linux.
 | T2058 | F27 | RED: the same (the diagram) |
 | T2059 | F27 | RED: the same (the mapping) |
 | T2060 | F27 | RED: the same (the Hotfix and WIRE diagrams) |
-| T2061 | F27 | RED: the same (the Promotion diagram) |
+| T2061 | F27 | RED: the same (the Promotion overview) |
 
 ## Reproduce
 
