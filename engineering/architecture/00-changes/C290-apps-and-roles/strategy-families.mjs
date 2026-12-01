@@ -1,4 +1,4 @@
-// Generates strategy-families.svg: the two families of strategies that Controls provides (Control strategies judge, actor strategies act), the consumer that selects and wires them, and Hosting.
+// Generates strategy-families.svg: the two families of strategies that Controls provides, Judge and Act, the consumer that selects and wires them, and Hosting.
 // Colours and type families are read from the @kaihacksai/khai-cvi package (tokens.json); nothing is copied into KAAL.
 // Usage: node strategy-families.mjs <path-to-khai-cvi-package> > strategy-families.svg
 import { readFileSync } from 'node:fs';
@@ -12,10 +12,10 @@ const display = stack(f.display), mono = stack(f.mono);
 const W = t['font-weight']['display-min'];
 const VB = { w: 720, h: 458 }, X0 = 39, FULL = 642, MID = X0 + FULL / 2;
 const CONSUMER = { y: 24, h: 52 }, CTL = { y: 108, h: 242 }, HOST = { y: 378, h: 52 };
-// Two families of strategies. The Control strategies judge; the actor strategies act. Controls provides both; the family of actor strategies is not an exhaustive actor model.
+// Two families of strategies, named Judge and Act. The Judge strategies judge; the Act strategies act. Controls provides both; the Act family is not an exhaustive actor model.
 const ROWS = [
-  { label: 'CONTROL STRATEGIES · JUDGE', y: 188, h: 48, names: ['Ratchet', 'Drift', 'Merge route', 'Trusted steps'], w: 140, gap: 14 },
-  { label: 'ACTOR STRATEGIES · ACT', y: 270, h: 56, names: ['Approve', 'Inspect', 'Dispatch'], w: 190, gap: 18 },
+  { label: 'JUDGE', y: 188, h: 48, names: ['Ratchet', 'Drift', 'Merge route', 'Trusted steps'], w: 140, gap: 14 },
+  { label: 'ACT', y: 270, h: 56, names: ['Approve', 'Inspect', 'Dispatch'], w: 190, gap: 18 },
 ];
 const mono11 = (x, y, s, fill) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="${fill}">${s}</text>`;
 const disp = (x, y, s, size, fill) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="${size}" font-weight="${W}" fill="${fill}">${s}</text>`;
@@ -30,7 +30,7 @@ const row = (r) => {
 };
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The two families of strategies that Controls provides</title>
-  <desc id="d">A band named Controls holds two rows. The first row, labelled CONTROL STRATEGIES JUDGE, has Ratchet, Drift, Merge route and Trusted steps. The second row, labelled ACTOR STRATEGIES ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables, and a dashed line without an arrowhead is the consumer's wiring. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
+  <desc id="d">A band named Controls holds two rows. The first row, labelled JUDGE, has Ratchet, Drift, Merge route and Trusted steps. The second row, labelled ACT, has Approve, Inspect and Dispatch. Above, a band named Consumer, labelled POLICY, COMPOSITION and WIRING, selects, configures and wires the building blocks that Controls provides: an upward arrow from Controls to the Consumer means enables, and a dashed line without an arrowhead is the consumer's wiring. Below, a band named Hosting, labelled MECHANICS and ACTOR-NEUTRAL, enables Controls with an upward arrow.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c.sea}"/></marker></defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   ${band(CONSUMER.y, CONSUMER.h, 'POLICY · COMPOSITION · WIRING', 'Consumer', c['paper-warm'])}

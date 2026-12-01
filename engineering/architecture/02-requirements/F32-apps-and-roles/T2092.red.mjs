@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { layout, near } from "./lib.mjs";
 export const id = 'architecture/T2092';
 export const tests = ['architecture/F32'];
-export const title = 'the layers read top to bottom: Consumer, Controls holding the three actor strategies, Hosting; every arrow points upward and means enables (Hosting enables each with mechanics, each enables the Consumer), no gate shape is drawn, the Consumer reaches Controls only by a dashed wiring line without an arrowhead, there is no relation between apps and no principle band is drawn';
+export const title = 'the layers read top to bottom: Consumer, Controls holding the three Act strategies, Hosting; every arrow points upward and means enables (Hosting enables each with mechanics, each enables the Consumer), no gate shape is drawn, the Consumer reaches Controls only by a dashed wiring line without an arrowhead, there is no relation between apps and no principle band is drawn';
 export function run() {
   const { s, by, ls, rs, ts } = layout(assert);
   const con = by("Consumer"), ctl = by("Controls"), host = by("Hosting"), a = ["Approve", "Inspect", "Dispatch"].map(by);
