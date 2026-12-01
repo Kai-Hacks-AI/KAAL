@@ -1,16 +1,14 @@
-// Generates the three AID strategy diagrams: one actor strategy each (Approve, Inspect, Dispatch), at the level of the strategy, not of any realization.
+// Generates the AID actor diagram: the common contract of an actor, at the level of the contract, not of any one app or realization. The per-app strategies are separate Changes.
 // Colours and type families are read from the @kaihacksai/khai-cvi package (tokens.json); nothing is copied into KAAL.
-// Usage: node aid-flow.mjs <khai-cvi package dir> <approver|inspector|dispatcher> > <app>-flow.svg
+// Usage: node aid-flow.mjs <khai-cvi package dir> <actor> > <app>-flow.svg
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [dir, app] = process.argv.slice(2);
 // The strategy of each actor: what it takes in and the act it performs once Controls give the go. Which Controls, and in what order, is the consumer's: not drawn.
 const FLOWS = {
-  approver: { name: 'Approver', input: 'Change', act: 'Approve' },
-  inspector: { name: 'Inspector', input: 'Observation', act: 'Inspect' },
-  dispatcher: { name: 'Dispatcher', input: 'Work', act: 'Dispatch' },
+  actor: { name: 'Actor', input: 'Work', act: 'Act' },
 };
-if (!dir || !FLOWS[app]) { console.error('usage: node aid-flow.mjs <khai-cvi package dir> <approver|inspector|dispatcher>'); process.exit(2); }
+if (!dir || !FLOWS[app]) { console.error('usage: node aid-flow.mjs <khai-cvi package dir> <actor>'); process.exit(2); }
 const fl = FLOWS[app];
 const t = JSON.parse(readFileSync(join(dir, 'tokens.json'), 'utf8'));
 const c = t.color, f = t['font-family'];
@@ -40,7 +38,7 @@ const arrow = (x1, x2) => `<line x1="${x1}" y1="${MID}" x2="${x2}" y2="${MID}" s
 const down = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>`;
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
-  <title id="t">${fl.name}: the strategy ${fl.act}</title>
+  <title id="t">${fl.name}: ${fl.input} to ${fl.act}</title>
   <desc id="d">The input ${fl.input} enters a frame labelled WIRED BY THE CONSUMER, where the Controls judge. Their judgement ends in an ALLOW gate, a Brick diamond, which leaves the frame to the ${fl.name}, a box labelled ACTS, which then performs the act ${fl.act} through Hosting, a box below it labelled MECHANICS. A refusal, and UNKNOWN too, leave the diamond downward to a Brick box labelled No act. The ${fl.name} is not a control: Controls judge, the ${fl.name} acts.</desc>
   <defs>${marker}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>

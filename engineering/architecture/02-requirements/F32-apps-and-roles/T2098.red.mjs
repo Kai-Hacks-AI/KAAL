@@ -3,23 +3,22 @@ import assert from "node:assert/strict";
 import { relations } from "./lib.mjs";
 export const id = 'architecture/T2098';
 export const tests = ['architecture/F32'];
-export const title = 'A230 states each AID strategy on its own (purpose, act, conditions, decision and refusal with UNKNOWN never authorizing the act, invariants, boundaries), separates strategy, actor and realization, and keeps KAAL series as illustrative realizations, not universal sequences';
+export const title = 'A230 states the minimal common AID contract (consumer supplies context, Controls and workflow; the actor acts through Hosting; UNKNOWN never authorizes; deterministic and idempotent; all required Controls must pass; no composition language), splits the three apps into independent Changes sequenced by demand, and keeps Hosting actor-neutral with no substantial Foundation addition';
 export function run() {
-  const r = relations(assert);
+  const r = relations(assert), k = r.contract;
   assert.equal(r.separation, "controls-judge-apps-act");
-  assert.deepEqual(Object.keys(r.definitions), ["strategy", "actor", "realization"], "strategy, actor and realization are told apart");
-  assert.deepEqual(r.strategies.map((s) => s.strategy), ["approve", "inspect", "dispatch"], "three strategies in mnemonic order");
-  assert.deepEqual(r.review, { "mandatory-control-categories": "not-decided", "one-at-a-time": ["approve", "inspect", "dispatch"] }, "no mandatory control category is decided here");
-  for (const s of r.strategies) {
-    assert.equal(s["app-is-control"], false, `${s.strategy}: the actor is not a control`);
-    assert.equal(s.deterministic, true); assert.equal(s["hidden-reasoning"], false, `${s.strategy}: no hidden human or AI reasoning`);
-    assert.equal(s.act, s.strategy); assert.equal(s["form-of"], "work");
-    for (const k of ["purpose", "conditions", "invariants"]) assert.ok(s[k] && s[k].length > 0, `${s.strategy}: ${k} is stated`);
-    assert.deepEqual(s.decision, { allow: "controls-give-go", refuse: "no-act-and-name-the-cause", unknown: "no-act" }, `${s.strategy}: UNKNOWN never authorizes the act`);
-    assert.deepEqual(s.boundaries, { judges: "controls", acts: "actor", mechanics: "hosting", supplies: "consumer" }, `${s.strategy}: responsibility boundaries`);
-    assert.ok(s.realizations.every((x) => x.status === "illustrative" && x.universal === false), `${s.strategy}: a realization is illustrative, never universal`);
-    assert.ok(!("controls" in s) && !("series" in s), `${s.strategy}: the strategy itself fixes no series of controls`);
-  }
-  assert.ok(r.apps.every((a) => `${r.strategies.find((s) => s.app === a.app).act}-work` === a.acts[0]), "each strategy's act is its app's act");
+  assert.deepEqual(k["consumer-supplies"], ["context", "controls", "workflow"]);
+  assert.equal(k["actor-acts-through"], "hosting");
+  assert.equal(k.unknown, "never-authorizes");
+  assert.equal(k.deterministic, "same-inputs-evidence-strategy-give-same-decision-and-intended-act");
+  assert.equal(k.retries, "must-not-duplicate-effects");
+  assert.equal(k["required-controls"], "all-must-pass");
+  assert.deepEqual(k.composition, { "and-or": "not-introduced", branching: "not-introduced", "workflow-language": "not-introduced", richer: "open-question" }, "no composition language without a demonstrated consumer need");
+  assert.deepEqual(r.apps.map((a) => [a.app, a.demand]), [["approver", "partly-used"], ["inspector", "no-confirmed-demand"], ["dispatcher", "used"]], "demand is stated per app");
+  assert.equal(r.changes, "one-per-app-independently-reviewable");
+  assert.equal(r.sequence, "by-consumer-demand", "not by mnemonic order");
+  assert.equal(r.speculative, "none-for-symmetry");
+  assert.deepEqual(r.boundaries, { hosting: "actor-neutral-library-for-platform-mechanics", "hosting-knows-aid-app-names": false, "hosting-owns-strategies": false, "consumer-wiring": "consumers", foundation: "no-substantial-addition-expected" });
+  for (const k2 of ["strategies", "flows"]) assert.ok(!(k2 in r), `${k2}: per-app strategies and diagrams live in their own Changes`);
   assert.equal(JSON.stringify(r).match(/github|pull-request|check-run/i), null, "the record names no platform object");
 }

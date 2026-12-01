@@ -21,8 +21,8 @@ export function relations(assert) {
   return JSON.parse(m[1]);
 }
 
-// The three flow diagrams (what must be true before an app acts): approver-flow.svg, inspector-flow.svg, dispatcher-flow.svg.
-export const FLOW_APPS = ["approver", "inspector", "dispatcher"];
+// The actor diagram (the common contract of an actor): actor-flow.svg.
+export const FLOW_APPS = ["actor"];
 export function flow(assert, app) {
   const p = DIR + app + "-flow.svg"; if (!existsSync(p)) throw new Error(`controls/A230 ${app} flow diagram does not exist`);
   const s = readFileSync(p, "utf8"), rs = rects(s), ts = texts(s), ls = lines(s);

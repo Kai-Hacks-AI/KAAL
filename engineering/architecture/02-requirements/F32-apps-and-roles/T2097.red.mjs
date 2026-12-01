@@ -1,12 +1,12 @@
 // Case architecture/T2097 tests: architecture/F32
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { flow, relations, cap, DIR, FLOW_APPS } from "./lib.mjs";
+import { flow, cap, DIR, FLOW_APPS } from "./lib.mjs";
 export const id = 'architecture/T2097';
 export const tests = ['architecture/F32'];
-export const title = 'each strategy diagram names the input, the actor and its act as the record does, marks the frame WIRED BY THE CONSUMER, the Controls, the actor ACTS and Hosting MECHANICS, draws no sequence of controls, uses Brick only for the ALLOW and the No act box, and names no platform';
+export const title = 'the actor diagram names the input, the actor and its act generically (Work, Actor, Act), marks the frame WIRED BY THE CONSUMER, the Controls, the actor ACTS and Hosting MECHANICS, draws no sequence of controls, uses Brick only for the ALLOW and the No act box, and names no platform';
 export function run() {
-  const rec = Object.fromEntries(relations(assert).strategies.map((f) => [f.app, f]));
+  const rec = { actor: { app: "actor", input: "Work", act: "act" } };
   for (const app of FLOW_APPS) {
     const { ts, rs, s, diamond } = flow(assert, app), f = rec[app];
     const expected = [cap(f.app), f.input, cap(f.act), "ACTS", "ALLOW", "WIRED BY THE CONSUMER", "CONTROLS", "Judge", "REFUSE · UNKNOWN", "No act", "MECHANICS", "Hosting"];

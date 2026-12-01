@@ -1,11 +1,11 @@
 // Case architecture/T2096 tests: architecture/F32
 import assert from "node:assert/strict";
-import { flow, near, relations, cap, FLOW_APPS } from "./lib.mjs";
+import { flow, near, cap, FLOW_APPS } from "./lib.mjs";
 export const id = 'architecture/T2096';
 export const tests = ['architecture/F32'];
-export const title = 'each strategy diagram runs the input into a frame holding the Controls and the ALLOW gate, then the actor and its act, with a refusal from the gate to a No act box and the actor reaching Hosting below it, joined by arrows and by nothing else';
+export const title = 'the actor diagram runs the input into a frame holding the Controls and the ALLOW gate, then the actor and its act, with a refusal from the gate to a No act box and the actor reaching Hosting below it, joined by arrows and by nothing else';
 export function run() {
-  const rec = Object.fromEntries(relations(assert).strategies.map((f) => [f.app, f]));
+  const rec = { actor: { app: "actor", input: "Work", act: "act" } };
   for (const app of FLOW_APPS) {
     const { frame, diamond, box, ts, ls } = flow(assert, app), f = rec[app];
     const inp = box(f.input), ctl = box("Judge"), act = box(cap(f.act)), a = box(cap(f.app)), no = box("No act"), host = box("Hosting");
