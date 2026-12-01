@@ -35,7 +35,7 @@ Not authorized. After CPO and Owner alignment: restore the Definition under Cont
 
 1. Q1 answered (Judge / Actor (AID) / HAPTIC). Which wording is authoritative for the mnemonic: "Human < Agent < Program To Improve Controls" (original) or "Humans Agents Programs To Improve Control" (1 Dec)? A233 records both and treats the 1 Dec wording as the mnemonic, the original as its origin.
 2. Answered (Owner): HAPTIC is a simplified conceptual maturity model (Human and Agent non-deterministic, Program deterministic); it is no technical taxonomy, and the judgement or action is classified, not its deployment mechanism. A233 states it and T2111 pins it.
-3. (open) Maturity stays a description, not a per-Control field (engineering/controls README already says "mechanism level" in prose).
+3. Answered (Owner): no mandatory maturity field; the principle comes first. T2114 pins it.
 
 ## Not here
 
