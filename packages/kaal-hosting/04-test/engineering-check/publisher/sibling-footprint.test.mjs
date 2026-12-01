@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // Characterize the existing writer footprint; caller authority is reviewed separately.
 // These probes do not add a runtime permission gate or mock Hosting's verdict.
 import assert from "node:assert/strict";

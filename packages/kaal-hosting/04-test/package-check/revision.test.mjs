@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // hosting/C110 delivered cases: reading the files of a revision (hosting/F80, hosting/F81, hosting/F82, hosting/F83, hosting/N12;
 // hosting/T272 to hosting/T276 and hosting/T279). They reach Hosting by its name, as a consumer does, and write only to
 // the operating system's temporary directory. Git is used for fixtures only, through Hosting's own starts.

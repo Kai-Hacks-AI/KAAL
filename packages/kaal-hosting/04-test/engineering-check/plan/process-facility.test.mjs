@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // hosting/C109 planned outer tests: starting processes without cmd.exe and preparing a fixture once
 // (hosting/F75–hosting/F79, hosting/N11; hosting/T206–hosting/T216 and hosting/T226). Immutable to DO and CHECK;
 // the DO turns them GREEN. They reach Hosting through its build by path, never through the package

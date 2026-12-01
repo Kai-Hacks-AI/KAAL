@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/T326 (hosting/C114): the raise path of hosting/C113 takes the same grant; a bare token and a grant that cannot raise are refused.
 import assert from "node:assert/strict";
 import { it } from "node:test";
