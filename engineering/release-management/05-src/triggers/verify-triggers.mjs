@@ -67,14 +67,14 @@ export function readTree(dir) {
 }
 
 export function read(root, ref) {
-  const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+  const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
   const out = {};
   for (const p of git('ls-tree', '-r', '--name-only', ref, '--', '.github/workflows').split('\n').filter((x) => /\.ya?ml$/.test(x))) out[p] = git('show', `${ref}:${p}`);
-  // absent (the path is not in the tree) is told from unreadable (it is there and cannot be read: null, which the judge answers UNKNOWN)
-  let there = true;
-  try { git('cat-file', '-e', `${ref}:${BASELINE}`); } catch { there = false; }
-  if (there) { try { out[BASELINE] = git('show', `${ref}:${BASELINE}`); } catch { out[BASELINE] = null; } }
+  // Absent is established from a tree that was read successfully, never from the failure of an object read: `ls-tree` of the path succeeds and lists nothing when the path is not in the tree.
+  // If the tree itself cannot be read, ls-tree throws and so does this function (the caller answers UNKNOWN). If the path is listed but its blob cannot be read, the file is unreadable (null), not absent.
+  const listed = git('ls-tree', '--name-only', ref, '--', BASELINE).split('\n').filter(Boolean);
+  if (listed.length > 0) { try { out[BASELINE] = git('show', `${ref}:${BASELINE}`); } catch { out[BASELINE] = null; } }
   return out;
 }
 
