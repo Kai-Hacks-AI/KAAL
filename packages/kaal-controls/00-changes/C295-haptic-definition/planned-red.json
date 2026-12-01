@@ -1,8 +1,6 @@
 {
   "schema": "kaal-change/planned-red@1",
   "entries": [
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F275-an-actor-kind-never-authorizes/T2112.test.mjs", "reference": "controls/C295" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F275-an-actor-kind-never-authorizes/T2113.test.mjs", "reference": "controls/C295" },
     { "id": "test/cases.test.mjs > Cases > 02-requirements/F277-the-package-states-the-model/T2115.test.mjs", "reference": "controls/C295" }
   ]
 }

@@ -17,6 +17,6 @@ export function run() {
   assert.deepEqual(Object.keys(r.families), ['judge', 'act', 'haptic']);
   assert.equal(r['any-kind-any-strategy'], true);
   assert.equal(r['kind-authorizes'], false);
-  assert.deepEqual(r.authorization, { 'decided-by': 'consumer-policy', unknown: 'no-act' });
+    assert.equal(r.principle, true);
   assert.ok(!('strategies' in r) && !('requires-kind' in r), 'the definition fixes no kind for a strategy');
 }

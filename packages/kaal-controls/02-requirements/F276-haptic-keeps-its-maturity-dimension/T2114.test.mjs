@@ -10,6 +10,6 @@ export const title = 'A233 records maturity as movement towards Program where ap
 export function run() {
   const text = readFileSync(join(pkg, '03-architecture/A233-haptic-definition/A233.md'), 'utf8');
   const r = JSON.parse(/```json relations\n([\s\S]*?)\n```/.exec(text)[1]);
-  assert.deepEqual(r.maturity, { direction: 'program', where: 'appropriate', 'removes-participation': false, 'is-authority': false });
+  assert.deepEqual(r.maturity, { direction: 'program', where: 'appropriate', 'improves-only-on-evidence': true, 'removes-participation': false, 'is-authority': false });
   assert.ok(r.kinds.includes('human') && r.kinds.includes('agent'), 'maturity removed a kind');
 }
