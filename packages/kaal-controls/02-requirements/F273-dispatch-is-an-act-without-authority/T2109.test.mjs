@@ -24,7 +24,14 @@ export function run() {
   assert.deepEqual(r['consumer-owns'], ['readiness', 'sequencing', 'priority', 'capacity', 'composition']);
   assert.deepEqual(r.composition, { 'all-pass': 'building-block', 'invariant-of-dispatch': false });
   assert.deepEqual(r['stale-work'], { 'identified-by': 'judge', 'retired-by': 'corrective-action-through-hosting', 'fourth-strategy': false });
-  assert.deepEqual(r['control-set'], { pattern: 'expected-control-set-per-act-strategy', owner: 'controls', dispatch: { name: 'raise', status: 'candidate', mandatory: false, exhaustive: false, members: ['ready', 'accept', 'insert', 'stationary', 'executed'], 'simultaneous-pass-required': false } });
+  assert.deepEqual(r['control-set'], { pattern: 'expected-control-set-per-act-strategy', owner: 'controls', dispatch: r['control-set'].dispatch });
+  const f = r['control-set'].dispatch;
+  assert.deepEqual({ name: f.name, status: f.status, mandatory: f.mandatory, exhaustive: f.exhaustive, members: f.members, 'simultaneous-pass-required': f['simultaneous-pass-required'] }, { name: 'raise', status: 'candidate', mandatory: false, exhaustive: false, members: ['ready', 'accept', 'insert', 'stationary', 'executed'], 'simultaneous-pass-required': false });
+  assert.equal(f.flow.kind, 'sequence'); assert.equal(f.flow.direction, 'left-to-right'); assert.equal(f.flow.frozen, false);
+  assert.deepEqual(f.flow.steps, ['ready', 'accept', 'act', 'insert', 'executed']);
+  assert.ok(f.flow['observed-after-act'].includes('stationary') && f.members.includes('stationary'), 'Stationary stays in the candidate set');
+  assert.equal(f.stitches.length, f.flow.steps.length - 1, 'one stitch between each pair of steps');
+  f.stitches.forEach((x, i) => { assert.deepEqual(x.between, [f.flow.steps[i], f.flow.steps[i + 1]]); for (const k of ['action', 'handover', 'evidence']) assert.ok(x[k], `stitch ${i}: ${k} is named`); });
   assert.deepEqual(r.performer, ['human', 'agent', 'program']);
   assert.equal(JSON.stringify(r).match(/github|pull-request|check-run|promotion|sync|collector/i), null, 'the record names a platform or a KAAL object');
 }
