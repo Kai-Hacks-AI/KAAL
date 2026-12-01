@@ -6,23 +6,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 export const id = 'controls/T2106';
 export const tests = ['controls/F272'];
-export const title = 'the same inputs give the same decision in any order, the inputs are not changed, and a handover already dispatched is not dispatched again';
+export const title = 'the same inputs give the same decision, the inputs are not changed, and a handover already dispatched is not dispatched again while another handover is';
 export async function run() {
   assert.ok(existsSync(join(pkg, 'skills/kaal-controls/scripts/dispatch.mjs')), 'dispatch.mjs is absent');
-  const { decideDispatch } = await import(pathToFileURL(join(pkg, 'skills/kaal-controls/scripts/dispatch.mjs')).href);
+  const { decideDispatch, allPass } = await import(pathToFileURL(join(pkg, 'skills/kaal-controls/scripts/dispatch.mjs')).href);
   const handover = { from: { id: 'p1', revision: 'a1' }, to: { id: 'w1', revision: 'r2' } };
-  const j = (control, verdict) => ({ control, handover, verdict });
-  const judgements = [j('A', 'PASS'), j('B', 'FAIL'), j('C', 'FAIL'), j('D', 'UNKNOWN')];
-  const input = { handover, required: ['A', 'B', 'C', 'D'], judgements, dispatched: [] };
+  const input = { handover, authorization: { handover, verdict: 'PASS' }, dispatched: [] };
   const snapshot = JSON.stringify(input);
   const a = decideDispatch(input);
+  assert.equal(a.act, 'dispatch');
   assert.equal(JSON.stringify(input), snapshot, 'the inputs were changed');
-  const b = decideDispatch({ ...input, required: [...input.required].reverse(), judgements: [...judgements].reverse() });
-  assert.deepEqual(b, a, 'the order of the inputs changed the decision');
   assert.deepEqual(decideDispatch(input), a, 'the same inputs gave another decision');
-  const pass = { handover, required: ['A', 'B'], judgements: [j('A', 'PASS'), j('B', 'PASS')], dispatched: [] };
-  assert.equal(decideDispatch(pass).act, 'dispatch');
-  const again = decideDispatch({ ...pass, dispatched: [handover] });
+  const again = decideDispatch({ ...input, dispatched: [handover] });
   assert.equal(again.act, 'no-act'); assert.equal(again.cause, 'already-dispatched');
   const others = [
     { from: { id: 'p1', revision: 'a0' }, to: handover.to },
@@ -30,5 +25,12 @@ export async function run() {
     { from: { id: 'p9', revision: 'a1' }, to: handover.to },
     { from: handover.from, to: { id: 'w9', revision: 'r2' } },
   ];
-  assert.equal(decideDispatch({ ...pass, dispatched: others }).act, 'dispatch', 'a dispatch of another handover blocked this one');
+  assert.equal(decideDispatch({ ...input, dispatched: others }).act, 'dispatch', 'a dispatch of another handover blocked this one');
+  const j = (control, verdict) => ({ control, handover, verdict });
+  const judgements = [j('A', 'PASS'), j('B', 'FAIL'), j('C', 'FAIL'), j('D', 'UNKNOWN')];
+  const c = { handover, required: ['A', 'B', 'C', 'D'], judgements };
+  const snap = JSON.stringify(c);
+  const x = allPass(c);
+  assert.equal(JSON.stringify(c), snap, 'allPass changed its input');
+  assert.deepEqual(allPass({ ...c, required: [...c.required].reverse(), judgements: [...judgements].reverse() }), x, 'the order of the inputs changed the composition');
 }

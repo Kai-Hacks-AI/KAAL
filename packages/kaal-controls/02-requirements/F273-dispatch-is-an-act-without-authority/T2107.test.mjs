@@ -16,8 +16,8 @@ export async function run() {
   assert.doesNotMatch(src, /\b(approve|merge|execute|auto-merge)\b/i, 'the module speaks of authorizing or executing');
   const { decideDispatch } = await import(pathToFileURL(file).href);
   const h = { from: { id: 'p', revision: 'a' }, to: { id: 'w', revision: 'r' } };
-  const yes = decideDispatch({ handover: h, required: ['A'], judgements: [{ control: 'A', handover: h, verdict: 'PASS' }], dispatched: [] });
-  const no = decideDispatch({ handover: h, required: ['A'], judgements: [], dispatched: [] });
-  for (const r of [yes, no]) assert.deepEqual(Object.keys(r).sort(), ['act', 'cause', 'controls', 'handover']);
+  const yes = decideDispatch({ handover: h, authorization: { handover: h, verdict: 'PASS' }, dispatched: [] });
+  const no = decideDispatch({ handover: h, dispatched: [] });
+  for (const r of [yes, no]) assert.deepEqual(Object.keys(r).sort(), ['act', 'cause', 'handover']);
   assert.deepEqual([yes.act, no.act], ['dispatch', 'no-act']);
 }
