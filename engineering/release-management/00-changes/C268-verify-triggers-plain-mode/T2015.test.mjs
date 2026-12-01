@@ -1,4 +1,4 @@
-// Case release/T2015 tests: release/C268. An empty accepted baseline lets the head drop its file; a non-empty one does not. Executable draft: RED until the DO.
+// Case release/T2015 tests: release/C268. An empty accepted baseline lets the head drop its file; a non-empty one does not.
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
