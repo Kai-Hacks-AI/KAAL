@@ -7,5 +7,3 @@ Run from the repository root at the collector head (`04dbc08`), each Case import
 - T2036 RED: `records.mjs` does not export `kaalSiblingDependencies`.
 
 T2034 run against the draft in `draft/` (path substituted) is GREEN, so the draft meets the criterion once the DO places it. T2035 and T2036 cannot be shown green before the DO, which writes the two functions.
-
-DO: T2034, T2035 and T2036 GREEN after the move and the two functions. `npm test` in packages/kaal-architecture: 25 of 25 green (T26 on `kaalSiblingDependencies`, T29 export list updated).
