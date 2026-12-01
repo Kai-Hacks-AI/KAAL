@@ -39,15 +39,13 @@ The CPO's approval of #3626 states the Owner-aligned roadmap, which replaces the
 - Any change to the published files: the six shims stay excluded.
 - Any change to the callers, a scanner, a baseline file, a lane, a workflow, WIRE, flag, ruleset, promotion or publish.
 
-<<<<<<< HEAD
-## DO evidence
-
-`scripts/shim-callers.mjs` (one pure function, no import) and `references/shim-callers.md` are new, and nothing else in the package changed. T2072, T2073 and T2074 are GREEN and leave `planned-red.json`, which is now empty. The package lane is GREEN, and Engineering's placement lane over the tree reports no finding. The diff holds Markdown, Change files and the one new script. The six shims are still unpublished and still in place: they go when their callers have moved.
-=======
 ## Amendment 1: a shim is never its own caller, and the order
 
 The CPO (review of #3635) found that the reference and this PLAN say a shim is never its own caller while no Case verifies it. T2073 now holds it: a shim's own file that imports itself or its path is no finding, a shim's file that imports another shim is a finding, and a file that is no shim still is a finding for the same import. The DO implements the exclusion: a file is skipped for a shim when its path is that shim or ends in a slash and that shim. The order of the adoption PLANs above replaces the one first proposed here, as the CPO asked.
->>>>>>> origin/kaal/controls/shim-callers-zero
+
+## DO evidence
+
+`scripts/shim-callers.mjs` (one pure function, no import) and `references/shim-callers.md` are new, and nothing else in the package changed. T2072, T2073 and T2074 are GREEN and leave `planned-red.json`, which is now empty. The package lane is GREEN, and Engineering's placement lane over the tree reports no finding. The diff holds Markdown, Change files and the one new script. The six shims are still unpublished and still in place: they go when their callers have moved.
 
 ## DO evidence after amendment 1
 
