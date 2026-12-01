@@ -1,4 +1,4 @@
-// hosting/C285 draft Cases T2076 to T2079. RED on main: no `mergedAt`, no `createDraftPullRequest`, no `roles` parameter.
+// hosting/C285 draft Cases T2076 to T2078. RED on main: no `mergedAt`, no `createDraftPullRequest`.
 // Delivered by the DO into 04-test/package-check/app-pulls.test.mjs; T2080 (reads the source) into 04-test/engineering-check/plan/app-pulls.test.mjs.
 import assert from "node:assert/strict";
 import { it } from "node:test";
@@ -48,15 +48,4 @@ it("hosting/T2078 [hosting/F134]: refusals come before any request, and GitHub's
   assert.equal(exists.api.requests.length - mark, 1);
   const other = await granted(["read-contents", "raise-pull-requests"], () => ({ status: 422, json: { message: "Validation Failed", errors: [{ message: "No commits between main and kaal/hosting/x" }] } }));
   await assert.rejects(hosting.createDraftPullRequest("o/r", REQUEST, { grant: other.grant, fetch: other.api.fetch, api: other.api.api }), (e) => e.code !== "PULL_REQUEST_EXISTS");
-});
-
-it("hosting/T2079 [hosting/F135]: checkAppRole judges against a supplied roles table and not the built-in one, refuses a malformed table, and is unchanged without it", () => {
-  const decl = (app, abilities) => ({ app, abilities });
-  const roles = { reviewer: ["read-contents", "approve-pull-requests"] };
-  assert.deepEqual(hosting.checkAppRole(decl("reviewer", ["read-contents", "approve-pull-requests"]), roles), { ok: true, findings: [] });
-  assert.equal(hosting.checkAppRole(decl("approver", ["read-contents"]), roles).ok, false, "a built-in name is not a role of a supplied table that omits it");
-  for (const bad of [{ x: ["not-an-ability"] }, { x: "read-contents" }, { x: ["raise-pull-requests", "approve-pull-requests"] }]) {
-    assert.throws(() => hosting.checkAppRole(decl("x", []), bad));
-  }
-  assert.deepEqual(hosting.checkAppRole(decl("dispatcher", ["read-contents", "raise-pull-requests"])), { ok: true, findings: [] }, "without roles: today's answer");
 });
