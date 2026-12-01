@@ -1,7 +1,7 @@
-// Case architecture/T2099 tests: architecture/F32
+// Case architecture/T2110 tests: architecture/F32
 import assert from "node:assert/strict";
 import { families, relations, near } from "./lib.mjs";
-export const id = 'architecture/T2099';
+export const id = 'architecture/T2110';
 export const tests = ['architecture/F32'];
 export const title = 'the families diagram draws, inside Controls, the Control strategies of the record in one row labelled JUDGE above the actor strategies of the record in one row labelled ACT, with the Consumer above and Hosting below, one upward arrow from Controls to the Consumer, a dashed wiring line without an arrowhead, one upward arrow from Hosting to Controls, and nothing else';
 export function run() {
