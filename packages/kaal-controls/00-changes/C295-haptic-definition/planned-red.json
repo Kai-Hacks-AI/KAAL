@@ -1,0 +1,6 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F277-the-package-states-the-model/T2115.test.mjs", "reference": "controls/C295" }
+  ]
+}
