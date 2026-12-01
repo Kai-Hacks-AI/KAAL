@@ -27,21 +27,21 @@ const label = ([x, , s]) => `<text x="${x + OFF + BW / 2}" y="${gapMid}" text-an
 const box = ([x, y, s]) => `<rect x="${x}" y="${y}" width="${BW}" height="${BH}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>
   <text x="${x + BW / 2}" y="${y + BH / 2}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="22" font-weight="${W}" fill="${c.ink}">${s}</text>`;
 
-// Matrix axes: column axis above the boxes (dimension Moved / Moving, with the architecture each names),
-// row axis left of the boxes (Current / Change). Six labels, none else.
-const axis = (x, y, s, size, fill) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="${size}" font-weight="${W}" fill="${fill}">${s}</text>`;
-const colAxis = [['Moved', 'Solution Architecture'], ['Moving', 'Delivery Architecture']]
-  .map(([dim, arch], i) => axis(COL[i] + BW / 2, 28, dim, 13, c['ink-soft']) + '\n  ' + axis(COL[i] + BW / 2, 50, arch, 19, c.ink));
-const rowAxis = ['Current', 'Change'].map((s, i) => axis(COL[0] / 2, ROW[i] + BH / 2, s, 19, c.ink));
+// Matrix axes (Owner-aligned sketch; y values are text baselines): column axis above the boxes
+// (dimension in mono caps, the architecture it names in Newsreader), row axis left of the rows.
+const mono = stack(f.mono);
+const ax = (x, y, s, fam, size, fill) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam}" font-size="${size}" fill="${fill}">${s}</text>`;
+const dim = (x, y, s) => ax(x, y, s, mono, 10, c['ink-soft']);
+const arch = (x, y, s) => ax(x, y, s, display, 17, c.ink);
+const axes = [dim(220, 25, 'MOVED'), dim(420, 25, 'MOVING'), arch(220, 48, 'Solution Architecture'), arch(420, 48, 'Delivery Architecture'), dim(65, 123, 'CURRENT'), dim(65, 248, 'CHANGE')];
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">Product Packages and Engine Enforcement</title>
-  <desc id="d">Four equal boxes in two columns and two rows. Moved column: Solution N (current) above Solution N+1 (change). Moving column: .kaal (current) above Engineering (change). Behind the Moved column, a Sea shadow box, Product Packages, spans both generations of Solution Architecture. Behind the Moving column, a Brick shadow box, Engine Enforcement, spans both generations of Delivery Architecture. Each shadow label sits in the gap between Current and Change. Two independent axes label the matrix: the columns Moved (Solution Architecture) and Moving (Delivery Architecture), the rows Current and Change.</desc>
+  <desc id="d">Four equal boxes in two columns and two rows. Moved column: Solution N (current) above Solution N+1 (change). Moving column: .kaal (current) above Engineering (change). Behind the Moved column, a Sea shadow box, Product Packages, spans both generations of Solution Architecture. Behind the Moving column, a Brick shadow box, Engine Enforcement, spans both generations of Delivery Architecture. Each shadow label sits in the gap between Current and Change. Two independent axes label the matrix: the columns MOVED (Solution Architecture) and MOVING (Delivery Architecture), the rows CURRENT and CHANGE.</desc>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   ${shadows.map(shadow).join('\n  ')}
   ${boxes.map(box).join('\n  ')}
   ${shadows.map(label).join('\n  ')}
-  ${colAxis.join('\n  ')}
-  ${rowAxis.join('\n  ')}
+  ${axes.join('\n  ')}
 </svg>
 `);
