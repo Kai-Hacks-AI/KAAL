@@ -33,13 +33,12 @@ const line = (x1, y1, x2, y2, stroke, id, dash) => `<line x1="${x1}" y1="${y1}" 
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">Engine Enforcement: Capabilities, Testing, Controls, Guard and Review</title>
-  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. Testing points to Controls twice: a dashed Marsh arrow for the detection machinery it provides and a solid Sea arrow for the controls it implements, as a capability. A solid Sea arrow leads from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
+  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
   <defs>${marker('a-sea', c.sea)}${marker('a-marsh', c.marsh)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   ${box(X0, REVIEW.y, SPAN, REVIEW.h, 'Review', 22)}
   ${mid.join('\n  ')}
-  ${line(MID.xs[0] + MID.w, midY - 14, MID.xs[1], midY - 14, c.marsh, 'a-marsh', '6 4')}
-  ${line(MID.xs[0] + MID.w, midY + 14, MID.xs[1], midY + 14, c.sea, 'a-sea')}
+  ${line(MID.xs[0] + MID.w, midY, MID.xs[1], midY, c.marsh, 'a-marsh', '6 4')}
   ${line(MID.xs[2], midY, MID.xs[1] + MID.w, midY, c.sea, 'a-sea')}
   ${line(ctlX, MID.y + MID.h, ctlX, GUARD.y, c.sea, 'a-sea')}
   <rect x="${X0}" y="${GUARD.y}" width="${SPAN}" height="${GUARD.h}" fill="${c.brick}"/>

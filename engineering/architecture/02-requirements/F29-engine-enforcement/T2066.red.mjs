@@ -18,7 +18,8 @@ export function run() {
   const r = JSON.parse(m[1]);
   assert.equal(r.parent, "architecture/A105");
   assert.deepEqual(r.crosscutting, ["review"]);
-  assert.deepEqual(r.contributes, [{ from: "testing", to: "controls", kind: "detection" }, { from: "testing", to: "controls", kind: "implements" }, { from: "capabilities", to: "controls", kind: "implements" }]);
+  assert.deepEqual(r.contributes, [{ from: "testing", to: "controls", kind: "provides-engine" }, { from: "capabilities", to: "controls", kind: "implements" }]);
+  assert.equal(r["testing-is"], "capability", "Testing is one more capability and is not drawn as an implementer of its own");
   assert.deepEqual(r.wires, { from: "guard", to: "controls" });
   assert.deepEqual(r.stations, STATIONS);
   assert.deepEqual(r["branch-classes"], { integrating: ["collecting", "hotfixing", "wiring"] }, "Collecting, Hotfixing and Wiring are Integrating branches, not stations");
