@@ -18,12 +18,13 @@ export async function run() {
   assert.equal((src.match(/^export\b/gm) ?? []).length, 1, 'the script has not exactly one export');
   const { judgeDependencies } = await import(pathToFileURL(file).href);
   const { judgeRun } = await import(pathToFileURL(join(scripts, 'ratchet.mjs')).href);
-  const found = judgeDependencies({ complete: true, capabilities: ['a', 'b', 'c'], allowed: [], routes: [{ from: 'a', to: 'b' }] }).findings;
-  const same = judgeRun({ findings: found, baseline: ['a>b'], previous: ['a>b'] });
+  const found = judgeDependencies({ complete: true, capabilities: ['a', 'b', 'c'], allowed: [], routes: [{ from: 'a', to: 'b', via: 'v1' }] }).findings;
+  const same = judgeRun({ findings: found, baseline: ['a>b:v1'], previous: ['a>b:v1'] });
   assert.equal(same.verdict, 'PASS', 'a listed dependency fails the ratchet');
-  const grew = judgeRun({ findings: [...found, 'c>a'], baseline: ['a>b'], previous: ['a>b'] });
+  const second = judgeDependencies({ complete: true, capabilities: ['a', 'b', 'c'], allowed: [], routes: [{ from: 'a', to: 'b', via: 'v1' }, { from: 'a', to: 'b', via: 'v2' }] }).findings;
+  const grew = judgeRun({ findings: second, baseline: ['a>b:v1'], previous: ['a>b:v1'] });
   assert.equal(grew.verdict, 'FAIL', 'a new dependency passes the ratchet');
-  assert.deepEqual(grew.new, ['c>a']);
-  const shrunk = judgeRun({ findings: [], baseline: ['a>b'], previous: ['a>b'] });
-  assert.ok(shrunk.stale?.includes('a>b'), 'a removed dependency is not seen as a stale allowance');
+  assert.deepEqual(grew.new, ['a>b:v2'], 'a second route between a listed pair is not a new finding');
+  const shrunk = judgeRun({ findings: [], baseline: ['a>b:v1'], previous: ['a>b:v1'] });
+  assert.ok(shrunk.stale?.includes('a>b:v1'), 'a removed dependency is not seen as a stale allowance');
 }
