@@ -35,7 +35,7 @@ describe("hosting dependency successors", () => {
   it("hosting/T174 [hosting/F15] supersedes hosting/T83: the real package passes unchanged Release readiness with exact runtime versions, and withholding each required version refuses release", () => {
     const manifest = pkg();
     const required = {
-      "cross-spawn": "7.0.6", "es-module-lexer": "3.0.3",
+      "cross-spawn": "7.1.0", "es-module-lexer": "3.0.3",
       "graceful-fs": "4.2.11", "proper-lockfile": "4.1.2", "typescript": "5.9.3",
     };
     assert.deepEqual(manifest.dependencies, required);
