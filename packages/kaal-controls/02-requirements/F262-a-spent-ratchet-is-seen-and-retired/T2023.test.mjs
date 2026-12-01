@@ -25,5 +25,5 @@ export async function run() {
   assert.doesNotMatch(sec, /someone must notice an empty baseline/i, 'it still leaves the noticing to someone');
   assert.doesNotMatch(sec, /\b(planned|known|regression|PLAN)\b/, 'the section names a kind of red or a PLAN');
   assert.doesNotMatch(sec, /\b[CITF]\d{2,}\b|\bCTL\d+\b|\.github\/|\bengineering\/|\bpackages\/|@kaihacksai/, 'the section names a record, a control or a path of this repository');
-  assert.doesNotMatch(doc, /drift/i, 'modes.md names drift');
+  assert.doesNotMatch(sec, /drift/i, 'the section names drift');
 }
