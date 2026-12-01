@@ -2,7 +2,7 @@
 
 ## Provenance
 
-`origin/main` at `fcc036e0` (1 Dec), Node 22.23.4, `cargo` 1.97 and .NET SDK 8.0.134 (installed from `apt`) in the sandbox. The spikes: `engineering/testing/02-learnings/language-agnostic-behavioural-testing.md` on `kaal/testing/lang-agnostic-assessment`, and the spike material in the project files (`testing/language-agnostic-spike2.tgz`).
+`origin/main` at `04dbc08b` (1 Dec), Node 22.23.4, `cargo` 1.97 and .NET SDK 8.0.134 (installed from `apt`) in the sandbox. The spikes: `engineering/testing/02-learnings/language-agnostic-behavioural-testing.md` on `kaal/testing/lang-agnostic-assessment`, and the spike material in the project files (`testing/language-agnostic-spike2.tgz`).
 
 ## 1. What exists
 
