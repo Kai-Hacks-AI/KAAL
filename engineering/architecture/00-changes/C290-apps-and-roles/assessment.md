@@ -2,9 +2,9 @@
 
 The concept (C290): the Dispatcher initiates, the Inspector attests, the Approver consents. Everything below is KAAL's use today, kept out of the diagram.
 
-## The series of controls per app against what exists today
+## KAAL's realizations of the strategies today (illustrative)
 
-Each series states a workflow expectation; today's controls are one example of meeting it, read from the same code.
+Not universal sequences and not mandatory categories: this is what KAAL's own wiring does today, read from the same code, kept to show that the strategies can be realized. The CPO's one-at-a-time review decides what, if anything, is required.
 
 | App and fact | Where it exists today (example) |
 | --- | --- |

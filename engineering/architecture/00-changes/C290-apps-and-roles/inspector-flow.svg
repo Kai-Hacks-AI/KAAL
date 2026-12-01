@@ -1,32 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 964 150" width="1928" height="300" role="img" aria-labelledby="t d">
-  <title id="t">Inspector: Observation to Attest</title>
-  <desc id="d">The input Observation enters a frame labelled WORKFLOW EXPECTATION, where Controls do the judging, as a series in this order: DETECTIVE Controls establishing Authentic, then DETECTIVE Controls establishing Bound, then PREVENTIVE Controls establishing Once. The series ends in an ALLOW gate, a Brick diamond. The ALLOW leaves the frame and reaches the Inspector, a box labelled ACTS outside the frame, which then performs the act Attest. The Inspector is not a control: a control allows it to decide to act.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 234" width="1512" height="468" role="img" aria-labelledby="t d">
+  <title id="t">Inspector: the strategy Inspect</title>
+  <desc id="d">The input Observation enters a frame labelled WIRED BY THE CONSUMER, where the Controls judge. Their judgement ends in an ALLOW gate, a Brick diamond, which leaves the frame to the Inspector, a box labelled ACTS, which then performs the act Inspect through Hosting, a box below it labelled MECHANICS. A refusal, and UNKNOWN too, leave the diamond downward to a Brick box labelled No act. The Inspector is not a control: Controls judge, the Inspector acts.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
-  <rect width="964" height="150" fill="#f3ede2"/>
-  <rect x="170" y="20" width="474" height="110" fill="none" stroke="#3a4a52" stroke-width="1"/>
-  <text x="407" y="118" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">WORKFLOW EXPECTATION</text>
-  <rect x="20" y="51" width="110" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="75" y="73" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Observation</text>
-  <line x1="130" y1="73" x2="190" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="190" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="242" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DETECTIVE</text>
-  <text x="242" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Authentic</text>
-  <rect x="316" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="368" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DETECTIVE</text>
-  <text x="368" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Bound</text>
-  <rect x="442" y="45" width="104" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="494" y="59" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">PREVENTIVE</text>
-  <text x="494" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Once</text>
-  <line x1="294" y1="73" x2="316" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="420" y1="73" x2="442" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <line x1="546" y1="73" x2="568" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <path d="M596 45 L624 73 L596 101 L568 73 Z" fill="#8d3a2c"/>
-  <text x="596" y="75" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ALLOW</text>
-  <line x1="624" y1="73" x2="684" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="684" y="31" width="120" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="744" y="47" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ACTS</text>
-  <text x="744" y="81" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Inspector</text>
-  <line x1="804" y1="73" x2="844" y2="73" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
-  <rect x="844" y="51" width="100" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
-  <text x="894" y="73" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Attest</text>
+  <rect width="756" height="234" fill="#f3ede2"/>
+  <rect x="170" y="14" width="266" height="112" fill="none" stroke="#3a4a52" stroke-width="1"/>
+  <text x="303" y="25" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">WIRED BY THE CONSUMER</text>
+  <rect x="20" y="48" width="110" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="75" y="70" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Observation</text>
+  <line x1="130" y1="70" x2="190" y2="70" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="190" y="42" width="130" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="255" y="56" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CONTROLS</text>
+  <text x="255" y="78" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#16130f">Judge</text>
+  <line x1="320" y1="70" x2="360" y2="70" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <path d="M388 42 L416 70 L388 98 L360 70 Z" fill="#8d3a2c"/>
+  <text x="388" y="72" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ALLOW</text>
+  <line x1="416" y1="70" x2="476" y2="70" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="476" y="28" width="120" height="84" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="536" y="44" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ACTS</text>
+  <text x="536" y="78" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Inspector</text>
+  <line x1="596" y1="70" x2="636" y2="70" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="636" y="48" width="100" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="686" y="70" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Inspect</text>
+  <line x1="388" y1="98" x2="388" y2="164" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="313" y="164" width="150" height="50" fill="#8d3a2c" stroke="#3a4a52" stroke-width="1"/>
+  <text x="388" y="179" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">REFUSE · UNKNOWN</text>
+  <text x="388" y="200" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#f3ede2">No act</text>
+  <line x1="536" y1="112" x2="536" y2="164" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="476" y="164" width="120" height="50" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="536" y="179" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">MECHANICS</text>
+  <text x="536" y="200" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Hosting</text>
 </svg>

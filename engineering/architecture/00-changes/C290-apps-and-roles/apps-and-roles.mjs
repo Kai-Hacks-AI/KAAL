@@ -25,7 +25,7 @@ const FULL = 3 * COL.w + 2 * COL.gap;   // 642, the width of the row
 // Kind of authority and kind of act. The acts are platform-neutral (approve work, attest work, dispatch work); every GitHub mechanic is Hosting's. The three jobs are disjoint: no act belongs to two apps (A230 relations, T2094).
 const APPS = [
   { name: 'Approver', authority: 'CONSENTS', act: 'approves work' },
-  { name: 'Inspector', authority: 'ATTESTS', act: 'attests work' },
+  { name: 'Inspector', authority: 'ATTESTS', act: 'inspects work' },
   { name: 'Dispatcher', authority: 'INITIATES', act: 'dispatches work' },
 ].map((a, i) => ({ ...a, x: X0 + i * (COL.w + COL.gap) }));
 
@@ -41,7 +41,7 @@ const marker = (id, fill) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" re
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and approves work, the Inspector ATTESTS and attests work, the Dispatcher INITIATES and dispatches work. Across the top, a band labelled WIRING and named Consumer, with an arrow down to a band labelled GOVERNANCE and named Controls, which has an arrow down to each app: an app acts only when its controls give the go, and the consumer wires the controls up. Each app carries a bottom label WORKFLOW PER CONTEXT and an arrow down to a band labelled MECHANICS and named Hosting: an app uses mechanics only through Hosting. Below the apps, a band labelled PRINCIPLE reads: No act belongs to two apps.</desc>
+  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and approves work, the Inspector ATTESTS and inspects work, the Dispatcher INITIATES and dispatches work. Across the top, a band labelled WIRING and named Consumer, with an arrow down to a band labelled GOVERNANCE and named Controls, which has an arrow down to each app: an app acts only when its controls give the go, and the consumer wires the controls up. Each app carries a bottom label WORKFLOW PER CONTEXT and an arrow down to a band labelled MECHANICS and named Hosting: an app uses mechanics only through Hosting. Below the apps, a band labelled PRINCIPLE reads: No act belongs to two apps.</desc>
   <defs>${marker('a-sea', c.sea)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   ${band(CONSUMER.y, CONSUMER.h, 'WIRING', 'Consumer', c['paper-warm'])}

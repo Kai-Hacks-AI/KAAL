@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 508" width="1440" height="1016" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and approves work, the Inspector ATTESTS and attests work, the Dispatcher INITIATES and dispatches work. Across the top, a band labelled WIRING and named Consumer, with an arrow down to a band labelled GOVERNANCE and named Controls, which has an arrow down to each app: an app acts only when its controls give the go, and the consumer wires the controls up. Each app carries a bottom label WORKFLOW PER CONTEXT and an arrow down to a band labelled MECHANICS and named Hosting: an app uses mechanics only through Hosting. Below the apps, a band labelled PRINCIPLE reads: No act belongs to two apps.</desc>
+  <desc id="d">Three equal app boxes in a row, in the order of the mnemonic: Approver, Inspector, Dispatcher. Each carries a centred authority label above its name and a short act below it: the Approver CONSENTS and approves work, the Inspector ATTESTS and inspects work, the Dispatcher INITIATES and dispatches work. Across the top, a band labelled WIRING and named Consumer, with an arrow down to a band labelled GOVERNANCE and named Controls, which has an arrow down to each app: an app acts only when its controls give the go, and the consumer wires the controls up. Each app carries a bottom label WORKFLOW PER CONTEXT and an arrow down to a band labelled MECHANICS and named Hosting: an app uses mechanics only through Hosting. Below the apps, a band labelled PRINCIPLE reads: No act belongs to two apps.</desc>
   <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
   <rect width="720" height="508" fill="#f3ede2"/>
   <rect x="39" y="24" width="642" height="52" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
@@ -22,7 +22,7 @@
   <rect x="260" y="188" width="200" height="132" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
   <text x="360" y="205" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ATTESTS</text>
   <text x="360" y="244" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="24" font-weight="400" fill="#16130f">Inspector</text>
-  <text x="360" y="278" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">attests work</text>
+  <text x="360" y="278" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="400" fill="#5b5246">inspects work</text>
   <text x="360" y="306" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">WORKFLOW PER CONTEXT</text>
   <line x1="360" y1="320" x2="360" y2="348" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
 

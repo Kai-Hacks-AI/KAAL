@@ -11,7 +11,7 @@ export function run() {
   assert.deepEqual(r.apps.map((a) => a.app), ["approver", "inspector", "dispatcher"], "exactly the three AID apps in mnemonic order; no Publisher and no Promoter");
   const by = Object.fromEntries(r.apps.map((a) => [a.app, a]));
   assert.deepEqual([by.approver.authority, by.inspector.authority, by.dispatcher.authority], ["consent", "attestation", "initiation"]);
-  assert.deepEqual([by.approver.act, by.inspector.act, by.dispatcher.act], ["approves-work", "attests-work", "dispatches-work"]);
+  assert.deepEqual([by.approver.act, by.inspector.act, by.dispatcher.act], ["approves-work", "inspects-work", "dispatches-work"]);
   assert.equal(r["wired-by"], "consumer", "the app is clean on its own; a consumer wires it up");
   assert.equal(r["uses-mechanics-through"], "hosting", "an app uses mechanics only through Hosting");
   assert.deepEqual(r.strategy, { per: "scope", scope: "check" }, "a strategy based on its scope, the check");
