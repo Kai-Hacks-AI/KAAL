@@ -1,4 +1,4 @@
-// Case architecture/T2076 tests: architecture/F29
+// Case architecture/T2085 tests: architecture/F30
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,13 +10,13 @@ const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return
 const svg = (d, f, n) => { assert.ok(existsSync(d + f), n + " diagram does not exist"); return readFileSync(d + f, "utf8"); };
 const STRATS = { ratchet: ["Findings", [["DETECTIVE", "Found"], ["PREVENTIVE", "Not new"], ["PREVENTIVE", "Shrinks"]]], drift: ["Live state", [["DETECTIVE", "Pinned"], ["DETECTIVE", "Current"], ["PREVENTIVE", "Held"]]], "merge-route": ["Route asked", [["DETECTIVE", "Kind"], ["PREVENTIVE", "Allowed"]]], "trusted-steps": ["Steps", [["DETECTIVE", "Complete"], ["DETECTIVE", "Declared"], ["PREVENTIVE", "Trusted"]]] };
 void rel, walk, svg, STRATS;
-export const id = 'architecture/T2076';
-export const tests = ['architecture/F29'];
-export const title = 'the README embeds each control-flow SVG once, in order A109 then A110, after A108 when present';
+export const id = 'architecture/T2085';
+export const tests = ['architecture/F30'];
+export const title = 'the generators read colours and type from khai-cvi: no colour literal, one copy of each SVG and generator';
 export function run() {
-  assert.ok(existsSync(ARCH + "README.md"), "engineering/architecture/README.md does not exist");
-  const r = readFileSync(ARCH + "README.md", "utf8"), pos = [];
-  for (const f of ["A109-control-flow/control-flow", ...Object.keys(STRATS).map((k) => "A110-strategy-flows/" + k + "-flow")]) { const m = [...r.matchAll(new RegExp("!\\[[^\\]]*\\]\\(03-architecture/" + f.replace("/", "-?[^)]*/") + "\\.svg\\)", "g"))]; assert.equal(m.length, 1, f + " embedded once"); pos.push(m[0].index); }
-  assert.deepEqual(pos, pos.slice().sort((a, b) => a - b), "order A109 then A110");
-  const a108 = r.search(/A108/); if (a108 >= 0) assert.ok(a108 < pos[0], "A108 precedes A109");
+  const files = walk(ARCH).filter((p) => /(control-flow|strategy-flow)\.mjs$|-flow\.svg$|control-flow\.svg$/.test(p) && !p.includes("00-changes"));
+  assert.ok(existsSync(A109 + "control-flow.mjs") && existsSync(A110 + "strategy-flow.mjs"), "generators beside A109 and A110");
+  for (const g of [A109 + "control-flow.mjs", A110 + "strategy-flow.mjs"]) assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(readFileSync(g, "utf8")), g + " holds a colour literal");
+  assert.equal(files.length, 7, "each of five SVGs and two generators exists once");
+  assert.ok(!walk(ARCH).some((p) => p.includes("00-changes") && /-flow\.(svg|mjs)$/.test(p)), "no draft copy left in a Change folder");
 }

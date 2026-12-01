@@ -1,4 +1,4 @@
-// Case architecture/T2075 tests: architecture/F29
+// Case architecture/T2082 tests: architecture/F30
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,13 +10,11 @@ const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return
 const svg = (d, f, n) => { assert.ok(existsSync(d + f), n + " diagram does not exist"); return readFileSync(d + f, "utf8"); };
 const STRATS = { ratchet: ["Findings", [["DETECTIVE", "Found"], ["PREVENTIVE", "Not new"], ["PREVENTIVE", "Shrinks"]]], drift: ["Live state", [["DETECTIVE", "Pinned"], ["DETECTIVE", "Current"], ["PREVENTIVE", "Held"]]], "merge-route": ["Route asked", [["DETECTIVE", "Kind"], ["PREVENTIVE", "Allowed"]]], "trusted-steps": ["Steps", [["DETECTIVE", "Complete"], ["DETECTIVE", "Declared"], ["PREVENTIVE", "Trusted"]]] };
 void rel, walk, svg, STRATS;
-export const id = 'architecture/T2075';
-export const tests = ['architecture/F29'];
-export const title = 'the generators read colours and type from khai-cvi: no colour literal, one copy of each SVG and generator';
+export const id = 'architecture/T2082';
+export const tests = ['architecture/F30'];
+export const title = 'the control-flow SVG shows the four types and a Change loop and names no other KAAL element';
 export function run() {
-  const files = walk(ARCH).filter((p) => /(control-flow|strategy-flow)\.mjs$|-flow\.svg$|control-flow\.svg$/.test(p) && !p.includes("00-changes"));
-  assert.ok(existsSync(A109 + "control-flow.mjs") && existsSync(A110 + "strategy-flow.mjs"), "generators beside A109 and A110");
-  for (const g of [A109 + "control-flow.mjs", A110 + "strategy-flow.mjs"]) assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(readFileSync(g, "utf8")), g + " holds a colour literal");
-  assert.equal(files.length, 7, "each of five SVGs and two generators exists once");
-  assert.ok(!walk(ARCH).some((p) => p.includes("00-changes") && /-flow\.(svg|mjs)$/.test(p)), "no draft copy left in a Change folder");
+  const s = svg(A109, "control-flow.svg", "architecture/A109");
+  for (const w of ["DIRECTIVE", "PREVENTIVE", "DETECTIVE", "CORRECTIVE", "Change", "Finding"]) assert.ok(s.includes(">" + w + "<"), w);
+  assert.ok(!/(Ratchet|Guard|Testing|Hosting|Dispatcher|Approver|Inspector|Promot)/i.test(s), "no other KAAL detail");
 }

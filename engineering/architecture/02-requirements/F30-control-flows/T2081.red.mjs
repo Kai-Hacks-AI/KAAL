@@ -1,4 +1,4 @@
-// Case architecture/T2071 tests: architecture/F29
+// Case architecture/T2081 tests: architecture/F30
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,8 +10,8 @@ const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return
 const svg = (d, f, n) => { assert.ok(existsSync(d + f), n + " diagram does not exist"); return readFileSync(d + f, "utf8"); };
 const STRATS = { ratchet: ["Findings", [["DETECTIVE", "Found"], ["PREVENTIVE", "Not new"], ["PREVENTIVE", "Shrinks"]]], drift: ["Live state", [["DETECTIVE", "Pinned"], ["DETECTIVE", "Current"], ["PREVENTIVE", "Held"]]], "merge-route": ["Route asked", [["DETECTIVE", "Kind"], ["PREVENTIVE", "Allowed"]]], "trusted-steps": ["Steps", [["DETECTIVE", "Complete"], ["DETECTIVE", "Declared"], ["PREVENTIVE", "Trusted"]]] };
 void rel, walk, svg, STRATS;
-export const id = 'architecture/T2071';
-export const tests = ['architecture/F29'];
+export const id = 'architecture/T2081';
+export const tests = ['architecture/F30'];
 export const title = 'A109 states the four Control types, directive including documentation, AGENTS.md and SKILL.md, and a corrective Change returning to the Change';
 export function run() {
   const r = rel(A109, "A109.md", "architecture/A109");
