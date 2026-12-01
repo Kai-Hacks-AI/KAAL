@@ -32,6 +32,9 @@ export function run() {
   assert.ok(f.flow['observed-after-act'].includes('stationary') && f.members.includes('stationary'), 'Stationary stays in the candidate set');
   assert.equal(f.stitches.length, f.flow.steps.length - 1, 'one stitch between each pair of steps');
   f.stitches.forEach((x, i) => { assert.deepEqual(x.between, [f.flow.steps[i], f.flow.steps[i + 1]]); for (const k of ['action', 'handover', 'evidence']) assert.ok(x[k], `stitch ${i}: ${k} is named`); });
+  assert.deepEqual(f.outcomes, ['never-dispatched', 'dispatched-open', 'executed', 'closed-unsuccessfully']);
+  assert.equal(f['retry-after-closed-unsuccessfully'], 'no-act');
+  assert.deepEqual(f.members, ['ready', 'accept', 'insert', 'stationary', 'executed'], 'no Control was added to the candidate set');
   assert.deepEqual(r.performer, ['human', 'agent', 'program']);
   assert.equal(JSON.stringify(r).match(/github|pull-request|check-run|promotion|sync|collector/i), null, 'the record names a platform or a KAAL object');
 }
