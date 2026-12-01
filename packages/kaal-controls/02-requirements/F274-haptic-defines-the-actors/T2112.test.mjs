@@ -10,7 +10,8 @@ export const tests = ['controls/F274'];
 export const title = 'A233 keeps the original HAPTIC definition (the ladder Human < Agent < Program, ordering determinism) and its origin commit exists in the repository history';
 export function run() {
   const r = JSON.parse(/```json relations\n([\s\S]*?)\n```/.exec(readFileSync(join(pkg, '03-architecture/A233-haptic-definition/A233.md'), 'utf8'))[1]);
-  assert.equal(r.mnemonic, 'Humans Agents Programs To Improve Control');
+  assert.equal(r.mnemonic, 'Human < Agent < Program To Improve Controls');
+  assert.equal(r.origin.text, r.mnemonic, 'the mnemonic differs from the October original');
   assert.deepEqual(r.origin.ladder, ['human', 'agent', 'program']);
   assert.equal(r.origin.orders, 'determinism');
   assert.deepEqual(r.origin.ladder, r.kinds, 'the actors are not the original ladder');
