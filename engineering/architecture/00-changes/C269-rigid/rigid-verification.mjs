@@ -1,63 +1,68 @@
-// Generates rigid-verification.svg. Every colour and typeface is read from the
+// Generates rigid-verification.svg. Colours and type families are read from the
 // @kaihacksai/khai-cvi package (tokens.json); nothing is copied into KAAL.
-// Geometry is in a 400 x 302 grid (proportions, not a required resolution):
-// two columns (x 25 and 220), three rows (tops 20, 112, 204), ordinary boxes
-// 155 x 52, Test Case 155 x 144 spanning the first two rows, gaps of 40.
+// Geometry and type sizes are in a 400 x 302 grid (proportions, not a required
+// resolution): two columns (x 25, 220), three rows (tops 20, 112, 204), ordinary
+// boxes 155 x 52, Test Case 155 x 144 spanning two rows, gaps of 40.
 // Usage: node rigid-verification.mjs <path-to-khai-cvi-package> > rigid-verification.svg
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const dir = process.argv[2];
 if (!dir) { console.error('usage: node rigid-verification.mjs <khai-cvi package dir>'); process.exit(2); }
 const t = JSON.parse(readFileSync(join(dir, 'tokens.json'), 'utf8'));
-const c = t.color, f = t['font-family'], fs = t['font-size'];
+const c = t.color, f = t['font-family'];
 const stack = (a) => a.map((n) => (n.includes(' ') ? `'${n}'` : n)).join(', ');
-const display = stack(f.display), mono = stack(f.mono);
+const display = stack(f.display), body = stack(f.body), mono = stack(f.mono);
 
-const S = 3.25;                                   // rendered pixels per grid unit
-const px = (token, k = 1) => +((parseFloat(token) * k) / S).toFixed(3);
+const OUT = 3.25;                                  // output pixels per grid unit
 const V = { w: 400, h: 302 };
 const L = 25, Rx = 220, BW = 155, BH = 52, rows = [20, 112, 204];
 const TC = { x: L, y: rows[0], w: BW, h: 144 };
-const box = { intent: { x: Rx, y: rows[0] }, req: { x: Rx, y: rows[1] }, arch: { x: Rx, y: rows[2] }, defect: { x: L, y: rows[2] } };
-const sw = 1.5 / S;
+const boxes = { intent: [Rx, rows[0]], req: [Rx, rows[1]], arch: [Rx, rows[2]], defect: [L, rows[2]] };
 
-const label = (x, y, text, fill) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${mono}" font-size="${px(fs.label, 1.3)}" letter-spacing="${px('2.4px')}" fill="${fill}">${text}</text>`;
-const name = (x, y, text, fill) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${display}" font-size="${px(fs.heading)}" font-weight="${t['font-weight']['display-min']}" fill="${fill}">${text}</text>`;
-const card = (b, n, tag) => `
-  <rect x="${b.x}" y="${b.y}" width="${BW}" height="${BH}" rx="${1 / S * 3}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="${sw}"/>
-  ${name(b.x + BW / 2, b.y + 25, n, c.ink)}
-  ${label(b.x + BW / 2, b.y + 40, tag, c['ink-soft'])}`;
-const struct = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.sea}" stroke-width="${2 / S}" marker-end="url(#a-struct)"/>`;
-const verify = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.marsh}" stroke-width="${2 / S}" stroke-dasharray="${8 / S} ${6 / S}" marker-end="url(#a-verify)"/>`;
-const mk = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${16 / S}" markerHeight="${16 / S}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
+const text = (x, y, s, fam, size, fill, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam}" font-size="${size}" ${extra} fill="${fill}">${s}</text>`;
+const card = ([x, y], name, tag) => `
+  <rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="2" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>
+  ${text(x + BW / 2, y + 17, tag, mono, 8.5, c['ink-soft'], 'letter-spacing="1"')}
+  ${text(x + BW / 2, y + 36, name, display, 16, c.ink, `font-weight="${t['font-weight']['display-min']}"`)}`;
+const struct = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-struct)"/>`;
+const verify = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.marsh}" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a-verify)"/>`;
+const mk = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
 const cx = Rx + BW / 2, tcx = L + BW / 2;
-const ly = 284;
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V.w} ${V.h}" width="${V.w * S}" height="${V.h * S}" role="img" aria-labelledby="t d">
+// Legend: both entries centred as one group (sample + gap + label, entry gap, sample + gap + label).
+const SAMPLE = 20, GAP = 6, ENTRY_GAP = 24, LS = 11, ly = 290;
+const entries = [['Structure: traces', 'struct'], ['Verification: tests', 'verify']];
+const approx = (s) => s.length * LS * 0.445;       // Source Serif 4 average advance, measured from the package font (0.437 to 0.454 em)
+const widths = entries.map(([s]) => SAMPLE + GAP + approx(s));
+let x = (V.w - (widths[0] + ENTRY_GAP + widths[1])) / 2;
+const legend = entries.map(([s, k], i) => {
+  const sample = (k === 'struct' ? struct : verify)(+x.toFixed(2), ly - 3.5, +(x + SAMPLE).toFixed(2), ly - 3.5);
+  const label = `<text x="${(x + SAMPLE + GAP).toFixed(2)}" y="${ly}" font-family="${body}" font-size="${LS}" fill="${c['ink-soft']}">${s}</text>`;
+  x += widths[i] + ENTRY_GAP;
+  return sample + label;
+}).join('\n  ');
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V.w} ${V.h}" width="${V.w * OUT}" height="${V.h * OUT}" role="img" aria-labelledby="t d">
   <title id="t">RIGID verification model</title>
   <desc id="d">A Test Case verifies Intent, Requirements, Architecture and Defect. Requirements trace to Intent, Architecture traces to Requirements, and Architecture traces to Defect.</desc>
   <defs>${mk('a-verify', c.marsh)}${mk('a-struct', c.sea)}</defs>
   <rect width="${V.w}" height="${V.h}" fill="${c.paper}"/>
-  <rect x="${TC.x}" y="${TC.y}" width="${TC.w}" height="${TC.h}" rx="${3 / S}" fill="${c.brick}" stroke="${c.brick}" stroke-width="${sw}"/>
-  ${name(TC.x + TC.w / 2, TC.y + TC.h / 2 + 2, 'Test Case', c.paper)}
-  ${label(TC.x + TC.w / 2, TC.y + TC.h / 2 + 17, 'VERIFIES', c.paper)}
-  ${card(box.intent, 'Intent', 'WHY')}
-  ${card(box.req, 'Requirements', 'WHAT')}
-  ${card(box.arch, 'Architecture', 'WHERE')}
-  ${card(box.defect, 'Defect', 'WHAT NOT')}
-  ${verify(TC.x + TC.w, rows[0] + BH / 2, Rx, rows[0] + BH / 2)}
-  ${verify(TC.x + TC.w, rows[1] + BH / 2, Rx, rows[1] + BH / 2)}
-  ${verify(TC.x + TC.w, TC.y + TC.h, Rx, rows[2])}
+  <rect x="${TC.x}" y="${TC.y}" width="${TC.w}" height="${TC.h}" rx="2" fill="${c.brick}" stroke="${c.brick}" stroke-width="1"/>
+  ${text(tcx, 83, 'VERIFIES', mono, 9, c.paper, 'letter-spacing="1"')}
+  ${text(tcx, 103, 'Test Case', display, 18, c.paper, `font-weight="${t['font-weight']['display-min']}"`)}
+  ${card(boxes.intent, 'Intent', 'WHY')}
+  ${card(boxes.req, 'Requirements', 'WHAT')}
+  ${card(boxes.arch, 'Architecture', 'WHERE')}
+  ${card(boxes.defect, 'Defect', 'WHAT NOT')}
+  ${verify(L + BW, rows[0] + BH / 2, Rx, rows[0] + BH / 2)}
+  ${verify(L + BW, rows[1] + BH / 2, Rx, rows[1] + BH / 2)}
+  ${verify(L + BW, TC.y + TC.h, Rx, rows[2])}
   ${verify(tcx, TC.y + TC.h, tcx, rows[2])}
   ${struct(cx, rows[1], cx, rows[0] + BH)}
   ${struct(cx, rows[2], cx, rows[1] + BH)}
   ${struct(Rx, rows[2] + BH / 2, L + BW, rows[2] + BH / 2)}
-  <g font-family="${mono}" font-size="${px(fs.label, 1.45)}" letter-spacing="${px('1.8px')}" fill="${c['ink-soft']}">
-    <line x1="${L}" y1="${ly}" x2="${L + 18}" y2="${ly}" stroke="${c.sea}" stroke-width="${2 / S}" marker-end="url(#a-struct)"/>
-    <text x="${L + 24}" y="${ly + 1.6}">STRUCTURE: TRACES</text>
-    <line x1="${Rx - 30}" y1="${ly}" x2="${Rx - 12}" y2="${ly}" stroke="${c.marsh}" stroke-width="${2 / S}" stroke-dasharray="${8 / S} ${6 / S}" marker-end="url(#a-verify)"/>
-    <text x="${Rx - 6}" y="${ly + 1.6}">VERIFICATION: TESTS</text>
-  </g>
+  <line x1="25" y1="269" x2="375" y2="269" stroke="${c.rule}" stroke-width="1"/>
+  ${legend}
 </svg>
 `;
 process.stdout.write(svg);
