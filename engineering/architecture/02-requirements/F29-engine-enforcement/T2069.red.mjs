@@ -28,6 +28,6 @@ export function run() {
   const st = readFileSync(fileURLToPath(new URL("../../../../packages/kaal-engineering/13-source/controls/stations.mjs", import.meta.url)), "utf8");
   for (const n of STATIONS) assert.ok(st.includes(`'${n}'`), `${n} is a station of this repository`);
   for (const n of ["Collecting", "Hotfixing", "Wiring"]) assert.ok(!ts.some((x) => x.s === n), `${n} is an Integrating branch, not a station box`);
-  const gen = readFileSync(fileURLToPath(new URL("../../00-changes/C280-engine-enforcement/engine-enforcement.mjs", import.meta.url)), "utf8").replace(/^\/\/.*$/gm, "");
+  const gen = readFileSync(fileURLToPath(new URL("../../03-architecture/A108-engine-enforcement/engine-enforcement.mjs", import.meta.url)), "utf8").replace(/^\/\/.*$/gm, "");
   assert.match(gen, /khai-cvi|tokens\.json/); assert.ok(!/#[0-9a-fA-F]{6}\b/.test(gen), "the generator copies no colour");
 }
