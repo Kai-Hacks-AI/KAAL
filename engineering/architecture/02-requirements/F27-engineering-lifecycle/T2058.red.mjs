@@ -40,5 +40,6 @@ export function run() {
   assert.ok(refine[1] < Math.max(...fb[0].map((q) => q[1])) && correct[1] < Math.max(...fb[1].map((q) => q[1])), "Refine and Correct above their segments");
   assert.ok(amend[1] > Math.min(...fb[2].map((q) => q[1])), "Amend below its segment");
   assert.ok(!/<(h1|tspan)\b/.test(svg), "no headline");
-  assert.ok(!/CTL\d|\bC\d{2,}\b|#\d+|kaal\/|hotfix\/|wire\/|PR\b/.test(svg), "nothing operational in the conceptual diagram");
+  const words = [...svg.matchAll(/>([^<]+)</g)].map((m) => m[1]).join(" ");
+  assert.ok(!/CTL\d|\bC\d{2,}\b|#\d+|kaal\/|hotfix\/|wire\/|\bPRs?\b/.test(words), "nothing operational in the conceptual diagram");
 }
