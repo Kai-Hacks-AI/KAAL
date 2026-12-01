@@ -21,9 +21,12 @@ const ST = { y: 390, h: 60, w: 147, gap: 18 };                        // four eq
 // Collecting, Hotfixing and Wiring are branch classes of Integrating (kaal/**, hotfix/**, wire/**), not stations of their own.
 const STATIONS = ['Developing', 'Integrating', 'Promoting', 'Publishing'];
 
-const box = (x, y, w, h, s, size) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>
-  <text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="${size}" font-weight="${W}" fill="${c.ink}">${s}</text>`;
-const mid = ['Testing', 'Controls', 'Capabilities'].map((s, i) => box(MID.xs[i], MID.y, MID.w, MID.h, s, 22));
+// A box with its name; with a contextual label (mono, centred) above the name when one is given.
+const label = (x, y, w, h, s, fill) => `<text x="${x + w / 2}" y="${y + (h < 70 ? 12 : 17)}" text-anchor="middle" dominant-baseline="central" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="${fill}">${s}</text>`;
+const name = (x, y, w, h, s, size, fill, dy) => `<text x="${x + w / 2}" y="${y + h / 2 + dy}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="${size}" font-weight="${W}" fill="${fill}">${s}</text>`;
+const box = (x, y, w, h, s, size, ctx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c['paper-warm']}" stroke="${c.sea}" stroke-width="1"/>
+  ${ctx ? label(x, y, w, h, ctx, c['ink-soft']) + '\n  ' : ''}${name(x, y, w, h, s, size, c.ink, ctx ? (h < 70 ? 11 : 8) : 0)}`;
+const mid = [['Testing', 'VERIFICATION'], ['Controls', 'GOVERNANCE'], ['Capabilities', 'OWNERSHIP']].map(([s, ctx], i) => box(MID.xs[i], MID.y, MID.w, MID.h, s, 22, ctx));
 const midY = MID.y + MID.h / 2;
 const ctlX = MID.xs[1] + MID.w / 2;
 const stations = STATIONS.map((s, i) => ({ s, x: X0 + i * (ST.w + ST.gap) }));
@@ -33,17 +36,17 @@ const line = (x1, y1, x2, y2, stroke, id, dash) => `<line x1="${x1}" y1="${y1}" 
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">Engine Enforcement: Capabilities, Testing, Controls, Guard and Review</title>
-  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and carries the label ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
+  <desc id="d">Review spans the top of the diagram. Below it, three equal boxes: Testing, Controls and Capabilities. A dashed Marsh arrow leads from Testing to Controls and a solid Sea arrow from Capabilities to Controls. Controls points down to Guard, a Brick band that spans the diagram and is labelled ENGINE ENFORCEMENT. Each of Review, Testing, Controls, Capabilities and Guard carries a centred contextual label above its name: VALIDATION, VERIFICATION, GOVERNANCE, OWNERSHIP and ENGINE ENFORCEMENT. Below Guard, four equal station boxes, each connected from Guard: Developing, Integrating, Promoting and Publishing.</desc>
   <defs>${marker('a-sea', c.sea)}${marker('a-marsh', c.marsh)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
-  ${box(X0, REVIEW.y, SPAN, REVIEW.h, 'Review', 22)}
+  ${box(X0, REVIEW.y, SPAN, REVIEW.h, 'Review', 22, 'VALIDATION')}
   ${mid.join('\n  ')}
   ${line(MID.xs[0] + MID.w, midY, MID.xs[1], midY, c.marsh, 'a-marsh', '6 4')}
   ${line(MID.xs[2], midY, MID.xs[1] + MID.w, midY, c.sea, 'a-sea')}
   ${line(ctlX, MID.y + MID.h, ctlX, GUARD.y, c.sea, 'a-sea')}
   <rect x="${X0}" y="${GUARD.y}" width="${SPAN}" height="${GUARD.h}" fill="${c.brick}"/>
-  <text x="${X0 + SPAN / 2}" y="${GUARD.y + GUARD.h / 2}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="22" font-weight="${W}" fill="${c.paper}">Guard</text>
-  <text x="${X0 + 14}" y="${GUARD.y + 16}" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="${c.paper}">ENGINE ENFORCEMENT</text>
+  ${name(X0, GUARD.y, SPAN, GUARD.h, 'Guard', 22, c.paper, 11)}
+  ${label(X0, GUARD.y, SPAN, GUARD.h, 'ENGINE ENFORCEMENT', c.paper)}
   ${stations.map(({ x }) => line(x + ST.w / 2, GUARD.y + GUARD.h, x + ST.w / 2, ST.y, c.sea, 'a-sea')).join('\n  ')}
   ${stations.map(({ x, s }) => box(x, ST.y, ST.w, ST.h, s, 20)).join('\n  ')}
 </svg>

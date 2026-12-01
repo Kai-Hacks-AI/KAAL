@@ -11,15 +11,20 @@ function lines(s) { return [...s.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2=
 const STATIONS = ["Developing", "Integrating", "Promoting", "Publishing"];
 export const id = 'architecture/T2069';
 export const tests = ['architecture/F29'];
-export const title = 'Guard is a Brick band labelled ENGINE ENFORCEMENT, the stations are the repository stations, colours and fonts come from khai-cvi, and nothing else is drawn';
+export const title = 'Guard is a Brick band labelled ENGINE ENFORCEMENT and each named box carries its centred contextual label, the stations are the repository stations, colours and fonts come from khai-cvi, and nothing else is drawn';
 export function run() {
   const s = svg(), rs = rects(s), ts = texts(s);
   const g = rs.find((r) => r.fill === "#8d3a2c"); assert.ok(g, "Guard is Brick"); near(g.w, 642, "span");
   assert.equal(rs.filter((r) => r.fill === "#8d3a2c").length, 1, "Brick once");
   const gt = ts.find((x) => x.s === "Guard"); assert.match(gt.font, /^Newsreader/); assert.equal(gt.fill, "#f3ede2", "Paper");
-  const lab = ts.find((x) => x.s === "ENGINE ENFORCEMENT"); assert.ok(lab, "contextual label"); assert.match(lab.font, /^'?IBM Plex Mono/); assert.equal(lab.fill, "#f3ede2");
-  assert.ok(lab.x > g.x && lab.x < g.x + g.w && lab.y > g.y && lab.y < g.y + g.h, "label on the Guard band");
-  assert.deepEqual(ts.map((x) => x.s).sort(), ["Review", "Testing", "Controls", "Capabilities", "Guard", "ENGINE ENFORCEMENT", ...STATIONS].sort(), "no other label: no control type, strategy, Ratchet, Drift, library or mechanism");
+  const CTX = [["Review", "VALIDATION"], ["Testing", "VERIFICATION"], ["Controls", "GOVERNANCE"], ["Capabilities", "OWNERSHIP"], ["Guard", "ENGINE ENFORCEMENT"]];
+  for (const [n, l] of CTX) {
+    const nm = ts.find((x) => x.s === n), lab = ts.find((x) => x.s === l); assert.ok(lab, `contextual label ${l}`);
+    assert.match(lab.font, /^'?IBM Plex Mono/); assert.equal(lab.fill, n === "Guard" ? "#f3ede2" : "#5b5246", "Paper on Guard, Ink-soft elsewhere");
+    near(lab.x, nm.x, `${l} centred on ${n}`); assert.ok(lab.y < nm.y - 8, `${l} above ${n}`);
+    const r = rs.find((q) => nm.x > q.x && nm.x < q.x + q.w && nm.y > q.y && nm.y < q.y + q.h); assert.ok(lab.y > r.y && lab.y < nm.y, `${l} inside the ${n} box`);
+  }
+  assert.deepEqual(ts.map((x) => x.s).sort(), ["Review", "Testing", "Controls", "Capabilities", "Guard", "VALIDATION", "VERIFICATION", "GOVERNANCE", "OWNERSHIP", "ENGINE ENFORCEMENT", ...STATIONS].sort(), "no other label: no control type, strategy, Ratchet, Drift, library or mechanism");
   const st = readFileSync(fileURLToPath(new URL("../../../../packages/kaal-engineering/13-source/controls/stations.mjs", import.meta.url)), "utf8");
   for (const n of STATIONS) assert.ok(st.includes(`'${n}'`), `${n} is a station of this repository`);
   for (const n of ["Collecting", "Hotfixing", "Wiring"]) assert.ok(!ts.some((x) => x.s === n), `${n} is an Integrating branch, not a station box`);

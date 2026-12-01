@@ -11,17 +11,18 @@ function lines(s) { return [...s.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2=
 const STATIONS = ["Developing", "Integrating", "Promoting", "Publishing"];
 export const id = 'architecture/T2066';
 export const tests = ['architecture/F29'];
-export const title = 'A108 is subordinate to A105 and states the Engine Enforcement relations without package dependencies';
+export const title = 'A108 is subordinate to A105 and states the Engine Enforcement consumer model, conceptual stations and relations without package dependencies';
 export function run() {
   assert.ok(existsSync(DIR + "A108.md"), "architecture/A108 does not exist");
   const m = /```json relations\r?\n([\s\S]*?)```/.exec(readFileSync(DIR + "A108.md", "utf8")); assert.ok(m, "no relations block");
   const r = JSON.parse(m[1]);
   assert.equal(r.parent, "architecture/A105");
   assert.deepEqual(r.crosscutting, ["review"]);
-  assert.deepEqual(r.contributes, [{ from: "testing", to: "controls", kind: "provides-engine" }, { from: "capabilities", to: "controls", kind: "implements" }]);
+  assert.deepEqual(r.contributes, [{ from: "testing", to: "controls", kind: "provides-engine" }, { from: "capabilities", to: "controls", kind: "elements" }]);
   assert.equal(r["testing-is"], "capability", "Testing is one more capability and is not drawn as an implementer of its own");
   assert.deepEqual(r.wires, { from: "guard", to: "controls" });
   assert.deepEqual(r.stations, STATIONS);
-  assert.deepEqual(r["branch-classes"], { integrating: ["collecting", "hotfixing", "wiring"] }, "Collecting, Hotfixing and Wiring are Integrating branches, not stations");
+  assert.equal(r["station-level"], "conceptual", "the four stations are conceptual; instance-level station names are not reconciled here");
+  assert.equal(r.model, "consumer", "a consumer cooperation model, not a package contract");
   assert.deepEqual(r.dependencies ?? [], [], "conceptual cooperation adds no package dependency");
 }
