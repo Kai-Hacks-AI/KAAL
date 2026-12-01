@@ -40,8 +40,8 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
   ${line(TC.x + TC.w, rows.req + R.h / 2, rx - 2, rows.req + R.h / 2, 'verify')}
   ${line(TC.x + TC.w, TC.y + TC.h, rx - 2, rows.arch + 15, 'verify')}
   ${line(TC.x + TC.w / 2, TC.y + TC.h, TC.x + TC.w / 2, DF.y - 2, 'verify')}
-  ${line(cx, rb('intent'), cx, rows.req - 2, 'struct')}
-  ${line(cx, rb('req'), cx, rows.arch - 2, 'struct')}
+  ${line(cx, rows.req, cx, rb('intent') + 2, 'struct')}
+  ${line(cx, rows.arch, cx, rb('req') + 2, 'struct')}
   ${line(rx - 2, rows.arch + 55, DF.x + DF.w + 2, rows.arch + 55, 'struct')}
   <g transform="translate(80 740)" font-family="${mono}" font-size="${t['font-size'].label}" letter-spacing="1.8" fill="${c['ink-soft']}">
     <line x1="0" y1="0" x2="56" y2="0" stroke="${c.sea}" stroke-width="2" marker-end="url(#a-struct)"/>
