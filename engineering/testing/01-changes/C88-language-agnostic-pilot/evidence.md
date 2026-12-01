@@ -18,7 +18,7 @@ Throwaway prototypes of the five Cases, which check that the placed files, speci
 | --- | --- | --- |
 | `testing/T440` | `testing/I56`, `F187` | RED: `I56.md is absent` |
 | `testing/T441` | `testing/F187` items 1, 2 | RED: `spec/pilot.spec.md is absent` |
-| `testing/T442` | `testing/F187` items 3, 4 | RED: `records/js.spec.md.json is absent` |
+| `testing/T442` | `testing/F187` items 3, 4 | RED: `records/js.spec.md.first.json is absent` |
 | `testing/T443` | `testing/F187` item 5 | RED: `records/mutation.json is absent` |
 | `testing/T444` | `testing/F187` items 6, 7 | RED: `records/comparison.json is absent` |
 
