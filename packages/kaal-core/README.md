@@ -49,6 +49,7 @@ Installing the package writes nothing into your repository. `kaal init` does, an
 | `KAAL-Extension.md`  | A Node typed by `KAAL Definition`. Nodes it types are Extensions.     |
 | `CASE.md`            | A Node typed by `KAAL Definition`, naming the four parallel kinds.    |
 | `LOVE.md`            | A Node typed by `KAAL Definition`: when a package may step up.        |
+| `Skill-Script-Contract.md` | A Node typed by `KAAL Definition`: how a Skill's commands behave. |
 
 CASE stands for Capabilities, Agents, Skills and Extensions: four parallel kinds, none a kind of another. A Capability is a responsibility that overlaps with no other, delivered in any number of packages or none. `CASE` is a Definition like any other; it types nothing, and Core gives it no machinery.
 
@@ -202,6 +203,12 @@ installationConformance(contract);
 
 ```js
 import { judgeIdClaims, nextClaim, idClaimLane, DEFAULT_CLAIM_ROOT } from "kaal-core/id-claims";
+```
+
+`kaal-core/skill-script-contract` judges one observed run of a Skill's command against the Skill Script Contract Definition: a lowercase kebab-case name, exit 0 for `PASS`, 1 for `FAIL` and 2 for `UNKNOWN`, one `{ verdict, cause, recovery }` object with `--json`, and a cause and a corrective action on every failure. `judgeScriptReport({ command, exit, json, stdout })` is pure, runs nothing and imports nothing. It returns `pass`, `fail` with the rule of each finding (`name`, `exit`, `verdict`, `shape` or `verbose`), or `unknown` with the fact named for a report it cannot read. A package meets the contract by what its commands do and takes no dependency on Core.
+
+```js
+import { judgeScriptReport } from "kaal-core/skill-script-contract";
 ```
 
 Graph's analysis (`reach`, `incoming` and observed `cycles`) is an optional complement. kaal-core does not use it yet, so those views are `null`, meaning unavailable, never empty. `verify` and `kaal verify` assemble the registrations an Engine holds and fail on a finding, never on a cycle, an untraced instance, a shared term or Graph's absence. Core's Type Definition for registrations, `Core/Registration`, sits beside the Core Capability Node in the KAAL repository; it does not ship in this package.

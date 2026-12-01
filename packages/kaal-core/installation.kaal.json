@@ -77,6 +77,12 @@
       "source": "payload/core/Node.md",
       "target": ".kaal/core/Node.md",
       "kind": "file"
+    },
+    {
+      "name": "core/Skill-Script-Contract.md",
+      "source": "payload/core/Skill-Script-Contract.md",
+      "target": ".kaal/core/Skill-Script-Contract.md",
+      "kind": "file"
     }
   ],
   "catalogue": {
@@ -115,6 +121,9 @@
     ],
     ".kaal/core/Node.md": [
       "c9097c4ff01faeb44847b89e21319f0dc4adfd4945437af071141995e31b4663"
+    ],
+    ".kaal/core/Skill-Script-Contract.md": [
+      "81ddd29da7b940f5510bf74c3a08e9e8543d7a209de654868f162abc824d6861"
     ]
   },
   "record": ".kaal/state/core/installation.json",
