@@ -18,5 +18,7 @@ export function run() {
   assert.equal(r['any-kind-any-strategy'], true);
   assert.equal(r['kind-authorizes'], false);
     assert.equal(r.principle, true);
+  assert.deepEqual(r.determinism, { human: 'non-deterministic', agent: 'non-deterministic', program: 'deterministic' });
+  assert.equal(r.classifies, 'the-judgement-or-action'); assert.equal(r.taxonomy, false);
   assert.ok(!('strategies' in r) && !('requires-kind' in r), 'the definition fixes no kind for a strategy');
 }
