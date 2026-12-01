@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 315" width="1080" height="630" role="img" aria-labelledby="t d">
   <title id="t">Product Packages and Engine Enforcement</title>
-  <desc id="d">Four equal boxes in two columns and two rows. Moved column: Solution N (current) above Solution N+1 (change). Moving column: .kaal (current) above Engineering (change). Behind the Moved column, a Sea shadow box, Product Packages, spans both generations of Solution Architecture. Behind the Moving column, a Brick shadow box, Engine Enforcement, spans both generations of Delivery Architecture. Each shadow label sits in the gap between Current and Change.</desc>
+  <desc id="d">Four equal boxes in two columns and two rows. Moved column: Solution N (current) above Solution N+1 (change). Moving column: .kaal (current) above Engineering (change). Behind the Moved column, a Sea shadow box, Product Packages, spans both generations of Solution Architecture. Behind the Moving column, a Brick shadow box, Engine Enforcement, spans both generations of Delivery Architecture. Each shadow label sits in the gap between Current and Change. Two independent axes label the matrix: the columns Moved (Solution Architecture) and Moving (Delivery Architecture), the rows Current and Change.</desc>
   <rect width="540" height="315" fill="#f3ede2"/>
   <rect x="142" y="87" width="180" height="215" fill="#3a4a52"/>
   <rect x="342" y="87" width="180" height="215" fill="#8d3a2c"/>
@@ -14,4 +14,10 @@
   <text x="420" y="245" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="22" font-weight="400" fill="#16130f">Engineering</text>
   <text x="232" y="182.5" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#f3ede2">Product Packages</text>
   <text x="432" y="182.5" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="17" font-weight="400" fill="#f3ede2">Engine Enforcement</text>
+  <text x="220" y="28" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="13" font-weight="400" fill="#5b5246">Moved</text>
+  <text x="220" y="50" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Solution Architecture</text>
+  <text x="420" y="28" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="13" font-weight="400" fill="#5b5246">Moving</text>
+  <text x="420" y="50" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Delivery Architecture</text>
+  <text x="65" y="120" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Current</text>
+  <text x="65" y="245" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Change</text>
 </svg>
