@@ -1,14 +1,14 @@
 # Frontmatter structure: Testing
 
-The planned outer tests live in `packages/kaal-core/test/plan/frontmatter-structure.test.mjs`. They are immutable to DO and CHECK. The shared corpus is cited from `foundation/T2235` and `foundation/T2236` (Foundation's PLAN #3725); Foundation's reader is loaded when it is delivered, and until then the Cases that need it are RED, held to Foundation's DO.
+The planned outer tests live in `packages/kaal-core/test/plan/frontmatter-structure.test.mjs`. They are immutable to DO and CHECK. They need no parser from Foundation.
 
 | Test | Checks | Loop |
 | --- | --- | --- |
-| core/T2221: for the inputs of foundation/T2235, Core's reader returns the same data as the known answers, under LF, CRLF and a byte order mark | core/F157, core/A79 | Requirements |
-| core/T2222: for the seven refused inputs of foundation/T2236, Core's reader refuses or reads them as full YAML, and never returns data that differs from what the full reading of that text gives; the subset's refusal is named | core/F157, core/A79 | Requirements |
-| core/T2223: the schema judgement of one data object is identical whichever reader produced it, for a Capability, an Agent, a Skill and a Script frontmatter | core/F156, core/A79 | Requirements |
-| core/T2224: Core's `package.json` still declares `yaml` and no import of Foundation's reader exists in Core's sources, and Foundation's manifest declares no YAML dependency | core/F156, core/A79 | Requirements |
+| core/T2221: Core states the common structure once, and the frontmatter of a Capability, an Agent, a Skill and a Script each conforms to it and is judged valid | core/F156, core/A79 | Requirements |
+| core/T2222: the same data object is judged identically whether it came from reading the text or was supplied directly, so the judgement does not depend on the parser | core/F156, core/A79 | Requirements |
+| core/T2223: a capability owner's supplied Type is judged by the same rules as Core's own, Core reads nothing of its content, and a key no Type allows is a finding | core/F157, core/A79 | Requirements |
+| core/T2224: no Core source imports Foundation's parser, so Core's reading is unchanged by this Change and its adoption is left to a separate Change | core/A79 | Requirements |
 
 ## RED evidence
 
-Run with `node --test packages/kaal-core/test/plan/frontmatter-structure.test.mjs`, outside Core's `npm test` until the DO. All four are RED at `core/C319`: Foundation's `lib/frontmatter.mjs` is not delivered, and the common structure is not yet stated.
+Run with `node --test packages/kaal-core/test/plan/frontmatter-structure.test.mjs`, outside Core's `npm test` until the DO. T2221 to T2223 are RED because Core has no single stated common structure for the four kinds; T2224 documents the unchanged state and is GREEN once the others are, and is held with them.
