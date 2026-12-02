@@ -27,3 +27,10 @@ Each strategy's own Change updates its row in the same pull request (the Routing
 ## Not here
 
 Any script, generator or report, any change to a judge, a lane, a workflow, WIRE, flag, ruleset, promotion or publish, and any claim that Controls is ready to publish.
+
+## DO evidence
+
+- `03-architecture/A240-npmjs-readiness/readiness.md` is new: the Controls library and the seven strategies against Defined, Library, Self-adopted and Proven, and the same eight rows against AGENTS.md, Skill and Scripts. Nothing else changed: no script, judge, workflow, flag, ruleset or Skill text.
+- T2149 to T2152 are GREEN and their entries have left `planned-red.json`, which is empty. The package suite passes and Engineering's lane over the tree shows no finding.
+- Sufficiency, beyond path existence, was checked by hand on main at the DO: each Complete cell cites the record or the file that is the thing it claims (an Intent and a reference for Defined, the script for Library); each Pending or Unverified cell says what is missing. The Owner's table is corrected where main differs: Drift is defined with a library, Ratchet is partly self-adopted through Release's CTL19 and CTL20, Assignment is practised but not formalized, and the Approve, Inspect and Dispatch PLANs are not on main. The package has no AGENTS.md and is private.
+- Open pull requests that would move a row are named in its cell (#3458, #3481, #3679, #3684); the Change that merges one updates the row in the same pull request.
