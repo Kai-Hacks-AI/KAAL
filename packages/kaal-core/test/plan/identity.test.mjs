@@ -102,7 +102,7 @@ describe("Identity and numbering (core/C164)", () => {
     assert.ok(text(found[0]).includes("core") && text(found[0]).includes("release"), "it names both claims");
   });
 
-  it("core/T139 [core/F130, core/A68]: a trace that states a guid still resolves after its target is renumbered, and a trace that states a namespace and an identifier is unresolved after it, with nothing guessed", async () => {
+  it("core/T139 [core/F130, core/A68]: a trace that states a guid still resolves after its target is renumbered, and a trace that states a namespace and an identifier that the renumbering did not record as a former identifier is unresolved after it, with nothing guessed (an identifier recorded in formerIds resolves, see core/T2158)", async () => {
     const fixtures = (id) => [
       ...OWNERS,
       reg("kaal-core", "core", {}, [
