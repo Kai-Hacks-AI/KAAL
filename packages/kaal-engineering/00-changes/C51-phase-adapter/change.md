@@ -39,7 +39,18 @@ The Cases build a throwaway Git repository with the real `git`, need no network 
 - T1782: the entry of show Refactor Scope: it reports an out-of-scope path, never blocks, and answers UNKNOWN on an unreadable fact or a proposal without a scope.
 - T1777: the six commit entries (T7008 of C270, moved): detective through the controls library, flag from the flags file only, UNKNOWN on an unreadable fact.
 - T1778: the entry of place Refactor (T7011 of C270, moved).
+- T2157: Git stays behind Hosting (amendment 2): the facts module, the gatherer and the eight entries run no process and name no Git command, and read through Hosting.
 - T1779: the cut of F93: the eight entries exist, Testing imports no control or ratchet, and no entry or judge imports Testing.
+
+## Amendment 2 (CPO, 2 Dec): Git mechanics belong to Hosting
+
+The CPO asked to reconcile this PLAN with the eight judges of C270 (#3117) and to respect Hosting's ownership of Git mechanics, Engineering owning the adaptation.
+
+- **Eight judges.** The eight entries (the six commit entries, `place-refactor`, `show-refactor-scope`) already match the eight judges of C270, change/CTL3 to CTL10, since the 29 Nov amendment; the pull request description that spoke of seven entries was out of date and is corrected. T1777 (six entries), T1778 (place-refactor) and T1782 (show-refactor-scope) cover them, T1779 pins the cut.
+- **Git through Hosting.** `gather-commit-facts.mjs` and `phase-facts.mjs` start no process and name no Git command. They read revisions only through Hosting (`revision`, `readRevision`, today's exports of kaal-hosting) and Engineering adapts what Hosting returns into the facts of F80: the trees of a commit and of its parent give `changed`, status, role and origin; the Case states come from Testing's observation given as data. The Cases of the fixture keep building a throwaway repository with the real `git`: that is test setup, not a module of the adaptation.
+- **A dependency on Hosting, stated and not hidden.** Hosting offers no commit-range facility today (the commits of `base..head` with their parents and order). This PLAN adds none and does not reach around Hosting; the DO needs that facility from a Hosting Change. Until it exists the gatherer answers UNKNOWN for the commit list, never a guess, and the DO of this Change waits for it as well as for the C270 DO. Hosting is asked to plan that facility; its id and name are Hosting's.
+- **Unchanged.** Testing supplies facts only, Change owns the judges, the controls library supplies the mechanism, the whole stays advisory, no WIRE, no flag entry, no delivery root, and the DO still follows the DO of C270.
+- **Case.** T2157 pins that the modules run no process and name no Git command, and read through Hosting. It is RED until the DO.
 
 ## Not in this Change
 
