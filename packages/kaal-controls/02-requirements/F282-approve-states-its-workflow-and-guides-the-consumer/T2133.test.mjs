@@ -1,0 +1,47 @@
+// Case controls/T2133 tests: controls/F282
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
+export const id = 'controls/T2133';
+export const tests = ['controls/F282'];
+export const title = 'A235 states Approve Work on its own (purpose, conditions, decision with UNKNOWN never authorizing, invariants, boundaries), tells strategy, actor and realization apart, names what the consumer owns, and states the Approver workflow as a candidate spanning Shaped, Compliant, Entitled, Bound and Standing; independence from the author is consumer policy, not an invariant, each guarding one risk, with the actor stitching action, handover and evidence between them';
+export function run() {
+  const text = readFileSync(join(pkg, '03-architecture/A235-approve-work-strategy/A235.md'), 'utf8');
+  const m = /```json relations\n([\s\S]*?)\n```/.exec(text);
+  assert.ok(m, 'A235 has no relations record');
+  const r = JSON.parse(m[1]);
+  assert.equal(r.strategy, 'approve'); assert.equal(r.family, 'actor'); assert.equal(r['app-is-control'], false);
+  assert.equal(r.deterministic, true); assert.equal(r['hidden-reasoning'], false);
+  for (const k of ['purpose', 'conditions', 'invariants']) assert.ok(r[k] && r[k].length > 0, `${k} is stated`);
+  assert.deepEqual(r.decision, { allow: 'controls-give-go', refuse: 'no-act-and-name-the-cause', unknown: 'no-act' });
+  assert.deepEqual(r.boundaries, { judges: 'controls', acts: 'actor', mechanics: 'hosting', supplies: 'consumer' });
+  assert.deepEqual(Object.keys(r.definitions), ['strategy', 'actor', 'realization']);
+  assert.ok(r.realizations.every((x) => x.status === 'illustrative' && x.universal === false));
+  assert.ok(!('controls' in r) && !('series' in r), 'the strategy fixes no series of Controls');
+  assert.equal(r.receives, 'authorization');
+  assert.deepEqual(r['consumer-owns'], ['criteria', 'entitlement', 'policy', 'composition', 'wiring']);
+  assert.deepEqual(r.composition, { 'all-pass': 'building-block', 'invariant-of-approve': false });
+  assert.deepEqual(r['superseded-approval'], { 'identified-by': 'judge', 'retired-by': 'corrective-action-through-hosting', 'fourth-strategy': false });
+  assert.equal(r['control-set'].pattern, 'expected-control-set-per-actor-strategy'); assert.equal(r['control-set'].owner, 'controls');
+  const f = r['control-set'].approve;
+  assert.deepEqual({ status: f.status, mandatory: f.mandatory, exhaustive: f.exhaustive, members: f.members, 'simultaneous-pass-required': f['simultaneous-pass-required'] }, { status: 'candidate', mandatory: false, exhaustive: false, members: ['shaped', 'compliant', 'entitled', 'bound', 'standing'], 'simultaneous-pass-required': false });
+  assert.deepEqual(r['control-set'].workflow, { owner: 'controls', 'consumer-provides': ['concrete-controls', 'judgements', 'policy', 'wiring'], mechanics: 'hosting', 'applies-to': ['approver', 'inspector', 'dispatcher'], challenge: 'self-adoption' });
+  assert.equal(f.flow.kind, 'sequence'); assert.equal(f.flow.direction, 'left-to-right'); assert.equal(f.flow.frozen, false);
+  assert.equal(f.flow['actor-spans'], 'whole-workflow', 'the Approver spans the workflow and is not a step between two Controls');
+  assert.deepEqual(f.flow.steps, f.members, 'the flow is the members in order, with no free-floating act step');
+  assert.deepEqual(f.guards, { shaped: 'unidentified-or-incomplete-proposal', compliant: 'consent-to-work-that-breaks-the-criteria', entitled: 'consent-by-someone-not-entitled', bound: 'approval-of-something-other-than-what-was-judged-or-recorded-twice', standing: 'stale-approval-carried-to-a-changed-revision' });
+  assert.equal(f.stitches.length, f.flow.steps.length - 1, 'one stitch between each pair of consecutive Controls');
+  f.stitches.forEach((x, i) => { assert.deepEqual(x.between, [f.flow.steps[i], f.flow.steps[i + 1]]); for (const k of ['action', 'handover', 'evidence']) assert.ok(x[k], `stitch ${i}: ${k} is named`); });
+  assert.deepEqual(f['previous-approval'], { known: ['never-approved', 'standing', 'superseded', 'withdrawn'], unknown: 'no-act', 'unreliable-record-is-empty': false, 'effect-prerequisite-of-approval': false, 'reapproval-after-withdrawal': 'fresh-authorization' });
+  assert.deepEqual(r.independence, { 'universal-invariant': false, owner: 'consumer-policy' });
+  assert.equal(f['previous-approval']['reapproval-after-withdrawal'], 'fresh-authorization');
+  assert.ok(r.invariants.includes('a withdrawal is kept as history and a fresh authorization may approve the same revision again'));
+  assert.ok(!r.invariants.some((x) => /\bauthor\b/.test(x)), 'independence from the author is not an invariant of Approve');
+  assert.equal(f.stitches[2]['idempotency-key'], 'work-revision-and-generation', 'the key must separate a retry from a fresh approval after withdrawal');
+  assert.equal(f.generation, 'withdrawals-of-this-work-and-revision-accounted-for-by-the-authorization');
+  assert.deepEqual(f.outcomes, ['never-approved', 'standing', 'superseded', 'withdrawn']);
+  assert.deepEqual(r.performer, ['human', 'agent', 'program']);
+  assert.equal(JSON.stringify(r).match(/github|pull-request|check-run|promotion|sync|collector/i), null, 'the record names a platform or a KAAL object');
+}
