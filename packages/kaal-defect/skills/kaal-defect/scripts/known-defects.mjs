@@ -37,6 +37,7 @@ export function judgeDefect(defect, cases, records = [], revision) {
  */
 export async function readTree(places, host = { list, readFile, kind }) {
   const defects = new Map(); // id -> { context }
+  const stray = []; // Defects whose record still carries a `tests` list (a second copy of the Case-to-Defect edge, ignored for state)
   const addressedBy = new Map(); // defect id -> [contexts of the Architecture elements that address it]
   const pointing = new Map(); // defect id -> [case ids]
   const incomplete = []; // locations handed over that could not be discovered
@@ -60,7 +61,7 @@ export async function readTree(places, host = { list, readFile, kind }) {
   for (const { context, defects: dir, architecture = [], cases = [] } of places) {
     for (const [, t] of dir ? await files(context, 'defects', dir, (p) => p.endsWith('.md')) : []) {
       const id = t.match(/^id:\s*(\S+)\s*$/m)?.[1];
-      if (id && DEFECT.test(id)) defects.set(id, { context });
+      if (id && DEFECT.test(id)) { defects.set(id, { context }); if (/^\s*"?tests"?\s*:/m.test(t)) stray.push(id); }
     }
     for (const a of architecture) for (const [, t] of await files(context, 'architecture', a, (p) => p.endsWith('.md'))) {
       const l = t.match(/^addresses:\s*\[(.*)\]\s*$/m)?.[1] ?? ''; // the Architecture —addresses→ Defect relationship
@@ -71,7 +72,7 @@ export async function readTree(places, host = { list, readFile, kind }) {
       if (h) for (const d of h[2].split(',').map((x) => x.trim()).filter((x) => DEFECT.test(x))) (pointing.get(d) ?? pointing.set(d, []).get(d)).push(h[1]);
     }
   }
-  return { defects, addressedBy, pointing, incomplete };
+  return { defects, addressedBy, pointing, incomplete, stray };
 }
 
 /**
@@ -96,6 +97,7 @@ export function report(tree, records, revision) {
     out.push(`${j.state} ${id}`);
     for (const c of j.cases) out.push(`  ${c.case} ${c.outcome}`); // each Case's own outcome stays beside the derived state
   }
+  for (const id of [...tree.stray].sort()) out.push(`stray tests ${id}`); // reported, never a state and never a failure
   return [...out, ...incompleteLines(tree)];
 }
 
