@@ -31,3 +31,13 @@ The accept list: `{ "schema": "kaal-controls/red-list@1", "entries": [{ "id": "x
 Not authorized by this PLAN. On the merge of this PLAN into the collector, which is the go for the DO: apply `draft/` to `packages/kaal-defect/skills/kaal-defect/`, move the three Cases to `.test.mjs` when green. Nothing is published, wired to CI or registered as a control.
 
 Naming: `defect/C2` is Change 2 of the defect capability, not a global C2. The gap is `defect/G115`, the next Defect number, written with the capability so it cannot be read as another capability's G148. T1219, T1246 and T1247 are the Case numbers Defect already holds for these elements; they are unused on every ref and sit below the current range only because Defect's Cases began there.
+
+## PLAN amendment: Known RED under ART (Controls C323, #3729)
+
+Owner direction of 2 December (CPO handover 5): ART is the fifth Control Strategy; Known RED is a list of Cases on `main` that reference Defects; the observed Case result is authoritative; a Defect record owns no resolution state; reverse Case lists are computed, never kept. This Change conflated that with acceptance. The amendment is narrow:
+
+1. Rename `accepted` to `known`: the flag, the printed word, the judge and the Skill reference. The checks, the refusal reasons and the fail-closed schema stay.
+2. Add Cases T2256 (the flag and the word), T2257 (RED stays RED beside its entry; a `status` or `tests` claim changes nothing) and T2258 (the old flag fails closed and names `--known`), RED now, listed in `planned-red.json`, and show them GREEN on a throwaway copy that holds `draft/`.
+3. The DO renames the words of T1219, T1246 to T1249 and applies `draft/` to the script and the Skill. It adds no other behaviour.
+
+Not in this amendment: any change to Controls, the red-list format, the ratchet or a Hosting or Testing record, and the stray report for a Defect `status` (that follows defect/C3's stray report once both are on `main`). Defect/C3 (collector `kaal/defect/no-tests-list`) edits the same script and Skill reference; whichever promotes second merges the other.

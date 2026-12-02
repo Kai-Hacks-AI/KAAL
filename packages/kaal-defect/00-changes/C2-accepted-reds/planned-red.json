@@ -1,0 +1,17 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F5-accept-list/T2256.test.mjs",
+      "reference": "defect/C2"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F5-accept-list/T2257.test.mjs",
+      "reference": "defect/C2"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 01-intent/I2-accepted-reds/T2258.test.mjs",
+      "reference": "defect/C2"
+    }
+  ]
+}
