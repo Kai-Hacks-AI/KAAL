@@ -14,7 +14,9 @@ Two Runs are equivalent when the Job Definition identity and revision, the Work 
 
 ## What judges the ledger
 
-Whether an equivalent Run has already completed is judged by an independently reusable Control, not by the Actor: PASS when none has, FAIL when one has, UNKNOWN when the evidence is unreliable. The consumer composes that Control into the authorization the Actor receives. `scripts/job.mjs` holds only the pure helpers `validRun`, `equivalent`, `validReport` and `reportsReliable`; the Control and any state helper are not in it. A record whose entries are not all valid Reports is unreliable: it is UNKNOWN, never read as an empty one. Not yet reported is not UNKNOWN. UNKNOWN never authorizes.
+Whether an equivalent Run has already completed is judged by an independently reusable Control, not by the Actor: PASS when none has, FAIL when one has, UNKNOWN when the evidence is unreliable. The consumer composes that Control into the authorization the Actor receives. `scripts/lib/job.mjs` holds only the pure helpers `validRun`, `equivalent`, `validReport` and `reportsReliable`; the Control and any state helper are not in it. A record whose entries are not all valid Reports is unreliable: it is UNKNOWN, never read as an empty one. Not yet reported is not UNKNOWN. UNKNOWN never authorizes.
+
+The detective judgement that an equivalent Run has completed is separate from the preventive enforcement of no duplicate effect, which is recording the Job Report once under the idempotency key through Hosting; neither replaces the other. An incomplete Run may retry, while a completed equivalent Run is not repeated unnecessarily. Ledger facts (what was recorded) stay apart from judgement (what they mean).
 
 Atomicity of Controls is a design principle: one fact or verdict each, combined in the Job Definition. It is not an enforced invariant, and no schema is fixed: the fields are the minimum that identity needs.
 
