@@ -39,6 +39,9 @@ Four states are kept apart: **(1) main delivery**, **(2) consumable release cand
 - The four are kept apart from package dependencies, functional prerequisites between Changes, and integration concerns: this Change moves names, it adds no functional prerequisite.
 **No permanent aliases and no silent obsolete-name resolution** (already contract item 4): a temporary alias is not used even inside the unit. Testing's PLAN (#3705, Testing's C315) is aligned with this one: it demonstrates **independent consumption of the renamed RC** (installed from the registry in a scratch project, not merely resolved through the workspace), preserves the package's existing interfaces, and Testing owns the package's correctness while Release owns its publication (release/C313).
 
+## Related Changes and the scope of this coordination
+The owners' PLANs are Core's release/core C314 (#3718, collector `kaal/core/package-scope`) and Testing's C315 (#3705, collector `kaal/testing/package-scope`), both on the same option 1: one collector per rename, no alias. **The coordinated rename is a bounded migration, not a precedent for combining independent capability deliveries** (CPO, 2 Dec, approving this PLAN): it is justified only because a bare rename turns main red, and independent capability Changes remain independently delivered and promoted.
+
 ## Out of scope
 Other unscoped packages on main (`kaal-architecture`, `kaal-backlog`, `kaal-engineer-skill`, `kaal-graph`, `kaal-review`) are not part of this authorization; Release notes them for the Owner and changes nothing. No publication, tag, ruleset, WIRE or private-flag change.
 
