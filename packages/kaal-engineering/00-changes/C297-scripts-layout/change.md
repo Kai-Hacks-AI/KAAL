@@ -21,3 +21,7 @@ T2119 to T2122 are RED because `scripts-layout.mjs` is absent. All five are GREE
 ## Not here
 
 No package is moved and no adoption is made: no ratchet, baseline or control over the real packages. Each capability owner resolves its own non-compliance later, and a Controls ratchet drives it to zero. No WIRE, ruleset or schedule change.
+
+## Amendment 1 (CPO review)
+
+Wording only; no Case changes. The shebang is the mandatory marker of an executable by convention, so the rule is checkable; it is not an inherent difference between executable code and a library (F274 clause 1). Existing compatibility shim paths stay where they are until their callers migrate (F274, last paragraph). Migration and ratchet adoption stay separate from this Change.
