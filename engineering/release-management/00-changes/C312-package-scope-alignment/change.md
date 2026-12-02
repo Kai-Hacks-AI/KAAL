@@ -11,7 +11,7 @@ Owner (2 Dec, second review pass, section 3): "Core and Testing adopt the `@kaih
 ## Contract of a rename (what each owner's Change must show)
 1. The package name, the workspace entry, every import or `exports` reference and every Skill, script and AGENTS.md reference to the old name resolve to the new one. Discovery is dynamic: a Case searches the tree for the old name instead of trusting a list of places (RIGID: no maintained census).
 2. `private` and `version` are unchanged; nothing is published, packed for release or tagged.
-3. Capability autonomy holds: the renamed package still depends on KAAL packages only through Foundation and Hosting.
+3. Capability autonomy holds: the renamed package still depends on other KAAL packages only through Foundation and Hosting (the restriction is among KAAL packages; legitimate third-party dependencies are unaffected).
 4. A consumer that still names the old package fails visibly (UNKNOWN or FAIL, never a silent resolve to something else); within a promotion unit no such consumer exists.
 5. The npm name is checked for availability under the scope by reading, not by publishing.
 
@@ -35,7 +35,7 @@ Where feasible, consumers qualify against the **renamed release candidate** inst
 ## Dependency maturity at the boundaries of a rename (Owner, third review pass)
 Four states are kept apart: **(1) main delivery**, **(2) consumable release candidate**, **(3) stable published package**, **(4) consumer adoption**. The minimum maturity required at each boundary here:
 - A consumer's reference update needs the renamed package at **(1) main delivery, inside the same promotion unit** (the unit holds the rename and the consumer edits), and its **qualification** needs a **(2) consumable RC** where feasible. It never needs (3) stable and never needs (4) the adoption of any other consumer.
-- KAAL capability packages depend only on Foundation and Hosting, never on another capability package, including as a development dependency on Core. A consumer that names Core or Testing today as a dependency of a capability package is a finding of the unit's closing search, not something this rename may paper over; Engineering, as a consumer of KAAL, may adopt several packages.
+- Among KAAL packages, a capability package depends only on Foundation and Hosting, never on another capability package, including as a development dependency on Core; this says nothing against legitimate third-party dependencies. A consumer that names Core or Testing today as a dependency of a capability package is a finding of the unit's closing search, not something this rename may paper over; Engineering, as a consumer of KAAL, may adopt several packages.
 - The four are kept apart from package dependencies, functional prerequisites between Changes, and integration concerns: this Change moves names, it adds no functional prerequisite.
 **No permanent aliases and no silent obsolete-name resolution** (already contract item 4): a temporary alias is not used even inside the unit. Testing's PLAN (#3705, Testing's C315) is aligned with this one: it demonstrates **independent consumption of the renamed RC** (installed from the registry in a scratch project, not merely resolved through the workspace), preserves the package's existing interfaces, and Testing owns the package's correctness while Release owns its publication (release/C313).
 
