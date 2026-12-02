@@ -1,0 +1,7 @@
+{
+  "schema": "kaal-controls/red-list@1",
+  "entries": [
+    { "id": "engineering/T2143", "reference": "engineering/D6" },
+    { "id": "engineering/T2144", "reference": "engineering/D7" }
+  ]
+}
