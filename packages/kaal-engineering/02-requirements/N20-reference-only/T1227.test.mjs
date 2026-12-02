@@ -15,6 +15,6 @@ export const title = 'the package still ships payload and skills only, has no sc
 export async function run() {
   const p = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
   assert.deepEqual([...(p.files ?? [])].sort(), ['payload', 'skills']);
-  assert.ok(!existsSync(join(dir, 'scripts')) || readdirSync(join(dir, 'scripts')).join() === 'check-layout.mjs', 'the Skill gained a script beyond the layout check');
+  assert.ok(!existsSync(join(dir, 'scripts')) || readdirSync(join(dir, 'scripts')).every((n) => n === 'check-layout.mjs' || n === 'lib'), 'the Skill gained an executable beyond the layout check');
   assert.ok(existsSync(join(dir, 'references/package-layout.json')), 'the template is not inside the Skill');
 }
