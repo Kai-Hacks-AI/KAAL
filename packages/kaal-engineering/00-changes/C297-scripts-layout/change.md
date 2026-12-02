@@ -1,0 +1,23 @@
+# C297 change
+
+## Design
+
+A rule in the layout template, as data, on the `13-source` entry: `scriptsLayout: { executable: "scripts/<executable>", library: "scripts/lib/<library>", executableMarker: "shebang" }`, and one sentence in `references/package-layout.md`.
+
+A pure judgement `judgeScriptsLayout(files)` in the Skill, `skills/kaal-engineering/scripts/lib/scripts-layout.mjs` (itself a library, so it follows the rule). `files` is the list of `{ path, shebang }` for the files under a Skill's `scripts/`, with the path relative to `scripts/` and `shebang` true when the file starts with `#!`. It returns `{ verdict, findings }`: FAIL with `<path>:library-outside-lib`, `<path>:executable-in-lib` or `<path>:outside-layout`; PASS with none; UNKNOWN when the list cannot be read. The caller reads the files, as `check-layout.mjs` does for the layout; the judgement reads nothing.
+
+The rule is rigid and the discovery is dynamic (RIGID): no list of scripts is kept in the repository, and the Cases verify behaviour on fixtures, not on the composition of one package.
+
+## Five Cases, RED in this PLAN (`.red.mjs`)
+
+- T2118: the template declares the rule as data (RED: the template has no `scriptsLayout`).
+- T2119: executables directly in `scripts/` and libraries in `scripts/lib/` pass.
+- T2120: a library directly in `scripts/` is a finding.
+- T2121: an executable in `scripts/lib/` is a finding.
+- T2122: a listing that cannot be read is UNKNOWN.
+
+T2119 to T2122 are RED because `scripts-layout.mjs` is absent. All five are GREEN in a scratch tree with the module and the template edit.
+
+## Not here
+
+No package is moved and no adoption is made: no ratchet, baseline or control over the real packages. Each capability owner resolves its own non-compliance later, and a Controls ratchet drives it to zero. No WIRE, ruleset or schedule change.
