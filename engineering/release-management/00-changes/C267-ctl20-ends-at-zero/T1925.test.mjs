@@ -1,7 +1,8 @@
-// Case release/T1925 tests: release/C267. The retirement of CTL20 meets the acceptance criterion of judgeRetirement (kaal-controls): the baseline is gone, the history is kept, sound and ends at 0. Executable draft: RED until the DO.
+// Case release/T1925 tests: release/C267. The retirement of CTL20 meets the acceptance criterion of judgeRetirement (kaal-controls): the baseline is gone, the history is kept, sound and ends at 0.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
 export const id = 'release/T1925';
@@ -20,8 +21,11 @@ export async function run() {
   const dir = join(repo, 'engineering/release-management/04-controls/CTL20-gate-verify-triggers');
   assert.equal(existsSync(join(dir, 'baseline.json')), false, 'the baseline file is still there');
   assert.doesNotMatch(readFileSync(join(dir, 'CTL20.md'), 'utf8'), /^strategy:\s*ratchet\s*$/m, 'CTL20 still declares the ratchet');
-  const kept = readFileSync(join(dir, 'history.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  assert.deepEqual(kept, FROZEN, 'the history is not the one that stood at the C229 line, byte for byte');
+  // byte for byte: the raw file is exactly the six lines as they stood at the C229 line (one JSON object per line, each ending in a newline), and its sha-256 is the one recorded when the ratchet reached zero
+  const raw = readFileSync(join(dir, 'history.jsonl'), 'utf8');
+  assert.equal(raw, FROZEN.map((l) => `${JSON.stringify(l)}\n`).join(''), 'the history is not the one that stood at the C229 line, byte for byte');
+  assert.equal(createHash('sha256').update(raw).digest('hex'), '6bb0e9d876f6b29bbe84db77134d61a6b06048eea2220424f50dcd6c5f98ef75', 'the history differs from the recorded hash');
+  const kept = raw.split('\n').filter(Boolean).map((l) => JSON.parse(l));
   assert.equal(judgeRetirement({ base: { baseline: [], history: FROZEN }, head: { history: kept } }).verdict, 'PASS', 'the retirement is not accepted by judgeRetirement');
   const fail = (base, head) => judgeRetirement({ base, head });
   assert.equal(fail({ baseline: ['x'], history: FROZEN }, { history: FROZEN }).reason, 'retired-early');
