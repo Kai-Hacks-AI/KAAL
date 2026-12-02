@@ -2,7 +2,7 @@
 
 ## Reason
 
-The Owner asked (2 Dec) that Controls own a maintained npmjs readiness view of the seven strategies against four milestones, Defined, Library, Self-adopted and Proven, verified against repository evidence and not thread reports, and kept through the normal Change process with no extra reporting machinery. The Owner's table was offered as provisional. Checked against main, it differs: Drift is defined and has a library (I45, F245, `drift.mjs`), Ratchet is more than partly defined and is used by Release's CTL19 and CTL20, Assignment has no record on main (its architecture is in the open #3605, and the closest delivered judge is trusted steps), and the Dispatch, Approve and Inspect PLANs are in collectors or open PRs, not on main.
+The Owner asked (2 Dec) that Controls own a maintained npmjs readiness view of the seven strategies against four milestones, Defined, Library, Self-adopted and Proven, verified against repository evidence and not thread reports, and kept through the normal Change process with no extra reporting machinery. The Owner's table was offered as provisional. Checked against main, it differs: Drift is defined and has a library (I45, F245, `drift.mjs`), Ratchet is more than partly defined and is used by Release's CTL19 and CTL20, Assignment is practised but not formalized (the Owner names human, observer, worker and actor apps in use; no record defines them, its architecture is in the open #3605, and the closest delivered judge is trusted steps), and the Dispatch, Approve and Inspect PLANs are in collectors or open PRs, not on main.
 
 ## PLAN
 
