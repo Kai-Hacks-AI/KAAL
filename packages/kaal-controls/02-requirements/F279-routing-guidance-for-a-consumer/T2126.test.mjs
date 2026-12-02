@@ -8,26 +8,20 @@ const ref = readFileSync(join(pkg, 'skills/kaal-controls/references/merge-route.
 const section = (ref.split(/^## Adopting it\s*$/m)[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2126';
 export const tests = ['controls/F279'];
-export const title = 'the ratchet subject is the allowance, not the history: a past direct merge is evidence, the listed kinds shrink to zero, and a kind that must stay is not a ratchet';
+export const title = 'Routing is adopted standalone: an allowed direct route is not a finding, history is evidence, and Ratchet is only an optional complementary strategy that is not prescribed';
 export async function run() {
   assert.notEqual(section, '', 'merge-route.md has no section "Adopting it"');
   for (const [what, re] of [
-    ['that a past direct merge is evidence and never a finding', /cannot be undone[^.]*evidence and never a finding/i],
-    ['that the record is never edited', /record is never edited/i],
-    ['the allowance as the subject', /allowance, the kinds listed in `policy\.direct`/],
-    ['the baseline that only shrinks', /baseline that may only shrink/i],
-    ['that a added kind fails', /kind added to the policy is a new id and fails/i],
-    ['that a removed kind is a stale allowance', /kind removed is a stale allowance to retire/i],
-    ['the end at zero', /ratchet is spent and retires into the Route gate alone/i],
-    ['that a kind that must stay is not a ratchet', /always merge directly[^.]*ratchet is not the right tool/i],
+    ['that an allowed direct route is compliant and not a finding', /direct route that the policy allows is compliant[^.]*not a finding/i],
+    ['that a past direct merge is audit evidence and never edited', /direct merge in the past[^.]*audit evidence[^.]*never edited/i],
+    ['that Ratchet is an independent strategy a consumer may compose', /Ratchet is an independent strategy[^.]*may compose/i],
+    ['that it applies only to reducible noncompliance the consumer identifies', /consumer identifies[^.]*noncompliance that can be reduced/i],
   ]) assert.match(section, re, `Adopting it does not state ${what}`);
+  assert.doesNotMatch(section, /allowance|baseline|spent|retires/i, 'Adopting it prescribes a ratchet over an allowance, or an end at no direct route');
   const { judgeMergeRoute } = await import(pathToFileURL(join(pkg, 'skills/kaal-controls/scripts/merge-route.mjs')).href);
-  const { judgeRun } = await import(pathToFileURL(join(pkg, 'skills/kaal-controls/scripts/ratchet.mjs')).href);
-  const baseline = ['docs', 'repair'];
-  const judge = (policy) => judgeRun({ findings: [...policy.direct].sort(), baseline, previous: baseline });
-  assert.equal(judge({ direct: ['repair', 'docs'] }).verdict, 'PASS', 'the listed allowance does not pass the ratchet');
-  assert.notEqual(judge({ direct: ['docs', 'repair', 'feature'] }).verdict, 'PASS', 'a kind added to the policy passes the ratchet');
-  assert.deepEqual(judge({ direct: ['repair'] }).stale, ['docs'], 'a removed kind is not a stale allowance');
-  assert.equal(judgeRun({ findings: [], baseline: [], previous: [] }).verdict, 'PASS', 'an empty allowance does not pass the spent ratchet');
-  assert.equal(judgeMergeRoute({ complete: true, kind: 'feature', route: 'direct', policy: { direct: [] } }).verdict, 'FAIL', 'with no kind allowed the gate does not fail a direct merge');
+  const policy = { direct: ['repair'] };
+  const allowed = judgeMergeRoute({ complete: true, kind: 'repair', route: 'direct', policy });
+  assert.deepEqual([allowed.verdict, allowed.findings], ['PASS', []], 'an allowed direct route is a finding');
+  const refused = judgeMergeRoute({ complete: true, kind: 'feature', route: 'direct', policy });
+  assert.equal(refused.verdict, 'FAIL', 'a direct merge of a kind that may not does not fail');
 }

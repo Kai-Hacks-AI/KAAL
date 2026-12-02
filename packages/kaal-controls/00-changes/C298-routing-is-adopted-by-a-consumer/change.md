@@ -10,7 +10,7 @@ The Owner's direction (2 Dec) puts Routing self-adoption next among the Judge st
    - T2123 holds the section `Adopting it` in `references/merge-route.md`: the three activities (read, judge, act) said to be activities and not controls, and the three Controls that guard the workflow, each with its type, risk, evidence and verdict: Complete facts (preventive), Route gate (preventive, before the merge) and Route audit (detective, after the merge, reading what happened and not what was asked).
    - T2124 holds who owns what and the setup-agnostic wording: the library owns the judge and the guidance, the consumer owns the policy, reading the facts, the wiring and the acting, and platform mechanics come through the hosting layer. The reference names no capability, record, control or path.
    - T2125 holds the neighbours: `adapter.md` points to the section, SKILL.md is unchanged, and `merge-route.mjs` is unchanged with the one export.
-   - T2126 holds the ratchet subject. A past direct merge cannot be undone, so it is evidence and never a finding, and the record is never edited. What can shrink to zero is the allowance, the kinds listed in the policy: the baseline of today's kinds may only shrink, a added kind fails, a removed kind is a stale allowance to retire, and an empty allowance is the spent ratchet, which retires into the Route gate alone. A kind that must always merge directly never reaches zero, and for it the reference says a ratchet is not the right tool. The Case runs the recipe with `judgeRun`.
+   - T2126 holds that Routing is adopted standalone: an allowed direct route is compliant and not a finding (the judge answers PASS with no finding), a past direct merge is audit evidence and never edited, and Ratchet is named only as an independent strategy that a consumer may compose when it identifies reducible routing noncompliance. The reference prescribes no ratchet, no allowance baseline and no end at no direct route.
    - All four run GREEN against a scratch copy of the DO text, and mutations of each sentence above are caught.
 2. `planned-red.json` lists T2123 to T2126. No script, workflow, flag or ruleset change.
 
@@ -20,7 +20,7 @@ Authorised by this PLAN once approved, in its collector: the new section in `ref
 
 ## After this Change (not here)
 
-- The capability that owns the routes raises its own Change: the policy of kinds that may merge directly, reading the facts through Hosting, wiring, acting, and the baseline of today's direct merges in the red-list format. That is its composition and its WIRE, and the Owner's.
+- The capability that owns the routes raises its own Change: the policy of kinds that may merge directly, reading the facts through Hosting, wiring, acting. That is its composition and its WIRE, and the Owner's.
 - A helper script for agents, only if a consumer demonstrates the need, follows the scripts layout.
 
 ## Not here
