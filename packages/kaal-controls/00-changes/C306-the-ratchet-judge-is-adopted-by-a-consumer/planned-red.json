@@ -1,0 +1,9 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F289-ratchet-guidance-for-a-consumer/T2162.test.mjs", "reference": "controls/C306" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F289-ratchet-guidance-for-a-consumer/T2163.test.mjs", "reference": "controls/C306" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F290-ratchet-judges-stand-alone/T2164.test.mjs", "reference": "controls/C306" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F289-ratchet-guidance-for-a-consumer/T2165.test.mjs", "reference": "controls/C306" }
+  ]
+}
