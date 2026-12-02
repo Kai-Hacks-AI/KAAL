@@ -19,7 +19,7 @@ const APP = { y: 168, h: 132 };
 const HOST = { y: 348, h: 52 };
 const FULL = 642;   // the width of every band; the apps sit inside Controls with PADX each side
 // The app is clean on its own; a consumer wires it up (wiring, controls). It uses mechanics only through Hosting, has a strategy per scope (the check)
-// and expects its controls to be wired up to execute it. One app serves many contexts, with one workflow per context (the Approver could approve ten different things).
+// and expects its controls to be wired up to execute it. One app serves many contexts, around its one reusable workflow, wired per context by the consumer (the Approver could approve ten different things).
 // Controls own the three apps (ownership, Owner ruling) and the apps sit inside Controls. No-act-belongs-to-two-apps stays a requirement of the record (T2094), not a drawn band.
 // Each app is assigned a job and acts only when the controls that govern that job give the go (Controls govern, A108).
 // Kind of authority and kind of act. The acts are platform-neutral (approve work, attest work, dispatch work); every GitHub mechanic is Hosting's. The three jobs are disjoint: no act belongs to two apps (A230 relations, T2094).
@@ -50,7 +50,7 @@ process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.
   ${APPS.map((a) => `${rect(a.x, APP.y, APP.h, c['paper-warm'], c.sea)}
   ${mono11(a.x, APP.y + 17, a.authority, c['ink-soft'])}
   ${disp(a.x, APP.y + 66, a.name, 24, c.ink)}
-  ${mono11(a.x, APP.y + 118, 'WORKFLOW PER CONTEXT', c['ink-soft'])}
+  ${mono11(a.x, APP.y + 118, 'REUSABLE WORKFLOW', c['ink-soft'])}
   ${up(mid(a.x), HOST.y, APP.y + APP.h)}
 `).join('\n  ')}
   ${band(HOST.y, HOST.h, 'MECHANICS', 'Hosting', c['paper-warm'])}

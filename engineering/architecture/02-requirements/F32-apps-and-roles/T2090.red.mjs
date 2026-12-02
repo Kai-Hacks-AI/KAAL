@@ -15,7 +15,7 @@ export function run() {
   assert.equal(r["wired-by"], "consumer", "the app is clean on its own; a consumer wires it up");
   assert.equal(r["uses-mechanics-through"], "hosting", "an app uses mechanics only through Hosting");
   assert.deepEqual(r.strategy, { per: "scope", scope: "check" }, "a strategy based on its scope, the check");
-  assert.deepEqual(r.contexts, { per: "app", count: "many", workflow: "one-per-context" }, "one app serves many contexts, with one workflow per context");
+  assert.deepEqual(r.contexts, { per: "app", count: "many", workflow: "one-reusable-per-actor" }, "one app serves many contexts around its one reusable workflow");
   assert.equal(r.expects, "controls-wired-to-execute-strategy");
   assert.equal(r.principle, "no-act-belongs-to-two-apps");
   assert.equal(r["acts-only-when"], "controls-give-go", "an app acts only when the controls that govern its job give the go");
