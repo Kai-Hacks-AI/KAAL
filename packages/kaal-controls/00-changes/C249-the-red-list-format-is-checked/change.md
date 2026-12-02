@@ -21,3 +21,7 @@ The Skill guidance is a short section in `references/red-list.md` that names the
 ## Not here
 
 No list is created or changed, no command, lane, workflow, ruleset, WIRE or flag, and no conversion of Change's lists. Merging the four lists into one baseline is Engineering's (F266). Who may grow a list is each owner's PLAN.
+
+## The DO
+
+`scripts/lib/red-list.mjs` is built and `references/red-list.md` has the section "Checking a list". T1989, T1990 and T1991 are GREEN, so their entries leave `planned-red.json`, which is now empty. The package suite passes. F258's Cases T1959 and T1960 still pass.

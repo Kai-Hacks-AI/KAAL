@@ -23,4 +23,11 @@ The kind of a list is the file's name and place, never a field, and there is no 
 
 ## Who does what
 
-Controls imports nothing and reads no list. Whoever composes the run reads the files, checks the shape, and hands the Case ids as plain ids to `judgeRedRatchet` (see [red-cases.md](red-cases.md)), as `baseline` and `previous`. The judge answers by those ids only.
+Controls imports nothing and reads no list file. Whoever composes the run reads the files, checks the shape, and hands the Case ids as plain ids to `judgeRedRatchet` (see [red-cases.md](red-cases.md)), as `baseline` and `previous`. The judge answers by those ids only.
+
+## Checking a list
+
+`readRedList(input)` in `scripts/lib/red-list.mjs` is the check of the shape, for a composition that wants one. `input` is the parsed document or its JSON text; the function opens no file and imports nothing, and the caller reads the file. It answers `{ verdict, ids, findings }`:
+
+- `PASS` with the ids in order. A well formed list with no entries is a verified empty list: `PASS` with no ids.
+- `UNKNOWN` with the cause and no ids, for another schema (a list of a different name is never read as this one), a missing or malformed `entries`, an entry without an `id` or a `reference`, a repeated `id`, or text that is not JSON. UNKNOWN is never an empty list: a caller must not hand an UNKNOWN answer to the judge as an empty baseline.
