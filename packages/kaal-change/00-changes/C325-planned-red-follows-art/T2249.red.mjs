@@ -11,12 +11,13 @@ import { fileURLToPath } from 'node:url';
 // The schema name the judge accepts at this point (the retired name until C318's DO, the shared name after it): the Case claims the SYNC and whitespace rules, not the name.
 const SCHEMA = /const SCHEMA = '([^']+)'/.exec(readFileSync(fileURLToPath(new URL('../../lib/planned-red.mjs', import.meta.url)), 'utf8'))[1];
 const e = (n, reference = 'change/C9') => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference });
+const src = (...entries) => ({ kind: 'planned', list: 'C9', context: 'change/C9', entries });
 const list = (...entries) => ({ schema: SCHEMA, entries });
 export function run() {
-  const notInSource = judgePlannedRed({ phase: 'SYNC', before: list(), after: list(e(2), e(1)), source: list(e(1)) });
+  const notInSource = judgePlannedRed({ phase: 'SYNC', before: list(), after: list(e(2), e(1)), source: src(e(1)) });
   assert.equal(notInSource.verdict, 'FAIL');
   assert.deepEqual(notInSource.findings, [{ kind: 'uncarried-entry', entry: e(2).id }]);
-  const otherRef = judgePlannedRed({ phase: 'SYNC', before: list(), after: list(e(1, 'change/C10')), source: list(e(1)) });
+  const otherRef = judgePlannedRed({ phase: 'SYNC', before: list(), after: list(e(1, 'change/C10')), source: src(e(1)) });
   assert.equal(otherRef.verdict, 'FAIL');
   assert.deepEqual(otherRef.findings.map((f) => f.kind), ['uncarried-entry']);
 }
