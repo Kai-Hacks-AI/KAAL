@@ -24,3 +24,5 @@ Owner: Hosting. Raised on 8 November 2026 from Codex's P2 finding on #1179/#1180
 | hosting/T261 | passes before and after the fix, behavior that already works and must keep working: a local name that does not depend on the platform challenges nothing | same file |
 
 **Confirming Run (8 Nov, Node 24, Linux, 2e45a5e):** the Case in its RED role fails and the other passes. The fix is a separate Change; the Cases are not edited.
+
+**Revalidated 2 December 2026 on main b4c05f5f:** still reproduces; the Cases are unmodified. Evidence: `/mnt/project-files/defect/d15-d17/revalidation-2026-12-02.md`. The status stays `open`.
