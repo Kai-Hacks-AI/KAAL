@@ -372,6 +372,16 @@
       "confidence": "estimated"
     },
     {
+      "file": "packages/kaal-hosting/04-test/package-check/capability-type.test.mjs",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "classification": "text-scan",
+      "confidence": "estimated"
+    },
+    {
       "file": "packages/kaal-hosting/04-test/package-check/conformance.test.mjs",
       "platforms": [
         "linux",
