@@ -1,0 +1,12 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F283-inspect-decides-from-an-authorization-only/T2135.test.mjs", "reference": "controls/C301" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F283-inspect-decides-from-an-authorization-only/T2136.test.mjs", "reference": "controls/C301" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F283-inspect-decides-from-an-authorization-only/T2137.test.mjs", "reference": "controls/C301" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F284-inspect-is-an-act-without-authority/T2138.test.mjs", "reference": "controls/C301" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F284-inspect-is-an-act-without-authority/T2139.test.mjs", "reference": "controls/C301" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F284-inspect-is-an-act-without-authority/T2140.test.mjs", "reference": "controls/C301" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F285-inspect-states-its-workflow-and-guides-the-consumer/T2142.test.mjs", "reference": "controls/C301" }
+  ]
+}
