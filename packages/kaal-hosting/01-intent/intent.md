@@ -83,3 +83,7 @@ Hosting's `update` only publishes a new directory, and `initialize` only fills a
 ## Visible text in a declared type
 
 - **hosting/I23.** A pull request type that must show its reader one fixed line, and not hide it in a comment, declares that line as visible text, and Hosting renders it the same in the template and in every body raised for the type. The line belongs to the owner's declaration; a caller never supplies it.
+
+## Verifying the generated templates
+
+- **hosting/I26.** KAAL code, an agent or a person that keeps pull request templates in a repository can ask Hosting whether each committed template is exactly what its declaration renders, and gets the answer from Hosting alone, from facts it is given: a verdict, with every difference and every template or type left without its pair named. The declaration stays the one source. Hosting judges only the output of its own generator; the pull requests raised, their bodies and any policy of the callers are the callers' to judge.

@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // hosting/C113 delivered cases: pull request templates and bodies rendered from the declared types
 // (hosting/F93 to hosting/F96; hosting/T303 to hosting/T309). They reach Hosting by its name, as a consumer does, and write only to the
 // operating system's temporary directory.
