@@ -23,6 +23,10 @@ Owner answers carried here: Q1, judgement about the ledger belongs in independen
 
 None. Resolved (2 Dec): a Job Run explicitly references the Job Definition identity and immutable revision, separately from its own unique Run identity, which keeps historical traceability and equivalence for idempotence as Definitions evolve. The concrete representation is a CTO decision; the library takes identity and revision as the minimum and fixes no schema.
 
+## DO
+
+The shared `skills/kaal-controls/scripts/job.mjs` (`validRun`, `equivalent`, `validReport`, `reportsReliable`) and the guide `references/job.md`, reached from `references/adapter.md`; `planned-red.json` emptied. T2146 to T2148 are green. No ledger judgement, Control, app, Hosting mechanic, flag, WIRE or ruleset is added; the reusable "equivalent Run completed" Control and its state helper stay a CTO decision.
+
 ## Not here
 
 No strategy is changed, no app, Hosting mechanic, Control, WIRE, flag, ruleset, permission or promotion; no diagram judge or devDependency.
