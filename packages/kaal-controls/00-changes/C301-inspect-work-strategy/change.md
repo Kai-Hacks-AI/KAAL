@@ -23,7 +23,7 @@ The CPO's hold on the Approve PLAN (#3667, 2 Dec) is carried here: the second Co
 2. Identity: a Run's equivalence includes the Job Definition's identity and revision beside the Work, its revision and the parameters, so different Job Definitions are different Runs even when those coincide; authorization, idempotence and the Cases follow (F283 items 1 to 3, T2135 to T2137). The Run's own identity is not part of equivalence.
 3. Reusable functionality: the decision consumes the shared Job functions (controls/F287, `job.mjs` of C303) and holds no ledger judgement (no `inspectionStatus`, no record of Job Reports as an input; F284 item 3, T2138 and T2140). The Skill guidance (`references/inspect.md`) and the assisting scripts consume the library. Inspect and Approve stay separate and the consumer keeps composition and policy.
 
-Order: C301's DO also follows the DO of C303 (#3706), whose `job.mjs` it consumes.
+Amended after the CPO's deeper review of #3679: the library is `skills/kaal-controls/scripts/lib/inspect.mjs`, beside the Job library `scripts/lib/job.mjs` (C303 amendment #3717); the detective completed-Run judgement is distinguished from the preventive enforcement of no duplicate effect (recording once under the idempotency key); an incomplete inspection may retry and a completed equivalent one is not repeated unnecessarily; each safeguard the Actor held has a named home (A237, T2141). Order: C301's DO also follows the DO of C303 (#3706), whose `job.mjs` it consumes.
 
 The Guard (macOS) failure is a separate technical blocker, with no override and no DO authorization implied.
 
@@ -35,7 +35,7 @@ The Guard (macOS) failure is a separate technical blocker, with no override and 
 
 ## DO
 
-Not authorized. It would add `skills/kaal-controls/scripts/inspect.mjs` (`decideInspect`, consuming `job.mjs` of C303, so after C303's DO) and `references/inspect.md`, reached from `references/adapter.md`, with the assisting scripts that consume the library, and empty `planned-red.json`.
+Not authorized. It would add `skills/kaal-controls/scripts/lib/inspect.mjs` (`decideInspect`, consuming `job.mjs` of C303, so after C303's DO) and `references/inspect.md`, reached from `references/adapter.md`, with the assisting scripts that consume the library, and empty `planned-red.json`.
 
 ## Decided and still open
 

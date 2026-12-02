@@ -46,7 +46,11 @@ export function run() {
   assert.equal(r.model['composition-belongs-to'], 'job-definition'); assert.equal(r.model['actor-invents-composition'], false); assert.equal(r.model.schema, 'not-fixed');
   assert.deepEqual(r['combines-findings'], { from: 'atomic-detective-controls', 'grants-consent': false, 'hides-judgement': false });
   assert.equal(f.stitches[2]['idempotency-key'], 'job-definition-work-revision-and-parameters', 'idempotence is per equivalent Run, not per revision');
-  assert.deepEqual(r.library, { decision: 'decideInspect', consumes: 'skills/kaal-controls/scripts/job.mjs', 'reads-ledger': false, 'shared-with': ['approver', 'inspector', 'dispatcher'], 'skill-guidance': 'references/inspect.md', 'assisting-scripts': 'consume-the-library' });
+  assert.deepEqual(r['duplicate-effect'], { detective: 'an-equivalent-run-has-already-completed', preventive: 'recording-once-under-the-idempotency-key-through-hosting', separate: true, 'detective-alone-is-not-the-safeguard': true, 'incomplete-run': 'may-retry', 'complete-equivalent-run': 'not-repeated-unnecessarily' });
+  assert.deepEqual(r.safeguards.map((x) => x.formerly), ['a-complete-equivalent-run-is-not-repeated', 'an-incomplete-run-may-retry', 'unreliable-record-is-unknown', 'report-bound-to-the-revision-actually-inspected'], 'a safeguard lost its home in the transfer');
+  assert.ok(r.safeguards.every((x) => Array.isArray(x.now) && x.now.length > 0), 'a safeguard has no named home');
+  assert.ok(r.safeguards[0].now.some((x) => x.startsWith('preventive:')) && r.safeguards[0].now.some((x) => x.startsWith('detective:')), 'a repeat is stopped by the detective Control alone');
+  assert.deepEqual(r.library, { decision: 'decideInspect', consumes: 'skills/kaal-controls/scripts/lib/job.mjs', 'reads-ledger': false, 'shared-with': ['approver', 'inspector', 'dispatcher'], 'skill-guidance': 'references/inspect.md', 'assisting-scripts': 'consume-the-library' });
   assert.equal(r.model['actor-strategy'].is, 'reusable-template');
   assert.deepEqual(f.outcomes, ['never-inspected', 'inspected', 'incomplete', 'other-run', 'superseded']);
   assert.deepEqual(r.performer, ['human', 'agent', 'program']);

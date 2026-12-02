@@ -8,7 +8,7 @@ export const id = 'controls/T2138';
 export const tests = ['controls/F284'];
 export const title = 'the inspection decision performs nothing: it imports only the shared Job functions, touches no file, process or network, answers only inspect or no-act with the Job Run and the cause, and names no dispatching, merging or executing';
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/inspect.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/inspect.mjs');
   assert.ok(existsSync(file), 'inspect.mjs is absent');
   const src = readFileSync(file, 'utf8');
   const imports = src.match(/^\s*import\s.*$/gm) ?? [];

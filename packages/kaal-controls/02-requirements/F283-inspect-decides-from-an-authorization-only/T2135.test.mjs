@@ -9,7 +9,7 @@ export const tests = ['controls/F283'];
 export const title = 'inspection is decided only from a PASS authorization bound to an equivalent Job Run (Job Definition, Work, revision and parameters); FAIL, UNKNOWN, missing, malformed, stale and unrelated never authorize';
 const run0 = (o = {}) => ({ id: 'run-1', definition: { id: 'd1', revision: 'v1' }, work: { id: 'w1', revision: 'r2' }, parameters: 'scope=all', ...o });
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/inspect.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/inspect.mjs');
   assert.ok(existsSync(file), 'inspect.mjs is absent');
   const { decideInspect } = await import(pathToFileURL(file).href);
   const R = run0();

@@ -9,7 +9,7 @@ export const tests = ['controls/F283'];
 export const title = 'the inspection decision is deterministic and changes no input, and several Job Runs of different Job Definitions or parameters may inspect the same revision, each authorized only by an authorization for it';
 const run0 = (o = {}) => ({ id: 'run-1', definition: { id: 'd1', revision: 'v1' }, work: { id: 'w1', revision: 'r2' }, parameters: 'scope=all', ...o });
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/inspect.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/inspect.mjs');
   assert.ok(existsSync(file), 'inspect.mjs is absent');
   const { decideInspect } = await import(pathToFileURL(file).href);
   const R = run0();
