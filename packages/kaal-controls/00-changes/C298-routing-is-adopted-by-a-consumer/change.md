@@ -7,11 +7,11 @@ The Owner's direction (2 Dec) puts Routing self-adoption next among the Judge st
 ## PLAN
 
 1. Record I71, F279, A234 and the Cases T2123 to T2126, plain `.test.mjs`, RED now.
-   - T2123 holds the section `Adopting it` in `references/merge-route.md`: the three controls in order, what each guards, the evidence, that UNKNOWN allows nothing.
-   - T2124 holds who owns what and the setup-agnostic wording (portability): Controls, consumer and Hosting, and no capability, record, control, path or package named.
+   - T2123 holds the section `Adopting it` in `references/merge-route.md`: the three activities (read, judge, act) said to be activities and not controls, and the three Controls that guard the workflow, each with its type, risk, evidence and verdict: Complete facts (preventive), Route gate (preventive, before the merge) and Route audit (detective, after the merge, reading what happened and not what was asked).
+   - T2124 holds who owns what and the setup-agnostic wording: the library owns the judge and the guidance, the consumer owns the policy, reading the facts, the wiring and the acting, and platform mechanics come through the hosting layer. The reference names no capability, record, control or path.
    - T2125 holds the neighbours: `adapter.md` points to the section, SKILL.md is unchanged, and `merge-route.mjs` is unchanged with the one export.
-   - T2126 holds the ratchet recipe in the reference, and runs it: FAIL findings turned into plain ids, judged by `judgeRun` against a baseline that only shrinks.
-   - All four run GREEN against a scratch copy of the DO text, and each of these mutations is caught: a control removed from the order, the guard sentence missing, the UNKNOWN sentence missing, the Hosting sentence missing, a path named, the adapter pointer missing, the ratchet sentence missing, and the sentence that a new id fails.
+   - T2126 holds the ratchet subject. A past direct merge cannot be undone, so it is evidence and never a finding, and the record is never edited. What can shrink to zero is the allowance, the kinds listed in the policy: the baseline of today's kinds may only shrink, a added kind fails, a removed kind is a stale allowance to retire, and an empty allowance is the spent ratchet, which retires into the Route gate alone. A kind that must always merge directly never reaches zero, and for it the reference says a ratchet is not the right tool. The Case runs the recipe with `judgeRun`.
+   - All four run GREEN against a scratch copy of the DO text, and mutations of each sentence above are caught.
 2. `planned-red.json` lists T2123 to T2126. No script, workflow, flag or ruleset change.
 
 ## DO
