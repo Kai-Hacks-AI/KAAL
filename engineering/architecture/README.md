@@ -25,3 +25,9 @@ How development and learning occur inside the recursive architecture, subordinat
 Two independent dimensions, Moved / Moving and Current / Change, subordinate to the overarching Solution and Delivery principle (A105). See [A107](03-architecture/A107-product-packages-engine-enforcement/A107.md).
 
 ![Product Packages and Engine Enforcement](03-architecture/A107-product-packages-engine-enforcement/product-packages-engine-enforcement.svg)
+
+## Engine Enforcement
+
+How Capabilities, Testing, Controls, Guard and Review interplay. See [A108](03-architecture/A108-engine-enforcement/A108.md).
+
+![Engine Enforcement](03-architecture/A108-engine-enforcement/engine-enforcement.svg)
