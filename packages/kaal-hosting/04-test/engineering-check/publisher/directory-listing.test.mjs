@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // Regression Cases for the directory listing and the scratch directory, found in review of the DO
 // (hosting/F72, hosting/F73). They sit beside the planned Cases, which stay unedited.
 import assert from "node:assert/strict";

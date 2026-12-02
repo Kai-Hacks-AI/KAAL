@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=fresh-install; confidence=estimated
 // hosting/T173 to hosting/T175: the runtime-dependency clauses of hosting/T21, hosting/T83 and hosting/T133,
 // superseded under the Owner's ruling of 5 November 2026 (hosting/D8: `couplings` parses sources with `typescript`).
 //

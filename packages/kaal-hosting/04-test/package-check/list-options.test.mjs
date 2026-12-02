@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C112 delivered cases: listing a directory tree without the names and directory links a caller leaves out
 // (hosting/F90, hosting/F91, hosting/F92; hosting/T297 to hosting/T302). They reach Hosting by its name, as a consumer does,
 // and write only to the operating system's temporary directory.

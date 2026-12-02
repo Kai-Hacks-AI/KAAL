@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // hosting/C214 planned outer tests (hosting/T1854, hosting/T1856 and hosting/T1858): the judge reads nothing and knows no ratchet, and the control is declared and not wired.
 // Immutable to CHECK. They reach Hosting through its build by path, never through the package name, and read the package's sources and the repository, which do not ship.
 import assert from "node:assert/strict";
