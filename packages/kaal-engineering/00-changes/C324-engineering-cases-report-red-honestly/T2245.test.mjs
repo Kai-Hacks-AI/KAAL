@@ -25,5 +25,14 @@ export async function run() {
     assert.ok(out.includes('held (planned RED): demo/T9001'), `the held id is named:\n${out}`);
     assert.match(out, /"RED":1/, `the Case is observed RED, not skipped:\n${out}`);
     assert.match(out, /findings 0/, 'no finding');
+    // A registration alone authorizes nothing: once the Change is closed (act.md), the same entry no longer holds the RED.
+    put(root, 'demo/00-changes/C1-a/act.md', '# act\n');
+    const closed = lane(root);
+    assert.equal(closed.status, 1, `a registration in a closed Change is not an authorization:\n${closed.out}`);
+    assert.ok(closed.out.includes('closed:demo/T9001'), `the finding names the closed registration:\n${closed.out}`);
+    // An entry whose reference is not the Change it sits in is invalid input, not a pass.
+    rmSync(join(root, 'demo/00-changes/C1-a/act.md'));
+    put(root, 'demo/00-changes/C1-a/planned-red.json', JSON.stringify({ schema: 'kaal-change/planned-red@1', entries: [{ id: 'demo/T9001', reference: 'demo/C9' }] }));
+    assert.equal(lane(root).status, 2, 'a foreign reference is invalid input');
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
