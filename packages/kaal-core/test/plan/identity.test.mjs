@@ -232,19 +232,25 @@ describe("Identity and numbering (core/C164)", () => {
     assert.equal(mod.renderID("core", a.resolve("core", "C163")), "core/C163");
   });
 
-  it("core/T2216 [core/F152, core/A77]: a current identifier that another instance states as a former identifier is a current-id-collides-former finding naming both technical identities, a trace of that identifier still reaches its current holder, and checkID of a claim that takes a former identifier is id-taken", async () => {
+  it("core/T2216 [core/F152, core/F153, core/A77]: a current identifier that another instance states as a former identifier is a current-id-collides-former finding naming both technical identities, a trace of that namespace and identifier is refused and reaches neither instance, resolve returns null with the reason ambiguous, a trace by guid still reaches each instance, and checkID of a claim that takes a former identifier is id-taken", async () => {
     const a = await assembly([
       ...OWNERS,
       reg("kaal-core", "core", {}, [
         instF("C162", C, "g-moved", ["C150"]),
         inst("C150", C, "g-new-holder"),
         inst("T1", T, "g-ref", { scope: "core", id: "C150" }),
+        inst("T2", T, "g-by-guid", { guid: "g-moved" }),
       ]),
     ]);
     const clash = a.findings.filter((f) => f.rule === "current-id-collides-former");
     assert.equal(clash.length, 1, "one finding for the collision");
     assert.ok(text(clash[0]).includes("g-moved") && text(clash[0]).includes("g-new-holder"), "it names both technical identities");
-    assert.equal(unresolved(a).length, 0, "the trace reaches the current holder, never the former one, and is not lost");
+    const lost = unresolved(a);
+    assert.equal(lost.length, 1, "the reference by namespace and identifier is refused");
+    assert.equal(lost[0].source.id, "T1", "it reaches neither the current holder nor the former one");
+    const r = a.resolve("core", "C150");
+    assert.equal(r.value ?? r.result ?? null, null, "resolve gives no instance");
+    assert.ok(text(r).includes("ambiguous"), "it states the reason ambiguous");
     const b = await assembly([...OWNERS, reg("kaal-core", "core", {}, [instF("C162", C, "g-moved", ["C150"])])]);
     const taken = b.checkID(claim("g-other", "core", "C150", C));
     assert.ok(taken.ok === false && taken.findings.some((f) => f.rule === "id-taken" && text(f).includes("g-moved")));
