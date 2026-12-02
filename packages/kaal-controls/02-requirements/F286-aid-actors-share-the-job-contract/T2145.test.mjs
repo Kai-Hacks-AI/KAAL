@@ -24,6 +24,7 @@ export function run() {
   assert.equal(r['groups-are'], 'concerns-not-ownership-boundaries');
   assert.deepEqual(r.performer, ['human', 'agent', 'program']);
   assert.deepEqual(r.ledger, { judgement: 'independently-reusable-controls', 'actor-hides-judgement': false, unreliable: 'unknown', 'reading-unreliable-as-empty': false, 'report-for-another-revision': 'unknown', 'not-yet-reported': 'known' });
+  assert.deepEqual(r['reusable-controls'], [{ question: 'has-an-equivalent-job-run-already-completed', type: 'detective', verdict: { pass: 'no-equivalent-run-has-completed', fail: 'an-equivalent-run-has-completed', unknown: 'unreliable-or-unreadable-evidence' }, 'usable-by': ['approver', 'inspector', 'dispatcher'], 'raw-state-is-not-a-verdict': true, 'state-helper': 'may-support-the-control', 'implementation-and-placement': 'cto-decision' }]);
   assert.equal(r.atomicity, 'design-principle-not-enforced-invariant'); assert.equal(r.unknown, 'never-authorizes');
   assert.deepEqual(r.identity, { run: 'own-unique-identity', equivalence: ['job-definition-identity-and-revision', 'work-identity-and-revision', 'parameters'] });
   assert.deepEqual(r.idempotence, { 'complete-equivalent-run': 'not-repeated', 'incomplete-run': 'may-retry', 'changed-equivalence-part': 'another-run', 'several-runs-per-revision': true, requirements: 'consumer-determines' });
