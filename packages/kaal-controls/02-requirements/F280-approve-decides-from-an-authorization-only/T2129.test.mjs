@@ -9,7 +9,7 @@ export const tests = ['controls/F280'];
 export const title = 'a Job Run is identified by its Job Definition identity and revision as well as its Work, revision and parameters: authorizations for a different Job Definition never authorize, even when Work, revision and parameters coincide, while the Run own identity is not part of equivalence';
 const run0 = (o = {}) => ({ id: 'run-1', definition: { id: 'd1', revision: 'v1' }, work: { id: 'w1', revision: 'r2' }, parameters: 'scope=all', ...o });
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/approve.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/approve.mjs');
   assert.ok(existsSync(file), 'approve.mjs is absent');
   const { decideApprove } = await import(pathToFileURL(file).href);
   const R = run0();

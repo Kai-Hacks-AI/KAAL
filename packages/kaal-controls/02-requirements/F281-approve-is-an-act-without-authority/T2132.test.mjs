@@ -9,7 +9,7 @@ export const tests = ['controls/F281'];
 export const title = 'the Actor judges no ledger: the decision never reads a record of Job Reports (a complete equivalent report changes nothing) and the library has no approvalStatus; whether an equivalent Run has completed is the judgement of a reusable detective Control composed into the authorization';
 const run0 = (o = {}) => ({ id: 'run-1', definition: { id: 'd1', revision: 'v1' }, work: { id: 'w1', revision: 'r2' }, parameters: 'scope=all', ...o });
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/approve.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/approve.mjs');
   assert.ok(existsSync(file), 'approve.mjs is absent');
   const lib = await import(pathToFileURL(file).href);
   assert.deepEqual(Object.keys(lib).sort(), ['decideApprove'], 'the Approve library exports more than the decision (a ledger judgement such as approvalStatus)');

@@ -40,7 +40,13 @@ export function run() {
   assert.ok(r.invariants.includes('a withdrawal is kept as history and a run of a new generation may approve the same revision again'));
   assert.ok(!r.invariants.some((x) => /\bauthor\b/.test(x)), 'independence from the author is not an invariant of Approve');
   assert.equal(f.stitches[2]['idempotency-key'], 'job-definition-work-revision-and-parameters', 'the key must separate a retry from a Run of another Job Definition or generation');
-  assert.deepEqual(r.library, { decision: 'decideApprove', consumes: 'skills/kaal-controls/scripts/job.mjs', 'reads-ledger': false, 'shared-with': ['approver', 'inspector', 'dispatcher'], 'skill-guidance': 'references/approve.md', 'assisting-scripts': 'consume-the-library' });
+  assert.deepEqual(r.freshness, { owner: 'consumer-controls', establishes: 'legitimate-generation', refuses: 'authorization-predating-a-withdrawal', generation: 'run-parameter', 'actor-judges': false });
+  assert.deepEqual(r['duplicate-effect'], { detective: 'an-equivalent-run-has-already-completed', preventive: 'recording-once-under-the-idempotency-key-through-hosting', separate: true, 'detective-alone-is-not-the-safeguard': true });
+  const formerly = ['standing-approval-blocks-a-retry', 'authorization-predating-a-withdrawal-is-stale', 'unreliable-record-is-unknown', 'approval-bound-to-the-revision-judged'];
+  assert.deepEqual(r.safeguards.map((x) => x.formerly), formerly, 'a safeguard lost its home in the transfer');
+  assert.ok(r.safeguards.every((x) => Array.isArray(x.now) && x.now.length > 0), 'a safeguard has no named home');
+  assert.ok(r.safeguards[0].now.some((x) => x.startsWith('preventive:')) && r.safeguards[0].now.some((x) => x.startsWith('detective:')), 'a retry is stopped by the detective Control alone');
+  assert.deepEqual(r.library, { decision: 'decideApprove', consumes: 'skills/kaal-controls/scripts/lib/job.mjs', 'reads-ledger': false, 'shared-with': ['approver', 'inspector', 'dispatcher'], 'skill-guidance': 'references/approve.md', 'assisting-scripts': 'consume-the-library' });
   assert.deepEqual(r.unit, { receives: 'job-run', returns: 'job-report', run: ['own-unique-identity', 'job-definition-identity-and-immutable-revision', 'work-identity-and-revision', 'parameters'], equivalence: ['job-definition-identity-and-revision', 'work-identity-and-revision', 'parameters'], generation: 'run-parameter', 'report-bound-to': 'revision-actually-approved', 'revision-mismatch': 'unknown' });
   assert.deepEqual(r.model.layers, ['actor-strategy', 'job-definition', 'job-run', 'job-report']); assert.equal(r.model['common-contract'], 'controls/A239'); assert.equal(r.model['composition-belongs-to'], 'job-definition'); assert.equal(r.model['actor-invents-composition'], false); assert.equal(r.model.schema, 'not-fixed');
   assert.doesNotMatch(text, /\bAct strateg/i, 'A235 says Act strategy; it is the Actor Strategy');

@@ -9,7 +9,7 @@ export const tests = ['controls/F280'];
 export const title = 'the approval decision is deterministic and changes no input, and several Job Runs of different Job Definitions or parameters may approve the same revision, each authorized only by an authorization for it';
 const run0 = (o = {}) => ({ id: 'run-1', definition: { id: 'd1', revision: 'v1' }, work: { id: 'w1', revision: 'r2' }, parameters: 'scope=all', ...o });
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/approve.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/approve.mjs');
   assert.ok(existsSync(file), 'approve.mjs is absent');
   const { decideApprove } = await import(pathToFileURL(file).href);
   const R = run0();
@@ -23,4 +23,8 @@ export async function run() {
     assert.equal(decideApprove({ run: o, authorization: { run: R, verdict: 'PASS' } }).act, 'no-act', 'an authorization for another Run authorized this one');
     assert.equal(decideApprove({ run: R, authorization: { run: o, verdict: 'PASS' } }).act, 'no-act', 'an authorization for this Run was taken from another');
   }
+  const g0 = run0({ parameters: 'generation=0' }); const g1 = run0({ id: 'run-g1', parameters: 'generation=1' });
+  assert.equal(decideApprove({ run: g1, authorization: { run: g0, verdict: 'PASS' } }).cause, 'unknown', 'an authorization that predates a withdrawal authorized a Run of a new generation');
+  assert.equal(decideApprove({ run: g0, authorization: { run: g1, verdict: 'PASS' } }).act, 'no-act', 'an authorization of a new generation authorized an old Run');
+  assert.equal(decideApprove({ run: g1, authorization: { run: g1, verdict: 'PASS' } }).act, 'approve');
 }

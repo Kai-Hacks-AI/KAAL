@@ -8,7 +8,7 @@ export const id = 'controls/T2130';
 export const tests = ['controls/F281'];
 export const title = 'the approval decision performs nothing: it imports only the shared Job functions, touches no file, process or network, answers only approve or no-act with the Job Run and the cause, and names no dispatching, merging or executing';
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/approve.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/approve.mjs');
   assert.ok(existsSync(file), 'approve.mjs is absent');
   const src = readFileSync(file, 'utf8');
   const imports = src.match(/^\s*import\s.*$/gm) ?? [];

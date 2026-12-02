@@ -12,7 +12,7 @@ Retry is not re-approval. A retry of the same Run makes no second effect because
 
 ## Amendment: the common AID model (Owner and CPO, 2 Dec; the Approve alignment under this Change)
 
-Approve is aligned with the common contract of controls/A239 (C303, merged in its collector). Actor Strategy → Job Definition → Job Run → Actor → Job Report; the Run references its Job Definition's identity and immutable revision, separately from its own identity; equivalence is Job Definition, Work, revision and parameters, so different Job Definitions are different Runs; the Actor judges no ledger, so `approvalStatus` and the record of approvals leave the library, and whether an equivalent Run has already completed is the reusable detective Control. The generation after a withdrawal is a Run parameter. Terminology is Actor Strategy throughout. The DO follows the DO of C303 (#3706), whose `job.mjs` it consumes. No DO or WIRE is authorized.
+Approve is aligned with the common contract of controls/A239 (C303, merged in its collector). Actor Strategy → Job Definition → Job Run → Actor → Job Report; the Run references its Job Definition's identity and immutable revision, separately from its own identity; equivalence is Job Definition, Work, revision and parameters, so different Job Definitions are different Runs; the Actor judges no ledger, so `approvalStatus` and the record of approvals leave the library, and whether an equivalent Run has already completed is the reusable detective Control. The generation after a withdrawal is a Run parameter. Terminology is Actor Strategy throughout. Amended after the CPO's deeper review of #3711: the library is `skills/kaal-controls/scripts/lib/approve.mjs`, beside the Job library `scripts/lib/job.mjs` (C303 amendment #3717); freshness after a withdrawal is established by consumer Controls (a legitimate generation, an authorization predating a withdrawal refused); the detective completed-Run judgement is distinguished from the preventive enforcement of no duplicate effect (recording once under the idempotency key); and each safeguard the Actor held has a named home (A235, T2133). The DO follows the DO of C303 (#3706), whose `job.mjs` it consumes. No DO or WIRE is authorized.
 
 ## PLAN
 
@@ -22,7 +22,7 @@ Approve is aligned with the common contract of controls/A239 (C303, merged in it
 
 ## DO
 
-Not authorized. It would add `skills/kaal-controls/scripts/approve.mjs` (`decideApprove`, consuming `job.mjs` of C303, so after C303's DO) and `references/approve.md`, reached from `references/adapter.md`, with the assisting scripts that consume the library, and empty `planned-red.json`.
+Not authorized. It would add `skills/kaal-controls/scripts/lib/approve.mjs` (`decideApprove`, consuming `job.mjs` of C303, so after C303's DO) and `references/approve.md`, reached from `references/adapter.md`, with the assisting scripts that consume the library, and empty `planned-red.json`.
 
 ## Open for the Owner and CPO (A236)
 

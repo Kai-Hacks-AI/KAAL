@@ -8,7 +8,7 @@ export const id = 'controls/T2131';
 export const tests = ['controls/F281'];
 export const title = 'the approval decision depends on the Job Definition, the Work, its revision and the parameters only as opaque text and on no performer: ids from a Git host, a chat tool and a document tool give the same decisions, consumer policy is not read, and the module names no platform or performer';
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/approve.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/approve.mjs');
   assert.ok(existsSync(file), 'approve.mjs is absent');
   const src = readFileSync(file, 'utf8');
   assert.doesNotMatch(src, /github|gitlab|pull.?request|promotion|\bsync\b|collector|slack|teams|channel|thread|document|human|agent|program/i, 'the module names a platform, a KAAL object or a performer');

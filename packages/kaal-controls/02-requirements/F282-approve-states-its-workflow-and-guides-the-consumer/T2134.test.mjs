@@ -17,7 +17,7 @@ export function run() {
   assert.match(t, /verification/i); assert.match(t, /validation/i);
   assert.match(t, /candidate/i);
   assert.match(t, /independence from the author is a consumer policy/i);
-  assert.match(t, /fresh authorization/i); assert.match(t, /new generation/i);
+  assert.match(t, /fresh authorization/i); assert.match(t, /new generation/i); assert.match(t, /consumer Controls (establish|must establish)[^.]*generation/i); assert.match(t, /refuse[^.]*predat/i); assert.match(t, /preventive/i); assert.match(t, /detective/i); assert.match(t, /recording once/i);
   assert.match(t, /Actor Strategy/); assert.match(t, /Job Runs?/); assert.match(t, /Job Reports?/);
   assert.match(t, /equivalent Run has already completed/); assert.match(t, /different Job Definitions are different Runs/i);
   assert.match(t, /Actor does not judge the ledger/i); assert.match(t, /job\.mjs/); assert.match(t, /assisting scripts/i);
