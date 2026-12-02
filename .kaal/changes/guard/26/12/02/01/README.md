@@ -1,6 +1,6 @@
 # Guard: adoption, Controls first (PLAN)
 
-Capability: Guard. `guard/C310`, Intent `guard/I13`, Requirements `guard/F50` to `guard/F55`, Architecture `guard/A26` to `guard/A28`, Cases `guard/T2176` to `guard/T2181`, `guard/T2186` and `guard/T2187` (ids from Core).
+Capability: Guard. `guard/C310`, Intent `guard/I13`, Requirements `guard/F50` to `guard/F55`, Architecture `guard/A26` to `guard/A28`, Cases `guard/T2176` to `guard/T2181`, `guard/T2186`, `guard/T2187` and, from the amendment, `guard/F56`, `guard/A29`, `guard/T2270` to `guard/T2273` (Case ids from Core).
 Collector: kaal/guard/adoption, cut from main. Destination: main, behind Controls on npmjs. The DO waits for guard/C228 (walk declarations) on main. Preparing this PLAN does not.
 
 ## Request
@@ -58,3 +58,21 @@ Not in this PLAN: any Wiring, ruleset or registration in a repository, any publi
 ## Boundary
 
 Nothing is activated by this Change. The DO adds a read-only answer. It never makes a control required.
+
+## Amendment: stations and mechanisms (Kai, handover 8)
+
+Kai: Guard gives end-to-end and cross-station visibility. Guard is wired, Controls are assigned to it declaratively through JSON, Cases give evidence, and Guard answers where a control is applied and where gaps remain. Testing observes, Controls judges, Guard shows. The delivery-chain failures to replay: C249 and C85, each with its DO merged before the PLAN amendment (#3739, #3719 and #3361), and stacked delivery #3731.
+
+Two axes, as Engineering put it. A **station** is a lifecycle station the control's own record declares (Collecting, Hotfixing, Promoting, Wiring, Integrating, Publishing, Operations). A **mechanism** is what Guard finds at a station: `hook`, `ci`, `queue`, `publish` or `cron`. Guard defines neither list. It reads stations from the declaration and derives the mechanism from files.
+
+1. **A declaration names its stations and, for each, the mechanisms it expects.** In `guard.json`: `"stations": { "Integrating": ["ci", "queue"], "Collecting": ["hook"] }`. A declaration without `stations` is registered but is reported with no pairs, never with invented ones.
+2. **Mechanisms are derived from files, as found.** `hook`: an installed Git hook that runs `kaal-guard run --hook`. `ci`: a workflow with a `pull_request` or `push` trigger. `queue`: a `merge_group` trigger. `cron`: a `schedule` trigger. `publish`: a `release` or `workflow_dispatch` trigger. A job counts when a step runs the declaration's check. The DO may rename the trigger lists, but not what each mechanism means.
+3. **Two plain lists, keyed on the pair (station, mechanism).** `declaredNotFound` holds each declared pair with no reference found. `foundNotDeclared` holds each reference found for a check no declaration names, and each reference whose mechanism the declaration does not list for any station. Neither list says whether a gap matters, whether a control is preventive or detective, or whether a control is required: Controls judges those, and the ruleset facts stay in `referencedBy.rulesets`. No verdict word appears (the guard/T2179 rule holds).
+4. **Replays.** The three failures are rebuilt as fixture trees and Guard's record must show the pair or the gap. The control that should have caught each is named by the capability that owns it, not by Guard. The Cases use fixture control ids and stations, not the real control records.
+
+Requirement words, for the CPO:
+
+- guard/F56: Guard reports, for every declaration, its declared (station, mechanism) pairs with the references found, and lists declared pairs with no reference and references with no declared pair, as facts.
+- guard/A29: the station is read from the declaring record, the mechanism is derived from the hook, workflow and trigger files found, and both lists are keyed on the pair. Guard holds neither list of stations.
+
+Cases: guard/T2270 (a declared pair with a matching trigger is found; one with none is in `declaredNotFound`), guard/T2271 (C249 and C85: Integrating declared with `ci` and `queue`, only a `pull_request` workflow found, so `queue` is in `declaredNotFound`), guard/T2272 (#3731: Collecting declared with `hook`, no hook file found, so the pair is listed; with the hook installed it is found), guard/T2273 (a workflow that runs an undeclared check, and a declared check found at `cron` when only `ci` is declared, are in `foundNotDeclared`). All four are RED until the DO, run in Engineering's lane against a fixture tree and use no network. No existing Case changes. Nothing is wired or activated.
