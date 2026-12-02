@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { layout, DIR } from "./lib.mjs";
 export const id = 'architecture/T2093';
 export const tests = ['architecture/F32'];
-export const title = 'the diagram uses khai-cvi colours and fonts read at build time, each app carries its centred authority label above its name and its act below it, and nothing else is drawn: no principle band, station, lifecycle, Publisher, Promoter or legend';
+export const title = 'the diagram uses khai-cvi colours and fonts read at build time, each app carries its centred authority label above its name, and nothing else is drawn: no principle band, station, lifecycle, Publisher, Promoter or legend';
 export function run() {
   const { ts, rs, by } = layout(assert);
-  const APPS = [["Approve", "CONSENTS", "approves work"], ["Inspect", "ATTESTS", "inspects work"], ["Dispatch", "INITIATES", "dispatches work"]];
-  for (const [n, auth, act] of APPS) {
-    const nm = ts.find((x) => x.s === n), a = ts.find((x) => x.s === auth), c = ts.find((x) => x.s === act); assert.ok(nm && a && c, n);
+  const APPS = [["Approve Work", "CONSENTS"], ["Inspect Work", "ATTESTS"], ["Dispatch Work", "INITIATES"]];
+  for (const [n, auth] of APPS) {
+    const nm = ts.find((x) => x.s === n), a = ts.find((x) => x.s === auth); assert.ok(nm && a, n);
     assert.match(nm.font, /^Newsreader/); assert.match(a.font, /^'?IBM Plex Mono/); assert.equal(a.fill, "#5b5246");
-    for (const x of [a, c]) assert.ok(Math.abs(x.x - nm.x) <= 0.5, `${x.s} centred on ${n}`);
-    assert.ok(a.y < nm.y - 8 && c.y > nm.y + 8, `${auth} above, ${act} below ${n}`);
-    const b = by(n); assert.ok(a.y > b.y && c.y < b.y + b.h, "all inside the app box");
+    for (const x of [a]) assert.ok(Math.abs(x.x - nm.x) <= 0.5, `${x.s} centred on ${n}`);
+    assert.ok(a.y < nm.y - 8, `${auth} above ${n}`);
+    const b = by(n); assert.ok(a.y > b.y && nm.y < b.y + b.h, "all inside the app box");
   }
   assert.deepEqual(ts.map((x) => x.s).sort(), [...APPS.flat(), "Consumer", "POLICY · COMPOSITION · WIRING", "Controls", "GOVERNANCE", "Hosting", "MECHANICS", "WORKFLOW PER CONTEXT", "WORKFLOW PER CONTEXT", "WORKFLOW PER CONTEXT"].sort(), "no other label");
   assert.ok(rs.every((r) => ["#fbf7ee", "#f3ede2"].includes(r.fill)), "boxes are Paper-warm or Paper");

@@ -24,9 +24,9 @@ const FULL = 642;   // the width of every band; the apps sit inside Controls wit
 // Each app is assigned a job and acts only when the controls that govern that job give the go (Controls govern, A108).
 // Kind of authority and kind of act. The acts are platform-neutral (approve work, attest work, dispatch work); every GitHub mechanic is Hosting's. The three jobs are disjoint: no act belongs to two apps (A230 relations, T2094).
 const APPS = [
-  { name: 'Approve', authority: 'CONSENTS', act: 'approves work' },
-  { name: 'Inspect', authority: 'ATTESTS', act: 'inspects work' },
-  { name: 'Dispatch', authority: 'INITIATES', act: 'dispatches work' },
+  { name: 'Approve Work', authority: 'CONSENTS' },
+  { name: 'Inspect Work', authority: 'ATTESTS' },
+  { name: 'Dispatch Work', authority: 'INITIATES' },
 ].map((a, i) => ({ ...a, x: X0 + PADX + i * (COL.w + COL.gap) }));
 
 const mid = (x) => x + COL.w / 2;
@@ -37,22 +37,19 @@ const band = (y, h, ctx, nm, fill) => `<rect x="${X0}" y="${y}" width="${FULL}" 
   <text x="${X0 + 321}" y="${y + 14}" text-anchor="middle" dominant-baseline="central" font-family="${mono}" font-size="11" letter-spacing="1.2" fill="${c['ink-soft']}">${ctx}</text>
   <text x="${X0 + 321}" y="${y + 35}" text-anchor="middle" dominant-baseline="central" font-family="${display}" font-size="22" font-weight="${W}" fill="${c.ink}">${nm}</text>`;
 const up = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>`;
-const wire = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" stroke-dasharray="2 3"/>`;
 const arrow = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c.sea}" stroke-width="1.5" marker-end="url(#a-sea)"/>`;
 const marker = (id, fill) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${fill}"/></marker>`;
 
 process.stdout.write(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB.w} ${VB.h}" width="${VB.w * 2}" height="${VB.h * 2}" role="img" aria-labelledby="t d">
   <title id="t">The AID apps: what each is for</title>
-  <desc id="d">Three equal actor-strategy boxes in a row, in the order of the mnemonic: Approve, Inspect, Dispatch (concrete apps are realizations of these). Each carries a centred authority label above its name and a short act below it: Approve CONSENTS and approves work, Inspect ATTESTS and inspects work, Dispatch INITIATES and dispatches work. Across the top, a band labelled POLICY, COMPOSITION and WIRING and named Consumer, with an arrow down to a larger band labelled GOVERNANCE and named Controls, which contains the three apps: Controls own the apps. All arrows point upward and mean enables, or provides interface: Hosting enables each app with mechanics; there is no arrow from an app to the Consumer. The consumer's wiring is configuration, a dashed line without an arrowhead from the Consumer into Controls. Each app carries a bottom label WORKFLOW PER CONTEXT. A band labelled MECHANICS and named Hosting sits at the bottom: an app uses mechanics only through Hosting.</desc>
+  <desc id="d">Three equal actor-strategy boxes in a row, in the order of the mnemonic: Approve Work, Inspect Work, Dispatch Work (concrete apps are realizations of these). Each carries a centred authority label above its name: Approve Work CONSENTS, Inspect Work ATTESTS, Dispatch Work INITIATES. Across the top, a band labelled POLICY, COMPOSITION and WIRING and named Consumer above a larger band labelled GOVERNANCE and named Controls, which contains the three apps: Controls own the apps; the Consumer supplies the concrete Controls, policy, configuration and wiring, which is not drawn as a line. All arrows point upward and mean enables, or provides interface: Hosting enables each app with mechanics; there is no arrow from an app to the Consumer. Each app carries a bottom label WORKFLOW PER CONTEXT. A band labelled MECHANICS and named Hosting sits at the bottom: an app uses mechanics only through Hosting.</desc>
   <defs>${marker('a-sea', c.sea)}</defs>
   <rect width="${VB.w}" height="${VB.h}" fill="${c.paper}"/>
   ${band(CONSUMER.y, CONSUMER.h, 'POLICY · COMPOSITION · WIRING', 'Consumer', c['paper-warm'])}
-  ${wire(X0 + 321, CONSUMER.y + CONSUMER.h, CTL.y)}
   ${band(CTL.y, CTL.h, 'GOVERNANCE', 'Controls', c.paper)}
   ${APPS.map((a) => `${rect(a.x, APP.y, APP.h, c['paper-warm'], c.sea)}
   ${mono11(a.x, APP.y + 17, a.authority, c['ink-soft'])}
-  ${disp(a.x, APP.y + 56, a.name, 24, c.ink)}
-  ${disp(a.x, APP.y + 90, a.act, 16, c['ink-soft'])}
+  ${disp(a.x, APP.y + 66, a.name, 24, c.ink)}
   ${mono11(a.x, APP.y + 118, 'WORKFLOW PER CONTEXT', c['ink-soft'])}
   ${up(mid(a.x), HOST.y, APP.y + APP.h)}
 `).join('\n  ')}

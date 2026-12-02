@@ -10,7 +10,7 @@ export function run() {
   for (const a of r["actor-strategies"]) { assert.ok(a.acts.length > 0, `${a.strategy} has a job`); for (const act of a.acts) { assert.ok(!owners.has(act), `${act} belongs to ${owners.get(act)} and ${a.app}`); owners.set(act, a.app); } }
   assert.equal(owners.size, r["actor-strategies"].flatMap((a) => a.acts).length, "every act has exactly one owner");
   const { by, ts } = layout(assert);
-  const b = ["Approve", "Inspect", "Dispatch"].map(by);
+  const b = ["Approve Work", "Inspect Work", "Dispatch Work"].map(by);
   for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert.ok(b[i].x + b[i].w < b[j].x || b[j].x + b[j].w < b[i].x, "app boxes do not overlap");
   const acts = ["approves work", "inspects work", "dispatches work"];
   assert.equal(new Set(acts).size, 3); for (const t of acts) assert.equal(ts.filter((x) => x.s === t).length, 1, `${t} is drawn once`);
