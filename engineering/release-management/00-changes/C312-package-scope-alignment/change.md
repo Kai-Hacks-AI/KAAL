@@ -24,6 +24,14 @@ A bare rename turns main red: about 54 files outside `packages/kaal-testing` use
 The set of consumers is found by searching the tree for the old name in the DO (never from a list kept in this PLAN), and the same search is the last Case of each unit.
 Release reports the state of both units; it does not hold either. Ids: Testing opened its PLAN (#3705) under the provisional id C89, to be confirmed by Core against the id Core named for it (C315).
 
+## RC-first consumption (CPO and Owner direction, 2 Dec, comment on #3707)
+Where feasible, consumers qualify against the **renamed release candidate** instead of waiting for a stable release.
+- **Bootstrap RC.** One initial bootstrap RC publication per renamed package (Core, Testing) may establish the common automated publication route, with KHAI CVI as the reference. It is coordinated with release/C313 (the publication workflow): C313 defines the route and its gates, this Change only names the two packages as its first users. The first publication stays manual by the Owner and each RC needs the Owner's own authorization. **This PLAN authorizes no publication.**
+- **Consumers qualify against the RC.** A consumer's reference update is trialled against the renamed RC as distributed (installed from npmjs under `next`, after the Owner's approval of that RC) where that is feasible, and no stable publication of the renamed package is required for it. Where it is not feasible (the RC is not yet published, or the consumer cannot install from the registry in its lane), the consumer qualifies against the unit's collector as in the order above, and says so.
+- **Owner-specific edits stay with their owners.** Each consumer owner edits only its own files in the sub-PRs of the unit; the renamer edits no consumer.
+- **Coherent sequential promotion.** Core's unit and Testing's unit promote one after the other, never in parallel; a unit is promoted whole (rename and all consumer edits), so main never holds half of a rename. A bootstrap RC of a package does not reorder the queue.
+- **Obsolete references stay visible.** Until its unit has promoted, a reference to the old name is not hidden or aliased: it fails or reports UNKNOWN with a stated cause, and the closing search of each unit lists any that remain. Nothing is silently resolved.
+
 ## Out of scope
 Other unscoped packages on main (`kaal-architecture`, `kaal-backlog`, `kaal-engineer-skill`, `kaal-graph`, `kaal-review`) are not part of this authorization; Release notes them for the Owner and changes nothing. No publication, tag, ruleset, WIRE or private-flag change.
 
