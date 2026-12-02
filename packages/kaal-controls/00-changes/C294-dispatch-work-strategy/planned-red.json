@@ -1,9 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F272-dispatch-decides-from-verdicts-only/T2105.test.mjs", "reference": "controls/C294" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F272-dispatch-decides-from-verdicts-only/T2106.test.mjs", "reference": "controls/C294" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F273-dispatch-is-an-act-without-authority/T2107.test.mjs", "reference": "controls/C294" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F273-dispatch-is-an-act-without-authority/T2108.test.mjs", "reference": "controls/C294" }
-  ]
+  "entries": []
 }
