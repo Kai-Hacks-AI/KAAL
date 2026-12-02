@@ -30,7 +30,7 @@ export async function run() {
   assert.equal(one(item()).valid, true, 'a control without stations is invalid');
   assert.equal(one(item({ stations: '[]' })).valid, true);
   for (const bad of ['[Nowhere:preventive]', '[Integrating:blocking]', '[Integrating]', '[Integrating:preventive, Integrating:detective]', 'Integrating:preventive', '[integrating:preventive]']) {
-    const r = findControls([{ path: 'x/CTL1.md', text: item({ stations: bad }) }]);
+    const r = findControls([{ path: 'x/CTL1.md', text: item({ stations: bad }) }], { stations: STATIONS });
     assert.equal(r.controls.length, 1, `stations ${bad} dropped the control`);
     const c = r.controls[0];
     assert.equal(c.valid, false, `stations ${bad} passed validation`);
