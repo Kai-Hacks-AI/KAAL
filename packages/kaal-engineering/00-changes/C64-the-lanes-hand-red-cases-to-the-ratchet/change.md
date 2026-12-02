@@ -63,3 +63,7 @@ Any WIRE, workflow, ruleset, flag row, enforcement switch or retirement. Release
 ## Order
 
 The DO needs controls/C239 and change/C274 on main to import nothing from them (both arrive by injection), so the DO can run in the collector before they land, with fakes for the judges in the Cases. Nothing before 2 Dec is promoted.
+
+## Amendment 3: T1956 hands the entries that clause 5 requires
+
+F259 clause 5 (amendment 2, T1978, T1979) makes missing or malformed entries UNKNOWN for every kind. T1956 today reads `previous` for an ordinary pull request, a SYNC and a promotion without handing any entries, so under clause 5 it would read UNKNOWN. Its assertions keep their meaning and their expected values; only the inputs change, so that each hands readable entries (the base's, the head's, and for a SYNC and a promotion the source's). No new behaviour, no Case dropped, and T1978 and T1979 are unchanged. The existing unknown-input assertions at the end of T1956 stay as they are.
