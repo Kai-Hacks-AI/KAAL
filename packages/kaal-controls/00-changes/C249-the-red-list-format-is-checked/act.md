@@ -10,7 +10,7 @@ The reader stayed small because F258 had already stated the format: the function
 
 - **Look at the collectors, not only at `main`.** The first scan of the repository found no red-list requirement because C242 and F258 sat on a collector. F260 was first drafted as the statement of the format and partly repeated F258. The CPO review and the merge of main made it a check of F258's format instead. A trace judgement made from `main` alone misses what is in flight.
 - **Whitespace is a value too.** The first reader accepted `"   "` as an id and a reference. The CPO review of the DO caught it. A "non-empty string" in a requirement needs the whitespace case written next to it.
-- **A Change that merges main cannot be a Change.** Merging main into my PR branch to follow C242 made the PR carry 297 files and fail Branching, Change Isolation and Triggers. The collector held no work of its own, so no SYNC was possible either. The fix was a fresh collector cut at main's tip and a rebuilt branch. Rebuilding cost about an hour of checks that had read the old base.
+- **A Change that merges main cannot be a Change.** Merging main into my PR branch to follow C242 made the PR carry 297 files and fail Branching, Change Isolation and Triggers. The collector held no work of its own, so no SYNC was possible either. The fix was a fresh collector cut at main's tip and a rebuilt branch. The checks that had read the old base had to run again.
 - **A retarget does not re-read the base in checks.** A check keeps the target of the event that started it. Only a real push gets the new base read.
 
 ## Ordering slip (recorded as it happened)
