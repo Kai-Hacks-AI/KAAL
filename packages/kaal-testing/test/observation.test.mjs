@@ -63,7 +63,8 @@ describe("observe-at, the split form (testing/F175)", () => {
     for (const report of [bad, null, undefined, "x"]) {
       const o = assembleObservation({ ...base, report });
       assert.equal(o.observed["x/T1"], "UNKNOWN");
-      assert.equal(o.evidence.execution.complete, false);
+      assert.equal(o.evidence.execution.complete, report === bad ? true : null);
+      assert.equal(o.evidence.intact, false);
       assert.ok(o.evidence.integrity.length > 0);
     }
   });

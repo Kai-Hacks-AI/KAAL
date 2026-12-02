@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // kaal-testing run [--root dir] [--timeout ms] [--streams dir] [--expect register.json] <files…>: prints the run report as JSON.
 // With --expect the report also lists how the run compares with a register of expected failures; it still decides nothing.
-// Exit 0 whenever a report was produced (RED, UNKNOWN and problems included); non-zero only for invalid input. Nobody takes acceptance from this exit code.
+// Exit 0: every test GREEN and the execution complete. 1: a test is RED. 3: nothing is RED but the run cannot be judged (UNKNOWN, incomplete execution or no test). 2: invalid input. The report is written first in every case but 2.
 import { join, resolve } from 'node:path';
 import { readFile } from '@kaihacksai/kaal-hosting';
 import { checkRegister, compareExpectations } from '../lib/expectations.mjs';
@@ -36,7 +36,7 @@ if (argv[0] === 'observe') {
     process.exit(2);
   }
 }
-// observe-at: runs the files, or reads a run report produced elsewhere (--report), and writes DIR/observation.json (kaal-testing/observation@1, testing/F175).
+// observe-at: runs the files, or reads a run report produced elsewhere (--report), and writes DIR/observation.json (kaal-testing/observation@2, testing/F175).
 // Exit 0 whenever the record was written, RED, UNKNOWN and an unusable report included; 2 for invalid input, and then nothing is written.
 if (argv[0] === 'observe-at') {
   const o = {};
@@ -113,6 +113,8 @@ try {
   const report = await runCases({ files, root, ...(timeoutMs === undefined ? {} : { timeoutMs }), streamsDir });
   if (register) report.expectations = compareExpectations(report, register);
   process.stdout.write(`${JSON.stringify(report, null, 1)}\n`);
+  const c = report.counts;
+  process.exitCode = c.RED > 0 ? 1 : (c.UNKNOWN > 0 || !report.execution.complete ? 3 : 0);
 } catch (error) {
   console.error(`${error.message}\n${usage}`);
   process.exit(2);

@@ -40,7 +40,7 @@ export async function run() {
   const fd = openSync(out, 'w');
   const proc = cli(['run', '--timeout', '2000', fx('block'), fx('green')], { timeout: 60000, stdio: ['ignore', fd, 'ignore'] });
   closeSync(fd);
-  assert.ok(proc.status === 0 && Date.now() - t0 < 60000, 'a test that blocks the event loop cannot hold the run: the whole file is stopped from outside');
+  assert.ok(proc.status === 3 && Date.now() - t0 < 60000, 'a test that blocks the event loop cannot hold the run: the whole file is stopped from outside, and the run exits 3 (incomplete), not 0');
   const b = JSON.parse(readFileSync(out, 'utf8'));
   assert.equal(b.execution.complete, false);
   assert.ok(b.execution.problems.some((p) => p.kind === 'timeout' && p.file.endsWith('block.fixture.mjs')), 'the stopped file is a timeout problem');

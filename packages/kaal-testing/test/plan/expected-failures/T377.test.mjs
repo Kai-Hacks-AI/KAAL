@@ -20,7 +20,7 @@ export function run() {
   const dir = fixture();
   writeFileSync(join(dir, 'register.json'), JSON.stringify(FULL));
   const r = runCommand(dir, ['--expect', join(dir, 'register.json')]);
-  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.status, 1, r.stderr);
   const decided = keys(r.report.expectations).filter((k) => VERDICT.test(k));
   assert.deepEqual(decided, [], `the output has deciding fields: ${decided}`);
   for (const name of ['skills/kaal-testing/SKILL.md', 'README.md']) {

@@ -28,7 +28,7 @@ export async function run() {
   const { interfaces } = await load('lib/interfaces.mjs');
   const { assembleObservation } = await load('lib/observation.mjs');
   const entry = interfaces().interfaces.find((e) => e.id === 'observation');
-  assert.deepEqual(entry.facts, ['evidence.revision', 'evidence.expectedRevision', 'evidence.runId', 'evidence.producedBy', 'evidence.execution.complete'], 'the observation entry does not list exactly the five facts');
+  assert.deepEqual(entry.facts, ['evidence.revision', 'evidence.expectedRevision', 'evidence.runId', 'evidence.producedBy', 'evidence.execution.complete', 'evidence.intact'], 'the observation entry does not list exactly the six facts');
 
   const records = [
     assembleObservation(make({ revision: 'rev-1', expectedRevision: 'rev-1', runId: 'run-1' })),

@@ -18,6 +18,7 @@ export function observeCases({ report, cases, findings = [], form, revision, exp
   const evidence = {
     revision, expectedRevision, runId, producedBy,
     reasons: {}, uncataloged: [],
+    fingerprints: Object.fromEntries(cases.filter((c) => c.fingerprint).map((c) => [c.id, c.fingerprint])),
     catalog: { complete: findings.length === 0, findings, unobservable: unreadable, form: { checked: false, findings: [] } },
   };
 
