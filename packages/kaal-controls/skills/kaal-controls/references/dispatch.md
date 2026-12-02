@@ -10,9 +10,9 @@ Use this when you are establishing the Controls that guard a handover in your ow
 
 - `handover` is `{ from: { id, revision }, to: { id, revision } }`: the preceding result and the subsequent Work, each an opaque id and a revision. The library never reads what an id means.
 - `authorization` is `{ handover, verdict }` with `PASS`, `FAIL` or `UNKNOWN`, bound to exactly one handover. You produce it from your own Controls.
-- `dispatched` is the list of handovers already made. It must be a list.
+- `dispatched` is the list of handovers already made. It must be a list of valid handovers.
 
-It answers `dispatch` only for a PASS bound to this exact handover (both revisions) when the list is readable and does not hold the handover. Otherwise: `refused` (FAIL), `stale` (the authorization is for another revision), `already-dispatched`, or `unknown` (missing, malformed, unrelated, UNKNOWN, or a list that is not a list). UNKNOWN never authorizes, and an unreadable record is never read as an empty one.
+It answers `dispatch` only for a PASS bound to this exact handover (both revisions) when the list is readable and does not hold the handover. Otherwise: `refused` (FAIL), `stale` (the authorization is for another revision), `already-dispatched`, or `unknown` (missing, malformed, unrelated, UNKNOWN, or a record that is not a list or holds an entry that is not a valid handover). UNKNOWN never authorizes, and an unreliable record, one that cannot be read or holds a malformed entry, is never read as an empty one or as one without that entry.
 
 It reads no readiness, sequencing, priority, capacity or composition: those are yours. `allPass` is one optional way to compose: PASS only when every required Control passes for this handover, FAIL when one fails, UNKNOWN otherwise, and also when nothing is required. If another composition suits you, hand any authorization to `decideDispatch`.
 

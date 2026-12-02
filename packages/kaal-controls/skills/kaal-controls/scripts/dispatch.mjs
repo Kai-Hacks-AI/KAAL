@@ -10,14 +10,14 @@ const valid = (h) => Boolean(h) && side(h.from) && side(h.to);
 // decideDispatch({ handover, authorization, dispatched }) -> { act: 'dispatch' | 'no-act', handover, cause }
 //   handover:      { from: { id, revision }, to: { id, revision } }, the preceding result and the subsequent Work, as opaque text
 //   authorization: { handover, verdict: 'PASS' | 'FAIL' | 'UNKNOWN' }, bound to exactly one handover
-//   dispatched:    the list of handovers already made, whatever became of them; it must be a list
+//   dispatched:    the list of handovers already made, whatever became of them; it must be a list and every entry a valid handover
 // Causes of no-act: refused, unknown, stale, already-dispatched. Only a PASS bound to this exact handover, with a readable record
-// that does not hold it, gives `dispatch`.
+// that does not hold it, gives `dispatch`. A record with an entry that is not a valid handover is unreliable: unknown, never read as absence.
 export function decideDispatch({ handover, authorization, dispatched } = {}) {
   const no = (cause) => ({ act: 'no-act', handover, cause });
   if (!valid(handover)) return no('unknown');
-  if (!Array.isArray(dispatched)) return no('unknown');
-  if (dispatched.some((d) => valid(d) && pair(d, handover))) return no('already-dispatched');
+  if (!Array.isArray(dispatched) || !dispatched.every(valid)) return no('unknown');
+  if (dispatched.some((d) => pair(d, handover))) return no('already-dispatched');
   if (!authorization || !valid(authorization.handover) || !related(authorization.handover, handover)) return no('unknown');
   if (!pair(authorization.handover, handover)) return no('stale');
   if (authorization.verdict === 'FAIL') return no('refused');
