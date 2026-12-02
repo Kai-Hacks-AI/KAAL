@@ -1,0 +1,29 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C325-planned-red-follows-art/T2248.test.mjs",
+      "reference": "change/C325"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C325-planned-red-follows-art/T2249.test.mjs",
+      "reference": "change/C325"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C325-planned-red-follows-art/T2250.test.mjs",
+      "reference": "change/C325"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C325-planned-red-follows-art/T2252.test.mjs",
+      "reference": "change/C325"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C325-planned-red-follows-art/T2253.test.mjs",
+      "reference": "change/C325"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C325-planned-red-follows-art/T2254.test.mjs",
+      "reference": "change/C325"
+    }
+  ]
+}

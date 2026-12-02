@@ -14,7 +14,7 @@ const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference:
 const list = (...entries) => ({ schema: SCHEMA, entries });
 export function run() {
   for (const source of [undefined, null]) {
-    const r = judgePlannedRed({ phase: 'SYNC', before: list(), after: list(e(1)), ...(source === undefined ? {} : { source }) });
+    const r = judgePlannedRed({ phase: 'SYNC', target: { list: 'C9', scope: 'change/C9' }, before: list(), after: list(e(1)), ...(source === undefined ? {} : { source }) });
     assert.equal(r.verdict, 'UNKNOWN');
     assert.ok(r.message.includes('source'), 'the cause names the missing fact');
   }
