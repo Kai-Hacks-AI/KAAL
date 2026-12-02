@@ -91,3 +91,15 @@ This amendment reassesses C64 against that decision. It changes no Case and no c
 ART gets the same treatment as the existing strategies (definition, reusable Controls, Cases, Skill guidance, practical adoption evidence) and has four applications under distinct authorization contexts: Planned RED (Change; the Change folder; terminates before promotion), Accepted RED (Controls; CARE mitigation of a failing Control, which remains FAIL), Known RED (Defect; a list on main; Cases point at Defects; observed outcomes establish state) and Regression RED (Change; a list on main; Cases reference formerly satisfied product contracts; admission only by explicit authorization at the collector-to-main promotion boundary). Accepting a Control failure is not accepting a Defect.
 
 Consequences for this Change: the order is a Controls PLAN for ART first (reconciling Controls C239, C242, C29 #2451 and Defect C2 #3467), then Engineering's consumer alignment of C64, which is the aligned PLAN this amendment prepares. This amendment does not define the four applications and does not choose between them: C64's four-list baseline (planned, accepted, known, regression) is Engineering's reading until Controls' PLAN states them, and a narrow amendment follows where the two differ. The DO #3481 stays on HOLD; no Wiring.
+
+### Alignment with controls/C323 (ART PLAN, #3729)
+
+Controls' PLAN states the strategy this amendment waited for. C64's consumption of it, as C323 describes its judges (the DO of C323 is not on main yet; nothing here imports it):
+
+| ART | C323's judge | What C64 hands it |
+| --- | --- | --- |
+| Accept | `judgeAcceptStep`, plain `baseline` and `previous` ids plus one `authorized` fact per list; an absent fact is UNKNOWN; an id the last accepted list holds is carried and never judged again | `baseline` and `previous` are the ids of C64's lists (F259, `previous`); `authorized` is true only for a PLAN whose phase passes (Change's answer, as `previous` already takes it) and false otherwise, and never defaulted when the kind or phase is unknown, which stays UNKNOWN |
+| Reduce | the existing `judgeRedRatchet` (C239), unchanged | what C64 already injects today (F258) |
+| Terminate | `judgeTerminated`, `complete` and the observed Cases of the scope; a run that observed nothing is UNKNOWN | not handed over by C64 yet: the scope (a lane, a Change, a promotion) is Engineering's to map, in its own PLAN after Controls' DO is on main |
+
+Two consequences stated here so they are not rediscovered: a promotion's carried ids are not re-checked (Kai, 30 Nov; C323 states the same), and the kind of each list stays the file's, never a field (C242). C64 keeps injecting the judges it is given and imports no Controls code; where C323's names or inputs differ at its DO, a narrow amendment follows. The four applications are defined by their owners, not here. The DO #3481 stays on HOLD; no Wiring.
