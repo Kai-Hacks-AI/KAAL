@@ -12,10 +12,12 @@ export function run() {
   assert.ok(existsSync(guide), 'references/approve.md is absent');
   const t = readFileSync(guide, 'utf8');
   assert.match(readFileSync(join(pkg, 'skills/kaal-controls/references/adapter.md'), 'utf8'), /`approve\.md`/, 'adapter.md does not point to approve.md');
-  for (const m of ['Shaped', 'Compliant', 'Independent', 'Bound', 'Standing']) assert.match(t, new RegExp(`\\*\\*${m}\\*\\*`), `${m} is not a named Control`);
-  for (const risk of [/unidentified or incomplete proposal/, /consent to Work that breaks the criteria/, /consent by the author or by someone not entitled/, /approval of something other than what was judged, or recorded twice/, /stale approval carried to a changed revision/]) assert.match(t, risk, `a risk is not named: ${risk}`);
+  for (const m of ['Shaped', 'Compliant', 'Entitled', 'Bound', 'Standing']) assert.match(t, new RegExp(`\\*\\*${m}\\*\\*`), `${m} is not a named Control`);
+  for (const risk of [/unidentified or incomplete proposal/, /consent to Work that breaks the criteria/, /consent by someone not entitled/, /approval of something other than what was judged, or recorded twice/, /stale approval carried to a changed revision/]) assert.match(t, risk, `a risk is not named: ${risk}`);
   assert.match(t, /verification/i); assert.match(t, /validation/i);
   assert.match(t, /candidate/i);
+  assert.match(t, /independence from the author is a consumer policy/i);
+  assert.match(t, /fresh authorization/i);
   assert.match(t, /UNKNOWN never authorizes/);
   assert.match(t, /never read as an empty one/);
   assert.match(t, /Approve has no prerequisite on what the approval later enables/);
