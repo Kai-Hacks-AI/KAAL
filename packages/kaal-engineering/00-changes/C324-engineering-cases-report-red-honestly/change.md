@@ -4,21 +4,26 @@ Asked by the Owner's ART decision (2 Dec) and the CTO's request for the transiti
 
 ## The design
 
-1. **An engineering lane over the engineering Cases**, `engineering/lanes/cases-lane.mjs --root <dir>` (the same exit codes as the placement lane: 0 ok, 1 findings, 2 invalid input). It runs every `T<n>.test.mjs` Case through Testing's `runCases`, which reports the actual outcome of each, and hands the observations and the registrations to the judge of the placement lane (`judgeLane`, F231) with the ids of the Cases (`<scope>/T<n>`). The lane skips nothing and inverts nothing; a Case that did not run to its assertion is UNKNOWN.
-2. **Registration.** A Change's `planned-red.json` sits in its folder (`engineering/<scope>/00-changes/<change>/`) in the format the placement lane reads today (`kaal-change/planned-red@1`: `{ id, reference }` per entry, `reference` the Change). The retirement of that schema belongs to Change's C318 migration and to Controls' ART judges (C323, #3729): this Change changes nothing in the format and follows the migration when it lands. Only a PLAN adds an entry; the DO removes it as the Case turns GREEN; ACT requires none left.
-3. **No new parked files.** The 25 existing `.red.mjs` files are an accepted baseline (RIGID): a `.red.mjs` Case file in an engineering scope that the baseline does not list is a finding, and a listed file that no longer exists must leave the baseline (reduce). They are converted Change by Change by their owners: a Case becomes `T<n>.test.mjs` once, with its registration, and the baseline loses its entry. No bulk conversion, no rename during a DO.
-4. **The check.** Switching the required Engineering check from `cases.test.mjs` to the lane is a workflow change and needs the Owner's go; this Change adds the script and its Cases and changes no workflow, flag or ruleset. Until the switch, a registered RED `.test.mjs` would still fail `cases.test.mjs`, so no Change places one before the switch. The lane runs advisory first.
-5. **Controls' ART judges.** The lane judges with the placement lane's `judgeLane` today. When Controls' ART judges are on main (C323), the composition injects them (Accept for additions, `judgeRedRatchet` for Reduce, `judgeTerminated` at ACT) in a narrow amendment; this Change imports no Controls code.
+1. **An engineering lane over the engineering Cases**, `engineering/lanes/cases-lane.mjs --root <dir>` (exit 0 ok, 1 findings, 2 invalid input, like the placement lane). It runs every `T<n>.test.mjs` Case through Testing's `runCases`, which reports each Case's actual outcome, and judges the observations against the registrations. It skips nothing and inverts nothing; a Case that did not run to its assertion is UNKNOWN.
+2. **Registration.** A Change's `planned-red.json` sits in its folder in the format that exists today (`kaal-change/planned-red@1`, `{ id, reference }`, `reference` the Change). Registration is not authorization: an entry holds a RED only while its Change is open and PLAN authorized it (Planned RED, the Change's own authorization context). A registration in a closed Change is a finding, a foreign reference is invalid input. The DO removes the entry as the Case turns GREEN; ACT requires none left.
+3. **Judging is Controls' (ART).** The lane consumes Controls' reusable ART judges directly (`judgeAcceptStep` for additions with the `authorized` fact from the Change's PLAN phase, `judgeRedRatchet` for Reduce, `judgeTerminated` at ACT) once they are on main (C323); it introduces no temporary judge and no interim composition, so there is no second migration. The DO therefore waits for C323's DO on main. The Cases below pin the lane's observable behaviour and do not depend on which judge is used.
+4. **Placement.** The Cases are permanent `T<n>.test.mjs` files in this Change's folder (the interim placement agreed in Foundation #3725, kept until ART is operational); no `.red.mjs` suffix. They hold a planned RED until the DO.
+5. **No new parked files.** The 25 existing `.red.mjs` files are an accepted baseline that cannot grow: one outside the baseline is a finding, and a baseline entry whose file is gone must leave it. Owners convert them Change by Change (a Case becomes `T<n>.test.mjs` with its registration), no bulk conversion.
+6. **The check (open, needs the Owner).** `packages/kaal-engineering/test/cases.test.mjs` walks the whole package and runs every `T<n>.test.mjs`, so a registered planned RED `.test.mjs` here fails the required Engineering check until that check is the lane. Switching the check is a workflow change and needs the Owner's go; this Change changes no workflow, flag or ruleset. Until then this PLAN cannot be merged green with a permanent RED Case, and no new Change may place one either.
+
+## Satisfiability
+
+T2245 to T2247 were proven satisfiable with a scratch lane (Testing's `runCases` plus a path-level judge, not committed): all three GREEN against it and RED without it.
 
 ## Design questions, with recommendations
 
 1. **Ids of engineering Cases.** Recommend the Case's own exported id (`<scope>/T<n>`) as the registered id, since it is already unique and what the runner prints.
 2. **Where the baseline of parked files lives.** Recommend next to the lane script, a list of paths, like other accepted baselines; an owner removes a path with the Case's conversion.
-3. **Order against C320 and C321.** Their Cases T2232 to T2234 and T1888 were merged as `.red.mjs`; they convert first, as a narrow amendment each, once the lane is on main and the check is switched.
+3. **Order against C320 and C321.** Their Cases T2232 to T2234 and T1888 are to become permanent `.test.mjs` with registration in the same interim placement, in separate narrow amendments, under the same check question as item 6.
 
-## What this Change pins (Cases, `.red.mjs` because the mechanism they test does not exist yet)
+## What this Change pins (permanent `.test.mjs` Cases in this folder, planned RED because the mechanism does not exist yet)
 
-- T2245: the lane over a fixture root with a registered planned RED `.test.mjs` passes, names the held id and reports the Case RED, never GREEN and never skipped.
+- T2245: the lane over a fixture root with a registered planned RED `.test.mjs` passes, names the held id and reports the Case RED, never GREEN and never skipped; the same registration in a closed Change is a finding, a foreign reference is invalid input.
 - T2246: an unregistered RED fails as a new finding; a registered Case observed GREEN fails as stale (reduce); a Case that did not run is UNKNOWN.
 - T2247: a `.red.mjs` Case file outside the accepted baseline is a finding, and a baseline entry whose file is gone is a finding.
 
