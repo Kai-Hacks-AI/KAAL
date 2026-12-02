@@ -27,6 +27,10 @@ None. Resolved (2 Dec): a Job Run explicitly references the Job Definition ident
 
 The Job library lives in `skills/kaal-controls/scripts/lib/job.mjs`, with the other reusable libraries, so the Actor libraries (decideApprove and the others) sit beside it. Only the path moves (F287, A239, T2146, T2147); no behaviour changes. The DO (#3706) follows this amendment.
 
+## DO
+
+The shared `skills/kaal-controls/scripts/lib/job.mjs` (`validRun`, `equivalent`, `validReport`, `reportsReliable`) and the guide `references/job.md`, reached from `references/adapter.md`; `planned-red.json` emptied. T2146 to T2148 are green. No ledger judgement, Control, app, Hosting mechanic, flag, WIRE or ruleset is added; the reusable "equivalent Run completed" Control and its state helper stay a CTO decision.
+
 ## Not here
 
 No strategy is changed, no app, Hosting mechanic, Control, WIRE, flag, ruleset, permission or promotion; no diagram judge or devDependency.
