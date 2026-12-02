@@ -15,10 +15,10 @@ Throwaway prototypes of the Cases against this tree:
 | Case | Tests | Result |
 | --- | --- | --- |
 | `testing/T2188` | `testing/I57`, `F188` | RED: `I57.md is absent` |
-| `testing/T2189` | `testing/F188.1` | RED by assertion: name is `kaal-testing`, not `@kaihacksai/kaal-testing` |
-| `testing/T2190` | `testing/F188.2 to .4` | RED by assertion: 54 files use the bare specifier, and the lock has `node_modules/kaal-testing` |
+| `testing/T2189` | `testing/F188.1 to .3` | RED by assertion: the name is `kaal-testing`, not `@kaihacksai/kaal-testing`; 54 files use the bare specifier; the lock has `node_modules/kaal-testing` |
+| `testing/T2190` | `testing/F188.4 to .6` | RED by assertion: a packed candidate installs under the unscoped name `kaal-testing`, so `@kaihacksai/kaal-testing/<subpath>` does not load |
 
-3 RED, 0 GREEN, 0 import or syntax errors. The prototypes check the name and count the specifier; the DO writes the full Cases and shows each fail on a seeded fault before relying on it.
+3 RED, 0 GREEN, 0 import or syntax errors. The prototypes check the name, count the specifier and try the scoped import from a packed copy of the unrenamed package; the DO writes the full Cases and shows each fail on a seeded fault before relying on it.
 
 ## 3. GREEN is reachable (observed)
 
