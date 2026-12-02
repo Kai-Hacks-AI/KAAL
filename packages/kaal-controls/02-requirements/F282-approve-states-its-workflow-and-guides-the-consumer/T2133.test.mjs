@@ -39,6 +39,8 @@ export function run() {
   assert.equal(f['previous-approval']['reapproval-after-withdrawal'], 'fresh-authorization');
   assert.ok(r.invariants.includes('a withdrawal is kept as history and a fresh authorization may approve the same revision again'));
   assert.ok(!r.invariants.some((x) => /\bauthor\b/.test(x)), 'independence from the author is not an invariant of Approve');
+  assert.equal(f.stitches[2]['idempotency-key'], 'work-revision-and-generation', 'the key must separate a retry from a fresh approval after withdrawal');
+  assert.equal(f.generation, 'withdrawals-of-this-work-and-revision-accounted-for-by-the-authorization');
   assert.deepEqual(f.outcomes, ['never-approved', 'standing', 'superseded', 'withdrawn']);
   assert.deepEqual(r.performer, ['human', 'agent', 'program']);
   assert.equal(JSON.stringify(r).match(/github|pull-request|check-run|promotion|sync|collector/i), null, 'the record names a platform or a KAAL object');
