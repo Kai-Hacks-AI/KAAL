@@ -1,0 +1,9 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F288-readiness-view-is-evidenced/T2149.test.mjs", "reference": "controls/C304" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F288-readiness-view-is-evidenced/T2150.test.mjs", "reference": "controls/C304" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F288-readiness-view-is-evidenced/T2151.test.mjs", "reference": "controls/C304" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F288-readiness-view-is-evidenced/T2152.test.mjs", "reference": "controls/C304" }
+  ]
+}
