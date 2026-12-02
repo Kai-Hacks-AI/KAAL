@@ -6,10 +6,10 @@ The Owner asked (2 Dec) that Controls own a maintained npmjs readiness view of t
 
 ## PLAN
 
-The Owner added (2 Dec) that the view lacks Controls' own library, the core beneath the strategies. It is the first row.
+The Owner added (2 Dec) that the view lacks Controls' own library, the core beneath the strategies, which is the first row, and that scripts should appear so that BASS is transparent, which is the second table.
 
 1. Record I75, F288, A240 and the Cases T2149 to T2152, plain `.test.mjs`, RED now.
-   - T2149 holds the shape: one table, the Controls library and then the seven strategies in order, the four milestones in order.
+   - T2149 holds the shape: two tables with the Controls library and then the seven strategies in order, the first against the four milestones in order, the second against AGENTS.md, Skill and Scripts (BASS beside the Library column).
    - T2150 holds the cells: each starts with one status from the set; Complete and Partial cite a file path, Planned cites a pull request or a collector, and the rest say why.
    - T2151 holds the evidence: every cited file path exists in the repository, at least ten are cited, and no thread, message or session identifier appears.
    - T2152 holds the head of the view: verified against the repository, kept by the Change that moves a strategy in the same pull request, no separate report or script, library not required for every strategy, atomicity a design principle, what Proven means, no publication authorised.

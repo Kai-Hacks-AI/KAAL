@@ -11,8 +11,10 @@ export const tests = ['controls/F288'];
 const STRATEGIES = ['Controls', 'Ratchet', 'Drift', 'Routing', 'Assignment', 'Approve', 'Inspect', 'Dispatch'];
 const MILESTONES = ['Defined', 'Library', 'Self-adopted', 'Proven'];
 const STATUSES = ['Complete', 'Partial', 'Planned', 'Pending', 'Not started', 'Not required', 'Unverified'];
+const BASS = ['AGENTS.md', 'Skill', 'Scripts'];
+const tables = (text) => text.split(/\n\s*\n/).map((b) => rows(b).filter((r) => !/^-+$/.test(r[0].replace(/\s|:/g, '')))).filter((t) => t.length);
 const rows = (text) => text.split('\n').filter((l) => /^\|/.test(l)).map((l) => l.replace(/^\||\|\s*$/g, '').split('|').map((c) => c.trim()));
-export const title = 'the head of the view says it is verified against the repository, kept by the Change that moves a strategy with no separate report, that a library is not required for every strategy, that atomicity is a principle, what Proven means, and that it authorises no publication';
+export const title = 'the head of the view says it shows BASS, is verified against the repository, kept by the Change that moves a strategy with no separate report, that a library is not required for every strategy, that atomicity is a principle, what Proven means, and that it authorises no publication';
 export async function run() {
   assert.ok(existsSync(file), 'readiness.md is absent');
   const text = readFileSync(file, 'utf8');
@@ -26,6 +28,7 @@ export async function run() {
     ['that libraries are likely and scripts certainly needed', /libraries are likely and scripts certainly needed/i],
     ['that atomicity is a design principle and not a one-fact rule', /atomicity is a design principle[^.]*not a one-fact rule/i],
     ['what Proven means', /Proven means the independent trial[^.]*frozen release candidate/i],
+    ['that the view shows the BASS layers AGENTS.md, Skill, library and scripts', /BASS[^.]*AGENTS\.md[^.]*Skill[^.]*library[^.]*scripts/i],
     ['that it authorises no publication', /authorises no publication/i],
   ]) assert.match(head, re, `the head of the view does not state ${what}`);
 }
