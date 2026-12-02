@@ -1,0 +1,25 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F295-the-finder-takes-neutral-inputs/T2171.test.mjs",
+      "reference": "controls/C308"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F295-the-finder-takes-neutral-inputs/T2172.test.mjs",
+      "reference": "controls/C308"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F295-the-finder-takes-neutral-inputs/T2173.test.mjs",
+      "reference": "controls/C308"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F296-controls-work-in-a-repository-without-their-objects/T2174.test.mjs",
+      "reference": "controls/C308"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F297-a-repository-is-searched-for-its-controls/T2175.test.mjs",
+      "reference": "controls/C308"
+    }
+  ]
+}
