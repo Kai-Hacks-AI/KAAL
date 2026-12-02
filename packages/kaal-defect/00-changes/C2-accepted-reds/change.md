@@ -55,4 +55,4 @@ Not in this amendment: any change to Controls, the red-list format, the ratchet 
 1. **Reuse the reader.** Defect keeps no list-format check: the consumer reads the list with Controls' `readRedList` (C249) in its own composition and hands Defect the plain entries. No dependency from Defect on Controls. Cases T1248 and T1249, which tested the document's schema and shape, retire in the DO; their counterpart is C249's reader and its Cases. T2264.
 2. **Existence is not authorization.** A Case redirected to another valid Defect is refused as `redirected`; an unknown context is `unverified`; carrying and scope stay the consumer's. This is the consumer contract (A2, Amendment 2) and the planned evidence. T2263.
 3. T2256 to T2258 take the plain entries array. New Cases T2263 and T2264, from Core, are RED now and GREEN on a throwaway copy holding the updated `draft/`.
-4. Open for Controls: `readRedList` returns ids only, and the references are needed.
+4. Settled by Controls: `readRedList` returns ids only today; Controls will add `entries` after C249 is promoted. Until then the composition reads each `reference` from the same document after PASS.
