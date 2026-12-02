@@ -1,0 +1,29 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F299-art-is-defined-and-guided/T2239.test.mjs",
+      "reference": "controls/C323"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F299-art-is-defined-and-guided/T2240.test.mjs",
+      "reference": "controls/C323"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F300-art-judges-accept-and-terminate/T2241.test.mjs",
+      "reference": "controls/C323"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F300-art-judges-accept-and-terminate/T2242.test.mjs",
+      "reference": "controls/C323"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F301-art-stands-alone-in-the-library/T2243.test.mjs",
+      "reference": "controls/C323"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F300-art-judges-accept-and-terminate/T2244.test.mjs",
+      "reference": "controls/C323"
+    }
+  ]
+}
