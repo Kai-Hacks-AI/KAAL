@@ -26,3 +26,10 @@ Authorised by this PLAN once approved, in its collector: the new section in `ref
 ## Not here
 
 Any change to the judge, a helper script, a scanner, a baseline, a lane, a workflow, WIRE, flag, ruleset, promotion or publish.
+
+## DO evidence
+
+- `references/merge-route.md` has the new section `Adopting it`, and `references/adapter.md` has one pointer line to it. No script, judge, SKILL.md, workflow, flag or ruleset changed, and `merge-route.mjs` still has the one export.
+- T2123 to T2126 are GREEN and their entries have left `planned-red.json`, which is empty.
+- The package suite passes, and Engineering's lane over the tree shows no finding.
+- The earlier text of F252's reference Case (T1919) still holds: the section names no workflow, repository, platform or capability.
