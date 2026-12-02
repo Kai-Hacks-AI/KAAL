@@ -18,3 +18,7 @@ Hosting's registry Node is a KAAL Capability. The collector is `kaal/hosting/cap
 ## Delivery
 
 D11: the Node must land with core/C51 and Engineering's redelivery as one set. This collector is not promoted. After the check 4 WIRE the net content is re-landed on `kaal/core/exchange` as one PR per Change, with the same ids.
+
+## Amendment: OS-need header (2 December 2026)
+
+C293 put the OS-need declaration in each Hosting test file (Engineering F255). capability-type.test.mjs, delivered by this Change, now declares its own on its first line: all three platforms, text-scan (it reads the installed package files), estimated. No Case, assertion or source changed.
