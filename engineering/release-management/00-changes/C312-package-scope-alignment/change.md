@@ -43,9 +43,9 @@ Four states are kept apart: **(1) main delivery**, **(2) consumable release cand
 Other unscoped packages on main (`kaal-architecture`, `kaal-backlog`, `kaal-engineer-skill`, `kaal-graph`, `kaal-review`) are not part of this authorization; Release notes them for the Owner and changes nothing. No publication, tag, ruleset, WIRE or private-flag change.
 
 ## Cases (drafts, RED today)
-- T2100: no file in the tree names `kaal-core` or `kaal-testing` as a package outside the renamed owner's history notes. Red today.
-- T2101: each renamed package's manifest name equals `@kaihacksai/<dir>` and `private` is unchanged.
-- T2102: a consumer fixture naming the old package fails with a stated cause.
+- T2225: no file in the tree names `kaal-core` or `kaal-testing` as a package outside the renamed owner's history notes. Red today.
+- T2226: each renamed package's manifest name equals `@kaihacksai/<dir>` and `private` is unchanged.
+- T2227: a consumer fixture naming the old package fails with a stated cause.
 Ids provisional (Core assigns Case ids at the DO).
 
 ## Not in this Change
