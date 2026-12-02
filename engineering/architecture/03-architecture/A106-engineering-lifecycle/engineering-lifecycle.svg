@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1068 312" width="1602" height="468" role="img" aria-labelledby="t d">
+  <title id="t">Engineering lifecycle and RUBICON</title>
+  <desc id="d">Two containers. Developing holds Plan, Do and Check from left to right; Learning holds Act. A validation gate sits between Plan and Do and a second between Check and Act. A dashed vertical line, RUBICON, separates Developing from Learning. Forward flow: Plan, validate, Do, Check, validate, Act. Refine returns from the first gate to Plan and Correct returns from Check to Do, both below the flow. Amend returns from the second gate to Plan above the flow, inside Developing. Verification is at Check; validation is at the two gates.</desc>
+  <defs><marker id="a-struct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker><marker id="a-feed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7a4c"/></marker></defs>
+  <rect width="1068" height="312" fill="#f3ede2"/>
+  <rect x="40" y="44" width="746" height="216" rx="3" fill="#f3ede2" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="413" y="72" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Developing</text>
+  <rect x="822" y="44" width="206" height="216" rx="3" fill="#f3ede2" stroke="#3a4a52" stroke-width="1.5"/>
+  <text x="925" y="72" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Learning</text>
+  <line x1="804" y1="30" x2="804" y2="268" stroke="#8d3a2c" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <rect x="68" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="143" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Plan</text>
+  <rect x="322" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="397" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Do</text>
+  <rect x="528" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="603" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Check</text>
+  <rect x="850" y="130" width="150" height="56" rx="2" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="925" y="164" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">Act</text>
+  <path d="M270,130 L298,158 L270,186 L242,158 Z" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
+  <path d="M730,130 L758,158 L730,186 L702,158 Z" fill="#8d3a2c" stroke="#8d3a2c" stroke-width="1.5"/>
+  <line x1="218" y1="158" x2="242" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="298" y1="158" x2="322" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="472" y1="158" x2="528" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="678" y1="158" x2="702" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <line x1="758" y1="158" x2="850" y2="158" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-struct)"/>
+  <path d="M270,186 L270,226 L143,226 L143,186" fill="none" stroke="#6e7a4c" stroke-width="1.5" marker-end="url(#a-feed)"/>
+  <path d="M603,186 L603,226 L397,226 L397,186" fill="none" stroke="#6e7a4c" stroke-width="1.5" marker-end="url(#a-feed)"/>
+  <path d="M730,130 L730,90 L143,90 L143,130" fill="none" stroke="#6e7a4c" stroke-width="1.5" marker-end="url(#a-feed)"/>
+  <text x="206.5" y="218" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="14"  fill="#6e7a4c">refine</text>
+  <text x="500" y="218" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="14"  fill="#6e7a4c">correct</text>
+  <text x="436.5" y="110" text-anchor="middle" font-family="'Source Serif 4', Georgia, serif" font-size="14"  fill="#6e7a4c">amend</text>
+  <text x="270" y="120" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5"  fill="#5b5246">VALIDATE</text>
+  <text x="603" y="120" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5"  fill="#5b5246">VERIFY</text>
+  <text x="730" y="204" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="1.5"  fill="#5b5246">VALIDATE</text>
+  <text x="804" y="288" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="2" fill="#8d3a2c">RUBICON</text>
+</svg>
