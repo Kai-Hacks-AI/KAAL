@@ -29,4 +29,13 @@ Added by the requirements thread, which raised the PLAN and the DO, after the AC
 - Merging main into a PR branch made #3497 carry 297 files and fail Branching, Change Isolation and Triggers; the collector held no work of its own, so no SYNC was possible and a fresh collector was cut instead. A retarget does not make running checks read the new base; only a real push does.
 - Whitespace is a value: a requirement that says "non-empty string" needs its whitespace case written next to it.
 
-**Proposals, not Changes.** A requirements ratchet (an F-file without `serves:` or without a Case fails, the existing gaps can only shrink), and a rule that two PRs of one Change cannot both have auto-merge armed, so an amendment cannot be overtaken by its DO.
+**The observed delivery failure, kept as a scenario for the delivery-chain Controls Change** (Owner/CPO, 2 Dec: correct final content does not prove a correct delivery sequence). What was observed, in order:
+1. The CPO review of the DO (#3703) asked for a requirement and Case change (whitespace-only values are UNKNOWN).
+2. The change was first made in the DO itself. No control stopped a requirement or Case edit in a DO.
+3. The split into a PLAN amendment (#3738) was asked, and raised. Both PRs had auto-merge armed.
+4. The approved DO landed first. The amendment was then closed as superseded, because the DO already held its content.
+5. Every required check was green throughout. The final collector content was correct. Nothing in the delivery chain recorded or blocked that the amendment came after the DO it amends.
+
+What a delivery control would have had to see: a PR that changes a requirement or Case file while its Change is in its DO phase, and an amendment PR open against the same Change whose merge order is not fixed. Neither exists as a check today.
+
+**Delivered versus proposed.** Nothing in this section is a delivered control. Delivered: none. Proposed, for the delivery-chain Controls Change and the Owner to decide: a check that fails a DO that edits a requirement or Case file the PLAN did not hold; a rule that two PRs of one Change cannot both have auto-merge armed, so an amendment cannot be overtaken by its DO. Also proposed, separate from delivery: a requirements ratchet (an F-file without `serves:` or without a Case fails, the existing gaps can only shrink).
