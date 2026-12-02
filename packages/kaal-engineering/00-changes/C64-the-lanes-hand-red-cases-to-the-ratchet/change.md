@@ -67,3 +67,21 @@ The DO needs controls/C239 and change/C274 on main to import nothing from them (
 ## Amendment 3: T1956 hands the entries that clause 5 requires
 
 F259 clause 5 (amendment 2, T1978, T1979) makes missing or malformed entries UNKNOWN for every kind. T1956 today reads `previous` for an ordinary pull request, a SYNC and a promotion without handing any entries, so under clause 5 it would read UNKNOWN. Its assertions keep their meaning and their expected values; only the inputs change, so that each hands readable entries (the base's, the head's, and for a SYNC and a promotion the source's). No new behaviour, no Case dropped, and T1978 and T1979 are unchanged. The existing unknown-input assertions at the end of T1956 stay as they are.
+
+## Amendment 4 (2 Dec, Owner decision): C64 is Engineering's mapping of ART
+
+The Owner decided that ART (Accept RED, Reduce RED, Terminate RED) is a generic Controls strategy for test-driven development: Accept establishes an explicitly authorized set of observed failing Cases; Reduce prohibits growth and requires resolved entries to be removed; Terminate verifies that no RED is outstanding within a scope. It is independent of PDCA, of the kind of RED, of the repository and of the delivery process. Controls owns the reusable ART Controls; each kind owner defines its application; the instance owner ensures the checks run. Engineering consumes ART and maps it to the lifecycle: only a PLAN authorizes additions, then reduction follows. Standard kinds are discovered by name and place, custom kinds are integrated explicitly. Testing executes all Cases and reports actual outcomes, with no skipping and no inversion.
+
+This amendment reassesses C64 against that decision. It changes no Case and no code: it states the mapping and what C64 does not yet cover.
+
+| ART | What C64 does | Where |
+| --- | --- | --- |
+| Accept | the baseline is the union of the lists of the kinds, each handed over by its owner; a list is an explicitly authorized set of ids. Additions are authorized only in a PLAN: `previous` for a PLAN with a passing phase | F259 clause 1, T1956 |
+| Reduce | a baseline id the previous baseline lacks fails outside a PLAN (growth); a listed Case that is no longer RED fails as stale until its entry is removed; both are the injected Controls judge's answers (`baseline-grew`, `stale-allowance`), returned unchanged | F258 clause 2, T1955, T1956 |
+| Terminate | not covered. C64 judges one run against its baseline and never asks whether no RED is outstanding within a scope (a lane, a Change, a promotion) | gap, below |
+| Execution | the lane's observations come from Testing's `runCases`, which runs every Case, including a registered planned RED, and reports the actual state; a Case that did not run to its assertion is UNKNOWN and never RED or GREEN (`observe`); nothing here skips or inverts | F258 clause 1, engineering/C57 |
+| Kinds | C64 reads no list that is not handed to it. Discovery of the standard kinds by name and place, and the explicit integration of a custom kind, are the lane reader's (engineering/C68, F266); C64 adds no wildcard | C68 |
+
+**What C64 does not claim.** It does not implement Terminate: that is a Control Controls delivers (the ART library), mapped by Engineering to a scope in its own PLAN once Controls' ART Controls are on main. It does not define the ART vocabulary: the words Accept, Reduce and Terminate here cite Controls' strategy and are not redefined. Where Controls' ART names differ from the words above, a narrow amendment follows.
+
+**Open.** (1) The platform pass-through of `observe`, unused by any judge, is left as is until the CPO decides. (2) The lifecycle statement "only a PLAN authorizes additions, then reduction" is already what `previous` gives per kind; no new rule is needed. The HOLD on the DO (#3481) stays until this amendment is approved; no Wiring.
