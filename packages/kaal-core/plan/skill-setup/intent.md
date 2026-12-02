@@ -6,6 +6,6 @@ An agent that installs a KAAL package gets code and documents. It does not get t
 
 - **core/I59.** Every KAAL package exposes one symmetric, deliberately run setup command that installs its Skill. The README, for humans, and the shipped `AGENTS.md`, for agents, both name that command, so a person or an agent that has the package is told how to get the Skill. No install lifecycle script runs it.
 
-Core defines the common shape as a CASE expectation. Capabilities implement it without depending on Core, and Engineering enforces it.
+Core owns the contract, as a CASE expectation. Capabilities implement it without depending on Core. The reusable judgement of conformance belongs to Controls; Testing supplies the observed evidence of a real run; Engineering composes the Controls and the evidence for KAAL; Guard owns protection of the target. Core judges none of it and runs nothing.
 
-Not in this Change: implementing the command in any package; any migration of an existing package; editing any capability's README or `AGENTS.md`; the Skill content itself; publication.
+Not in this Change: the reusable judging Control (a Controls Change that consumes the evidence this contract defines); the observation tooling (Testing); any composition or enforcement (Engineering, Guard); any wiring; implementing the command in any package; any migration of an existing package; editing any capability's README or `AGENTS.md`; the Skill content itself; publication.
