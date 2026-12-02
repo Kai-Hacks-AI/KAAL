@@ -29,7 +29,7 @@ export async function run() {
       cpSync(join(pkg, 'test/cases.test.mjs'), join(root, 'test/cases.test.mjs'));
       put(root, 'package.json', JSON.stringify({ type: 'module' }));
       for (const [path, text] of Object.entries(files)) put(root, path, text);
-      const r = spawnSync(process.execPath, ['--test', 'test/cases.test.mjs'], { cwd: root, encoding: 'utf8', timeout: 120000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('NODE_TEST'))) });
+      const r = spawnSync(process.execPath, ['--test', 'test/cases.test.mjs'], { cwd: root, encoding: 'utf8', timeout: 120000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('NODE_TEST') && k !== 'KAAL_TESTING_CASE')) });
       return { status: r.status, out: `${r.stdout}${r.stderr}` };
     } finally { rmSync(root, { recursive: true, force: true }); }
   };
