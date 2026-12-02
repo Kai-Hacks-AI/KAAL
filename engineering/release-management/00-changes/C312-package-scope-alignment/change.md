@@ -32,6 +32,13 @@ Where feasible, consumers qualify against the **renamed release candidate** inst
 - **Coherent sequential promotion.** Core's unit and Testing's unit promote one after the other, never in parallel; a unit is promoted whole (rename and all consumer edits), so main never holds half of a rename. A bootstrap RC of a package does not reorder the queue.
 - **Obsolete references stay visible.** Until its unit has promoted, a reference to the old name is not hidden or aliased: it fails or reports UNKNOWN with a stated cause, and the closing search of each unit lists any that remain. Nothing is silently resolved.
 
+## Dependency maturity at the boundaries of a rename (Owner, third review pass)
+Four states are kept apart: **(1) main delivery**, **(2) consumable release candidate**, **(3) stable published package**, **(4) consumer adoption**. The minimum maturity required at each boundary here:
+- A consumer's reference update needs the renamed package at **(1) main delivery, inside the same promotion unit** (the unit holds the rename and the consumer edits), and its **qualification** needs a **(2) consumable RC** where feasible. It never needs (3) stable and never needs (4) the adoption of any other consumer.
+- KAAL capability packages depend only on Foundation and Hosting, never on another capability package, including as a development dependency on Core. A consumer that names Core or Testing today as a dependency of a capability package is a finding of the unit's closing search, not something this rename may paper over; Engineering, as a consumer of KAAL, may adopt several packages.
+- The four are kept apart from package dependencies, functional prerequisites between Changes, and integration concerns: this Change moves names, it adds no functional prerequisite.
+**No permanent aliases and no silent obsolete-name resolution** (already contract item 4): a temporary alias is not used even inside the unit. Testing's PLAN (#3705, Testing's C315) is aligned with this one: it demonstrates **independent consumption of the renamed RC** (installed from the registry in a scratch project, not merely resolved through the workspace), preserves the package's existing interfaces, and Testing owns the package's correctness while Release owns its publication (release/C313).
+
 ## Out of scope
 Other unscoped packages on main (`kaal-architecture`, `kaal-backlog`, `kaal-engineer-skill`, `kaal-graph`, `kaal-review`) are not part of this authorization; Release notes them for the Owner and changes nothing. No publication, tag, ruleset, WIRE or private-flag change.
 
