@@ -1,0 +1,25 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F201-skill-teaches-ratchet/T1506.test.mjs",
+      "reference": "controls/C140"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F201-skill-teaches-ratchet/T1507.test.mjs",
+      "reference": "controls/C140"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F202-skill-judged-on-three-agents/T1508.test.mjs",
+      "reference": "controls/C140"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F298-the-trial-judges-a-ratchet-that-works/T2209.test.mjs",
+      "reference": "controls/C140"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F298-the-trial-judges-a-ratchet-that-works/T2211.test.mjs",
+      "reference": "controls/C140"
+    }
+  ]
+}
