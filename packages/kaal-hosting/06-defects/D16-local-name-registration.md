@@ -25,4 +25,4 @@ Owner: Hosting. Raised on 8 November 2026 from Codex's P2 finding on #1179/#1180
 
 **Confirming Run (8 Nov, Node 24, Linux, 2e45a5e):** the Case in its RED role fails and the other passes. The fix is a separate Change; the Cases are not edited.
 
-**Revalidated 2 December 2026 on main b4c05f5f:** still reproduces; the Cases are unmodified. Evidence: `/mnt/project-files/defect/d15-d17/revalidation-2026-12-02.md`. The status stays `open`.
+**Revalidated 2 December 2026 on main b4c05f5f:** still reproduces; the Cases are unmodified. Evidence, recorded here: Run: `npm run build -w @kaihacksai/kaal-hosting`, then `node --test` on the unmodified RED file from f4ed0fa1, Node 22 on Linux. T260 fails (actual `[]`, expected `['platform-dependent']`), T261 passes; the `observed` above holds. The status stays `open`.
