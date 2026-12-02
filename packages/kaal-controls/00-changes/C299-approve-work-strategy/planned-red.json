@@ -1,0 +1,12 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F280-approve-decides-from-an-authorization-only/T2127.test.mjs", "reference": "controls/C299" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F280-approve-decides-from-an-authorization-only/T2128.test.mjs", "reference": "controls/C299" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F280-approve-decides-from-an-authorization-only/T2129.test.mjs", "reference": "controls/C299" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F281-approve-is-an-act-without-authority/T2130.test.mjs", "reference": "controls/C299" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F281-approve-is-an-act-without-authority/T2131.test.mjs", "reference": "controls/C299" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F281-approve-is-an-act-without-authority/T2132.test.mjs", "reference": "controls/C299" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F282-approve-states-its-workflow-and-guides-the-consumer/T2134.test.mjs", "reference": "controls/C299" }
+  ]
+}
