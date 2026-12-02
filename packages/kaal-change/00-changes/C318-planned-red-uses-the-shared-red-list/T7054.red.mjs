@@ -6,7 +6,7 @@ export const id = 'change/T7054';
 export const tests = ['change/G29'];
 export const closes = ['change/G29'];
 export const title = 'planned red: a list of kaal-controls/red-list@1 is judged, and the retired kaal-change/planned-red@1 is UNKNOWN';
-const list = (schema, ids = []) => ({ schema, entries: ids.map((i) => ({ id: `test/cases.test.mjs > Cases > change/T${i}`, reference: 'change/C276' })) });
+const list = (schema, ids = []) => ({ schema, entries: ids.map((i) => ({ id: `test/cases.test.mjs > Cases > change/T${i}`, reference: 'change/C318' })) });
 export function run() {
   const NEW = 'kaal-controls/red-list@1';
   const OLD = 'kaal-change/planned-red@1';
