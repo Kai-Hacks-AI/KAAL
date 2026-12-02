@@ -35,3 +35,16 @@ Any script, generator or report, any change to a judge, a lane, a workflow, WIRE
 - Sufficiency, beyond path existence, was checked by hand on main at the DO: each Complete cell cites the record or the file that is the thing it claims (an Intent and a reference for Defined, the script for Library); each Pending or Unverified cell says what is missing. The Owner's table is corrected where main differs: Drift is defined with a library, Ratchet is partly self-adopted through Release's CTL19 and CTL20, Assignment is practised but not formalized, and the Approve, Inspect and Dispatch PLANs are not on main. The package has no AGENTS.md and is private.
 - After the CPO's finding on this pull request, the Controls Skill is Partial, not Complete: existence is not completeness, and the SYNC exercise has found improvements still to make (Actors and strategies, granularity guidance, verdict composition, UNKNOWN and reuse).
 - Open pull requests that would move a row are named in its cell (#3458, #3481, #3679, #3684); the Change that merges one updates the row in the same pull request.
+
+## Amendment 1 (2 Dec): the cells reconciled with the promotion base
+
+The CPO's review of the promotion (#3733, 2 Dec) accepted the concept and the architecture and found the cells stale against what merged to main after the view was written: Dispatch C294 (#3661) delivered the decision library, Routing C298 (#3693) delivered the guidance a consumer adopts it by, and Release C267 (#3695) turned CTL20 into a plain preventive control. This amendment reassesses the affected cells against the repository at main `065c54ef`, and changes `readiness.md` and this record only:
+
+- **Dispatch:** Defined is Complete (I69, A231); Library is Partial (`dispatch.mjs` is on main, the shared Job library C303 is merged only into the collector kaal/controls/actor-job-contract); Self-adopted stays Pending, because KAAL's own Dispatcher runs its own script and not the library and Release's adoption (C302) is not on main; the Skill is Partial and the scripts are a decision function with no runnable helper.
+- **Routing:** Self-adopted is Partial: the guidance for a consumer is on main (C298), no consumer uses the judge on main.
+- **Ratchet:** Self-adopted stays Partial, now citing C267: CTL20's end at zero is exercised. It is one consumer on its own findings, not the library judging Cases.
+- **Drift, Approve and Inspect:** the references are corrected (#3458, #3711 and #3679 are merged only into their collectors).
+- **No row is Proven.** The head of the view now says that a Complete cell says the thing exists and is what it claims, that delivering a library or guidance for a consumer does not make a row Proven, and that the Cases check shape and path existence only and cannot judge sufficiency, which stays with review.
+- **Kept as it was:** the ACT (`act.md`) and its outstanding individual assessment of the Skill cells of Ratchet, Drift and Routing; the head now names that too. The Controls row is unchanged: no AGENTS.md, and the package is private.
+
+Scope: the four Cases T2149 to T2152 are unchanged and GREEN, and the diff holds Markdown only. No runtime behaviour, no workflow, flag, ruleset or publication.
