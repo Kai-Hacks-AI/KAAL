@@ -16,7 +16,15 @@ Evidence of the brittleness (A232): the current raise decision reads readiness f
 
 ## DO
 
-Not authorized by this PLAN. After alignment with the Owner and CPO: `skills/kaal-controls/scripts/dispatch.mjs` (`decideDispatch`, `allPass`), T2105 to T2108 leave `planned-red.json`. Hosting's actor-neutral mechanics (including the corrective action that retires stale work) and the KAAL use case with Release are separate Changes (A232).
+Authorized by the Owner (2 Dec: "Dispatch DO", yes), with the CPO's condition that it gives consumers actionable Agent guidance, not only the decision function. Built in this collector:
+
+- `skills/kaal-controls/scripts/dispatch.mjs`: `decideDispatch` and `allPass`, exactly as A231 and F272 say. It imports nothing and names no platform, performer or consumer policy.
+- `skills/kaal-controls/references/dispatch.md`: the consumer Agent guidance, reached from `references/adapter.md` (SKILL.md is unchanged and under its word cap): what the library does not do, the five RAISE Controls with the risk each guards, what the Actor stitches, the four outcomes, UNKNOWN and the unreadable record, and a checklist. F278 and Case T2116 hold it (ids from Core).
+- `planned-red.json` is empty: T2105 to T2108 now pass. T2116 was RED without the guide ("references/dispatch.md is absent") and is GREEN with it; each of these mutations of the guide is caught: a Control not named, a risk renamed, the unreadable-record rule weakened, "not yet executed is not UNKNOWN" dropped, the checklist dropped, a stitch dropped.
+
+CPO hold on the DO: a record of handovers with a malformed entry must be UNKNOWN, not read as absence. `decideDispatch` now gives `no-act` with cause `unknown` unless the record is a list whose every entry is a valid handover (F272 item 4). Case T2117 (ids from Core) was RED against the first DO ("a record holding null authorized a dispatch") and is GREEN now; removing the entry check is caught. The scripts layout migration stays separate, under Engineering's convention PLAN.
+
+Evidence: `npm test` in `packages/kaal-controls`: 128 pass, 0 fail, 0 skipped. No Hosting mechanic, app, Control, WIRE, flag, ruleset, permission or promotion was changed. Hosting's actor-neutral mechanics and KAAL's self-adoption of RAISE remain separate Changes.
 
 ## Decisions recorded (Owner and CPO, 1 Dec, #3633)
 
