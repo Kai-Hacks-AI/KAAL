@@ -14,8 +14,8 @@ The Skill guidance is a short section in `references/red-list.md` that names the
 
 ## Cases (RED in this PLAN)
 
-- T1989 (F260 clauses 1 and 2): a well formed list passes with its ids, and an empty list passes with none.
-- T1990 (F260 clause 3): every malformed shape is UNKNOWN with no ids, `kaal-change/planned-red@1` among them and named.
+- T1989 (F260 clauses 1 and 2): a well formed list, parsed or as JSON text, passes with its ids, and an empty list passes with none.
+- T1990 (F260 clause 3): every malformed shape, and text that does not parse, is UNKNOWN with no ids, `kaal-change/planned-red@1` among them and named.
 - T1991 (F260 clauses 4 and 6): the function is pure, exports the schema name, and `red-list.md` names it and its library path.
 
 ## Not here
