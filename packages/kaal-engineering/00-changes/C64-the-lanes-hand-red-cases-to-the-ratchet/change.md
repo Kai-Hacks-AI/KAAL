@@ -44,7 +44,7 @@ The first slice reads only the planned lists. The other three are read by the sa
 2. (Closed, Kai 30 Nov) The WIRE question is dropped: the source Change owns the red-first Cases, a WIRE installs what main already holds, and drift verifies the installation. No WIRE carries red. See engineering/C65.
 3. **Who sets the blocking switch** per lane (`flags.json` row or Release's route). Engineering owns `flags.json`; Release owns the slice. Not before the Owner's go.
 
-## Three new Cases
+## New Cases
 
 All three are RED in this PLAN (`.red.mjs`), one per commit.
 
@@ -52,6 +52,8 @@ All three are RED in this PLAN (`.red.mjs`), one per commit.
 - **T1956 (F259).** `previousBaseline` for each kind: ordinary is the base's baseline; PLAN is the base's plus the ids this pull request adds, which Engineering computes by comparing the head's entries with the base's by id and reference (a new entry, or an entry whose reference changed, is added), and only when Change's judge passes the phase (Change's judge authorises the phase and returns no ids); SYNC is the union of both sides and an id on neither side is growth; promotion is main's baseline plus the collector's accepted, known and regression ids, never planned; an unestablished kind is UNKNOWN.
 - **T1965 (F259, clause 3).** Outside a PLAN, newly accepted entries block. `previousBaseline` compares the head's entries with the base's by id and reference; an entry not on the base and not carried from an eligible source, including one whose reference changed with its id unchanged, blocks with `red-grew-outside-plan` for ordinary, DO and ACT pull requests, and for a SYNC or promotion that carries nothing eligible for it. `previous` stays the base's baseline. The plain-id ratchet cannot see a changed reference, so this runs before `previous` is handed to the judge. Composition contract with Change: Engineering supplies `{kind, phase, before, after}` to `judgeRedAdded`; Change's answer authorises the phase and returns no ids; Engineering does the comparison.
 - **T1967 (F259, clause 4).** Propagation is not growth. A SYNC carrying the source side's entries unchanged passes; a SYNC whose head has an entry the source lacks, or with the source's id and another reference, blocks. A promotion carrying the collector's accepted, known or regression entries unchanged passes; one with a new pair, a reassigned reference, or a planned entry blocks, and a planned entry stays out of the eligible set (F260).
+- **T1978 (F259, clause 5, amendment after CPO review of the DO).** Missing or unreadable base or head entries are UNKNOWN for every kind, including a PLAN whose phase did not pass, so growth detection is never skipped for lack of evidence. An entry needs a string id and a string reference.
+- **T1979 (F259, clause 5).** Missing or malformed source evidence is UNKNOWN: a SYNC without readable `sourceEntries`, and a promotion without readable accepted, known and regression entries.
 - **T1957 (F260).** A promotion whose head lists any planned id is blocked with `planned-red-on-promotion`, and the same promotion with an empty planned list passes when it only shrinks.
 
 ## Not here
