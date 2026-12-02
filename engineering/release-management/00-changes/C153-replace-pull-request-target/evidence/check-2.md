@@ -181,7 +181,7 @@ Cancelled by a newer event (release/CTL45 `real`): runs of the installed correct
 
 ## Failures of the soak, reported apart
 
-Runs of the corrected workflow that ended in failure after the install. None is counted above, and the cause of each is not analysed here. Three of them (46467478891, 46467775133, 46467986018) are runs on pull requests of this thread whose auto-merge had been enabled with the merge method on a collector that lands by squash: release/CTL39 refused them, as it should; the same heads passed after auto-merge was set to squash.
+Runs of the corrected workflow that ended in failure after the install. None is counted above. The causes are recorded in "Causes of the failures" below (read from the job logs on 2026-11-30). Three of them (46467478891, 46467775133, 46467986018) are runs on pull requests of this thread whose auto-merge had been enabled with the merge method on a collector that lands by squash: release/CTL39 refused them, as it should; the same heads passed after auto-merge was set to squash.
 
 | Run | Created (UTC) | Branch | Revision |
 | --- | --- | --- | --- |
@@ -196,6 +196,19 @@ Runs of the corrected workflow that ended in failure after the install. None is 
 | 46471805938 | 2026-11-30T17:18:22Z | claude/project-thread-063rup-goal | a76be13b039a73d161ed1ea83341c7e3610f5700 |
 | 46479029690 | 2026-11-30T17:57:35Z | claude/project-thread-i2bsyu-red-do | 456c0ca2f2bb77ce82cc57a8a243a9c57e048b57 |
 | 46480111435 | 2026-11-30T18:03:34Z | claude/project-thread-i2bsyu-red-do | e33599e0003915ae88a6e8addc402f4d40f36a95 |
+
+## Causes of the failures
+Read from the failing job logs of each run. Each is the corrected check refusing what it should refuse; none shows lost protection. The verdict line is the judge's own.
+
+| Run | Failing job | Cause |
+| --- | --- | --- |
+| 46444567952, 46444665232, 46445008651 | synchronization (and auto-merge on the first two) | release/CTL38: the head carries main commits that the target `kaal/hosting/capability-type` does not hold, so it is neither an ordinary Change nor a synchronization; the auto-merge job then failed because the head's Branching verdict fails (the pull request was #3292) |
+| 46452874515 | freshness | release/CTL37: `kaal/hosting/capability-type` does not contain main's tip da21b59 |
+| 46471047913 | freshness | release/CTL37: `kaal/hosting/soak-reads` does not contain main's tip 1e19a01 |
+| 46471805938 | synchronization, freshness, auto-merge | release/CTL38 UNKNOWN: the target `claude/project-thread-063rup-select-amend1` is at no station (a pull request into a branch that is no flow station fails closed) |
+| 46479029690, 46480111435 | auto-merge | release/CTL39: auto-merge would land the pull request into `kaal/change/red-added-in-plan` by a merge commit, but its flow lands by squash |
+
+The three failures named above the table (46467478891, 46467775133, 46467986018) are the same CTL39 cause. The legacy `pull_request_target` judge was not run on these heads; nothing here claims what it would have said.
 
 ## Coverage of the replaced check
 
