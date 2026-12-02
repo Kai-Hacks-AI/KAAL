@@ -18,7 +18,7 @@ The Owner added (2 Dec) that the view lacks Controls' own library, the core bene
 
 ## DO
 
-Authorised by this PLAN once approved: `03-architecture/A240-npmjs-readiness/readiness.md` is new, with the corrected first version of the table. Entries leave `planned-red.json` as each Case turns GREEN. Evidence in `change.md`: the package lane GREEN, and the diff holding Markdown and Change files only.
+Authorised by this PLAN once approved: `03-architecture/A240-npmjs-readiness/readiness.md` is new, with the corrected first version of the table. Entries leave `planned-red.json` as each Case turns GREEN. Evidence in `change.md`: the package lane GREEN, and the diff holding Markdown, the four executable Cases T2149 to T2152 and a `planned-red.json` record, and no production script, workflow or declaration.
 
 ## After this Change (not here)
 
@@ -47,4 +47,10 @@ The CPO's review of the promotion (#3733, 2 Dec) accepted the concept and the ar
 - **No row is Proven.** The head of the view now says that a Complete cell says the thing exists and is what it claims, that delivering a library or guidance for a consumer does not make a row Proven, and that the Cases check shape and path existence only and cannot judge sufficiency, which stays with review.
 - **Kept as it was:** the ACT (`act.md`) and its outstanding individual assessment of the Skill cells of Ratchet, Drift and Routing; the head now names that too. The Controls row is unchanged: no AGENTS.md, and the package is private.
 
-Scope: the four Cases T2149 to T2152 are unchanged and GREEN, and the diff holds Markdown only. No runtime behaviour, no workflow, flag, ruleset or publication.
+The CPO's further review (#3733, 2 Dec) adds three corrections, made here:
+
+- **Skill cells:** the Skill cells of Ratchet, Drift and Routing said Complete while the ACT records their individual assessments as outstanding. They are Unverified until sufficiency is assessed: file existence does not establish completeness.
+- **ART as a follow-on obligation:** F288 and the Cases T2149 to T2152 list seven strategies (and the Controls library row). ART (Accept RED, Reduce RED, Terminate RED, C323, #3729) is the fifth Control Strategy by the Owner's decision. When it is on main, its own Change extends F288, A240's `readiness.md` and T2149 (and T2150 to T2152 where they enumerate) in the same pull request as the Change that moves its row. ART's implementation is not pulled into C304, and no row for it is added here.
+- **Scope:** the promotion adds four executable Cases (T2149 to T2152) and a `planned-red.json` record, together with Markdown (the Change records, the requirement, the architecture and `readiness.md`). It changes no production script, workflow, flag, ruleset or declaration, and no runtime behaviour. The earlier wording that the diff is Markdown only is withdrawn.
+
+T2149 to T2152 are unchanged and GREEN. No publication or WIRE is authorized.
