@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=fresh-install; confidence=estimated
 // hosting/C10 planned outer tests: Hosting publishes as @kaihacksai/kaal-hosting
 // (hosting/F15–F17). Immutable to DO and CHECK; hosting/C11 turns them GREEN.
 // Each title names the contracts it checks. They pack and install through

@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // hosting/C110 planned outer tests: reading the files of a revision, placement and guidance (hosting/A38, hosting/F84;
 // hosting/T277 and hosting/T278). Immutable to CHECK. They reach Hosting through its build by path, never through the
 // package name, and read the package's sources, which do not ship.

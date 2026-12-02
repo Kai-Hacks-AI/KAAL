@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 export const id = 'release/T1522';
 export const tests = ['release/C134'];
 export const title = 'each ratchet of release keeps a history.jsonl beside its baseline: it starts with the adoption line of release/C134 and its size is the size of the baseline now';
-const FOLDERS = ['CTL20-gate-verify-triggers', 'CTL36-verify-workflow-names'];
+// release/C267: CTL20 has ended at zero and is a plain preventive control; its history is judged once by release/T1925 with judgeRetirement
+const FOLDERS = ['CTL36-verify-workflow-names'];
 export async function run() {
   const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
   for (const f of FOLDERS) {

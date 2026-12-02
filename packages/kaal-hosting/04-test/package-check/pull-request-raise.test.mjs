@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C113 delivered cases: raising a pull request from the rules its type's owners declare
 // (hosting/F97; hosting/T310 to hosting/T317). They reach Hosting by its name and inject only the transport: a stand-in for GitHub's API.
 import assert from "node:assert/strict";
