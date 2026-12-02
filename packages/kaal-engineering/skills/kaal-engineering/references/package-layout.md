@@ -18,7 +18,7 @@ The check says in or out, in both directions. **Missing:** a part the template m
 
 ## Machinery and content
 
-- **Machinery** is `AGENTS.md`, `13-source` (the Skill, the scripts, and in `workflows` the source of each workflow the capability owns, which a WIRE installs under `.github/workflows` without change) and what is built from it into `dist`. It is written only in `packages/` and deployed elsewhere. Outside `packages/`, a hand edit is waste, and the copy must match its source.
+- **Machinery** is `AGENTS.md`, `13-source` (the Skill, the scripts, and in `workflows` the source of each workflow the capability owns, which a WIRE installs under `.github/workflows` without change) and what is built from it into `dist`. It is written only in `packages/` and deployed elsewhere. Outside `packages/`, a hand edit is waste, and the copy must match its source. In a Skill, an executable sits directly in `scripts/<executable>` and a pure library in `scripts/lib/<library>`. By convention every executable starts with a shebang; that marker makes the rule checkable and is not an inherent difference between executable code and a library. A compatibility shim keeps its old path until its callers migrate.
 - **Content** is `00-backlog` to `15-defects`, including the controls in `14-operations`. It is content in context: owned locally, never deployed and never compared. In a package it is the capability's own. In `engineering/` and `.kaal/` it is the consumer's data, produced by the capability. A defect about our repository lives in `engineering/<cap>/15-defects`, since defects are local and the Defect Skill only helps find them.
 
 ## Four AGENTS.md
