@@ -109,7 +109,12 @@
       },
       "verifiedBy": "unit-tests",
       "closed": true,
-      "required": true
+      "required": true,
+      "scriptsLayout": {
+        "executable": "scripts/<executable>",
+        "library": "scripts/lib/<library>",
+        "executableMarker": "shebang"
+      }
     },
     {
       "name": "14-operations",
