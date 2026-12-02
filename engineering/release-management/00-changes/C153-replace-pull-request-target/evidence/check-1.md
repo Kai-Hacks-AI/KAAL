@@ -145,3 +145,34 @@ Runs created after 19:44 UTC and the runs of #2787 and #2811 (before the HOTFIX,
 ## Open
 
 Every situation of this check is met (the WIRE PASS situation stands at 9 of 5). The count is the CPO's to accept: the HOTFIX establishes eligibility, not automatic credit.
+
+## Soak after the swap
+
+Read from GitHub on 2026-11-30 by release (release/C224): every run of `change-isolation-plain.yml` created since the swap (2026-11-29T14:25:32Z) whose display title is a PROMOTION into `main`, one row per distinct head revision. For every run the API shows the aggregator `Change Isolation` and both entries successful, and the log of the entry `Change Isolation: .github alone (plain pull_request)` carries the record `release/CTL42` with verdict PASS, mode `preventive` and `applied: true` (flag `KAAL_RELEASE_VERIFY_GITHUB_ALONE` on). The entry `delivery` (release/CTL23) reports mode off and not applied in the same runs.
+
+Required 5 on distinct revisions; counting **12** successful preventive runs on distinct revisions. Nothing is counted that is not read from the API.
+
+| Revision | Run | Promotion |
+|---|---|---|
+| e9182196a54b5dcdc1bcb8257403cc798520037e | 46313163910 | PROMOTION: release/C221 ACT: the retro of the workflow-names Case chan |
+| 90e5abbb160172d93f094402705cdb65a7b67565 | 46303483038 | PROMOTION: release/C216 ACT: the retro of the check 4 source retiremen |
+| 9d49247c87b780a3e67344a215fe9e9002644315 | 46301972516 | PROMOTION: release/C215 ACT: the retro of the second ratchet pair |
+| ed82c4b9e596f65d8cbdc0c2a2541d0ee8adc66d | 46291333315 | PROMOTION: guard/C213: the ACT of the Change whose content landed on m |
+| 3c89202b2b2728a9d9d6d19171757736a0a3f919 | 46289550636 | PROMOTION: change/C271 the body of a pull request is judged as it is:  |
+| 65a8f62812927b09910111e48ce566690f89889f | 46286970564 | PROMOTION: Hosting C214 ACT: the 4L retrospective for verify Template. |
+| 39bce4b996d152f5c1ec134a38abcc032e6d5f78 | 46285897609 | PROMOTION: Hosting C214 ACT: the 4L retrospective for verify Template. |
+| 093c3dc5f7c4eb674c010ccfefdee773bc23b787 | 46285765447 | PROMOTION: guard/C213: the ACT of the Change whose content landed on m |
+| 829d1905f1cb630d0281e01de59072140bfc7854 | 46285092198 | PROMOTION: controls/C185 ACT: forced and counted adoption |
+| f56ecc305e84db04bdb623174f3abc2eee2ec1c8 | 46277209165 | PROMOTION: change/C271 the body of a pull request is judged as it is:  |
+| b12c9ef444866583667b20402fc5abb609f46c21 | 46277115041 | PROMOTION: controls/C185 ACT: forced and counted adoption |
+| 27a111033d780e342cbb06bced6fb8476fed9275 | 46273280328 | PROMOTION: engineering/C53 ACT: controls package KAAL-free |
+
+## Failures of the soak, reported apart
+
+None: every run of the plain workflow on a PROMOTION since the swap succeeded. Further runs of the same revisions (re-runs of one promotion) are not counted twice.
+
+## Coverage of the replaced check
+
+What the legacy job (`change-isolation.yml`, `pull_request_target`) gated, read from `engineering/change-isolation/check.mjs`: rule 1, `.github` travels alone, and rule 2, the transition ledger. The delivery rule (release/CTL23, `deliveryMixed`) is `detective (not gating)` in both jobs: the checker exits 0 for it, and its flag is advisory. So the legacy job gated rule 1 and rule 2 only.
+
+What the plain job gates: release/CTL42 (`judge-github-alone.mjs`) runs rule 1 and is preventive, on at the four stations. It carries no ledger by design, so it admits nothing the legacy job refused; the one ledger entry on `main` is a past change. release/CTL23 stays `detective` and is no protection the legacy job gave; making it preventive is a separate Owner decision. The protection moves; it is not redefined.

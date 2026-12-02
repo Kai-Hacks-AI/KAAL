@@ -148,3 +148,68 @@ Runs created after 19:44 UTC, except the probe runs listed above, which were rea
 ## Open
 
 All three provoked FAIL situations now stand at 3 of 3. The count is the CPO's to accept.
+
+## Soak after the corrected install (release/C229)
+
+Read from the GitHub run history of `branching-plain.yml` created after the corrected install (WIRE #3337, merged 2026-11-30T13:30:39Z), by script, from the job logs: the `kaal-control` lines of release/CTL37 and release/CTL39 with verdict PASS, mode preventive and applied true, on runs whose `BASE_REF` is `main`. One row per run; the revision is the `sha` of the record and equals the head of the run. Distinct revisions: 10. Counted on 2026-11-30 (18:20 UTC).
+
+| Run | Created (UTC) | Branch | Revision | Entries PASS preventive applied |
+| --- | --- | --- | --- | --- |
+| 46430070618 | 2026-11-30T13:36:18Z | kaal/engineering/placement-lane | 037a62f5b52efa0b6ec5c8e8f11f1ff2efdfd193 | CTL37, CTL39 |
+| 46432528781 | 2026-11-30T13:50:37Z | wire/release-sync-review-retirement | 71ce4383e7f714b0cb0b0e04878007c01992f3dc | CTL37, CTL39 |
+| 46441621639 | 2026-11-30T14:40:38Z | kaal/change/planned-red | 767c77394e44e1096cc4823bbe5c398bb36f3bf3 | CTL37, CTL39 |
+| 46441873077 | 2026-11-30T14:42:01Z | hotfix/c225-sync-workflows-parse | 74c7f94430f912c6349fedf90fcf0678cc9ae96b | CTL37, CTL39 |
+| 46444932001 | 2026-11-30T14:58:36Z | wire/release-sync-workflows-parse | c6cae198aafc5821b32706c4e4995209d7ef68d4 | CTL37, CTL39 |
+| 46450721093 | 2026-11-30T15:28:26Z | hotfix/c226-approver-grant-reads | 57ac7d275484a2e563b8d7093b9fe30b266694ac | CTL37, CTL39 |
+| 46454211569 | 2026-11-30T15:46:38Z | kaal/change/planned-red | df5fe62cefe24140a99a6a2ab1102ee1a3309d4e | CTL37, CTL39 |
+| 46461397198 | 2026-11-30T16:23:50Z | kaal/change/tdd-method | 32244f09b6c31cc23a47aca0a481b7cd8e9b0ac3 | CTL37, CTL39 |
+| 46469109287 | 2026-11-30T17:04:17Z | kaal/controls/soak | d110ae4db4e3ec9dd6a8655c86241e36a6d4cdf3 | CTL37, CTL39 |
+| 46478257109 | 2026-11-30T17:53:16Z | kaal/controls/merge-route | e90d82ef29bbdc3001e441b578f9460af335a71d | CTL37, CTL39 |
+
+Cancelled by a newer event (release/CTL45 `real`): runs of the installed corrected workflow, each cancelled by GitHub with the annotation shown, in the group `branching-plain-<n>` of its pull request. The newer run is the next run of the same branch.
+
+| Cancelled run | Branch | Revision | Reason (annotation) | Newer run | Newer run result |
+| --- | --- | --- | --- | --- | --- |
+| 46429254326 | claude/project-thread-g6hmfd-sync-c57-1 | b6c3cc1099c6d72b6249e184c8dfb7d5bb73a856 | Canceling since a higher priority waiting request for branching-plain-3350 exists | 46429254836 | success |
+| 46430067579 | kaal/engineering/placement-lane | 037a62f5b52efa0b6ec5c8e8f11f1ff2efdfd193 | Canceling since a higher priority waiting request for branching-plain-3352 exists | 46430070618 | success |
+| 46431657934 | claude/eng-sync-flags-plan | 51e434e56d18de73a0ad7e407dec75c60aa10408 | Canceling since a higher priority waiting request for branching-plain-3355 exists | 46432093190 | success |
+| 46432501604 | wire/release-sync-review-retirement | 71ce4383e7f714b0cb0b0e04878007c01992f3dc | Canceling since a higher priority waiting request for branching-plain-3359 exists | 46432506812 | cancelled |
+| 46433614699 | claude/eng-sync-flags-split | 9f96afaaf1f1942b4a4cbdd5e27295594fc7895f | Canceling since a higher priority waiting request for branching-plain-3362 exists | 46433617250 | success |
+| 46434051998 | claude/eng-sync-flags-split | 9f96afaaf1f1942b4a4cbdd5e27295594fc7895f | Canceling since a higher priority waiting request for branching-plain-3362 exists | 46434056697 | success |
+| 46435374074 | claude/guard-c236-plan | 1edbc6eb83de6ae1ebb2cd974339395571aa13f7 | Canceling since a higher priority waiting request for branching-plain-3366 exists | 46435627897 | success |
+| 46435395682 | claude/project-thread-g6hmfd-sync-c272-1 | b48a9a8f279c27e8aa734d0b3f6fae2758c31c76 | Canceling since a higher priority waiting request for branching-plain-3367 exists | 46435407185 | success |
+
+## Failures of the soak, reported apart
+
+Runs of the corrected workflow that ended in failure after the install. None is counted above. The causes are recorded in "Causes of the failures" below (read from the job logs on 2026-11-30). Three of them (46467478891, 46467775133, 46467986018) are runs on pull requests of this thread whose auto-merge had been enabled with the merge method on a collector that lands by squash: release/CTL39 refused them, as it should; the same heads passed after auto-merge was set to squash.
+
+| Run | Created (UTC) | Branch | Revision |
+| --- | --- | --- | --- |
+| 46444567952 | 2026-11-30T14:56:36Z | claude/project-thread-nurd8a | a3ce00bc38748f010b720766523c6439bad1e2d7 |
+| 46444665232 | 2026-11-30T14:57:08Z | claude/project-thread-nurd8a | 58edddb2fbdaa4b8c979809a337e710fabd1d213 |
+| 46445008651 | 2026-11-30T14:59:01Z | claude/project-thread-nurd8a | 58edddb2fbdaa4b8c979809a337e710fabd1d213 |
+| 46452874515 | 2026-11-30T15:39:40Z | kaal/hosting/capability-type | 4fcfdc34a11f922bfbc0172708c460e4a7b72ed0 |
+| 46467478891 | 2026-11-30T16:55:42Z | claude/release-c228-plan | d5adb741db4c14471b52af02a01f2a2705e9a58b |
+| 46467775133 | 2026-11-30T16:57:17Z | claude/release-c227-do | 099f13890e5fea940ae61c7769178510f909ded7 |
+| 46467986018 | 2026-11-30T16:58:25Z | claude/release-c228-plan | e100cf2610ebfe6b1837d132e7553cb07115efcf |
+| 46471047913 | 2026-11-30T17:14:24Z | kaal/hosting/soak-reads | ba39de6904521f14496889a9d9051693e3cc0fca |
+| 46471805938 | 2026-11-30T17:18:22Z | claude/project-thread-063rup-goal | a76be13b039a73d161ed1ea83341c7e3610f5700 |
+| 46479029690 | 2026-11-30T17:57:35Z | claude/project-thread-i2bsyu-red-do | 456c0ca2f2bb77ce82cc57a8a243a9c57e048b57 |
+| 46480111435 | 2026-11-30T18:03:34Z | claude/project-thread-i2bsyu-red-do | e33599e0003915ae88a6e8addc402f4d40f36a95 |
+
+## Causes of the failures
+Read from the failing job logs of each run. Each is the corrected check refusing what it should refuse; none shows lost protection. The verdict line is the judge's own.
+
+| Run | Failing job | Cause |
+| --- | --- | --- |
+| 46444567952, 46444665232, 46445008651 | synchronization (and auto-merge on the first two) | release/CTL38: the head carries main commits that the target `kaal/hosting/capability-type` does not hold, so it is neither an ordinary Change nor a synchronization; the auto-merge job then failed because the head's Branching verdict fails (the pull request was #3292) |
+| 46452874515 | freshness | release/CTL37: `kaal/hosting/capability-type` does not contain main's tip da21b59 |
+| 46471047913 | freshness | release/CTL37: `kaal/hosting/soak-reads` does not contain main's tip 1e19a01 |
+| 46471805938 | synchronization, freshness, auto-merge | release/CTL38 UNKNOWN: the target `claude/project-thread-063rup-select-amend1` is at no station (a pull request into a branch that is no flow station fails closed) |
+| 46479029690, 46480111435 | auto-merge | release/CTL39: auto-merge would land the pull request into `kaal/change/red-added-in-plan` by a merge commit, but its flow lands by squash |
+
+The three failures named above the table (46467478891, 46467775133, 46467986018) are the same CTL39 cause. The legacy `pull_request_target` judge was not run on these heads; nothing here claims what it would have said.
+
+## Coverage of the replaced check
+
+The legacy job (`lineage-synchronization.yml`, `pull_request_target`, required name replaced by `Branching (legacy pull_request_target)`) ran three entries from `engineering/github/branching.sh`: freshness, synchronization and auto-merge method. The plain workflow `branching-plain.yml` runs the same three entries from the same script, preventive: release/CTL37 freshness, release/CTL38 synchronization (CTL38 judged on syncs), release/CTL39 auto-merge method, flags `on`. It adds what the legacy job never had: the group `branching-plain-<n>` with cancel-in-progress, so the newest event decides (release/CTL45, `real:2` above), and the auto-merge method read at the time of the run, never from the event copy (release/D12, release/T1320 re-pointed to the plain source with its expectations unchanged). Required checks do not change: the required `Branching` is reported by the plain workflow. This section is evidence only; it authorizes nothing.

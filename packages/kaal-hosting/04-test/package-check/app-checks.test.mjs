@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // Posting a check run under an App's grant: hosting/C117 (T345 to T348) and hosting/C169 (T354 and T355). They use the App fixtures of
 // hosting/C114 (`app-fixtures.mjs`); the stand-in's answer may carry `headers`. Nothing reaches GitHub. The Cases are the drafts of the
 // Changes' PLANs (`00-changes/C117-post-check-run`, `00-changes/C169-check-run-contract`), delivered unchanged.

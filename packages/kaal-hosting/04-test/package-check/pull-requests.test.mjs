@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C111 delivered cases: reading the open pull requests of a repository (hosting/F85, hosting/F86, hosting/F87, hosting/F88,
 // hosting/F89, hosting/N13; hosting/T290 to hosting/T293, hosting/T295 and hosting/T296). They reach Hosting by its name, as a
 // consumer does, and need no `gh`, no network and no Git: the one seam for the binary (`options.gh`) is a fake that answers like

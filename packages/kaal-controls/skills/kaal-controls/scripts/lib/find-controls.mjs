@@ -28,6 +28,7 @@ function idList(value) {
 const STATIONS = ['Developing', 'Collecting', 'Integrating', 'Hotfixing', 'Wiring', 'Promoting', 'Publishing'];
 const MODES = ['detective', 'preventive'];
 const RATCHET = ['baseline-source', 'owner', 'exit'];
+const DRIFT = ['declaration', 'pin-source', 'identity'];
 const STATUSES = ['designed', 'implemented', 'running', 'tested'];
 const KIND = /^[a-z][a-z0-9-]*$/;
 const REF = 'references/declaring-controls.md';
@@ -46,6 +47,7 @@ const recovery = (field) => field === 'evidence' ? `Write evidence as [<x>:<runs
   : field === 'strategy' ? `Write \`strategy: ratchet\` only on a preventive control, with ${RATCHET.join(', ')}, or remove the line. See references/modes.md.`
   : field === 'baseline-source' ? `Name the path of the baseline file, a JSON list of unique finding names that the files read include, for example \`baseline-source: <folder>/baseline.json\`. The accepted baseline is read from the base, never from the change under review. See references/modes.md.`
   : RATCHET.includes(field) && field !== 'exit' ? `Add a \`${field}:\` line to a ratchet control, or remove it if the control is no ratchet (\`strategy: ratchet\`). See references/modes.md.`
+  : DRIFT.includes(field) ? `Declare a drift control with \`strategy: drift\`, a \`declaration:\` and a \`pin-source:\`, and a corrective one also \`identity:\`; remove the line otherwise. See references/drift.md.`
   : field === 'exit' ? `Add an \`exit:\` line of one sentence saying what the control becomes when its baseline is empty. See references/modes.md.`
   : field === 'status' ? `Add or correct the \`status:\` line as one of ${STATUSES.join(', ')}, as the evidence supports. See ${REF}.`
   : field === 'id' ? `Give the control an id of its own. See ${REF}.`
@@ -72,7 +74,7 @@ export function findControls(files) {
     if (fields.type && !TYPES.includes(fields.type)) bad.push(['type', `type is not one of ${TYPES.join(', ')}`]);
     if (fields.status && !STATUSES.includes(fields.status)) bad.push(['status', `status is not one of ${STATUSES.join(', ')}`]);
     if (fields.has && !has?.length) bad.push(['has', 'has lists no Intent']);
-    for (const k of Object.keys(fields).filter((k) => !FIELDS.includes(k) && k !== 'stations' && k !== 'evidence' && k !== 'strategy' && !RATCHET.includes(k))) bad.push([k, `${k} is not a field of a control`]);
+    for (const k of Object.keys(fields).filter((k) => !FIELDS.includes(k) && k !== 'stations' && k !== 'evidence' && k !== 'strategy' && !RATCHET.includes(k) && !DRIFT.includes(k))) bad.push([k, `${k} is not a field of a control`]);
     let stations = [];
     if (fields.stations !== undefined) {
       const list = idList(fields.stations);
@@ -81,15 +83,24 @@ export function findControls(files) {
       if (ok) stations = parsed.map(([station, mode]) => ({ station, mode }));
       else bad.push(['stations', 'stations is not a list of <Station>:<mode>, each station once']);
     }
-    if (fields.strategy !== undefined) {
-      if (fields.strategy !== 'ratchet') bad.push(['strategy', 'strategy is not ratchet']);
+    if (fields.strategy === 'drift') {
+      if (!['preventive', 'detective', 'corrective'].includes(fields.type)) bad.push(['strategy', 'a drift control is preventive, detective or corrective']);
+      for (const k of ['declaration', 'pin-source']) if (!fields[k]) bad.push([k, `a drift control has no ${k}`]);
+      if (fields.type === 'corrective' && !fields.identity) bad.push(['identity', 'a corrective drift control names the identity it acts as']);
+      if (fields.type !== 'corrective' && fields.identity) bad.push(['identity', 'only a corrective drift control acts as an identity']);
+      for (const k of RATCHET) if (fields[k] !== undefined) bad.push([k, `${k} is a field of a ratchet, not of a drift control`]);
+    } else if (fields.strategy !== undefined) {
+      if (fields.strategy !== 'ratchet') bad.push(['strategy', 'strategy is not ratchet or drift']);
       else if (fields.type !== 'preventive') bad.push(['strategy', 'a ratchet is a strategy of a preventive control']);
       if (fields.strategy === 'ratchet') {
         for (const k of RATCHET) if (!fields[k]) bad.push([k, k === 'exit' ? 'a ratchet has no exit' : `a ratchet has no ${k}`]);
         const why = fields['baseline-source'] && baselineProblem(fields['baseline-source'], files);
         if (why) bad.push(['baseline-source', why]);
       }
-    } else for (const k of RATCHET) if (fields[k] !== undefined) bad.push([k, `${k} is declared without strategy: ratchet`]);
+    } else {
+      for (const k of RATCHET) if (fields[k] !== undefined) bad.push([k, `${k} is declared without strategy: ratchet`]);
+    }
+    if (fields.strategy !== 'drift') for (const k of DRIFT) if (fields[k] !== undefined) bad.push([k, `${k} is declared without strategy: drift`]);
     let evidence = [];
     if (fields.evidence !== undefined) {
       const list = idList(fields.evidence);

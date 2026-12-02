@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // hosting/C24 planned outer test: Hosting's ownership claim (hosting/I13, hosting/F56,
 // hosting/A22). Immutable to DO and CHECK. It reads the claim and Hosting's Node with
 // Node's built-ins only: Hosting depends on no Testing package.

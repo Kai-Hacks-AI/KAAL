@@ -17,24 +17,29 @@ function entry(e, key, kind, seen) {
   return n;
 }
 
-const SHAPES = ['baseline-list', 'history-line'];
+const SHAPES = ['baseline-list', 'baseline-keyed', 'history-line'];
+const BASELINES = ['baseline-list', 'baseline-keyed'];
 const COMPANION_PATH = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)+$/;
 
-// The companions (release/C206): the closed list of solution files a retirement WIRE may carry beside its delivery. Strict: a safe path of at least two segments
-// that is not under a wirable root, a known shape, no path and no shape twice. A declaration without the field has none.
+// The companions (release/C206, per ratchet release/C215): the closed list of solution files a retirement WIRE may carry beside its delivery. Strict: a safe path of at least two segments
+// that is not under a wirable root, a known shape, a ratchet name, no path twice, and per ratchet exactly one baseline and one history. A declaration without the field has none.
 function companionList(raw, wirable) {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) throw new Error('the delivery declaration has a malformed companions list');
-  const paths = new Set(), shapes = new Set(), out = [];
+  const paths = new Set(), out = [];
   for (const c of raw) {
-    const { path, shape } = c ?? {};
+    const { path, shape, ratchet } = c ?? {};
     if (typeof path !== 'string' || !COMPANION_PATH.test(path) || path.split('/').some((s) => s === '.' || s === '..')) throw new Error(`the delivery declaration has a malformed companion: ${String(path)}`);
     if (!SHAPES.includes(shape)) throw new Error(`the delivery declaration gives the companion ${path} an unknown shape: ${String(shape)}`);
+    if (typeof ratchet !== 'string' || !ratchet) throw new Error(`the delivery declaration names no ratchet for the companion ${path}`);
     if (wirable.includes(path.split('/')[0])) throw new Error(`the delivery declaration names the companion ${path} under a wirable root`);
     if (paths.has(path)) throw new Error(`the delivery declaration names the companion ${path} twice`);
-    if (shapes.has(shape)) throw new Error(`the delivery declaration names two companions of the shape ${shape}`);
-    paths.add(path); shapes.add(shape);
-    out.push({ path, shape });
+    paths.add(path);
+    out.push({ path, shape, ratchet });
+  }
+  for (const r of new Set(out.map((c) => c.ratchet))) {
+    const mine = out.filter((c) => c.ratchet === r);
+    if (mine.filter((c) => BASELINES.includes(c.shape)).length !== 1 || mine.filter((c) => c.shape === 'history-line').length !== 1) throw new Error(`the delivery declaration gives the ratchet ${r} other than one baseline and one history`);
   }
   return out;
 }

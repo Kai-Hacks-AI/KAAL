@@ -85,7 +85,7 @@ Guard does not tell a check where it is running. Equal facts, the same tree, the
 
   The declared form, read from `.github/workflows/*.yml` and `*.yaml` as lines:
   - The jobs are the `  <key>:` lines indented two spaces directly under a top-level `jobs:` line.
-  - A job declares a check with a step whose whole `run:` value, on that one line, is `kaal-guard run`, `npx kaal-guard run` or `npx --no kaal-guard run` with `--check <name>`, the name a plain word, as in `- run: npx kaal-guard run --check <name> --github`.
+  - A job declares a check with a step whose whole `run:` value, on that one line, is `kaal-guard run`, `npx kaal-guard run` or `npx --no kaal-guard run` with `--check <name>`, the name a plain word, as in `- run: npx kaal-guard run --check <name> --github`. A quoted argument may hold shell parameter expansion (`"${BASE_REF#refs/heads/}"`); a GitHub expression (`${{`) still declares nothing.
   - `--check ${{ matrix.check }}` declares each check the job lists on a line of its own as `- { check: <name>, … }`.
   - A job declares every `ci` check with a step whose whole `run:` value is `kaal-guard run --ci`, with one of the same prefixes and options after it. This is the form of Guard's own workflow, which the consumer opts into with `init --ci` (guard/F17).
   - A job declares the consistency check with a step whose whole `run:` value is `kaal-guard verify`, with one of the same prefixes, optionally followed by `--config <dir>` and then `--github`.
