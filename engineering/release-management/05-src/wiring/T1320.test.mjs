@@ -59,7 +59,7 @@ export function run() {
   assert.equal(autoMergeReadAtRun('echo KAAL_AUTO_MERGE=$M'), false);
 
   // The source of the workflow.
-  const source = join(repo, 'engineering/release-management/05-src/wiring/workflows/lineage-synchronization.yml');
+  const source = join(repo, 'engineering/release-management/05-src/wiring/workflows/branching-plain.yml');
   assert.ok(existsSync(source), 'the workflow has no source under 05-src/wiring/workflows: it was installed by hand and cannot be corrected where it is made');
   const workflow = readFileSync(source, 'utf8');
   assert.equal(newestEventDecides(workflow), true, 'an older event\'s run can finish after a newer one and leave its failure as the verdict');

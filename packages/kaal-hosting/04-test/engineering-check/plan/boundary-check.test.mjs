@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // hosting/C100 planned outer tests: the Boundary Check per package
 // (hosting/F64–hosting/F71, hosting/N9; T123 follows the moved host guide). Immutable to DO and CHECK;
 // hosting/C101, hosting/C102 and hosting/C103 turn them GREEN. Each title names
