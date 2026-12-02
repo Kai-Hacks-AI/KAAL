@@ -19,6 +19,7 @@ export async function run() {
   assert.notEqual(apps, '', 'art.md has no section "Kinds of red"');
   assert.match(ref, /Accept RED, Reduce RED, Terminate RED/, 'art.md does not spell ART');
   assert.match(ref, /one strategy/i, 'art.md does not say that ART is one strategy');
+  assert.match(ref, /not every red is chosen, and ART does not assume that it was/i, 'art.md assumes that every red is intended');
   assert.match(ref, /does not depend on why a Case is red, which kind of red it is, the repository or the delivery process/i, 'art.md does not say that ART is independent of the reason, the kind, the repository and the process');
   for (const [what, re] of [
     ['Accept as preventive on a change to the accepted list', /\*\*Accept\*\* \(preventive, on a change to the accepted list\)/],
@@ -28,6 +29,8 @@ export async function run() {
     ['the failure of Accept', /`unauthorized-growth`/],
     ['that an absent authorization fact is UNKNOWN', /UNKNOWN when the fact is absent, never a pass/i],
     ['that an id already accepted is carried', /already holds is carried and is not asked again/i],
+    ['that a carried id is carried only while its authorization is unchanged', /carried only while what it was authorized for is unchanged/i],
+    ['that the consumer drops an id whose authorization context changed and the library checks no context', /leaves an id whose authorization context changed out of the last accepted list[\s\S]*knows no kind and checks no context/i],
     ['the judge of Reduce', /`judgeRedRatchet`/],
     ['that Accept does not repeat Reduce', /does not judge the observed run/i],
     ['the judge of Terminate', /`judgeTerminated`/],

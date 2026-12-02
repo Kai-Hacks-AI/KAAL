@@ -57,7 +57,7 @@ The ordering and the maturity needed at each boundary are for the CTO to return 
 ## Answers to Engineering (C64)
 
 - The authorization fact is one answer per list, not per id. A list is judged for the ids it added relative to the last accepted list.
-- An id the last accepted list already holds is carried and is never judged again. A promotion's carried ids are therefore not re-checked.
+- An id the last accepted list already holds is carried and is not judged again by Accept, and only while what it was authorized for (its reference or scope) is unchanged. The consumer, who knows that context, leaves an id whose authorization context changed out of `previous`, so it counts as added and needs the fact again. Generic ART knows no kind and checks no context. A promotion's carried ids are therefore not re-checked as long as their authorization stands.
 - Accept takes plain ids (`baseline`, `previous`) and the fact; Terminate takes `complete` and the observed Cases of the scope. The scope is the consumer's, and Controls knows none.
 
 ## DO
@@ -67,7 +67,7 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/art-strat
 ## After this Change (not here)
 
 - Practical adoption evidence, as for Ratchet in C140: agents apply ART with the library and the gate is judged by running it, with the same probe that observes use of the library. It follows by demand and is coordinated with C140, not repeated. ART is not Proven before it.
-- The npmjs readiness row of ART (`readiness.md`, with C304) moves in the same pull request as the Change that moves it: Defined with this PLAN, Library with its DO.
+- The npmjs readiness row of ART and the fixed inventory behind it (F288, A240's `readiness.md` and Cases T2149 to T2152, which list the Controls library and seven strategies) are extended by the Change that moves ART, in the same pull request, and C304's own record names this as its follow-on obligation. Sequence: C304 (#3733) is not yet on main. This PLAN touches neither `readiness.md` nor those Cases. The DO of this Change follows C304's promotion; if C304 is not on main when the DO lands, the extension waits for the first Change that lands after both, so that no row or Case is added to a collector that holds neither. Defined moves with the PLAN's promotion and Library with the DO's.
 - The strategy lists of C234 and C238, the amendment of C29 and the amendment of Defect C2 are each their own narrow Change.
 - The ordinary Controls suite's treatment of planned red: the Owner's rule of 2 Dec settles it in principle (no skipping), and the conversion is step 4 of the transition, which waits for the Owner's go.
 
