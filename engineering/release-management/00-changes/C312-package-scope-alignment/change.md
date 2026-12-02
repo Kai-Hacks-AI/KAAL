@@ -12,11 +12,17 @@ Owner (2 Dec, second review pass, section 3): "Core and Testing adopt the `@kaih
 1. The package name, the workspace entry, every import or `exports` reference and every Skill, script and AGENTS.md reference to the old name resolve to the new one. Discovery is dynamic: a Case searches the tree for the old name instead of trusting a list of places (RIGID: no maintained census).
 2. `private` and `version` are unchanged; nothing is published, packed for release or tagged.
 3. Capability autonomy holds: the renamed package still depends on KAAL packages only through Foundation and Hosting.
-4. A consumer that still names the old package fails visibly (UNKNOWN or FAIL, never a silent resolve to something else).
+4. A consumer that still names the old package fails visibly (UNKNOWN or FAIL, never a silent resolve to something else); within a promotion unit no such consumer exists.
 5. The npm name is checked for availability under the scope by reading, not by publishing.
 
-## Order
-Independent of each other. Each owner's PLAN, DO and ACT in its own collector, then promotion in the Owner's queue. A consumer's reference update lands after the owner's rename is on main, never before, so main never holds a reference to a name that does not exist. Release reports the state of both renames; it does not hold either.
+## Order and the red-main problem
+A bare rename turns main red: about 54 files outside `packages/kaal-testing` use the bare specifier `kaal-testing` (Change 12, Graph 3, Review 3, Core 2, Engineer-skill 1, Engineering 1, the lockfile 1, about 31 in the Engineering instance), and Core's rename has the same shape (2 consumers named so far). So "owner first, consumers later" is wrong. Options:
+1. **One collector per rename, all consumer edits inside it, promoted as one unit.** The owner's rename and each consumer owner's mechanical sub-PR (its own files only) are PRs into the same collector; main only ever sees the whole.
+2. **A temporary npm alias** keeping the bare name resolving. Rejected: a consumer on the old name resolves silently, which breaks contract item 4, and a temporary alias tends to stay.
+3. **The renamer edits every consumer.** Rejected: it crosses the ownership boundaries (each consumer owns its own files).
+**Recommendation: option 1.** It keeps main green at every promotion, keeps each owner editing only its own files, and leaves nothing silent behind. Promotion stays strictly sequential: Core's unit and Testing's unit are two separate promotions, one after the other, in the Owner's queue; they are not combined. The choice between the options goes to the Owner.
+The set of consumers is found by searching the tree for the old name in the DO (never from a list kept in this PLAN), and the same search is the last Case of each unit.
+Release reports the state of both units; it does not hold either. Ids: Testing opened its PLAN (#3705) under the provisional id C89, to be confirmed by Core against the id Core named for it (C315).
 
 ## Out of scope
 Other unscoped packages on main (`kaal-architecture`, `kaal-backlog`, `kaal-engineer-skill`, `kaal-graph`, `kaal-review`) are not part of this authorization; Release notes them for the Owner and changes nothing. No publication, tag, ruleset, WIRE or private-flag change.
