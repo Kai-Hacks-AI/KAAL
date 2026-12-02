@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
-const ref = readFileSync(join(pkg, 'skills/kaal-controls/references/ratchet.md'), 'utf8');
-const part = (name) => (ref.split(new RegExp(`^## ${name}\\s*$`, 'm'))[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2162';
 export const tests = ['controls/F289'];
 export const title = 'ratchet.md separates the three activities from the four Controls that guard them, and gives each Control its type, risk, evidence and verdict and the judge it uses';
 export async function run() {
+  const ref = readFileSync(join(pkg, 'skills/kaal-controls/references/ratchet.md'), 'utf8');
+  const part = (name) => (ref.split(new RegExp(`^## ${name}\\s*$`, 'm'))[1] ?? '').split(/^## /m)[0];
   const seq = part('The sequence');
   const ctl = part('The Controls that guard it');
   assert.notEqual(seq, '', 'ratchet.md has no section "The sequence"');

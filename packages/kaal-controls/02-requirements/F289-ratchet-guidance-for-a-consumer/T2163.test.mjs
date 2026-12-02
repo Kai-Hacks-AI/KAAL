@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
-const ref = readFileSync(join(pkg, 'skills/kaal-controls/references/ratchet.md'), 'utf8');
-const owns = (ref.split(/^## Who owns what\s*$/m)[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2163';
 export const tests = ['controls/F289'];
 export const title = 'ratchet.md says who owns the judges, the guidance, the check, the evidence, the baseline, the composition and the enforcement, names the hosting layer for mechanics, and names no capability, record, control, path or platform';
 export async function run() {
+  const ref = readFileSync(join(pkg, 'skills/kaal-controls/references/ratchet.md'), 'utf8');
+  const owns = (ref.split(/^## Who owns what\s*$/m)[1] ?? '').split(/^## /m)[0];
   assert.notEqual(owns, '', 'ratchet.md has no section "Who owns what"');
   for (const [what, re] of [
     ['that the library owns the judges and this guidance', /judges and this guidance belong to the library/i],
