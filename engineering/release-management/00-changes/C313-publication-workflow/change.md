@@ -56,10 +56,10 @@ Owner: #3507's residual authority is not accepted; establish whether protected-t
 5. How the staged-publish authorization names the tag and digest (the format is Release's to propose, small and unfixed).
 
 ## Cases (drafts, RED today)
-- T2103: a candidate tag on a commit not on main is refused; a tag whose version differs from the stamped version is refused.
-- T2104: two builds from one commit with different stamped versions differ only in version metadata; one extra differing file is named in the verdict.
-- T2105: an authorization that names a different digest than the evidence is UNKNOWN, not PASS; missing qualification evidence is UNKNOWN.
-- T2106: a qualification report whose author is the package's author is refused.
+- T2228: a candidate tag on a commit not on main is refused; a tag whose version differs from the stamped version is refused.
+- T2229: two builds from one commit with different stamped versions differ only in version metadata; one extra differing file is named in the verdict.
+- T2230: an authorization that names a different digest than the evidence is UNKNOWN, not PASS; missing qualification evidence is UNKNOWN.
+- T2231: a qualification report whose author is the package's author is refused.
 Ids provisional until the DO.
 
 ## Order
