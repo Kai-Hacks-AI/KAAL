@@ -1,0 +1,271 @@
+{
+  "note": "Assessment draft, read from main on 1 Dec. role: lifecycle = governs a phase, a gate or a feedback of the cycle; mechanism = implements a technical mechanism. status: R required by a ruleset source, O runs visibly but no ruleset requires it, A advisory, D designed only, P proposed (open PLAN), X envelope judgement (reads PR text, branch or title, not content). Live rulesets and repository variables were not read.",
+  "stages": [
+    "planning",
+    "implementation",
+    "amendment-correction",
+    "final-validation",
+    "act",
+    "entry"
+  ],
+  "routes": [
+    {
+      "route": "collector",
+      "pdca": true,
+      "entries": {
+        "planning": [
+          {
+            "control": "change/CTL13 verify Entry",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "each claim has a Case that went red first"
+          },
+          {
+            "control": "change/CTL14 verify Red Added",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "only a PLAN adds to the planned-red list"
+          },
+          {
+            "control": "release/CTL10 approve Integration",
+            "role": "lifecycle",
+            "status": "R",
+            "note": "at PLAN it is the first gate"
+          },
+          {
+            "control": "engineering/C64 C65 phase from changed paths",
+            "role": "mechanism",
+            "status": "P",
+            "note": "precondition of CTL12 to CTL14"
+          },
+          {
+            "control": "release/CTL1 verify Stages, CTL37 CTL38 CTL39 Branching, CTL42, CTL23, CTL11",
+            "role": "mechanism",
+            "status": "R/O/D",
+            "note": "stage sources, lineage, paths, envelope"
+          }
+        ],
+        "implementation": [
+          {
+            "control": "change/CTL12 verify Planned Red",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "a DO only removes red"
+          },
+          {
+            "control": "CI lanes (Hosting, Acceptance, Workspaces, Guard, Engineering)",
+            "role": "mechanism",
+            "status": "O",
+            "note": "Check, the verification: observe the Cases; not required by the collecting ruleset source"
+          }
+        ],
+        "amendment-correction": [
+          {
+            "gap": true,
+            "note": "nothing tells an Amend (narrow PLAN) from a Correct (DO): a Case changed in a DO is a rule, not a control"
+          }
+        ],
+        "final-validation": [
+          {
+            "control": "release/CTL24 hold Act",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "validates completion but runs on the ACT PR: misplaced"
+          },
+          {
+            "control": "release/CTL29 demand Act, finished half",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "same misplacement"
+          },
+          {
+            "control": "release/CTL10 approve Integration",
+            "role": "lifecycle",
+            "status": "R",
+            "note": "at the second gate it is the review"
+          },
+          {
+            "control": "release/CTL33 isolate Changes",
+            "role": "mechanism",
+            "status": "A",
+            "note": "feeds the verdict"
+          },
+          {
+            "gap": true,
+            "note": "RUBICON is not recorded and a PLAN or DO PR into a collector after its ACT is not caught"
+          }
+        ],
+        "act": [
+          {
+            "control": "release/CTL30 limit Act",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "the ACT PR writes only ACT folders"
+          },
+          {
+            "control": "release/CTL31 verify Act",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "the retro is well formed"
+          },
+          {
+            "control": "release/CTL29 demand Act, reflected-once half",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "one retro reflects each carried Change"
+          }
+        ],
+        "entry": [
+          {
+            "control": "classify Dispatch (final-step, decide)",
+            "role": "mechanism",
+            "status": "X",
+            "note": "envelope judgement standing in for the readiness verdict; release/C265 proposes content"
+          },
+          {
+            "control": "release/CTL40 CTL41 CTL20 CTL5 CTL32",
+            "role": "mechanism",
+            "status": "R/O",
+            "note": "origin, head evidence, triggers, vulnerabilities, queue"
+          },
+          {
+            "control": "release/C266 one promotion per collector",
+            "role": "mechanism",
+            "status": "P",
+            "note": "uniqueness by Change id"
+          }
+        ]
+      }
+    },
+    {
+      "route": "hotfix",
+      "pdca": false,
+      "entries": {
+        "planning": [
+          {
+            "gap": true,
+            "note": "nothing judges that the Defect named exists with a RED Case"
+          },
+          {
+            "control": "change/CTL13 verify Entry",
+            "role": "lifecycle",
+            "status": "A",
+            "note": "if it runs on a HOTFIX PR (not verified)"
+          }
+        ],
+        "implementation": [
+          {
+            "control": "CI lanes",
+            "role": "mechanism",
+            "status": "O",
+            "note": "not required by the hotfixing ruleset source"
+          },
+          {
+            "gap": true,
+            "note": "the red-to-green move of the Case is judged by no control"
+          }
+        ],
+        "amendment-correction": [
+          {
+            "gap": true,
+            "note": "no model: a hotfix PR carries PLAN and DO together; a correction is a new commit"
+          }
+        ],
+        "final-validation": [
+          {
+            "control": "release/CTL10 approve Integration",
+            "role": "lifecycle",
+            "status": "R",
+            "note": "validation at entry into the hotfix target branch (one approval); Urgency and Approach are judged by nobody. Not drawn in the hotfix diagram, still mapped here"
+          }
+        ],
+        "act": [
+          {
+            "gap": true,
+            "note": "no ACT or retro for a hotfix found (not verified)"
+          }
+        ],
+        "entry": [
+          {
+            "control": "release/CTL7 CTL8 CTL9 CTL38 SYNC",
+            "role": "mechanism",
+            "status": "R/O",
+            "note": "when main moved"
+          },
+          {
+            "control": "classify Dispatch, chapter Defect",
+            "role": "mechanism",
+            "status": "X",
+            "note": "envelope"
+          },
+          {
+            "control": "release/CTL40 CTL41 CTL20 CTL5 CTL32",
+            "role": "mechanism",
+            "status": "R/O",
+            "note": "shared entry controls"
+          }
+        ]
+      }
+    },
+    {
+      "route": "wire",
+      "pdca": false,
+      "entries": {
+        "planning": [
+          {
+            "gap": true,
+            "note": "source Change on main first, own go, alone, on fresh main: a rule, no control"
+          }
+        ],
+        "implementation": [
+          {
+            "control": "release/CTL42 verify Github alone, CTL23 verify Delivery",
+            "role": "mechanism",
+            "status": "O/A",
+            "note": "the WIRE PR touches delivery paths alone"
+          },
+          {
+            "control": "wiring/wire-judge byte comparison",
+            "role": "mechanism",
+            "status": "D",
+            "note": "installed equals source; referenced by tests only, no workflow runs it (Install, then Check)"
+          }
+        ],
+        "amendment-correction": [
+          {
+            "gap": true,
+            "note": "wiring may correct its installation (correct, Check back to Install) and may not modify its source: a defect in the source returns to the Engineering Change (a rule, no control)"
+          }
+        ],
+        "final-validation": [
+          {
+            "control": "release/CTL10 approve Integration",
+            "role": "lifecycle",
+            "status": "R",
+            "note": "the Owner's own go is a rule"
+          }
+        ],
+        "act": [
+          {
+            "gap": true,
+            "note": "a WIRE develops nothing and has no ACT; its proof is DRIFT after promotion (engineering/C66, proposed)"
+          }
+        ],
+        "entry": [
+          {
+            "control": "classify Dispatch, chapters Source Target Verification",
+            "role": "mechanism",
+            "status": "X",
+            "note": "envelope"
+          },
+          {
+            "control": "release/CTL40 CTL41 CTL20 CTL5 CTL32",
+            "role": "mechanism",
+            "status": "R/O",
+            "note": "CTL20 matters most: a WIRE adds workflows"
+          }
+        ]
+      }
+    }
+  ]
+}
