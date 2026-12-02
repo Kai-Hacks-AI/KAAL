@@ -57,3 +57,7 @@ A first fixture of `T430` had a trailing comma in the reformatted Case, which is
 - It does not show the real DO. The reference is the author's own, written against the same drafts, so it proves the Cases can pass and fail, not that the DO will be right.
 - `assertions` reads the Case file only; a Case that asserts through a helper is outside what `T430` can see. The declaration says so in the `observation` entry's `never`, and the Case `T429` requires an entry to say what it never says; it does not require this sentence.
 - No consumer was run. Controls' use of the paths is Controls' own Case.
+
+## Amendment evidence (observed)
+
+On the DO head 0f85ad64 (Node 22.23.5, workspace linked): `T2212`, `T2213`, `T2214` RED (no `scanner`/`coverage`; no `scanners` list; facts list lacks `evidence.intact`). `T2215` RED only on the one added fact path, so every preserved digest holds on the base. After the amendment (DO commit 7a31043): `T2212`-`T2215`, `T427`-`T432` GREEN; `npm test` in `packages/kaal-testing` has the same three failures with and without the amendment (T364, T369, T388, baseline on Node 22; Node 24 not available here).
