@@ -31,7 +31,7 @@ export async function run() {
     const ok = call(['--root', root, '--revision', REV, '--expect-revision', REV, '--run-id', 'r1', '--produced-by', 'test', '--out', out, 'T1.test.mjs', 'T2.test.mjs']);
     assert.equal(ok.status, 0, `a RED Case is a result, not an error: ${ok.stderr}`);
     const rec = JSON.parse(readFileSync(join(out, 'observation.json'), 'utf8'));
-    assert.equal(rec.schema, 'kaal-testing/observation@1');
+    assert.equal(rec.schema, 'kaal-testing/observation@2');
     assert.deepEqual(rec.observed, { 'x/T1': 'GREEN', 'x/T2': 'RED' });
     // The reader of release (release/C125) reads these four fields and nothing else.
     const seen = { observed: rec.observed, revision: rec.evidence.revision, expectedRevision: rec.evidence.expectedRevision, catalog: rec.evidence.catalog };

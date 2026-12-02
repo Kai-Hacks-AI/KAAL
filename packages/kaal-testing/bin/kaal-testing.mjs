@@ -36,7 +36,7 @@ if (argv[0] === 'observe') {
     process.exit(2);
   }
 }
-// observe-at: runs the files, or reads a run report produced elsewhere (--report), and writes DIR/observation.json (kaal-testing/observation@1, testing/F175).
+// observe-at: runs the files, or reads a run report produced elsewhere (--report), and writes DIR/observation.json (kaal-testing/observation@2, testing/F175).
 // Exit 0 whenever the record was written, RED, UNKNOWN and an unusable report included; 2 for invalid input, and then nothing is written.
 if (argv[0] === 'observe-at') {
   const o = {};

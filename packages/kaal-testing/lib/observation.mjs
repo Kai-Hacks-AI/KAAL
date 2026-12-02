@@ -5,7 +5,7 @@ import { observeCases } from './observe.mjs';
 import { checkIdentity } from './identity.mjs';
 import { runCases } from './run.mjs';
 
-export const SCHEMA = 'kaal-testing/observation@1';
+export const SCHEMA = 'kaal-testing/observation@2';
 const RUN = 'kaal-testing/run-report@1';
 
 /** The report is read as untrusted data: it must be what was asked for. Returns the findings, none when it is. */
@@ -33,7 +33,7 @@ function integrityOf(report, requested) {
 }
 
 /**
- * assembleObservation({ report, requested, cases, findings, form, revision, expectedRevision, runId, producedBy }) -> kaal-testing/observation@1.
+ * assembleObservation({ report, requested, cases, findings, form, revision, expectedRevision, runId, producedBy }) -> kaal-testing/observation@2.
  * report: a run report, possibly produced where candidate code ran. requested: the files the caller asked to be run. cases, findings: collectCases(root).
  */
 export function assembleObservation({ report, requested, cases, findings = [], form, revision, expectedRevision, runId, producedBy }) {

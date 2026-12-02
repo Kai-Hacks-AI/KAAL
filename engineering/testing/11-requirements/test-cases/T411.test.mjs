@@ -29,7 +29,7 @@ export async function run() {
     const input = { root, files: ['T1.test.mjs', 'T2.test.mjs', 'T3.test.mjs', 'T4.test.mjs', 'T9.test.mjs'], revision: REV, expectedRevision: REV, runId: 'run-1', producedBy: 'test', timeoutMs: 4000 };
     await assert.rejects(() => observeAt(input), 'a requested file that is not a file is invalid input, not a silent gap');
     const r = await observeAt({ ...input, files: input.files.slice(0, 4) });
-    assert.equal(r.schema, 'kaal-testing/observation@1');
+    assert.equal(r.schema, 'kaal-testing/observation@2');
     assert.deepEqual(r.observed, { 'x/T1': 'GREEN', 'x/T2': 'RED', 'x/T3': 'UNKNOWN', 'x/T4': 'UNKNOWN' });
     assert.deepEqual(r.evidence.execution.requested, ['T1.test.mjs', 'T2.test.mjs', 'T3.test.mjs', 'T4.test.mjs']);
     assert.equal(r.evidence.execution.complete, false, 'a timeout makes the run incomplete');

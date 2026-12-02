@@ -22,7 +22,7 @@ export async function run() {
   const a = interfaces();
   assert.equal(a.schema, 'kaal-testing/interfaces@1');
   assert.deepEqual(a.interfaces.map((e) => e.id), ['run-report', 'expectations', 'observation', 'identity', 'exit']);
-  const schemas = { 'run-report': 'kaal-testing/run-report@1', expectations: 'kaal-testing/expectations@1', observation: 'kaal-testing/observation@1', identity: null, exit: null };
+  const schemas = { 'run-report': 'kaal-testing/run-report@1', expectations: 'kaal-testing/expectations@1', observation: 'kaal-testing/observation@2', identity: null, exit: null };
   const sentences = (list) => Array.isArray(list) && list.length > 0 && list.every((s) => typeof s === 'string' && s.trim() !== '');
   for (const e of a.interfaces) {
     assert.deepEqual(Object.keys(e).sort(), ['facts', 'guarantees', 'id', 'never', 'scanners', 'schema', 'via'], `${e.id} has another shape`);

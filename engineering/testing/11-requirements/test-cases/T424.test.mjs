@@ -30,7 +30,7 @@ export async function run() {
     assert.deepEqual(good.observed, { 'x/T1': 'GREEN' }, `equal identities are observed as before: ${id}`);
     assert.deepEqual(good.evidence.integrity, []);
     assert.equal(good.evidence.catalog.complete, true);
-    assert.equal(good.schema, 'kaal-testing/observation@1', 'the record keeps its schema and its fields');
+    assert.equal(good.schema, 'kaal-testing/observation@2', 'the record keeps its schema and its fields');
     assert.equal(good.evidence.revision, id);
   }
 

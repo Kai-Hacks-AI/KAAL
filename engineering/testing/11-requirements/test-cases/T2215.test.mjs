@@ -14,7 +14,7 @@ const h = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex').sl
 // The amendment adds fields and one fact path; it changes none of these.
 const BASE = {
   order: ['run-report', 'expectations', 'observation', 'identity', 'exit'],
-  entries: { 'run-report': '510828d8a99eb0e5', expectations: '134a20aae99f611f', observation: 'd4a35d9072e50555', identity: 'bbfeba47f8afbb09', exit: '5fb363dbecd9a15d' },
+  entries: { 'run-report': '510828d8a99eb0e5', expectations: '134a20aae99f611f', observation: 'b7ed15b341d96df2', identity: 'bbfeba47f8afbb09', exit: '5fb363dbecd9a15d' },
   runReportGuarantees: '94d826b529a19938',
   exitGuarantees: 'dd9a63a088b7603b',
 };
