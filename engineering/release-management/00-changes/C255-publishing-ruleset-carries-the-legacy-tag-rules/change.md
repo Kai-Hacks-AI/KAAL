@@ -26,6 +26,16 @@ What `Kai-Hacks-AI/KHAI` actually does (read from `.github/workflows/publish-kha
 - The tag is created by the maintainer; it is not protected by a ruleset there (no ruleset is in that repository's files). KAAL's difference: the tag creation is guarded by the ruleset of C256 (Publisher App only).
 So for KAAL: **publishing entitlement** (who may create `@kaihacksai/*@*` tags: ruleset, C255 rules and C256 actor) stays separate from **release consent** (the Owner approving the staged candidate, then the final). The automation of RC publication and the stable approval are later Changes (Publishing, Release), not C255.
 
+## Three different things, all needed (Owner, 2 Dec)
+| | What it is | Example | Who sets it | Where C255 touches it |
+| --- | --- | --- | --- | --- |
+| **SemVer version** | the identity of a build: a candidate carries a prerelease (`-rc.N`), the final release none | `0.1.0-rc.1`, then `0.1.0` | the release content (package.json) | not at all: C255 only protects the tag that names it |
+| **npm dist-tag** | a movable pointer on npmjs to one version, naming a channel | `latest` for stable; for candidates `next` (as KHAI CVI) or `rc` | the publication step, derived from the version (prerelease or not) | not at all; **choice for the Owner: `next` or `rc`** |
+| **GitHub tag** | an immutable git ref `@kaihacksai/<name>@<version>`, its version equal to the SemVer version | `@kaihacksai/khai-cvi@0.1.0-rc.1` | **only the Publisher App** (entitlement, C256) | **this is the ref C255 protects**: creation, update, deletion, non_fast_forward |
+The three must agree and none replaces another: the git tag fixes the commit, the SemVer version fixes what npmjs holds forever, the dist-tag only says which version a channel currently points to (it moves; the other two never do).
+
+**Open point, one commit or two:** the standing KAAL rule is that the RC and the stable release come from the **same commit**. KHAI CVI instead makes the package version equal the tag, so RC and final are two commits that differ in version metadata. For KAAL the rule and the "version equals tag" check cannot both hold literally unless the version is stamped at publication, outside the commit, or the metadata difference is accounted for as the Owner described (package.json, lockfile). C255 does not decide this: it protects the tag pattern either way. It is carried into the publication Change (Publishing and Release) for the Owner to settle.
+
 Delivery order of C255 itself, unchanged: C254 promotion, C255 JSON on main, Owner upload, verification of the live ruleset against the source (DRIFT), retire `old publishing` last. The old ruleset stays active throughout.
 
 ## Equivalent protection
