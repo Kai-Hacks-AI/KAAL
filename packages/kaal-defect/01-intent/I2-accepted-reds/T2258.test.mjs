@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(import.meta.url).split('/packages/')[0];
 const script = join(root, 'packages/kaal-defect/skills/kaal-defect/scripts/known-defects.mjs');
 const R = 'r1';
-// One Defect x/D1 (its record may carry claims), Case x/T1 that points at it, and a known-red list in an instance folder away from every place handed over.
+// One Defect x/D1 (its record may carry claims), Case x/T1 that points at it, and the plain entries the consumer hands over after reading its list with Controls' reader.
 function fixture({ record = '', entries = [{ id: 'x/T1', reference: 'x/D1' }] } = {}) {
   assert.ok(existsSync(script), 'the script scripts/known-defects.mjs is absent');
   const d = mkdtempSync(join(tmpdir(), 'known-'));
@@ -16,7 +16,7 @@ function fixture({ record = '', entries = [{ id: 'x/T1', reference: 'x/D1' }] } 
   writeFileSync(join(d, 'defects', 'x-D1.md'), `---\nid: x/D1\n---\n# x/D1\n${record}`);
   writeFileSync(join(d, 'cases', 'T1.test.mjs'), '// Case x/T1 tests: x/D1\n');
   writeFileSync(join(d, 'places.json'), JSON.stringify([{ context: 'a', defects: join(d, 'defects'), architecture: [], cases: [join(d, 'cases')] }]));
-  writeFileSync(join(d, 'instance', 'list.json'), JSON.stringify({ schema: 'kaal-controls/red-list@1', entries }));
+  writeFileSync(join(d, 'instance', 'list.json'), JSON.stringify(entries));
   return d;
 }
 const rec = (outcome) => ({ case: 'x/T1', run: '1', revision: R, outcome, complete: true });

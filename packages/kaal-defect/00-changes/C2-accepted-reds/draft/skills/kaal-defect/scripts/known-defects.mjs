@@ -115,20 +115,17 @@ export function toFix(tree, records, revision) {
   return g;
 }
 
-/** The shared red-list schema identifier; a plain string, no dependency on Controls. */
-const RED_LIST_SCHEMA = 'kaal-controls/red-list@1';
 
 /**
- * The acceptance of known reds, judged against a discovered tree. `list` is what the caller hands over as the accept list: the shared red-list file `{ schema, entries: [{ id, reference }] }`, where `id` is the Case id and `reference` the Defect id (the kind is the file's name and place, never a field).
+ * The acceptance of known reds, judged against a discovered tree. `list` is the plain entries the consumer hands over after its list reader: `[{ id, reference }]`, where `id` is the Case id and `reference` the Defect id (the kind is the file's name and place, never a field).
  * An accepted entry names a recorded Defect and a Case that points at it and really runs (`T<n>.test.mjs`, never a parked `.red.mjs`). The list is
  * the deliberate acceptance and holds no state; the Case's own outcome is shown beside it, so a Case that turned GREEN stays visible. Nothing is
  * written. While discovery is incomplete a missing record or pointer is `unverified`, since it may sit in the location that could not be read.
  */
 export function judgeKnown(list, tree, records = [], revision) {
-  if (!list || typeof list !== 'object' || !Array.isArray(list.entries)) return [{ line: 'refused malformed list', ok: false }];
-  if (list.schema !== RED_LIST_SCHEMA) return [{ line: `refused schema ${JSON.stringify(list.schema) ?? 'missing'}`, ok: false }];
+  if (!Array.isArray(list)) return [{ line: 'refused malformed entries: hand over the plain entries read by the list reader', ok: false }];
   const seen = new Set();
-  const out = list.entries.map((raw) => {
+  const out = list.map((raw) => {
     if (!raw || typeof raw.id !== 'string' || typeof raw.reference !== 'string') return { line: `refused malformed ${JSON.stringify(raw)}`, ok: false };
     const e = { defect: raw.reference, case: raw.id };
     const key = `${e.defect} ${e.case}`;
@@ -136,7 +133,10 @@ export function judgeKnown(list, tree, records = [], revision) {
     if (seen.has(key)) return no('duplicate');
     seen.add(key);
     if (!tree.defects.has(e.defect)) return no('no-defect-record');
-    if (!(tree.pointing.get(e.defect) ?? []).includes(e.case)) return no('case-does-not-point-at-defect');
+    if (!(tree.pointing.get(e.defect) ?? []).includes(e.case)) {
+      const other = [...tree.defects.keys()].some((d) => d !== e.defect && (tree.pointing.get(d) ?? []).includes(e.case));
+      return no(other && !tree.incomplete.length ? 'redirected' : 'case-does-not-point-at-defect'); // a Case moved to another valid Defect is a new context: the consumer must authorize it again
+    }
     if (!/^T\d+\.test\.mjs$/.test(tree.caseFile.get(e.case) ?? '')) return no('case-not-runnable');
     return { line: `known ${key} ${caseOutcome(e.case, records, revision)}`, ok: true, key };
   });

@@ -12,6 +12,14 @@
     {
       "id": "test/cases.test.mjs > Cases > 01-intent/I2-accepted-reds/T2258.test.mjs",
       "reference": "defect/C2"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F5-accept-list/T2263.test.mjs",
+      "reference": "defect/C2"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F5-accept-list/T2264.test.mjs",
+      "reference": "defect/C2"
     }
   ]
 }

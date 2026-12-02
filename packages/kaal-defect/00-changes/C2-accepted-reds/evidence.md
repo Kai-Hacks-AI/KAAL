@@ -35,3 +35,12 @@ Method: each Case's `run()` is called in the tree of this amendment after the Ho
 | T2258 | I2 | RED: `--accepted` is still read and exits 0 |
 
 3 RED-observed, 0 error, 0 green. On a throwaway copy that holds `draft/`, T2256 to T2258 were green. The existing Cases T1219, T1246 to T1249 still assert the old words and are renamed in the DO.
+
+## Amendment 2 (CPO review of 093bb085)
+
+| Test Case | Tests | In the tree of this amendment |
+| --- | --- | --- |
+| T2263 | F5 | RED: a Case redirected to another valid Defect is not refused as redirected |
+| T2264 | F5 | RED: plain entries are not accepted as the list |
+
+T2256 to T2258 now use the plain entries array and stay RED on their own assertions. T2256 to T2258, T2263 and T2264 are all GREEN on a throwaway copy that holds the updated `draft/`. T1248 and T1249 are not touched here.
