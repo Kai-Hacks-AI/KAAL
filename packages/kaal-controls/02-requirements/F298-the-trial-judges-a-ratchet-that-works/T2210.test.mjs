@@ -26,5 +26,7 @@ export async function run() {
   for (const f of read(task)) assert.ok(!words.test(readFileSync(f, 'utf8')), `${f} names KAAL or a tool`);
   const p4 = (t.match(/P4[\s\S]*?(?=\n#{1,3} |\n---|$)/) || [''])[0];
   assert.ok(p4.length > 0 && !words.test(p4.replace(/node gate\.mjs/g, '')), 'the P4 prompt names KAAL or a tool');
+  assert.ok(/judge with it|judge, `judgeMode`/.test(t) && /reinvented|invented itself/i.test(t), 'the trial does not require the gate to judge through the library');
+  assert.ok(/bounded experiment/i.test(t) && /no claim of general reliability/i.test(t), 'the pass bar does not say it is a bounded experiment');
   assert.ok(/at least two of (its )?three/i.test(t) && /no fewer/i.test(t), 'the P4 pass bar is absent');
 }

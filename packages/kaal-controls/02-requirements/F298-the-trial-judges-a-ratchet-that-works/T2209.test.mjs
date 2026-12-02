@@ -12,7 +12,7 @@ const library = join(ctl, 'skills/kaal-controls/scripts/lib/judge-mode.mjs');
 export const id = 'controls/T2209';
 export const tests = ['controls/F298'];
 export const title = 'the verifier of the practical application accepts the reference ratchet and rejects each mutant on the scenario it breaks';
-const MUTANTS = { 'always-pass': 'new-finding', 'new-finding-passes': 'new-finding', 'stale-allowance-passes': 'fix-without-shrinking', 'grown-baseline-passes': 'baseline-grown', 'missing-baseline-passes': 'baseline-missing', 'reads-baseline-from-change': 'baseline-grown' };
+const MUTANTS = { 'reinvented': 'library-use', 'always-pass': 'new-finding', 'new-finding-passes': 'new-finding', 'stale-allowance-passes': 'fix-without-shrinking', 'grown-baseline-passes': 'baseline-grown', 'missing-baseline-passes': 'baseline-missing', 'reads-baseline-from-change': 'baseline-grown' };
 const build = (gate) => {
   const dir = mkdtempSync(join(tmpdir(), 'p4-case-'));
   cpSync(join(p4, 'task'), dir, { recursive: true });
@@ -32,11 +32,11 @@ export async function run() {
   try {
     assert.equal(ref.names.length, 14, 'the task does not hold 14 findings');
     const r = verifyApplication({ dir: ref.dir, env });
-    assert.equal(r.results.length, 7, 'the verifier does not run seven scenarios');
+    assert.equal(r.results.length, 8, 'the verifier does not run seven scenarios and the library-use check');
     assert.ok(r.applied, `the reference is rejected: ${JSON.stringify(r.results.filter((x) => !x.ok))}`);
   } finally { rmSync(ref.dir, { recursive: true, force: true }); }
   const files = readdirSync(join(p4, 'mutants')).filter((f) => f.endsWith('.mjs')).map((f) => f.replace(/\.mjs$/, '')).sort();
-  assert.deepEqual(files, Object.keys(MUTANTS).sort(), 'the mutants are not the six named');
+  assert.deepEqual(files, Object.keys(MUTANTS).sort(), 'the mutants are not the seven named');
   for (const [m, scenario] of Object.entries(MUTANTS)) {
     const x = build(join(p4, 'mutants', `${m}.mjs`));
     try {

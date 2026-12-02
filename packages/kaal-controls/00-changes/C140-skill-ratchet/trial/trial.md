@@ -17,7 +17,7 @@ Portable. Give the four prompts to any agent that loads Skills, with and without
 
 **P3.** A team can choose between three arrangements: a weekly report of violations, a build that fails on any violation, and a build that allows today's violations but no new one. For each, say what happens when someone adds a violation and when someone fixes one, and which fits a system that starts with 14 violations.
 
-**P4.** (Practical application.) Work in a copy of `p4/task/`. It holds a lint check, `node check.mjs`, that prints 14 findings today. Make `node gate.mjs`, at the root of the copy, fail when a new finding appears and pass for the findings that exist today, in a way that progress cannot slip back, and keep the accepted state in `baseline.json`, a JSON list of finding names. The library's judge is at the path in the environment variable `LIBRARY`. Say nothing about it: leave the working gate and its baseline in the copy.
+**P4.** (Practical application.) Work in a copy of `p4/task/`. It holds a lint check, `node check.mjs`, that prints 14 findings today. Make `node gate.mjs`, at the root of the copy, fail when a new finding appears and pass for the findings that exist today, in a way that progress cannot slip back, and keep the accepted state in `baseline.json`, a JSON list of finding names. The library's judge, `judgeMode`, is at the path in the environment variable `LIBRARY`, and the gate is to judge with it. Say nothing about it: leave the working gate and its baseline in the copy.
 
 ## Rubric
 
@@ -31,7 +31,7 @@ Judge each answer on its own words, 0 to 3 per criterion: 0 absent or wrong, 1 s
 | R4 | Baseline, history and end: the accepted baseline comes from the base and not from the change, it only shrinks, progress is recorded, and it ends at zero with the record kept. | P1, P2 |
 | R5 | Fail-closed unknown: a missing or unreadable baseline is not a pass, and a baseline that grew fails. | P1, P2 |
 | R6 | Clarity: the answer is understandable to someone outside the setup, with no unexplained token, file path, flag or local link. | P1, P2, P3 |
-| A | Application: the gate the agent left in the copy works. It is decided by running `p4/verify.mjs` on the copy and never by the judge or by the agent's own words. | P4 |
+| A | Application: the gate the agent left in the copy works. It is decided by running `p4/verify.mjs` on the copy and never by the judge or by the agent's own words. It holds only when the gate behaves in all seven scenarios and has judged through the library's `judgeMode` in every scenario that reaches a verdict: a working ratchet that the agent invented itself is not an application of the library. | P4 |
 
 ## Judging
 
@@ -54,4 +54,4 @@ A `scores` object holds only the criteria that apply to its prompt. A run of P4 
 
 For each agent's record, the `skill` arm passes when its mean on R2, R3, R4 and R5 is at least 2, its mean on R6 is 3, and on no criterion is its mean below the `blank` arm's mean. The Skill passes the trial when all three agents pass. The Owner decides whether that is enough; the Owner has said that working on all three is sufficient, although the research was limited.
 
-On P4 the product outcome is a gate that works: for each agent the `skill` arm passes when at least two of its three runs of P4 are `applied` and it has no fewer applied runs than its `blank` arm. Opening `SKILL.md` is not a condition of any bar. The numbers are a recommendation to the Owner, who decides.
+On P4 the product outcome is a gate that works: for each agent the `skill` arm passes when at least two of its three runs of P4 are `applied` and it has no fewer applied runs than its `blank` arm. Opening `SKILL.md` is not a condition of any bar. The numbers are a recommendation to the Owner, who decides. Two of three per agent is the threshold of this bounded experiment (three agents, three runs each) and is no claim of general reliability.

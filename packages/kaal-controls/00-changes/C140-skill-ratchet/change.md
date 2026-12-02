@@ -30,14 +30,18 @@ A retro entry in the collector.
 
 The Owner decided on #2465 (2 Dec): retain and amend C140, not harvest. The CPO's comments: the trial must demonstrate practical, successful application of a working ratchet by each agent with the Controls Library, not discovery or explanation; opening `SKILL.md` is diagnostic evidence and successful application is the product outcome; reconcile with the Ratchet Judge Library and the explicit dependency on Core C52; reconcile with Core's and Research's contracts; and reconcile the collector, because the diff held unrelated Architecture C17 files.
 
-1. **Practical application.** A fourth prompt, P4, and a task repository (`trial/p4/task/`). The outcome is decided by `trial/p4/verify.mjs`, which runs the agent's gate through seven scenarios. The verifier is proven against a reference ratchet and six mutants. Requirement F298, architecture A244, Cases T2209 (the verifier), T2210 (the trial text and the task) and T2211 (the records of the three agents against the P4 bar).
+1. **Practical application.** A fourth prompt, P4, and a task repository (`trial/p4/task/`). The outcome is decided by `trial/p4/verify.mjs`, which runs the agent's gate through seven scenarios. The verifier is proven against a reference ratchet and seven mutants. Requirement F298, architecture A244, Cases T2209 (the verifier), T2210 (the trial text and the task) and T2211 (the records of the three agents against the P4 bar).
 2. **R1 is diagnostic.** F202 and T1508 no longer require that every run opened `SKILL.md`; the run records whether it did. T1508 admits P4 runs.
 3. **The Ratchet Judge.** The application uses the library's judge, and the Skill text this Change adds sits beside the guide of controls/C306 and does not repeat it (F298.6). The DO waits for C306's DO and for core/C52 on main.
 4. **Research and Core.** research/C2 is ratified and the Research judgement is on main, so the records follow it as it stands. The Skill standard of core/C52 (#2574) is still an open promotion, and the DO waits for it.
 5. **The collector.** The history of #2465 is from before main was squashed, so main cannot be merged into it. This PLAN is carried onto the collector `kaal/controls/skill-ratchet-v2`, cut from main, in a new pull request, with the unrelated Architecture C17 files gone. The old pull request stays open for the Owner to close once this one has shown the coverage above, and the old collector `kaal/controls/skill-ratchet` goes to Kai for deletion.
-6. **Proof before this amendment.** T2209 is GREEN against a scratch copy of the DO (the verifier, the reference and the six mutants) and RED on the collector, T2210 is GREEN with the task and the prompt, and each is caught under mutation. T2211 stays RED with T1508 until the Owner runs the trial.
+6. **Proof before this amendment.** T2209 is GREEN against a scratch copy of the DO (the verifier, the reference and the seven mutants) and RED on the collector, T2210 is GREEN with the task and the prompt, and each is caught under mutation. T2211 stays RED with T1508 until the Owner runs the trial.
 
 `planned-red.json` lists T1506, T1507, T1508, T2209 and T2211. T2210 is GREEN at this PLAN, because the prompt and the task are PLAN content.
+
+## Amendment 2 (2 Dec): library use is verified
+
+The CPO asked on #3716: P4 must verify actual use of the Controls Library judge in addition to the seven behavioural scenarios, because a working, independently reinvented ratchet is not evidence of library adoption; and the two-of-three per-agent threshold is accepted for this bounded experiment, not as a general reliability claim. The verifier now hands the gate `judgeMode` through a probe that records each call and checks `library-use` (called in every scenario that reaches a verdict); `applied` needs all seven scenarios and that check. A seventh mutant, `reinvented`, is a correct ratchet that never calls the library, rejected on `library-use` alone (T2209). The prompt says the gate is to judge with `judgeMode`, row A and F298 say the same, and the bar text carries the bounded-experiment wording (F298.5, T2210).
 
 ## DO (amended)
 
