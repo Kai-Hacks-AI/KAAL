@@ -29,16 +29,24 @@ try { ({ judgeMode } = await import(new URL('../../../../packages/kaal-controls/
 // The findings of a tree: the sorted paths of the workflows that use the trigger.
 export const findingsOf = (tree) => Object.keys(tree).filter((p) => /\.ya?ml$/.test(p) && uses(tree[p])).sort();
 
-const listOf = (text) => { try { const x = JSON.parse(text); return Array.isArray(x) ? x : null; } catch { return null; } };
+const listOf = (text) => { if (text === null || text === undefined) return null; try { const x = JSON.parse(text); return Array.isArray(x) ? x : null; } catch { return null; } };
 
 // previous: the accepted baseline, the baseline file of the base, read as Git data, never a file of the pull request. baseline: the baseline file of the head. A pull request that resolves a use names it out of the file in the same change, or the allowance is stale (controls' ratchet says so).
 // fallback: the baseline file of the default branch, as text. It is the accepted baseline only when the base holds no baseline file at all, a base that predates the control (a collector not yet synced); a base whose file is unreadable stays UNKNOWN. The head cannot widen it: a name the head's file adds to the allowance is growth against it.
 export function judge({ base, head, fallback }) {
   if (!base || !head || !Object.keys(base).length) return { verdict: 'UNKNOWN', reasons: ['the base or the head workflows could not be read'] };
   if (!judgeMode) return { verdict: 'UNKNOWN', reasons: ['judge-mode is absent on the base'] };
+  // release/C268: when neither the base nor the default branch holds a baseline file the ratchet has ended (release/CTL20 is a plain preventive control): any use fails, with no allowance. Nothing of the ratchet history is read. A baseline file that is present but unreadable (null) is not absence: it stays UNKNOWN below.
+  const plain = () => {
+    const used = findingsOf(head);
+    return { verdict: used.length ? 'FAIL' : 'PASS', reasons: used.map((p) => `${p} uses ${TARGET}: no workflow may`), base: 0, head: used.length, findings: used, previous: [] };
+  };
+  if (base[BASELINE] === undefined && fallback === undefined) return plain();
   const fromDefault = base[BASELINE] === undefined && fallback !== undefined;
   const previous = listOf(fromDefault ? fallback : base[BASELINE]);
   if (!previous) return { verdict: 'UNKNOWN', reasons: ['the accepted baseline of the base could not be read'] };
+  // release/C268: an accepted baseline that is empty already forbids every use, so a head that drops the file widens nothing: judged plain. A non-empty accepted list cannot be dropped (UNKNOWN below), and a head file that is present but unreadable (null) is not a dropped file.
+  if (previous.length === 0 && head[BASELINE] === undefined) return plain();
   const baseline = listOf(head[BASELINE]);
   if (!baseline) return { verdict: 'UNKNOWN', reasons: ['the baseline of the head could not be read'] };
   const findings = findingsOf(head);
@@ -59,11 +67,14 @@ export function readTree(dir) {
 }
 
 export function read(root, ref) {
-  const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+  const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
   const out = {};
   for (const p of git('ls-tree', '-r', '--name-only', ref, '--', '.github/workflows').split('\n').filter((x) => /\.ya?ml$/.test(x))) out[p] = git('show', `${ref}:${p}`);
-  try { out[BASELINE] = git('show', `${ref}:${BASELINE}`); } catch { /* absent: the judge answers UNKNOWN */ }
+  // Absent is established from a tree that was read successfully, never from the failure of an object read: `ls-tree` of the path succeeds and lists nothing when the path is not in the tree.
+  // If the tree itself cannot be read, ls-tree throws and so does this function (the caller answers UNKNOWN). If the path is listed but its blob cannot be read, the file is unreadable (null), not absent.
+  const listed = git('ls-tree', '--name-only', ref, '--', BASELINE).split('\n').filter(Boolean);
+  if (listed.length > 0) { try { out[BASELINE] = git('show', `${ref}:${BASELINE}`); } catch { out[BASELINE] = null; } }
   return out;
 }
 
