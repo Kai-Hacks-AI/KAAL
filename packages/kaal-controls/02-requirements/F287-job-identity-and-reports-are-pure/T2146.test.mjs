@@ -8,7 +8,7 @@ export const id = 'controls/T2146';
 export const tests = ['controls/F287'];
 export const title = 'the common library validates a Run and compares Runs by equivalence (Job Definition identity and revision, Work identity and revision, parameters), never by their own identity, and performs nothing: it imports nothing, reaches no file, process or network, names no platform, performer or strategy, and judges no ledger';
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/job.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/job.mjs');
   assert.ok(existsSync(file), 'job.mjs is absent');
   const m = await import(pathToFileURL(file).href);
   const src = readFileSync(file, 'utf8');
