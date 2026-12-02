@@ -3,7 +3,8 @@
 // and outside a PLAN that phase must not add it: it blocks with `red-grew-outside-plan`.
 const key = (e) => JSON.stringify([e.id, e.reference]);
 const ids = (xs) => (Array.isArray(xs) && xs.every((x) => typeof x === 'string') ? xs : null);
-const entries = (xs) => (Array.isArray(xs) && xs.every((e) => e && typeof e.id === 'string') ? xs : null);
+// An entry is readable only with a string id and a string reference (F259 clause 5).
+const entries = (xs) => (Array.isArray(xs) && xs.every((e) => e && typeof e.id === 'string' && typeof e.reference === 'string') ? xs : null);
 const unknown = (reason) => ({ unknown: reason });
 const sorted = (set) => [...set].sort();
 const KINDS = ['ordinary', 'do', 'act', 'plan', 'sync', 'promotion'];
@@ -15,31 +16,35 @@ export function previousBaseline(input = {}) {
   if (!base) return unknown('base-unreadable');
   const previous = new Set(base);
   const baseE = entries(input.baseEntries), headE = entries(input.headEntries);
-  const checked = baseE !== null && headE !== null;
-  const added = checked ? headE.filter((e) => !new Set(baseE.map(key)).has(key(e))) : [];
+  if (kind === 'plan' && typeof phasePasses !== 'boolean') return unknown('phase-unknown');
+  // Growth cannot be checked without both sides' entries: for every kind that is UNKNOWN, never a bypass.
+  if (baseE === null || headE === null) return unknown('entries-unreadable');
+  const added = headE.filter((e) => !new Set(baseE.map(key)).has(key(e)));
   const done = (extra = {}) => ({ previous: sorted(previous), ...extra });
-  const eligible = new Set(checked ? baseE.map(key) : []);
+  const eligible = new Set(baseE.map(key));
 
   if (kind === 'plan') {
-    if (typeof phasePasses !== 'boolean') return unknown('phase-unknown');
-    if (!phasePasses) return done(checked && added.length ? { blocked: 'red-grew-outside-plan', grew: added.map((e) => e.id) } : {});
-    if (!checked) return unknown('entries-unreadable');
+    if (!phasePasses) return done(added.length ? { blocked: 'red-grew-outside-plan', grew: added.map((e) => e.id) } : {});
     for (const e of added) previous.add(e.id);
     return done();
   }
   if (kind === 'sync') {
     const source = ids(input.source);
     if (!source) return unknown('source-unreadable');
+    const sourceE = entries(input.sourceEntries);
+    if (!sourceE) return unknown('source-entries-unreadable');
     for (const id of source) previous.add(id);
-    for (const e of entries(input.sourceEntries) ?? []) eligible.add(key(e));
+    for (const e of sourceE) eligible.add(key(e));
   } else if (kind === 'promotion') {
     const kinds = input.sourceKinds;
     const take = ['accepted', 'known', 'regression'].map((k) => ids(kinds?.[k]));
     if (!kinds || take.some((x) => x === null)) return unknown('source-kinds-unreadable');
+    const kindE = ['accepted', 'known', 'regression'].map((k) => entries(input.sourceEntryKinds?.[k]));
+    if (kindE.some((x) => x === null)) return unknown('source-entries-unreadable');
     for (const list of take) for (const id of list) previous.add(id);
-    for (const k of ['accepted', 'known', 'regression']) for (const e of entries(input.sourceEntryKinds?.[k]) ?? []) eligible.add(key(e));
+    for (const list of kindE) for (const e of list) eligible.add(key(e));
   }
-  const grew = checked ? headE.filter((e) => !eligible.has(key(e))) : [];
+  const grew = headE.filter((e) => !eligible.has(key(e)));
   return done(grew.length ? { blocked: 'red-grew-outside-plan', grew: grew.map((e) => e.id) } : {});
 }
 
