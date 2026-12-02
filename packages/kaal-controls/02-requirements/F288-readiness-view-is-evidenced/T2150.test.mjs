@@ -8,7 +8,7 @@ const repo = join(pkg, '..', '..');
 const file = join(pkg, '03-architecture/A240-npmjs-readiness/readiness.md');
 export const id = 'controls/T2150';
 export const tests = ['controls/F288'];
-const STRATEGIES = ['Ratchet', 'Drift', 'Routing', 'Assignment', 'Approve', 'Inspect', 'Dispatch'];
+const STRATEGIES = ['Controls', 'Ratchet', 'Drift', 'Routing', 'Assignment', 'Approve', 'Inspect', 'Dispatch'];
 const MILESTONES = ['Defined', 'Library', 'Self-adopted', 'Proven'];
 const STATUSES = ['Complete', 'Partial', 'Planned', 'Pending', 'Not started', 'Not required', 'Unverified'];
 const rows = (text) => text.split('\n').filter((l) => /^\|/.test(l)).map((l) => l.replace(/^\||\|\s*$/g, '').split('|').map((c) => c.trim()));
@@ -16,7 +16,7 @@ export const title = 'every cell starts with one status from the set, Complete a
 export async function run() {
   assert.ok(existsSync(file), 'readiness.md is absent');
   const table = rows(readFileSync(file, 'utf8')).filter((r) => STRATEGIES.includes(r[0]));
-  assert.equal(table.length, 7, 'readiness.md does not hold the seven rows');
+  assert.equal(table.length, 8, 'readiness.md does not hold the eight rows');
   for (const r of table) for (const [i, cell] of r.slice(1).entries()) {
     const where = `${r[0]} / ${MILESTONES[i]}`;
     const m = cell.match(/^([A-Za-z -]+?):\s*(.+)$/);
