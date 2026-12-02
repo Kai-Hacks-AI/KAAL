@@ -1,4 +1,4 @@
-# release/C298 PLAN: KAAL adopts Dispatch Work (self-adoption, Release's part)
+# release/C302 PLAN: KAAL adopts Dispatch Work (self-adoption, Release's part)
 
 ## Reason
 Owner and CPO (2 Dec, "Controls development and self-adoption", workstream 1): prioritize meaningful KAAL adoption of Dispatch Work, based on the consumer use case release/C296 (#3639, approved). Controls owns the strategy, its workflow and the expected Control Set (controls/A231, A232: RAISE is a **candidate**, challenged by adopting it); **Release owns the concrete Controls, the consumer policy, the composition and the wiring**; Hosting provides actor-neutral mechanics. Adoption has to **challenge RAISE** and keep **source availability apart from revision immutability**, especially for the downward SYNC. This PLAN says what KAAL's adoption is, in what order, what each concrete Control guards, and what Release needs from Controls and Hosting. It authorizes planning only.
