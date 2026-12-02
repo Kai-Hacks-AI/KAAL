@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1006 420" width="2012" height="840" role="img" aria-labelledby="t d">
+  <title id="t">Judge versus Actor</title>
+  <desc id="d">From left to right: Evidence enters a frame labelled JUDGE, holding the strategies Ratchet, Drift, Routing and Assignment, captioned READS, CHANGES NOTHING. Its only product is a Brick box named Verdict, labelled PASS, FAIL, UNKNOWN. The Verdict enters a frame labelled ACTOR, holding the strategies Approve Work, Inspect Work and Dispatch Work, captioned CHANGES THE WORLD, ONLY ON PASS. Its product is the Effect. A band named HAPTIC, who can judge or act, spans both frames; it is defined by Controls and only pointed to here. A Judge only reads and says; an Actor only changes something, and only after a pass.</desc>
+  <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
+  <rect width="1006" height="420" fill="#f3ede2"/>
+  <rect x="20" y="145" width="110" height="50" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="75" y="170" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Evidence</text>
+  <line x1="130" y1="170" x2="174" y2="170" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="174" y="20" width="200" height="300" fill="none" stroke="#3a4a52" stroke-width="1"/>
+  <text x="274" y="34" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">JUDGE</text>
+  <rect x="199" y="68" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="274" y="88" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Ratchet</text>
+  <rect x="199" y="120" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="274" y="140" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Drift</text>
+  <rect x="199" y="172" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="274" y="192" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Routing</text>
+  <rect x="199" y="224" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="274" y="244" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Assignment</text>
+  <text x="274" y="291" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">READS</text>
+  <text x="274" y="306" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CHANGES NOTHING</text>
+  <line x1="374" y1="170" x2="418" y2="170" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="418" y="138" width="170" height="64" fill="#8d3a2c" stroke="#3a4a52" stroke-width="1"/>
+  <text x="503" y="158" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="9" letter-spacing="1.2" fill="#f3ede2">PASS · FAIL · UNKNOWN</text>
+  <text x="503" y="182" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#f3ede2">Verdict</text>
+  <line x1="588" y1="170" x2="632" y2="170" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="632" y="20" width="200" height="300" fill="none" stroke="#3a4a52" stroke-width="1"/>
+  <text x="732" y="34" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ACTOR</text>
+  <rect x="657" y="94" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="732" y="114" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Approve Work</text>
+  <rect x="657" y="146" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="732" y="166" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Inspect Work</text>
+  <rect x="657" y="198" width="150" height="40" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="732" y="218" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="19" font-weight="400" fill="#16130f">Dispatch Work</text>
+  <text x="732" y="291" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CHANGES THE WORLD</text>
+  <text x="732" y="306" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ONLY ON PASS</text>
+  <line x1="832" y1="170" x2="876" y2="170" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="876" y="145" width="110" height="50" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="931" y="170" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Effect</text>
+  <rect x="174" y="344" width="658" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="503" y="364" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="20" font-weight="400" fill="#16130f">HAPTIC</text>
+  <text x="503" y="386" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">WHO CAN JUDGE OR ACT</text>
+</svg>

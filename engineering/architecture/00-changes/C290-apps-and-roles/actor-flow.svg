@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 822 254" width="1644" height="508" role="img" aria-labelledby="t d">
+  <title id="t">Actor: Work to Effect</title>
+  <desc id="d">The input Work enters a frame labelled ACTOR, the conceptual Actor spanning its guarded workflow, captioned GUARDED WORKFLOW, EXPECTED CONTROL SET. Inside, from left to right: a Control supplied by the consumer, a connecting action, the Act of the Actor in Brick (the only step that changes the world), a connecting action, and a Control supplied by the consumer. The frame leaves to the output Effect. Hosting, a box labelled MECHANICS below the frame, enables the Actor with an upward arrow. The consumer supplies the concrete Controls, policy, configuration and wiring; the Actor owns the workflow.</desc>
+  <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
+  <rect width="822" height="254" fill="#f3ede2"/>
+  <rect x="170" y="14" width="482" height="130" fill="none" stroke="#3a4a52" stroke-width="1"/>
+  <text x="411" y="28" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">ACTOR</text>
+  <text x="411" y="130" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">GUARDED WORKFLOW · EXPECTED CONTROL SET</text>
+  <rect x="20" y="57" width="110" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="75" y="79" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Work</text>
+  <line x1="130" y1="79" x2="170" y2="79" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="190" y="51" width="110" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="245" y="65" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CONSUMER'S</text>
+  <text x="245" y="87" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Control</text>
+  <line x1="300" y1="79" x2="356" y2="79" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="328" y="67" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">action</text>
+  <rect x="356" y="51" width="110" height="56" fill="#8d3a2c" stroke="#3a4a52" stroke-width="1"/>
+  <text x="411" y="65" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">ACTOR'S</text>
+  <text x="411" y="87" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#f3ede2">Act</text>
+  <line x1="466" y1="79" x2="522" y2="79" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="494" y="67" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">action</text>
+  <rect x="522" y="51" width="110" height="56" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="577" y="65" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CONSUMER'S</text>
+  <text x="577" y="87" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Control</text>
+  <line x1="652" y1="79" x2="692" y2="79" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="692" y="57" width="110" height="44" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="747" y="79" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Effect</text>
+  <line x1="411" y1="184" x2="411" y2="144" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <rect x="336" y="184" width="150" height="50" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="411" y="199" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">MECHANICS</text>
+  <text x="411" y="220" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Hosting</text>
+</svg>
