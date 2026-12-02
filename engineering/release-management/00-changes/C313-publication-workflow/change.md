@@ -23,6 +23,9 @@ Publishing entitlement (who may create a tag: ruleset and App) stays apart from 
 - **Equivalence is demonstrated, not claimed.** Same commit is necessary but not sufficient (CPO): the build must be reproducible enough that two builds from X differ only in version metadata. If it is not, the first Case to be red is the reproducibility of the build, and that is a defect before it is a publication problem.
 - **The first publication is manual** by the Owner (clears `private`). The workflow's later automation never publishes without steps 4 or 8.
 
+## Bootstrap RC per package (CPO and Owner direction, 2 Dec, comment on #3707)
+One initial **bootstrap RC** publication per package may establish the common automated publication route, with KHAI CVI as the reference. The first users are the packages renamed by release/C312 (Core, Testing), so that their consumers can qualify against the renamed RC without a stable publication (RC-first consumption, where feasible). The bootstrap RC runs steps 1 to 5 above for that package and nothing beyond: it never reaches steps 7 to 9, so no stable (`latest`) exists because of it. Each bootstrap RC is the first publication of its package and therefore manual by the Owner, with the Owner's own authorization for it; after the route is proven the same steps run automated, still with the Owner's approval of the staged tarball. **This PLAN authorizes no publication.** Which package goes first, and whether the Controls trial #2933 uses the same route, are Owner decisions.
+
 ## Reconciliation with what exists
 | Existing | Role here | Status |
 | --- | --- | --- |
