@@ -18,6 +18,7 @@ export function run() {
   assert.match(t, /UNKNOWN never authorizes/); assert.match(t, /never read as an empty one/); assert.match(t, /Not yet reported is not UNKNOWN/);
   assert.match(t, /adds no judgement/i); assert.match(t, /atomic Control/);
   assert.match(t, /consumer determines/i); assert.match(t, /bound to the revision actually acted on/);
+  assert.match(t, /Job Definition/); assert.match(t, /composition belongs to the Job Definition/i);
   assert.match(t, /Checklist for the Agent/);
   assert.equal(t.match(/github|gitlab|pull.?request|slack|teams|jira/i), null, 'the guide names a platform');
 }
