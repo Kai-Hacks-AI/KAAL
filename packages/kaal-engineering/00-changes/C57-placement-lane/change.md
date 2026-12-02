@@ -39,3 +39,11 @@ Found by Controls' PLANs (#3496, #3497): the lane over `packages/kaal-controls` 
 - **Order.** Controls' DO and this DO land in either order; T1999 goes GREEN when both are on main. A PLAN with a planned red Case in the controls package is blocked until then.
 
 Not here: no WIRE, ruleset, workflow or flag; the lane's exit codes and `judgeLane` are unchanged.
+
+## PLAN amendment (2 Dec, CPO): no lane marker; Testing observes, Engineering interprets
+
+The CPO challenged the need for `KAAL_PLACEMENT_LANE` execution-context awareness in the Controls suite: Testing should observe actual Case results, Engineering should interpret them against planned-red evidence using the Controls contract, and a planned RED is not an instruction to skip execution.
+
+- **Reconciled with current ownership.** The 30 Nov wording above (the lane sets `KAAL_PLACEMENT_LANE=1`) is withdrawn. Nothing on main sets or reads that marker: Testing's runner already starts each Case with `KAAL_TESTING_CASE` (C81), so the held Case runs and is observed RED with no knowledge of the lane. Clause 5 of F232 now says that the lane has no mode of its own and judges only what Testing observed (F231, `planned-red.json`).
+- **The one execution mode that remains is Testing's, not the lane's.** `KAAL_TESTING_CASE` is the context Testing gives a Case file it runs. It matters only because the package's plain run (`node --test`) must not fail a PLAN's registered RED: the suite names a held Case as held elsewhere when Testing is not running it. Whether the suite keeps that skip is Controls' decision in its own Change; it makes a plain run blind to a planned RED, and this PLAN neither requires nor forbids it. T1999 no longer pins it.
+- **T1999 amended** (still RED until the DO): it keeps the real-suite fixture, lane exit 0, the held Case named and observed RED by its assertion; it runs the lane with `KAAL_PLACEMENT_LANE` and `KAAL_TESTING_CASE` removed from the lane's environment and asserts that the lane sources name no marker of their own. The assertion that the suite alone still skips is removed.
