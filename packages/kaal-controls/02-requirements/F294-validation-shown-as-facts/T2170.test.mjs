@@ -1,17 +1,18 @@
 // Case controls/T2170 tests: controls/F294, controls/F292
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
 const skill = join(pkg, 'skills/kaal-controls');
-const load = async () => import(pathToFileURL(join(skill, 'scripts/lib/criterion.mjs')).href);
+const load = async () => { const f = join(skill, 'scripts/lib/criterion.mjs'); assert.ok(existsSync(f), 'scripts/lib/criterion.mjs is absent'); return import(pathToFileURL(f).href); };
 const ctl = (o = {}) => ({ id: 'x/CTL1', type: 'preventive', evidence: [{ kind: 'provoked', runs: 1, fail: true }], stations: [{ station: 'Integrating', mode: 'preventive' }], tests: [{ id: 'x/T1' }], ...o });
 const rec = (o = {}) => ({ case: 'x/T1', x: 'provoked', run: 'h1', outcome: 'GREEN', by: 'runner', base: { run: 'b1', outcome: 'RED', without: 'packages/x/scripts/guard.mjs' }, shows: { refused: 'Integrating' }, ...o });
 export const id = 'controls/T2170';
 export const tests = ['controls/F294', 'controls/F292'];
 export const title = 'judging-criterion.md says what a review of a control looks at per type and where the records live, SKILL.md is unchanged, and criterion.mjs imports nothing, reads nothing and leaves the evidence judge as it is';
 export async function run() {
+  assert.ok(existsSync(join(skill, 'references/judging-criterion.md')), 'references/judging-criterion.md is absent');
   const ref = readFileSync(join(skill, 'references/judging-criterion.md'), 'utf8');
   for (const [what, re] of [
     ['that a Case verifies and a review validates', /Test Case verifies a control[\s\S]*review validates it/i],
@@ -30,6 +31,7 @@ export async function run() {
   ]) assert.match(ref, re, `judging-criterion.md does not state ${what}`);
   assert.doesNotMatch(ref, /\bCTL\d+\b|\b[CITF]\d{2,}\b|\.github\/|\bengineering\/|\bpackages\/|@kaihacksai|\bkaal-[a-z]+|\bKAAL\b|GitHub|workflow|ruleset|pull request|hotfix|Hotfix|WIRE|Promot/, 'judging-criterion.md names a capability, a record, a control, a path or a platform');
   assert.doesNotMatch(readFileSync(join(skill, 'SKILL.md'), 'utf8'), /judging-criterion/, 'SKILL.md names the guide: it is at its word limit and is not changed');
+  assert.ok(existsSync(join(skill, 'scripts/lib/criterion.mjs')), 'scripts/lib/criterion.mjs is absent');
   const code = readFileSync(join(skill, 'scripts/lib/criterion.mjs'), 'utf8');
   assert.doesNotMatch(code, /^\s*import\s|import\(|node:|require\(|process\.|readFile|spawn/m, 'criterion.mjs imports or reads something');
   assert.deepEqual(Object.keys(await load()).sort(), ['judgeCriterion', 'validationsOf']);
