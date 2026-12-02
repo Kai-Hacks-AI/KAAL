@@ -30,3 +30,10 @@ The CPO decided on hosting/C219 (D3) that the Case reading Hosting's Node agains
 - **F117 and T1888** in `engineering/placement/02-requirements/F117-hosting-is-typed-by-core/`, a `.red.mjs` draft. RED on this tree (Hosting is typed `KAAL Extension`); GREEN over a scratch tree whose Hosting Node is typed `KAAL Capability` with that id; scratch removed. T1888 is Engineering's number (Core confirmed it is free).
 - It reads Hosting's Node at `kaal/` or, after the layout migration, at `13-source/kaal/`, and fails if both exist.
 - The DO of this Change renames it to `.test.mjs` only when it lands with Core's C51 and Hosting's C219 as one set; before that it cannot be GREEN, so it stays a draft in the collector and in the re-land.
+
+## PLAN amendment (2 Dec, CPO hold on #3279): the Hosting Node Case leaves, C56 follows Core C51 alone
+
+- **T1888 and F117 leave.** The cross-product Case (Hosting's Node typed by Core's Capability Definition) is its own Change, engineering/C321 (collector `kaal/engineering/hosting-node-case`), gated only by Hosting's C219. The section above that joined it to this set is withdrawn; the draft is removed from this collector.
+- **C56 depends on Core C51 only.** The order the CPO set is Hosting C219, then Core C51, then this Change, each independently deliverable. The redelivery needs the packed Core payload at a revision on main, which is Core C51; it needs nothing from Hosting.
+- **Acceptance stays green on Core C51's arrival.** `embed.test.mjs` discovers the payload it embeds (engineering/C320, #3721), so Core's rename does not turn Acceptance red. The patch `embed-exchange.patch` of this Change is therefore reduced: the DO applies it only for what C320 leaves hard-coded, and C320's DO is a prerequisite of this DO. If C320's DO removes every name, the patch is dropped from this Change at the DO and recorded.
+- **Not changed:** the redelivered files, the 11-file set, T1593, the exclusion of `core/LOVE.md`.
