@@ -36,4 +36,4 @@ A GitHub-side (grant, REST) commit list, copy detection, commit messages, author
 
 1. Resolved on the CPO's review (#3710): a type change is kept as the fact `T`, not translated to `M` and not refused. Hosting supplies facts, Engineering interprets.
 2. A GitHub-side (REST) equivalent is not proposed; it comes only on a consumer's demonstrated need.
-3. **Delivery.** Does Engineering's adapter need this on `main`, or is a consumable Hosting release candidate enough? Asked of Engineering; the DO's promotion order follows the answer.
+3. **Delivery (answered by Engineering, 2 December).** A release candidate is not enough: the C51 adapter imports Hosting as a workspace package, not from npm, so its DO's CI resolves whatever Hosting has in that tree. For development Engineering only needs this collector merged into its DO's collector. Its DO's own promotion must come after this read is on `main`, so this Change is ordered ahead of the C51 DO.
