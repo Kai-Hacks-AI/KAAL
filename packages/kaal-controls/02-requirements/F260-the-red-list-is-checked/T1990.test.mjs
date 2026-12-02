@@ -23,7 +23,8 @@ export async function run() {
     { schema: S, entries: ['a/T1'] }, { schema: S, entries: [null] },
     { schema: S, entries: [{ id: '', reference: 'x' }] }, { schema: S, entries: [{ id: 'a', reference: '' }] },
     { schema: S, entries: [{ id: 1, reference: 'x' }] }, { schema: S, entries: [{ id: 'a' }] },
-    { schema: S, entries: [ok, ok] }, { schema: 'kaal-change/planned-red@1', entries: [ok] }, null, undefined, 'text', [],
+    { schema: S, entries: [ok, ok] },
+    { schema: S, entries: [{ id: '   ', reference: 'x' }] }, { schema: S, entries: [{ id: 'a/T1', reference: ' \t\n' }] }, { schema: 'kaal-change/planned-red@1', entries: [ok] }, null, undefined, 'text', [],
   ];
   for (const doc of bad) {
     const r = readRedList(doc);
