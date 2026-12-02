@@ -1,4 +1,4 @@
-// Case foundation/T2185 tests: foundation/C311 puts the frontmatter question to the CPO
+// Case foundation/T2185 tests: foundation/C311 records the frontmatter direction
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,12 +11,14 @@ const load = () => {
 };
 export const id = 'foundation/T2185';
 export const tests = ['foundation/C311'];
-export const title = 'the frontmatter ownership decision is recorded as open and addressed to the CPO';
+export const title = 'the frontmatter ownership decision is recorded with the Owner/CPO direction, no migration authorised';
 export async function run() {
   const { decisions } = load();
   const d = (decisions ?? []).find((x) => x.topic === 'frontmatter-subset');
   assert.ok(d, 'no decision recorded for frontmatter-subset');
   assert.equal(d.owner, 'CPO');
-  assert.equal(d.status, 'open');
+  assert.equal(d.status, 'aligned');
+  assert.equal(d.migrationAuthorised, false);
+  assert.ok(d.constraints?.length >= 3, 'the Foundation dependency constraints are listed');
   assert.ok(d.options?.length >= 2, 'a decision lists at least two options');
 }
