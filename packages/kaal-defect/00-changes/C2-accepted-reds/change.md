@@ -41,3 +41,11 @@ Owner direction of 2 December (CPO handover 5): ART is the fifth Control Strateg
 3. The DO renames the words of T1219, T1246 to T1249 and applies `draft/` to the script and the Skill. It adds no other behaviour.
 
 Not in this amendment: any change to Controls, the red-list format, the ratchet or a Hosting or Testing record, and the stray report for a Defect `status` (that follows defect/C3's stray report once both are on `main`). Defect/C3 (collector `kaal/defect/no-tests-list`) edits the same script and Skill reference; whichever promotes second merges the other.
+
+### Reconciled with the approved ART PLAN (Controls C323, head bdc57743)
+
+- **Kind and owner.** Known RED is Defect's kind: a list of Cases on `main` that reference Defects, listed in its own list with its own authorization context. Defect defines its purpose and scope; Controls owns the generic strategy and judges, and the instance owner sees that the checks run.
+- **Plain ids.** Defect validates each entry (the Defect record, the pointer, a runnable Case) and hands plain ids: the Case id is the third field of each sorted `known <defect> <case> <outcome>` line, so the adopter's control passes them to Accept, Reduce and Terminate without a second format. Defect judges none of the three.
+- **Carried authorization.** An entry carried from a previous list stays valid only while its reference (the Defect) and scope are unchanged. Defect adds nothing to that rule: an entry whose Defect record is gone or renamed is refused (`no-defect-record`), so a carried id whose reference moved is seen, not trusted.
+- **Every Case runs, RED stays RED.** A listed Case must be `T<n>.test.mjs`; there is no skip, no inversion and no special suffix. The observed outcome is printed unchanged beside each entry (T2257).
+- **Sequence.** This amendment, then its DO, then the adopter's small control. No enforcement changes before Controls' strategy and the consumers are in place.
