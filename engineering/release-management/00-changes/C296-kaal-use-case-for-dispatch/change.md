@@ -31,3 +31,10 @@ None. The earlier draft Cases (T2200 to T2203) described a realization owned by 
 
 ## Design: split and overlap
 Split: none. Overlap: controls/C294 (A231, A232: the definition, owned by Controls), hosting (mechanics, its own Change), release/C265, C266, C291.
+
+## Amendment 1 (CPO approval of #3639): a downward SYNC follows main as it moves
+Owner/CPO observation, recorded as consumer evidence for Controls and not as a redesign of RAISE: a **downward SYNC pull request sourced directly from main follows main as it moves**. Its source is a branch (main) whose revision changes while the handover is open. Therefore:
+- **Stationary guards the availability of the source, not the immutability of its revision.** For the SYNC handover the source is present throughout, which is what A232 already says; what can change is the revision.
+- **Verification and authorization must cover the actual revision integrated**, not the revision that was judged first. A PASS bound to an earlier revision of main is stale for the SYNC that now carries a later one; that is what binding the handover to the revisions of both sides (controls/A231) is for, and the Release use case should be checked against it.
+- This is evidence for Controls' challenge of the candidate set (the open point on Stationary above), not a change to RAISE and not a claim of Release.
+Documentation only: nothing else in this PLAN changes, and no library, mechanic, Control, WIRE, workflow, flag, ruleset or permission is touched.
