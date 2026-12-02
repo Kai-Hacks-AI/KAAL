@@ -2,7 +2,7 @@
 // Pure: it opens no file and imports nothing. The caller reads the file and hands over the parsed document or its JSON text.
 export const RED_LIST_SCHEMA = 'kaal-controls/red-list@1';
 
-const text = (x) => typeof x === 'string' && x !== '';
+const text = (x) => typeof x === 'string' && x.trim() !== '';
 const unknown = (finding) => ({ verdict: 'UNKNOWN', ids: [], findings: [finding] });
 
 /** Answers { verdict, ids, findings }. PASS with the ids in order (an empty list passes with none); anything else is UNKNOWN with the cause, never an empty list. */
