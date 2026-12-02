@@ -22,3 +22,7 @@ Both RED in this PLAN (`.red.mjs`), one per commit.
 ## Not here
 
 No lane script is changed, no workflow, ruleset, WIRE or flag. Which lists exist for which package is each owner's.
+
+## PLAN amendment (2 Dec): clause 1 cites controls/F260
+
+Controls' C249 (#3497, merged into its collector) delivers `readRedList` (controls/F260). Clause 1 of F266 now names it as the reader of each list and carries the CPO's condition through Requirements: an UNKNOWN answer is never read as a verified empty baseline; only a well formed list with no entries is empty. Text only: no Case is added, changed or moved (T1976 already holds an UNKNOWN for another schema), and the injection stays as C68 states it, since no package imports Controls for it. The DO of C68 still waits for Controls' DO (#3703) and `red-ratchet.mjs`.
