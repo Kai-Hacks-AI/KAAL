@@ -9,6 +9,14 @@ skills/kaal-controls/SKILL.md   the candidate Agent Skill
 
 What it teaches: what each of the four types is for, how they cooperate while staying independent, and how far a claim about a control may go. Testing owns verification, validation and findings, and the Skill cites it.
 
+## The model
+
+| Concept | Responsibility |
+| --- | --- |
+| Judge | How to judge: Ratchet, Drift, Routing, Assignment |
+| Actor | How to act (AID): Approve, Inspect, Dispatch |
+| HAPTIC | Who can judge or act: Human, Agent, Program, "Human < Agent < Program To Improve Controls". A principle, not an authorization mechanism. See `skills/kaal-controls/references/haptic.md` |
+
 ## License
 
 MIT. See `LICENSE`.
