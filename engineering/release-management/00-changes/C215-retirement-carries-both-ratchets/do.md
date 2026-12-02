@@ -1,0 +1,5 @@
+# release/C215 DO
+
+The delivery declaration (A67) lists four companions, each with its ratchet: the baseline and history of CTL20 and of CTL36. `parseLocations` requires a ratchet name and, per ratchet, exactly one baseline (`baseline-list` or `baseline-keyed`) and one history. The install judge judges each ratchet on its own: a ratchet whose baseline lists the removal's target carries the exact shrink and one history line, a ratchet that does not list it stays untouched; a keyed baseline loses every entry that starts with `<target>:` and nothing else. `deliveryMixed` needed no change: it already reads the declared companion paths (release/C208), so the CTL36 files travel with delivery through the declaration alone.
+
+T1859 to T1864 were red before the DO and are green, renamed from `.red.mjs` to `.test.mjs` unchanged. T1811 (release/C206) changed in the two assertions and the title that amendment 1 names, and no other line. All 36 Case files that read the declaration or the install judge pass. No WIRE, no removal, no baseline change.

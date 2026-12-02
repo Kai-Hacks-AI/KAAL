@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import * as hosting from "@kaihacksai/kaal-hosting";
@@ -126,4 +127,15 @@ it("hosting/T329: swapped credentials, names and installations refuse; an identi
   const mine = await run({ app: "approver", appId: "67890", abilities: ["read-contents", "approve-pull-requests"] }, { appId: "67890", slug: "kaal-approver" });
   assert.ok(mine.g);
   assert.deepEqual(hosting.grantIdentity(mine.g), { appId: "67890", login: "kaal-approver[bot]" });
+});
+
+// hosting/T1969 (hosting/C244): the adoption check for the ability that writes contents.
+it("hosting/T1969 [hosting/F129]: the installation must hold contents write exactly when the declaration lists write-contents", async () => {
+  const abilities = ["read-contents", "write-contents", "read-pull-requests"];
+  const written = { metadata: "read", contents: "write", pull_requests: "read" };
+  const ok = await mint(["read-contents"], { declaration: { ...DISPATCHER, abilities }, installPermissions: written });
+  assert.deepEqual(hosting.grantAbilities(ok.grant), ["read-contents"]);
+  const refuse = (world) => assert.rejects(mint(["read-contents"], world), (e) => e.code === "APP_INSTALLATION_MISMATCH");
+  await refuse({ declaration: { ...DISPATCHER, abilities: ["read-contents", "read-pull-requests"] }, installPermissions: written });
+  await refuse({ declaration: { ...DISPATCHER, abilities }, installPermissions: { ...written, contents: "read" } });
 });

@@ -1020,7 +1020,9 @@ export { readRevision, revision } from "./revision.js";
 export type { RevisionOptions } from "./revision.js";
 
 export { readPullRequests } from "./github/pull-requests.js";
-export { checkTemplates, PullRequestError, renderBody, renderTemplate } from "./github/templates.js";
+export { checkTemplates, PullRequestError, renderBody, renderTemplate, templateName } from "./github/templates.js";
+export { verifyTemplate } from "./github/verify-template.js";
+export type { TemplateFinding, TemplateVerdict } from "./github/verify-template.js";
 export type { Declaration, PullRequestErrorCode, TemplateProblem } from "./github/templates.js";
 export { raisePullRequest } from "./github/raise.js";
 export type { RaiseOptions, RaiseRequest, Raised } from "./github/raise.js";

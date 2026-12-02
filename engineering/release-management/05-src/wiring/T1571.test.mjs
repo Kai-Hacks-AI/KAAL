@@ -15,7 +15,6 @@ export const title = 'Change Isolation on plain pull_request supplies the same r
 
 const code = (text) => text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
 const source = () => code(readFileSync(join(repo, 'engineering/release-management/05-src/wiring/workflows/change-isolation-plain.yml'), 'utf8'));
-const old = () => code(readFileSync(join(repo, '.github/workflows/change-isolation.yml'), 'utf8'));
 const git = (cwd, ...a) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
 
 // One step of a workflow: its env expressions resolved against an event, and its run block.
@@ -78,11 +77,10 @@ const verdict = (w, f, extra = {}) => {
 
 const event = (w, over = {}) => ({ repository: { default_branch: 'main' }, pull_request: { number: 1, base: { ref: 'main' }, head: { sha: w.head }, ...over } });
 const FETCH = 'Fetch the proposed head as Git data and read the target\'s current tip';
-const OLD_FETCH = 'Read the target\'s current tip';
 const JUDGE = 'Judge the complete change against the target';
 
 export function run() {
-  const w = source(); const o = old();
+  const w = source();
   // trust boundary of the source
   assert.doesNotMatch(w, /pull_request_target/);
   assert.match(w, /^on:\n  pull_request:/m);
@@ -111,21 +109,21 @@ export function run() {
     assert.equal(gone.exported.HEAD, undefined);
   } finally { a.done(); }
 
-  // the resolved facts, not their names, equal the old workflow's, and so does the command that carries them
+  // the resolved facts, not their names, are the ones the legacy workflow gave (kept as literals: that workflow is retired), and so is the command tail that carries them
   const b = world([['docs/a.md', 'x\n']]);
   try {
     const n = facts(w, JUDGE, FETCH, event(b), b.work);
-    const p = facts(o, JUDGE, OLD_FETCH, event(b), b.work);
-    for (const k of ['HEAD', 'BASE', 'BASE_REF', 'KAAL_DEFAULT', 'KAAL_ATTESTATION']) assert.equal(n[k], p[k], `the fact ${k} differs: ${n[k]} against ${p[k]}`);
+    assert.equal(n.HEAD, b.head, 'the fact HEAD differs');
+    assert.equal(n.BASE, b.base, 'the fact BASE differs');
     assert.equal(n.KAAL_ATTESTATION, 'deferred');
     assert.equal(n.BASE_REF, 'main');
     assert.equal(n.KAAL_DEFAULT, 'main');
-    // release/C160: the command runs the delivered entry through the adapter, not kaal-guard, and carries the same three facts as the old command
+    // release/C160: the command runs the delivered entry through the adapter, not kaal-guard, and carries the three facts the legacy command carried
     assert.match(n.cmd, /^node engineering\/release-management\/05-src\/change-isolation\/judge-github-alone\.mjs --head /, 'the command does not run the .github alone entry');
-    assert.equal(n.cmd.split(' --head ')[1], p.cmd.split(' --head ')[1], 'the facts the command carries differ');
+    assert.equal(n.cmd.split(' --head ')[1], '"$HEAD" --base "$BASE" --base-ref "$BASE_REF"', 'the facts the command carries differ');
   } finally { b.done(); }
 
-  // every property of the existing checker, judged by the same script from the facts of each workflow: the same verdict whichever way the head arrives
+  // every property of the existing checker, judged by the same script from the facts of the workflow: the verdict each world already asserted
   const cases = [
     ['a change outside .github passes', [['docs/a.md', 'x\n']], 0],
     ['a change inside .github alone passes', [['.github/new.yml', 'x\n']], 0],
@@ -136,9 +134,8 @@ export function run() {
   for (const [what, paths, expected] of cases) {
     const x = world(paths);
     try {
-      const n = facts(w, JUDGE, FETCH, event(x), x.work); const p = facts(o, JUDGE, OLD_FETCH, event(x), x.work);
+      const n = facts(w, JUDGE, FETCH, event(x), x.work);
       assert.equal(verdict(x, n), expected, `${what}: the replacement does not give ${expected}`);
-      assert.equal(verdict(x, n), verdict(x, p), `${what}: the verdicts of the two workflows differ`);
     } finally { x.done(); }
   }
   // a synchronization already admitted on the default branch does not apply; a target without the checker cannot be judged, never passed
@@ -153,7 +150,6 @@ export function run() {
   try {
     const n = facts(w, JUDGE, FETCH, event(c), c.work);
     assert.equal(verdict(c, n), 2, 'a target without the checker is passed');
-    assert.equal(verdict(c, n), verdict(c, facts(o, JUDGE, OLD_FETCH, event(c), c.work)));
   } finally { c.done(); }
   // facts missing: cannot judge
   const m = world([['docs/a.md', 'x\n']]);

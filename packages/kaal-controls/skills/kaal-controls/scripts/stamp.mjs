@@ -21,6 +21,12 @@ export function toBoundary(name, value) {
 const tri = (v) => v === true || v === false || v === null;
 const whole = (r) => r !== null && typeof r === 'object' && typeof r.run === 'string' && (r.verdict === null || VERDICTS.includes(r.verdict)) && tri(r.applied) && tri(r.blocked);
 
+// SOAK, the minimum: a control is proven when an earlier run did not apply (advisory) and gave a verdict that is not UNKNOWN. It counts nothing and asks no distinct revisions.
+export function soakProven(runs) {
+  if (!Array.isArray(runs) || !runs.every(whole)) throw new Error('soakProven: runs must be a list of established runs');
+  return runs.some((r) => r.verdict !== null && r.verdict !== 'UNKNOWN' && r.applied === false);
+}
+
 export function judgeStamp({ declared, runs } = {}) {
   if (!DECLARED.includes(declared)) throw new Error('judgeStamp: declared is not a state');
   if (!Array.isArray(runs) || !runs.every(whole)) throw new Error('judgeStamp: runs must be a list of established runs');
@@ -38,7 +44,7 @@ export function judgeStamp({ declared, runs } = {}) {
   if (declared === 'PREVENTING') {
     blocking = observed === 'OK' ? last.verdict !== 'PASS' : true;
     if (last && last.verdict === 'REPORT') reasons.push('unexpected-verdict-while-preventing');
-    if (!runs.some((r) => r.verdict !== null && r.verdict !== 'UNKNOWN' && r.applied === false)) reasons.push('unproven-preventing');
+    if (!soakProven(runs)) reasons.push('unproven-preventing');
     if (blocked === false && blocking) reasons.push('not-blocked-while-preventing');
     if (blocked === true && !blocking) reasons.push('blocked-unexpectedly');
   } else if (blocked === true) reasons.push('blocked-while-advisory');

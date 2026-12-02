@@ -82,3 +82,41 @@ Runs created after the read at 19:44 UTC. No run of a `merge_group` event is par
 ## Open
 
 The count is the CPO's to accept. The old workflow `promotion-source.yml` keeps running at the swap, unrequired, as the detective comparison (release/C153).
+
+## Soak after the swap
+
+Read from GitHub at 2026-11-29T11:35Z by release (release/C216): every run of `promotion-source-plain.yml` created since the swap WIRE #3153 (2026-11-28T20:59Z) whose display title is a PROMOTION. Both entries run in each run (CTL40 origin, CTL41 head evidence, both flags `on`); the aggregator `Promotion Source` is success only when both are. The rows were read by script at that time. They were then re-read by an independent pass through the GitHub API (release/C216, review of #3266): each of the 13 successful runs is `event: pull_request`, `run_attempt: 1`, workflow `.github/workflows/promotion-source-plain.yml`, conclusion `success`, on the revision named, and its three jobs (origin, head evidence, aggregator `Promotion Source`) are all `success`; the 13 revisions are distinct.
+
+Required 5 per check on distinct revisions; counting **13** successful preventive runs on distinct revisions (a successful aggregator needs both entries, so CTL40 and CTL41 each count 13). The "15 required / 20 counted" above is the evidence before enforcement, not this soak.
+
+| Revision | Run | Promotion |
+|---|---|---|
+| b430eb189ab2e5b07971a8e648b09c901629646b | 46255443741 | PROMOTION: release/C203 ACT: the controls of checks 1 and 2  |
+| a73de641c0630bbc3ad3f98d4a94ab6d8e8fd41e | 46255172374 | PROMOTION: release/C207 DO: delivery-map.json delivers sync- |
+| b25c8fcf80b6605349dd6cecd71a33eabca5055e | 46254703231 | PROMOTION: release/C207 DO: delivery-map.json delivers sync- |
+| bbb5e6a48ff9883a624f91da2b243a117e4cbd87 | 46253404170 | PROMOTION: release/C206 DO: the delivery declaration (A67) l |
+| 861827a4a038cd8fe4b5a6c3d173a574f7c5b137 | 46252625468 | PROMOTION: release/C206 DO: the delivery declaration (A67) l |
+| 180f73d91395d3553fc6bedfe42630f7e52025c5 | 46246834801 | PROMOTION: release/C196 ACT: the retro of the Dispatcher App |
+| 8c5b2c2db908e84813915912344d959dd51a8a34 | 46245906687 | PROMOTION: release/C206 DO: the delivery declaration (A67) l |
+| e48ac952193da5e924fe13bf1d32d272dc63d2dc | 46199544107 | PROMOTION: release/C205 ACT: the retro of the check 3 retire |
+| 75d78dd61bd5e0b9d41d8c3bf8472b1b28f8f1d0 | 46198293666 | PROMOTION: release/C204 ACT: the retro of the removal-kind C |
+| c657a71d7582ac989ed2550a49dcc794a41dae2d | 46197010301 | PROMOTION: release/C173 ACT: sync review runs off pull_reque |
+| 1d475f27e9d5ddc90cc503abe4a456189036197c | 46194059516 | PROMOTION: engineering/C48 ACT: the Branching audit of a lan |
+| 64b0023053390fd6f16f3f4c777395a1f72cd643 | 46192207659 | PROMOTION: Hosting C212 ACT: the 4L retrospective for the Ap |
+| 1fbdf60d0a47ba687d1493f36bdac4fd2a51c175 | 46190913954 | PROMOTION: Hosting C211 ACT: the 4L retrospective for the AP |
+
+## Failures of the soak, reported apart
+
+Nine runs failed. For each of them the API shows the entry `Promotion Source: origin` success, the entry `Promotion Source: head evidence` failure, and so the aggregator failure, and the job log of **every one of the nine** was read (release/C216, review of #3266): each says `Promotion Source: head evidence: FAIL`, then `<collector> is not green at its head: Branching (failure)`. The collectors named are `kaal/release/checks-1-2-declare` (4 runs), `kaal/release/retirement-companions`, `kaal/release/delivery-map-sync`, `kaal/release/dispatcher-app-names`, `kaal/release/check-3-retired` and `kaal/release/wire-removal` (1 each). What is verified is that the preventive entry refused for the one cause it states. Whether the `Branching` failure on each collector head was itself right was not re-judged here. The nine are not counted as successes.
+
+| Revision | Run | Promotion |
+|---|---|---|
+| d86cee297ecca6d4d60cbc8e93676efd6b425a3b | 46252925075 | PROMOTION: release/C203 ACT: the controls of checks 1 and 2  |
+| 69b89ac8a6946bb009bc2cdcf9ad2edb6e3b2a7d | 46252530068 | PROMOTION: release/C203 ACT: the controls of checks 1 and 2  |
+| 8cead922c449866e23a4fa08f5ae18ddbf30400d | 46251655704 | PROMOTION: release/C203 ACT: the controls of checks 1 and 2  |
+| dc2663549413a3507dccf8f6b6fc14726afa3694 | 46246695997 | PROMOTION: release/C206 DO: the delivery declaration (A67) l |
+| 303e82ebe759e5b74cf31c466beb435b83c76f75 | 46246390819 | PROMOTION: release/C203 ACT: the controls of checks 1 and 2  |
+| c559e42eabaee020c80963345da7d9db2701b1d5 | 46199282152 | PROMOTION: release/C207 DO: delivery-map.json delivers sync- |
+| 4ad7c300deea3345b6362823812f5b501dc46d06 | 46198472218 | PROMOTION: release/C196 ACT: the retro of the Dispatcher App |
+| ef4201a259da6397def5d90d7e675832e5504ef2 | 46197095190 | PROMOTION: release/C205 ACT: the retro of the check 3 retire |
+| 8019c0a947984b4e153a36cbe4fbf8813183306b | 46197084426 | PROMOTION: release/C204 ACT: the retro of the removal-kind C |
