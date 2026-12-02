@@ -1,0 +1,10 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F292-criterion-judged-by-type/T2166.test.mjs", "reference": "controls/C307" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F292-criterion-judged-by-type/T2167.test.mjs", "reference": "controls/C307" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F293-directive-evidence-is-positive/T2168.test.mjs", "reference": "controls/C307" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F294-validation-shown-as-facts/T2169.test.mjs", "reference": "controls/C307" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F294-validation-shown-as-facts/T2170.test.mjs", "reference": "controls/C307" }
+  ]
+}
