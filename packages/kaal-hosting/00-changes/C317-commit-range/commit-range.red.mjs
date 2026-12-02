@@ -36,14 +36,21 @@ it("hosting/T2191 [hosting/F135]: a linear range returns its commits oldest firs
     const second = r.commit("second");
     r.git("mv", "keep.txt", "kept.txt");
     const third = r.commit("third");
+    r.write("target.txt", "a.txt\n");
+    const blob = r.git("hash-object", "-w", "target.txt");
+    r.git("update-index", "--add", "--cacheinfo", `120000,${blob},a.txt`);
+    r.git("rm", "-q", "--cached", "target.txt");
+    r.git("commit", "-q", "-m", "fourth: a.txt becomes a symbolic link");
+    const fourth = r.git("rev-parse", "HEAD");
     const all = await hosting.readCommitRange(r.dir, "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "main");
-    assert.deepEqual(all.map((c) => c.commit), [root, second, third]);
+    assert.deepEqual(all.map((c) => c.commit), [root, second, third, fourth]);
     assert.deepEqual(all[0].parents, []);
     assert.deepEqual(all[0].changes.map((c) => [c.status, c.path]), [["A", "a.txt"], ["A", "gone.txt"], ["A", "keep.txt"]]);
     assert.deepEqual(all[1].parents, [root]);
     assert.deepEqual(all[1].changes.map((c) => [c.status, c.path]), [["D", "gone.txt"], ["M", "a.txt"], ["A", "new/b.txt"]].sort((x, y) => (x[1] < y[1] ? -1 : 1)));
     assert.deepEqual(all[2].changes, [{ status: "R", path: "kept.txt", from: "keep.txt" }]);
-    assert.deepEqual(await hosting.readCommitRange(r.dir, third, third), []);
+    assert.deepEqual(all[3].changes, [{ status: "T", path: "a.txt" }], "a type change is kept as a fact, never M");
+    assert.deepEqual(await hosting.readCommitRange(r.dir, fourth, fourth), []);
     assert.ok(Object.isFrozen(all[0]));
   } finally { r.cleanup(); }
 });
