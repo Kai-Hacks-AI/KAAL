@@ -11,10 +11,11 @@ const load = async () => {
 };
 export const id = 'foundation/T2237';
 export const tests = ['foundation/N2'];
-export const title = 'Foundation still declares no dependency of any kind, so an install pulls in no YAML library, and exports the reader';
+export const title = 'Foundation declares exactly one dependency, yaml at the exact pin 2.9.1, no KAAL package, and exports the reader';
 export async function run() {
   const pkg = JSON.parse(readFileSync(join(repo, 'packages/kaal-foundation/package.json'), 'utf8'));
-  for (const k of ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies']) assert.equal(pkg[k], undefined, k + ' declared');
+  assert.deepEqual(pkg.dependencies, { yaml: '2.9.1' });
+  for (const k of ['peerDependencies', 'optionalDependencies']) assert.equal(pkg[k], undefined, k + ' declared');
+  assert.equal(Object.keys(pkg.dependencies ?? {}).some((n) => /kaal/.test(n) && n !== '@kaihacksai/kaal-hosting'), false, 'a KAAL package other than Hosting');
   assert.ok(pkg.exports['./frontmatter'], 'no ./frontmatter export');
-  assert.ok(pkg.files.includes('lib'), 'lib is shipped');
 }

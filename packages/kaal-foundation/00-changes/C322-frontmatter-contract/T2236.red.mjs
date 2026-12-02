@@ -11,17 +11,15 @@ const load = async () => {
 };
 export const id = 'foundation/T2236';
 export const tests = ['foundation/F50'];
-export const title = 'outside the subset is refused by name, never guessed and never an empty success';
+export const title = 'text it cannot read is refused by name, never guessed and never an empty success';
 export async function run() {
   const { frontmatter } = await load();
   const refused = {
     'no block': 'just text\n',
     'not closed': '---\nid: a\n',
-    'block style': '---\nitems:\n  - a\n---\n',
-    'anchor': '---\nid: &x a\n---\n',
-    'tag': '---\nid: !!str a\n---\n',
+    'invalid yaml': '---\nid: [a\n---\n',
+    'not a mapping': '---\n- a\n- b\n---\n',
     'duplicate key': '---\nid: a\nid: b\n---\n',
-    'multi-line scalar': '---\nid: >\n  a\n---\n',
   };
   for (const [name, text] of Object.entries(refused)) {
     const r = frontmatter(text);

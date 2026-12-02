@@ -11,14 +11,18 @@ const load = async () => {
 };
 export const id = 'foundation/T2238';
 export const tests = ['foundation/N1'];
-export const title = 'the reader is pure: it imports nothing, takes text and never a path, and keeps no state';
+export const title = 'frontmatter imports only yaml and takes text; sha256 still imports nothing';
 export async function run() {
+  const sha = readFileSync(join(repo, 'packages/kaal-foundation/lib/sha256.mjs'), 'utf8');
+  assert.equal(/^\s*import\s|\brequire\(|import\(/m.test(sha), false, 'lib/sha256.mjs imports something');
   await load();
   const src = readFileSync(LIB, 'utf8');
-  assert.equal(/^\s*import\s|\brequire\(|import\(/m.test(src), false, 'lib/frontmatter.mjs imports something');
+  const specs = [...src.matchAll(/^\s*import\s[^'"]*['"]([^'"]+)['"]/gm)].map((m) => m[1]);
+  assert.deepEqual(specs, ['yaml'], 'lib/frontmatter.mjs imports only yaml');
+  assert.equal(/\brequire\(|import\(/.test(src), false, 'no dynamic import');
   const { frontmatter } = await load();
   assert.equal(frontmatter.length, 1, 'one parameter: the text');
   assert.throws(() => frontmatter(Buffer.from('---\nid: a\n---\n')), TypeError, 'not text is refused');
-  const t = '---\nid: a\n---\n';
-  assert.deepEqual(frontmatter(t), frontmatter(t));
+  const x = '---\nid: a\n---\n';
+  assert.deepEqual(frontmatter(x), frontmatter(x));
 }

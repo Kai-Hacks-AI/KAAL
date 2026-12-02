@@ -11,11 +11,11 @@ const load = async () => {
 };
 export const id = 'foundation/T2235';
 export const tests = ['foundation/F49'];
-export const title = 'the subset reads scalars, quoted strings and inline lists to known answers, the same for LF, CRLF and a BOM';
+export const title = 'the subset reads scalars, quoted strings, inline and block lists to known answers, the same for LF, CRLF and a BOM';
 export async function run() {
   const { frontmatter } = await load();
-  const body = 'id: foundation/C1\ntitle: "A: b"\ntags: [x, y]\n';
-  const want = { id: 'foundation/C1', title: 'A: b', tags: ['x', 'y'] };
+  const body = 'id: foundation/C1\ntitle: "A: b"\ntags: [x, y]\nitems:\n  - a\n  - b\n';
+  const want = { id: 'foundation/C1', title: 'A: b', tags: ['x', 'y'], items: ['a', 'b'] };
   for (const eol of ['\n', '\r\n']) for (const bom of ['', '﻿']) {
     const text = bom + ('---\n' + body + '---\ntext\n').replace(/\n/g, eol);
     assert.deepEqual(frontmatter(text), { ok: true, data: want, body: 'text' + eol });
