@@ -36,14 +36,18 @@ describe("Frontmatter structure (core/C319)", () => {
     }
   });
 
-  it("core/T2223 [core/F157, core/A79]: a capability owner's supplied Type is judged by the same rules as Core's own, Core reads nothing of its content, and a key no Type allows is a finding", async () => {
-    const { validate, commonTypes } = await mod();
-    const types = { ...commonTypes, "Owner/Extra": { keys: { name: { value: "name", required: true }, level: { value: "enum", values: ["a", "b"] } } } };
-    assert.equal(validate(bytes("---\ntype: Owner/Extra\nname: x\nlevel: a\n---\n"), types).verdict, "valid");
-    const bad = validate(bytes("---\ntype: Owner/Extra\nname: x\nlevel: c\n---\n"), types);
-    assert.equal(bad.verdict, "invalid", "a value outside the supplied Type's enum is judged by the same rules");
-    const stray = validate(doc("Skill", "invented: 1\n"), commonTypes);
-    assert.ok(stray.findings.some((f) => f.key === "invented"), "a key no Type allows is a finding");
+  it("core/T2223 [core/F157, core/A79]: a capability extension preserves Core's common structure: it still requires and judges every common key, one that redefines or drops a common key is a finding, an extra key the owner declares is judged by Core's rules, and a key no Type allows is a finding", async () => {
+    const { validate, commonTypes, extendType } = await mod();
+    assert.equal(typeof extendType, "function", "Core states how a capability extends a common Type");
+    const ext = extendType(commonTypes["Core/Skill"], { level: { value: "enum", values: ["a", "b"] } });
+    const types = { ...commonTypes, "Owner/Skill": ext };
+    const ok = (extra) => validate(bytes(`---\ntype: Owner/Skill\nname: x\n${extra}---\n`), types);
+    assert.equal(ok("level: a\n").verdict, "valid", "an extension with its own key is valid");
+    assert.equal(ok("level: c\n").verdict, "invalid", "the extra key is judged by Core's rules");
+    assert.equal(validate(bytes("---\ntype: Owner/Skill\nlevel: a\n---\n"), types).verdict, "invalid", "a common required key is still required");
+    assert.equal(validate(bytes("---\ntype: Owner/Skill\nname: 1 2\nlevel: a\n---\n"), types).verdict, "invalid", "a common key is still judged by its common rule");
+    assert.throws(() => extendType(commonTypes["Core/Skill"], { name: { value: "boolean" } }), "an extension that redefines a common key is refused");
+    assert.ok(ok("invented: 1\n").findings.some((f) => f.key === "invented"), "a key no Type allows is a finding");
   });
 
   it("core/T2224 [core/A79]: no Core source imports Foundation's parser, so Core's reading is unchanged by this Change and its adoption is left to a separate Change", () => {
