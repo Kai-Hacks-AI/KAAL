@@ -35,5 +35,7 @@ export async function run() {
   assert.equal((ctl.match(/Risk:/g) ?? []).length, 4, 'each of the four controls does not name its risk');
   assert.equal((ctl.match(/Evidence:/g) ?? []).length, 4, 'each of the four controls does not name its evidence');
   assert.equal((ctl.match(/Verdict:/g) ?? []).length, 4, 'each of the four controls does not name its verdict');
+  assert.match(seq, /`judgeMode`[\s\S]*`mode: 'ratchet'`?|\{ mode: 'ratchet', findings, baseline, previous \}/, 'the sequence does not show how to call judgeMode');
+  assert.match(seq, /`\{ verdict, reasons, next \}`|\{ verdict, reasons, next \}/, 'the sequence does not say what judgeMode answers');
   for (const j of ['judgeMode', 'judgeRedRatchet', 'judgeRatchetStep', 'judgeSpent', 'judgeRetirement']) assert.ok(ref.includes(`\`${j}\``), `ratchet.md does not name \`${j}\``);
 }

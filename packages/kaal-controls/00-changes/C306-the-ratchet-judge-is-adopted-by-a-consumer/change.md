@@ -14,6 +14,16 @@ The Owner authorised the Ratchet Judge PLAN (2 Dec, second review pass), after R
    - All four run GREEN against a scratch copy of the DO text, and mutations of each statement above are caught.
 2. `planned-red.json` lists T2162 to T2165. No script, workflow, flag or ruleset change.
 
+## Amendment 1 (2 Dec): placement, library and helpers, adoptability
+
+The CPO asked on #3713 (2 Dec) to reconcile the placement of the Ratchet Judge under `scripts/lib` with the library journey, to distinguish library from executable helpers, and to validate agent adoptability through practical adoption coordinated with C140 (#2465, now #3716), not by a second trial. Guidance content and independence Cases are necessary and do not alone show adoptability.
+
+1. **Placement.** The four judges are libraries (no command line, nothing executable), but sit directly in `scripts/`, while the scripts layout puts libraries in `scripts/lib/` (`lib/judge-mode.mjs` already imports `../ratchet.mjs`). F290 item 3 and A241 say so. Moving them is a Change of the Controls Library by itself, with the old paths left as re-export shims until callers move; it is not here and this Change neither does it nor blocks it. T2164 finds each module at `scripts/lib/` or in `scripts/` and holds the same statements of both, so it stays GREEN across the move (proved with the four copied into `lib/`).
+2. **Library and helpers.** The guide has a section "Library and helpers": the library is the pure judge modules, a helper is an executable of the consumer that runs the check, reads through the hosting layer, calls the library and acts, and the guide asks for no helper. F289 item 7, T2163.
+3. **The call.** The sequence shows how to call `judgeMode` (`mode`, `findings`, `baseline`, `previous`; answers `verdict`, `reasons`, `next`), because an agent cannot apply the judge without it. T2162. This is also what C140's P4 task needs, and the library path it is given is `lib/judge-mode.mjs`.
+4. **Adoptability.** F289 item 8: no trial here. C140's P4 (Cases T2209 to T2211) applies the library's judge with the Skill and without it and decides by running the gate. The guide says following it is shown by running a gate, never by its text. The C306 DO lands before the C140 DO (F298.6). Until T2211 is GREEN the readiness row of Ratchet stays at Library, and it is not Proven.
+5. Proof: T2162 to T2165 RED (the guide absent), GREEN against the scratch DO, each new statement caught under mutation.
+
 ## DO
 
 Authorised by this PLAN once approved, in its collector: the new `references/ratchet.md` and one pointer line in `references/adapter.md`. Entries leave `planned-red.json` as each Case turns GREEN. Evidence in `change.md`: the package lane GREEN, the four judge files unchanged, and the diff holding Markdown and Change files only.
