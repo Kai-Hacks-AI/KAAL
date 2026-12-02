@@ -160,4 +160,75 @@ describe("Identity and numbering (core/C164)", () => {
     }
     assert.equal(made.size, 200, "no two calls give the same guid");
   });
+
+  // The CPO asked that identity adoption and renumbering keep references human-readable (PR #2834).
+  const instF = (id, k, guid, formerIds, ...traces) => ({ id, kind: k, guid, formerIds, traces });
+  const unresolved = (a) => a.findings.filter((f) => String(f.rule).startsWith("unresolved"));
+
+  it("core/T2158 [core/F152, core/A77]: a trace that states a renumbered instance's old identifier still resolves through formerIds, is reported as renumbered with the old and the current identifier and is no unresolved finding, and a trace of an identifier no instance ever held stays unresolved, with nothing guessed", async () => {
+    const a = await assembly([
+      ...OWNERS,
+      reg("kaal-core", "core", {}, [
+        instF("C162", C, "g-moved", ["C150"]),
+        inst("T1", T, "g-old", { scope: "core", id: "C150" }),
+        inst("T2", T, "g-never", { scope: "core", id: "C99" }),
+      ]),
+    ]);
+    const lost = unresolved(a);
+    assert.equal(lost.length, 1, "only the trace of an identifier nobody held is unresolved");
+    assert.equal(lost[0].source.id, "T2");
+    assert.ok(Array.isArray(a.renumbered), "the assembly reports renumbered references");
+    assert.ok(a.renumbered.some((r) => text(r).includes("C150") && text(r).includes("C162")), "it names the old and the current identifier");
+    assert.ok(!a.findings.some((f) => text(f).includes("C150")), "a renumbered reference is a report, not a finding");
+  });
+
+  it("core/T2159 [core/F152, core/N33, core/A77]: a former identifier is held: checkID of a new guid that takes it is id-taken, nextID counts it so it is never proposed again, and two instances that state one former identifier in one namespace are a former-id-ambiguous finding naming both, with the trace staying unresolved", async () => {
+    const a = await assembly([...OWNERS, reg("kaal-core", "core", {}, [instF("C5", C, "g-five", ["C9"])])]);
+    const taken = a.checkID(claim("g-other", "core", "C9", C));
+    assert.ok(taken.ok === false && taken.findings.some((f) => f.rule === "id-taken" && text(f).includes("g-five")), "a former identifier is held by the instance that had it");
+    assert.deepEqual(a.nextID("core", C), { id: "C10" }, "the highest number counts the former one");
+    const twice = await assembly([
+      ...OWNERS,
+      reg("kaal-core", "core", {}, [
+        instF("C5", C, "g-a", ["C9"]),
+        instF("C6", C, "g-b", ["C9"]),
+        inst("T1", T, "g-t", { scope: "core", id: "C9" }),
+      ]),
+    ]);
+    const amb = twice.findings.filter((f) => f.rule === "former-id-ambiguous");
+    assert.equal(amb.length, 1);
+    assert.ok(text(amb[0]).includes("g-a") && text(amb[0]).includes("g-b"), "it names both technical identities");
+    assert.equal(unresolved(twice).length, 1, "the trace stays unresolved, nothing guessed");
+  });
+
+  it("core/T2160 [core/F153, core/A77]: adopting existing instances with adoptGuid changes no identifier, and every reference by namespace and identifier resolves as before the adoption, with the same findings, only the unadopted report shrinking", async () => {
+    const mod = await registration();
+    if (typeof mod.adoptGuid !== "function") assert.fail("blocked before behavioural assertion: kaal-core/registration exports no adoptGuid");
+    const bare = () => reg("kaal-core", "core", {}, [
+      { id: "C150", kind: C },
+      { id: "C151", kind: C, traces: [{ scope: "core", id: "C150" }, { scope: "core", id: "C404" }] },
+    ]);
+    const before = await assembly([...OWNERS, bare()]);
+    const adopted = bare();
+    for (const i of adopted.instances) i.guid = mod.adoptGuid("core", i.id);
+    const after = await assembly([...OWNERS, adopted]);
+    assert.deepEqual(after.findings.map(text).sort(), before.findings.map(text).sort(), "the same findings, the same unresolved reference, no new one");
+    assert.deepEqual(adopted.instances.map((i) => i.id), ["C150", "C151"], "no identifier changed");
+    assert.equal(before.unadopted.length, 2);
+    assert.equal(after.unadopted.length, 0, "only the unadopted report shrinks");
+  });
+
+  it("core/T2161 [core/F153, core/A77]: resolve and renderID give a person the current identifier beside a former one, as core/C162 (formerly core/C150), the identifier alone for a current one, and null with a reason for one nobody held", async () => {
+    const mod = await registration();
+    if (typeof mod.renderID !== "function") assert.fail("blocked before behavioural assertion: kaal-core/registration exports no renderID");
+    const a = await assembly([...OWNERS, reg("kaal-core", "core", {}, [instF("C162", C, "g-moved", ["C150"]), inst("C163", C, "g-plain")])]);
+    assert.equal(typeof a.resolve, "function", "blocked before behavioural assertion: an assembly offers no resolve");
+    assert.deepEqual(a.resolve("core", "C150"), { id: "C162", formerly: ["C150"] });
+    assert.deepEqual(a.resolve("core", "C162"), { id: "C162", formerly: ["C150"] });
+    assert.deepEqual(a.resolve("core", "C163"), { id: "C163", formerly: [] });
+    const none = a.resolve("core", "C99");
+    assert.ok(none === null || (none.id === null && typeof none.reason === "string" && none.reason.length > 0), "an identifier nobody held is null with a reason");
+    assert.equal(mod.renderID("core", a.resolve("core", "C150")), "core/C162 (formerly core/C150)");
+    assert.equal(mod.renderID("core", a.resolve("core", "C163")), "core/C163");
+  });
 });
