@@ -1,4 +1,4 @@
-# C89 interface
+# C315 interface
 
 Drafts of the files the DO places under `engineering/testing/`. Each draft matches its placed file after the DO.
 

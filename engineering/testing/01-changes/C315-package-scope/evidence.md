@@ -1,4 +1,4 @@
-# C89 evidence
+# C315 evidence
 
 ## Provenance
 
@@ -14,9 +14,9 @@ Throwaway prototypes of the Cases against this tree:
 
 | Case | Tests | Result |
 | --- | --- | --- |
-| `testing/T445` | `testing/I57`, `F188` | RED: `I57.md is absent` |
-| `testing/T446` | `testing/F188.1` | RED by assertion: name is `kaal-testing`, not `@kaihacksai/kaal-testing` |
-| `testing/T447` | `testing/F188.2 to .4` | RED by assertion: 54 files use the bare specifier, and the lock has `node_modules/kaal-testing` |
+| `testing/T2188` | `testing/I57`, `F188` | RED: `I57.md is absent` |
+| `testing/T2189` | `testing/F188.1` | RED by assertion: name is `kaal-testing`, not `@kaihacksai/kaal-testing` |
+| `testing/T2190` | `testing/F188.2 to .4` | RED by assertion: 54 files use the bare specifier, and the lock has `node_modules/kaal-testing` |
 
 3 RED, 0 GREEN, 0 import or syntax errors. The prototypes check the name and count the specifier; the DO writes the full Cases and shows each fail on a seeded fault before relying on it.
 
