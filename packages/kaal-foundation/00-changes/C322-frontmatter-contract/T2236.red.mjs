@@ -19,6 +19,8 @@ export async function run() {
     'not closed': '---\nid: a\n',
     'invalid yaml': '---\nid: [a\n---\n',
     'not a mapping': '---\n- a\n- b\n---\n',
+    'anchor and alias': '---\nid: &x a\nother: *x\n---\n',
+    'tag': '---\nid: !!str a\n---\n',
     'duplicate key': '---\nid: a\nid: b\n---\n',
   };
   for (const [name, text] of Object.entries(refused)) {
