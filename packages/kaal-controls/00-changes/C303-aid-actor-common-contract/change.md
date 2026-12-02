@@ -21,7 +21,7 @@ Owner answers carried here: Q1, judgement about the ledger belongs in independen
 
 ## Open for the Owner and CPO
 
-1. How a Run names its Job Definition (a field, an identity part): the library takes a Definition identity and revision as the minimum and fixes no schema.
+None. Resolved (2 Dec): a Job Run explicitly references the Job Definition identity and immutable revision, separately from its own unique Run identity, which keeps historical traceability and equivalence for idempotence as Definitions evolve. The concrete representation is a CTO decision; the library takes identity and revision as the minimum and fixes no schema.
 
 ## Not here
 

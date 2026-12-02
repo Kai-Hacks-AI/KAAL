@@ -26,7 +26,8 @@ export function run() {
   assert.deepEqual(r.ledger, { judgement: 'independently-reusable-controls', 'actor-hides-judgement': false, unreliable: 'unknown', 'reading-unreliable-as-empty': false, 'report-for-another-revision': 'unknown', 'not-yet-reported': 'known' });
   assert.deepEqual(r['reusable-controls'], [{ question: 'has-an-equivalent-job-run-already-completed', type: 'detective', verdict: { pass: 'no-equivalent-run-has-completed', fail: 'an-equivalent-run-has-completed', unknown: 'unreliable-or-unreadable-evidence' }, 'usable-by': ['approver', 'inspector', 'dispatcher'], 'raw-state-is-not-a-verdict': true, 'state-helper': 'may-support-the-control', 'implementation-and-placement': 'cto-decision' }]);
   assert.equal(r.atomicity, 'design-principle-not-enforced-invariant'); assert.equal(r.unknown, 'never-authorizes');
-  assert.deepEqual(r.identity, { run: 'own-unique-identity', equivalence: ['job-definition-identity-and-revision', 'work-identity-and-revision', 'parameters'] });
+  assert.deepEqual(r.identity, { run: 'own-unique-identity', equivalence: ['job-definition-identity-and-revision', 'work-identity-and-revision', 'parameters'], 'run-references': { 'job-definition': 'identity-and-immutable-revision', 'separate-from': 'own-unique-identity', keeps: ['historical-traceability', 'equivalence-for-idempotence-as-definitions-evolve'], representation: 'cto-decision' } });
+  assert.deepEqual(r.open, []);
   assert.deepEqual(r.idempotence, { 'complete-equivalent-run': 'not-repeated', 'incomplete-run': 'may-retry', 'changed-equivalence-part': 'another-run', 'several-runs-per-revision': true, requirements: 'consumer-determines' });
   assert.deepEqual(Object.keys(r.meaning), ['approver', 'inspector', 'dispatcher']);
   for (const a of Object.values(r.meaning)) assert.ok(a.run && a.report, 'a strategy does not say what its Run and Report mean');
