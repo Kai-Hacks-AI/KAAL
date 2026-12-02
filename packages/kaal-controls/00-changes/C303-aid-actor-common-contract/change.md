@@ -23,6 +23,10 @@ Owner answers carried here: Q1, judgement about the ledger belongs in independen
 
 None. Resolved (2 Dec): a Job Run explicitly references the Job Definition identity and immutable revision, separately from its own unique Run identity, which keeps historical traceability and equivalence for idempotence as Definitions evolve. The concrete representation is a CTO decision; the library takes identity and revision as the minimum and fixes no schema.
 
+## Amendment (CPO deeper review, 2 Dec, #3711): library placement
+
+The Job library lives in `skills/kaal-controls/scripts/lib/job.mjs`, with the other reusable libraries, so the Actor libraries (decideApprove and the others) sit beside it. Only the path moves (F287, A239, T2146, T2147); no behaviour changes. The DO (#3706) follows this amendment.
+
 ## Not here
 
 No strategy is changed, no app, Hosting mechanic, Control, WIRE, flag, ruleset, permission or promotion; no diagram judge or devDependency.

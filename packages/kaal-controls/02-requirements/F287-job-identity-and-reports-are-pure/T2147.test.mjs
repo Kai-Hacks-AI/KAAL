@@ -8,7 +8,7 @@ export const id = 'controls/T2147';
 export const tests = ['controls/F287'];
 export const title = 'a Job Report is valid only with its Run, an outcome and, when complete, evidence and the revision actually acted on; a ledger with any invalid entry is unreliable, an empty one is reliable, and an unreliable ledger is never read as empty';
 export async function run() {
-  const file = join(pkg, 'skills/kaal-controls/scripts/job.mjs');
+  const file = join(pkg, 'skills/kaal-controls/scripts/lib/job.mjs');
   assert.ok(existsSync(file), 'job.mjs is absent');
   const m = await import(pathToFileURL(file).href);
   const { validReport, reportsReliable } = m;
