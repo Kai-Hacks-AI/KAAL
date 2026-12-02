@@ -1,8 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F286-aid-actors-share-the-job-contract/T2148.test.mjs", "reference": "controls/C303" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F287-job-identity-and-reports-are-pure/T2146.test.mjs", "reference": "controls/C303" },
-    { "id": "test/cases.test.mjs > Cases > 02-requirements/F287-job-identity-and-reports-are-pure/T2147.test.mjs", "reference": "controls/C303" }
-  ]
+  "entries": []
 }
