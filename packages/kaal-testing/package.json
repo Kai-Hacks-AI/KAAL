@@ -19,7 +19,8 @@
     "./observe": "./lib/observe.mjs",
     "./observation": "./lib/observation.mjs",
     "./mutate": "./lib/mutate.mjs",
-    "./identity": "./lib/identity.mjs"
+    "./identity": "./lib/identity.mjs",
+    "./interfaces": "./lib/interfaces.mjs"
   },
   "files": [
     "bin",

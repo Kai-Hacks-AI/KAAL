@@ -62,6 +62,7 @@ describe("kaal-testing", () => {
       "lib/duplicates.mjs",
       "lib/expectations.mjs",
       "lib/identity.mjs",
+      "lib/interfaces.mjs",
       "lib/inventory.mjs",
       "lib/mutate.mjs",
       "lib/observation.mjs",
