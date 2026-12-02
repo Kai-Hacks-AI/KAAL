@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // Publisher-only release interoperability: drive Hosting's real verifier and Engineering's
 // accepted release judge. The fixture controls prerequisites and cases, never either verdict.
 import assert from "node:assert/strict";

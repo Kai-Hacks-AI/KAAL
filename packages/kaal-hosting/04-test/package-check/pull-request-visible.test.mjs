@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C115 delivered cases: a declared pull request type can carry visible text (hosting/F104, hosting/F105; hosting/T332 to hosting/T335).
 // They reach Hosting by its name and inject only the transport. The expectations are those the PLAN agreed.
 import assert from "node:assert/strict";

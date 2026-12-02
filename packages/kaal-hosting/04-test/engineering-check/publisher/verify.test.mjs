@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // Publisher regressions for the runner and installed verifier; these cases do not ship.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

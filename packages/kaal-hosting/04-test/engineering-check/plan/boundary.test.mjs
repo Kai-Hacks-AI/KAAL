@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // hosting/C13 planned outer tests: the platform coupling conformance suite
 // (hosting/F27–hosting/F34, hosting/N5). Immutable to DO and CHECK;
 // hosting/C14 turns them GREEN. Each title names the contracts it checks.

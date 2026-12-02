@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // The Requirements loop: each case checks Requirements of Guarded File Reconciliation (docs/requirements.md)
 // against the installed package, reached by its name. Each case works in a directory of its own in the
 // operating system's temporary directory, and uses graceful-fs (hosting/A2) only to make the host fail.
