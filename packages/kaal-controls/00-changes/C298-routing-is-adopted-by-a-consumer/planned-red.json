@@ -1,0 +1,9 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {"id": "test/cases.test.mjs > Cases > 02-requirements/F279-routing-guidance-for-a-consumer/T2123.test.mjs", "reference": "controls/C298"},
+    {"id": "test/cases.test.mjs > Cases > 02-requirements/F279-routing-guidance-for-a-consumer/T2124.test.mjs", "reference": "controls/C298"},
+    {"id": "test/cases.test.mjs > Cases > 02-requirements/F279-routing-guidance-for-a-consumer/T2125.test.mjs", "reference": "controls/C298"},
+    {"id": "test/cases.test.mjs > Cases > 02-requirements/F279-routing-guidance-for-a-consumer/T2126.test.mjs", "reference": "controls/C298"}
+  ]
+}
