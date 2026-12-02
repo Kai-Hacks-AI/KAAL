@@ -14,8 +14,19 @@ The declaration and the source change together in one DO, judged by `verify Stag
 - **Publishing entitlement**: who or what may create a real release tag. It is a ruleset matter (the bypass list), granted to the one Publisher App in release/C256, never to a person. In C255 nobody has it.
 - **Release approval**: the Owner's go to release (and publish to npmjs). It is a decision of a person, bound to a revision, outside the ruleset. The ruleset never encodes it, and holding the entitlement never implies approval. Consequence: until C256, no real release tag can be created, which is intended; the first npmjs publish stays manual by the Owner.
 
-## Staging (KHAI CVI staging pattern, as a reference)
-Reading used here, to be confirmed by the Owner: introduce a rule in stages, each observable before the next: (1) declare in `stages.json` and judge, (2) the source lands on main through a Change, (3) the Owner imports it by hand, (4) the live ruleset is verified against the source (DRIFT), (5) only then the old ruleset is retired. Delivery order: C254 promotion, C255 JSON on main, Owner upload, verification, retire `old publishing`. The old ruleset stays active throughout; the two overlap (stricter wins), so there is no gap.
+## Staging reference: how KHAI CVI stages a product on npmjs (not how rulesets are introduced)
+Owner/CPO (2 Dec, comment on #3690): the KHAI CVI staging reference is about staging the **product on npmjs**. Intended cycle: main, protected RC tag, automated npmjs publication under the rc tag, test the distributed candidate; repeat with the next RC until validation succeeds; then main, protected final release tag, automated stable publication (`latest`), after explicit release approval. No functional change between the validated RC and the final release; version metadata (package.json, lockfile where applicable) changes and must be accounted for. This is the reason the tag ruleset exists: C255 protects the tags that start this cycle. It adds no step of it.
+
+What `Kai-Hacks-AI/KHAI` actually does (read from `.github/workflows/publish-khai-cvi.yml` and `packages/khai-cvi`, main at 15e3de3; not assumed):
+- One tag per version, `@kaihacksai/khai-cvi@<version>`, RC or stable (`-rc.N`), checked against a strict pattern. The package's `package.json` version must equal the tag: each RC and the final release are separate commits with their own version, so the version bump is the accounted-for difference.
+- The workflow is **dispatched by hand** (`workflow_dispatch`, input: the tag), not started by the tag push, and only from `main`. The tag's commit must be an ancestor of that main commit.
+- It builds from the tagged commit, regenerates `tokens.css` and fails if that differs from the committed one, packs, installs the tarball offline into a scratch project, and checks version, no dependencies and required files.
+- The dist-tag is derived from the version: stable is `latest`, an RC is `next` (not `rc`). The Owner's text says "under rc": a point to confirm for KAAL.
+- It does **not publish directly**. With `stage: true` it runs `npm stage publish` of the verified tarball, and **only the Owner** may dispatch that run (actor and triggering actor must be `kaihacksai`). Release approval is therefore the Owner's own step on a staged tarball, separate from the permission to create the tag. No step publishes without it.
+- The tag is created by the maintainer; it is not protected by a ruleset there (no ruleset is in that repository's files). KAAL's difference: the tag creation is guarded by the ruleset of C256 (Publisher App only).
+So for KAAL: **publishing entitlement** (who may create `@kaihacksai/*@*` tags: ruleset, C255 rules and C256 actor) stays separate from **release consent** (the Owner approving the staged candidate, then the final). The automation of RC publication and the stable approval are later Changes (Publishing, Release), not C255.
+
+Delivery order of C255 itself, unchanged: C254 promotion, C255 JSON on main, Owner upload, verification of the live ruleset against the source (DRIFT), retire `old publishing` last. The old ruleset stays active throughout.
 
 ## Equivalent protection
 Nothing is weakened: after upload, `trial-*@*` has the same four rules as before, real tags gain them too. Retirement of the old ruleset is a later step on the Owner's own go.
