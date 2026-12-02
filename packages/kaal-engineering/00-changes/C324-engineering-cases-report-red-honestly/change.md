@@ -5,15 +5,19 @@ Asked by the Owner's ART decision (2 Dec) and the CTO's request for the transiti
 ## The design
 
 1. **An engineering lane over the engineering Cases**, `engineering/lanes/cases-lane.mjs --root <dir>` (exit 0 ok, 1 findings, 2 invalid input, like the placement lane). It runs every `T<n>.test.mjs` Case through Testing's `runCases`, which reports each Case's actual outcome, and judges the observations against the registrations. It skips nothing and inverts nothing; a Case that did not run to its assertion is UNKNOWN.
-2. **Registration.** A Change's `planned-red.json` sits in its folder in the format that exists today (`kaal-change/planned-red@1`, `{ id, reference }`, `reference` the Change). Registration is not authorization: an entry holds a RED only while its Change is open and PLAN authorized it (Planned RED, the Change's own authorization context). A registration in a closed Change is a finding, a foreign reference is invalid input. The DO removes the entry as the Case turns GREEN; ACT requires none left.
+2. **Registration.** A Change's `planned-red.json` sits in its folder in the format that exists today (`kaal-change/planned-red@1`, `{ id, reference }`, `reference` the Change). Registration is not authorization: an entry holds a RED only while its Change is open and PLAN authorized it (Planned RED, the Change's own authorization context). The authorization is a fact the lane is given (`--authorization`, `kaal-engineering/plan-authorization@1`, `{ <change id>: pass | fail }`), produced from the Change's PLAN phase result and never derived by the lane; an absent fact or a failed PLAN is a finding (`unauthorized`), only `pass` holds the RED. A registration in a closed Change is a finding, a foreign reference is invalid input. The DO removes the entry as the Case turns GREEN; ACT requires none left.
 3. **Judging is Controls' (ART).** The lane consumes Controls' reusable ART judges directly (`judgeAcceptStep` for additions with the `authorized` fact from the Change's PLAN phase, `judgeRedRatchet` for Reduce, `judgeTerminated` at ACT) once they are on main (C323); it introduces no temporary judge and no interim composition, so there is no second migration. The DO therefore waits for C323's DO on main. The Cases below pin the lane's observable behaviour and do not depend on which judge is used.
 4. **Placement.** The Cases are permanent `T<n>.test.mjs` files in this Change's folder (the interim placement agreed in Foundation #3725, kept until ART is operational); no `.red.mjs` suffix. They hold a planned RED until the DO.
 5. **No new parked files.** The 25 existing `.red.mjs` files are an accepted baseline that cannot grow: one outside the baseline is a finding, and a baseline entry whose file is gone must leave it. Owners convert them Change by Change (a Case becomes `T<n>.test.mjs` with its registration), no bulk conversion.
 6. **The check (open, needs the Owner).** `packages/kaal-engineering/test/cases.test.mjs` walks the whole package and runs every `T<n>.test.mjs`, so a registered planned RED `.test.mjs` here fails the required Engineering check until that check is the lane. Switching the check is a workflow change and needs the Owner's go; this Change changes no workflow, flag or ruleset. Until then this PLAN cannot be merged green with a permanent RED Case, and no new Change may place one either.
 
+## Bootstrap sequence (open, for the CTO)
+
+The lane's own planned RED needs a passing PLAN fact before it can be held, yet the PLAN is what is being reviewed. Proposal without disabling any preventive control: the required check stays `cases.test.mjs` and the Cases stay in the Change folder, so this PLAN merges only when the check is the lane (item 6) and the PLAN phase has passed on the collector; until then the PLAN is reviewed and approved but not merged, and nothing is skipped or excluded. The CTO decides the order of check switch and PLAN merge.
+
 ## Satisfiability
 
-T2245 to T2247 were proven satisfiable with a scratch lane (Testing's `runCases` plus a path-level judge, not committed): all three GREEN against it and RED without it.
+T2245 to T2247 were proven satisfiable with a scratch lane (Testing's `runCases` plus a path-level judge, not committed): all three GREEN against it (T2245 also for an absent, a failed and a passing PLAN fact) and RED without it.
 
 ## Design questions, with recommendations
 
@@ -23,7 +27,7 @@ T2245 to T2247 were proven satisfiable with a scratch lane (Testing's `runCases`
 
 ## What this Change pins (permanent `.test.mjs` Cases in this folder, planned RED because the mechanism does not exist yet)
 
-- T2245: the lane over a fixture root with a registered planned RED `.test.mjs` passes, names the held id and reports the Case RED, never GREEN and never skipped; the same registration in a closed Change is a finding, a foreign reference is invalid input.
+- T2245: the lane over a fixture root with a registered planned RED `.test.mjs` fails without a PLAN authorization fact and with a failed PLAN, and passes under a passing PLAN, names the held id and reports the Case RED, never GREEN and never skipped; the same registration in a closed Change is a finding, a foreign reference is invalid input.
 - T2246: an unregistered RED fails as a new finding; a registered Case observed GREEN fails as stale (reduce); a Case that did not run is UNKNOWN.
 - T2247: a `.red.mjs` Case file outside the accepted baseline is a finding, and a baseline entry whose file is gone is a finding.
 
