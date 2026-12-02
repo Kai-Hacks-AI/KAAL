@@ -9,14 +9,14 @@ const art = join(skill, 'scripts/lib/art.mjs');
 const guide = join(skill, 'references/art.md');
 export const id = 'controls/T2239';
 export const tests = ['controls/F299'];
-export const title = "art.md defines ART as one strategy with three Controls, each with type, risk, evidence and verdict, names the four applications and keeps accepting a Control failure apart from accepting a defect";
+export const title = "art.md defines ART as one strategy with three Controls, each with type, risk, evidence and verdict, names no kind of red, says every kind has its own list, owner and authorization, keeps accepting a Control failure (it stays FAIL, flagged ACCEPTED) apart from a defect, and says every Case runs and a red stays red";
 export async function run() {
   assert.ok(existsSync(guide), 'references/art.md is absent');
   const ref = readFileSync(guide, 'utf8');
   const part = (name) => (ref.split(new RegExp(`^## ${name}\\s*$`, 'm'))[1] ?? '').split(/^## /m)[0];
-  const ctl = part('The three Controls'), apps = part('Four applications');
+  const ctl = part('The three Controls'), apps = part('Kinds of red');
   assert.notEqual(ctl, '', 'art.md has no section "The three Controls"');
-  assert.notEqual(apps, '', 'art.md has no section "Four applications"');
+  assert.notEqual(apps, '', 'art.md has no section "Kinds of red"');
   assert.match(ref, /Accept RED, Reduce RED, Terminate RED/, 'art.md does not spell ART');
   assert.match(ref, /one strategy/i, 'art.md does not say that ART is one strategy');
   assert.match(ref, /does not depend on why a Case is red, which kind of red it is, the repository or the delivery process/i, 'art.md does not say that ART is independent of the reason, the kind, the repository and the process');
@@ -38,9 +38,16 @@ export async function run() {
   assert.equal((ctl.match(/Risk:/g) ?? []).length, 3, 'each of the three controls does not name its risk');
   assert.equal((ctl.match(/Evidence:/g) ?? []).length, 3, 'each of the three controls does not name its evidence');
   assert.equal((ctl.match(/Verdict:/g) ?? []).length, 3, 'each of the three controls does not name its verdict');
-  for (const a of ['Planned RED', 'Accepted RED', 'Known RED', 'Regression RED']) assert.ok(apps.includes(`**${a}**`), `Four applications does not name ${a}`);
-  assert.match(apps, /One strategy, four authorization contexts/i, 'it does not say one strategy with four authorization contexts');
-  assert.match(apps, /remains FAIL|The Control remains FAIL/, 'it does not say that an accepted Control remains FAIL');
-  assert.match(apps, /Accepting that a Control fails is not accepting a defect/i, 'it does not keep accepting a Control failure apart from accepting a defect');
+  assert.doesNotMatch(ref, /\b(Planned|Accepted|Known|Regression) RED\b|\bregression-red\b|planned-red/i, 'art.md names a kind of red');
+  assert.match(apps, /does not name any kind and does not know how many there are/i, 'it does not say that ART names no kind');
+  assert.match(apps, /its own list, its own owner and its own authorization context/i, 'it does not say that every kind has its own list, owner and authorization');
+  assert.match(apps, /needs an explicit integration by the consumer/i, 'it does not say that a kind that is not established needs an explicit integration');
+  assert.match(apps, /leaves the Control FAIL, flagged ACCEPTED/i, 'it does not say that an accepted Control stays FAIL, flagged ACCEPTED');
+  assert.match(apps, /never turns the result into a pass/i, 'it does not say that an acceptance never makes a pass');
+  assert.match(apps, /covers only the failure that was named/i, 'it does not say that an acceptance covers only the named failure');
+  assert.match(apps, /takes its state from the observed outcome of its Cases and from nothing stored about the defect/i, 'it does not say that a defect kind takes its state from the observed outcome');
+  assert.match(apps, /Accepting that a Control fails is not|A kind that accepts a Control that fails is not a kind that accepts a defect/i, 'it does not keep accepting a Control failure apart from accepting a defect');
   assert.match(apps, /neither reads the other/i, 'it does not say that neither list reads the other');
+  assert.match(apps, /Cases own their references[\s\S]*reverse relation is computed/i, 'it does not say that Cases own their references and the reverse is computed');
+  assert.match(apps, /nothing skips it, nothing inverts it, and UNKNOWN is never an acceptable failure/i, 'it does not say that every Case runs and a red stays red');
 }
