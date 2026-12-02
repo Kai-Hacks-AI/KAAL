@@ -40,7 +40,7 @@ export async function run() {
       assert.equal(cases.length, 1, `${name}: the Case is not listed`);
       const fp = cases[0].fingerprint;
       assert.ok(fp, `${name}: the listed Case has no fingerprint`);
-      assert.deepEqual(Object.keys(fp).sort(), ['assertions', 'count', 'file'], `${name}: the fingerprint has another shape`);
+      assert.deepEqual(Object.keys(fp).sort(), ['assertions', 'count', 'coverage', 'file', 'scanner'], `${name}: the fingerprint has another shape`);
       assert.match(fp.file, HEX);
       assert.match(fp.assertions, HEX);
       assert.ok(Number.isInteger(fp.count) && fp.count >= 0);

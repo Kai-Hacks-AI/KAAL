@@ -121,7 +121,9 @@ A register of expected failures is a list that someone else keeps: `{ "schema": 
 `kaal-testing/interfaces` exports `interfaces()`: plain data that declares the documents Testing produces, how to reach each,
 what each guarantees, what it never says and the facts a reader may take from it.
 Each declaration is proven on the shipped package by a Case.
-The record of observation carries a fingerprint for each Case.
+The record of observation carries a fingerprint for each Case: `{ file, assertions, count, scanner, coverage }`.
+A count is bounded by the scanner that made it. The one scanner, `javascript-node-assert@1`, reads `.mjs` files for `assert(...)` and `assert.<name>(...)` calls in the file itself. It does not recognise other assertion libraries, assertions in helper files, Cases that delegate judgement to an external program, or other languages. A `coverage` of `none-recognised` means the scanner found no call it recognises, which is not "no assertions"; `unsupported` means no scanner reads that file, and `assertions` and `count` are `null`. The scanners are declared in the `observation` entry of `interfaces()`.
+The record states two separate facts: `evidence.execution.complete` (every requested file ran to the end; `null` when the report cannot be read) and `evidence.intact` (the evidence is what was asked for and of what was examined). Neither is derived from the other. A Case is GREEN only if the evidence is intact and its file ran.
 
 `kaal-testing run` prints its report and then exits `0` when every test is GREEN and the execution is complete, `1` when a test is RED, `3` when nothing is RED but the run cannot be judged (an UNKNOWN test, or an incomplete execution such as a stopped file or a file with no test), and `2` for invalid input, with no report. `observe` and `observe-at` exit `0` whenever they wrote their record. No exit code says whether a result is acceptable.
 

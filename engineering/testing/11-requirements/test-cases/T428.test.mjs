@@ -25,7 +25,7 @@ export async function run() {
   const schemas = { 'run-report': 'kaal-testing/run-report@1', expectations: 'kaal-testing/expectations@1', observation: 'kaal-testing/observation@1', identity: null, exit: null };
   const sentences = (list) => Array.isArray(list) && list.length > 0 && list.every((s) => typeof s === 'string' && s.trim() !== '');
   for (const e of a.interfaces) {
-    assert.deepEqual(Object.keys(e).sort(), ['facts', 'guarantees', 'id', 'never', 'schema', 'via'], `${e.id} has another shape`);
+    assert.deepEqual(Object.keys(e).sort(), ['facts', 'guarantees', 'id', 'never', 'scanners', 'schema', 'via'], `${e.id} has another shape`);
     assert.equal(e.schema, schemas[e.id], `${e.id} names another schema`);
     assert.deepEqual(Object.keys(e.via).sort(), ['commands', 'exports'], `${e.id} has another via`);
     for (const x of e.via.exports) assert.match(x, /^kaal-testing\/[a-z-]+#[A-Za-z]+$/, `${e.id}: export ${x} is not <specifier>#<name>`);

@@ -72,9 +72,30 @@ export function assertionCalls(src) {
   code(0, n);
   return out;
 }
-export async function fingerprint(text) {
+/**
+ * The assertion scanners Testing has. A count is bounded by the scanner that made it: it says nothing about assertions the scanner does not recognise.
+ * A language with no scanner here has no assertions fingerprint and no count.
+ */
+export const SCANNERS = [
+  {
+    id: 'javascript-node-assert@1', language: 'javascript', extensions: ['.mjs'],
+    recognises: 'calls of assert(...) and assert.<name>(...) written in the Case file itself, as node:assert does',
+    doesNotRecognise: [
+      'other assertion libraries, such as expect, chai or the t.* assertions of a test runner',
+      'assertions made in an imported helper file',
+      'Cases that delegate the judgement to an external program or harness',
+      'any language other than JavaScript',
+    ],
+  },
+];
+const scannerFor = (file) => SCANNERS.find((s) => s.extensions.some((x) => file.endsWith(x)));
+
+/** { file, assertions, count, scanner, coverage }: coverage is `recognised` (count >= 1), `none-recognised` (the scanner read the file and found no call it recognises: not "no assertions") or `unsupported` (no scanner reads this file: assertions and count are null). */
+export async function fingerprint(text, file = 'case.mjs') {
+  const scanner = scannerFor(file);
+  if (!scanner) return { file: await sha(text), assertions: null, count: null, scanner: null, coverage: 'unsupported' };
   const calls = assertionCalls(text);
-  return { file: await sha(text), assertions: await sha(calls.join('\n')), count: calls.length };
+  return { file: await sha(text), assertions: await sha(calls.join('\n')), count: calls.length, scanner: scanner.id, coverage: calls.length > 0 ? 'recognised' : 'none-recognised' };
 }
 
 const strings = (text) => [...text.matchAll(/(['"])([^'"]*)\1/g)].map((m) => m[2]).filter(Boolean);
@@ -98,7 +119,7 @@ export async function collectCases(root) {
     const text = (await readFile(join(root, file))).toString('utf8');
     const { ids, tests } = readCase(text);
     if (ids.length === 0) findings.push({ kind: 'no-id', files: [file], detail: 'the file declares no export const id' });
-    else found.push({ id: ids[0], file, tests, parked: file.endsWith('.red.mjs'), fingerprint: await fingerprint(text) });
+    else found.push({ id: ids[0], file, tests, parked: file.endsWith('.red.mjs'), fingerprint: await fingerprint(text, file) });
   }
   const filesOf = new Map();
   for (const c of found) filesOf.set(c.id, [...(filesOf.get(c.id) ?? []), c.file]);

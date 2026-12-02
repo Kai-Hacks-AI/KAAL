@@ -42,7 +42,13 @@ export function assembleObservation({ report, requested, cases, findings = [], f
   if (integrity.length > 0) evidence.catalog.complete = false;
   const ran = Array.isArray(report?.execution?.files) ? report.execution.files : [];
   const problems = Array.isArray(report?.execution?.problems) ? report.execution.problems : [];
-  evidence.execution = { requested: [...new Set(requested)].sort(), ran, complete: integrity.length === 0 && report.execution.complete === true, problems };
+  // Two facts, each stated by itself. Execution: did every requested file run to the end (null when the report cannot be read).
+  // Intact: is the evidence what was asked for and of what was examined. Neither is derived from the other.
+  const readable = report?.schema === RUN && Array.isArray(report.execution?.files);
+  const named = readable && [...new Set(requested)].every((f) => report.execution.files.includes(f));
+  const complete = readable ? named && report.execution.complete === true : null;
+  evidence.execution = { requested: [...new Set(requested)].sort(), ran, complete, problems };
+  evidence.intact = integrity.length === 0;
   evidence.integrity = integrity;
   return { schema: SCHEMA, observed, evidence };
 }
