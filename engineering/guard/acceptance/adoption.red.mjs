@@ -1,4 +1,4 @@
-// Guard Cases (guard/T2176 to guard/T2181, guard/T2186 and guard/T2187): `kaal-guard guards` answers, from files and with
+// Guard Cases (guard/T2176 to guard/T2181, guard/T2186, guard/T2187 and guard/T2270 to guard/T2275): `kaal-guard guards` answers, from files and with
 // no network, what is delivered, which declarations exist, where each is referenced and what could not be read. RED until the DO.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PACKAGE = fileURLToPath(new URL("../../../packages/kaal-guard/", import.meta.url));
 const BIN = join(PACKAGE, "bin/kaal-guard.mjs");
@@ -134,5 +134,93 @@ describe("guard/T2187: the record is stable plain data", () => {
     assert.deepEqual(empty.record?.declarations, []);
     assert.deepEqual(empty.record?.undeclared, []);
     assert.deepEqual(empty.record?.unreadable, []);
+  });
+});
+
+const STATIONS = (check, stations) => JSON.stringify({ guards: [{ action: "run", check, stations }] });
+const ON = (check, trigger, station) => `name: ${check}\non: ${trigger}\njobs:\n  job:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npx --no kaal-guard run --check ${check}${station ? ` --station ${station}` : ""} --github\n`;
+const pairs = (list) => (list ?? []).map((p) => `${p.station}/${p.mechanism}`).sort();
+
+describe("guard/T2270: declared pairs are found or listed as not found", () => {
+  it("a pair a trigger references is found, one nothing references is in declaredNotFound", () => {
+    const root = tree({
+      "guard.json": ROOT_JSON,
+      "a/guard.json": STATIONS("A", { Integrating: ["ci", "cron"] }),
+      ".github/workflows/a.yml": ON("A", "pull_request", "Integrating"),
+    });
+    const r = guards(root);
+    assert.deepEqual(pairs(r.record?.declaredNotFound), ["Integrating/cron"]);
+    const found = r.record?.declarations?.[0]?.references?.map((x) => `${x.station}/${x.mechanism}`);
+    assert.deepEqual(found, ["Integrating/ci"]);
+  });
+});
+
+describe("guard/T2271: replay of C249 and C85, the DO merged before the PLAN amendment", () => {
+  it("shows (Integrating, queue) as declared and not found when only a pull_request workflow exists", () => {
+    const root = tree({
+      "guard.json": ROOT_JSON,
+      "packages/x/guard.json": STATIONS("case-discipline", { Integrating: ["ci", "queue"] }),
+      ".github/workflows/case.yml": ON("case-discipline", "pull_request", "Integrating"),
+    });
+    const r = guards(root);
+    assert.deepEqual(pairs(r.record?.declaredNotFound), ["Integrating/queue"]);
+    assert.deepEqual(r.record?.declarations?.[0]?.references?.map((x) => x.mechanism), ["ci"]);
+  });
+});
+
+describe("guard/T2272: replay of stacked delivery #3731", () => {
+  it("lists (Collecting, hook) while no hook is installed, and finds it once a hook runs kaal-guard", () => {
+    const files = { "guard.json": ROOT_JSON, "packages/x/guard.json": STATIONS("separate-plan-and-do", { Collecting: ["hook"] }) };
+    const before = guards(tree(files)).record;
+    assert.deepEqual(pairs(before?.declaredNotFound), ["Collecting/hook"]);
+    const after = guards(tree({ ...files, ".git/hooks/pre-push": "#!/bin/sh\nnpx --no kaal-guard run --hook --station Collecting\n" })).record;
+    assert.deepEqual(pairs(after?.declaredNotFound), []);
+    assert.deepEqual(after?.declarations?.[0]?.references?.map((x) => `${x.station}/${x.mechanism}`), ["Collecting/hook"]);
+  });
+});
+
+describe("guard/T2273: a reference with no declared pair is listed", () => {
+  it("lists an undeclared check and a declared check found at a mechanism it does not list, with no verdict word", () => {
+    const root = tree({
+      "guard.json": ROOT_JSON,
+      "a/guard.json": STATIONS("A", { Integrating: ["ci"] }),
+      ".github/workflows/a.yml": ON("A", "schedule:\n    - cron: '0 3 * * *'", "Integrating"),
+      ".github/workflows/stray.yml": ON("Stray", "pull_request", "Integrating"),
+    });
+    const r = guards(root);
+    const found = (r.record?.foundNotDeclared ?? []).map((x) => `${x.check}/${x.mechanism}`).sort();
+    assert.deepEqual(found, ["A/cron", "Stray/ci"]);
+    assert.doesNotMatch(JSON.stringify(r.record ?? {}).toLowerCase() + keys(r.record).join(" ").toLowerCase(), /wired|adopted|activated|protected/);
+  });
+});
+
+describe("guard/T2274: a station is credited only when the reference establishes it", () => {
+  it("the same pull_request workflow serves Collecting and Integrating, and a job with no --station credits nothing", () => {
+    const job = (name, station) => `  ${name}:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npx --no kaal-guard run --check Shared${station ? ` --station ${station}` : ""} --github\n`;
+    const workflow = `name: Shared\non: pull_request\njobs:\n${job("collect", "Collecting")}${job("integrate", "Integrating")}${job("bare")}`;
+    const root = tree({
+      "guard.json": ROOT_JSON,
+      "a/guard.json": STATIONS("Shared", { Collecting: ["ci"], Integrating: ["ci"], Promoting: ["ci"] }),
+      ".github/workflows/shared.yml": workflow,
+    });
+    const r = guards(root);
+    const found = (r.record?.declarations?.[0]?.references ?? []).filter((x) => x.station).map((x) => `${x.station}/${x.mechanism}`).sort();
+    assert.deepEqual(found, ["Collecting/ci", "Integrating/ci"]);
+    assert.deepEqual(pairs(r.record?.declaredNotFound), ["Promoting/ci"], "an unestablished job must not satisfy Promoting");
+    assert.deepEqual((r.record?.stationUnestablished ?? []).map((x) => x.job), ["bare"]);
+  });
+});
+
+describe("guard/T2275: one answer for agents on three surfaces", () => {
+  it("the command, the Skill script and the library function return the same record, and SKILL.md names the command", async () => {
+    const root = tree({ "guard.json": ROOT_JSON, "a/guard.json": DECLARES("X"), ".github/workflows/ci.yml": WORKFLOW("X") });
+    const command = guards(root).record;
+    const { NODE_TEST_CONTEXT, ...env } = process.env;
+    const script = JSON.parse(spawnSync(process.execPath, [SCRIPT, root], { encoding: "utf8", env }).stdout || "null");
+    assert.ok(command && script, "a surface returned nothing");
+    assert.deepEqual(script, command);
+    const { guards: fn } = await import(pathToFileURL(SCRIPT).href);
+    assert.deepEqual(JSON.parse(JSON.stringify(await fn(root))), command);
+    assert.match(readFileSync(join(PACKAGE, "skills/kaal-guard/SKILL.md"), "utf8"), /kaal-guard guards/);
   });
 });
