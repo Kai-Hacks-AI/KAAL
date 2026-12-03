@@ -39,6 +39,7 @@ export function observationOf(file) {
   if (typeof e.revision !== 'string' || e.revision === '' || typeof e.expectedRevision !== 'string' || e.expectedRevision === '' || e.revision !== e.expectedRevision) return { reason: "Testing's observation is not for this revision (revision and expectedRevision are absent or differ)" };
   // observation@2 (named, or shown by any of its facts) supports no PASS without explicit valid facts (release/C328): a missing or malformed fact is not a positive one.
   const v2 = file.schema === undefined ? OBSERVATION_2_FACTS.some((k) => k in e) || (e.execution && typeof e.execution === 'object' && ['requested', 'ran', 'problems'].some((k) => k in e.execution)) : /@2$/.test(file.schema);
+  if (typeof file.schema === 'string' && /@1$/.test(file.schema) && (OBSERVATION_2_FACTS.some((k) => k in e) || (e.execution && typeof e.execution === 'object' && ['requested', 'ran', 'problems'].some((k) => k in e.execution)))) return { reason: "Testing's observation names version 1 but holds version 2 facts: schema and evidence contradict each other, no evidence" };
   if (v2 && !(e.intact === true && Array.isArray(e.integrity) && e.integrity.length === 0)) return { reason: "Testing's observation@2 does not state positive integrity (intact is not true, or integrity is not an empty list): no evidence" };
   if (e.intact === false) return { reason: "Testing's observation is not intact (the evidence is not what was asked for, or not of what was examined): no evidence" };
   const c = e.catalog;

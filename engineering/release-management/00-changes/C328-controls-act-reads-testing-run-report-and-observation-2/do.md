@@ -9,6 +9,8 @@ PLAN: #3747 (merged, CPO-approved on its amended order). This DO is step (a) onl
 - Residual: a record with no schema and no @2 fact at all is the legacy @1 form and is read as @1. The WIRE (step b) must pass `--schema` so a schema-less @2 cannot arise; until then the reader cannot tell it from @1.
 - Cases T2267, T2268, T2269 (those the PLAN's drafts named for the readers). T2266, the run step's exit handling, belongs to the workflow WIRE and is not delivered here.
 
+- A record that names observation@1 but holds any observation@2 fact is a contradiction: no evidence (UNKNOWN), never the weaker legacy reading (T2345, PLAN amendment #3766). The later WIRE must propagate the schema explicitly with `--schema` from Testing's own record.
+
 ## What this keeps
 RED execution is distinct from invalid or missing evidence; UNKNOWN stays UNKNOWN; nothing becomes PASS or verified empty. Observation@1 still reads exactly as before (T2268), so these readers can be promoted before Testing C85.
 
