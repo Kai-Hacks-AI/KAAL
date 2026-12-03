@@ -7,10 +7,10 @@ export const tests = ['change/G30'];
 export const closes = ['change/G30'];
 export const title = 'a closed Change is cold: its judgment applies to nothing and says closed, nothing to run';
 export function run() {
-  const r = judgeClosure({ base: { hasAct: true }, head: { hasAct: true } });
+  const r = judgeClosure({ folder: { names: ['C1.md', 'act.md'] } });
   assert.equal(r.verdict, 'PASS');
   assert.equal(r.applies, false);
   assert.ok(r.message.includes('closed, nothing to run'));
-  for (const s of [[false, false], [false, true]]) assert.equal(judgeClosure({ base: { hasAct: s[0] }, head: { hasAct: s[1] } }).applies, true);
+  assert.equal(judgeClosure({ folder: { names: ['C1.md'] } }).applies, true);
 }
 test(id, () => run());
