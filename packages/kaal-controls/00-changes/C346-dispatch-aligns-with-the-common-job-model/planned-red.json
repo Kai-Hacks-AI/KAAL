@@ -1,0 +1,25 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F314-dispatch-decides-from-a-job-run/T2347.test.mjs",
+      "reference": "controls/C346"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F314-dispatch-decides-from-a-job-run/T2348.test.mjs",
+      "reference": "controls/C346"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F314-dispatch-decides-from-a-job-run/T2349.test.mjs",
+      "reference": "controls/C346"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F315-dispatch-supplies-a-standard-template/T2350.test.mjs",
+      "reference": "controls/C346"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F315-dispatch-supplies-a-standard-template/T2351.test.mjs",
+      "reference": "controls/C346"
+    }
+  ]
+}
