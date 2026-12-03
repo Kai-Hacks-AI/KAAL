@@ -9,7 +9,7 @@ export const title = 'planned-red: an ACT with a non-empty list is open-entry an
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   assert.equal(judgePlannedRed({ phase: 'ACT', before: s([]), after: s([]) }).verdict, 'PASS');
   assert.equal(judgePlannedRed({ phase: 'ACT', before: null, after: null }).verdict, 'PASS');
   const r = judgePlannedRed({ phase: 'ACT', before: s([e(1)]), after: s([e(1)]) });

@@ -9,7 +9,7 @@ export const title = 'planned-red: a commit that changes more than one entry is 
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   const ok = judgeSteps({ phase: 'PLAN', steps: [s([e(1)]), s([e(1), e(2)])], before: null });
   assert.equal(ok.verdict, 'PASS');
   const bad = judgeSteps({ phase: 'PLAN', steps: [s([e(1), e(2)])], before: null });

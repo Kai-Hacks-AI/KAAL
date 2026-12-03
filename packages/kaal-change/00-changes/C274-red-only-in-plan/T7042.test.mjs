@@ -6,7 +6,7 @@ export const id = 'change/T7042';
 export const tests = ['change/G26'];
 export const closes = ['change/G26'];
 export const title = 'red added: removal, no change and an empty file are not findings in any phase';
-const KINDS = { planned: 'kaal-change/planned-red@1' };
+const KINDS = { planned: 'kaal-controls/red-list@1' };
 const list = (kind, ids = []) => ({ schema: KINDS[kind], entries: ids.map((i) => ({ id: `test/cases.test.mjs > Cases > change/T${i}`, reference: 'change/C274' })) });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {

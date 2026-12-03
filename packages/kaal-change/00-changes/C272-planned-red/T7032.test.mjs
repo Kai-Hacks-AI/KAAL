@@ -9,7 +9,7 @@ export const title = 'planned-red: an abandoned Change may empty the list in one
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   const before = s([e(1), e(2), e(3)]);
   assert.equal(judgePlannedRed({ phase: 'DO', before, after: s([]), abandoned: true }).verdict, 'PASS');
   assert.equal(judgeSteps({ phase: 'DO', before, steps: [s([])], abandoned: true }).verdict, 'PASS');

@@ -9,7 +9,7 @@ export const title = 'planned-red: a Hotfix, WIRE, Promotion or SYNC that change
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   for (const phase of ['HOTFIX', 'WIRE', 'PROMOTION', 'SYNC']) {
     assert.equal(judgePlannedRed({ phase, before: s([e(1)]), after: s([e(1)]) }).verdict, 'PASS');
     assert.equal(judgePlannedRed({ phase, before: null, after: null }).verdict, 'PASS');

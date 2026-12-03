@@ -1,7 +1,7 @@
 // change/verify Red Added (change/CTL14, change/F116 to F119): a pure judge of what a phase did to the planned-red list of a Change.
 // It judges when an allowed RED may be added. Removal and no change are not judged here; the generic ratchet and C272 judge them.
 const KIND = 'planned';
-const SCHEMA = 'kaal-change/planned-red@1';
+const SCHEMA = 'kaal-controls/red-list@1';
 const PLAN = new Set(['PLAN', 'PLAN-amendment']);
 const PHASES = new Set([...PLAN, 'DO', 'ACT', 'HOTFIX', 'WIRE', 'PROMOTION', 'SYNC']);
 const unknown = (cause) => ({ verdict: 'UNKNOWN', applies: true, findings: [], message: `verify Red Added: unknown, ${cause}` });

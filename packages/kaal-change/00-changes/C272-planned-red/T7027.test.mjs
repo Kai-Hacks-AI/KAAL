@@ -9,7 +9,7 @@ export const title = 'planned-red: a PLAN and a PLAN amendment add or add nothin
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   for (const phase of ['PLAN', 'PLAN-amendment']) {
     assert.equal(judgePlannedRed({ phase, before: s([e(1)]), after: s([e(1), e(2)]) }).verdict, 'PASS');
     assert.deepEqual(kinds(judgePlannedRed({ phase, before: s([e(1), e(2)]), after: s([e(1)]) })), ['removed-entry']);
