@@ -6,7 +6,7 @@ export const id = 'change/T7043';
 export const tests = ['change/G26'];
 export const closes = ['change/G26'];
 export const title = 'red added: a kind that is not owned by Change, a phase not known, or a list not valid is UNKNOWN naming the cause';
-const KINDS = { planned: 'kaal-change/planned-red@1' };
+const KINDS = { planned: 'kaal-controls/red-list@1' };
 const list = (kind, ids = []) => ({ schema: KINDS[kind], entries: ids.map((i) => ({ id: `test/cases.test.mjs > Cases > change/T${i}`, reference: 'change/C274' })) });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
