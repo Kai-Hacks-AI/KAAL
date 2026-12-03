@@ -1,17 +1,4 @@
 {
   "schema": "kaal-change/planned-red@1",
-  "entries": [
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F260-the-red-list-is-checked/T2285.test.mjs",
-      "reference": "controls/C331"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F260-the-red-list-is-checked/T2286.test.mjs",
-      "reference": "controls/C331"
-    },
-    {
-      "id": "test/cases.test.mjs > Cases > 02-requirements/F260-the-red-list-is-checked/T2287.test.mjs",
-      "reference": "controls/C331"
-    }
-  ]
+  "entries": []
 }

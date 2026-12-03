@@ -17,3 +17,7 @@ Defect's adoption feedback on `readRedList` (observed by Defect, relayed 2 and 3
 ## Not here
 
 Reading a file, interpreting a reference, who may add to a list, Defect C2's own DO and Engineering's composition. Defect C2 DO starts when this DO is on main.
+
+## Done (DO)
+
+`readRedList` now returns `entries` (validated `{ id, reference }`, in order) beside `ids`; UNKNOWN returns none. T2285 to T2287 are GREEN and `planned-red.json` is empty. Package suite 149 of 149. Defect C2 DO can start once C331 is on `main`.

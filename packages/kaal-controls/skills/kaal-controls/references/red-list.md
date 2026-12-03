@@ -31,3 +31,5 @@ Controls imports nothing and reads no list file. Whoever composes the run reads 
 
 - `PASS` with the ids in order. A well formed list with no entries is a verified empty list: `PASS` with no ids.
 - `UNKNOWN` with the cause and no ids, for another schema (a list of a different name is never read as this one), a missing or malformed `entries`, an entry without an `id` or a `reference`, a repeated `id`, or text that is not JSON. UNKNOWN is never an empty list: a caller must not hand an UNKNOWN answer to the judge as an empty baseline.
+
+The answer also holds `entries`: the validated `{ id, reference }` of each entry, in order, new objects, with the reference exactly as the list gave it. The reader never reads, trims or interprets a reference, and an UNKNOWN answer has no entries as it has no ids. A consumer that needs a reference reads the reference from this answer and neither reads the document again nor validates it again.
