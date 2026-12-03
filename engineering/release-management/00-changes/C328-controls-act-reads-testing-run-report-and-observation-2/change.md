@@ -20,10 +20,13 @@ Hold Act still answers UNKNOWN whenever the report is missing, not well formed, 
 
 ## Cases (drafts, RED today)
 - T2266: the run step continues with the report on exit 1 and exit 3 **only for a valid report**, and fails on exit 2, any other exit code, a crash, and a missing, empty or malformed report, including one that names other files than asked for (a fixture shell run of the step's logic, with the old and the new Testing's exit codes).
-- T2267: the assembler returns Testing's observation unchanged for a well-formed `observation@2`, and answers UNKNOWN for `evidence.intact: false`.
-- T2268: both `observation@1` and `observation@2` are accepted by the reader until retirement; an unknown schema is UNKNOWN.
-- T2269: hold Act reads `execution.complete` as execution only: a complete execution with `intact: false` is UNKNOWN, a RED run with a complete report is a verdict about the Cases, not an absence of evidence.
+- T2267: the assembler carries Testing's observation schema (`kaal-testing/observation@2`) on to the file hold Act reads: an explicit `--schema` wins, otherwise a record that holds any observation@2 fact (`intact`, `integrity`, `execution.requested`, `ran` or `problems`) is stamped @2, so the schema-less assembler path never turns an @2 record into a legacy @1 one. The report checks stay unchanged.
+- T2268: the reader accepts both `observation@1` and `observation@2` until retirement; an unknown schema is no evidence (UNKNOWN). A file with no schema and none of the @2 facts is the legacy @1 form, read as before.
+- T2269: **`observation@2` supports no PASS without explicit valid facts** (CPO, 3 Dec: missing integrity evidence is not positive integrity evidence). Integrity is positive only when `evidence.intact` is exactly `true` and `evidence.integrity` is an empty list: `false`, missing, non-boolean or malformed `intact`, or a missing, non-list or non-empty `integrity`, is no evidence (UNKNOWN, a RED included). Execution is complete only when `evidence.execution.complete` is exactly `true`: `false`, missing or malformed leaves a RED standing (RED execution is evidence) but no PASS may rest on it. `observation@1` reads as before and is not made stricter or looser; its compatibility never lends @2 any leniency. A complete execution never stands for integrity.
 Ids as assigned by Core (T2266 to T2269); provisional until the DO.
 
 ## Not in this Change
 No DO, no WIRE (the live workflow stays as it is), no flag change, no activation, no change to Testing's or Engineering's files, no ruleset or permission change. C85's promotion order is the Owner's.
+
+## Amendment (3 Dec, CPO review of the DO #3761)
+T2267 to T2269 are narrowed as above before the DO changes them: observation@2 needs explicit valid integrity and execution-completeness facts; missing or malformed facts are not positive evidence; the assembler carries the schema. The ids stay. No WIRE, no workflow change, no promotion.
