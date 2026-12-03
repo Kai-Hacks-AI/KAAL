@@ -7,6 +7,9 @@
   "bin": {
     "kaal-packages": "skills/kaal-packages/scripts/kaal-packages.mjs"
   },
+  "exports": {
+    "./publishing-config": "./skills/kaal-packages/scripts/publishing-config.mjs"
+  },
   "files": ["AGENTS.md", "skills/"],
   "engines": {
     "node": ">=24"

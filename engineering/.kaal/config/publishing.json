@@ -1,0 +1,6 @@
+{
+  "repository": "Kai-Hacks-AI/KAAL",
+  "registry": "https://registry.npmjs.org/",
+  "releaseTagPattern": "refs/tags/@kaihacksai/kaal-*@*",
+  "prereleaseDistTag": "next"
+}
