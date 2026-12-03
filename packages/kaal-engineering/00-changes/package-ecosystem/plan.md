@@ -12,7 +12,9 @@ Core owns `kaal`. Engineering currently invokes legacy `@kaihacksai/kaal-guard` 
 | `@kaihacksai/kaal-controls` | Evaluate compliance | Execute one control that can call a test | `.kaal/controls/` | Install alone and propagate a fixture test's verdict through a fixture control |
 | `@kaihacksai/kaal-guards` | Apply a configured control at an enforcement surface | Load one control from `.kaal/config/guard.json` and propagate its verdict | `.kaal/guards/` and consumer-owned configuration | Install alone and observe pass, fail and missing or invalid configuration using a fixture control |
 
-All three npm identities start at `0.0.1-rc.0` for this release. Each includes the minimum Why, What, Where, a package verification Case, AGENTS.md, SKILL.md, one operational executable and an explicit npm manifest. Each artifact installs and verifies independently. The packages declare zero dependencies on one another. Keep the existing private Controls workspace and its behavior available. Before DO, validate the artifact boundary for the already-used scoped Controls identity and the path by which its current callers retain the same resolution. Shipping a second workspace with the same npm identity or silently moving existing callers would not meet that requirement.
+Use one package cycle at a time: **Tests first**, then **Controls**, then **Guards and Engineering's composed check**. For each package, approve its narrow PLAN, implement and verify an independent packed install, review the evidence, and record in ACT what to keep, simplify or change before starting the next package. Only Tests enters DO after the first approval. Cross-package composition is exercised once all three have passed their own checks. Package trials can use local tarballs and need no registry publication.
+
+All three npm identities start at `0.0.1-rc.0` for this release. Each includes the minimum Why, What, Where, a package verification Case, AGENTS.md, SKILL.md, one operational executable and an explicit npm manifest. Each artifact installs and verifies independently. The packages declare zero dependencies on one another. For Controls, propose using the same workspace and npm identity. Preserve its internal paths, existing callers and required workspace checks. Its own PLAN must explicitly revise the Cases that pin privacy and version if the RC is made publishable. Keep the packed payload to the files the minimal contract and existing shipped behavior require. Leave source code in place for existing repository callers.
 
 ### Commands and Core challenge
 
@@ -32,7 +34,7 @@ KHAI-CVI provides the distribution precedent: scoped standalone npm identity, ex
 
 ## Verified by
 
-The parked baseline Case beside this PLAN is intentionally RED against the current tree. DO must additionally prove fresh packed consumption, independent and repeatable init, unchanged legacy behavior, and the composed verdict tests above. Review observed results before ACT. Record fulfillment, gaps and learning in ACT before any promotion request.
+The parked baseline Case beside this PLAN is intentionally RED against the current tree. DO must additionally prove fresh packed consumption, independent and repeatable init, unchanged legacy behavior, and the composed verdict tests above. Review each package's observed results before its ACT. Use those findings to shape the next package PLAN. Treat this umbrella PLAN as the sequence and end-to-end acceptance target.
 
 ## Validated by
 
