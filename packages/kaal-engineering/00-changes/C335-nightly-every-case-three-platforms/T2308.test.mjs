@@ -1,10 +1,10 @@
-// Case engineering/T2295 tests: engineering/F280
+// Case engineering/T2308 tests: engineering/F280
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const repo = new URL(import.meta.url).pathname.split('/packages/')[0];
 const TEMPLATE = join(repo, 'engineering/release-management/05-src/wiring/workflows/nightly-cases.yml');
-export const id = 'engineering/T2295';
+export const id = 'engineering/T2308';
 export const tests = ['engineering/F280'];
 export const title = 'the nightly workflow template runs on schedule and manual dispatch only, over exactly three platforms, with read-only contents and no secret, and is not installed under .github/workflows';
 export async function run() {

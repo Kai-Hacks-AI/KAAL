@@ -1,10 +1,10 @@
-// Case engineering/T2294 tests: engineering/F280
+// Case engineering/T2307 tests: engineering/F280
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 const repo = new URL(import.meta.url).pathname.split('/packages/')[0];
 const COVERAGE = join(repo, 'engineering/lanes/coverage.mjs');
-export const id = 'engineering/T2294';
+export const id = 'engineering/T2307';
 export const tests = ['engineering/F280'];
 export const title = 'coverage is UNKNOWN for a platform with no observation, a missing Case or a skipped Case, PASS only when every Case has a GREEN or RED result on all three platforms, and RED is reported as a signal';
 export async function run() {

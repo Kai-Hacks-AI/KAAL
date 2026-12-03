@@ -1,11 +1,11 @@
-// Case engineering/T2293 tests: engineering/F280
+// Case engineering/T2306 tests: engineering/F280
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 const repo = new URL(import.meta.url).pathname.split('/packages/')[0];
 const CATALOG = join(repo, 'engineering/lanes/catalog.mjs');
-export const id = 'engineering/T2293';
+export const id = 'engineering/T2306';
 export const tests = ['engineering/F280'];
 export const title = 'the catalog lists every Case file of every capability, including packages that no workspace runs, marks the parked ones and names a Case file that cannot be read';
 export async function run() {

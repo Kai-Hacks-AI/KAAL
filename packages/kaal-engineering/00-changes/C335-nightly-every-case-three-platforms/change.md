@@ -1,4 +1,4 @@
-# C333 change
+# C335 change
 
 PLAN only. No DO and no activation: a workflow placed under `.github/workflows/` is active, so activation is a separate WIRE with its own Owner go. The DO places the workflow only as a template beside the other wiring templates.
 
@@ -17,9 +17,9 @@ PLAN only. No DO and no activation: a workflow placed under `.github/workflows/`
 
 ## Cases (permanent `.test.mjs` in this folder, planned RED until the DO; not executed by CI today, see C329)
 
-- T2293: `catalog.mjs` lists every Case file of every capability, including those under `packages/kaal-engineering`, with parked ones marked, and names a Case file that cannot be read.
-- T2294: `coverage.mjs` answers UNKNOWN for a platform with no observation, a missing Case or a skipped Case, PASS only when every Case has a GREEN or RED result on all three platforms, and reports RED as a signal.
-- T2295: the workflow template exists, runs on schedule and manual dispatch only, over exactly the three platforms, with read-only contents permission and no secret, and is not under `.github/workflows/`.
+- T2306: `catalog.mjs` lists every Case file of every capability, including those under `packages/kaal-engineering`, with parked ones marked, and names a Case file that cannot be read.
+- T2307: `coverage.mjs` answers UNKNOWN for a platform with no observation, a missing Case or a skipped Case, PASS only when every Case has a GREEN or RED result on all three platforms, and reports RED as a signal.
+- T2308: the workflow template exists, runs on schedule and manual dispatch only, over exactly the three platforms, with read-only contents permission and no secret, and is not under `.github/workflows/`.
 
 ## Not in this Change
 
