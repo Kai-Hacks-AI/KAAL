@@ -16,10 +16,10 @@ Owner (3 Dec, CPO handover 10, sections 0.3 and 1.3.1, direction on #3706): Cont
 - Three things stay apart (CPO, #3763): detective judgement of equivalent completed Work, supplied here; preventive execution or effect guarantees, not supplied or claimed here, mechanism left to the CTO; and idempotent Report recording, which does not by itself prevent duplicate execution or effects. None guarantees another.
 - Services means reusable functionality of any kind, online or offline. The responsibilities of the Service Actor (provisioning, maintenance, decommissioning) are not decided here.
 
-## Open for the CPO and CTO
+## Decided and open
 
-1. The format fixes only the container (one JSON Job Report per line). If a different container is preferred, or none until Hosting offers one, F306 is amended before the DO.
-2. A search of `kaal-hosting` finds no existing idempotent-recording mechanic. Whether one exists elsewhere, or Hosting needs its own PLAN, is the CTO's call; this PLAN builds and assumes none.
+1. Decided (CTO, 3 Dec): one JSON line per Report stays the Report's on-disk format, and `parseLedger` and `formatReport` are Controls' contract. Recording mechanics belong to Hosting's planned `recordOnce`: one file per idempotency key, each file one Report line. The ledger is the set of Reports of a Job Definition, read through `parseLedger`. There is no append store. Controls reads and never records.
+2. Open: the technical realization of `recordOnce` and of any preventive execution or effect guarantee is the CTO's; this PLAN builds and assumes neither.
 3. The DO needs `lib/job.mjs` of C303 on main (the library builds on it). The PLAN itself does not; its Cases are RED either way until the DO.
 
 ## Not here
