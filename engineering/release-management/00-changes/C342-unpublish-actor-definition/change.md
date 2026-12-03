@@ -23,6 +23,9 @@ Handover 11, 1.3.3.2. This defines **Unpublish**. Proposed purpose, not final: *
 ## Open for review
 Whether moving a dist-tag is Unpublish (withdrawing availability) or Service (maintaining intended operation): proposed as Unpublish when it removes availability and Service when it repairs it. Whether form (4) is ever an Actor action.
 
+## Template shape (Controls C340, #3775) and conformance
+Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. For this Actor the roles are: target observed as published, Owner approval naming target and form, registry rule for the form (all required); dependents known (required for registry removal, optional for deprecate); extra Controls may be added. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report must hold the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect.
+
 ## Cases (drafts, RED today)
 - T2333: the Unpublish definition lists exactly the permitted forms and no other, and names the Owner as the only authority for each.
 - T2334: the definition shares no credential, Template or Control Set with Publish, and names that the Publisher App holds no Unpublish authority.
