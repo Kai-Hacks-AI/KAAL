@@ -2,6 +2,7 @@
   "name": "@kaihacksai/kaal-tests",
   "version": "0.0.1-rc.0",
   "description": "Install and run one consumer-provided test.",
+  "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
