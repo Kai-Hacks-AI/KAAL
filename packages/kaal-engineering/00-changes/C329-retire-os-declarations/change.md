@@ -23,7 +23,18 @@ PLAN only. No DO, no Wiring, no workflow, ruleset or flag change, and no retirem
 - T2277: no Hosting test file carries an `os-need` header line.
 - T2278: the execution plan exists with exactly the three platforms and `scope: every-case`, and names no file.
 
-They sit in this Change's folder. The required Engineering check walks the package and runs them, so this PLAN's PR is red by design until the ART-aware check of the transition (C324, #3731) exists; the PR is not to merge before that.
+They sit in this Change's folder.
+
+## What executed, and why the workflows were GREEN (verified 3 Dec on head 3e8aae7a)
+
+The first version of this PLAN said the required Engineering check would run these Cases and go red. That was an assumption and it was wrong. `packages/kaal-engineering` is not in the root `workspaces`, so the Workspaces lane does not run it, and the Engineering job runs `engineering/cases/cases.test.mjs`, which scans only `engineering/<scope>/0n-*/`. The job logs of that head contain no T2276, T2277 or T2278. They were not executed, so the GREEN workflows say nothing about them. Run by hand (outside CI) T2276 to T2278 are RED as designed. The same holds for the 89 `.test.mjs` Cases under `packages/kaal-engineering`.
+
+Unexpected GREEN, by the Owner's table: the cause is the last row, **Case not executed**. The improvement is to correct execution and observation, not to manufacture a RED and not to change a Case. It belongs to the nightly execution Change (C333) and to the ART-aware check; this Change adds no workflow.
+
+## Declared execution plan versus observed execution
+
+- **Declared:** `engineering/lanes/execution-plan.json` (T2278) says what Engineering intends: the three platforms and the scope every Case. It is a declaration and proves nothing about what ran.
+- **Observed:** what Testing observed per platform: every Case that ran, and every RED, skipped and missing result. Acceptance of "every Case runs on every platform" rests on that observation, never on the plan. A platform with no observation, or a Case with no result on a platform, is UNKNOWN. This is pinned by C333's coverage Cases, not here.
 
 ## Not in this Change
 
