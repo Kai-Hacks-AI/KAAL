@@ -1,0 +1,16 @@
+// Case release/T2268 tests: release/C328. The reader accepts both observation schemas until retirement and refuses any other.
+import assert from 'node:assert/strict';
+import { observationOf } from '../../05-src/phase/lib/cases-green.mjs';
+export const id = 'release/T2268';
+export const tests = ['release/C328'];
+export const title = 'hold Act reads observation@1 and observation@2 alike, a file naming another schema is read as no evidence, and a file naming none is read as before';
+export async function run() {
+  const evidence = { revision: 'r1', expectedRevision: 'r1', catalog: { complete: true } };
+  const observed = { 'release/T1': 'GREEN' };
+  assert.deepEqual(observationOf({ observed, evidence }), { observed }, 'a file with no schema field (what the assembler writes) is read as before');
+  assert.deepEqual(observationOf({ schema: 'kaal-testing/observation@1', observed, evidence }), { observed }, 'observation@1 is read');
+  assert.deepEqual(observationOf({ schema: 'kaal-testing/observation@2', observed, evidence: { ...evidence, intact: true } }), { observed }, 'observation@2 is read');
+  const other = observationOf({ schema: 'kaal-testing/observation@3', observed, evidence });
+  assert.ok(other.reason && !other.observed, 'an unknown schema is UNKNOWN, never read');
+  assert.ok(observationOf(undefined).reason, 'no file is still not available');
+}
