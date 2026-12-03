@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
+import { pack } from './pack.mjs';
 
 function checkContents(manifest, files, findings) {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -53,12 +54,7 @@ async function saveSelection(directory, manifestBytes, paths, result) {
   }
 }
 
-async function pick(args) {
-  const [command, candidate] = args;
-  if (command !== 'pick' || !candidate || args.length !== 2) {
-    console.error('Usage: kaal-packages pick <package-dir>');
-    return 2;
-  }
+async function pick(candidate) {
   const directory = resolve(candidate);
   const manifestBytes = readFileSync(join(directory, 'package.json'));
   const manifest = JSON.parse(manifestBytes);
@@ -85,9 +81,22 @@ async function pick(args) {
   return findings.length ? 1 : 0;
 }
 
+async function main(args) {
+  const [command, target] = args;
+  if (args.length === 2 && target) {
+    if (command === 'pick') return pick(target);
+    if (command === 'pack') {
+      console.log(JSON.stringify(await pack(target), null, 2));
+      return 0;
+    }
+  }
+  console.error('Usage: kaal-packages pick <package-dir> | kaal-packages pack <pick.json>');
+  return 2;
+}
+
 try {
-  process.exitCode = await pick(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
-  console.error(`Cannot pick: ${error.message}`);
+  console.error(`KAAL PACKAGES: ${error.message}`);
   process.exitCode = 2;
 }
