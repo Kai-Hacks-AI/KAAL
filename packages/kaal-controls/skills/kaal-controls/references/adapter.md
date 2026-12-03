@@ -32,6 +32,8 @@ The adapter shows execution only. `executed` answers true or null, never false. 
 
 The route a change takes to merge is judged by `judgeMergeRoute`: see `merge-route.md`.
 
+The Actors share one Job model (Template, Definition, Run, Report): see `job.md`.
+
 A control is proven advisory before it blocks: see `soak.md`.
 
 The handover of Work by an actor, and the Controls that guard it: see `dispatch.md`.
