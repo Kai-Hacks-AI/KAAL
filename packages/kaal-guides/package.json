@@ -7,7 +7,12 @@
   "bin": {
     "kaal-guides": "skills/kaal-guides/scripts/kaal-guides.mjs"
   },
-  "files": ["AGENTS.md", "skills/"],
+  "files": [
+    "AGENTS.md",
+    "skills/kaal-guides/SKILL.md",
+    "skills/kaal-guides/references/",
+    "skills/kaal-guides/scripts/"
+  ],
   "engines": {
     "node": ">=24"
   }
