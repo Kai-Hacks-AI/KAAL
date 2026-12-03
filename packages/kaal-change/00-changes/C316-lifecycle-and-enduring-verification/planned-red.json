@@ -1,0 +1,49 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2195.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2196.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2197.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2198.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2199.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2204.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2205.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2206.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2207.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2208.test.mjs",
+      "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2288.test.mjs",
+      "reference": "change/C316"
+    }
+  ]
+}
