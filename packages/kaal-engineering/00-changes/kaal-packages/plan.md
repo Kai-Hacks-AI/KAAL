@@ -6,7 +6,7 @@ Enable KAAL capabilities to be distributed and consumed independently. Reuse the
 
 ## What
 
-`@kaihacksai/kaal-packages@0.0.1-rc.0` is standalone, with no dependencies on other KAAL packages. One command packs one npm-ready capability into a tarball for npmjs, the first distribution channel. Release Management retains publication authority.
+`@kaihacksai/kaal-packages@0.0.1-rc.0` is a private, standalone package (`"private": true`) with no dependencies on other KAAL packages. One command packs one npm-ready capability into a tarball. npmjs is the first distribution channel for the artifacts it prepares. Release Management retains publication authority.
 
 ## Where
 
@@ -14,4 +14,4 @@ Enable KAAL capabilities to be distributed and consumed independently. Reuse the
 
 ## Test Case
 
-Install `kaal-packages` alone in a clean environment. Follow its skill to pack the `kaal-tests` source. Install that exact tarball alone in a second clean consumer, run `kaal-tests init`, and follow its skill to run one consumer test and see the result.
+Install the `kaal-packages` tarball locally in a clean environment. Follow its skill to pack the `kaal-tests` source. Install that exact tarball alone in a second clean consumer, run `kaal-tests init`, and follow its skill to run one consumer test and see the result.
