@@ -18,6 +18,11 @@ export async function run() {
   assert.equal(judgeRunLedger({ run: mk('dispatch', { id: 'again' }), reports: ledger }).verdict, 'FAIL');
   assert.equal(judgeRunLedger({ run: mk('inspect'), reports: ledger }).verdict, 'PASS', 'a Report of another Definition is no Report of this one');
   assert.equal(judgeRunLedger({ run: mk('approve', { parameters: 'g2' }), reports: ledger }).verdict, 'PASS', 'a new generation is another Run');
+  for (const name of ['approve', 'inspect', 'dispatch', 'publish', 'some-other-actor']) {
+    const r = judgeRunLedger({ run: mk(name, { id: 'again' }), reports: [done(mk(name))] });
+    assert.equal(r.verdict, 'FAIL', `the judgement depends on the Definition named ${name}`);
+    assert.equal(judgeRunLedger({ run: mk(name), reports: [] }).verdict, 'PASS');
+  }
   const noisy = judgeRunLedger({ run: mk('inspect'), reports: ledger, policy: { permitted: [] }, target: 'x', strategy: 'inspect' });
   assert.equal(noisy.verdict, 'PASS', 'a field the module does not know is ignored');
 }
