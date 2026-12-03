@@ -8,6 +8,8 @@ A Case can be red on purpose, and a Case can be red because of a defect that nob
 - **Reduce** (preventive, at the run). Risk: the accepted list grows, or keeps an id that is resolved. Evidence: the observed Cases, the list and the last accepted list. Verdict: from `judgeRedRatchet`, described in `red-cases.md`; a red that is not listed, a listed Case that is green and a list that grew each block. This Control is not repeated for Accept, and Accept does not judge the observed run.
 - **Terminate** (preventive, at the end of the scope). Risk: a red is left outstanding when the scope is closed. Evidence: whether the run was complete, and the observed Cases of the scope. Verdict: from `judgeTerminated`, PASS when the run is complete and no Case in scope is red, FAIL with `outstanding-red` listing them, UNKNOWN when the run is incomplete, malformed or observed nothing. An empty scope is never a verified empty one.
 
+The three Controls judge: each gives a verdict and blocks nothing itself. Whether a verdict prevents anything depends on what the consumer configures and wires to act on it, and where that wiring is enforced. Until then the Control is declared and judged, and what it prevents is unobserved.
+
 You hand over plain ids and facts. The authorization fact is one answer for the whole list, true only when you know the list may grow now, and the library never reads a record to find it.
 
 ## Kinds of red
