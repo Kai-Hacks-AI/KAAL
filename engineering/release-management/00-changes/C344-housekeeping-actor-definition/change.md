@@ -22,6 +22,9 @@ Handover 11, 1.3.3.4. This defines **Housekeeping**. Proposed purpose, not final
 ## Open for review
 Which residue classes the Owner would ever pre-authorize; whether `housekeeping-identify` belongs to Controls' strategy library as a generic residue judge or stays Release's consumer content.
 
+## Template shape (Controls C340, #3775) and conformance
+Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. For this Actor the roles are: candidate of a named class, settled evidence, no reference as evidence or unfinished work, approved set equals acted set (required for remove; identify needs the first three); extra Controls may be added. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report must hold the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect.
+
 ## Cases (drafts, RED today)
 - T2339: the Housekeeping definition states its purpose and that residue is judged from semantic evidence, with UNKNOWN never counted as residue.
 - T2340: it states it has no authority over release tags or published versions, and that the Guard pre-push hook is not this Actor.
