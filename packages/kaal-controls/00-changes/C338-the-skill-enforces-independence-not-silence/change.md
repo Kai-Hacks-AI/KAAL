@@ -7,14 +7,14 @@ T777 (controls/F21, N8) fails a published Skill file that contains `engineering/
 ## PLAN
 
 1. Record I83, F311, A249 and Cases T2317 and T2318, plain `.test.mjs`, RED now (each fails by assertion).
-   - T2317: `references/with-other-products.md` has the sections Complementary value (optional, naming the complementing products), How to use it and Running alone (complete, nothing else needed), and names no product as required.
+   - T2317: `SKILL.md` points to `references/with-other-products.md`, which has the sections Complementary value (optional, naming the complementing products), How to use it and Running alone (complete, nothing else needed), and names no product as required.
    - T2318: T777's scan no longer prohibits the word KAAL and still refuses a repository path and a dependency beyond Foundation and Hosting.
    - Run GREEN against a scratch DO (the reference and one edit of T777: the word leaves the pattern, and its message says "path or a scope") with the package suite (183 of 183). Six mutants are each caught: no Running alone section, no product named, a product required, the word banned again, the dependency rule dropped, the path rule dropped.
 2. `planned-red.json` lists T2317 and T2318. No script, workflow, flag, ruleset or wiring change in the PLAN.
 
 ## The DO
 
-Waits for core/C337 on main. Then: `references/with-other-products.md`, and the one edit of T777 (the Case is amended with its requirement, as this PLAN states). Entries leave `planned-red.json` as each Case turns GREEN.
+Waits for core/C337 on main. Then: `references/with-other-products.md`, one four-word pointer line at the end of the `SKILL.md` index, and the one edit of T777 (the Case is amended with its requirement, as this PLAN states). Entries leave `planned-red.json` as each Case turns GREEN.
 
 ## Not here
 
