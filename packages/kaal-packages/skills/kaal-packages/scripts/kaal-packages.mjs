@@ -1,35 +1,8 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-
-function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
-  if (result.error) throw result.error;
-  return result;
-}
-
-function source(directory, supplied, findings) {
-  const head = run('git', ['rev-parse', '--verify', 'HEAD'], directory);
-  if (head.status !== 0) {
-    if (!supplied) findings.push('Supply the verified source commit for an export with --revision');
-    return { revision: supplied ?? null, revisionSource: supplied ? 'caller' : null };
-  }
-  const revision = head.stdout.trim();
-  if (supplied && supplied !== revision) findings.push('The supplied revision differs from Git HEAD');
-  const status = run('git', ['status', '--porcelain', '--untracked-files=all', '--', '.'], directory);
-  if (status.status !== 0) throw new Error(status.stderr.trim() || 'Cannot inspect the candidate working tree');
-  if (status.stdout.trim()) findings.push('The package directory has changes outside Git HEAD');
-  return { revision, revisionSource: 'git' };
-}
-
-function inventory(directory) {
-  const args = ['pack', '--dry-run', '--json', '--ignore-scripts', '--offline', '--workspaces=false'];
-  const npm = process.env.npm_execpath;
-  const result = npm ? run(process.execPath, [npm, ...args], directory) : run('npm', args, directory);
-  if (result.status !== 0) throw new Error(result.stderr.trim() || 'npm could not list the intended tarball');
-  return new Set(JSON.parse(result.stdout)[0].files.map(({ path }) => path));
-}
+import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
 
 function checkContents(manifest, files, findings) {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -57,17 +30,37 @@ function checkContents(manifest, files, findings) {
   }
 }
 
-function pick(args) {
-  const [command, candidate, flag, supplied] = args;
-  if (command !== 'pick' || !candidate ||
-      !(args.length === 2 || (args.length === 4 && flag === '--revision' && /^[a-f\d]{40}$/.test(supplied)))) {
-    console.error('Usage: kaal-packages pick <package-dir> [--revision <commit>]');
+async function saveSelection(directory, manifestBytes, paths, result) {
+  const selection = mkdtempSync(join(tmpdir(), 'kaal-pick-'));
+  try {
+    const files = [];
+    for (const path of [...paths].sort()) {
+      files.push(await copyFile(directory, join(selection, 'content'), path));
+    }
+    if (files.find(file => file.path === 'package.json').integrity !== await digest(manifestBytes)) {
+      throw new Error('The manifest changed while selecting the package');
+    }
+    const receipt = { ...result, files, contentIntegrity: await contentDigest(files) };
+    const handoff = join(selection, 'pick.json');
+    writeFileSync(handoff, JSON.stringify(receipt, null, 2) + '\n');
+    return { ...receipt, handoff };
+  } catch (error) {
+    rmSync(selection, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+async function pick(args) {
+  const [command, candidate] = args;
+  if (command !== 'pick' || !candidate || args.length !== 2) {
+    console.error('Usage: kaal-packages pick <package-dir>');
     return 2;
   }
   const directory = resolve(candidate);
-  const manifest = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
+  const manifestBytes = readFileSync(join(directory, 'package.json'));
+  const manifest = JSON.parse(manifestBytes);
   const findings = [];
-  const origin = source(directory, supplied, findings);
+  let paths;
   for (const field of ['name', 'version', 'license']) {
     if (typeof manifest[field] !== 'string' || !manifest[field].trim()) findings.push(`Missing manifest ${field}`);
   }
@@ -75,21 +68,22 @@ function pick(args) {
   if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.some(entry => typeof entry !== 'string' || !entry.trim())) {
     findings.push('Manifest files must list the intended shipping contents');
   } else {
-    checkContents(manifest, inventory(directory), findings);
+    paths = new Set(npmPack(directory, ['--dry-run']).files.map(({ path }) => path));
+    checkContents(manifest, paths, findings);
   }
-  console.log(JSON.stringify({
+  const result = {
     verdict: findings.length ? 'needs-fix' : 'ready-to-pack',
     name: manifest.name ?? null,
     version: manifest.version ?? null,
     visibility: manifest.private === true ? 'private' : 'public',
-    ...origin,
     findings,
-  }, null, 2));
+  };
+  console.log(JSON.stringify(findings.length ? result : await saveSelection(directory, manifestBytes, paths, result), null, 2));
   return findings.length ? 1 : 0;
 }
 
 try {
-  process.exitCode = pick(process.argv.slice(2));
+  process.exitCode = await pick(process.argv.slice(2));
 } catch (error) {
   console.error(`Cannot pick: ${error.message}`);
   process.exitCode = 2;
