@@ -21,13 +21,27 @@ PLAN only. No DO, no Wiring, no required check, no workflow, flag or ruleset cha
 5. **The residual risk is recorded where the judge is recorded:** a "Residual risk" paragraph in CTL24 naming the forged verdict in a well-formed run report, its owner (Testing's run report attestation, Guard's wiring of it), and that it is open, not closed by this Change. UNKNOWN stays the answer for a report that cannot be trusted.
 6. **Registration format.** `planned-red.json` is `kaal-change/planned-red@1`; `readRedList` reads `kaal-controls/red-list@1`. Change's C325 reconciles the format; this Change reads whatever the Controls reader accepts and treats anything else as UNKNOWN.
 
+## Evidence sources (USE KAAL, verified 3 Dec)
+
+hold Act and the Case lister judge from two checked-out trees: the default branch and the collector's merge result. `list-carried-cases.mjs --main <tree> --pr <tree>` reads files only; `carriedFolders` compares the two trees, not Git history, commits or PR titles. Testing's observation of the carried Cases is the second source. The only GitHub-provided inputs are the merge-result tree and the event that starts the job; neither is read as a fact about approval or authorship. This Change adds no GitHub fact: in particular no PLAN-approval fact.
+
+Where the content cannot say enough, the answer is UNKNOWN and the gap is named by layer (Owner's 0.1):
+- **Missing semantics:** KAAL does not yet define, in content, what "this Change's PLAN passed" is for Planned RED authorization (C325 in Change is defining it). Until then hold Act does not authorize a registration; it only reads it.
+- **Missing evidence:** a registered Case without an observation, an unreadable list, an incomplete catalog (UNKNOWN as above).
+- **Missing understanding:** not an input of the judge; it is a Skill and guidance matter.
+
+## Unexpected GREEN at ACT
+
+A registered planned RED that is observed GREEN at ACT is not a failure and not a pass by registration: hold Act reports it as a refinement signal naming the Case and the five causes of the Owner's table (formalization missing, knowledge not retrieved, overlap, weak Case, Case not executed), with the verdict unaffected. Nothing manufactures a RED.
+
 ## Cases (permanent `.test.mjs` in this folder, planned RED until the DO)
 
 - T2289: a carried Change whose registered list is unreadable makes hold Act UNKNOWN; an empty readable list with every Case GREEN passes.
 - T2290: a registered id not observed is UNKNOWN; a registered id observed RED at ACT is a FAIL naming it as a registered planned RED left at ACT.
+- T2292: a registered planned RED observed GREEN at ACT leaves the verdict PASS and is reported as a refinement signal naming the Case and the five causes.
 - T2291: the four CTL records are not `designed`, and CTL24 records the forged-verdict residual risk with its owner.
 
-The required Engineering check walks the package and runs them, so the PR is red by design and is not to merge before the transition of C324 (#3731) and the C323 DO.
+They are not executed by the required checks today (packages/kaal-engineering is not a workspace, see C329), so the PR is green without them having run; they are RED when run. It is not to merge before the C323 DO (#3753) is on the collector.
 
 ## Not in this Change
 
