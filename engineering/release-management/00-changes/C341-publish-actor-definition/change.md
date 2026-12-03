@@ -24,6 +24,9 @@ The Owner authorized (3 Dec, handover 11, 1.3.3.1) one definition PLAN per PUSH 
 ## Open for review
 Whether `publish-candidate` and `publish-release` are two Templates or one with a dist-tag parameter; who records the Report once (Hosting's recording service is authorized as a PLAN, mechanics only).
 
+## Template shape (Controls C340, #3775) and conformance
+Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. For this Actor the roles are: tag pattern, version equals tag, tagged commit on main, trialled artifact digest, Owner approval of the stage (all required); no-equivalent-Run ledger Control (required); extra Controls may be added by the consumer. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report must hold the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect.
+
 ## Cases (drafts, RED today)
 - T2330: the Publish definition states its purpose, selection and exclusions, and names tag creation as its only tag authority.
 - T2331: the definition names the standard Job Templates and the atomic expected Control Set, and the Control for each fact reads missing evidence as UNKNOWN.
