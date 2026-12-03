@@ -20,4 +20,4 @@ Reading a file, interpreting a reference, who may add to a list, Defect C2's own
 
 ## Done (DO)
 
-`readRedList` now returns `entries` (validated `{ id, reference }`, in order) beside `ids`; UNKNOWN returns none. T2285 to T2287 are GREEN and `planned-red.json` is empty. Package suite 149 of 149. Defect C2 DO can start.
+`readRedList` now returns `entries` (validated `{ id, reference }`, in order) beside `ids`; UNKNOWN returns none. T2285 to T2287 are GREEN and `planned-red.json` is empty. Package suite 149 of 149. Defect C2 DO can start once C331 is on `main`.
