@@ -5,16 +5,19 @@ import { judgeClosure } from '../../lib/closure.mjs';
 export const id = 'change/T2195';
 export const tests = ['change/G30'];
 export const closes = ['change/G30'];
-export const title = 'closure is derived from the Change folder content, never stored and never from act.md at a base or head: open or closed, and missing or contradictory folder content is UNKNOWN';
-const of = (names) => judgeClosure({ folder: { names } });
+export const title = 'ACT completed is judged from the ACT record content, never from act.md presence, a diff or a pull request: act.md alone is act-incomplete and missing evidence is UNKNOWN';
+const rec = (o) => ({ folder: { names: ['C1.md', 'act.md'], records: { 'act.md': o } } });
 export function run() {
-  assert.equal(of(['C1.md', 'T1.test.mjs']).state, 'open');
-  assert.equal(of(['C1.md', 'act.md']).state, 'closed');
-  for (const r of [of(['C1.md']), of(['C1.md', 'act.md'])]) assert.equal(r.verdict, 'PASS');
-  for (const r of [judgeClosure({}), judgeClosure({ folder: null }), judgeClosure({ folder: { names: 'x' } }), judgeClosure({ folder: { names: ['act.md'], state: 'open' } }), judgeClosure({ base: { hasAct: false }, head: { hasAct: true } })]) {
+  const done = judgeClosure(rec({ enduringVerified: true, recordsKept: true, plannedRedEmpty: true }));
+  assert.equal(done.verdict, 'PASS');
+  assert.equal(done.actCompleted, true);
+  const bare = judgeClosure({ folder: { names: ['C1.md', 'act.md'], records: { 'act.md': {} } } });
+  assert.ok(bare.findings.some((f) => f.kind === 'act-incomplete'));
+  assert.notEqual(bare.actCompleted, true);
+  for (const r of [judgeClosure({}), judgeClosure({ folder: null }), judgeClosure({ folder: { names: 'x' } }), judgeClosure(rec({ enduringVerified: true })), judgeClosure({ base: { hasAct: false }, head: { hasAct: true } })]) {
     assert.equal(r.verdict, 'UNKNOWN');
-    assert.equal(r.state, undefined);
+    assert.notEqual(r.actCompleted, true);
+    assert.ok(r.message.length > 0, 'names the missing evidence');
   }
-  assert.ok(/closing/.test(of(['act.md']).message), 'names that closing is not established by folder content');
 }
 test(id, () => run());
