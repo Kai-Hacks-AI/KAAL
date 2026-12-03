@@ -4,7 +4,9 @@ PLAN: #3747 (merged, CPO-approved on its amended order). This DO is step (a) onl
 
 ## What changed
 - `05-src/phase/lib/cases-green.mjs`, `observationOf` (hold Act's reader): accepts a file with no `schema` field (what the assembler writes), `kaal-testing/observation@1` and `@2`; any other schema is read as no evidence (a reason, no `observed`). `evidence.intact === false` is no evidence: nothing may be read from it, a RED included (UNKNOWN, never verified empty). `evidence.execution.complete === false` leaves the observed map readable (a RED stands) with an `incomplete` sentence, so no PASS rests on it. In @2 `execution.complete` is execution only, so it is never read as integrity.
-- `05-src/phase/assemble-observation.mjs`: unchanged. It passes a well-formed @2 `{ observed, evidence }` on as it is (T2267 proves it, including `intact` and `execution`) and still marks the catalog incomplete when the report does not name the asked files.
+- `05-src/phase/assemble-observation.mjs`: now carries the schema on (PLAN amendment, CPO 3 Dec): explicit `--schema`, else `kaal-testing/observation@2` when the evidence holds any @2 fact, else none (legacy). Otherwise unchanged: well-formed `{ observed, evidence }` pass on as they are and the catalog is marked incomplete when the report does not name the asked files.
+- observation@2 (named, or shown by its facts when the schema is missing) supports no PASS without explicit valid facts: `intact` exactly true and `integrity` an empty list, else no evidence (a RED included); `execution.complete` exactly true, else a RED stands but the record is incomplete. Missing or malformed facts are never positive. @1 reads exactly as before.
+- Residual: a record with no schema and no @2 fact at all is the legacy @1 form and is read as @1. The WIRE (step b) must pass `--schema` so a schema-less @2 cannot arise; until then the reader cannot tell it from @1.
 - Cases T2267, T2268, T2269 (those the PLAN's drafts named for the readers). T2266, the run step's exit handling, belongs to the workflow WIRE and is not delivered here.
 
 ## What this keeps

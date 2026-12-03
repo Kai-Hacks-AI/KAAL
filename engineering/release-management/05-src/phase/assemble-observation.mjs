@@ -26,18 +26,26 @@ export function reportProblems(report, asked) {
 }
 
 // Pure. The observation file: Testing's own, or, when the report is not well formed, one that says so and holds nothing.
-export function assemble({ observed, evidence, report, asked }) {
+// The schema is carried on (release/C328): an explicit `schema`, else observation@2 when the evidence holds any of its facts, else none (the legacy form).
+export function schemaOf(evidence, schema) {
+  if (schema) return schema;
+  const x = evidence?.execution;
+  const v2 = evidence && typeof evidence === 'object' && ('intact' in evidence || 'integrity' in evidence || (x && typeof x === 'object' && ['requested', 'ran', 'problems'].some((k) => k in x)));
+  return v2 ? 'kaal-testing/observation@2' : undefined;
+}
+export function assemble({ observed, evidence, report, asked, schema }) {
+  const s = schemaOf(evidence, schema), tag = s ? { schema: s } : {};
   const problems = reportProblems(report, asked);
-  if (!problems.length) return { observed, evidence };
+  if (!problems.length) return { ...tag, observed, evidence };
   const e = { ...evidence, catalog: { ...evidence.catalog, complete: false, findings: [...(evidence.catalog?.findings ?? []), ...problems.map((detail) => ({ kind: 'report', detail }))] } };
-  return { observed: {}, evidence: e };
+  return { ...tag, observed: {}, evidence: e };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? undefined : process.argv[i + 1]; };
   try {
     const asked = readFileSync(arg('--cases'), 'utf8').split('\n').filter(Boolean);
-    const out = assemble({ observed: read(arg('--observed')), evidence: read(arg('--evidence')), report: read(arg('--report')), asked });
+    const out = assemble({ observed: read(arg('--observed')), evidence: read(arg('--evidence')), report: read(arg('--report')), asked, schema: arg('--schema') });
     writeFileSync(arg('--out') ?? 'observation.json', `${JSON.stringify(out, null, 1)}\n`);
   } catch (e) { console.error(String(e.message)); process.exit(2); }
 }

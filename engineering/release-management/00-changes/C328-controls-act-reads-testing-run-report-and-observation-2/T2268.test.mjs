@@ -9,7 +9,8 @@ export async function run() {
   const observed = { 'release/T1': 'GREEN' };
   assert.deepEqual(observationOf({ observed, evidence }), { observed }, 'a file with no schema field (what the assembler writes) is read as before');
   assert.deepEqual(observationOf({ schema: 'kaal-testing/observation@1', observed, evidence }), { observed }, 'observation@1 is read');
-  assert.deepEqual(observationOf({ schema: 'kaal-testing/observation@2', observed, evidence: { ...evidence, intact: true } }), { observed }, 'observation@2 is read');
+  assert.deepEqual(observationOf({ schema: 'kaal-testing/observation@2', observed, evidence: { ...evidence, intact: true, integrity: [], execution: { complete: true } } }), { observed }, 'observation@2 with explicit valid facts is read');
+  assert.ok(observationOf({ schema: 'kaal-testing/observation@2', observed, evidence }).reason, 'observation@2 without its facts is not read: compatibility with @1 lends it nothing');
   const other = observationOf({ schema: 'kaal-testing/observation@3', observed, evidence });
   assert.ok(other.reason && !other.observed, 'an unknown schema is UNKNOWN, never read');
   assert.ok(observationOf(undefined).reason, 'no file is still not available');
