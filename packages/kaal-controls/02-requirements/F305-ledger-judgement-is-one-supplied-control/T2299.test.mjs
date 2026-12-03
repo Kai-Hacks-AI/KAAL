@@ -19,4 +19,5 @@ export async function run() {
   assert.match(text, /type: detective/); assert.match(text, /has: \[controls\/I81\]/);
   assert.match(text, /prevents nothing/); assert.match(text, /reads no state/); assert.match(text, /idempotency key/); assert.match(text, /Hosting/); assert.match(text, /does not by itself give it/);
   assert.match(text, /PASS when none does, FAIL when one does, UNKNOWN/);
+  assert.match(text, /PASS means only that the supplied reliable Reports contain no complete Report of an equivalent Run/); assert.match(text, /PASS never permits a retry/); assert.match(text, /consumer's policy and safeguards/);
 }
