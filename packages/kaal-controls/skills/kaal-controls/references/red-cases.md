@@ -27,3 +27,5 @@ The lists share one format, stated in [red-list.md](red-list.md).
 ## What is yours
 
 Why a red is listed, who may add to the list, when, and in which file the list is kept are not the library's to say. Running the Cases, reading the list and acting on the verdict are the adopter's, and one control for each reason keeps those rules where they belong.
+
+ART is the strategy for the reds a repository accepts, keeps and ends: who accepts, how the list shrinks and when none is left. See `art.md`.
