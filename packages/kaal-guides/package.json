@@ -1,0 +1,14 @@
+{
+  "name": "@kaihacksai/kaal-guides",
+  "version": "0.0.1-rc.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaal-guides": "skills/kaal-guides/scripts/kaal-guides.mjs"
+  },
+  "files": ["AGENTS.md", "skills/"],
+  "engines": {
+    "node": ">=24"
+  }
+}
