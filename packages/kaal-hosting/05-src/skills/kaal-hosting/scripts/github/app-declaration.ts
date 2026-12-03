@@ -3,9 +3,9 @@
 import { AppAdapterError } from "./app-error.js";
 
 export type Level = "read" | "write";
-export type Ability = "read-contents" | "read-pull-requests" | "raise-pull-requests" | "approve-pull-requests" | "read-checks" | "post-checks" | "enable-auto-merge";
+export type Ability = "read-contents" | "read-pull-requests" | "raise-pull-requests" | "approve-pull-requests" | "read-checks" | "post-checks" | "enable-auto-merge" | "write-contents";
 
-/** The closed vocabulary. No ability writes contents, workflows, administration or secrets: the Apps never push. */
+/** The closed vocabulary. No ability writes workflows, administration or secrets, and the only one that writes contents is `write-contents`: held by the approver alone, solely so that GitHub recognises its approvals, and used by no operation (the Apps never push). */
 export const ABILITY_PERMISSION: Record<Ability, readonly [string, Level]> = {
   "read-contents": ["contents", "read"],
   "read-pull-requests": ["pull_requests", "read"],
@@ -14,6 +14,7 @@ export const ABILITY_PERMISSION: Record<Ability, readonly [string, Level]> = {
   "read-checks": ["checks", "read"],
   "post-checks": ["checks", "write"],
   "enable-auto-merge": ["pull_requests", "write"],
+  "write-contents": ["contents", "write"],
 };
 
 export interface AppDeclaration { app: string; name: string; owner: string; purpose: string; appId: string; abilities: Ability[]; logo?: string }
@@ -64,7 +65,7 @@ export function permissionsOf(abilities: readonly string[]): Record<string, Leve
 
 /** The standard: which of the allowed abilities each of the three Apps may hold. Every App holds `read-contents`. */
 export const APP_ROLES: Readonly<Record<string, readonly Ability[]>> = Object.freeze({
-  approver: Object.freeze(["read-contents", "read-pull-requests", "read-checks", "approve-pull-requests"] as Ability[]),
+  approver: Object.freeze(["read-contents", "write-contents", "read-pull-requests", "read-checks", "approve-pull-requests"] as Ability[]),
   inspector: Object.freeze(["read-contents", "read-pull-requests", "read-checks", "post-checks"] as Ability[]),
   dispatcher: Object.freeze(["read-contents", "read-pull-requests", "read-checks", "raise-pull-requests", "enable-auto-merge"] as Ability[]),
 });

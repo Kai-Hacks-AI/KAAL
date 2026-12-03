@@ -28,7 +28,7 @@ export function judge(facts) {
   }
   const branch = [
     ["Integrating", heads(integrating.targets)],
-    ...integrating.parts.map((p) => [p.name, heads([p.target])]),
+    ...integrating.parts.map((p) => [p.name, heads(p.targets ?? [p.target])]),
     ["Promoting", [promoting.target]],
   ];
   // the declaration is the data: each branch ruleset declares its rules and their settings (a status-check rule lists its checks), each traced to a declared control that has an Intent; the judge holds no shape of its own (release/C70)
