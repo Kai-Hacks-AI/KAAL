@@ -1,0 +1,13 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F311-the-skill-enforces-independence-and-documents-complement/T2317.test.mjs",
+      "reference": "controls/C338"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F311-the-skill-enforces-independence-and-documents-complement/T2318.test.mjs",
+      "reference": "controls/C338"
+    }
+  ]
+}
