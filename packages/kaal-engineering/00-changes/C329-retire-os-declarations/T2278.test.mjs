@@ -3,15 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const repo = new URL(import.meta.url).pathname.split('/packages/')[0];
-const PLAN = join(repo, 'engineering/lanes/execution-plan.json');
+const NOTE = join(repo, 'engineering/placement/os-need.retirement.md');
 export const id = 'engineering/T2278';
 export const tests = ['engineering/F278'];
-export const title = 'the execution plan names exactly linux, macos and windows with scope every-case and names no file';
+export const title = 'a retirement note states that each capability removes its own declarations and entries and that the record and the Ratchet retire at zero';
 export async function run() {
-  assert.ok(existsSync(PLAN), 'engineering/lanes/execution-plan.json does not exist');
-  const plan = JSON.parse(readFileSync(PLAN, 'utf8'));
-  assert.equal(plan.schema, 'kaal-engineering/execution-plan@1');
-  assert.deepEqual([...plan.platforms].sort(), ['linux', 'macos', 'windows']);
-  assert.equal(plan.scope, 'every-case');
-  assert.ok(!JSON.stringify(plan).includes('.test.'), 'the plan names no file');
+  assert.ok(existsSync(NOTE), 'engineering/placement/os-need.retirement.md does not exist');
+  const t = readFileSync(NOTE, 'utf8');
+  assert.match(t, /each capability removes its own/i);
+  assert.match(t, /at zero/i);
+  assert.match(t, /ratchet/i);
 }
