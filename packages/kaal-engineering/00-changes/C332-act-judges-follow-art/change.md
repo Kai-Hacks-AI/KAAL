@@ -36,12 +36,13 @@ A Case that is GREEN at ACT is normally successful delivery: it passes. If a reg
 
 ## Termination needs execution and integrity evidence
 
-Termination is judged from evidence that the observed Cases actually ran completely, not from the catalog alone. `complete` is true only when Testing's run report says its execution was complete with no problems (`evidence.execution.complete` true, `problems` empty), the report matches the files that were asked for (the existing `reportProblems` check) and is for this revision, and the catalog is complete. Any of them missing or false makes hold Act UNKNOWN, whatever the Cases observed. The DO makes the observation job write `evidence.execution` ({ complete, problems }) from the run report it already checks.
+Termination is judged from evidence that the observed Cases actually ran completely, not from the catalog alone. `complete` is true only when Testing's run report says its execution was complete with no problems (`evidence.execution.complete` true, `problems` empty), the report matches the files that were asked for (the existing `reportProblems` check) and is for this revision, and the catalog is complete. Integrity is explicit evidence of its own: `evidence.integrity` ({ valid, source, problems }) says that the observation is the one Testing produced for these files and this revision (the run report matches what was asked and was not altered). A PASS needs both complete execution and `integrity.valid` true; an absent or invalid integrity is UNKNOWN even when every Case is GREEN and revision and catalog match. Any of them missing or false makes hold Act UNKNOWN, whatever the Cases observed. The DO makes the observation job write `evidence.execution` ({ complete, problems }) and `evidence.integrity` ({ valid, source, problems }) from the run report it already checks. The positive fixtures of every Case carry both.
 
 ## Cases (permanent `.test.mjs` in this folder, planned RED until the DO)
 
 - T2289: a carried Change whose registered list is unreadable makes hold Act UNKNOWN; an empty readable list with every Case GREEN passes.
 - T2290: a registered id not observed is UNKNOWN; a registered id observed RED at ACT is a FAIL naming it as a registered planned RED left at ACT; every Case observed GREEN but an execution that was not complete is UNKNOWN, never PASS.
+- T2352: every Case GREEN with revision, catalog and execution all matching and complete, but integrity evidence absent, invalid or not saying valid, is UNKNOWN; only explicit valid integrity passes.
 - T2292: a registered Case observed GREEN at ACT leaves the verdict PASS and is reported as a stale registration naming the Case.
 - T2291: the four CTL records are not `designed`, and CTL24 records the forged-verdict residual risk with its owner.
 

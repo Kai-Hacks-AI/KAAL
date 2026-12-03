@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const repo = new URL(import.meta.url).pathname.split('/packages/')[0];
 const { judgeHoldWithEvidence } = await import(`${repo}/engineering/release-management/05-src/phase/judge-act.mjs`);
 const A = { id: 'x/T2', path: 'T2.test.mjs', parked: false }, B = { id: 'x/T3', path: 'T3.test.mjs', parked: false };
-const evidence = { observed: { 'x/T2': 'GREEN', 'x/T3': 'GREEN' }, evidence: { revision: 'r', expectedRevision: 'r', catalog: { complete: true, findings: [], unobservable: [] }, execution: { complete: true, problems: [] } } };
+const evidence = { observed: { 'x/T2': 'GREEN', 'x/T3': 'GREEN' }, evidence: { revision: 'r', expectedRevision: 'r', catalog: { complete: true, findings: [], unobservable: [] }, execution: { complete: true, problems: [] }, integrity: { valid: true, source: 'run-report', problems: [] } } };
 const judge = (registered, ev = evidence) => judgeHoldWithEvidence({ changes: [{ id: 'x/C2', applicable: [A, B] }], retros: [{ reflects: ['x/C2'] }], evidence: ev, registered });
 export const id = 'engineering/T2290';
 export const tests = ['engineering/F279'];
