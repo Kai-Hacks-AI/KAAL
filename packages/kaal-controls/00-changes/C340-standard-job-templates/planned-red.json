@@ -1,0 +1,29 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F312-definitions-conform-to-a-supplied-template/T2320.test.mjs",
+      "reference": "controls/C340"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F312-definitions-conform-to-a-supplied-template/T2321.test.mjs",
+      "reference": "controls/C340"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F312-definitions-conform-to-a-supplied-template/T2322.test.mjs",
+      "reference": "controls/C340"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F312-definitions-conform-to-a-supplied-template/T2323.test.mjs",
+      "reference": "controls/C340"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F312-definitions-conform-to-a-supplied-template/T2324.test.mjs",
+      "reference": "controls/C340"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F313-templates-have-one-consumer-guide/T2325.test.mjs",
+      "reference": "controls/C340"
+    }
+  ]
+}
