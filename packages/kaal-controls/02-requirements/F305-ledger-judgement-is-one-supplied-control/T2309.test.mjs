@@ -1,10 +1,10 @@
-// Case controls/T2292 tests: controls/F305
+// Case controls/T2309 tests: controls/F305
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const pkg = fileURLToPath(import.meta.url).split('/02-requirements/')[0];
-export const id = 'controls/T2292';
+export const id = 'controls/T2309';
 export const tests = ['controls/F305'];
 export const title = 'A247 states the supplier and consumer split of the ledger: what Controls supplies (the judgement, the format, the contract, the guide), what the consumer owns (Definitions, Work, parameters, policy, authorization, where the Reports live), Hosting for mechanics, detective apart from preventive, and Services of any kind without deciding what the Service Actor is responsible for';
 export function run() {
