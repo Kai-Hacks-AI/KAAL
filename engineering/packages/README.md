@@ -9,3 +9,5 @@ npm install --prefix engineering/packages --offline --ignore-scripts --no-save -
 The installed npm package is in `engineering/packages/node_modules/@kaihacksai/kaal-packages/`. Its `AGENTS.md` points to the installed skill.
 
 Engineering uses [its publishing policy](../.kaal/config/publishing.json). Pass `engineering/` as the consumer root when reading policy. Release Management authorizes delivery.
+
+The `github` section holds Engineering's repository and release tag pattern for its GitHub ruleset.

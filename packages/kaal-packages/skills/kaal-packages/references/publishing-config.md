@@ -4,9 +4,7 @@ Supply the consumer root explicitly. Read its `.kaal/config/publishing.json`. En
 
 | Field | Consumer setting |
 |---|---|
-| `repository` | Repository whose publishing ruleset the consumer uses |
 | `registry` | HTTPS npm registry URL |
-| `releaseTagPattern` | GitHub ruleset's full release tag ref pattern |
 | `prereleaseDistTag` | npm dist-tag requested for a prerelease |
 
-PACKAGES defines this format. Each consumer chooses the values. The configured tag pattern describes the intended GitHub rule. Release Management authorizes delivery.
+PACKAGES defines these distribution fields. Each consumer chooses the values and may keep hosting-specific settings in its own section. The config reader preserves those settings for the consumer. Release Management authorizes delivery.

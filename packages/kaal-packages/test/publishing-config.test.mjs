@@ -5,16 +5,11 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { readPublishingConfig } from '../skills/kaal-packages/scripts/publishing-config.mjs';
 
-function writePolicy(root, repository) {
+function writePolicy(root, policy) {
   const directory = join(root, '.kaal', 'config');
   mkdirSync(directory, { recursive: true });
   const path = join(directory, 'publishing.json');
-  writeFileSync(path, JSON.stringify({
-    repository,
-    registry: 'https://registry.npmjs.org/',
-    releaseTagPattern: 'refs/tags/@example/*@*',
-    prereleaseDistTag: 'next',
-  }));
+  writeFileSync(path, JSON.stringify(policy));
   return path;
 }
 
@@ -22,12 +17,21 @@ test('publishing configuration resolves only against the requested consumer root
   const repository = mkdtempSync(join(tmpdir(), 'kaal-publishing-'));
   context.after(() => rmSync(repository, { recursive: true, force: true }));
   const engineering = join(repository, 'engineering');
-  writePolicy(repository, 'example/repository');
-  const path = writePolicy(engineering, 'example/engineering');
+  const rootPolicy = { registry: 'https://npm.example.org/', prereleaseDistTag: 'beta' };
+  const engineeringPolicy = {
+    registry: 'https://registry.npmjs.org/',
+    prereleaseDistTag: 'next',
+    github: {
+      repository: 'example/engineering',
+      releaseTagPattern: 'refs/tags/@example/*@*',
+    },
+  };
+  writePolicy(repository, rootPolicy);
+  const path = writePolicy(engineering, engineeringPolicy);
 
   assert.equal(readPublishingConfig(engineering).path, path);
-  assert.equal(readPublishingConfig(engineering).policy.repository, 'example/engineering');
-  assert.equal(readPublishingConfig(repository).policy.repository, 'example/repository');
+  assert.deepEqual(readPublishingConfig(engineering).policy, engineeringPolicy);
+  assert.deepEqual(readPublishingConfig(repository).policy, rootPolicy);
   rmSync(path);
   assert.throws(() => readPublishingConfig(engineering), { code: 'ENOENT' });
   assert.throws(() => readPublishingConfig(), /explicit consumer root/);
