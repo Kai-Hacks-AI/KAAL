@@ -7,4 +7,4 @@ payload/Engineering.md              the Skill Node, typed by Core's KAAL Skill
 skills/kaal-engineering/SKILL.md    the Agent Skill, the whole of the first version
 ```
 
-First version: one Skill, no control, no script, no code. See `00-changes/C23-engineering-setup/` for the Change.
+First version: one Skill, no control, no script, no code. See `02-changes/C23-engineering-setup/` for the Change.

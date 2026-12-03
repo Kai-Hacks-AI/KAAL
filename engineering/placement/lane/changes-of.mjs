@@ -28,7 +28,7 @@ export function changesOf(files) {
   }
   const changes = [];
   for (const [path, text] of byPath) {
-    const m = path.match(/^(0[01]-changes)\/([^/]+)\/C\d+\.md$/);
+    const m = path.match(/^(0[012]-changes)\/([^/]+)\/C\d+\.md$/);
     if (!m || !idOf(text)) continue;
     changes.push({ id: idOf(text), open: !byPath.has(`${m[1]}/${m[2]}/act.md`), planned: plannedOf(byPath.get(`${m[1]}/${m[2]}/planned-red.json`), m[2], idOf(text)), cases: list(text, 'implements').flatMap((i) => cases.get(i) ?? []).sort() });
   }

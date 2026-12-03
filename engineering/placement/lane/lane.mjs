@@ -20,7 +20,7 @@ try {
   const tests = files.length > 0 ? files : readdirSync(join(root, 'test')).filter((f) => /\.test\.mjs$/.test(f)).sort().map((f) => `test/${f}`);
   const entries = [];
   const walk = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); } else if (/\.(md|mjs|json)$/.test(e.name)) entries.push({ path: relative(root, p).split(sep).join('/'), text: readFileSync(p, 'utf8') }); } };
-  for (const d of ['00-changes', '01-changes', '01-intent', '02-requirements']) if (existsSync(join(root, d))) walk(join(root, d));
+  for (const d of ['00-changes', '01-changes', '02-changes', '01-intent', '02-requirements']) if (existsSync(join(root, d))) walk(join(root, d));
   const changes = changesOf(entries);
   const report = await runCases({ files: tests, root });
   const result = judgeLane({ report, changes });

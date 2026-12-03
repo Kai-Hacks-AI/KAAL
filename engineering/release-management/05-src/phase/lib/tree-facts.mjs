@@ -11,14 +11,23 @@ export const WRITE_MAP = 'engineering/release-management/05-src/phase/write-map.
 
 const dirs = (p) => (existsSync(p) ? readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
 
-// The capability roots of a tree: every folder under engineering/ and packages/ that holds a 00-changes folder.
-export const capabilityRoots = (tree) => ['engineering', 'packages'].flatMap((top) => dirs(join(tree, top)).map((n) => `${top}/${n}`).filter((r) => existsSync(join(tree, r, '00-changes'))));
+// Engineering uses 02-changes after its ledger rename. Other capabilities use 00-changes.
+const changesDir = (tree, root) => root === 'packages/kaal-engineering' && existsSync(join(tree, root, '02-changes'))
+  ? '02-changes'
+  : '00-changes';
 
-// The Changes a collector carries: the Change folders that are in the collector and not on main. A folder difference of the two trees.
+export const capabilityRoots = (tree) => ['engineering', 'packages'].flatMap((top) => dirs(join(tree, top)).map((n) => `${top}/${n}`).filter((r) => existsSync(join(tree, r, changesDir(tree, r)))));
+
+// Compare Change names across the two trees so a ledger rename does not make old Changes look new.
 export function carriedFolders(main, collector, roots) {
-  return roots.flatMap((root) => dirs(join(collector, root, '00-changes')).filter((d) => /^C\d+-./.test(d) && !existsSync(join(main, root, '00-changes', d))).map((d) => ({
-    root, dir: `00-changes/${d}`, id: changeIdOf(join(collector, root), `00-changes/${d}`),
-  }))).sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
+  return roots.flatMap((root) => {
+    const current = changesDir(collector, root);
+    const previous = changesDir(main, root);
+    return dirs(join(collector, root, current)).filter((d) => /^C\d+-./.test(d) && !existsSync(join(main, root, previous, d))).map((d) => {
+      const dir = `${current}/${d}`;
+      return { root, dir, id: changeIdOf(join(collector, root), dir) };
+    });
+  }).sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
 }
 
 // The facts: carried Changes, retros (as the demand judge and the verify judge read them), what the finder refused, the changed paths, the roots and the write map.
