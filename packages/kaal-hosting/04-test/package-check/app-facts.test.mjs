@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C114 delivered Cases (T336 to T339): facts that carry Hosting's attribution, the pull request facts the Approver judges, and the paging of the check runs.
 import assert from "node:assert/strict";
 import { it } from "node:test";

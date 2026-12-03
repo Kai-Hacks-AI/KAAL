@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=fresh-install; confidence=estimated
 // hosting/C109 successors of the installed-package Cases hosting/T24 to hosting/T31 and hosting/T75
 // (hosting/T217 to hosting/T225). The assertions are the originals', unchanged; only the setup differs: the
 // candidate is packed and installed once through `prepare` (hosting/F78) and every Case takes an independent
