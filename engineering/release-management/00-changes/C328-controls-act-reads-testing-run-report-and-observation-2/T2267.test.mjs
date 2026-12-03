@@ -11,7 +11,7 @@ export async function run() {
   const observed = { 'release/T1': 'RED' };
   const out = assemble({ observed, evidence, report, asked: ['a.test.mjs'] });
   assert.deepEqual(out, { schema: 'kaal-testing/observation@2', observed, evidence }, 'a well-formed observation@2 is handed on unchanged and its schema is carried (stamped from its @2 facts: the schema-less path never turns it into @1)');
-  assert.equal(assemble({ observed, evidence: { revision: 'r1', expectedRevision: 'r1', catalog: { complete: true } }, report, asked: ['a.test.mjs'] }).schema, undefined, 'a record with no @2 fact stays the legacy form');
+  assert.equal(assemble({ observed, evidence: { revision: 'r1', expectedRevision: 'r1', catalog: { complete: true } }, report, asked: ['a.test.mjs'] }).schema, 'kaal-testing/observation@1', 'a record with no @2 fact is stamped observation@1 explicitly, the legacy producer\'s');
   assert.equal(assemble({ observed, evidence: { revision: 'r1', expectedRevision: 'r1', catalog: { complete: true } }, report, asked: ['a.test.mjs'], schema: 'kaal-testing/observation@2' }).schema, 'kaal-testing/observation@2', 'an explicit schema wins');
   const stripped = observationOf(assemble({ observed, evidence: { revision: 'r1', expectedRevision: 'r1', catalog: { complete: true }, execution: { requested: ['a.test.mjs'], ran: ['a.test.mjs'], complete: true, problems: [] } }, report, asked: ['a.test.mjs'] }));
   assert.ok(stripped.reason && !stripped.observed, 'an @2 record that lost its integrity facts is no evidence, whatever the schema path');

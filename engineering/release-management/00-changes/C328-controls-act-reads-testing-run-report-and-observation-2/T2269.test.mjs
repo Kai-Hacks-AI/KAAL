@@ -22,8 +22,8 @@ export async function run() {
     assert.deepEqual(r.observed, red, `a RED still stands when execution completeness is ${name}`);
     assert.ok(r.incomplete, `but no PASS may rest on it (completeness ${name})`);
   }
-  const noSchema = observationOf({ observed: red, evidence: { ...base, execution: { requested: ['a'], ran: ['a'], complete: true, problems: [] } } });
-  assert.ok(noSchema.reason, 'a schema-less record that shows @2 facts is read as @2: missing integrity is no evidence');
+  const noSchema = observationOf({ observed: red, evidence: { ...base, ...good } });
+  assert.ok(noSchema.reason, 'a record with no schema is no evidence, even holding every @2 fact: the schema must be explicit');
   assert.deepEqual(observationOf({ schema: 'kaal-testing/observation@1', observed: red, evidence: { ...base, execution: { complete: true } } }), { observed: red }, 'observation@1 reads as before: not made stricter');
   assert.ok(observationOf({ schema: 'kaal-testing/observation@1', observed: red, evidence: { ...base, intact: false } }).reason, 'observation@1 with intact false is still no evidence');
   assert.ok(observationOf({ schema: 'kaal-testing/observation@1', observed: red, evidence: { ...base, execution: { complete: false } } }).incomplete, 'observation@1 with execution false is still incomplete');

@@ -7,4 +7,4 @@ export const GREEN2 = [{ id: 'x/T1', parked: false }, { id: 'x/T2', parked: fals
 export const changes = [{ id: 'x/C1', applicable: GREEN2 }];
 export const retros = [{ reflects: ['x/C1'] }];
 // Every field can be given as undefined on purpose: only an absent key takes its default.
-export const evidenceOf = (o = {}) => { const g = (k, d) => (k in o ? o[k] : d); return { observed: g('observed', { 'x/T1': 'GREEN', 'x/T2': 'GREEN' }), evidence: { revision: g('revision', 'abc'), expectedRevision: g('expectedRevision', 'abc'), catalog: { complete: g('complete', true), findings: g('findings', []), unobservable: g('unobservable', []) } } }; };
+export const evidenceOf = (o = {}) => { const g = (k, d) => (k in o ? o[k] : d); return { schema: g('schema', 'kaal-testing/observation@1'), observed: g('observed', { 'x/T1': 'GREEN', 'x/T2': 'GREEN' }), evidence: { revision: g('revision', 'abc'), expectedRevision: g('expectedRevision', 'abc'), catalog: { complete: g('complete', true), findings: g('findings', []), unobservable: g('unobservable', []) } } }; };

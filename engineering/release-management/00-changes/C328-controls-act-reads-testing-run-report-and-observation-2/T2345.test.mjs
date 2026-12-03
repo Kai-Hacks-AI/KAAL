@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { observationOf } from '../../05-src/phase/lib/cases-green.mjs';
 export const id = 'release/T2345';
 export const tests = ['release/C328'];
-export const title = 'a record naming observation@1 that holds observation@2 facts, or naming @2 without them, is no evidence; genuine @1 and the legacy form still read';
+export const title = 'a record naming observation@1 that holds observation@2 facts, or naming @2 without them, is no evidence; genuine @1 still reads and an unnamed record is no evidence';
 export async function run() {
   const base = { revision: 'r1', expectedRevision: 'r1', catalog: { complete: true } };
   const observed = { 'release/T1': 'GREEN' };
@@ -16,5 +16,6 @@ export async function run() {
   }
   assert.ok(observationOf({ schema: two, observed, evidence: base }).reason, 'naming @2 without its facts is no evidence');
   assert.deepEqual(observationOf({ schema: one, observed, evidence: { ...base, execution: { complete: true } } }), { observed }, 'genuine observation@1 still reads');
-  assert.deepEqual(observationOf({ observed, evidence: base }), { observed }, 'the legacy form (no schema, no @2 fact) still reads');
+  assert.ok(observationOf({ observed, evidence: base }).reason, 'no schema, no @2 fact is no evidence too: there is no legacy reading of an unnamed record');
+  assert.ok(observationOf({ observed, evidence: { ...base, ...v2facts } }).reason, 'no schema with @2 facts is no evidence: the schema must be explicit');
 }

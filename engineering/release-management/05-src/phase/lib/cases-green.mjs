@@ -36,6 +36,7 @@ export function observationOf(file) {
   if (file && file.schema !== undefined && !(typeof file.schema === 'string' && OBSERVATION_SCHEMA.test(file.schema))) return { reason: `Testing's observation names a schema this judge does not read (${String(file.schema)})` };
   const e = file?.evidence;
   if (!file || typeof file.observed !== 'object' || file.observed === null || Array.isArray(file.observed) || !e || typeof e !== 'object' || !e.catalog || typeof e.catalog !== 'object') return { reason: "Testing's observation is not the shape the contract names (observed, and evidence with a catalog)" };
+  if (file.schema === undefined) return { reason: "Testing's observation names no schema, so it cannot be read as any version (the assembler states the schema explicitly): no evidence" };
   if (typeof e.revision !== 'string' || e.revision === '' || typeof e.expectedRevision !== 'string' || e.expectedRevision === '' || e.revision !== e.expectedRevision) return { reason: "Testing's observation is not for this revision (revision and expectedRevision are absent or differ)" };
   // observation@2 (named, or shown by any of its facts) supports no PASS without explicit valid facts (release/C328): a missing or malformed fact is not a positive one.
   const v2 = file.schema === undefined ? OBSERVATION_2_FACTS.some((k) => k in e) || (e.execution && typeof e.execution === 'object' && ['requested', 'ran', 'problems'].some((k) => k in e.execution)) : /@2$/.test(file.schema);

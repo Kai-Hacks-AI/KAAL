@@ -26,12 +26,12 @@ export function reportProblems(report, asked) {
 }
 
 // Pure. The observation file: Testing's own, or, when the report is not well formed, one that says so and holds nothing.
-// The schema is carried on (release/C328): an explicit `schema`, else observation@2 when the evidence holds any of its facts, else none (the legacy form).
+// The schema is carried on (release/C328): an explicit `schema`, else observation@2 when the evidence holds any of its facts, else observation@1, the legacy producer's, stated explicitly (the reader accepts no record without a schema).
 export function schemaOf(evidence, schema) {
   if (schema) return schema;
   const x = evidence?.execution;
   const v2 = evidence && typeof evidence === 'object' && ('intact' in evidence || 'integrity' in evidence || (x && typeof x === 'object' && ['requested', 'ran', 'problems'].some((k) => k in x)));
-  return v2 ? 'kaal-testing/observation@2' : undefined;
+  return v2 ? 'kaal-testing/observation@2' : 'kaal-testing/observation@1';
 }
 export function assemble({ observed, evidence, report, asked, schema }) {
   const s = schemaOf(evidence, schema), tag = s ? { schema: s } : {};
