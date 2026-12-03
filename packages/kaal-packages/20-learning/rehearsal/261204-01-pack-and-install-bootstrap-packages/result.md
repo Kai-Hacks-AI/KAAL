@@ -20,4 +20,10 @@ Environment: Node 24.22.3, npm 11.19.1, upstream Agent Skills CLI 0.1.1.
 - TESTS installed, deployed its skill with `init` and ran one consumer test successfully.
 - The GUIDES candidate installed and verified its own skill and the deployed TESTS skill. The evaluation guidance shipped. Eval cases, fixtures and recorded runs stayed in source.
 
-GUIDES was the candidate from [#3797](https://github.com/Kai-Hacks-AI/KAAL/pull/3797). The trial used local tarballs and the Engineering fixture's discovery link. The digests above identify these trial artifacts.
+GUIDES was the candidate from [#3797](https://github.com/Kai-Hacks-AI/KAAL/pull/3797). The trial used local tarballs in an Engineering fixture with an explicit discovery link. The digests above identify these trial artifacts.
+
+## Second run
+
+The reviewer rebuilt from the three source revisions above using Node 22. All three selected-content digests and all three tarball integrities matched the table exactly. Running Pack twice produced the same tarball.
+
+TESTS and GUIDES installed offline and behaved as recorded. The npm engine warning was expected because the packages declare Node 24 or later. Treat this as a reproducibility check. The original Node 24 run supplies the supported-runtime evidence. The second run did not exercise the Engineering discovery link.
