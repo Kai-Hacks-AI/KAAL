@@ -6,7 +6,7 @@ Give consumers a working KAAL bootstrap and one entry point for independently in
 
 ## What
 
-`@kaihacksai/kaal-boots` is a public npm package with no dependencies on other KAAL packages. It owns the definitions of Capabilities, Agents, Skills and Expectations. `kaal init` bootstraps a consumer, and `kaal` can invoke an explicitly selected, independently installed capability through its declared entry point. Each capability owns its operations. KAAL GUIDES owns the rules for working with agents.
+`@kaihacksai/kaal-boots@0.0.1-rc.0` is a public npm package with no dependencies on other KAAL packages. It owns the definitions of Capabilities, Agents, Skills and Expectations. `kaal init` bootstraps a consumer, and `kaal` can invoke an explicitly selected, independently installed capability through its declared entry point. Each capability owns its operations. KAAL GUIDES owns the rules for working with agents.
 
 ## Where
 
