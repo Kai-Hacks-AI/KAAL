@@ -1,0 +1,29 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F302-the-skill-leads-from-intent-outside-in/T2279.test.mjs",
+      "reference": "controls/C330"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F303-the-decider-evaluates-answers/T2280.test.mjs",
+      "reference": "controls/C330"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F303-the-decider-evaluates-answers/T2281.test.mjs",
+      "reference": "controls/C330"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F303-the-decider-evaluates-answers/T2282.test.mjs",
+      "reference": "controls/C330"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F304-controls-has-a-tree-and-a-runnable-decider/T2283.test.mjs",
+      "reference": "controls/C330"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F304-controls-has-a-tree-and-a-runnable-decider/T2284.test.mjs",
+      "reference": "controls/C330"
+    }
+  ]
+}
