@@ -29,12 +29,12 @@ They sit in this Change's folder.
 
 The first version of this PLAN said the required Engineering check would run these Cases and go red. That was an assumption and it was wrong. `packages/kaal-engineering` is not in the root `workspaces`, so the Workspaces lane does not run it, and the Engineering job runs `engineering/cases/cases.test.mjs`, which scans only `engineering/<scope>/0n-*/`. The job logs of that head contain no T2276, T2277 or T2278. They were not executed, so the GREEN workflows say nothing about them. Run by hand (outside CI) T2276 to T2278 are RED as designed. The same holds for the 89 `.test.mjs` Cases under `packages/kaal-engineering`.
 
-Unexpected GREEN, by the Owner's table: the cause is the last row, **Case not executed**. The improvement is to correct execution and observation, not to manufacture a RED and not to change a Case. It belongs to the nightly execution Change (C333) and to the ART-aware check; this Change adds no workflow.
+Unexpected GREEN, by the Owner's table: the cause is the last row, **Case not executed**. The improvement is to correct execution and observation, not to manufacture a RED and not to change a Case. It belongs to the nightly execution Change (C335) and to the ART-aware check; this Change adds no workflow.
 
 ## Declared execution plan versus observed execution
 
 - **Declared:** `engineering/lanes/execution-plan.json` (T2278) says what Engineering intends: the three platforms and the scope every Case. It is a declaration and proves nothing about what ran.
-- **Observed:** what Testing observed per platform: every Case that ran, and every RED, skipped and missing result. Acceptance of "every Case runs on every platform" rests on that observation, never on the plan. A platform with no observation, or a Case with no result on a platform, is UNKNOWN. This is pinned by C333's coverage Cases, not here.
+- **Observed:** what Testing observed per platform: every Case that ran, and every RED, skipped and missing result. Acceptance of "every Case runs on every platform" rests on that observation, never on the plan. A platform with no observation, or a Case with no result on a platform, is UNKNOWN. This is pinned by C335's coverage Cases, not here.
 
 ## Not in this Change
 
