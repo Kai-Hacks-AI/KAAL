@@ -10,25 +10,31 @@ Handover 11, 1.3.3.4. This defines **Housekeeping**. Proposed purpose, not final
 - No Actor, Skill, script, library or Template exists.
 
 ## Definition (proposed)
-- **Purpose:** remove what is no longer needed of the operation (branches, collectors, temporary tags, rulesets and artifacts of finished work or experiments) without removing anything needed.
-- **Selection by semantic evidence, not Git facts alone (USE KAAL):** residue is what KAAL's own content shows settled (a Change whose delivery is complete, an experiment recorded as concluded), a candidate set judged detectively before any deletion. **Exclusions:** anything with unfinished work, anything referenced as evidence, anything the evidence cannot show settled (UNKNOWN is never residue).
-- **Authority boundary:** Housekeeping has **no authority over immutable release tags or published versions** (Publish, Unpublish). Today deletion needs the Owner's approval; that is preserved: a Job Definition may authorize only the bounded classes the Owner names, per class, and a class not named stays Owner-approved by hand.
-- **Job Templates supplied:** `housekeeping-identify` (detective: produce the residue candidate set with evidence) and `housekeeping-remove` (acts only on an Owner-approved set).
-- **Expected Control Set, atomic:** each candidate is of a named class; settled evidence is present and of the right revision; nothing references it as evidence or unfinished work; the set approved is the set acted on (digest); no equivalent Run completed.
-- **Evidence:** the candidate set, the approval, what was removed, what remained, read back; unread is UNKNOWN.
-- **Consumer configuration:** Release owns the classes, policy and cadence.
-- **Document location (proposed):** `packages/kaal-release/skills/kaal-release/references/push/housekeeping.md`.
+**Generic Actor semantics (not KAAL-specific):**
+- **Operational residue, generically:** whatever an operation has left behind that no longer serves any intended purpose of that operation and whose continued existence has a cost or a risk (clutter, confusion, exposure, wasted resources), and whose removal loses nothing still needed.
+- **Purpose:** remove unnecessary operational residue without removing anything needed.
+- **Judgement is not reinvented.** What counts as residue is judged by Controls (reusable judgement over semantic evidence: settled, unreferenced, of a stated class), never by an ad hoc rule inside the Actor. Housekeeping acts on what the Controls judge; the Actor adds no judgement.
+- **Identification and removal can be separate Jobs.** Identification (a detective Job producing the candidate set with its evidence) and removal (an acting Job over an approved set) are different Job Definitions and may be commissioned, authorized and scheduled independently. Removal acts only on a set that identification produced and that was approved.
+- **Authority boundary:** Housekeeping has **no authority over immutable release tags or published versions** (Publish, Unpublish, Service). **No residue class is pre-authorized by this PLAN.** Today deletion needs the Owner's approval and that is preserved; a class becomes authorizable only when the Owner names it in a Job Definition, per class.
+- **Standard Job Templates (workflows that genuinely differ):** `housekeeping-identify` (detective) and `housekeeping-remove` (acts on an approved set). Class, scope and cadence are parameters, not Templates.
+- **Expected Control roles, atomic:** each candidate is of a named class (Controls); settled evidence is present and of the right revision; nothing references the candidate as evidence or unfinished work; for removal, the approved set equals the acted set (digest) and the Owner's authorization names the class; no equivalent Run completed.
+- **Evidence:** the candidate set, the approval, what was removed, what remained, read back; unread is UNKNOWN, and UNKNOWN is never residue.
+
+**KAAL consumer examples (Release's Definitions, not Actor semantics):** merged and settled collectors, trial and work branches, non-release experiment tags and rulesets (the Publisher App experiment leaves some by design), temporary artifacts. Existing practice retrieved: `engineering/change-isolation/first-use-acceptance.md` (trial collectors and work branches are housekeeping, deleted only with the Owner's approval) and `release/C61` (WIP cleanup, Lean housekeeping, not an inactivity measure; `kaal/`, `hotfix/` and `wire/` are work-item namespaces). `.kaal/config/guard/push.md` and `engineering/github/push-check.sh` are the pre-push Guard hook, not this Actor.
+
+**Consumer configuration:** Release owns the classes, policy and cadence for KAAL.
+**Document location (proposed):** `packages/kaal-release/skills/kaal-release/references/push/housekeeping.md`.
 
 ## Open for review
-Which residue classes the Owner would ever pre-authorize; whether `housekeeping-identify` belongs to Controls' strategy library as a generic residue judge or stays Release's consumer content.
+Which residue classes the Owner would ever authorize (none are pre-authorized here); whether the residue-class judges live in Controls' library or stay Release's consumer content.
 
 ## Template shape (Controls C340, #3775) and conformance
 Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. For this Actor the roles are: candidate of a named class, settled evidence, no reference as evidence or unfinished work, approved set equals acted set (required for remove; identify needs the first three); extra Controls may be added. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report must hold the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect.
 
 ## Cases (drafts, RED today)
-- T2339: the Housekeeping definition states its purpose and that residue is judged from semantic evidence, with UNKNOWN never counted as residue.
-- T2340: it states it has no authority over release tags or published versions, and that the Guard pre-push hook is not this Actor.
-- T2341: it separates identification from removal, requires the removed set to equal the approved set, and preserves the Owner's approval for every class not named.
+- T2339: the Housekeeping definition defines operational residue generically (no branch, collector, tag or ruleset in the Actor semantics), places those as KAAL consumer examples, and reads UNKNOWN as never residue.
+- T2340: it assigns residue judgement to Controls rather than the Actor, states it has no authority over release tags or published versions, and that the Guard pre-push hook is not this Actor.
+- T2341: it separates identification from removal as distinct Jobs, requires the removed set to equal the approved set, and pre-authorizes no residue class.
 Ids as assigned by Core (T2339 to T2341); provisional until the DO.
 
 ## Supplier and consumer
