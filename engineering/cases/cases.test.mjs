@@ -17,7 +17,7 @@ const files = [];
 for (const scope of readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
   const base = join(root, scope);
   for (const entry of readdirSync(base, { withFileTypes: true })) {
-    if (entry.isDirectory() && /^0[0-6]-/.test(entry.name)) for (const f of walk(join(base, entry.name))) if (/\/T\d+\.test\.mjs$/.test(f)) files.push(f);
+    if (entry.isDirectory() && /^(0[0-6]|1[0-5])-/.test(entry.name)) for (const f of walk(join(base, entry.name))) if (/\/T\d+\.test\.mjs$/.test(f)) files.push(f);
   }
 }
 files.sort((a, b) => (a.match(/T(\d+)\.test\.mjs$/)[1] - b.match(/T(\d+)\.test\.mjs$/)[1]) || a.localeCompare(b));

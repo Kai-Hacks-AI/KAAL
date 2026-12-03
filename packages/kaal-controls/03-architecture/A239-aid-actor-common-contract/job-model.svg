@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 455 358" width="910" height="716" role="img" aria-labelledby="t d">
+  <title id="t">AID common Job model</title>
+  <desc id="d">Two columns. On the left a shaded EXECUTION group holds the Actor, the Job Run and the Job Report, one above the other. On the right a shaded DEFINITION group holds the Job Template above the Job Definition. The Actor provides Job Templates (1 to n). Each Job Template is specialized by the consumer into Job Definitions (1 to n). Each Job Definition is commissioned as Job Runs (1 to n), drawn right to left. The Actor performs the Job Run, and the Job Run returns the Job Report.</desc>
+  <defs><marker id="a-sea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4a52"/></marker></defs>
+  <rect width="455" height="358" fill="#f3ede2"/>
+  <rect x="20" y="20" width="190" height="318" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="115" y="32" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">EXECUTION</text>
+  <rect x="245" y="20" width="190" height="214" fill="#fbf7ee" stroke="#3a4a52" stroke-width="1"/>
+  <text x="340" y="32" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">DEFINITION</text>
+  <rect x="40" y="50" width="150" height="60" fill="#8d3a2c" stroke="#3a4a52" stroke-width="1"/>
+  <text x="115" y="64" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#f3ede2">AID</text>
+  <text x="115" y="88" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#f3ede2">Actor</text>
+  <rect x="40" y="154" width="150" height="60" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="115" y="168" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">COMMISSIONED</text>
+  <text x="115" y="192" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Job Run</text>
+  <rect x="40" y="258" width="150" height="60" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="115" y="272" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">RETURNED</text>
+  <text x="115" y="296" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Job Report</text>
+  <rect x="265" y="50" width="150" height="60" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="340" y="64" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">PER ACTOR</text>
+  <text x="340" y="88" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Job Template</text>
+  <rect x="265" y="154" width="150" height="60" fill="#f3ede2" stroke="#3a4a52" stroke-width="1"/>
+  <text x="340" y="168" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">CONSUMER</text>
+  <text x="340" y="192" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="18" font-weight="400" fill="#16130f">Job Definition</text>
+  <line x1="190" y1="80" x2="265" y2="80" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="227.5" y="71" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">1:n</text>
+  <line x1="340" y1="110" x2="340" y2="154" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="348" y="132" text-anchor="start" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">1:n</text>
+  <line x1="265" y1="184" x2="190" y2="184" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="227.5" y="175" text-anchor="middle" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">1:n</text>
+  <line x1="115" y1="110" x2="115" y2="154" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="123" y="132" text-anchor="start" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">performs</text>
+  <line x1="115" y1="214" x2="115" y2="258" stroke="#3a4a52" stroke-width="1.5" marker-end="url(#a-sea)"/>
+  <text x="123" y="236" text-anchor="start" dominant-baseline="central" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.2" fill="#5b5246">returns</text>
+</svg>
