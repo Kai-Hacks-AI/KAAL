@@ -26,3 +26,14 @@ PLAN, DO and ACT into the collector `kaal/release/publishing-judge`, then SYNC a
 
 ## Not in this Change
 No tag pattern, rule, bypass actor, ruleset source, declaration, App, WIRE, import or admin bypass.
+
+## Amendment 1 (CASE DISCIPLINE: a carried Case changes, PLAN first)
+**Found by:** the SYNC of main into this collector (#3696, parked as a draft). release/T1983 (release/C247, on main via #3523) asserts the literal source line `` `refs/tags/${publishing.target}` `` in `judge.mjs`. This Change replaces that line, so T1983 goes red on the merge while both sides were green on their own base. The "Carried Cases: None change" statement above was wrong for this one Case.
+
+**What changes, narrowly:** only T1983's third assertion (Publishing). It stops asserting the old literal and asserts the new read, so it keeps proving what C247 meant: Publishing is read through its declaration and does not take the branch parts' `targets`. New assertion text: ``(publishing.targets ?? [publishing.target]).map((t) => `refs/tags/${t}`)``. The Promoting assertion (`["Promoting", [promoting.target]]`) and the parts assertion stay as they are. The Case's title is adjusted to say Publishing reads its own `targets ?? [target]` (the declaration of release/C254). No other Case, no judge line, no declaration and no ruleset source changes.
+
+**Order:** this amendment (PLAN) into the collector, then the DO into the collector edits T1983 as above, then the collector's SYNC from main (#3696) can go green, then promotion in the unchanged queue order. The DO also runs the Cases of 05-src/stages, C35, C66, C168, C247 and C254 on the merged tree before and after.
+
+**Equivalent protection:** T1983 still fails if Publishing no longer reads its target through its declaration or if Promoting changes; T2006 to T2008 prove the list behaviour. Nothing is weakened.
+
+**Not in this amendment:** no DO, no judge, ruleset, WIRE or promotion change.
