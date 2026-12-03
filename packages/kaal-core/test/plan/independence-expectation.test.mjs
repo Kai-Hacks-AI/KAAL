@@ -18,8 +18,10 @@ const facts = (over = {}) => ({
   name: "@kaihacksai/kaal-x",
   dependencies: { "@kaihacksai/kaal-foundation": "1", "@kaihacksai/kaal-hosting": "1", yaml: "2.9.1" },
   devDependencies: {},
-  imports: ["@kaihacksai/kaal-foundation", "@kaihacksai/kaal-hosting", "yaml"],
+  imports: [{ specifier: "@kaihacksai/kaal-foundation" }, { specifier: "@kaihacksai/kaal-hosting" }, { specifier: "yaml" }],
   licences: { yaml: "ISC" },
+  licencePolicy: ["ISC", "MIT", "Apache-2.0", "BSD-3-Clause"],
+  reimplements: [],
   docs: { complementaryValue: true, usage: true, standalone: true, text: "Works with KAAL products; runs standalone.\n" },
   ...over,
 });
@@ -27,7 +29,7 @@ const facts = (over = {}) => ({
 describe("Independence expectation (core/C337)", () => {
   it("core/T2313 [core/F161, core/A81]: the Definition states the independence expectation and CASE names it", () => {
     const text = definition();
-    for (const must of ["Foundation", "Hosting", "third-party", "licen", "hidden", "UNKNOWN"]) assert.ok(text.includes(must), `the Definition states ${must}`);
+    for (const must of ["Foundation", "Hosting", "reimplement", "third-party", "licen", "policy", "optional", "standalone", "hidden", "UNKNOWN"]) assert.ok(text.includes(must), `the Definition states ${must}`);
     assert.ok(/Independence/.test(readFileSync(join(root, "payload/core/CASE.md"), "utf8")), "CASE names it");
   });
 
@@ -42,15 +44,19 @@ describe("Independence expectation (core/C337)", () => {
     assert.deepEqual(rules(j(facts())), [], "Foundation, Hosting and a licensed third party are accepted");
     assert.ok(rules(j(facts({ dependencies: { "@kaihacksai/kaal-controls": "1" } }))).includes("dependency"));
     assert.ok(rules(j(facts({ devDependencies: { "@kaihacksai/kaal-core": "1" } }))).includes("dependency"), "a dev dependency counts");
-    assert.ok(rules(j(facts({ imports: ["@kaihacksai/kaal-testing"] }))).includes("hidden"), "a used product with no declared dependency is hidden");
-    const f = j(facts({ name: "@kaihacksai/kaal-foundation", dependencies: { "@kaihacksai/kaal-hosting": "1" }, imports: ["@kaihacksai/kaal-hosting"] }));
+    assert.ok(rules(j(facts({ imports: [{ specifier: "@kaihacksai/kaal-testing" }] }))).includes("hidden"), "a used product with no declared dependency is hidden");
+    assert.deepEqual(rules(j(facts({ imports: [{ specifier: "@kaihacksai/kaal-testing", optional: true }] }))), [], "optional utilization with standalone operation is not a hard dependency");
+    assert.ok(rules(j(facts({ reimplements: ["file reading"] }))).includes("reimplemented"), "functionality Hosting supplies must be reused");
+    const f = j(facts({ name: "@kaihacksai/kaal-foundation", dependencies: { "@kaihacksai/kaal-hosting": "1" }, imports: [{ specifier: "@kaihacksai/kaal-hosting" }] }));
     assert.ok(!rules(f).includes("dependency"), "Foundation may depend on Hosting");
   });
 
   it("core/T2316 [core/F161, core/F162, core/N38, core/A81]: any fact not supplied is UNKNOWN, the word KAAL is no finding, and a product lacking the value, usage or standalone statements is a finding", async () => {
     const j = await judge();
     for (const missing of ["dependencies", "imports", "docs"]) { const f = facts(); delete f[missing]; assert.equal(j(f).verdict, "UNKNOWN", `${missing} not supplied is UNKNOWN`); }
-    assert.equal(j(facts({ licences: {} })).verdict, "UNKNOWN", "a third-party dependency with no stated licence is UNKNOWN");
+    assert.equal(j(facts({ licences: {} })).verdict, "UNKNOWN", "a third-party dependency with no licence supplied is UNKNOWN");
+    { const f = facts(); delete f.licencePolicy; assert.equal(j(f).verdict, "UNKNOWN", "no policy supplied is UNKNOWN"); }
+    assert.ok(rules(j(facts({ licences: { yaml: "GPL-3.0" } }))).includes("licence"), "a licence outside the applicable policy is a finding, stating it is not enough");
     assert.deepEqual(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: true, text: "KAAL KAAL kaal-x in the KAAL repository\\n" } }))), [], "the word KAAL is no finding");
     assert.ok(rules(j(facts({ docs: { complementaryValue: false, usage: true, standalone: true, text: "" } }))).includes("value"));
     assert.ok(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: false, text: "" } }))).includes("standalone"));
