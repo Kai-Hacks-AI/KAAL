@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import * as hosting from "@kaihacksai/kaal-hosting";

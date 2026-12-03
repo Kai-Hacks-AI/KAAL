@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // hosting/C105 planned outer tests: the directory listing and the scratch directory
 // (hosting/F72–hosting/F74, hosting/N10; hosting/T129–hosting/T133). Immutable to DO and CHECK;
 // hosting/C106 turns them GREEN. They reach Hosting through its build by path, never through

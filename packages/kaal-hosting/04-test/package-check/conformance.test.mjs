@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // Conformance evidence: Hosting's generic inspection of a consumer's
 // JavaScript against the host modules the consumer declares. Fixtures are in
 // memory; CI runs this suite on Linux, Windows and macOS.
