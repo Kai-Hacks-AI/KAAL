@@ -13,13 +13,13 @@ Owner (3 Dec, CPO handover 10, sections 0.3 and 1.3.1, direction on #3706): Cont
 ## Decisions carried
 
 - The state helper of C303's open question: the consumer reads its Reports (through Hosting); the supplier gives only the pure judgement and the format. No storage service is built here.
-- Detective judgement is supplied here; recording once under the idempotency key stays the consumer's preventive wiring through Hosting. Neither replaces the other.
+- Three things stay apart (CPO, #3763): detective judgement of equivalent completed Work, supplied here; preventive execution or effect guarantees, not supplied or claimed here, mechanism left to the CTO; and idempotent Report recording, which does not by itself prevent duplicate execution or effects. None guarantees another.
 - Services means reusable functionality of any kind, online or offline. The responsibilities of the Service Actor (provisioning, maintenance, decommissioning) are not decided here.
 
 ## Open for the CPO and CTO
 
 1. The format fixes only the container (one JSON Job Report per line). If a different container is preferred, or none until Hosting offers one, F306 is amended before the DO.
-2. A search of `kaal-hosting` finds no existing record-once mechanic. Whether one exists elsewhere, or Hosting needs its own PLAN, is the CTO's call; this PLAN builds and assumes none.
+2. A search of `kaal-hosting` finds no existing idempotent-recording mechanic. Whether one exists elsewhere, or Hosting needs its own PLAN, is the CTO's call; this PLAN builds and assumes none.
 3. The DO needs `lib/job.mjs` of C303 on main (the library builds on it). The PLAN itself does not; its Cases are RED either way until the DO.
 
 ## Not here
