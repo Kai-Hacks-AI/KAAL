@@ -3,9 +3,9 @@
 export const RED_LIST_SCHEMA = 'kaal-controls/red-list@1';
 
 const text = (x) => typeof x === 'string' && x.trim() !== '';
-const unknown = (finding) => ({ verdict: 'UNKNOWN', ids: [], findings: [finding] });
+const unknown = (finding) => ({ verdict: 'UNKNOWN', ids: [], entries: [], findings: [finding] });
 
-/** Answers { verdict, ids, findings }. PASS with the ids in order (an empty list passes with none); anything else is UNKNOWN with the cause, never an empty list. */
+/** Answers { verdict, ids, entries, findings }. PASS with the ids and the validated entries ({ id, reference }, as given) in order (an empty list passes with none); anything else is UNKNOWN with the cause and no entries, never an empty list. */
 export function readRedList(input) {
   let document = input;
   if (typeof input === 'string') {
@@ -15,6 +15,7 @@ export function readRedList(input) {
   if (document.schema !== RED_LIST_SCHEMA) return unknown(`the schema is ${typeof document.schema === 'string' ? document.schema : 'missing'}, not ${RED_LIST_SCHEMA}`);
   if (!Array.isArray(document.entries)) return unknown('entries is missing or not a list');
   const ids = [];
+  const entries = [];
   const seen = new Set();
   for (const [i, entry] of document.entries.entries()) {
     if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) return unknown(`entry ${i} is not an object`);
@@ -23,6 +24,7 @@ export function readRedList(input) {
     if (seen.has(entry.id)) return unknown(`the id ${entry.id} is repeated`);
     seen.add(entry.id);
     ids.push(entry.id);
+    entries.push({ id: entry.id, reference: entry.reference });
   }
-  return { verdict: 'PASS', ids, findings: [] };
+  return { verdict: 'PASS', ids, entries, findings: [] };
 }
