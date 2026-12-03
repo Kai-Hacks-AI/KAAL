@@ -74,3 +74,10 @@ Authorized by this PLAN once approved, in the collector `kaal/controls/art-strat
 ## Not here
 
 Any consumer's control, list or wiring, the rule that only a PLAN adds a Planned RED (Change's), Engineering's C64 mapping, a helper script, and any workflow, flag, ruleset, promotion or publish.
+
+### Done (DO)
+
+`scripts/lib/art.mjs` holds `judgeAcceptStep` and `judgeTerminated`, and `references/art.md` guides ART. `red-cases.md` and `modes.md` each gained one sentence that leads to it; `SKILL.md` is unchanged. T2239 to T2244 are GREEN, so their entries leave `planned-red.json`, which is now empty. The package suite passes (180 of 180). `red-ratchet.mjs` and `ratchet.mjs` are unchanged and the diff changes no existing script.
+
+Still owed by this Change and not in this pull request: the ART row of the readiness view and the extension of F288 and Cases T2149 to T2152. C304 is on main (#3733) but this collector does not hold it yet, so the files are not here. They are added after a SYNC of main into the collector, in a narrow follow-up before the promotion.
+

@@ -50,3 +50,5 @@ Adopting a ratchet is explicit: the reference is the base's own list or the adop
 A control can also guard live state against its SHA-pinned declaration: `strategy: drift`, with the modes pinned, audit and correcting. See `drift.md`.
 
 A ratchet can judge Cases that are red on purpose as well as findings. See `red-cases.md`.
+
+A red that is accepted, reduced and ended is one strategy of its own, ART. See `art.md`.
