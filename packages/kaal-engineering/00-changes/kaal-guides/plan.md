@@ -6,7 +6,7 @@ Establish the rules for how KAAL works with agents. KAAL BOOTS owns the foundati
 
 ## What
 
-Start with guidance for authoring and reviewing skills using the authoritative Agent Skills specification at agentskills.io. Later work covers `AGENTS.md` conventions, responsibilities, boundaries and autonomy, and delegation, handovers and escalation.
+Start with guidance for authoring and checking whether a supplied skill complies with the authoritative Agent Skills specification at agentskills.io. Use the upstream reference validator for the checks it covers. Later work covers `AGENTS.md` conventions, responsibilities, boundaries and autonomy, and delegation, handovers and escalation.
 
 ## Where
 
@@ -14,4 +14,4 @@ Use the emerging KAAL package standard under `packages/kaal-guides/`. The packag
 
 ## Test Case
 
-Give fresh agent sessions the same task of fixing a sample skill with invalid frontmatter, one with the guide and one without it. Validate the guide and the resulting skills against Agent Skills, and record which runs fix the issue.
+Check KAAL GUIDES and the deployed KAAL TESTS skill against Agent Skills. Remove required frontmatter in a disposable copy and verify that the check reports the issue. Give fresh agent sessions the same repair task with and without the guide, then validate the results.
