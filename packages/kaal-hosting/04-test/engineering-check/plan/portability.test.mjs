@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // hosting/C16 planned outer tests: portability across capabilities
 // (hosting/F36–hosting/F41, hosting/N6). Immutable to DO and CHECK;
 // hosting/C17 turns them GREEN. Each title names the contracts it checks.

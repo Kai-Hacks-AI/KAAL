@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C214 delivered cases (hosting/T1849 to hosting/T1853, hosting/T1855 and hosting/T1857): verify Template judges the committed pull request templates against the render of their declarations.
 // They reach Hosting by its name, as a consumer does, and write only to the operating system's temporary directory.
 import assert from "node:assert/strict";

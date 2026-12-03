@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // hosting/C15 planned outer test: Hosting's package interface conforms to the
 // contract its Architecture declares (hosting/F35, hosting/A15). Immutable to DO
 // and CHECK. The permitted interface is read from plan/interface/architecture.md,

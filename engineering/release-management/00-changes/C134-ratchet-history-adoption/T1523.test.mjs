@@ -8,7 +8,7 @@ export const tests = ['release/C134'];
 export const title = 'the adoption history of each ratchet takes a later reduction under the shared library: the judge passes the next line and fails a line that does not follow';
 export async function run() {
   const repo = fileURLToPath(import.meta.url).split('/engineering/')[0];
-  for (const f of ['CTL20-gate-verify-triggers', 'CTL36-verify-workflow-names']) {
+  for (const f of ['CTL36-verify-workflow-names']) { // release/C267: CTL20 has retired (release/T1925)
     const dir = `${repo}/engineering/release-management/04-controls/${f}`;
     const history = readFileSync(`${dir}/history.jsonl`, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
     const baseline = JSON.parse(readFileSync(`${dir}/baseline.json`, 'utf8'));
