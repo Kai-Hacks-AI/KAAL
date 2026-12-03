@@ -13,11 +13,11 @@ export function run() {
   assert.match(t, /acceptable standard Job Templates/); assert.match(t, /permitted configuration and the permitted variation/);
   assert.match(t, /many Definitions for one Actor/); assert.match(t, /starting scope, not an enduring limit/);
   assert.match(t, /does not redefine the supplier's service/); assert.match(t, /identity and immutable revision/);
-  assert.match(t, /UNKNOWN/); assert.match(t, /prevents nothing/); assert.match(t, /changes neither the Run nor the equivalence of Runs/);
+  assert.match(t, /semantic, not merely structural/); assert.match(t, /not an arbitrary identifier/); assert.match(t, /suitability evidence/); assert.match(t, /UNKNOWN/); assert.match(t, /prevents nothing/); assert.match(t, /changes neither the Run nor the equivalence of Runs/);
   const m = t.match(/```json relations\n([\s\S]*?)\n```/); assert.ok(m, 'no relations record');
   const r = JSON.parse(m[1]);
   assert.equal(r.consumer['redefines-supplier-service'], false); assert.equal(r.consumer['definitions-per-actor'], 'many');
   assert.equal(r.consumer['initial-definition-per-actor'], 'starting-scope-not-limit');
   assert.equal(r.definition['carries-workflow'], false); assert.equal(r.judgement.type, 'detective'); assert.equal(r.judgement.prevents, false);
-  assert.equal(r.judgement['missing-evidence'], 'unknown'); assert.equal(r.run.equivalence, 'unchanged');
+  assert.equal(r.judgement['missing-evidence'], 'unknown'); assert.equal(r.judgement.semantic, true); assert.equal(r.judgement['arbitrary-identifier'], 'not-suitable'); assert.equal(r.run.equivalence, 'unchanged');
 }

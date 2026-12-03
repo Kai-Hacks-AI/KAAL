@@ -11,12 +11,14 @@ export async function run() {
   const file = join(pkg, 'skills/kaal-controls/scripts/lib/template.mjs');
   assert.ok(existsSync(file), 'template.mjs is absent');
   const { judgeDefinitionConformance } = await import(pathToFileURL(file).href);
-  const template = { id: 't1', revision: 'v1', actor: 'a1', workflow: ['judge', 'act'], roles: [{ role: 'r1', required: true }, { role: 'r2', required: false }], configuration: [{ name: 'target', allowed: ['a', 'b', 'c'] }], additional: false };
+  const template = { id: 't1', revision: 'v1', actor: 'a1', workflow: ['judge', 'act'], roles: [{ role: 'r1', required: true, achieves: 'x-is-checked', type: 'detective' }, { role: 'r2', required: false, achieves: 'y', type: 'preventive' }], configuration: [{ name: 'target', allowed: ['a', 'b', 'c'] }], additional: false };
   const def = (n, o = {}) => ({ id: `d${n}`, revision: 'v1', template: { id: 't1', revision: 'v1' }, controls: [{ role: 'r1', control: `CTL${n}` }], configuration: { target: ['a', 'b', 'c'][n % 3] }, ...o });
-  const verdicts = Array.from({ length: 12 }, (_, n) => judgeDefinitionConformance({ definition: def(n), template }).verdict);
+  const controls = Array.from({ length: 100 }, (_, n) => ({ id: `CTL${n}`, type: 'detective', achieves: ['x-is-checked'] }));
+  const j = (definition, t = template) => judgeDefinitionConformance({ definition, template: t, controls });
+  const verdicts = Array.from({ length: 12 }, (_, n) => j(def(n)).verdict);
   assert.deepEqual([...new Set(verdicts)], ['PASS'], 'twelve Definitions of one Template');
-  const bad = judgeDefinitionConformance({ definition: def(99, { configuration: { target: 'z' } }), template });
-  assert.equal(bad.verdict, 'FAIL'); assert.equal(judgeDefinitionConformance({ definition: def(1), template }).verdict, 'PASS', 'one failing Definition leaves another conforming');
+  const bad = j(def(99, { configuration: { target: 'z' } }));
+  assert.equal(bad.verdict, 'FAIL'); assert.equal(j(def(1)).verdict, 'PASS', 'one failing Definition leaves another conforming');
   const other = { ...template, id: 't2', revision: 'v1' };
-  assert.equal(judgeDefinitionConformance({ definition: { ...def(1), template: { id: 't2', revision: 'v1' } }, template: other }).verdict, 'PASS', 'an Actor may supply a second Template');
+  assert.equal(j({ ...def(1), template: { id: 't2', revision: 'v1' } }, other).verdict, 'PASS', 'an Actor may supply a second Template');
 }

@@ -16,5 +16,5 @@ export async function run() {
   assert.equal(c.status, 'designed', 'a status above designed is a claim the library does not yet support');
   assert.match(text, /type: detective/); assert.match(text, /has: \[controls\/I84\]/);
   assert.match(text, /prevents nothing/); assert.match(text, /consumer's wiring/);
-  assert.match(text, /PASS when it conforms, FAIL with each problem when it does not, UNKNOWN/);
+  assert.match(text, /PASS when it conforms, FAIL with each problem when it does not, UNKNOWN/); assert.match(text, /semantically and not only structurally/); assert.match(text, /suitability evidence/);
 }
