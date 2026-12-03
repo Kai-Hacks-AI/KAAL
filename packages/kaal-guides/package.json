@@ -2,7 +2,7 @@
   "name": "@kaihacksai/kaal-guides",
   "version": "0.0.1-rc.0",
   "private": true,
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "kaal-guides": "skills/kaal-guides/scripts/kaal-guides.mjs"
