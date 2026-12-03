@@ -10,9 +10,10 @@ import { readdirSync, statSync } from 'node:fs';
 const walk = (d) => readdirSync(d).flatMap((n) => { if (n === 'node_modules' || n === '.git') return []; const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 export const id = 'engineering/T2311';
 export const tests = ['engineering/F281'];
-export const title = 'every Job Definition reads an unreadable ledger as UNKNOWN and records idempotently through Hosting without claiming duplicate-execution prevention, and Engineering defines no ledger judgement, parser or formatter of its own';
+export const title = 'every Job Definition scopes its verdict to the Reports supplied, reads an unreadable ledger as UNKNOWN and records idempotently through Hosting without claiming duplicate-execution prevention, and Engineering defines no ledger judgement, parser or formatter of its own';
 export async function run() {
   for (const d of load()) {
+    assert.equal(d.verdictScope, 'reports-supplied', `${d.actor}: the verdict covers only the Reports supplied`);
     assert.equal(d.onUnreadableLedger, 'unknown', `${d.actor}: an unreadable ledger is UNKNOWN, never empty`);
     assert.equal(d.record?.through, 'hosting', `${d.actor}: recording goes through Hosting`);
     assert.equal(d.record?.idempotent, true, `${d.actor}: Report recording is idempotent`);
