@@ -1,0 +1,14 @@
+{
+  "name": "@kaihacksai/kaal-packages",
+  "version": "0.0.1-rc.0",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "bin": {
+    "kaal-packages": "skills/kaal-packages/scripts/kaal-packages.mjs"
+  },
+  "files": ["AGENTS.md", "skills/"],
+  "engines": {
+    "node": ">=24"
+  }
+}
