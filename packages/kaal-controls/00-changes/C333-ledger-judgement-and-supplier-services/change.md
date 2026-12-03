@@ -16,6 +16,8 @@ Owner (3 Dec, CPO handover 10, sections 0.3 and 1.3.1, direction on #3706): Cont
 - Three things stay apart (CPO, #3763): detective judgement of equivalent completed Work, supplied here; preventive execution or effect guarantees, not supplied or claimed here, mechanism left to the CTO; and idempotent Report recording, which does not by itself prevent duplicate execution or effects. None guarantees another.
 - Services means reusable functionality of any kind, online or offline. The responsibilities of the Service Actor (provisioning, maintenance, decommissioning) are not decided here.
 
+- Standard Job Templates confirmed (CPO, 3 Dec): the Actor supplies acceptable standard Templates, consumers instantiate conforming Definitions (several per Actor) and do not redefine the supplier's service. The ledger judgement is consumed by a conforming Definition; the Template contract is controls/C340 (#3775).
+
 ## Decided and open
 
 1. Decided (CTO, 3 Dec): one JSON line per Report stays the Report's on-disk format, and `parseLedger` and `formatReport` are Controls' contract. Recording mechanics belong to Hosting's planned `recordOnce`: one file per idempotency key, each file one Report line. The ledger is the set of Reports of a Job Definition, read through `parseLedger`. There is no append store. Controls reads and never records.
