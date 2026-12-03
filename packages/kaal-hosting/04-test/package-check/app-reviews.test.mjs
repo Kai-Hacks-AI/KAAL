@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // Approving a pull request as an App at a named commit (hosting/C174, T356 to T359). They use the App fixtures of hosting/C114
 // (`app-fixtures.mjs`). Nothing reaches GitHub. The Cases are the drafts of the Change's PLAN (`00-changes/C174-post-review`),
 // delivered unchanged.

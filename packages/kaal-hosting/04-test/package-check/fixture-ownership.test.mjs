@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

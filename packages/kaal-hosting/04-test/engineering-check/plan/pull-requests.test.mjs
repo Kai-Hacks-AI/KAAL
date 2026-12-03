@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C111 planned outer tests: reading the open pull requests, placement and guidance (hosting/A39, hosting/F88, hosting/F89;
 // hosting/T294). Immutable to CHECK. They reach Hosting through its build by path, never through the package name, and read the
 // package's sources, which do not ship.

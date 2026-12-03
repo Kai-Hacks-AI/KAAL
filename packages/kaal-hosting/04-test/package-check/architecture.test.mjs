@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // The Architecture loop: each case checks that an element keeps its placement, its boundaries and its
 // dependencies in the installed package, reached by its name (docs/architecture.md).
 import assert from "node:assert/strict";
