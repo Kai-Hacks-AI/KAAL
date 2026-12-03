@@ -21,6 +21,9 @@ Handover 11, 1.3.3.3. This defines **Service**. Proposed purpose, not final: *ma
 ## Open for review
 The Owner's review of the five candidate responsibilities and the definition of Service's purpose (the CTO asked for it before drafting). Whether Service reuses the platform-coverage Control rather than owning one.
 
+## Template shape (Controls C340, #3775) and conformance
+Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. For this Actor the roles are: item identified, evidence of the intended revision, check completed with integrity (required); scope and cadence are consumer parameters; Service adds no repairing role until the Owner accepts one. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report must hold the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect.
+
 ## Cases (drafts, RED today)
 - T2336: the Service definition states its purpose and that it covers offered things beyond published packages, online and offline.
 - T2337: it states the four boundaries (no tag creation, no publish, no withdrawal, no residue deletion) and no authority over release tags or published versions.
