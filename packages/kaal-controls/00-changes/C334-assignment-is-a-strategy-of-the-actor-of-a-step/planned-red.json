@@ -1,0 +1,25 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F308-assignment-is-defined-and-guided/T2300.test.mjs",
+      "reference": "controls/C334"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F308-assignment-is-defined-and-guided/T2301.test.mjs",
+      "reference": "controls/C334"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F308-assignment-is-defined-and-guided/T2302.test.mjs",
+      "reference": "controls/C334"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F310-assignment-is-on-the-readiness-view/T2304.test.mjs",
+      "reference": "controls/C334"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 02-requirements/F308-assignment-is-defined-and-guided/T2305.test.mjs",
+      "reference": "controls/C334"
+    }
+  ]
+}
