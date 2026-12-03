@@ -13,8 +13,8 @@ export async function run() {
   const { judgeDefinitionConformance } = await import(pathToFileURL(file).href);
   const template = { id: 't1', revision: 'v1', actor: 'a1', workflow: ['judge', 'act'], roles: [{ role: 'r1', required: true, achieves: 'x-is-checked', type: 'detective' }, { role: 'r2', required: false, achieves: 'y', type: 'preventive' }], configuration: [{ name: 'target', allowed: ['a', 'b', 'c'] }], additional: false };
   const def = (n, o = {}) => ({ id: `d${n}`, revision: 'v1', template: { id: 't1', revision: 'v1' }, controls: [{ role: 'r1', control: `CTL${n}` }], configuration: { target: ['a', 'b', 'c'][n % 3] }, ...o });
-  const controls = Array.from({ length: 100 }, (_, n) => ({ id: `CTL${n}`, type: 'detective', achieves: ['x-is-checked'] }));
-  const j = (definition, t = template) => judgeDefinitionConformance({ definition, template: t, controls });
+  const controls = Array.from({ length: 100 }, (_, n) => ({ id: `CTL${n}`, type: 'detective', description: 'It reveals that x-is-checked.', valid: true }));
+  const j = (definition, t = template) => judgeDefinitionConformance({ definition, template: t, declarations: controls });
   const verdicts = Array.from({ length: 12 }, (_, n) => j(def(n)).verdict);
   assert.deepEqual([...new Set(verdicts)], ['PASS'], 'twelve Definitions of one Template');
   const bad = j(def(99, { configuration: { target: 'z' } }));

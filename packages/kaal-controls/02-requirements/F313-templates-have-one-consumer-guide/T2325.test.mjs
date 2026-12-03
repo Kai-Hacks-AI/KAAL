@@ -16,7 +16,7 @@ export function run() {
   assert.match(t, /What the Actor supplies/); assert.match(t, /What the consumer configures/);
   assert.match(t, /permitted configuration/); assert.match(t, /permitted variation/);
   assert.match(t, /starting scope/); assert.match(t, /does not redefine/i); assert.match(t, /many Definitions|several Definitions/i);
-  assert.match(t, /arbitrary identifier is not suitable/); assert.match(t, /semantic/i); assert.match(t, /suitable Control/); assert.match(t, /inventory/); assert.match(t, /suitability evidence/); assert.match(t, /detective/); assert.match(t, /UNKNOWN never authorizes/); assert.match(t, /never PASS/);
+  assert.match(t, /arbitrary identifier is not suitable/); assert.match(t, /semantic/i); assert.match(t, /suitable Control/); assert.match(t, /declaration/); assert.match(t, /never from labels/); assert.match(t, /suitability evidence/); assert.match(t, /detective/); assert.match(t, /UNKNOWN never authorizes/); assert.match(t, /never PASS/);
   assert.match(t, /identity and immutable revision/); assert.match(t, /equivalence/i);
   assert.equal(t.match(/github|gitlab|pull.?request|slack|teams|jira/i), null, 'the guide names a platform');
 }
