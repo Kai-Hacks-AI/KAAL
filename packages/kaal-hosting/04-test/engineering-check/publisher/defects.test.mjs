@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

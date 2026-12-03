@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=host-boundary; confidence=estimated
 // Conformance: the guarantees Hosting gives KAAL, checked on whichever host
 // runs this suite. CI runs it on Linux, Windows and macOS.
 import assert from "node:assert/strict";

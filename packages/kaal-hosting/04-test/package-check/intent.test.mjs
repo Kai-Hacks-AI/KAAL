@@ -1,3 +1,4 @@
+// os-need: platforms=linux,macos,windows; classification=text-scan; confidence=estimated
 // The Intent loop: each case checks that an outcome Hosting intends holds for a consumer, against the
 // installed package, reached by its name (dist/docs/intent/intent.md).
 import assert from "node:assert/strict";
