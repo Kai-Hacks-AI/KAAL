@@ -1,7 +1,27 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+function reportLicense(path) {
+  try {
+    const policy = new URL('../references/license-policy.json', import.meta.url);
+    const { defaultSkillLicense } = JSON.parse(readFileSync(policy, 'utf8'));
+    if (typeof defaultSkillLicense !== 'string' || !defaultSkillLicense.trim()) {
+      throw new Error('the policy has no default skill license');
+    }
+
+    const result = spawnSync('agentskills', ['read-properties', path], { encoding: 'utf8' });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error('the upstream tool could not read skill properties');
+    const { license } = JSON.parse(result.stdout);
+    if (license !== undefined && license !== defaultSkillLicense) {
+      console.error(`Warning: skill declares ${JSON.stringify(license)}. KAAL default is ${JSON.stringify(defaultSkillLicense)}. Check the Owner's license decision.`);
+    }
+  } catch (error) {
+    console.error(`Warning: cannot compare the declared skill license with KAAL policy: ${error.message}`);
+  }
+}
 
 function verify(args) {
   const [command, directory] = args;
@@ -15,7 +35,11 @@ function verify(args) {
     return 2;
   }
   const run = spawnSync('agentskills', ['validate', path], { stdio: 'inherit' });
-  if (run.status === 0 || run.status === 1) return run.status;
+  if (run.status === 0) {
+    reportLicense(path);
+    return 0;
+  }
+  if (run.status === 1) return 1;
   console.error(`Cannot verify: ${run.error?.message ?? 'the upstream validator did not return a conformance result'}`);
   return 2;
 }
