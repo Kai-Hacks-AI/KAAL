@@ -1,4 +1,4 @@
-// Case controls/T2301 tests: controls/F305
+// Case controls/T2301 tests: controls/F308
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const guide = join(skill, 'references/assignment.md');
 const read = () => { assert.ok(existsSync(guide), 'references/assignment.md is absent'); return readFileSync(guide, 'utf8'); };
 const part = (ref, name) => (ref.split(new RegExp('^## ' + name + '\\s*$', 'm'))[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2301';
-export const tests = ['controls/F305'];
+export const tests = ['controls/F308'];
 export const title = "assignment.md keeps Assignment apart from authorization, from execution by the AID and PUSH Actors and from identity, says who owns the assignments, and says what it cannot tell is UNKNOWN or a finding and never a pass, naming no platform, App, repository or work item";
 export async function run() {
   const ref = read();

@@ -11,7 +11,7 @@ Handover 10 (3 Dec): Assignment, the fourth strategy of the Owner's list, is pra
 
 ## PLAN
 
-1. Record I81, F305 (defined and guided), F306 (it reuses the trusted steps judge), F307 (it is on the readiness view), A247 and the Cases T2300 to T2305, plain `.test.mjs`.
+1. Record I82, F308 (defined and guided), F309 (it reuses the trusted steps judge), F310 (it is on the readiness view), A248 and the Cases T2300 to T2305, plain `.test.mjs`.
    - T2300: `references/assignment.md` defines Assignment, says what it is for and when to choose it, names the judge and its three answers, and calls it a strategy. RED now.
    - T2301: the boundaries (not authorization, not execution by the AID and PUSH Actors, not identity, the assignments are the consumer's), what it cannot tell (UNKNOWN is not trusted, an unassigned action is a finding), and no platform, App, repository or work item. RED now.
    - T2302: `trusted-steps.md` leads to `assignment.md` and back, and the adapter link stays. RED now.

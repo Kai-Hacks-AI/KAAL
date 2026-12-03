@@ -1,4 +1,4 @@
-// Case controls/T2305 tests: controls/F305
+// Case controls/T2305 tests: controls/F308
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const guide = join(skill, 'references/assignment.md');
 const read = () => { assert.ok(existsSync(guide), 'references/assignment.md is absent'); return readFileSync(guide, 'utf8'); };
 const part = (ref, name) => (ref.split(new RegExp('^## ' + name + '\\s*$', 'm'))[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2305';
-export const tests = ['controls/F305'];
+export const tests = ['controls/F308'];
 export const title = "the two examples of assignment.md, run through judgeTrustedSteps with complete true, give PASS for the trusted one and FAIL with untrusted-actor for the other, as the guide says";
 export async function run() {
   const ref = read();

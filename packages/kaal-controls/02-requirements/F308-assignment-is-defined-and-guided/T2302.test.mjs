@@ -1,4 +1,4 @@
-// Case controls/T2302 tests: controls/F305
+// Case controls/T2302 tests: controls/F308
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const guide = join(skill, 'references/assignment.md');
 const read = () => { assert.ok(existsSync(guide), 'references/assignment.md is absent'); return readFileSync(guide, 'utf8'); };
 const part = (ref, name) => (ref.split(new RegExp('^## ' + name + '\\s*$', 'm'))[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2302';
-export const tests = ['controls/F305'];
+export const tests = ['controls/F308'];
 export const title = "trusted-steps.md leads to assignment.md and assignment.md leads back to trusted-steps.md, and trusted-steps.md and the adapter link are kept";
 export async function run() {
   const ref = read();

@@ -1,4 +1,4 @@
-// Case controls/T2300 tests: controls/F305
+// Case controls/T2300 tests: controls/F308
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const guide = join(skill, 'references/assignment.md');
 const read = () => { assert.ok(existsSync(guide), 'references/assignment.md is absent'); return readFileSync(guide, 'utf8'); };
 const part = (ref, name) => (ref.split(new RegExp('^## ' + name + '\\s*$', 'm'))[1] ?? '').split(/^## /m)[0];
 export const id = 'controls/T2300';
-export const tests = ['controls/F305'];
+export const tests = ['controls/F308'];
 export const title = "assignment.md defines Assignment as a step done by the actor assigned to that action of that strategy, says what it is for and when to choose it, names judgeTrustedSteps and its three answers, and is the guide of a strategy and not a helper of the adapter";
 export async function run() {
   const ref = read();
