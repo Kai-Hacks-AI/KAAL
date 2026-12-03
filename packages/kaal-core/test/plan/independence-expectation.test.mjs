@@ -22,7 +22,7 @@ const facts = (over = {}) => ({
   licences: { yaml: "ISC" },
   licencePolicy: ["ISC", "MIT", "Apache-2.0", "BSD-3-Clause"],
   reimplements: [],
-  docs: { complementaryValue: true, usage: true, standalone: true, text: "Works with KAAL products; runs standalone.\n" },
+  docs: { complementaryValue: true, usage: true, standalone: true, inSkill: true, text: "Works with KAAL products; runs standalone.\n" },
   ...over,
 });
 
@@ -35,7 +35,7 @@ describe("Independence expectation (core/C337)", () => {
 
   it("core/T2314 [core/F162, core/A81]: the Definition states the documentation expectation and forbids no word, path or repository name", () => {
     const text = definition();
-    for (const must of ["complementary", "standalone", "terminology"]) assert.ok(text.includes(must), `the Definition states ${must}`);
+    for (const must of ["complementary", "standalone", "terminology", "Skill"]) assert.ok(text.includes(must), `the Definition states ${must}`);
     assert.ok(/no (word|expectation forbids)/i.test(text) || /forbids? no/i.test(text), "no word, path or repository name is forbidden");
   });
 
@@ -57,8 +57,9 @@ describe("Independence expectation (core/C337)", () => {
     assert.equal(j(facts({ licences: {} })).verdict, "UNKNOWN", "a third-party dependency with no licence supplied is UNKNOWN");
     { const f = facts(); delete f.licencePolicy; assert.equal(j(f).verdict, "UNKNOWN", "no policy supplied is UNKNOWN"); }
     assert.ok(rules(j(facts({ licences: { yaml: "GPL-3.0" } }))).includes("licence"), "a licence outside the applicable policy is a finding, stating it is not enough");
-    assert.deepEqual(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: true, text: "KAAL KAAL kaal-x in the KAAL repository\\n" } }))), [], "the word KAAL is no finding");
+    assert.deepEqual(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: true, inSkill: true, text: "KAAL KAAL kaal-x in the KAAL repository\\n" } }))), [], "the word KAAL is no finding");
     assert.ok(rules(j(facts({ docs: { complementaryValue: false, usage: true, standalone: true, text: "" } }))).includes("value"));
-    assert.ok(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: false, text: "" } }))).includes("standalone"));
+    assert.ok(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: false, inSkill: true, text: "" } }))).includes("standalone"));
+    assert.ok(rules(j(facts({ docs: { complementaryValue: true, usage: true, standalone: true, inSkill: false, text: "" } }))).includes("skill"), "the statements must be discoverable through the Skill");
   });
 });
