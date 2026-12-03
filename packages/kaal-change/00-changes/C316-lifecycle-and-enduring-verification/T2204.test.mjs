@@ -9,10 +9,10 @@ export const title = 'a touched element is verified when a Case that claims it p
 const ev = (results, inChangeFolder = false) => ({ check: 'engineering', inChangeFolder, results });
 const kase = (id, claims) => ({ id, claims });
 export function run() {
-  const r = judgeContinuity({ changes: [{ phase: 'PLAN', touched: ['change/F1'] }, { phase: 'ACT', touched: [] }], cases: [kase('T1', ['change/F1'])], evaluations: [ev([{ case: 'T1', result: 'passed' }])] });
+  const r = judgeContinuity({ folder: { names: ['change/F1'] }, cases: [kase('T1', ['change/F1'])], evaluations: [ev([{ case: 'T1', result: 'passed' }])] });
   assert.equal(r.verdict, 'PASS');
   assert.deepEqual(r.findings, []);
-  const none = judgeContinuity({ changes: [{ phase: 'PLAN', touched: ['change/F1'] }, { phase: 'ACT', touched: [] }], cases: [], evaluations: [ev([])] });
+  const none = judgeContinuity({ folder: { names: ['change/F1'] }, cases: [], evaluations: [ev([])] });
   assert.equal(none.verdict, 'FAIL');
   assert.deepEqual(none.findings.map((f) => f.kind), ['element-not-verified']);
 }
