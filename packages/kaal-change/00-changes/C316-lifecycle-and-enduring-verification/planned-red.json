@@ -40,6 +40,10 @@
     {
       "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2208.test.mjs",
       "reference": "change/C316"
+    },
+    {
+      "id": "test/cases.test.mjs > Cases > 00-changes/C316-lifecycle-and-enduring-verification/T2288.test.mjs",
+      "reference": "change/C316"
     }
   ]
 }
