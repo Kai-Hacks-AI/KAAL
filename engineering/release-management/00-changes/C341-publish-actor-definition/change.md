@@ -12,25 +12,28 @@ The Owner authorized (3 Dec, handover 11, 1.3.3.1) one definition PLAN per PUSH 
 - No Skill, script, library or Job Template for Publish exists.
 
 ## Definition (proposed)
-- **Purpose:** make a released artifact available: create its release tag and publish it to the registry under the Owner's approval, so that tag, published version and artifact agree.
-- **Selection:** a Work item is one package at one frozen commit and one version, after C313's gates up to Owner approval. **Exclusions:** anything not frozen and trialled; any version already published; any tag action other than creation; unpublishing, deprecation, dist-tag repair (Unpublish, Service).
-- **Authority boundary:** Publish **creates** only. The Publisher App holds tag creation and no update or delete (the C255 rulesets are the enforcement and are unverified live until the experiment is done). Publishing to the registry happens only through the Owner-approved staged publish. Publish never holds Unpublish's authority and shares no credential with it.
-- **Job Templates the Actor supplies (standard):** `publish-release` (tag, stage, publish a frozen artifact: expected Control Set below) and `publish-candidate` (same, dist-tag `next`). Consumer Definitions may vary only the declared parameters (package, version, dist-tag, the Control combination policy).
-- **Expected Control Set, atomic:** tag matches the strict pattern; package version equals the tag; the tagged commit is an ancestor of main; the packed artifact is the one trialled (digest); Owner approval of the stage is present; no equivalent Run completed (ledger Control from Controls' C333 plan). Detective Controls judge; the preventive guarantee against a duplicate effect is the registry's own refusal of a republished version and the recorded Report, and neither is claimed to follow from the other.
-- **Evidence (Job Report):** tag, commit and artifact digest, the version, the approval, bound to the revision acted on; anything missing is UNKNOWN and UNKNOWN never authorizes.
-- **Consumer configuration:** Release owns the Job Definitions, parameters, policy, key custody and the release ledger as content in KAAL's context; the Owner holds the App key.
-- **Document location (proposed, confirmed in the DO):** `packages/kaal-release/skills/kaal-release/references/push/publish.md` in the Release Skill.
+**Generic Actor semantics (not npmjs-specific):**
+- **Purpose:** make a product or service available to its intended consumers, so that what is announced as available agrees with what is actually offered.
+- **Selection:** a Work item is one offered thing at one frozen revision and one version, after the consumer's release gates up to the Owner's approval. **Exclusions:** anything not frozen and verified; anything already made available at that version; any action other than making available (withdrawal is Unpublish, keeping it working is Service, residue is Housekeeping).
+- **Authority boundary:** Publish **creates availability** and nothing else: it holds no update, delete or withdrawal authority and shares no credential with Unpublish. Authority is the Owner's approval, bound to the Work, plus whatever creation-only credential the consumer grants.
+- **Standard Job Templates (a different workflow is a different Template; a parameter variation is not):** candidates for review: `publish-to-registry` (freeze, verify, stage, approve, release to a package registry), `publish-service` (verify, approve, deploy a running service), `publish-offline-bundle` (verify, approve, distribute a file bundle). Release candidate versus stable is **not** a different workflow: it is a parameter of the same Template (the stamped prerelease and the channel), as are package, version and channel names.
+- **Expected Control roles, atomic:** the Work is frozen at a named revision; what is offered is the thing verified (artifact identity); the Owner's approval names this Work; no equivalent Run completed (ledger Control, Controls' C333). Required unless stated; a Definition may add roles. Detective judgement, prevention of a duplicate effect and idempotent recording are three separate guarantees.
+- **Evidence (Job Report):** what was offered, its identity and revision, the approval and the observed availability afterwards; missing or unread is UNKNOWN and UNKNOWN never authorizes.
+
+**npmjs, the consumer context (Release's Job Definitions, not Actor semantics):** a Definition of `publish-to-registry` for the package registry. Tag `@kaihacksai/<name>@<version>` equals the published version and is created only by the Publisher App (creation-only; update, delete, non-fast-forward refused by the C255 rulesets, unverified live until the Owner's experiment); the Owner approves through the staged publish; dist-tags `next` and `latest` are channel parameters; the tag pattern, version equals tag, tagged commit on main and the trialled packed-artifact digest are the Control roles this consumer adds (C313 gate order). Release owns these Definitions, parameters, policy, key custody and the release ledger.
+
+**Document location (proposed, confirmed in the DO):** `packages/kaal-release/skills/kaal-release/references/push/publish.md` in the Release Skill.
 
 ## Open for review
-Whether `publish-candidate` and `publish-release` are two Templates or one with a dist-tag parameter; who records the Report once (Hosting's recording service is authorized as a PLAN, mechanics only).
+Which of the three candidate workflows are real needs now (only `publish-to-registry` has a consumer today); who records the Report once (Hosting's recording service, mechanics only).
 
 ## Template shape (Controls C340, #3775) and conformance
-Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. For this Actor the roles are: tag pattern, version equals tag, tagged commit on main, trialled artifact digest, Owner approval of the stage (all required); no-equivalent-Run ledger Control (required); extra Controls may be added by the consumer. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report must hold the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect.
+Each supplied Template states: the workflow; the expected Control roles and whether each is required; the configuration a Definition may vary; and whether a Definition may add roles. A Definition cannot carry its own workflow. A Release Definition conforms when Controls' supplied `judgeDefinitionConformance` answers PASS; FAIL or UNKNOWN does not authorize. Each Report holds the evidence named above, bound to the revision acted on. Controls reads the ledger and never records it; recording once is Hosting's planned service and does not prevent a duplicate effect. Separate authority does not prohibit reusable shared Controls: Controls are shared, authority and credentials are not.
 
 ## Cases (drafts, RED today)
-- T2330: the Publish definition states its purpose, selection and exclusions, and names tag creation as its only tag authority.
-- T2331: the definition names the standard Job Templates and the atomic expected Control Set, and the Control for each fact reads missing evidence as UNKNOWN.
-- T2332: the definition shares no credential or authority with Unpublish and never lists update or delete of a tag among its actions.
+- T2330: the Publish definition states its generic purpose (make a product or service available), selection and exclusions without naming a registry, and names creating availability as its only authority.
+- T2331: the definition separates different workflows (distinct Templates) from parameter variations, states candidate versus stable as a parameter, and places npmjs in the consumer context section only.
+- T2332: the definition shares no credential or authority with Unpublish, lists no update, delete or withdrawal among its actions, and reads missing evidence as UNKNOWN.
 Ids as assigned by Core (T2330 to T2332); provisional until the DO.
 
 ## Supplier and consumer
