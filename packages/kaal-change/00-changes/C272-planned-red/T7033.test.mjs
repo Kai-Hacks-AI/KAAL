@@ -9,9 +9,9 @@ export const title = 'planned-red: a phase not given or not known, or a list tha
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   for (const phase of [undefined, '', 'LAUNCH', 7]) assert.equal(judgePlannedRed({ phase, before: s([]), after: s([]) }).verdict, 'UNKNOWN');
-  assert.equal(judgePlannedRed({ phase: 'DO', before: { schema: 'kaal-change/planned-red@1', entries: 'x' }, after: s([]) }).verdict, 'UNKNOWN');
+  assert.equal(judgePlannedRed({ phase: 'DO', before: { schema: 'kaal-controls/red-list@1', entries: 'x' }, after: s([]) }).verdict, 'UNKNOWN');
   assert.equal(judgePlannedRed().verdict, 'UNKNOWN');
   // no steps is a legitimate no-op, but only with valid facts
   assert.equal(judgeSteps({ phase: 'DO', before: s([e(1)]), steps: [] }).verdict, 'PASS');

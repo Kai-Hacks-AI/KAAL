@@ -1,6 +1,6 @@
 // change/verify Planned Red (change/CTL12, change/F99 to F107): a pure judge of what a phase did to the planned-red list of a Change.
 // It judges the lifecycle of the list. Whether a listed Case is RED in a plain run is the lane's judgment, not this one's.
-const SCHEMA = 'kaal-change/planned-red@1';
+const SCHEMA = 'kaal-controls/red-list@1';
 const PLANNED = new Set(['PLAN', 'PLAN-amendment']);
 const UNCHANGED = new Set(['HOTFIX', 'WIRE', 'PROMOTION', 'SYNC']);
 const PHASES = new Set([...PLANNED, 'DO', 'ACT', ...UNCHANGED]);

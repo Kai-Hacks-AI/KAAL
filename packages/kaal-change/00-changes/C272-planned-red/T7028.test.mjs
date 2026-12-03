@@ -9,7 +9,7 @@ export const title = 'planned-red: a DO removes or removes nothing, an addition 
 const e = (n) => ({ id: `test/cases.test.mjs > Cases > change/T${n}`, reference: 'change/C272' });
 const kinds = (r) => r.findings.map((f) => f.kind);
 export function run() {
-  const s = (entries) => ({ schema: 'kaal-change/planned-red@1', entries });
+  const s = (entries) => ({ schema: 'kaal-controls/red-list@1', entries });
   assert.equal(judgePlannedRed({ phase: 'DO', before: s([e(1), e(2)]), after: s([e(2)]) }).verdict, 'PASS');
   assert.deepEqual(kinds(judgePlannedRed({ phase: 'DO', before: s([e(1)]), after: s([e(1), e(2)]) })), ['added-entry']);
   assert.equal(judgePlannedRed({ phase: 'DO', before: s([e(1)]), after: s([e(1)]) }).verdict, 'PASS', 'a no-op is legitimate');
