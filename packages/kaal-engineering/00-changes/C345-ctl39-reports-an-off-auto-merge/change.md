@@ -16,12 +16,12 @@ PLAN only. No DO, no Wiring (the workflow trigger change is a Wiring and needs i
 2. **Event coverage:** the Branching-plain workflow triggers also on `ready_for_review`. This is a Wiring change of `.github/workflows/branching-plain.yml`; it is not authorized and not done here. The Case pins the target state; the DO that changes the trigger needs its own authorization.
 3. **Boundary in the record:** CTL39's record states that arming stays with the Actor that raises the pull request (Dispatch or the thread), that the Control only detects, and that it is distinct from merge readiness (which approval, checks and queue judge).
 4. **It arms nothing.** No call that enables auto-merge enters the judge.
-5. **Ownership:** CTL39 is a delivery Control, so Engineering proposes to own the DO: it configures delivery Controls for KAAL, the judge lives in this repository's delivery chain, and the change is one skip in the CLI plus record wording (the rule `autoMerge` in `lineage.ts` stays unchanged). Release may take it instead if it shows a reason. This PLAN edits neither file.
+5. **Ownership (CPO decision on the review):** CTL39 is a delivery Control and Engineering owns its DO, since it configures delivery Controls for KAAL, the judge lives in this repository's delivery chain, and the change is one skip in the CLI plus record wording (the rule `autoMerge` in `lineage.ts` stays unchanged). Release may take it instead if it shows a reason. This PLAN edits neither file.
 
 ## Cases (permanent `.test.mjs` in this folder, planned RED until the DO; not executed by CI today, see C329)
 
-- T2342: the CLI of `judge-auto-merge.mjs` no longer skips an off auto-merge ("nothing to judge until it is enabled" is gone), and it names a draft, closed and merged pull request as not applicable.
-- T2343: `branching-plain.yml` triggers on `opened, synchronize, reopened, edited, auto_merge_enabled, auto_merge_disabled` and `ready_for_review`.
+- T2342: behavioural, at CTL39's normal entry point (`node judge-auto-merge.mjs --head <sha> --base-ref <name>` with the job's facts in the environment, run in a scratch Git repository): an armed pull request is PASS; one whose auto-merge is off or was disabled is REPORT, never "nothing to judge"; a draft (`KAAL_DRAFT=true`) does not apply; a state that cannot be read (no default branch supplied) is UNKNOWN, never a pass.
+- T2343 (acceptance Case of the separately authorized Wiring, not of the DO): `branching-plain.yml` triggers on `opened, synchronize, reopened, edited, auto_merge_enabled, auto_merge_disabled` and `ready_for_review`. It stays planned RED until that Wiring is authorized.
 - T2344: the CTL39 record states that an auto-merge that is off or later disabled is reported, that arming stays with the Actor, and that the Control is distinct from merge readiness; and `judge-auto-merge.mjs` contains no call that arms auto-merge.
 
 ## Not in this Change
