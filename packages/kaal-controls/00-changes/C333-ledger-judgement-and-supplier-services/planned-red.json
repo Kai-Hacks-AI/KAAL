@@ -1,0 +1,11 @@
+{
+  "schema": "kaal-change/planned-red@1",
+  "entries": [
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F305-ledger-judgement-is-one-supplied-control/T2293.test.mjs", "reference": "controls/C333" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F305-ledger-judgement-is-one-supplied-control/T2294.test.mjs", "reference": "controls/C333" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F305-ledger-judgement-is-one-supplied-control/T2298.test.mjs", "reference": "controls/C333" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F306-ledger-records-have-one-supplied-format/T2295.test.mjs", "reference": "controls/C333" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F306-ledger-records-have-one-supplied-format/T2296.test.mjs", "reference": "controls/C333" },
+    { "id": "test/cases.test.mjs > Cases > 02-requirements/F306-ledger-records-have-one-supplied-format/T2297.test.mjs", "reference": "controls/C333" }
+  ]
+}
