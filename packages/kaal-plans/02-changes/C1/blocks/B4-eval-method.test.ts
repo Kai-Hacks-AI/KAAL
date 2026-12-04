@@ -1,7 +1,7 @@
 /*---
 id: T-B4
 guid: 62a05af8-fab5-4bc7-8d07-3eb497b68690
-verifies: [c99dd481-873f-4242-9a47-978af699f762]
+verifies: [c99dd481-873f-4242-9a47-978af699f762, f6cde729-33cb-4ea1-ab1c-491941284b6e]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
 // RED while the need is unmet. Met when: An eval `RH<n>` (definition plus runs) can be run and its records kept under `20-learnings/rehearsals/`.

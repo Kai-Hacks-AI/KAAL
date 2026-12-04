@@ -49,25 +49,21 @@ export function elements(pkg = target): Element[] {
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === 'string' && v ? [v] : []);
 const isCase = (e: Element) => e.kind === 'case';
-const caseByGuid = (els: Element[]) => new Map(els.filter(isCase).map((e) => [String(e.meta.guid), e]));
 
-/** P1: every gap links by guid a Case that resolves it. */
+/** P1: every gap is verified by a Case (a Case lists the gap's guid in `verifies`). */
 export function p1(pkg = target): string[] {
-  const els = elements(pkg); const cases = caseByGuid(els);
-  return els.filter((e) => e.kind === 'gap').flatMap((g) => {
-    const link = list(g.meta.case);
-    if (!link.length) return [`${g.rel}: no \`case\` guid`];
-    return link.filter((c) => !cases.has(c)).map((c) => `${g.rel}: case ${c} is not a Case of this package`);
-  });
+  const els = elements(pkg); const cases = els.filter(isCase);
+  return els.filter((e) => e.kind === 'gap').flatMap((g) =>
+    cases.some((c) => list(c.meta.verifies).includes(String(g.meta.guid))) ? [] : [`${g.rel}: no Case verifies this gap`]);
 }
 
-/** P2: the Case of every gap is RED on the current state, or the gap says `regression: true`. */
+/** P2: the Cases that verify a gap are RED on the current state, or each says `regression: true`. */
 export function p2(pkg = target): string[] {
-  const els = elements(pkg); const cases = caseByGuid(els);
-  return els.filter((e) => e.kind === 'gap' && e.meta.regression !== 'true').flatMap((g) =>
-    list(g.meta.case).filter((c) => cases.has(c)).flatMap((c) => {
-      const run = spawnSync(process.execPath, ['--test', cases.get(c)!.path], { encoding: 'utf8' });
-      return run.status === 0 ? [`${g.rel}: its Case is GREEN on the current state and the gap is not labelled regression`] : [];
+  const els = elements(pkg);
+  return els.filter((e) => e.kind === 'gap').flatMap((g) =>
+    els.filter((c) => isCase(c) && list(c.meta.verifies).includes(String(g.meta.guid)) && c.meta.regression !== 'true').flatMap((c) => {
+      const run = spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8' });
+      return run.status === 0 ? [`${c.rel}: verifies ${g.rel}, is GREEN on the current state and is not labelled regression`] : [];
     }));
 }
 

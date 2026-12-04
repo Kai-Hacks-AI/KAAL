@@ -7,7 +7,7 @@ guid: a9493b10-8a2b-482d-86f7-023c0a209fd6
 
 Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmatter.
 
-- [REQ1](REQ1.md) a gap states current and target and links its Case.
+- [REQ1](REQ1.md) a gap only declares current and target; a Case verifies it.
 - [REQ2](REQ2.md) that Case is RED on the current state, or labelled regression.
 - [REQ3](REQ3.md) a prerequisite only declares its need and role; its Case provides the evidence.
 - [NFR1](NFR1.md) declare planning content only.
