@@ -11,7 +11,7 @@ import { install, npmRun, output, setup } from './fixtures/pick-pack.mjs';
 
 const compiler = { name: 'typescript', version: '5.9.3' };
 
-function target(work, name, declared = compiler, source = 'const result: string = "compiled fixture";\nconsole.log(result);\n') {
+function target(work, name, declared = compiler, source = '#!/usr/bin/env node\nconst result: string = "compiled fixture";\nconsole.log(result);\n') {
   const root = join(work, name);
   mkdirSync(join(root, '13-source'), { recursive: true });
   writeFileSync(join(root, 'package.json'), JSON.stringify({
