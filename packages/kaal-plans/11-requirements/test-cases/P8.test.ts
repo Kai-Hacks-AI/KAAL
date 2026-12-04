@@ -17,7 +17,7 @@ const empty = join(import.meta.dirname, 'fixtures', 'empty');
 
 test('P8: a plan with nothing to judge has the verdict UNKNOWN', () => {
   assert.ok(existsSync(script), 'the readiness script exists: 13-source/scripts/kaal-plans.ts');
-  const run = spawnSync(process.execPath, [script, 'ready', empty, '--results', join(empty, 'results.json'), '--json'], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [script, 'ready', join(empty, '02-changes', 'C1'), '--results', join(empty, 'results.json'), '--json'], { encoding: 'utf8' });
   assert.equal(run.status, 1, 'never ready: exit 1');
   assert.equal(JSON.parse(run.stdout).verdict, 'UNKNOWN');
 });
