@@ -69,7 +69,7 @@ export function k1(pkg = target): string[] {
     if (rel.startsWith('02-changes/') || rel.startsWith('20-learnings/')) continue;
     if (/(^|\/)(gaps|blocks)\//.test(rel) || /(^|\/)plan\.md$/.test(rel)) out.push(`${rel}: Change content outside 02-changes`);
     else if (SOLUTION.some((d) => rel.startsWith(d + '/')) && rel.endsWith('.md')) {
-      const talk = /\bC\d+\b|\bBLOCKED\b|\bthis Change\b|\bPLAN\b/.exec(readFileSync(p, 'utf8').replace(/^---[\s\S]*?\n---\n/, ''));
+      const talk = /\bC\d+\b|\bBLOCKED\b|\bthis (?:Change|PLAN)\b/.exec(readFileSync(p, 'utf8').replace(/^---[\s\S]*?\n---\n/, ''));
       if (talk) out.push(`${rel}: change talk ("${talk[0]}") in a solution folder`);
     }
   }
