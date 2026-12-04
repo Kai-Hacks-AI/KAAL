@@ -5,17 +5,19 @@ verifies: [588234de-bcd2-472b-adfd-949a708cd88d]
 ---*/
 // the minimal container reference exists and declares change-container and case-placement, and the placement it declares is checked:
 // change Cases (verifying gaps and blocks) live in the Change, target Cases live in the solution.
-// RED at PLAN: the reference does not exist yet (G4). The placement test uses fixtures built at run time and is not RED by itself.
+// RED at the C1 amendment: the reference moves to skills/kaal-changes in the DO (BOOTS installs from skills/<name>/). The placement test uses fixtures built at run time and is not RED by itself.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { k2, standard } from './conformance.ts';
+import { k2, own } from './conformance.ts';
+
+const standard = join(own, 'skills', 'kaal-changes', 'references', 'change.md');
 
 test('K4: references/change.md exists and declares change-container and case-placement', () => {
-  assert.ok(existsSync(standard), 'the reference exists: 13-source/skill/references/change.md');
+  assert.ok(existsSync(standard), 'the reference exists: skills/kaal-changes/references/change.md');
   const head = readFileSync(standard, 'utf8').slice(0, 600);
   assert.match(head, /^declares:\s*\[[^\]]*change-container/m, 'frontmatter declares change-container');
   assert.match(head, /^declares:\s*\[[^\]]*case-placement/m, 'frontmatter declares case-placement');
