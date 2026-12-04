@@ -2,11 +2,13 @@
 // The target package is KAAL_CHANGES_TARGET (a package directory), by default this package.
 // Declares and reads only: it never runs Git or GitHub and imports nothing outside node:*.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
-export const own = join(import.meta.dirname, '..', '..');
+// The package root is the nearest folder with a package.json above this file, so it is the same from source and from dist/.
+function root(dir: string): string { return existsSync(join(dir, 'package.json')) || dirname(dir) === dir ? dir : root(dirname(dir)); }
+export const own = root(import.meta.dirname);
 export const target = process.env.KAAL_CHANGES_TARGET ?? own;
-export const standard = join(own, '13-source', 'skill', 'references', 'change.md');
+export const standard = join(own, 'skills', 'kaal-changes', 'references', 'change.md');
 
 export type Meta = Record<string, string | string[]>;
 export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'plan' | 'case' | 'solution' | 'change-other' }

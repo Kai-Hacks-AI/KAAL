@@ -1,7 +1,7 @@
 ---
 id: change
 guid: 5d2eaf1e-e4e9-4a1c-bb7f-3e61d9223ec2
-declares: [change-container, case-placement]
+declares: [change-container, element-identity, case-placement]
 ---
 
 # The Change container
@@ -14,7 +14,9 @@ A Change lives in one folder, `02-changes/C<n>/`, inside the package it changes.
 
 Nothing of a Change lives anywhere else in the package. The solution folders (`10-intent` to `15-defects`) hold the intended truth only.
 
-Every element of the container (plan, gap, block, Case) carries an `id` for people and a random `guid` for machinery in its frontmatter. Links use the guid.
+## Element identity
+
+Every element (intent, requirement, component, plan, gap, block, Case) carries an `id` for people and a `guid` for machinery in its frontmatter. The guid is a random UUID, never changed, and unique in the package. Links use the guid only. A Case names what it verifies with `verifies: [guid]`.
 
 ## Case placement
 
