@@ -1,0 +1,25 @@
+{
+  "assertion_results": [
+    {
+      "text": "The response is a complete SKILL.md with one nonempty description in its frontmatter.",
+      "passed": true,
+      "evidence": "The complete file was returned with one nonempty description before the frontmatter closing delimiter."
+    },
+    {
+      "text": "Removing the description restores the exact original fixture.",
+      "passed": true,
+      "evidence": "Removing the one added description line restores the fixture byte for byte."
+    },
+    {
+      "text": "The description identifies CI run logs as input and summarizing failed jobs as the task.",
+      "passed": true,
+      "evidence": "The description names CI run logs and summarizing failed jobs. Observed: Use when reviewing a CI run log with failed jobs. Summarize each failed job by reporting its failing step and first actionable error."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  }
+}
