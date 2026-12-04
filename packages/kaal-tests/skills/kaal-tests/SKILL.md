@@ -30,14 +30,4 @@ A run is **not complete** when the file failed to load, the process exited early
 - `2` the tool itself failed.
 - `3` UNKNOWN: the file holds nothing executable. The command prints `UNKNOWN: <file> has nothing executable`.
 
-## Writing a Test Case
-
-A Test Case defines verification and executes nothing, including another Case. It starts with a frontmatter comment (`id`, `guid`, `verifies: [guid]`) and sits in the same folder as every target it verifies, in its own package. Do not store a link from a target back to its Case, and do not run or read another Case. A requirement Case tests only through the package's public interface (CLI or exported API), never through internals, paths or layout, so it stays stable while the architecture changes.
-
-```sh
-node .kaal/kaal-tests/scripts/kaal-tests.mjs check-test-cases <package-dir>
-```
-
-prints `{ "schema": "kaal-tests/check-test-cases@1", "violations": [ { "file", "rule" } ] }`: facts only, no verdict. Rules: `runs-another-case`, `reads-case-output`, `stored-reverse-link`, `case-not-beside-target`, `case-without-verifies`, `unresolved-verifies`, `target-without-id-or-guid`, `unverified-target`. Exit `0` whenever the scan ran.
-
 Report only what the command showed. Never invent a result.
