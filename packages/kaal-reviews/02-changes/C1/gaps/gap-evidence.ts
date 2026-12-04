@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-const folders = ['10-intent', '11-requirements', '12-architecture'].map((d) => join(pkg, d, 'test-cases'));
+const folders = ['10-intent', '11-requirements', '12-architecture'].map((d) => join(pkg, d));
 const list = (v: string | undefined) => (v ?? '').replace(/^\[|\]$/g, '').split(',').map((s) => s.trim()).filter(Boolean);
 const head = (f: string) => /^(?:\/\*---|---)\r?\n([\s\S]*?)\r?\n(?:---\*\/|---)/.exec(readFileSync(f, 'utf8'))?.[1] ?? '';
 const field = (h: string, k: string) => new RegExp(`^${k}:\\s*(.*)$`, 'm').exec(h)?.[1];

@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// The package root is two folders up from 11-requirements/test-cases.
-export const pkg = join(import.meta.dirname, '..', '..');
+// The package root is one folder up from 11-requirements, where the Cases and this fixture sit beside their requirements.
+export const pkg = join(import.meta.dirname, '..');
 // The command shape is a placeholder: kaal-reviews check <definition.json>, kaal-reviews run <definition.json> --arms P,A,B | --config <file> --selection <name>.
 export const bin = join(pkg, 'dist', 'kaal-reviews.js');
 

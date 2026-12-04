@@ -13,7 +13,7 @@ export function assertSupplierCaseGreen(capability: string, guid: string, what: 
   const dir = join(repo, 'packages', capability);
   assert.ok(existsSync(dir), `${capability} has a package`);
   const cases = readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .filter((f) => !f.includes('node_modules') && /\.test\.(m?js|ts)$/.test(f) && /test-cases|unit-tests/.test(f))
+    .filter((f) => !f.includes('node_modules') && /\.test\.(m?js|ts)$/.test(f))
     .filter((f) => new RegExp(`^\\s*guid:\\s*${guid}\\s*$`, 'm').test(readFileSync(join(dir, f), 'utf8').slice(0, 600)));
   assert.equal(cases.length, 1, `${capability} has one Case for ${what}`);
   const env = { ...process.env };

@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const runs = join(import.meta.dirname, '..', '..', '20-learnings', 'rehearsals', 'RH1', 'runs');
+const runs = join(import.meta.dirname, '..', '20-learnings', 'rehearsals', 'RH1', 'runs');
 
 test('INT1: RH1 holds a run with arms A and B and what each recorded', () => {
   assert.ok(existsSync(runs), 'RH1 has runs (the rehearsal was run)');
