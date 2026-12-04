@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { constants, copyFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function installFile(source, target) {
@@ -28,6 +28,10 @@ function main(args) {
   if (command === 'run' && args.length === 2 && testFile) {
     const file = resolve(testFile);
     if (!statSync(file).isFile()) throw new Error(`Expected one test file: ${testFile}`);
+    if (!['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'].includes(extname(file))) {
+      console.log(`UNKNOWN: ${testFile} has nothing executable`);
+      return 3;
+    }
     const result = spawnSync(process.execPath, ['--test', file], { stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.signal) throw new Error(`Test stopped by ${result.signal}`);

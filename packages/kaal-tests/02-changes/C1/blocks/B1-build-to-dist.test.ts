@@ -10,6 +10,6 @@ import { assertSupplierCaseGreen } from './support.ts';
 
 // A declared TypeScript build gives a dist of compiled .js only, two clean builds give one content digest,
 // the receipt names the compiler and exact version, and the packed output runs from node_modules on Node >=24.
-test('B1: the supplier builds a declared TypeScript package into a reproducible, runnable dist', () => {
-  assertSupplierCaseGreen('kaal-packages', '6613a3c0-5e43-45cd-bcc3-b84180b6dac5', 'a declared TypeScript build');
+test('B1: the supplier builds a declared TypeScript package into a reproducible, runnable dist', (t) => {
+  assertSupplierCaseGreen('kaal-packages', '6613a3c0-5e43-45cd-bcc3-b84180b6dac5', 'a declared TypeScript build', t);
 });
