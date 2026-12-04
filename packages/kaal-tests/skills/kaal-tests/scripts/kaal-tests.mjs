@@ -147,12 +147,13 @@ function tapFacts(output, status) {
   let thrown = 0;
   let crashed = false;
   let passed = 0;
+  let unsettled = 0;
   let tests = 0;
   for (const block of blocks) {
     const head = /^(not )?ok \d+ - .*?(# (?:SKIP|TODO).*)?$/m.exec(block);
     if (!head) continue;
     tests++;
-    if (!head[1]) { if (!head[2]) passed++; continue; }
+    if (!head[1]) { if (head[2]) unsettled++; else passed++; continue; }
     if (/^\s*exitCode:/m.test(block) || /^\s*signal:\s*'/m.test(block)) crashed = true;
     else if (/code:\s*'ERR_ASSERTION'/.test(block)) assertion++;
     else thrown++;
@@ -160,7 +161,7 @@ function tapFacts(output, status) {
   if (/^# Error: .*uncaughtException/m.test(output)) crashed = true;
   const plan = /^1\.\.\d+/m.test(output);
   if (!plan && status !== 0) crashed = true;
-  return { assertion, thrown, crashed, passed, tests, plan };
+  return { assertion, thrown, crashed, passed, unsettled, tests, plan };
 }
 
 function observeCase(dir, guid) {
@@ -174,7 +175,7 @@ function observeCase(dir, guid) {
   const failedExecution = facts.crashed || facts.thrown > 0 || (facts.tests === 0 && result.status !== 0);
   let outcome = 'UNKNOWN';
   if (facts.assertion > 0) outcome = 'RED';
-  else if (!failedExecution && facts.passed > 0) outcome = 'GREEN';
+  else if (!failedExecution && facts.passed > 0 && facts.unsettled === 0) outcome = 'GREEN';
   return {
     cases: { [guid]: outcome },
     execution: { [guid]: failedExecution ? 'failed' : 'succeeded' },
@@ -211,8 +212,10 @@ function observeRecord(record) {
       facts.evidence = 'absent';
       complete = false;
     }
+    if (facts.outcomes && Object.values(facts.outcomes).some((f) => f.complete !== true)) complete = false;
     arms[name] = facts;
   }
+  if (Object.keys(arms).length === 0) complete = false;
   const facts = { rehearsal: value.rehearsal, runtime: value.runtime, arms };
   return { runs: { [value.run]: { record, status: 'read', facts } }, complete };
 }

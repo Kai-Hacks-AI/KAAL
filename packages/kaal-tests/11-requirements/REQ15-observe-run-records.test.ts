@@ -66,3 +66,16 @@ test('a missing, unreadable or foreign record has status unknown with its reason
     assert.equal('verdict' in out || 'met' in out, false, f);
   }
 });
+
+test('a record is complete only when it has arms, every arm is observed and every file result is complete', () => {
+  const arm = (report: string) => ({ report, score: 's', suitePassing: true });
+  const rec = (name: string, arms: object) => { const f = join(dir, name); writeFileSync(f, JSON.stringify({ run: name, rehearsal: 'RH0', runtime: {}, arms })); return f; };
+  mkdirSync(join(dir, 'ok'), { recursive: true });
+  writeFileSync(join(dir, 'ok', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'GREEN', runComplete: true }] }));
+  mkdirSync(join(dir, 'inc'), { recursive: true });
+  writeFileSync(join(dir, 'inc', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'GREEN', runComplete: true }, { file: 'b', outcome: 'UNKNOWN', runComplete: false }] }));
+  assert.equal(observe(rec('all-complete.json', { A: arm('ok/REPORT.json') })).complete, true, 'every arm observed and every file complete');
+  assert.equal(observe(rec('incomplete-file.json', { A: arm('inc/REPORT.json') })).complete, false, 'an incomplete file result is not complete');
+  assert.equal(observe(rec('empty-arms.json', {})).complete, false, 'a record with no arms is not complete');
+  assert.equal(observe(rec('absent-arm.json', { A: arm('ok/REPORT.json'), B: arm('nope/REPORT.json') })).complete, false, 'an absent arm is not complete');
+});
