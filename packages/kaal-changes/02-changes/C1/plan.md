@@ -65,7 +65,7 @@ Findings, not verdicts. K1 and K2 caught nothing in either specimen, so they are
 The DO found three things in this PLAN (all read from main 9ee71e4), so the DO waits on this amendment.
 
 - **Skill layout.** BOOTS installs from `node_modules/<package>/skills/<name>/SKILL.md` and copies only that folder. The Skill therefore ships as `skills/kaal-changes/SKILL.md` with `skills/kaal-changes/references/change.md` inside it. REQ5 and K4 now name that path; the DO moves the reference there (K4 is RED until it does). K1 to K3 keep their current path until the DO, so current testing stays GREEN. The authored source stays TypeScript under `11-requirements/test-cases` (Cases) only; the Skill is plain Markdown and is not built.
-- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs Node typings (resolved in the DO by a small shim, with no need on PACKAGES). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
+- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs Node typings, which PACKAGES supplies through Pick (a need on PACKAGES, PACKAGES C6). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
 - **Target Cases.** G2 (NFR1) and G3 (INT1) had no target Case, so they could not close. [K6](../../11-requirements/test-cases/K6.test.ts) verifies NFR1 (no verdict field, no import leaves the package). [K7](../../11-requirements/test-cases/K7.test.ts) verifies INT1 structurally (the Skill is deployable and the package ships it). The eval itself, RH1, is evidence read by an Observer, not by a Case.
 
 K4, K6 and K7 are RED at this amendment. That is the expected RED.
@@ -77,7 +77,7 @@ The CPO held the DO (#3883): the agreed Case standard (#3872) says a Case sits i
 ## DO notes after the CPO's second hold (#3883)
 
 - **No Case runs another Case.** The gap Cases (`gaps/G*.test.ts`) read the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) through `gap-evidence.ts`, which only reads: a gap is closed when every target has a Case and the report says each is GREEN and is complete. Without a report the Case is skipped, which an Observer reads as UNKNOWN, never closed. The block Cases still check supplier readiness by running the supplier's Case (`blocks/support.ts`); that is a separate finding, raised on the PR.
-- **No typings need on PACKAGES.** The build no longer needs `@types/node`: `types/node-shim.d.ts` types Node's built-in modules loosely, so the declared build runs with the compiler alone and `package.json` has no dev dependency.
+- **Node typings come from PACKAGES.** Local shims are not accepted: the package declares only the build (`kaalBuild`, `tsconfig.json`), and a pinned `@types/node` is supplied through Pick by PACKAGES (C6, #3890). #3883 stays disarmed until that DO is on main.
 
 ## Out of scope
 
