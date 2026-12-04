@@ -8,7 +8,7 @@ verifies: [8d7bbe92-acec-4e69-b3fd-21dfa9ad345c]
 import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
-// The supplier Case is K4 in kaal-changes (11-requirements/test-cases/K4.test.ts), confirmed by guid. The need stays open until that Case lands and is GREEN; no PLANS fixture change is required.
+// The supplier Case is K4 in kaal-changes (11-requirements/K4.test.ts), confirmed by guid. The need stays open until that Case lands and is GREEN; no PLANS fixture change is required.
 test('B2: the supplier declares the Change container', () => {
   assertSupplierCaseGreen('kaal-changes', 'a323d444-a888-47f7-89ad-25722f0eee40', 'declaring the change container');
 });

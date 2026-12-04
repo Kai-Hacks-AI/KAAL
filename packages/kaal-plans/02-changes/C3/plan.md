@@ -20,7 +20,7 @@ Target Cases in the solution: REQ9 with P9, REQ10 with P10 (every verified targe
 
 ## Status
 
-Open. No DO is authorized by this PLAN. All Cases are RED today: `p9` does not exist. C1 and the existing helpers are untouched.
+DO done: G8 to G10 are closed. `p9` is in the conformance fixture and P9 is GREEN; the requirement Cases and their fixtures moved from `11-requirements/test-cases/` to sit beside the requirements, ids and guids unchanged, and P10 is GREEN; the planning reference states the context, placement and public-interface rules (REQ11, checked in review). The G8 to G10 gaps and their change Cases were removed once GREEN, as P2 requires. G10 did not need to move to C1. P4 and P8 stay RED until the readiness script (C1). The helpers `gapOpen` and `assertSupplierCaseGreen` stay as transitional evidence.
 
 ## Out of scope
 
