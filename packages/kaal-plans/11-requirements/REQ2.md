@@ -3,6 +3,6 @@ id: REQ2
 guid: 24e2ef02-abd4-4cf8-aac4-7a5841f80950
 ---
 
-An open gap has a RED Case on the current state: a target Case for its targets, or a change Case on the gap. A gap whose Cases are all GREEN is stale, and a Case labelled `regression: true` does not count as that evidence.
+The change Case of a gap is RED on the current state while the gap is open: a target has no target Case, a target Case is RED, or a removal check fails. A GREEN change Case means the gap is stale and the plan needs refining. Current testing (the Cases already on main) is regression and is not read as evidence of a gap.
 
-**Verified by:** P2 on a fixture whose Cases are all GREEN.
+**Verified by:** P2 on a fixture whose change Case is GREEN.

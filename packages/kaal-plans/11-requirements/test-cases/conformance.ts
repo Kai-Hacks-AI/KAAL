@@ -54,27 +54,40 @@ const inChange = (e: Element) => e.rel.startsWith('02-changes/');
 /** Target Cases live in the solution and verify only targets; change Cases live in the Change and verify gaps and blocks. */
 const targetCases = (els: Element[], guid: string) => els.filter((c) => isCase(c) && !inChange(c) && list(c.meta.verifies).includes(guid));
 const changeCases = (els: Element[], guid: string) => els.filter((c) => isCase(c) && inChange(c) && list(c.meta.verifies).includes(guid));
+// A Case runs in a fresh test run: the parent's NODE_TEST_CONTEXT would make `--test` behave as a child and hide failures.
+const runs = (c: Element) => {
+  const { NODE_TEST_CONTEXT: _drop, ...env } = process.env;
+  return spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8', env: { ...env, KAAL_PLANS_NESTED: '1' } }).status === 0;
+};
 
-/** P1: every gap declares `targets` that exist, and is checkable: each target has a target Case, or a change Case verifies the gap. */
+/** Why a gap is open (empty: closed). For use by a gap's change Case: it is RED while a target has no target Case or a target Case is RED. */
+export function gapOpen(gapGuid: string, pkg = target): string[] {
+  const els = elements(pkg); const gap = els.find((e) => e.kind === 'gap' && e.meta.guid === gapGuid);
+  if (!gap) return [`no gap ${gapGuid}`];
+  return list(gap.meta.targets).flatMap((t) => {
+    const cases = targetCases(els, t);
+    if (!cases.length) return [`target ${t} has no target Case`];
+    return cases.filter((c) => !runs(c)).map((c) => `target Case ${c.rel} is RED`);
+  });
+}
+
+/** P1: every gap declares targets that exist and has its own change Case in the Change (a Case beside it, verifies the gap). */
 export function p1(pkg = target): string[] {
   const els = elements(pkg); const guids = new Set(els.map((e) => String(e.meta.guid)));
   return els.filter((e) => e.kind === 'gap').flatMap((g) => {
     const t = list(g.meta.targets);
-    if (!t.length) return [`${g.rel}: no \`targets\``];
-    const out = t.filter((x) => !guids.has(x)).map((x) => `${g.rel}: target ${x} is not an element of this package`);
-    if (!changeCases(els, String(g.meta.guid)).length && t.some((x) => !targetCases(els, x).length)) out.push(`${g.rel}: a target has no target Case and no change Case verifies the gap`);
+    const out = t.length ? t.filter((x) => !guids.has(x)).map((x) => `${g.rel}: target ${x} is not an element of this package`) : [g.rel + ': no targets'];
+    if (!changeCases(els, String(g.meta.guid)).length) out.push(`${g.rel}: no change Case verifies this gap`);
     return out;
   });
 }
 
-/** P2: a gap is open: a target Case of its targets is RED, or a change Case on the gap is RED; Cases labelled `regression: true` do not count. */
+/** P2: the change Case of every gap is RED on the current state; a GREEN one means the gap is stale. */
 export function p2(pkg = target): string[] {
+  if (process.env.KAAL_PLANS_NESTED) return []; // a gap Case runs target Cases, among them P2: do not recurse
   const els = elements(pkg);
-  const red = (c: Element) => spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8' }).status !== 0;
-  return els.filter((e) => e.kind === 'gap').flatMap((g) => {
-    const cases = [...list(g.meta.targets).flatMap((t) => targetCases(els, t)), ...changeCases(els, String(g.meta.guid))].filter((c) => c.meta.regression !== 'true');
-    return cases.some(red) ? [] : [`${g.rel}: no RED Case on the current state (every Case is GREEN, labelled regression or absent)`];
-  });
+  return els.filter((e) => e.kind === 'gap').flatMap((g) =>
+    changeCases(els, String(g.meta.guid)).filter(runs).map((c) => `${c.rel}: GREEN on the current state, so ${g.rel} is stale`));
 }
 
 /** P3: every prerequisite declares a need and the role it comes from, and no status, solution or owner; a Case verifies it. */

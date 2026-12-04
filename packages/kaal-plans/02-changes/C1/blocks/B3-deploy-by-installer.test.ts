@@ -1,7 +1,7 @@
 /*---
 id: T-B3
 guid: 1f68c4d1-2b52-4a91-bf67-948429ed5e93
-verifies: [0a0326e3-33a1-473c-aebc-ddb7546f3046, f6cde729-33cb-4ea1-ab1c-491941284b6e]
+verifies: [0a0326e3-33a1-473c-aebc-ddb7546f3046]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
 // RED while the need is unmet. Met when: A consumer gets the shipped Skill deployed and reachable from its agent instructions, with no kaal-plans-specific installer code.
