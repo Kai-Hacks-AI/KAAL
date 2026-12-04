@@ -123,3 +123,7 @@ The standard every App call follows (a summary of the entries above, not a new r
 ## Verifying the generated templates
 
 - **hosting/A55** [hosting/F118, hosting/F119, hosting/F120, hosting/F121, hosting/F122]: `scripts/github/verify-template.ts` holds `verifyTemplate`, a pure function of the declarations and the committed texts. It takes the expected text from `renderTemplate` and the declarations' validity from `validateDeclaration`, so the bytes and the format have one definition, and it agrees with `checkTemplates` on which templates differ. It imports no file, process, network or Git, reads no clock and keeps no state; the caller reads the templates from a revision. The result and each finding are frozen. It judges Hosting's generator and nothing a caller needs of its own pull requests.
+
+## Reading runs and keeping one report
+
+- **hosting/A56** [hosting/F126, hosting/F127, hosting/F128, hosting/N16]: `scripts/github/runs.ts` holds `listRuns` and `readRunJobs` and `scripts/github/report-issue.ts` holds `upsertReportIssue`. All three take the `gh` seam of `readPullRequests` and its classification of a failure, and hold no credential, route table, clock or state. They read no verdict, `control` word or caller name: which runs count and what a log means stay with the caller. A fact that could not be read is `{ unknown, reason }`, or a `partial` or per-job `read` that says so.
