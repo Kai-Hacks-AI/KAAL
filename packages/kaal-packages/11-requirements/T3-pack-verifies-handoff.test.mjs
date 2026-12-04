@@ -1,5 +1,5 @@
 /*---
-id: T3
+id: TC3
 guid: 93ae22fa-8c24-4015-b101-1cecdb6839af
 verifies: [b30cb57f-81a1-46e7-b5ae-d84acac82bd5]
 ---*/
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from './fixtures/pick-pack.mjs';
 
-test('T3 verifies REQ3: reject missing receipts and changed dist files', context => {
+test('TC3 verifies REQ3: reject missing receipts and changed dist files', context => {
   const { command, toolTarball, pick } = setup(context);
   const receipt = pick('source');
   const missing = command('pack', receipt.handoff + '.missing', '--tool-tarball', toolTarball);

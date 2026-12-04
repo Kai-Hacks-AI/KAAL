@@ -1,12 +1,14 @@
 # Requirements
 
-| ID | Requirement | Verifier |
-| --- | --- | --- |
-| [REQ1](req1.md) | Repeatable selection | [T1](test-cases/T1-repeatable-pick.test.mjs) |
-| [REQ2](req2.md) | Verified tarball | [T2](test-cases/T2-pack-dist.test.mjs) |
-| [REQ3](req3.md) | Reject a broken handoff | [T3](test-cases/T3-pack-verifies-handoff.test.mjs) |
-| REQ4 | Delivery requires the verified artifact, authorization, destination, delivery mechanism and evidence of required protections. | [T4](test-cases/T4-ship-gate.md) |
-| REQ5 | Confirmation requires observed identity and integrity at the destination, plus the requested channel where applicable. | [T5](test-cases/T5-confirm-delivery.md) |
-| [NFR1](nfr1.md) | Standalone installation | [T6](test-cases/T6-independent-install.test.mjs) |
-| [REQ6](req6.md) | Legacy Pick receipts | [T7](test-cases/T7-legacy-receipt.test.mjs) |
-| [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.mjs) |
+| ID | Requirement |
+| --- | --- |
+| [REQ1](req1.md) | Repeatable selection |
+| [REQ2](req2.md) | Verified tarball |
+| [REQ3](req3.md) | Reject a broken handoff |
+| [REQ4](req4.md) | Delivery gate |
+| [REQ5](req5.md) | Confirm delivery |
+| [NFR1](nfr1.md) | Standalone installation |
+| [REQ6](req6.md) | Legacy Pick receipts |
+| [REQ7](req7.md) | Execute declared builds |
+| [REQ8](req8.md) | Case standard |
+| [REQ9](req9.md) | Node declarations for declared builds |
