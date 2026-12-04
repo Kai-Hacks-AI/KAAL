@@ -12,3 +12,4 @@ Parked, one line each. None is a requirement; each waits for a real finding.
 - Gap staleness: an unexpected GREEN means the plan needs refining, never a manufactured RED.
 - Accepted plans colliding on the same target.
 - Accepted and authorized as separate records.
+- A block Case reports UNKNOWN, not RED, when the supplier cannot run (cross-package eval, X4); today a missing `npm ci` reads as RED.
