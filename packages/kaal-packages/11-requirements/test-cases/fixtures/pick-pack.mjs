@@ -93,3 +93,36 @@ export function target(work, name, source = '#!/usr/bin/env node\nimport { resul
   }));
   return root;
 }
+
+export function nodeTarget(work, name) {
+  const root = join(work, name);
+  mkdirSync(join(root, '13-source'), { recursive: true });
+  writeFileSync(join(root, 'package.json'), JSON.stringify({
+    name: 'node-typings-fixture',
+    version: '1.0.0',
+    license: 'MIT',
+    type: 'module',
+    bin: { 'node-typings-fixture': 'runtime/index.js' },
+    files: ['runtime/'],
+    kaalBuild: { language: 'typescript', project: 'tsconfig.json', output: 'runtime' },
+  }));
+  writeFileSync(join(root, 'README.md'), '# Node typings fixture\n');
+  writeFileSync(join(root, 'LICENSE'), 'MIT fixture\n');
+  writeFileSync(join(root, '13-source', 'index.ts'), '#!/usr/bin/env node\nimport { readFileSync } from "node:fs";\nconsole.log(typeof readFileSync, process.versions.node.length > 0);\n');
+  writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({
+    compilerOptions: { module: 'NodeNext', target: 'ES2022', rootDir: '13-source', strict: true },
+    include: ['13-source/**/*.ts'],
+  }));
+  return root;
+}
+
+// A node_modules-shaped toolchain directory holding PACKAGES' own installed dependencies, with their
+// transitive packages, as a consumer would install them, for supplying through `pick --compiler <directory>`.
+export function toolchain(work, name, edit) {
+  const sourceRoot = join(work, 'packaging-source');
+  const root = join(work, name, 'node_modules');
+  mkdirSync(root, { recursive: true });
+  cpSync(join(sourceRoot, 'node_modules'), root, { recursive: true, dereference: true, filter: path => basename(path) !== '.bin' });
+  edit?.(root);
+  return root;
+}

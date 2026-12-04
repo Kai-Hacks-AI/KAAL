@@ -90,7 +90,7 @@ async function pick(candidate, toolchain) {
       version: manifest.version ?? null,
       visibility: manifest.private === true ? 'private' : 'public',
       findings,
-      ...(build && { build: { compiler: build.compiler } }),
+      ...(build && { build: { compiler: build.compiler, typings: build.typings } }),
     };
     console.log(JSON.stringify(findings.length ? result : await saveSelection(packageRoot, manifestBytes, paths, result), null, 2));
     return findings.length ? 1 : 0;
