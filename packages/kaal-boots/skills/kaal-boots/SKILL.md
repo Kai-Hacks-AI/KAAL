@@ -11,4 +11,4 @@ Confirm which package and Skill the consumer wants to install and which workspac
 node node_modules/@kaihacksai/kaal-boots/skills/kaal-boots/scripts/kaal.mjs install <package> <skill> --skills-dir <directory> --instructions <file>
 ```
 
-The package must already be installed in the workspace. Read the indicated instructions file and follow the registered link to use the Skill.
+The package must already be installed in the workspace. The installer prints the workspace-relative path to the deployed `SKILL.md`. In the configured instructions file, it registers a Markdown link labeled with the Skill name. The destination is relative to that instructions file and is enclosed in angle brackets, as in `[workspace-greeting](<../.agent skills/workspace-greeting/SKILL.md>)`. Follow that link to use the Skill. Repeating the same install keeps one discovery link.
