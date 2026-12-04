@@ -1011,7 +1011,7 @@ export async function prepare(build: (dir: string) => void | Promise<void>, opti
   };
 }
 
-/** Hosting's own contribution: its Extension Node, as carried in this package. */
+/** Hosting's own contribution: its Node, as carried in this package. */
 export async function contribution(): Promise<Files> {
   return { "Hosting.md": await readBytes(fileURLToPath(new URL("../../../kaal/Hosting.md", import.meta.url))) };
 }

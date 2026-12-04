@@ -598,12 +598,12 @@ describe("execute [hosting/F51]", () => {
   });
 });
 
-describe("Hosting's Extension Node [hosting/F52]", () => {
-  it("is carried as Hosting.md, typed by KAAL Extension", async () => {
+describe("Hosting's Node [hosting/F52]", () => {
+  it("is carried as Hosting.md, typed by KAAL Capability", async () => {
     const c = await contribution();
     assert.deepEqual(Object.keys(c), ["Hosting.md"]);
     const text = c["Hosting.md"].toString("utf8");
-    assert.match(text, /^---\nname: Hosting\ntype:\n  name: KAAL Extension\n  id: [0-9a-f]{64}\n---\n/);
+    assert.match(text, /^---\nname: Hosting\ntype:\n  name: KAAL Capability\n  id: [0-9a-f]{64}\n---\n/);
     assert.equal(text, readFileSync(join(installed, "dist", "kaal", "Hosting.md"), "utf8"));
   });
 });

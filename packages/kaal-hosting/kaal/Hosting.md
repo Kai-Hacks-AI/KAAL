@@ -1,8 +1,8 @@
 ---
 name: Hosting
 type:
-  name: KAAL Extension
-  id: f72271c291ef6f15a7bea234111616e5213af57160daa11d0db1045e83267a94
+  name: KAAL Capability
+  id: 56fe97bfa390114264f234bc3198103cb46da306736200af7bc47c0484bcf02e
 ---
 
 # Hosting

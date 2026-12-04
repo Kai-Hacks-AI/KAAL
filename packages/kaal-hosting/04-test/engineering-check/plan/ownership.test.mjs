@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const PACKAGE = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 describe("hosting/C24: Hosting's ownership claim", () => {
-  it("hosting/T70 [hosting/I13, hosting/F56, hosting/A22]: the claim names Hosting's Extension Node by kind, name and id, claims exactly Hosting's tree, and does not ship", () => {
+  it("hosting/T70 [hosting/I13, hosting/F56, hosting/A22]: the claim names Hosting's Node by kind, name and id, claims exactly Hosting's tree, and does not ship", () => {
     const claim = JSON.parse(readFileSync(join(PACKAGE, "ownership.kaal.json"), "utf8"));
     assert.deepEqual(Object.keys(claim).sort(), ["owner", "paths"]);
     assert.deepEqual(Object.keys(claim.owner).sort(), ["id", "kind", "name"]);
@@ -20,8 +20,8 @@ describe("hosting/C24: Hosting's ownership claim", () => {
     const node = readFileSync(join(PACKAGE, "dist", "kaal", "Hosting.md"));
     const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(node.toString("utf8"))?.[1] ?? "";
     assert.match(front, /^name: Hosting$/m);
-    assert.match(front, /^type:\r?\n  name: KAAL Extension$/m);
-    assert.deepEqual(claim.owner, { kind: "extension", name: "Hosting", id: createHash("sha256").update(node).digest("hex") });
+    assert.match(front, /^type:\r?\n  name: KAAL Capability$/m);
+    assert.deepEqual(claim.owner, { kind: "capability", name: "Hosting", id: createHash("sha256").update(node).digest("hex") });
 
     assert.deepEqual(claim.paths, ["packages/kaal-hosting/"]);
     const files = JSON.parse(readFileSync(join(PACKAGE, "package.json"), "utf8")).files;

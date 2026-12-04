@@ -36,7 +36,7 @@ Read the installed Hosting contract for exact inputs, errors and limits. These e
 | Decide how a command starts | `startPlan(command, args)` | `npm` and `npx` start without `cmd.exe` on Windows; `NO_DIRECT_START` when that is impossible, `viaShim` to accept the shim openly. |
 | Isolate a process from the user's configuration | `isolatedEnvironment(dir)` | Private home, config and npm cache under `dir`, set over `base`; pass the result as `env`, which is the child's whole environment. |
 | Build a disposable fixture once | `prepare(build, { exclude })` | `copy()` gives each Case an independent copy; `dispose()` removes all. |
-| Obtain Hosting's Extension Node | `contribution()` | Core owns meaning and admission; this only supplies the payload. |
+| Obtain Hosting's Node | `contribution()` | Core owns meaning and admission; this only supplies the payload. |
 
 `read(dir)` currently has no exclusion option. Filtering `node_modules` after a read cannot prevent a directory link there from being refused. Report the resulting limitation; do not promise linked-dependency verification or implement traversal in the consumer to conceal it.
 
