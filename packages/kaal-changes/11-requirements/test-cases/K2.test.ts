@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { k2, standard, target } from './conformance.ts';
 
-test('K2: target Cases are in the solution's test-cases, change-only Cases in the Change', () => {
+test('K2: target Cases are in the solution\'s test-cases, change-only Cases in the Change', () => {
   assert.ok(existsSync(standard), 'the container standard exists: 13-source/skill/references/change.md');
   assert.deepEqual(k2(), [], `${target} conforms`);
 });
