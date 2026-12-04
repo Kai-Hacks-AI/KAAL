@@ -1,6 +1,7 @@
 ---
 id: G1
 guid: f11abba6-d6f5-4f30-8e50-87a312c81a9d
+targets: [af4a1470-50ea-4cbb-8f22-44ad08e7dd06, 24e2ef02-abd4-4cf8-aac4-7a5841f80950, e64485ba-72a8-4268-a1fb-278ca587e105]
 ---
 
 # G1 - no planning standard
@@ -9,6 +10,4 @@ guid: f11abba6-d6f5-4f30-8e50-87a312c81a9d
 
 **Target:** `references/plan.md` states the planning standard, and a conforming package passes P1 to P3.
 
-**Targets:** REQ1 to REQ3
-
-A declaration only: no status and no Case pointer. The Case that closes it verifies this gap by guid and carries the pass criterion.
+A declaration only: no status and no Case pointer. It is open while a target Case for its targets is RED, plus any change Case that verifies it.

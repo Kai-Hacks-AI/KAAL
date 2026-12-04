@@ -15,8 +15,8 @@ rc0 is the smallest content that can challenge whether kaal-tests (and the other
 
 | Case | Checks | Finding |
 | --- | --- | --- |
-| P1 | every gap is verified by a Case (the Case lists the gap in `verifies`) | #3808: gaps point at prose, not at a Case |
-| P2 | that Case is RED on the current state, or says `regression: true` itself | #3808: a gap whose Case was already GREEN |
+| P1 | every gap declares `targets` that exist, and each target has a target Case (or a change Case verifies the gap) | #3808: gaps point at prose, not at a Case |
+| P2 | an open gap has a RED Case on the current state (target Case or change Case; `regression: true` does not count) | #3808: a gap whose Case was already GREEN |
 | P3 | every prerequisite declares a need and its role, no status, solution or owner, and a Case verifies it | #3807, #3808: blocks mixed need and solution |
 
 The Cases are RED at this PLAN: the standard they check does not exist (G1). They run against `KAAL_PLANS_TARGET`, a package directory, by default kaal-plans itself. Structural findings (placement of Change content, Case lifetime, element identity) are not checked here; they are stated as a need, B2.
@@ -25,7 +25,7 @@ The Cases are RED at this PLAN: the standard they check does not exist (G1). The
 
 Current truth: nothing (kaal-plans does not exist on main). Intended truth: the package folders [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with its [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md and `references/plan.md`, no scripts). This folder holds only the delta:
 
-- [gaps/](gaps/): G1 no planning standard, G2 not shippable, G3 Skill not deployed or evaluated. Each only declares; its RED Case(s) verify it by guid.
+- [gaps/](gaps/): G1 no planning standard, G2 not shippable, G3 Skill not deployed or evaluated. Each only declares; it names its `targets`; target Cases (in the solution) and change Cases (in the Change, the only ones that verify a gap or block) provide the evidence.
 - [blocks/](blocks/): B1 build to dist, B2 change container and element identity, B3 installer, B4 eval method, each a dumb declaration of a need and its role, with its change-only Case beside it. The Case provides the evidence; whether a block is open is derived from its outcome (same form as kaal-tests).
 
 ## Status: BLOCKED
@@ -47,10 +47,10 @@ Run as a dry probe (the checks without the standard-exists step), against #3807 
 | Package | P1 | P2 | P3 |
 | --- | --- | --- | --- |
 | kaal-plans (this PLAN) | 0 | 0 | 0 |
-| kaal-tests (#3807) | 13 gaps no Case verifies | 0 | 10: the 5 prerequisites lack a role and carry "met when" |
-| kaal-packages (#3808) | 4 gaps no Case verifies | 0 | 12: 4 prerequisites lack a role, carry "met when" and have no Case |
+| kaal-tests (#3807) | 13 gaps declare no `targets` | 13 gaps have no RED Case (nothing to read) | 10: the 5 prerequisites lack a role and carry "met when" |
+| kaal-packages (#3808) | 4 gaps declare no `targets` | 4 gaps have no RED Case (nothing to read) | 12: 4 prerequisites lack a role, carry "met when" and have no Case |
 
-Read it as findings, not verdicts: both specimens predate the standard. P2 had nothing to catch in either, so it is the Case to watch for being unproven (UNKNOWN is not GREEN).
+Read it as findings, not verdicts: both specimens predate the standard. P2 flags every specimen gap only because the gaps declare no targets, so it has not yet been seen to tell a stale gap from an open one; treat it as unproven (UNKNOWN is not GREEN).
 
 ## Out of scope
 

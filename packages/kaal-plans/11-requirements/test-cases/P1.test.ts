@@ -1,7 +1,7 @@
 /*---
 id: P1
 guid: 270e56b4-acfd-481f-826c-2c715dd03170
-verifies: [af4a1470-50ea-4cbb-8f22-44ad08e7dd06, f11abba6-d6f5-4f30-8e50-87a312c81a9d]
+verifies: [af4a1470-50ea-4cbb-8f22-44ad08e7dd06]
 ---*/
 // every gap links by guid a Case that resolves it
 // RED at PLAN: the standard that this Case checks a package against does not exist yet (G1).

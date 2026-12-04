@@ -50,21 +50,31 @@ export function elements(pkg = target): Element[] {
 const list = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === 'string' && v ? [v] : []);
 const isCase = (e: Element) => e.kind === 'case';
 
-/** P1: every gap is verified by a Case (a Case lists the gap's guid in `verifies`). */
+const inChange = (e: Element) => e.rel.startsWith('02-changes/');
+/** Target Cases live in the solution and verify only targets; change Cases live in the Change and verify gaps and blocks. */
+const targetCases = (els: Element[], guid: string) => els.filter((c) => isCase(c) && !inChange(c) && list(c.meta.verifies).includes(guid));
+const changeCases = (els: Element[], guid: string) => els.filter((c) => isCase(c) && inChange(c) && list(c.meta.verifies).includes(guid));
+
+/** P1: every gap declares `targets` that exist, and is checkable: each target has a target Case, or a change Case verifies the gap. */
 export function p1(pkg = target): string[] {
-  const els = elements(pkg); const cases = els.filter(isCase);
-  return els.filter((e) => e.kind === 'gap').flatMap((g) =>
-    cases.some((c) => list(c.meta.verifies).includes(String(g.meta.guid))) ? [] : [`${g.rel}: no Case verifies this gap`]);
+  const els = elements(pkg); const guids = new Set(els.map((e) => String(e.meta.guid)));
+  return els.filter((e) => e.kind === 'gap').flatMap((g) => {
+    const t = list(g.meta.targets);
+    if (!t.length) return [`${g.rel}: no \`targets\``];
+    const out = t.filter((x) => !guids.has(x)).map((x) => `${g.rel}: target ${x} is not an element of this package`);
+    if (!changeCases(els, String(g.meta.guid)).length && t.some((x) => !targetCases(els, x).length)) out.push(`${g.rel}: a target has no target Case and no change Case verifies the gap`);
+    return out;
+  });
 }
 
-/** P2: the Cases that verify a gap are RED on the current state, or each says `regression: true`. */
+/** P2: a gap is open: a target Case of its targets is RED, or a change Case on the gap is RED; Cases labelled `regression: true` do not count. */
 export function p2(pkg = target): string[] {
   const els = elements(pkg);
-  return els.filter((e) => e.kind === 'gap').flatMap((g) =>
-    els.filter((c) => isCase(c) && list(c.meta.verifies).includes(String(g.meta.guid)) && c.meta.regression !== 'true').flatMap((c) => {
-      const run = spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8' });
-      return run.status === 0 ? [`${c.rel}: verifies ${g.rel}, is GREEN on the current state and is not labelled regression`] : [];
-    }));
+  const red = (c: Element) => spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8' }).status !== 0;
+  return els.filter((e) => e.kind === 'gap').flatMap((g) => {
+    const cases = [...list(g.meta.targets).flatMap((t) => targetCases(els, t)), ...changeCases(els, String(g.meta.guid))].filter((c) => c.meta.regression !== 'true');
+    return cases.some(red) ? [] : [`${g.rel}: no RED Case on the current state (every Case is GREEN, labelled regression or absent)`];
+  });
 }
 
 /** P3: every prerequisite declares a need and the role it comes from, and no status, solution or owner; a Case verifies it. */
