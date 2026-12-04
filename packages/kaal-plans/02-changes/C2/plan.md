@@ -22,7 +22,7 @@ Target Cases in the solution: REQ6 with P6, REQ7 with P7, REQ8 with P8, and the 
 
 ## Status
 
-Open. G4 to G7 are kaal-plans' own and no block is added. No DO is authorized by this PLAN. G7 closes only with the readiness script, which is C1's, so it is not in the C2 DO: the DO takes G4 to G6, and P8 stays RED until C1. All Cases are RED today: the reference does not exist (P5, P6), P3 does not flag `status`, and P1 to P3 assert the own reference (P7), and the readiness script does not exist (P8). Findings for other capabilities (CHANGES, TESTS, PACKAGES, BOOTS, GUIDES, HOSTS) are theirs; the reports are in the project evals folder.
+DO done for G4 to G6: the planning reference exists (13-source/skill/references/plan.md), P3 flags `status` in a block's frontmatter, and P1 to P3 score the package they are pointed at. Their change Cases were removed with the gaps once GREEN, as P2 requires. P5 to P7 are GREEN. G7 stays open: P8 is RED until the readiness script exists, so the Change has no ACT until G7 is closed or formally transferred to C1.
 
 ## Out of scope
 

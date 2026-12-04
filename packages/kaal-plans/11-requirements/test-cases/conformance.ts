@@ -96,6 +96,7 @@ export function p3(pkg = target): string[] {
   return els.filter((e) => e.kind === 'block').flatMap((b) => {
     const out: string[] = [];
     for (const f of ['Need', 'From']) if (!new RegExp(`^\\*\\*${f}:\\*\\*\\s*\\S`, 'm').test(b.body)) out.push(`${b.rel}: missing **${f}:**`);
+    for (const f of ['status', 'owner', 'solution', 'evidence']) if (f in b.meta) out.push(`${b.rel}: names ${f} in its frontmatter (a prerequisite only declares a need; its Case carries the evidence)`);
     for (const f of ['Solution', 'Owner', 'Owned by', 'How', 'Assignee', 'Status', 'Evidence', 'Met when']) if (new RegExp(`^\\*\\*${f}:\\*\\*`, 'mi').test(b.body)) out.push(`${b.rel}: names **${f}:** (a prerequisite only declares a need; its Case carries the evidence)`);
     if (!els.some((c) => isCase(c) && list(c.meta.verifies).includes(String(b.meta.guid)))) out.push(`${b.rel}: no Case verifies this prerequisite`);
     return out;
