@@ -41,12 +41,13 @@ test('T8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a fai
   const { work, command } = setup(context);
   const targetRoot = target(work, 'valid');
   const invalid = target(work, 'invalid', 'const result: string = 42;\n');
-  const compilerPackage = join(work, 'packaging-source', 'node_modules', 'typescript');
+  const sourceRoot = join(work, 'packaging-source');
+  const parts = json(join(sourceRoot, 'package.json')).bundleDependencies;
   const toolchain = (name, edit) => {
     const root = join(work, name);
     mkdirSync(root);
     if (edit) {
-      cpSync(compilerPackage, join(root, 'typescript'), { recursive: true });
+      for (const part of parts) cpSync(join(sourceRoot, 'node_modules', part), join(root, part), { recursive: true });
       edit(root);
     }
     return root;
@@ -64,10 +65,14 @@ test('T8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a fai
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   assert.deepEqual(receipt.build.compiler, compiler);
   rejected(pickWith(targetRoot, toolchain('toolchain-empty')), /compiler is missing/i);
-  const mismatched = toolchain('toolchain-mismatched', root => {
-    const manifestPath = join(root, 'typescript', 'package.json');
-    writeFileSync(manifestPath, JSON.stringify({ ...json(manifestPath), version: '0.0.0' }));
-  });
-  rejected(pickWith(targetRoot, mismatched), /compiler version/i);
-  rejected(pickWith(targetRoot, join(work, 'no-such-toolchain')), /compiler is missing/i);
+  for (const part of parts) {
+    const mismatched = toolchain(`toolchain-mismatched-${part.replace('/', '-')}`, root => {
+      const manifestPath = join(root, part, 'package.json');
+      writeFileSync(manifestPath, JSON.stringify({ ...json(manifestPath), version: '0.0.0' }));
+    });
+    rejected(pickWith(targetRoot, mismatched), /version/i);
+    const missing = toolchain(`toolchain-missing-${part.replace('/', '-')}`, root => rmSync(join(root, part), { recursive: true, force: true }));
+    rejected(pickWith(targetRoot, missing), /is missing/i);
+  }
+  rejected(pickWith(targetRoot, join(work, 'no-such-toolchain')), /is missing/i);
 });

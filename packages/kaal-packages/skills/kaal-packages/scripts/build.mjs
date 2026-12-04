@@ -17,21 +17,31 @@ function runCompiler(compiler, args, cwd) {
 
 const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
-function resolveCompiler(toolchain) {
-  const name = 'typescript';
+function resolveBundled(name, nodeModules) {
   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   const version = manifest.dependencies?.[name];
-  const root = join(toolchain ?? join(packageRoot, 'node_modules'), name);
+  const root = join(nodeModules, name);
   let installed;
   try {
     installed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    throw new Error(`PACKAGES compiler is missing: ${name}@${version}`);
+    throw new Error(`PACKAGES ${name === 'typescript' ? 'compiler' : 'toolchain package'} is missing: ${name}@${version}`);
   }
   if (installed.name !== name || installed.version !== version) {
-    throw new Error(`PACKAGES compiler version ${name}@${version} does not match installed ${installed.name}@${installed.version}`);
+    throw new Error(`PACKAGES ${name === 'typescript' ? 'compiler' : 'toolchain package'} version ${name}@${version} does not match installed ${installed.name}@${installed.version}`);
   }
+  return { name, version, root, installed };
+}
+
+// The toolchain is every bundled dependency of PACKAGES: each one is checked against its own pin,
+// whether it is bundled or supplied through `pick --compiler <directory>`.
+function resolveCompiler(toolchain) {
+  const nodeModules = toolchain ?? join(packageRoot, 'node_modules');
+  const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+  const members = (manifest.bundleDependencies ?? []).map(name => resolveBundled(name, nodeModules));
+  const { name, version, root, installed } = members.find(member => member.name === 'typescript')
+    ?? resolveBundled('typescript', nodeModules);
   const bin = installed.bin?.tsc?.replace(/^\.\//, '');
   return { name, version, executable: pathIn(root, bin) };
 }
