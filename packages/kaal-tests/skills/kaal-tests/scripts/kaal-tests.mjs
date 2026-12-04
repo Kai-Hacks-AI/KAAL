@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { constants, copyFileSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { basename, dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,6 +130,108 @@ function checkTestCases(dir) {
   return { schema: 'kaal-tests/check-test-cases@1', violations };
 }
 
+// ---- observe: one Case by guid, or one retained run record, as the versioned Observer report ----
+
+function findCase(dir, guid) {
+  for (const file of walk(resolve(dir))) {
+    if (!CODE.includes(extname(file))) continue;
+    const front = caseFrontmatter(readFileSync(file, 'utf8'));
+    if (front && front.meta.guid === guid) return file;
+  }
+  return undefined;
+}
+
+function tapFacts(output, status) {
+  const blocks = output.split(/\r?\n(?=(?:not )?ok \d+ )/);
+  let assertion = 0;
+  let thrown = 0;
+  let crashed = false;
+  let passed = 0;
+  let unsettled = 0;
+  let tests = 0;
+  for (const block of blocks) {
+    const head = /^(not )?ok \d+ - .*?(# (?:SKIP|TODO).*)?$/m.exec(block);
+    if (!head) continue;
+    tests++;
+    if (!head[1]) { if (head[2]) unsettled++; else passed++; continue; }
+    if (/^\s*exitCode:/m.test(block) || /^\s*signal:\s*'/m.test(block)) crashed = true;
+    else if (/code:\s*'ERR_ASSERTION'/.test(block)) assertion++;
+    else thrown++;
+  }
+  if (/^# Error: .*uncaughtException/m.test(output)) crashed = true;
+  const plan = /^1\.\.\d+/m.test(output);
+  if (!plan && status !== 0) crashed = true;
+  return { assertion, thrown, crashed, passed, unsettled, tests, plan };
+}
+
+function observeCase(dir, guid) {
+  const file = findCase(dir, guid);
+  if (!file) return { cases: { [guid]: 'UNKNOWN' }, execution: { [guid]: 'not-run' }, complete: false };
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap', file], { encoding: 'utf8', env });
+  if (result.error) throw result.error;
+  const facts = tapFacts(result.stdout ?? '', result.status);
+  const failedExecution = facts.crashed || facts.thrown > 0 || (facts.tests === 0 && result.status !== 0);
+  let outcome = 'UNKNOWN';
+  if (facts.assertion > 0) outcome = 'RED';
+  else if (!failedExecution && facts.passed > 0 && facts.unsettled === 0) outcome = 'GREEN';
+  return {
+    cases: { [guid]: outcome },
+    execution: { [guid]: failedExecution ? 'failed' : 'succeeded' },
+    complete: !facts.crashed && facts.plan && facts.tests > 0,
+  };
+}
+
+function readJson(path) {
+  try {
+    return { value: JSON.parse(readFileSync(path, 'utf8')) };
+  } catch (error) {
+    return { reason: error.code === 'ENOENT' ? 'missing' : 'unreadable' };
+  }
+}
+
+function observeRecord(record) {
+  const path = resolve(record);
+  const read = readJson(path);
+  const value = read.value;
+  const known = value && typeof value === 'object' && typeof value.run === 'string' && value.arms && typeof value.arms === 'object';
+  if (!known) {
+    const reason = read.reason ?? 'foreign';
+    return { runs: { [record]: { record, status: 'unknown', reason } }, complete: false };
+  }
+  const arms = {};
+  let complete = true;
+  for (const [name, arm] of Object.entries(value.arms)) {
+    const facts = { score: arm.score, suitePassing: arm.suitePassing };
+    const report = typeof arm.report === 'string' ? readJson(resolve(dirname(path), arm.report)).value : undefined;
+    if (report && Array.isArray(report.files)) {
+      facts.evidence = 'observed';
+      facts.outcomes = Object.fromEntries(report.files.map((f) => [f.file, { outcome: f.outcome, complete: f.runComplete }]));
+    } else {
+      facts.evidence = 'absent';
+      complete = false;
+    }
+    if (facts.outcomes && Object.values(facts.outcomes).some((f) => f.complete !== true)) complete = false;
+    arms[name] = facts;
+  }
+  if (Object.keys(arms).length === 0) complete = false;
+  const facts = { rehearsal: value.rehearsal, runtime: value.runtime, arms };
+  return { runs: { [value.run]: { record, status: 'read', facts } }, complete };
+}
+
+function observe(args) {
+  const SCHEMA = 'kaal-tests/observer@1';
+  if (args[0] === '--record' && args.length === 2) {
+    const { runs, complete } = observeRecord(args[1]);
+    return { schema: SCHEMA, cases: {}, execution: {}, complete, runs };
+  }
+  if (args.length >= 1 && args.length <= 2 && !args[0].startsWith('--')) {
+    return { schema: SCHEMA, ...observeCase(args[1] ?? '.', args[0]) };
+  }
+  return undefined;
+}
+
 function main(args) {
   const [command, testFile] = args;
   if (command === 'init' && args.length === 1) {
@@ -156,7 +258,14 @@ function main(args) {
     console.log(JSON.stringify(checkTestCases(dir), null, 2));
     return 0;
   }
-  console.error('Usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir>');
+  if (command === 'observe') {
+    const report = observe(args.slice(1));
+    if (report) {
+      console.log(JSON.stringify(report, null, 2));
+      return 0;
+    }
+  }
+  console.error('Usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir> | kaal-tests observe <guid> [<package-dir>] | kaal-tests observe --record <file>');
   return 2;
 }
 
