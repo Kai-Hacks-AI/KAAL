@@ -62,7 +62,7 @@ async function saveSelection(directory, manifestBytes, paths, result) {
   }
 }
 
-async function pick(candidate) {
+async function pick(candidate, toolchain) {
   const directory = resolve(candidate);
   const manifestBytes = readFileSync(join(directory, 'package.json'));
   const manifest = JSON.parse(manifestBytes);
@@ -75,7 +75,7 @@ async function pick(candidate) {
     findings.push('Manifest files must list the intended shipping contents');
   }
   const build = !findings.length && manifest.kaalBuild !== undefined
-    ? prepareBuild(directory, manifest.kaalBuild)
+    ? prepareBuild(directory, manifest.kaalBuild, toolchain)
     : undefined;
   try {
     const packageRoot = build?.directory ?? directory;
@@ -102,12 +102,13 @@ async function pick(candidate) {
 async function main(args) {
   const [command, target, option, toolTarball] = args;
   if (command === 'pick' && target && args.length === 2) return pick(target);
+  if (command === 'pick' && target && args.length === 4 && option === '--compiler' && toolTarball) return pick(target, toolTarball);
   const toolOption = args.length === 4 && option === '--tool-tarball' && toolTarball;
   if (command === 'pack' && target && (args.length === 2 || toolOption)) {
     console.log(JSON.stringify(await pack(target, toolTarball), null, 2));
     return 0;
   }
-  console.error('Usage: kaal-packages pick <package-dir> | kaal-packages pack <pick.json> --tool-tarball <file>');
+  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file>');
   return 2;
 }
 
