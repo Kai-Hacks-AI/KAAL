@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const pkg = join(import.meta.dirname, '..', '..');
+const pkg = join(import.meta.dirname, '..');
 const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
 const REQ = 'aaaaaaaa-0000-4000-8000-000000000001';
 const g = (n: number) => `dddddddd-0000-4000-8000-00000000000${n}`;

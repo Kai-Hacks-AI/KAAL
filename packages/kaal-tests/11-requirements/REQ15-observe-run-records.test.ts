@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const pkg = join(import.meta.dirname, '..', '..');
+const pkg = join(import.meta.dirname, '..');
 const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
 const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-rec-'));
 writeFileSync(join(dir, 'good.json'), JSON.stringify({ run: '261204-03', rehearsal: 'RH0', runtime: { node: '24.22.3', os: 'Linux' }, arms: { 'A-bare': { report: 'A-bare/REPORT.json', score: '1/2 rows match the key', suitePassing: false }, 'B-skill': { report: 'B-skill/REPORT.json', score: '2/2 rows match the key', suitePassing: false } } }));

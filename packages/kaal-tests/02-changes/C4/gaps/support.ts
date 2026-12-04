@@ -24,7 +24,7 @@ function frontmatter(file: string): Record<string, string> {
 function targetCases(): string[] {
   return readdirSync(pkg, { recursive: true, encoding: 'utf8' })
     .filter((f) => f.endsWith('.test.ts') && !f.includes('node_modules') && !f.startsWith('dist'))
-    .filter((f) => f.split(sep).some((p) => p === 'test-cases' || p === 'unit-tests'))
+    .filter((f) => f.startsWith('11-requirements' + sep) || f.split(sep).some((p) => p === 'test-cases' || p === 'unit-tests'))
     .map((f) => join(pkg, f));
 }
 
