@@ -28,7 +28,7 @@ export function output(result) {
 
 export function install(archive, destination) {
   mkdirSync(destination);
-  const result = npmRun(['install', '--offline', '--ignore-scripts', '--no-save', '--package-lock=false', archive], destination);
+  const result = npmRun(['install', '--offline', '--cache', join(destination, '.npm-cache'), '--ignore-scripts', '--no-save', '--package-lock=false', archive], destination);
   assert.equal(result.status, 0, result.stderr);
 }
 
