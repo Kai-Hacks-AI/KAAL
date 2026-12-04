@@ -19,5 +19,5 @@ test('P6: references/plan.md lists the gap keys and block fields', () => {
   assert.ok(existsSync(standard), 'the reference exists: 13-source/skill/references/plan.md');
   const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(standard, 'utf8'))?.[1] ?? '';
   assert.ok(list(front, 'gap').includes('targets'), 'frontmatter lists gap: [targets]');
-  for (const f of ['Need', 'From']) assert.ok(list(front, 'block').includes(f), `frontmatter lists block: [${f}]`);
+  for (const f of ['Need', 'From', 'verifiedBy']) assert.ok(list(front, 'block').includes(f), `frontmatter lists block: [${f}]`);
 });
