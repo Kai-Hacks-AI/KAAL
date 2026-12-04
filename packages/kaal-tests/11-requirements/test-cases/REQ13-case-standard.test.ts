@@ -43,7 +43,7 @@ function fixture(): string {
 test('good Cases are not flagged, each bad Case is flagged with its rule', () => {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [bin(), 'check-cases', fixture()], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [bin(), 'check-test-cases', fixture()], { encoding: 'utf8', env });
   let out: any;
   try { out = JSON.parse(r.stdout); } catch { out = undefined; }
   assert.ok(out, 'a scan is printed');
@@ -51,6 +51,7 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
   assert.deepEqual(flagged, {
     'bad-runs.test.mjs': 'runs-another-case',
     'bad-reads.test.mjs': 'reads-case-output',
+    'bad-link.md': 'stored-reverse-link',
   });
   assert.equal('met' in out || 'verdict' in out, false, 'the scan gives facts and no verdict');
 });
