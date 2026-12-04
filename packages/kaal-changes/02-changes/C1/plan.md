@@ -74,9 +74,15 @@ K4, K6 and K7 are RED at this amendment. That is the expected RED.
 
 The CPO held the DO (#3883): the agreed Case standard (#3872) says a Case sits in the same folder as every target it verifies, not in a `test-cases/` folder. REQ3 now says so and K2 has a Case for it. The DO then moves the target Cases to sit beside their targets (K1 to K6 beside the requirements in `11-requirements/`, K7 beside the intent in `10-intent/`), adds the rule to `k2`, and aligns the Skill, the reference and the gap evidence. Case guids and ids do not change, so the evidence is preserved. Change Cases already sit beside their gap or block. K2 is RED at this amendment (the rule is not implemented yet).
 
-## Amendment 3: a block Case reads the supplier's Observer report
+## Amendment 3: block and gap Cases read observed results and execute no Case
 
-Kai's ruling, relayed by the coordinator after the CPO's hold on #3883: no Case runs another Case, and that includes the block Cases, which ran the supplier's own Case. A block Case now reads the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) and checks one thing about the supplier's Case, found by its confirmed guid: the report is complete and says that Case is GREEN and that its execution succeeded. A missing, RED, UNKNOWN, skipped or crashed result, an incomplete report, or a null guid keeps the block open. With no report the Case is skipped, which is UNKNOWN, never met. [B1's Case](blocks/B1-build-to-dist.test.ts) gets a second test with fixture reports for this; it is RED until the DO adds `supplierGreen` to `blocks/support.ts` and switches B1 to B4 to it. The supplier guids do not change.
+Kai's ruling, relayed by the coordinator, and the CPO's hold on #3883: no Case executes another Case. The block Cases ran the supplier's own Case and the gap Cases ran the target Cases; both now consume the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) and read nothing else. Evidence is read as one of three outcomes, never defaulted:
+
+- **GREEN** (the Case passes): the report is complete, and the supplier Case (found by its confirmed guid) or every target Case of the gap is GREEN and its execution succeeded, and every target has a Case.
+- **RED** (the Case fails): the report is complete and a supplier or target Case it names is RED.
+- **UNKNOWN** (the Case is skipped): there is no report, the report is incomplete, a named Case is UNKNOWN or missing from it, its execution failed or was not run, or the supplier guid is null. UNKNOWN is never RED and never GREEN by default.
+
+A Case cannot print UNKNOWN, so it is skipped, which an Observer reads as UNKNOWN. Supplier Case identities (guids) do not change. The helpers `supplierOutcome` (in `blocks/support.ts`) and `gapOutcome` (in each Change's `gaps/gap-evidence.ts`) return the outcome and the reasons. [B1's Case](blocks/B1-build-to-dist.test.ts) and [G1's Case](gaps/G1-no-container-standard.test.ts) each get a second test with fixture reports for the three outcomes; both are RED until the DO adds the helpers and switches B1 to B4 and G1 to G5 to them.
 
 ## Out of scope
 
