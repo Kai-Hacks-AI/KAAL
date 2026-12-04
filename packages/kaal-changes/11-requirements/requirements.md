@@ -11,6 +11,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ2](REQ2.md) solution folders hold intended truth only.
 - [REQ3](REQ3.md) target Cases stay with the solution, change-only Cases with the Change.
 - [REQ4](REQ4.md) every element has id and guid; links use guids.
+- [REQ5](REQ5.md) the minimal change-container reference exists and declares it.
 - [NFR1](NFR1.md) declare the container only.
 
-The conformance Cases K1 to K3 are in [test-cases/](test-cases/).
+The conformance Cases K1 to K4 are in [test-cases/](test-cases/).
