@@ -14,12 +14,18 @@
   },
   "type": "module",
   "bin": {
-    "kaal": "skills/kaal-boots/scripts/kaal.mjs"
+    "kaal": "runtime/kaal.js"
   },
   "files": [
     "AGENTS.md",
-    "skills/"
+    "skills/",
+    "runtime/"
   ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "runtime"
+  },
   "engines": {
     "node": ">=24"
   },

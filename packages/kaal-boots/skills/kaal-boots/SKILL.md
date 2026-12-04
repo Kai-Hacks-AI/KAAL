@@ -8,7 +8,7 @@ description: Install an Agent Skill shipped by an independently installed npm pa
 Confirm which package and Skill the consumer wants to install and which workspace paths it uses for Skills and agent instructions. From the consumer workspace, run:
 
 ```sh
-node node_modules/@kaihacksai/kaal-boots/skills/kaal-boots/scripts/kaal.mjs install <package> <skill> --skills-dir <directory> --instructions <file>
+node node_modules/@kaihacksai/kaal-boots/runtime/kaal.js install <package> <skill> --skills-dir <directory> --instructions <file>
 ```
 
 The package must already be installed in the workspace. The installer prints the workspace-relative path to the deployed `SKILL.md`. In the configured instructions file, it registers a Markdown link labeled with the Skill name. The destination is relative to that instructions file and is enclosed in angle brackets, as in `[workspace-greeting](<../.agent skills/workspace-greeting/SKILL.md>)`. Follow that link to use the Skill. Repeating the same install keeps one discovery link.

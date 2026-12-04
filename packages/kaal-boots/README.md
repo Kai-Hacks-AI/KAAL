@@ -11,11 +11,11 @@ BOOTS copies `node_modules/<package>/skills/<skill>/` to `<skills-dir>/<skill>/`
 In a workspace with another `kaal` on its path, invoke BOOTS by its installed entry point.
 
 ```sh
-node node_modules/@kaihacksai/kaal-boots/skills/kaal-boots/scripts/kaal.mjs install <package> <skill> --skills-dir .kaal --instructions AGENTS.md
+node node_modules/@kaihacksai/kaal-boots/runtime/kaal.js install <package> <skill> --skills-dir .kaal --instructions AGENTS.md
 ```
 
 Run the supplier Case with Node 24 and npm.
 
 ```sh
-node --test packages/kaal-boots/11-requirements/T1-install-and-discover.test.mjs
+node --test packages/kaal-boots/11-requirements/T1-install-and-discover.test.ts
 ```
