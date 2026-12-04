@@ -33,22 +33,24 @@ function observe(guid: string): any {
   try { return JSON.parse(r.stdout); } catch { return undefined; }
 }
 
-test('observe gives GREEN, RED or UNKNOWN in a versioned report with no verdict', () => {
-  // Outcome is kept apart from completeness: a failure seen before a crash is RED and not complete;
-  // a crash before any reliable outcome is UNKNOWN and not complete.
-  const expected: Record<string, [string, boolean]> = {
-    [g(1)]: ['GREEN', true],
-    [g(2)]: ['RED', true],
-    [g(3)]: ['UNKNOWN', true],
-    [g(4)]: ['RED', false],
-    [g(5)]: ['UNKNOWN', false],
-    [g(9)]: ['UNKNOWN', false],
+test('observe gives the verification outcome and the execution outcome apart, in a versioned report with no verdict', () => {
+  // Verification and execution are two facts. An assertion failure alone is a successful execution (RED);
+  // a crash is a failed execution: UNKNOWN when no reliable result was seen, RED when an assertion failure already was.
+  // Completeness is kept apart from both.
+  const expected: Record<string, [string, string, boolean]> = {
+    [g(1)]: ['GREEN', 'succeeded', true],
+    [g(2)]: ['RED', 'succeeded', true],
+    [g(3)]: ['UNKNOWN', 'failed', true],
+    [g(4)]: ['RED', 'failed', false],
+    [g(5)]: ['UNKNOWN', 'failed', false],
+    [g(9)]: ['UNKNOWN', 'not-run', false],
   };
-  for (const [guid, [outcome, complete]] of Object.entries(expected)) {
+  for (const [guid, [outcome, execution, complete]] of Object.entries(expected)) {
     const out = observe(guid);
     assert.ok(out, `a report is printed for ${guid}`);
     assert.equal(out.schema, 'kaal-tests/observer@1');
     assert.deepEqual(out.cases, { [guid]: outcome });
+    assert.deepEqual(out.execution, { [guid]: execution }, `execution is ${execution} for ${guid}`);
     assert.equal(out.complete, complete, `complete is ${complete} for ${guid}`);
     assert.equal('met' in out || 'verdict' in out || 'ready' in out, false, 'the report gives facts and no verdict');
   }
