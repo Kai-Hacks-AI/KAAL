@@ -1,6 +1,7 @@
 ---
 id: B2
 guid: f2dae118-66e2-4807-af39-7298b71a92d4
+from: Packer
 ---
 
 # B2 - pack from dist
@@ -9,8 +10,6 @@ guid: f2dae118-66e2-4807-af39-7298b71a92d4
 
 **Why:** The bytes consumers receive must be identifiable and reproducible.
 
-**Met when:** A tarball is packed from `dist`; its integrity and the tool revision are recorded.
+**The need, stated precisely:** A tarball is packed from `dist`; its integrity and the tool revision are recorded.
 
-**Blocks:** G9
-
-A need, not a solution. kaal-tests does not own it and names no owner; the agents of the capability that does place it.
+A block only declares the need. It carries no status and no evidence: its Case (`B2-pack-from-dist.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.

@@ -1,6 +1,7 @@
 ---
 id: B5
 guid: 40c6872c-0bc9-47aa-a4f7-efd504f6653b
+from: Runtime provider
 ---
 
 # B5 - node 24 runtime
@@ -9,8 +10,6 @@ guid: 40c6872c-0bc9-47aa-a4f7-efd504f6653b
 
 **Why:** The supplier dependency; the event shapes were observed on Node 22 only.
 
-**Met when:** Fixture runs on Node >=24 are recorded.
+**The need, stated precisely:** Fixture runs on Node >=24 are recorded.
 
-**Blocks:** G8, G10 (and the claim that G1 to G4 hold on the supported runtime)
-
-A need, not a solution. kaal-tests does not own it and names no owner; the agents of the capability that does place it.
+A block only declares the need. It carries no status and no evidence: its Case (`B5-node-24-runtime.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.

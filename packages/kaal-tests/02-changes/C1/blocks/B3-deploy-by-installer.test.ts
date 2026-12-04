@@ -4,7 +4,7 @@ guid: 174ec40f-8b06-47d7-a687-228ee70e3750
 verifies: [8f9dcc2b-bee3-407d-9b66-80fd85f4b8fd]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the block is unmet: it checks exactly the block's "Met when".
+// It checks exactly the need the block declares; whether the need is open is this Case's outcome.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

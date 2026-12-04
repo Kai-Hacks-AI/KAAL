@@ -26,11 +26,11 @@ The three folders below describe kaal-tests cleanly as it is after the Change, w
 - [11-requirements](11-requirements/requirements.md): REQ1 to REQ8 and NFR1 to NFR6, flat and architecture-agnostic, one file each with `id` and `guid` frontmatter
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
 - [gaps/](gaps/): current (main) against target, which kaal-tests owns. Each gap is a RED Case the Change turns GREEN.
-- [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block states need, why, met when and which gaps it blocks. Each block has `id` and `guid` frontmatter and one executable Case beside it (`B<n>-*.test.ts`) that is RED today and checks exactly its "met when". These Cases are change-only: they die with C1, and the owner of the need may adopt or replace them. The Change stays BLOCKED until all five are GREEN.
+- [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block is dumb: it declares only its need (id, guid, the role it is needed from, need, why, the need stated precisely). Each block has `id` and `guid` frontmatter and one executable Case beside it (`B<n>-*.test.ts`) that checks exactly the need. The Case provides the evidence, as a Case does for any target. These Cases are change-only: they die with C1, and the owner of the need may adopt or replace them.
 
-## Status: BLOCKED
+## Blocked-ness is derived
 
-This Change is blocked on the needs in [blocks/](blocks/) (B1 to B5). kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Each block names the gaps it blocks. Gaps with no block (G1 to G4, G6, G7, G11 to G13) are owned wholly by kaal-tests, but the Change as a whole waits.
+This Change is open while any block Case in [blocks/](blocks/) (B1 to B5) is not GREEN. No file states a status. kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Each gap names the blocks it waits on. Gaps with no block (G1 to G4, G6, G7, G11 to G13) are owned wholly by kaal-tests, but the Change as a whole waits.
 
 ## Verified by
 

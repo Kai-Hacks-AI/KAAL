@@ -1,6 +1,7 @@
 ---
 id: B3
 guid: 8f9dcc2b-bee3-407d-9b66-80fd85f4b8fd
+from: Installer
 ---
 
 # B3 - deploy by installer
@@ -9,8 +10,6 @@ guid: 8f9dcc2b-bee3-407d-9b66-80fd85f4b8fd
 
 **Why:** kaal-tests ships a skill; placing it where an agent finds it is not its job.
 
-**Met when:** A consumer gets the shipped skill deployed and reachable from its agent instructions with no kaal-tests-specific installer code.
+**The need, stated precisely:** A consumer gets the shipped skill deployed and reachable from its agent instructions with no kaal-tests-specific installer code.
 
-**Blocks:** G5, G10
-
-A need, not a solution. kaal-tests does not own it and names no owner; the agents of the capability that does place it.
+A block only declares the need. It carries no status and no evidence: its Case (`B3-deploy-by-installer.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
