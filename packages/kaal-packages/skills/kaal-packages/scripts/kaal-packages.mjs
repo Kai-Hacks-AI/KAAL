@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
 import { pack } from './pack.mjs';
+import { prepareBuild } from './build.mjs';
 
 function checkContents(manifest, files, findings) {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -59,26 +60,36 @@ async function pick(candidate) {
   const manifestBytes = readFileSync(join(directory, 'package.json'));
   const manifest = JSON.parse(manifestBytes);
   const findings = [];
-  let paths;
   for (const field of ['name', 'version', 'license']) {
     if (typeof manifest[field] !== 'string' || !manifest[field].trim()) findings.push(`Missing manifest ${field}`);
   }
   if (manifest.private !== undefined && typeof manifest.private !== 'boolean') findings.push('Manifest private must be a boolean');
   if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.some(entry => typeof entry !== 'string' || !entry.trim())) {
     findings.push('Manifest files must list the intended shipping contents');
-  } else {
-    paths = new Set(npmPack(directory, ['--dry-run']).files.map(({ path }) => path));
-    checkContents(manifest, paths, findings);
   }
-  const result = {
-    verdict: findings.length ? 'needs-fix' : 'ready-to-pack',
-    name: manifest.name ?? null,
-    version: manifest.version ?? null,
-    visibility: manifest.private === true ? 'private' : 'public',
-    findings,
-  };
-  console.log(JSON.stringify(findings.length ? result : await saveSelection(directory, manifestBytes, paths, result), null, 2));
-  return findings.length ? 1 : 0;
+  const build = !findings.length && manifest.kaalBuild !== undefined
+    ? prepareBuild(directory, manifest.kaalBuild)
+    : undefined;
+  try {
+    const packageRoot = build?.directory ?? directory;
+    const paths = findings.length ? undefined : new Set(npmPack(packageRoot, ['--dry-run']).files.map(({ path }) => path));
+    if (paths) checkContents(manifest, paths, findings);
+    if (build && [...paths].some(path => /(?<!\.d)\.[cm]?ts$/.test(path))) {
+      findings.push('The declared build includes TypeScript runtime sources in the release');
+    }
+    const result = {
+      verdict: findings.length ? 'needs-fix' : 'ready-to-pack',
+      name: manifest.name ?? null,
+      version: manifest.version ?? null,
+      visibility: manifest.private === true ? 'private' : 'public',
+      findings,
+      ...(build && { build: { compiler: build.compiler } }),
+    };
+    console.log(JSON.stringify(findings.length ? result : await saveSelection(packageRoot, manifestBytes, paths, result), null, 2));
+    return findings.length ? 1 : 0;
+  } finally {
+    build?.cleanup();
+  }
 }
 
 async function main(args) {
