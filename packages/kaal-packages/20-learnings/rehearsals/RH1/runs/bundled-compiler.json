@@ -1,0 +1,36 @@
+{
+  "purpose": "Peer challenge for Pick and Pack after bundling the PACKAGES-owned compiler",
+  "runtime": {
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "tool": {
+    "version": "0.0.1-rc.0",
+    "integrity": "sha512-Eq2bZC+wWYRBH40LaKJrgri7YNcNFDsQ05ELfHN8n/e7kRGsqC6yAI3o7KlacgkUQdsVX9Ixw8Ospxk110DPIw==",
+    "compiler": {
+      "name": "typescript",
+      "version": "5.9.3"
+    }
+  },
+  "targets": [
+    {
+      "package": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "declaredBuild": false,
+      "contentIntegrity": "sha512-bdauix0eRWjUSbEngYGdzW+5f4zevBMY+rgKSm6aM8NMnh1Y/pcoOfPqmJSWpxSlCz+iiNyi20IyTrPPWFqnXA==",
+      "tarballIntegrity": "sha512-Eq2bZC+wWYRBH40LaKJrgri7YNcNFDsQ05ELfHN8n/e7kRGsqC6yAI3o7KlacgkUQdsVX9Ixw8Ospxk110DPIw==",
+      "files": 146
+    },
+    {
+      "package": "@kaihacksai/kaal-tests",
+      "version": "0.0.1-rc.0",
+      "declaredBuild": false,
+      "contentIntegrity": "sha512-ffRWbO/udomNdqViz+rYVXyBwNMrk0bavO9PKcWa4ZbPdF+feHJ+TbefZ22/hVpqTUvzkt9GLpVXesRftta0JQ==",
+      "tarballIntegrity": "sha512-yN2jxkd6BvOqM1sfS6t9+2JSDGh7b8RM3AoagwylfQDo/sxeMGOBYegEFccsqAnMuXts6VlZnVW7pfLA4GA5ow==",
+      "files": 5,
+      "source": "3e98f6aa07e0e528c2210dcd6ba6bfa80b051bda"
+    }
+  ],
+  "learning": "Both real inputs used the npm-ready path. The offline installed PACKAGES reproduced its own archive, and TESTS retained its previous archive digest. T8 separately exercises the declared-build path.",
+  "followUp": "Challenge the real TESTS source once it declares a build."
+}
