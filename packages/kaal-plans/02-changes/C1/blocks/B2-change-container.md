@@ -3,9 +3,9 @@ id: B2
 guid: 8d7bbe92-acec-4e69-b3fd-21dfa9ad345c
 ---
 
-# B2 - change container and element identity
+# B2 - change container
 
-**Need:** A declared container for a Change: where its planning content (gaps, prerequisites, proposed verification) lives, how every element is identified and linked, and where Cases that test the target and Cases that only test the Change live.
+**Need:** A declared container for a Change: where a Change lives and what is in its folder (its gaps, its blocks and its change Cases).
 
 **From:** a Container
 

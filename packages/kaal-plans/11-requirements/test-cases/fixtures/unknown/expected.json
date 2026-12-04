@@ -7,5 +7,6 @@
       "outcome": "UNKNOWN"
     }
   ],
-  "exit": 0
+  "exit": 1,
+  "verdict": "not ready"
 }

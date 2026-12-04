@@ -3,7 +3,7 @@ id: P4
 guid: 2cc761d0-caf3-4667-aead-b9b868f75d5b
 verifies: [136f489f-95ad-48ba-a4c4-74ba7f97950f]
 ---*/
-// The script reports, per Change, structure and each block's Case outcome from a results file, with no verdict and exit 0.
+// The script gives a readiness verdict per Change (ready or not ready, UNKNOWN never ready), with the structure and each block's Case outcome as reasons, and the exit code carries it: 0 ready, 1 not ready.
 // RED at PLAN: the script does not exist yet (G1).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -25,10 +25,11 @@ for (const name of ['ready', 'red', 'unknown', 'malformed']) {
     const dir = join(fixtures, name);
     const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json'), '--json'], { encoding: 'utf8' });
     const expected = JSON.parse(readFileSync(join(dir, 'expected.json'), 'utf8'));
-    assert.equal(run.status, expected.exit, 'exit 0 unless the tool itself fails: no go or no-go exit code');
+    assert.equal(run.status, expected.exit, 'the exit code carries the verdict: 0 ready, 1 not ready, 2 tool failure');
     const report = JSON.parse(run.stdout);
+    assert.equal(report.verdict, expected.verdict);
     assert.equal(report.structure, expected.structure);
     assert.deepEqual(report.blocks.map((b: { id: string; role: string; outcome: string }) => ({ id: b.id, role: b.role, outcome: b.outcome })), expected.blocks);
-    assert.ok(!('verdict' in report) && !('go' in report), 'the report holds no verdict');
+    assert.ok(!('status' in report), 'the report writes no status into the plan');
   });
 }

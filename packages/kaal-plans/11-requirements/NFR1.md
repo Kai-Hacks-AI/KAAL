@@ -3,6 +3,6 @@ id: NFR1
 guid: 3a32fe18-bea0-4e15-a458-438cc3042e3b
 ---
 
-Declare planning content only. kaal-plans does not run, observe, judge or enforce, and has no runtime dependency and no import of another capability. The Change container, its structure, its lifecycle, element identity and where Cases live are not declared here. "Blocked", "ready" and "done" are a Judge's verdict, never a field of a Change. The conformance Cases are data for an Observer (TESTS); a Judge (CONTROLS) composes them.
+Declare planning content, and judge only the readiness of a plan. kaal-plans never judges anything else (whether a Change is done, authorized or merged), never observes or runs a Case, writes no status into a plan, and has no runtime dependency and no import of another capability. The Change container, its structure and its lifecycle are not declared here. CONTROLS may later enforce the readiness verdict (GUARDS in CI); the conformance Cases and the results file are data for an Observer (TESTS).
 
-**Verified by:** review of the shipped content: no verdict field and no container rule exists in the standard, and no `import` leaves the package.
+**Verified by:** review of the shipped content: the only verdict the standard or the script yields is ready or not ready for a plan, no field holds a status, and no `import` leaves the package.

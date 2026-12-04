@@ -7,7 +7,7 @@ guid: 16f55428-ac1e-43b1-9f9d-eddce1fab071
 
 ## Why
 
-A Change moves a package from current truth (`main`) to intended truth (the solution folders). The planning content of that move is what a reader needs to see what the plan closes and what it waits on: the gaps, the prerequisites and the verification proposed for each. Today each author writes it their own way. kaal-plans declares what planning content says. The Change container itself (its folder, structure, lifecycle across PLAN, DO, CHECK and ACT, element identity, where Cases live) belongs to kaal-changes, a separate capability with its own [PLAN](https://github.com/Kai-Hacks-AI/KAAL/pull/3815). kaal-plans contributes a PLAN within a Change and does not preempt it. It does not observe (TESTS), judge "blocked, ready or done" (CONTROLS) or import any of them: it supplies the standard and executable conformance Cases, and a consumer runs them through its own Observer.
+A Change moves a package from current truth (`main`) to intended truth (the solution folders). The planning content of that move is what a reader needs to see what the plan closes and what it waits on: the gaps, the prerequisites and the verification proposed for each. Today each author writes it their own way. kaal-plans declares what planning content says. The Change container itself (its folder, structure and lifecycle across plan, do, check and act) belongs to kaal-changes, a separate capability with its own [PLAN](https://github.com/Kai-Hacks-AI/KAAL/pull/3815). kaal-plans contributes a PLAN within a Change and does not preempt it. It does not observe (TESTS) or import any other capability. It judges one thing, whether a plan is ready to go, from the results an Observer reports; enforcing that verdict is for CONTROLS and GUARDS. It supplies the standard, executable conformance Cases and the readiness script, and a consumer runs the Cases through its own Observer.
 
 ## What is learned, not built for its own sake
 
@@ -19,7 +19,7 @@ rc0 is the smallest content that can challenge whether kaal-tests (and the other
 | P2 | the change Case of every gap is RED on the current state (GREEN means the gap is stale) | #3808: a gap whose Case was already GREEN |
 | P3 | every prerequisite declares a need and its role, no status, solution or owner, and a Case verifies it | #3807, #3808: blocks mixed need and solution |
 
-P4 (REQ4) is the Case of the readiness report: it runs the script on four fixture plans (ready, a RED block, an UNKNOWN block, a malformed plan) with fixture results and checks the report line by line. It serves the idea that a DO may start only when the plan is green to go: PLANS only reports, and CONTROLS or GUARDS decide. PLANS owns its input (the Observer results shape in 12-architecture), so no new block is needed.
+P4 (REQ4) is the Case of the readiness verdict: it runs the script on four fixture plans (ready, a RED block, an UNKNOWN block, a malformed plan) with fixture results and checks the verdict, the exit code and the reasons line by line. PLANS does planning work, and that includes judging whether a plan is ready to go; CONTROLS and GUARDS may later enforce the verdict, for example by refusing a DO in CI. PLANS owns its input (the Observer results shape in 12-architecture), so no new block is needed.
 
 The Cases are RED at this PLAN: the standard they check does not exist (G1). They run against `KAAL_PLANS_TARGET`, a package directory, by default kaal-plans itself. Structural findings (placement of Change content, Case lifetime, element identity) are not checked here; they are stated as a need, B2.
 
@@ -28,7 +28,7 @@ The Cases are RED at this PLAN: the standard they check does not exist (G1). The
 Current truth: nothing (kaal-plans does not exist on main). Intended truth: the package folders [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with its [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md and `references/plan.md`, no scripts). This folder holds only the delta:
 
 - [gaps/](gaps/): G1 no planning standard, G2 not shippable, G3 Skill not deployed or evaluated. Each only declares; it names its `targets` and has its own change Case beside it. Three kinds of testing stay apart: current (regression, Cases already on main), target (solution Cases, RED until delivered, then current) and change (this folder, the delta, dies with the Change).
-- [blocks/](blocks/): B1 build to dist, B2 change container and element identity, B3 installer, B4 eval method, each a dumb declaration of a need and its role, with its change-only Case beside it. The Case provides the evidence; whether a block is open is derived from its outcome (same form as kaal-tests).
+- [blocks/](blocks/): B1 build to dist, B2 change container, B3 installer, B4 eval method, each a dumb declaration of a need and its role, with its change-only Case beside it. The Case provides the evidence; whether a block is open is derived from its outcome (same form as kaal-tests).
 
 ## Status: BLOCKED
 
@@ -40,7 +40,7 @@ The Change waits as a whole on B1 to B4 being GREEN. kaal-plans names no solutio
 
 ## How kaal-plans and the others meet
 
-By data, never by import. TESTS runs P1 to P4 and reports what it saw (GREEN, RED or UNKNOWN per Case, with the trace of which Case verifies which element). CONTROLS, or whoever holds both, decides from that report whether a Change is blocked, ready or done. kaal-changes declares the container that P1 to P3 read through. A consumer with only one of them still works.
+By data, never by import. TESTS runs P1 to P4 and reports what it saw (GREEN, RED or UNKNOWN per Case, with the trace of which Case verifies which element). The plans script reads the same results and judges whether the plan is ready; whether a Change is done or authorized is for others. kaal-changes declares the container that P1 to P4 read through. A consumer with only one of them still works.
 
 ## How P1 to P3 read against the specimens today
 
