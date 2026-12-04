@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pathIn } from './content.mjs';
 
@@ -17,11 +17,11 @@ function runCompiler(compiler, args, cwd) {
 
 const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
-function resolveCompiler() {
+function resolveCompiler(toolchain) {
   const name = 'typescript';
   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   const version = manifest.dependencies?.[name];
-  const root = join(packageRoot, 'node_modules', name);
+  const root = join(toolchain ?? join(packageRoot, 'node_modules'), name);
   let installed;
   try {
     installed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -36,11 +36,11 @@ function resolveCompiler() {
   return { name, version, executable: pathIn(root, bin) };
 }
 
-export function prepareBuild(directory, declaration) {
+export function prepareBuild(directory, declaration, toolchain) {
   const source = realpathSync(directory);
   const { language, project, output } = declaration ?? {};
   if (language !== 'typescript') throw new Error('Declare a supported build language: typescript');
-  const tool = resolveCompiler();
+  const tool = resolveCompiler(toolchain && resolve(toolchain));
   const sourceProject = pathIn(source, project);
   const sourceOutput = pathIn(source, output);
   if (project.split('/').includes('node_modules') || output.split('/').includes('node_modules') ||

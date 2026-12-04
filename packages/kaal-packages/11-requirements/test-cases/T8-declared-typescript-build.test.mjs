@@ -4,10 +4,10 @@ guid: 6613a3c0-5e43-45cd-bcc3-b84180b6dac5
 verifies: [c25fb1fd-2820-479b-b5b7-3064fa24d034]
 ---*/
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, installVariant, json, npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
+import { install, json, npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
 
 const compiler = { name: 'typescript', version: '5.9.3' };
 
@@ -37,28 +37,37 @@ test('T8 verifies REQ7: Pick executes the declared build and emits repeatable ru
   assert.equal(run.stdout.trim(), 'compiled fixture');
 });
 
-test('T8 verifies REQ7: Pick refuses a missing or mismatched tool compiler and a failed build', context => {
-  const { work, command, toolTarball } = setup(context);
+test('T8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a failed build', context => {
+  const { work, command } = setup(context);
   const targetRoot = target(work, 'valid');
   const invalid = target(work, 'invalid', 'const result: string = 42;\n');
-  const rejected = (run, source, reason) => {
-    const result = run('pick', source);
+  const compilerPackage = join(work, 'packaging-source', 'node_modules', 'typescript');
+  const toolchain = (name, edit) => {
+    const root = join(work, name);
+    mkdirSync(root);
+    if (edit) {
+      cpSync(compilerPackage, join(root, 'typescript'), { recursive: true });
+      edit(root);
+    }
+    return root;
+  };
+  const pickWith = (source, root) => command('pick', source, '--compiler', root);
+  const rejected = (result, reason) => {
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, reason);
     assert.doesNotMatch(result.stdout, /"handoff"/);
   };
-  rejected(command, invalid, /declared build failed/i);
-  const mismatched = installVariant(work, toolTarball, 'mismatched', root => {
-    const manifestPath = join(root, 'node_modules', 'typescript', 'package.json');
+  rejected(command('pick', invalid), /declared build failed/i);
+  const accepted = pickWith(targetRoot, toolchain('toolchain-matching', () => {}));
+  assert.equal(accepted.status, 0, accepted.stderr);
+  const receipt = JSON.parse(accepted.stdout);
+  context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
+  assert.deepEqual(receipt.build.compiler, compiler);
+  rejected(pickWith(targetRoot, toolchain('toolchain-empty')), /compiler is missing/i);
+  const mismatched = toolchain('toolchain-mismatched', root => {
+    const manifestPath = join(root, 'typescript', 'package.json');
     writeFileSync(manifestPath, JSON.stringify({ ...json(manifestPath), version: '0.0.0' }));
   });
-  rejected(mismatched, targetRoot, /compiler version/i);
-  const missing = installVariant(work, toolTarball, 'missing', root => {
-    rmSync(join(root, 'node_modules', 'typescript'), { recursive: true, force: true });
-    const manifestPath = join(root, 'package.json');
-    const { dependencies, bundleDependencies, ...rest } = json(manifestPath);
-    const { typescript, ...others } = dependencies;
-    writeFileSync(manifestPath, JSON.stringify({ ...rest, dependencies: others, bundleDependencies: bundleDependencies.filter(name => name !== 'typescript') }));
-  });
-  rejected(missing, targetRoot, /compiler is missing/i);
+  rejected(pickWith(targetRoot, mismatched), /compiler version/i);
+  rejected(pickWith(targetRoot, join(work, 'no-such-toolchain')), /compiler is missing/i);
 });

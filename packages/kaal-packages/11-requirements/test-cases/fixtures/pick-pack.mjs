@@ -71,22 +71,6 @@ export function setup(context) {
   return { work, consumer, installed, tool, toolTarball, command, pick };
 }
 
-// Installs a variant of the PACKAGES tarball, as a consumer would install any tarball, and returns its command.
-export function installVariant(work, toolTarball, name, edit) {
-  const unpacked = join(work, `${name}-unpacked`);
-  mkdirSync(unpacked);
-  const extracted = run('tar', ['-xzf', toolTarball, '-C', unpacked], work);
-  assert.equal(extracted.status, 0, extracted.stderr);
-  edit(join(unpacked, 'package'));
-  const variantTarball = join(work, `${name}.tgz`);
-  const repacked = run('tar', ['-czf', variantTarball, '-C', unpacked, 'package'], work);
-  assert.equal(repacked.status, 0, repacked.stderr);
-  const consumer = join(work, `${name}-consumer`);
-  install(variantTarball, consumer);
-  const cli = join(consumer, 'node_modules', '@kaihacksai', 'kaal-packages', 'skills', 'kaal-packages', 'scripts', 'kaal-packages.mjs');
-  return (...args) => run(process.execPath, [cli, ...args]);
-}
-
 export function target(work, name, source = '#!/usr/bin/env node\nimport { result } from "./message.ts";\nconsole.log(result);\n') {
   const root = join(work, name);
   mkdirSync(join(root, '13-source'), { recursive: true });
