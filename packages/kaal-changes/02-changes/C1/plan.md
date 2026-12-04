@@ -74,6 +74,10 @@ K4, K6 and K7 are RED at this amendment. That is the expected RED.
 
 The CPO held the DO (#3883): the agreed Case standard (#3872) says a Case sits in the same folder as every target it verifies, not in a `test-cases/` folder. REQ3 now says so and K2 has a Case for it. The DO then moves the target Cases to sit beside their targets (K1 to K6 beside the requirements in `11-requirements/`, K7 beside the intent in `10-intent/`), adds the rule to `k2`, and aligns the Skill, the reference and the gap evidence. Case guids and ids do not change, so the evidence is preserved. Change Cases already sit beside their gap or block. K2 is RED at this amendment (the rule is not implemented yet).
 
+## Amendment 3: a block Case reads the supplier's Observer report
+
+Kai's ruling, relayed by the coordinator after the CPO's hold on #3883: no Case runs another Case, and that includes the block Cases, which ran the supplier's own Case. A block Case now reads the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) and checks one thing about the supplier's Case, found by its confirmed guid: the report is complete and says that Case is GREEN and that its execution succeeded. A missing, RED, UNKNOWN, skipped or crashed result, an incomplete report, or a null guid keeps the block open. With no report the Case is skipped, which is UNKNOWN, never met. [B1's Case](blocks/B1-build-to-dist.test.ts) gets a second test with fixture reports for this; it is RED until the DO adds `supplierGreen` to `blocks/support.ts` and switches B1 to B4 to it. The supplier guids do not change.
+
 ## Out of scope
 
 What a gap or prerequisite states (kaal-plans); lifecycle and continuity across plan, do, check and act (later, on a finding); publishing to npmjs; rulesets; the Skill and build themselves (DO); a verdict of any kind; migrating other packages' Changes.
