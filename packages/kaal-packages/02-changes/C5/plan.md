@@ -11,9 +11,9 @@ Owner ruling of 2026-12-04: a requirement Case tests the What only through the p
 | [G1](gaps/G1-installed-compiler-read.md) | The standalone-installation Case (NFR1) reads the installed package's `node_modules/typescript` to see which compiler version came with it. | It reads the compiler identity PACKAGES records in a Pick receipt, which REQ7 already requires, and it lists only what an installation leaves for the consumer. |
 | [G2](gaps/G2-installed-tool-edited.md) | The declared-build Case (REQ7) edits `node_modules/typescript` inside the installed package to simulate a missing or mismatched compiler. | It installs a variant of the PACKAGES tarball whose bundled compiler is missing or another version, as a consumer would install any tarball, and runs the same command. |
 
-## Block and verification
+## Verification
 
-[B1](blocks/B1-tests-reports-internal-reach.md) is the supplier need: TESTS reports Cases that reach into the internals of an installed package. Until TESTS supplies it, the conformance of these Cases is observed UNKNOWN. The existing behavior Cases stay GREEN. A change Case sits beside each gap and the block. Each reads only the TESTS report, and no file stores a status.
+Testing through the public interface is Skill guidance, not a scan rule ([TESTS #3872](https://github.com/Kai-Hacks-AI/KAAL/pull/3872)), so this Change declares no supplier block and no scan-based Case. A reviewer validates the corrected Cases against the public interface named above. The behavioural evidence is kept: the corrected standalone-installation and declared-build Cases stay GREEN, and the Observer reports them. A gap is closed when the review accepts the corrected Case and its behavioural result is GREEN. No file stores a status.
 
 ## Scope
 
