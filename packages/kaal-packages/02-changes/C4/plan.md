@@ -15,14 +15,26 @@ The Owner decided the Case standard on 2026-12-04 ([TESTS #3860](https://github.
 | Stored reverse links | The `Verifier` column in `requirements.md`, the T8 link in `req7.md` and the "RED case" lines in the gaps. | Removed. Requirements and gaps state the need only. TESTS computes the Case list from `verifies`. |
 | `publishing-config.test.mjs` | A test file without frontmatter. | Either declare `verifies` for the requirement it checks, or state that it is not a Case. |
 
-## Gap and verification
+## Gaps, block and Case
 
-Each fix is a single gap file under [gaps/](gaps/). Verification is the TESTS scan from the eval (`scan.mjs`), run on the PACKAGES tree: no Case without `verifies`, no dangling guid, no stored reverse link, no target without id and guid, and REQ4 and REQ5 listed as untested until Ship and Confirm land. The PACKAGES Cases T1 to T3, T6, T7 and T8 stay GREEN. Nothing here makes REQ4 or REQ5 pass. UNKNOWN stays UNKNOWN.
+Declared with identities in this PLAN:
+
+- [G1 - Targets carry an identity](gaps/G1-target-identity.md): the PLAN gives every existing gap and block an `id` and a `guid`, and adds [REQ4](../../11-requirements/req4.md) and [REQ5](../../11-requirements/req5.md) as files.
+- [G2 - No stored reverse links](gaps/G2-stored-reverse-links.md)
+- [G3 - A Case executes and reads nothing else](gaps/G3-case-independence.md)
+- [G4 - Every test file is a Case or states it is not](gaps/G4-publishing-config-test.md)
+- [B1 - TESTS reports Case-standard conformance](blocks/B1-tests-conformance-report.md): the supplier need.
+
+Case identities are fixed now. [T4](../../11-requirements/test-cases/T4-ship-gate.md) and [T5](../../11-requirements/test-cases/T5-confirm-delivery.md) carry `guid` and `verifies` for REQ4 and REQ5 and report UNKNOWN until Ship and Confirm exist. [T9](../../11-requirements/test-cases/T9-case-standard-conformance.md) verifies G1 to G4 and reports UNKNOWN until B1 is met.
+
+## Verification
+
+Verification goes through the TESTS contract and not through a PACKAGES script or the eval scan. On `main` TESTS only runs one test file. The computed lookup, the Case-without-`verifies` and dangling-guid findings and the target coverage are TESTS work ([TESTS #3860](https://github.com/Kai-Hacks-AI/KAAL/pull/3860), open), so they are declared as supplier need B1. T9 reads only the TESTS report. Until B1 is met, T9, T4 and T5 report UNKNOWN. T1 to T3, T6, T7 and T8 stay GREEN. The DO may use the eval scan as a manual check and records it as such.
 
 ## Scope
 
-PLAN only, no DO until Kai's go. Pick, Pack and the Skill are untouched. The Ship and Confirm bodies of T4 and T5, the shared gap and block helpers that run supplier Cases, and the Observer belong to TESTS and to a later PACKAGES Ship PLAN. Id numbering follows Core's assignment at the DO.
+PLAN only, no DO until Kai's go. Pick, Pack and the Skill are untouched. The Ship and Confirm bodies of T4 and T5, the shared gap and block helpers that run supplier Cases, and the Observer belong to TESTS and to a later PACKAGES Ship PLAN. Id numbering follows Core's assignment at the DO. The guids here are fixed now and the DO keeps them.
 
 ## Open question
 
-REQ4 and REQ5 rows exist before Ship does. Keep them as files now with UNKNOWN Cases, or drop them until the Ship PLAN? This PLAN keeps them, so the unverified state stays visible.
+REQ4 and REQ5 rows exist before Ship does. Keep them as files now with UNKNOWN Cases, or drop them until the Ship PLAN? This PLAN keeps them so the unverified state stays visible. The CPO recommends keeping them. The Owner decision is open.
