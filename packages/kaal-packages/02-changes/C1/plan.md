@@ -10,7 +10,6 @@ PACKAGES is on its collector. It has no published or promoted baseline on `main`
 
 - [G1 - Pick produces dist](gaps/G1-pick-dist.md)
 - [G2 - Pack consumes dist](gaps/G2-pack-dist.md)
-- [G3 - Pack rejects a missing or changed handoff](gaps/G3-pack-verifies-handoff.md)
 - [G4 - Ship gates delivery](gaps/G4-ship-gate.md)
 - [G5 - Confirm observes delivery](gaps/G5-confirm-delivery.md)
 
@@ -20,7 +19,7 @@ PACKAGES is on its collector. It has no published or promoted baseline on `main`
 
 ## Verified by
 
-The five cases in [requirements](11-requirements/requirements.md) define the evidence. Their results are UNKNOWN at PLAN. The first rehearsal uses TESTS [#3807](https://github.com/Kai-Hacks-AI/KAAL/pull/3807) to exercise Pick and Pack after the package declares its release contents. Its observer tests remain a separate launch gate. Ship and Confirm use an authorized local trial destination.
+The six cases in [requirements](11-requirements/requirements.md) define the evidence. T3 preserves existing behavior at the new handoff and T6 verifies independent installation. Results against the proposed contract are UNKNOWN at PLAN. The first rehearsal uses TESTS [#3807](https://github.com/Kai-Hacks-AI/KAAL/pull/3807) to exercise Pick and Pack after the package declares its release contents. Its observer tests remain a separate launch gate. Ship and Confirm use an authorized local trial destination.
 
 ## Scope
 
