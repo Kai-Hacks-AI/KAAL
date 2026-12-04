@@ -8,6 +8,6 @@ targets: [588234de-bcd2-472b-adfd-949a708cd88d]
 
 **Current (main):** `13-source/skill/references/change.md` does not exist, so no other capability can find where a Change lives or how it is identified.
 
-**Target:** `change.md` exists and its frontmatter declares `change-container`.
+**Target:** `change.md` exists and its frontmatter declares `change-container`, and it states that change Cases live in the Change folder and target Cases live in the solution.
 
 **Blocked by:** nothing
