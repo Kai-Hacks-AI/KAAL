@@ -3,7 +3,7 @@ id: TC47
 guid: f17b2300-d84b-4e31-8571-d8d4a66bf356
 verifies: [91258809-8894-4109-98de-364bc589746b]
 ---*/
-// Pass criterion: good Cases (beside their target; a Case verifying two requirements, a block that names no Cases) are not flagged; each bad one (including a Case not beside its target and one that spans contexts) is flagged with its rule and nothing else is.
+// Pass criterion: good Cases (beside their target; a Case verifying two requirements, a block that names no Cases) are not flagged; each bad one (including a Case not beside its target, one that spans contexts and a requirement Case that imports the package's source) is flagged with its rule and nothing else is.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: no scan exists yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -41,6 +41,7 @@ function fixture(): string {
   put('10-intent/INT1.md', `---\nid: INT1\nguid: ${INT}\n---\n`);
   put('11-requirements/bad-spans-gap.test.mjs', front('TC8', 'cccccccc-0000-4000-8000-000000000008', `${REQ}, ${GAP}`) + body);
   put('11-requirements/bad-spans-intent.test.mjs', front('TC10', 'cccccccc-0000-4000-8000-000000000010', `${REQ}, ${INT}`) + body);
+  put('11-requirements/bad-source.test.mjs', front('TC11', 'cccccccc-0000-4000-8000-000000000011', REQ) + "import {x} from '../13-source/internal.js';\n" + body);
   put('11-requirements/bad-runs.test.mjs', front('TC5', 'cccccccc-0000-4000-8000-000000000005', REQ) + runs);
   put('11-requirements/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
     + "import {readFileSync} from 'node:fs';const t=readFileSync('report.tap','utf8');if(/# pass/.test(t)){}\n");
@@ -56,7 +57,7 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
   let out: any;
   try { out = JSON.parse(r.stdout); } catch { out = undefined; }
   assert.ok(out, 'a scan is printed');
-  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link', 'case-not-beside-target', 'case-spans-contexts'];
+  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link', 'case-not-beside-target', 'case-spans-contexts', 'requirement-case-reaches-source'];
   const flagged = Object.fromEntries(out.violations.filter((v: any) => STANDARD.includes(v.rule)).map((v: any) => [v.file.split(/[\\/]/).pop(), v.rule]));
   assert.deepEqual(flagged, {
     'bad-runs.test.mjs': 'runs-another-case',
@@ -64,6 +65,7 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
     'bad-link.md': 'stored-reverse-link',
     'bad-placed.test.mjs': 'case-not-beside-target',
     'bad-spans-gap.test.mjs': 'case-spans-contexts',
+    'bad-source.test.mjs': 'requirement-case-reaches-source',
     'bad-spans-intent.test.mjs': 'case-spans-contexts',
   });
   assert.equal('met' in out || 'verdict' in out, false, 'the scan gives facts and no verdict');
