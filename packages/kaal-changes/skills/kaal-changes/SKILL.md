@@ -11,6 +11,6 @@ A Change moves a package from its current truth (main) to its intended truth (th
 2. Write the intended truth into the solution folders (`10-intent` to `15-defects`) as it will be, with no Change ids or change talk. The Change folder holds only the delta.
 3. Give every element an `id` and a random UUID `guid` in its frontmatter. Link by guid.
 4. A gap says what differs and declares `targets` (guids of the requirements or intent it closes). A block names a need on another capability, with no status and no owner.
-5. Put Cases where the standard says: Cases that test the target in the solution's `11-requirements/test-cases/`, Cases that only test the Change beside their gap or block, in the Change folder.
+5. Put Cases where the standard says: a Case that tests the target sits beside its target, in the same folder as every target it verifies (a requirement's Case in `11-requirements/`, the intent's Case in `10-intent/`); a Case that only tests the Change sits beside its gap or block, in the Change folder.
 
-kaal-changes declares the container. It does not run Cases, judge whether a Change is blocked, ready or done, or say what a gap states. Run the conformance Cases (`dist/11-requirements/test-cases/K*.test.js`) with Node 24 against your package by setting `KAAL_CHANGES_TARGET`. A package where no Change is found is UNKNOWN, not conformant.
+kaal-changes declares the container. It does not run Cases, judge whether a Change is blocked, ready or done, or say what a gap states. Run the conformance Cases (`dist/11-requirements/K*.test.js` and `dist/10-intent/K7.test.js`) with Node 24 against your package by setting `KAAL_CHANGES_TARGET`. A package where no Change is found is UNKNOWN, not conformant.

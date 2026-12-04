@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { own } from './conformance.ts';
+import { own } from '../11-requirements/conformance.ts';
 
 test('K7: skills/kaal-changes/SKILL.md names the Skill and points at the reference it ships', () => {
   const file = join(own, 'skills', 'kaal-changes', 'SKILL.md');

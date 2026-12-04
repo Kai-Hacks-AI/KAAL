@@ -20,8 +20,8 @@ Every element (intent, requirement, component, plan, gap, block, Case) carries a
 
 ## Case placement
 
-Change Cases live in the Change folder. A change Case verifies a gap or a block by guid, and ceases to exist when the Change is done.
+Change Cases sit in the Change folder, beside their gap or block. A change Case verifies a gap or a block by guid, and ceases to exist when the Change is done.
 
-Target Cases live in the solution, in `11-requirements/test-cases/`. A target Case verifies a requirement or other target, never a gap or a block, and outlives the Change.
+Target Cases sit beside their target: in the solution, in the same folder as every target they verify. A target Case verifies a requirement or other target, never a gap or a block, and outlives the Change.
 
 This reference states where a Change lives and where its Cases live. What a gap or a block states is not defined here.

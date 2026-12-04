@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["11-requirements/test-cases/*.ts"]
+  "include": ["10-intent/*.ts", "11-requirements/*.ts"]
 }

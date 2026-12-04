@@ -22,9 +22,9 @@ test('K6: the shipped Skill holds no verdict field', () => {
 });
 
 test('K6: no import leaves the package', () => {
-  for (const f of walk(join(own, '11-requirements', 'test-cases')).filter((p) => p.endsWith('.ts'))) {
+  for (const f of ['10-intent', '11-requirements'].flatMap((d) => walk(join(own, d))).filter((p) => p.endsWith('.ts'))) {
     for (const m of readFileSync(f, 'utf8').matchAll(/from\s+'([^']+)'/g)) {
-      assert.match(m[1], /^(node:|\.\/)/, `${f} imports ${m[1]}`);
+      assert.match(m[1], /^(node:|\.{1,2}\/)/, `${f} imports ${m[1]}`);
     }
   }
 });

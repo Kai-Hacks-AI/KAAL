@@ -32,12 +32,12 @@ function pkg(placement: 'good' | 'bad'): string {
   put('02-changes/C1/gaps/G1.md', md('G1', gap, `targets: [${req}]\n`));
   // good: the target Case is in the solution and verifies the requirement; the change Case is in the Change and verifies the gap.
   // bad: the target Case sits in the Change, and the change Case sits in the solution.
-  put(placement === 'good' ? '11-requirements/test-cases/T1.test.ts' : '02-changes/C1/gaps/T1.test.ts', ts('T1', targetCase, req));
-  put(placement === 'good' ? '02-changes/C1/gaps/G1.test.ts' : '11-requirements/test-cases/G1.test.ts', ts('TG1', changeCase, gap));
+  put(placement === 'good' ? '11-requirements/T1.test.ts' : '02-changes/C1/gaps/T1.test.ts', ts('T1', targetCase, req));
+  put(placement === 'good' ? '02-changes/C1/gaps/G1.test.ts' : '11-requirements/G1.test.ts', ts('TG1', changeCase, gap));
   return root;
 }
 
 test('K4: the declared placement holds for a placed package and is violated by a misplaced one', () => {
   assert.deepEqual(k2(pkg('good')), [], 'change Cases in the Change and target Cases in the solution conform');
-  assert.equal(k2(pkg('bad')).length, 2, 'a target Case in the Change and a change Case in the solution are both flagged');
+  assert.equal(new Set(k2(pkg('bad')).map((v) => v.split(':')[0])).size, 2, 'a target Case in the Change and a change Case in the solution are both flagged');
 });

@@ -81,13 +81,17 @@ export function k1(pkg = target): string[] {
   return out;
 }
 
-/** K2: target Cases live in the solution's test-cases; change-only Cases live in the Change and verify only blocks and gaps. A solution Case never verifies a gap or block guid; a gap declares `targets` and is open while a target Case for them is RED. */
+/** K2: target Cases sit beside their target (the same folder as every target they verify); change-only Cases sit in the Change beside their gap or block and verify only those. A solution Case never verifies a gap or block guid; a gap declares `targets` and is open while a target Case for them is RED. */
 export function k2(pkg = target): string[] {
-  const els = elements(pkg); const kindOf = new Map(els.map((e) => [String(e.meta.guid), e.kind]));
+  const els = elements(pkg); const byGuid = new Map(els.map((e) => [String(e.meta.guid), e]));
+  const dir = (rel: string) => rel.slice(0, Math.max(0, rel.lastIndexOf('/')));
   return els.filter(isCase).flatMap((c) => {
-    const verified = list(c.meta.verifies).map((g) => kindOf.get(g));
-    if (c.rel.startsWith('02-changes/')) return verified.some((k) => k === 'solution') ? [`${c.rel}: a Case inside the Change verifies a solution element (a target Case belongs in test-cases)`] : [];
-    return verified.some((k) => k === 'block' || k === 'gap') ? [`${c.rel}: a Case inside the solution verifies a block or gap (a change Case belongs in the Change)`] : [];
+    const targets = list(c.meta.verifies).map((g) => byGuid.get(g)).filter((e): e is Element => !!e);
+    const out: string[] = [];
+    if (c.rel.startsWith('02-changes/')) { if (targets.some((t) => t.kind === 'solution')) out.push(`${c.rel}: a Case inside the Change verifies a solution element (a target Case sits beside its target in the solution)`); }
+    else if (targets.some((t) => t.kind === 'block' || t.kind === 'gap')) out.push(`${c.rel}: a Case inside the solution verifies a block or gap (a change Case belongs in the Change)`);
+    for (const t of targets) if (dir(t.rel) !== dir(c.rel)) out.push(`${c.rel}: not beside its target ${t.rel}`);
+    return out;
   });
 }
 
