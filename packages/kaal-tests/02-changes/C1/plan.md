@@ -32,13 +32,13 @@ The three folders below describe kaal-tests cleanly as it is after the Change, w
 
 This Change is open while any block Case in [blocks/](blocks/) (B1 to B5) is not GREEN. No file states a status. kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Which gaps wait on which block is not stated in a file: it follows from what a Case needs (for example G9's Case needs `dist`).
 
-## Verified by
+## Three kinds of testing
 
-Target Cases and change Cases are kept strictly apart. A target Case lives in the solution, verifies only targets (REQ, NFR, intent, components) and outlives the Change; it never verifies a gap or a block. A change Case lives in this Change folder, verifies a gap or a block, and dies with the Change. A gap is open while a target Case for its `targets` is RED, plus any change Case on the gap (here only G9's "the flat shape is gone"). Block Cases are change Cases. A Case that tests the target belongs in the `test-cases/` of the solution folder it verifies (`10-intent`, `11-requirements`, `12-architecture`, `15-defects`, or `13-source/unit-tests`), because it outlives the Change. A Case that only tests the move lives in this Change folder and ceases to exist when the Change is done. While the Change is open, target Cases are authored in the matching `test-cases/` of this Change's delta folders (same numbering) and move with them into the solution. The intent's verification goes in `10-intent/test-cases/`. The requirements table says what each requirement is verified by. Report and verdicts are never judged by wording.
+1. **Current testing is regression.** The Cases already on main must stay GREEN through the Change.
+2. **Target testing** is the solution's Cases for the intended truth. They live in the solution (`test-cases/`, `13-source/unit-tests/`), verify only targets (intent, REQ, NFR, components), are RED until delivered, and become current testing once merged. They outlive the Change and never name a gap or a block.
+3. **Change testing** tests the delta and dies with the Change. Every gap has its own change Case beside it in `gaps/` with `verifies: [gap guid]`. It is RED while any target Case for the gap's targets is RED, while a target has no Case, or while a removal check fails (only G9 has one: the flat shape is gone). Block Cases in `blocks/` are change Cases too. A gap is open exactly while its change Case is RED.
 
-## Tracing is part of C1
-
-Traceability (REQ6 to REQ8, the `tracer`, G11 to G13) is folded into this one Change to rc0, with no new blocks. Cases carry `id` and `verifies: [guid]` in a leading `/*--- ... ---*/` comment. The trace is observation only: it never says a target is met, which a Judge decides.
+Each Case's pass criterion lives in the Case. Report and verdicts are never judged by wording. While the Change is open, target Cases are authored in the matching `test-cases/` of this Change's delta folders (same numbering) and move with them into the solution.
 
 ## Out of scope
 
