@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -35,7 +35,14 @@ export function install(archive, destination) {
 export function setup(context) {
   const work = mkdtempSync(join(tmpdir(), 'kaal-pick-pack-test-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
-  const [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], packageRoot));
+  const source = join(work, 'packaging-source');
+  cpSync(packageRoot, source, {
+    recursive: true,
+    filter: path => basename(path) !== 'node_modules',
+  });
+  const hydrated = npmRun(['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], source);
+  assert.equal(hydrated.status, 0, hydrated.stderr);
+  const [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], source));
   const toolTarball = join(work, tool.filename);
   const consumer = join(work, 'tool');
   install(toolTarball, consumer);
