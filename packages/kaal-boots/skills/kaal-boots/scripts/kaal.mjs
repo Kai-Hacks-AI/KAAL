@@ -25,7 +25,7 @@ function sameTree(source, target) {
   const sourceStat = lstatSync(source);
   const targetStat = lstatSync(target, { throwIfNoEntry: false });
   if (sourceStat.isFile() && targetStat?.isFile()) {
-    return readFileSync(source).equals(readFileSync(target));
+    return (sourceStat.mode & 0o111) === (targetStat.mode & 0o111) && readFileSync(source).equals(readFileSync(target));
   }
   if (!sourceStat.isDirectory() || !targetStat?.isDirectory()) return false;
   const entries = readdirSync(source);
