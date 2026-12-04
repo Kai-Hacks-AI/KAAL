@@ -23,7 +23,7 @@ packages/kaal-tests/
 The three folders below describe kaal-tests cleanly as it is after the Change, with no change talk in them. This file, `gaps/` and `blocks/` say how to get there from main and what unlocks it.
 
 - [10-intent](10-intent/intent.md)
-- [11-requirements](11-requirements/requirements.md): REQ1 to REQ8 and NFR1 to NFR6, flat and architecture-agnostic, one file each with `id` and `guid` frontmatter
+- [11-requirements](11-requirements/requirements.md): REQ1 to REQ9 and NFR1 to NFR6, flat and architecture-agnostic, one file each with `id` and `guid` frontmatter
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
 - [gaps/](gaps/): current (main) against target, which kaal-tests owns. A gap is dumb: it declares only its `id`, `guid`, `targets`, the current state and the target. The target Cases for its targets carry the pass criterion.
 - [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block is dumb: it declares only its need (id, guid, the role it is needed from, need, why, the need stated precisely). Each block has `id` and `guid` frontmatter and one executable Case beside it (`B<n>-*.test.ts`) that checks exactly the need. The Case provides the evidence, as a Case does for any target. These Cases are change-only: they die with C1, and the owner of the need may adopt or replace them.

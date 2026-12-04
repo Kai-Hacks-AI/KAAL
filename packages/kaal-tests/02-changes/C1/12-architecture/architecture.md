@@ -26,6 +26,7 @@ Every target (requirement, intent, component) and every Case carries frontmatter
 - **Installer** puts the shipped skill into a consumer (not part of kaal-tests).
 - **Agent** runs the command and reads the report.
 - **Judge** takes the report and the trace as data and decides whether a target is met; it is not part of kaal-tests.
+- **Observer** is an interface a consumer defines for the observation it reads: per Case guid, GREEN, RED or UNKNOWN. kaal-tests meets it by the shape of its trace, owns its own implementation, and imports nothing from the consumer (REQ9).
 
 ## Where the report goes
 
