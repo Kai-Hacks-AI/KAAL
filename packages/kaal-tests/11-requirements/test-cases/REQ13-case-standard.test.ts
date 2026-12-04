@@ -3,7 +3,7 @@ id: TC47
 guid: f17b2300-d84b-4e31-8571-d8d4a66bf356
 verifies: [91258809-8894-4109-98de-364bc589746b]
 ---*/
-// Pass criterion: good Cases (beside their target; a Case verifying a requirement and a block together, a block that names no Cases) are not flagged; each bad one (including a Case not beside its target) is flagged with its rule and nothing else is.
+// Pass criterion: good Cases (beside their target; a Case verifying two requirements, a block that names no Cases) are not flagged; each bad one (including a Case not beside its target and one that spans contexts) is flagged with its rule and nothing else is.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: no scan exists yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -28,13 +28,19 @@ function fixture(): string {
   put('02-changes/C1/gaps/G1.md', `---\nid: G1\nguid: ${GAP}\ntargets: [${REQ}]\n---\n`);
   const good1 = 'cccccccc-0000-4000-8000-000000000001';
   put('11-requirements/good-target.test.mjs', front('TC1', good1, REQ) + body);
-  // A Case may verify several kinds of target at once.
-  put('11-requirements/good-mixed.test.mjs', front('TC2', 'cccccccc-0000-4000-8000-000000000002', `${REQ}, ${GAP}`) + body);
-  // A block is a target and names no Cases. A Case may verify a requirement and a block together.
+  // A Case may verify several targets, but they stay in one context (why = intent, what = requirements, where = architecture, change = gaps and blocks).
+  const REQ2 = 'aaaaaaaa-0000-4000-8000-000000000002';
+  put('11-requirements/REQ2.md', `---\nid: REQ2\nguid: ${REQ2}\n---\n`);
+  put('11-requirements/good-multi.test.mjs', front('TC2', 'cccccccc-0000-4000-8000-000000000002', `${REQ}, ${REQ2}`) + body);
+  // A block is a target in the change context and names no Cases.
   const BLOCK = 'eeeeeeee-0000-4000-8000-000000000001';
   put('02-changes/C1/blocks/B1.md', `---\nid: B1\nguid: ${BLOCK}\n---\n`);
-  put('11-requirements/good-shared.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-000000000003', `${REQ}, ${BLOCK}`) + body);
-  put('11-requirements/misplaced/bad-placed.test.mjs', front('TC7', 'cccccccc-0000-4000-8000-000000000007', REQ) + body);
+  put('02-changes/C1/blocks/good-block.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-000000000003', BLOCK) + body);
+  // Mixing contexts is flagged: a requirement with a gap, a requirement with an intent.
+  const INT = 'ffffffff-0000-4000-8000-000000000001';
+  put('10-intent/INT1.md', `---\nid: INT1\nguid: ${INT}\n---\n`);
+  put('11-requirements/bad-spans-gap.test.mjs', front('TC8', 'cccccccc-0000-4000-8000-000000000008', `${REQ}, ${GAP}`) + body);
+  put('11-requirements/bad-spans-intent.test.mjs', front('TC10', 'cccccccc-0000-4000-8000-000000000010', `${REQ}, ${INT}`) + body);
   put('11-requirements/bad-runs.test.mjs', front('TC5', 'cccccccc-0000-4000-8000-000000000005', REQ) + runs);
   put('11-requirements/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
     + "import {readFileSync} from 'node:fs';const t=readFileSync('report.tap','utf8');if(/# pass/.test(t)){}\n");
@@ -50,13 +56,15 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
   let out: any;
   try { out = JSON.parse(r.stdout); } catch { out = undefined; }
   assert.ok(out, 'a scan is printed');
-  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link', 'case-not-beside-target'];
+  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link', 'case-not-beside-target', 'case-spans-contexts'];
   const flagged = Object.fromEntries(out.violations.filter((v: any) => STANDARD.includes(v.rule)).map((v: any) => [v.file.split(/[\\/]/).pop(), v.rule]));
   assert.deepEqual(flagged, {
     'bad-runs.test.mjs': 'runs-another-case',
     'bad-reads.test.mjs': 'reads-case-output',
     'bad-link.md': 'stored-reverse-link',
     'bad-placed.test.mjs': 'case-not-beside-target',
+    'bad-spans-gap.test.mjs': 'case-spans-contexts',
+    'bad-spans-intent.test.mjs': 'case-spans-contexts',
   });
   assert.equal('met' in out || 'verdict' in out, false, 'the scan gives facts and no verdict');
 });
