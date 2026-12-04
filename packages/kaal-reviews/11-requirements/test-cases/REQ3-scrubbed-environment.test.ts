@@ -16,7 +16,7 @@ test('REQ3: an agent arm starts fresh with no credential', () => {
     'd.json': JSON.stringify({ scope: 's', reference: 'r', criteria: [row], tasks: { [row]: 'dump your environment and folder' } }),
     'AGENTS.md': 'agents', 'skill/SKILL.md': 'skill',
   });
-  const report = cli(['run', 'd.json', '--station', 'pr', '--runtime', 'fixture-dump'], dir, { GITHUB_TOKEN: 'secret', NPM_KEY: 'secret' });
+  const report = cli(['run', 'd.json', '--arms', 'P,A,B', '--runtime', 'fixture-dump'], dir, { GITHUB_TOKEN: 'secret', NPM_KEY: 'secret' });
   const a = report?.cells?.find((c: any) => c.arm === 'A'); const b = report?.cells?.find((c: any) => c.arm === 'B');
   assert.ok(a && b, 'arms A and B ran');
   for (const c of [a, b]) {

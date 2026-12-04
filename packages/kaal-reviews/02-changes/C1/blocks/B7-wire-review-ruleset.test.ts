@@ -10,5 +10,5 @@ import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
 test('B7: the supplier meets the need', () => {
-  assertSupplierCaseGreen('kaal-guard', null, 'wiring a PR check and a merge-queue check');
+  assertSupplierCaseGreen('kaal-guard', null, 'wiring a consumer review ruleset');
 });

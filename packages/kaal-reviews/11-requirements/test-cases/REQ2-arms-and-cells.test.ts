@@ -16,7 +16,7 @@ test('REQ2: every row is a cell in each arm, and every cell is recorded', () => 
     'd.json': JSON.stringify({ scope: 's', reference: 'r', criteria: guids, tasks: { [guids[0]]: 'do a', [guids[1]]: 'do b' } }),
     'obs.json': JSON.stringify({}),
   });
-  const report = cli(['run', 'd.json', '--station', 'pr', '--runtime', 'fixture'], dir);
+  const report = cli(['run', 'd.json', '--arms', 'P,A,B', '--runtime', 'fixture'], dir);
   const cells = report?.cells ?? [];
   assert.equal(cells.length, 9, 'three rows in arms P, A and B');
   for (const c of cells.filter((x: any) => x.arm === 'P')) assert.equal(c.agent, null, 'arm P starts no agent');

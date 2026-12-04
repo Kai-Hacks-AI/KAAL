@@ -6,7 +6,7 @@ from: Judge
 
 # B6 - judge the report
 
-**Need:** Something that reads a `kaal-reviews/report@1` and decides whether the PR check passes, and whether RED or UNKNOWN in arm P ejects from the queue.
+**Need:** Something that reads a `kaal-reviews/report@1` and decides, under the consumer's own rule, whether a check passes or a change is ejected.
 
 **Why:** The report carries no verdict by design (REQ4).
 

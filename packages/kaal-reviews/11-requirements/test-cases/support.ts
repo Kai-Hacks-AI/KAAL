@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 // The package root is two folders up from 11-requirements/test-cases.
 export const pkg = join(import.meta.dirname, '..', '..');
-// The command shape is a placeholder: kaal-reviews check <definition.json>, kaal-reviews run <definition.json> --station pr|queue.
+// The command shape is a placeholder: kaal-reviews check <definition.json>, kaal-reviews run <definition.json> --arms P,A,B | --config <file> --selection <name>.
 export const bin = join(pkg, 'dist', 'kaal-reviews.js');
 
 export function work(files: Record<string, string>): string {

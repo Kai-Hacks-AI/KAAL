@@ -10,5 +10,5 @@ import { test } from 'node:test';
 import { openGap } from './gap-evidence.ts';
 
 test('G3: the gap is closed', () => {
-  assert.deepEqual(openGap(join(import.meta.dirname, 'G3-no-stations.md')), []);
+  assert.deepEqual(openGap(join(import.meta.dirname, 'G3-no-selectable-arms.md')), []);
 });
