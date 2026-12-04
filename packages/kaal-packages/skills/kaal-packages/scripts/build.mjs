@@ -17,8 +17,7 @@ function runCompiler(compiler, args, cwd) {
 
 const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
-function resolveCompiler() {
-  const name = 'typescript';
+function resolveBundled(name) {
   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   const version = manifest.dependencies?.[name];
   const root = join(packageRoot, 'node_modules', name);
@@ -27,13 +26,23 @@ function resolveCompiler() {
     installed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    throw new Error(`PACKAGES compiler is missing: ${name}@${version}`);
+    throw new Error(`PACKAGES ${name === 'typescript' ? 'compiler' : 'typings'} is missing: ${name}@${version}`);
   }
   if (installed.name !== name || installed.version !== version) {
-    throw new Error(`PACKAGES compiler version ${name}@${version} does not match installed ${installed.name}@${installed.version}`);
+    throw new Error(`PACKAGES ${name === 'typescript' ? 'compiler' : 'typings'} version ${name}@${version} does not match installed ${installed.name}@${installed.version}`);
   }
+  return { name, version, root, installed };
+}
+
+function resolveCompiler() {
+  const { name, version, root, installed } = resolveBundled('typescript');
   const bin = installed.bin?.tsc?.replace(/^\.\//, '');
   return { name, version, executable: pathIn(root, bin) };
+}
+
+function resolveTypings() {
+  const { name, version, root } = resolveBundled('@types/node');
+  return { name, version, typeRoots: join(root, '..') };
 }
 
 export function prepareBuild(directory, declaration) {
@@ -41,6 +50,7 @@ export function prepareBuild(directory, declaration) {
   const { language, project, output } = declaration ?? {};
   if (language !== 'typescript') throw new Error('Declare a supported build language: typescript');
   const tool = resolveCompiler();
+  const typings = resolveTypings();
   const sourceProject = pathIn(source, project);
   const sourceOutput = pathIn(source, output);
   if (project.split('/').includes('node_modules') || output.split('/').includes('node_modules') ||
@@ -72,6 +82,7 @@ export function prepareBuild(directory, declaration) {
     runCompiler(tool.executable, [
       '--project', config,
       '--outDir', emitted,
+      '--typeRoots', typings.typeRoots,
       '--noEmitOnError',
       '--rewriteRelativeImportExtensions',
       '--incremental', 'false',
@@ -81,7 +92,7 @@ export function prepareBuild(directory, declaration) {
       throw new Error('Declared build did not emit runnable JavaScript');
     }
     cpSync(emitted, pathIn(staged, output), { recursive: true });
-    return { directory: staged, compiler: { name: tool.name, version: tool.version }, cleanup };
+    return { directory: staged, compiler: { name: tool.name, version: tool.version }, typings: { name: typings.name, version: typings.version }, cleanup };
   } catch (error) {
     cleanup();
     throw error;
