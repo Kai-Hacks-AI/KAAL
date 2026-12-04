@@ -30,6 +30,10 @@ Current truth: nothing (kaal-changes does not exist on main). Intended truth: [1
 - [gaps/](gaps/): G1 no container standard, G2 not shippable, G3 Skill not deployed or evaluated.
 - [blocks/](blocks/): B1 build to dist, B2 planning content, B3 installer, B4 eval method, each a need with its change-only Case beside it.
 
+## Delivery order
+
+The minimal container reference (`13-source/skill/references/change.md`, declaring `change-container`) is delivered first, by its own small Change C2 (guid 11809b0b-4af1-4878-a259-1d7ac34ebe09), so that kaal-plans can publish its planning content against it. C1 does not wait for it, and C2 does not complete C1: C1 delivers the full standard and the Skill and stays blocked.
+
 ## Status: BLOCKED
 
 The Change waits as a whole on B1 to B4 being GREEN. No solution and no owner is named.

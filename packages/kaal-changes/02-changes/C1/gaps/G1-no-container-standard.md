@@ -12,6 +12,8 @@ case: [55084f06-fffb-4e8f-8f41-b6f93fa7fd84, 1274065c-96f5-4774-b8e6-62830d362f6
 
 **Target:** `references/change.md` declares the container, and the conformance Cases K1 to K3 are GREEN on a conforming package.
 
+**Delivery:** the minimal reference that declares `change-container` is delivered by C2 (guid 11809b0b-4af1-4878-a259-1d7ac34ebe09) ahead of this Change; this gap closes only when the full standard exists and K1 to K3 are GREEN.
+
 **RED Cases (turn GREEN when closed):** [K1](../../11-requirements/test-cases/K1.test.ts) to [K3](../../11-requirements/test-cases/K3.test.ts). RED until the standard exists.
 
 **Case lives in:** `11-requirements/test-cases/` (tests the target, outlives the Change)
