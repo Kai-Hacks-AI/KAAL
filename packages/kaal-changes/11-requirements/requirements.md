@@ -13,4 +13,4 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ4](REQ4.md) every element has id and guid; links use guids.
 - [NFR1](NFR1.md) declare the container only.
 
-The conformance Cases K1 to K3 are in [test-cases/](test-cases/).
+The conformance Cases K1 to K4 are in [test-cases/](test-cases/).

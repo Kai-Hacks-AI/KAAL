@@ -11,7 +11,7 @@ Each is a file in [components/](components/), with `id` and `guid`.
 
 - **guide** is the Skill: how an agent places a Change (REQ1 to REQ4).
 - **reference** is `references/change.md`: the container standard, in one page. Its frontmatter declares `change-container`, `element-identity` and `case-placement` so others can find it (REQ1 to REQ4, NFR1).
-- **conformance** is the Cases K1 to K3 with their shared fixture (REQ1 to REQ4).
+- **conformance** is the Cases K1 to K4 with their shared fixture (REQ1 to REQ4).
 
 ## Dependencies (named, hard)
 
