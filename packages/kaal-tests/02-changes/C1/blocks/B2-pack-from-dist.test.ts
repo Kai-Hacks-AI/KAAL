@@ -11,5 +11,5 @@ import { assertSupplierCaseGreen } from './support.ts';
 // The supplier packs a fixture from its dist, records the tarball integrity and the packing tool's version,
 // installs the tarball and runs it offline.
 test('B2: the supplier packs a fixture from dist and records its integrity and the tool revision', () => {
-  assertSupplierCaseGreen('kaal-packages', /pack-dist/, 'packing from dist');
+  assertSupplierCaseGreen('kaal-packages', '1b38d485-293b-4a9c-9e02-ae21ea1ba3b8', 'packing from dist');
 });
