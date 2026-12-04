@@ -8,7 +8,7 @@ verifies: [c99dd481-873f-4242-9a47-978af699f762]
 import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
-// The supplier has not confirmed a Case guid yet (kaal-guides states its Case in its own plan until its DO mints it). The need stays open.
+// The supplier Case is confirmed by guid (kaal-guides, #3828). The need stays open until that Case is on main and GREEN.
 test('B4: the supplier runs a paired with/without eval of a fixture skill and keeps its records', () => {
-  assertSupplierCaseGreen('kaal-guides', null, 'a paired skill eval');
+  assertSupplierCaseGreen('kaal-guides', 'c94f1841-7d3c-4373-9609-0b0c6a8d4b88', 'a paired skill eval');
 });

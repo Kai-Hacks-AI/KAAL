@@ -8,7 +8,7 @@ verifies: [0a0326e3-33a1-473c-aebc-ddb7546f3046]
 import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
-// The supplier has not confirmed a Case guid yet (kaal-boots states its Case in its own plan until its DO mints it). The need stays open.
+// The supplier Case is confirmed by guid (kaal-boots, #3829). The need stays open until that Case is on main and GREEN.
 test('B3: the supplier installs a fixture skill into a consumer and points the agent instructions at it', () => {
-  assertSupplierCaseGreen('kaal-boots', null, 'installing a skill into a consumer');
+  assertSupplierCaseGreen('kaal-boots', '8e7f1e64-f4cd-4466-a794-1a83a5138a52', 'installing a skill into a consumer');
 });
