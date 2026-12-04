@@ -1,0 +1,10 @@
+{
+  "id": "RH1",
+  "status": "definition only; blocked on B4",
+  "question": "Does the Skill make an agent write a Change that conforms to the standard?",
+  "arms": ["without-skill", "with-skill"],
+  "task": "Given a stated gap between a package's current state and its intended state, write the Change in 02-changes/C1.",
+  "specimens": ["#3807", "#3808"],
+  "grade": "P1 to P6 run against the written package; record counts of GREEN, RED, UNKNOWN per arm",
+  "record": "runs/YYMMDD-NN/run.json with agent, model, runtime, digest"
+}
