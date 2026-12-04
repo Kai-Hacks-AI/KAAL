@@ -10,4 +10,4 @@ targets: [91258809-8894-4109-98de-364bc589746b]
 
 **Current (main):** Nothing says that a Case executes nothing, and Cases run other Cases and read their output. PLANS' P8 read P3's output to decide UNKNOWN.
 
-**Target:** A scan, `kaal-tests check-test-cases`, flags a Case that executes another Case (`runs-another-case`), a Case that reads another Case's output (`reads-case-output`), and a target that stores a link back to its Case (`stored-reverse-link`). The Observer report is the one way results reach a consumer.
+**Target:** A scan, `kaal-tests check-test-cases`, flags a Case that executes another Case (`runs-another-case`), a Case that reads another Case's output (`reads-case-output`), and a target that stores a link back to its Case (`stored-reverse-link`), and a Case that does not sit beside its target (`case-not-beside-target`). The Observer report is the one way results reach a consumer.

@@ -3,7 +3,7 @@ id: TC47
 guid: f17b2300-d84b-4e31-8571-d8d4a66bf356
 verifies: [91258809-8894-4109-98de-364bc589746b, 6e88efa7-08ad-4981-8cfc-67e654e4af30]
 ---*/
-// Pass criterion: good Cases (a Case verifying a requirement and a block together, a block that names no Cases) are not flagged; each bad one is flagged with its rule and nothing else is.
+// Pass criterion: good Cases (beside their target; a Case verifying a requirement and a block together, a block that names no Cases) are not flagged; each bad one (including a Case not beside its target) is flagged with its rule and nothing else is.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: no scan exists yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -27,15 +27,16 @@ function fixture(): string {
   put('11-requirements/REQ1.md', `---\nid: REQ1\nguid: ${REQ}\n---\n`);
   put('02-changes/C1/gaps/G1.md', `---\nid: G1\nguid: ${GAP}\ntargets: [${REQ}]\n---\n`);
   const good1 = 'cccccccc-0000-4000-8000-000000000001';
-  put('11-requirements/test-cases/good-target.test.mjs', front('TC1', good1, REQ) + body);
+  put('11-requirements/good-target.test.mjs', front('TC1', good1, REQ) + body);
   // A Case may verify several kinds of target at once.
-  put('11-requirements/test-cases/good-mixed.test.mjs', front('TC2', 'cccccccc-0000-4000-8000-000000000002', `${REQ}, ${GAP}`) + body);
+  put('11-requirements/good-mixed.test.mjs', front('TC2', 'cccccccc-0000-4000-8000-000000000002', `${REQ}, ${GAP}`) + body);
   // A block is a target and names no Cases. A Case may verify a requirement and a block together.
   const BLOCK = 'eeeeeeee-0000-4000-8000-000000000001';
   put('02-changes/C1/blocks/B1.md', `---\nid: B1\nguid: ${BLOCK}\n---\n`);
-  put('11-requirements/test-cases/good-shared.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-000000000003', `${REQ}, ${BLOCK}`) + body);
-  put('11-requirements/test-cases/bad-runs.test.mjs', front('TC5', 'cccccccc-0000-4000-8000-000000000005', REQ) + runs);
-  put('11-requirements/test-cases/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
+  put('11-requirements/good-shared.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-000000000003', `${REQ}, ${BLOCK}`) + body);
+  put('11-requirements/misplaced/bad-placed.test.mjs', front('TC7', 'cccccccc-0000-4000-8000-000000000007', REQ) + body);
+  put('11-requirements/bad-runs.test.mjs', front('TC5', 'cccccccc-0000-4000-8000-000000000005', REQ) + runs);
+  put('11-requirements/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
     + "import {readFileSync} from 'node:fs';const t=readFileSync('report.tap','utf8');if(/# pass/.test(t)){}\n");
   // A target that stores a link back to its Case is the prohibited reverse relationship.
   put('11-requirements/bad-link.md', `---\nid: REQ9\nguid: aaaaaaaa-0000-4000-8000-000000000009\n---\n\n**Verified by:** TC1\n`);
@@ -49,12 +50,13 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
   let out: any;
   try { out = JSON.parse(r.stdout); } catch { out = undefined; }
   assert.ok(out, 'a scan is printed');
-  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link'];
+  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link', 'case-not-beside-target'];
   const flagged = Object.fromEntries(out.violations.filter((v: any) => STANDARD.includes(v.rule)).map((v: any) => [v.file.split(/[\\/]/).pop(), v.rule]));
   assert.deepEqual(flagged, {
     'bad-runs.test.mjs': 'runs-another-case',
     'bad-reads.test.mjs': 'reads-case-output',
     'bad-link.md': 'stored-reverse-link',
+    'bad-placed.test.mjs': 'case-not-beside-target',
   });
   assert.equal('met' in out || 'verdict' in out, false, 'the scan gives facts and no verdict');
 });
@@ -67,16 +69,16 @@ test('the scan reports Cases without verifies, unresolved guids, targets without
   put('packages/pkg/11-requirements/REQ1.md', `---\nid: REQ1\nguid: ${REQ1}\n---\n`);
   put('packages/pkg/11-requirements/REQ2.md', `---\nid: REQ2\nguid: aaaaaaaa-0000-4000-8000-0000000000a2\n---\n`);
   put('packages/pkg/11-requirements/REQ3.md', `---\nid: REQ3\n---\n`);
-  put('packages/pkg/11-requirements/test-cases/ok.test.mjs', front('TC1', 'cccccccc-0000-4000-8000-0000000000a1', REQ1) + body);
-  put('packages/pkg/11-requirements/test-cases/no-verifies.test.mjs', `/*---\nid: TC2\nguid: cccccccc-0000-4000-8000-0000000000a2\n---*/\n` + body);
-  put('packages/pkg/11-requirements/test-cases/dangling.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-0000000000a3', 'ffffffff-0000-4000-8000-0000000000ff') + body);
+  put('packages/pkg/11-requirements/ok.test.mjs', front('TC1', 'cccccccc-0000-4000-8000-0000000000a1', REQ1) + body);
+  put('packages/pkg/11-requirements/no-verifies.test.mjs', `/*---\nid: TC2\nguid: cccccccc-0000-4000-8000-0000000000a2\n---*/\n` + body);
+  put('packages/pkg/11-requirements/dangling.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-0000000000a3', 'ffffffff-0000-4000-8000-0000000000ff') + body);
   // Cross-package resolution: guids resolve, and Cases are found, across every package of the tree, not only the scanned one.
   const EXT = 'eeeeeeee-0000-4000-8000-0000000000e1';
   const MINE = 'eeeeeeee-0000-4000-8000-0000000000e2';
   put('packages/other/02-changes/C1/blocks/B1.md', `---\nid: B1\nguid: ${EXT}\n---\n`);
   put('packages/pkg/02-changes/C1/blocks/B9.md', `---\nid: B9\nguid: ${MINE}\n---\n`);
-  put('packages/pkg/11-requirements/test-cases/external.test.mjs', front('TC4', 'cccccccc-0000-4000-8000-0000000000a4', EXT) + body);
-  put('packages/other/11-requirements/test-cases/supplier.test.mjs', front('TC9', 'cccccccc-0000-4000-8000-0000000000a9', MINE) + body);
+  put('packages/pkg/11-requirements/external.test.mjs', front('TC4', 'cccccccc-0000-4000-8000-0000000000a4', EXT) + body);
+  put('packages/other/11-requirements/supplier.test.mjs', front('TC9', 'cccccccc-0000-4000-8000-0000000000a9', MINE) + body);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, [bin(), 'check-test-cases', join(root, 'packages', 'pkg')], { encoding: 'utf8', env });
