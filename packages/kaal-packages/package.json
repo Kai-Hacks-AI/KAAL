@@ -10,8 +10,17 @@
   "exports": {
     "./publishing-config": "./skills/kaal-packages/scripts/publishing-config.mjs"
   },
-  "files": ["AGENTS.md", "skills/"],
+  "files": [
+    "AGENTS.md",
+    "skills/"
+  ],
   "engines": {
     "node": ">=24"
-  }
+  },
+  "dependencies": {
+    "typescript": "5.9.3"
+  },
+  "bundleDependencies": [
+    "typescript"
+  ]
 }
