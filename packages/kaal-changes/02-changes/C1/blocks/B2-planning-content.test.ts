@@ -8,7 +8,7 @@ verifies: [55df457c-8ee4-4ef5-a3ce-43e8500ef766]
 import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
-// The supplier has not confirmed the guid of its Case yet, so this need stays open.
+// The supplier Case is P5 in kaal-plans (11-requirements/test-cases/P5.test.ts), confirmed by guid; it is open until that Case lands and is GREEN.
 test('B2: the supplier declares what the planning content of a Change states', () => {
-  assertSupplierCaseGreen('kaal-plans', null, 'declaring planning content');
+  assertSupplierCaseGreen('kaal-plans', '47653e1e-faa0-454f-ab56-afb879e8f8d0', 'declaring planning content');
 });
