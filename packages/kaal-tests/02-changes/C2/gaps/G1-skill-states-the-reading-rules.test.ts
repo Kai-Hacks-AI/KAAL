@@ -17,13 +17,13 @@ const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 
 test('G1: with the Skill, the agent reads the frozen key correctly', () => {
   const key = json(join(runs, '261204-02', 'run.json')).key as Record<string, string>;
-  const rerun = join(runs, '261204-03', 'run.json');
+  const rerun = join(runs, '261204-04', 'run.json');
   assert.ok(existsSync(rerun), 'the re-run is retained');
   const run = json(rerun);
   for (const field of ['agent', 'model', 'runtime']) assert.ok(run[field], `the run records ${field}`);
   const skill = readFileSync(join(pkg, 'skills', 'kaal-tests', 'SKILL.md'));
   assert.equal(String(run.skill?.sha256), createHash('sha256').update(skill).digest('hex'), 'the run used this version of the Skill');
-  const report = json(join(runs, '261204-03', run.arms['B-skill'].report));
+  const report = json(join(runs, '261204-04', run.arms['B-skill'].report));
   for (const [name, expected] of Object.entries(key)) {
     if (name === 'suitePassing') continue;
     const file = report.files.find((f: any) => f.file.includes(`/${name}-`));
