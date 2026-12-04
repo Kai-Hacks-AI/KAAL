@@ -71,6 +71,9 @@ export function gapOpen(gapGuid: string, pkg = target): string[] {
   });
 }
 
+/** True when the package has an element of this kind: with none, a check has nothing to check and is skipped (UNKNOWN), never passed. */
+export const has = (kind: 'gap' | 'block', pkg = target): boolean => elements(pkg).some((e) => e.kind === kind);
+
 /** P1: every gap declares targets that exist and has its own change Case in the Change (a Case beside it, verifies the gap). */
 export function p1(pkg = target): string[] {
   const els = elements(pkg); const guids = new Set(els.map((e) => String(e.meta.guid)));
@@ -96,6 +99,7 @@ export function p3(pkg = target): string[] {
   return els.filter((e) => e.kind === 'block').flatMap((b) => {
     const out: string[] = [];
     for (const f of ['Need', 'From']) if (!new RegExp(`^\\*\\*${f}:\\*\\*\\s*\\S`, 'm').test(b.body)) out.push(`${b.rel}: missing **${f}:**`);
+    for (const f of ['status', 'owner', 'solution', 'evidence']) if (f in b.meta) out.push(`${b.rel}: names ${f} in its frontmatter (a prerequisite only declares a need; its Case carries the evidence)`);
     for (const f of ['Solution', 'Owner', 'Owned by', 'How', 'Assignee', 'Status', 'Evidence', 'Met when']) if (new RegExp(`^\\*\\*${f}:\\*\\*`, 'mi').test(b.body)) out.push(`${b.rel}: names **${f}:** (a prerequisite only declares a need; its Case carries the evidence)`);
     if (!els.some((c) => isCase(c) && list(c.meta.verifies).includes(String(b.meta.guid)))) out.push(`${b.rel}: no Case verifies this prerequisite`);
     return out;

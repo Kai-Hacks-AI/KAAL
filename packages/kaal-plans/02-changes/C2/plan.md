@@ -22,7 +22,7 @@ Target Cases in the solution: REQ6 with P6, REQ7 with P7, REQ8 with P8, and the 
 
 ## Status
 
-Open. G4 to G7 are kaal-plans' own and no block is added. No DO is authorized by this PLAN. All Cases are RED today: the reference does not exist (P5, P6), P3 does not flag `status`, and P1 to P3 assert the own reference (P7). Findings for other capabilities (CHANGES, TESTS, PACKAGES, BOOTS, GUIDES, HOSTS) are theirs; the reports are in the project evals folder.
+DO done. G4 to G7 are closed: the planning reference exists (13-source/skill/references/plan.md), P3 flags `status` in a block's frontmatter, P1 to P3 score the package they are pointed at, and a package with nothing to check is skipped, UNKNOWN, never passed. Their change Cases were removed with the gaps once GREEN, as P2 requires (a GREEN gap Case means the gap is stale). P6 to P8 are GREEN. P4 stays RED: the readiness script is C1's. One narrow amendment: P8 reads the conformance test's own line in the TAP report (`# SKIP`), because P3 also holds the independent `status` fixture test, which passes.
 
 ## Out of scope
 
