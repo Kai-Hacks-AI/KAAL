@@ -20,20 +20,21 @@ packages/kaal-tests/
 
 ## What this Change contains
 
-The three folders below describe kaal-tests cleanly as it is after the Change, with no change talk in them. This file and the prerequisites say how to get there from main and what unlocks it.
+The three folders below describe kaal-tests cleanly as it is after the Change, with no change talk in them. This file, `gaps/` and `blocks/` say how to get there from main and what unlocks it.
 
 - [10-intent](10-intent/intent.md)
 - [11-requirements](11-requirements/requirements.md): REQ1 to REQ5 and NFR1 to NFR5, flat and architecture-agnostic
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
-- [prerequisites](prerequisites.md): what kaal-tests needs from others before it can succeed
+- [gaps/](gaps/): current (main) against target, which kaal-tests owns. Each gap is a RED Case the Change turns GREEN.
+- [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block states need, why, met when and which gaps it blocks.
 
 ## Status: BLOCKED
 
-This Change is blocked on the needs in [prerequisites](prerequisites.md) (P1 to P5). kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Which requirements wait on which need is stated in each need's "Blocks" column.
+This Change is blocked on the needs in [blocks/](blocks/) (B1 to B5). kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Each block names the gaps it blocks. Gaps with no block (G1 to G4, G6, G7) are owned wholly by kaal-tests, but the Change as a whole waits.
 
 ## Verified by
 
-Each requirement states its own Test Case in its row. The Cases land RED with the DO's first step and go GREEN by the DO. Report and verdicts are never judged by wording.
+Each gap states its RED Case, and each requirement its own Test Case in its row. Report and verdicts are never judged by wording.
 
 ## Out of scope
 
