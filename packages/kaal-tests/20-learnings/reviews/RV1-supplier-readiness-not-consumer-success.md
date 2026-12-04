@@ -1,10 +1,10 @@
 ---
-id: L1
+id: RV1
 guid: 903a2d49-8fa0-4603-98b4-6c8fec239156
 status: observed
 ---
 
-# L1 - Supplier readiness is not consumer success
+# RV1 - Supplier readiness is not consumer success
 
 An observed learning, not a standard. It carries no requirement, Case or rule.
 
