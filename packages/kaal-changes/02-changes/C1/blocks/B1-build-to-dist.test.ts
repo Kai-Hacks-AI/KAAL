@@ -9,5 +9,5 @@ import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
 test('B1: the supplier builds a declared TypeScript package into a reproducible, runnable dist', () => {
-  assertSupplierCaseGreen('kaal-packages', /declared-typescript-build/, 'a declared TypeScript build');
+  assertSupplierCaseGreen('kaal-packages', '6613a3c0-5e43-45cd-bcc3-b84180b6dac5', 'a declared TypeScript build');
 });
