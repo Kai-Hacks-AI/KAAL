@@ -212,7 +212,7 @@ function observeRecord(record) {
       facts.evidence = 'absent';
       complete = false;
     }
-    if (facts.outcomes && Object.values(facts.outcomes).some((f) => f.complete !== true)) complete = false;
+    if (facts.outcomes && (Object.keys(facts.outcomes).length === 0 || Object.values(facts.outcomes).some((f) => f.complete !== true))) complete = false;
     arms[name] = facts;
   }
   if (Object.keys(arms).length === 0) complete = false;
