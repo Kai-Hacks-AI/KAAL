@@ -17,7 +17,7 @@ REVIEWS runs an eval setup as a review on a PR and owns running it: the arms, th
 - **REQ12:** the observation names the arm, agent, model, runtime and Skill digest as the run record gives them, carries a `schema` value (`kaal-tests/eval@1`), and has no verdict field.
 - A target Case for each (TC38, TC39), RED until delivered. REQ11 and REQ12 and their target Cases live in the enduring solution (`11-requirements/` and its `test-cases/` at the package root), with their guids preserved; only the change-specific gaps G1 and G2 and their change Cases are in this Change. TC38 checks a completeness mismatch apart from an outcome mismatch.
 
-TC38, the target Case of REQ11, also declares that it verifies REVIEWS' block B5 (guid `021fee6a-8a49-4e20-b16d-6b4efbb8b71a`). The block is a target and knows nothing about Cases: one relationship, a Case verifies a target guid (see C4). TC38 stays in the solution, and the reverse lookup by the block's guid is TESTS'.
+TC38, the target Case of REQ11, verifies only REQ11. A Case reaches only into its own package (C4), so it does not list REVIEWS' block B5 (guid `021fee6a-8a49-4e20-b16d-6b4efbb8b71a`). REVIEWS' own Case meets that block by reading TESTS' Observer report passed in (C5), the observe pattern.
 
 ## Order
 
