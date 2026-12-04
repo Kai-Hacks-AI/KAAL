@@ -1,22 +1,29 @@
-# PLAN - kaal-tests Skill states how to read an outcome
+# PLAN - kaal-tests: read an outcome right, and say UNKNOWN when nothing can be observed
 
 ## Why
 
-The eval baseline of 4 December ([RH0 run 261204-02](../../20-learnings/rehearsals/RH0/runs/261204-02/run.json)) gave an agent eight consumer test files. With the Skill on main and without it, the agent classified a thrown error as RED, where REQ2 says UNKNOWN, and called an empty file complete. The Skill on main only says to run one file and report what the command shows. It states no rule for either, so it added nothing.
+The eval baseline and the cross-matrix of 4 December found three things that belong to kaal-tests:
+
+1. With the Skill on main and without it, an agent classified a thrown error as RED (REQ2: UNKNOWN) and called an empty file complete. The Skill states no rule for either ([RH0 run 261204-02](../../20-learnings/rehearsals/RH0/runs/261204-02/run.json)).
+2. The wrapper turns a Case with nothing executable into a failure. PACKAGES' T4 and T5 are prose (`.md`) Cases, and `kaal-tests run` on them crashes with `ERR_UNKNOWN_FILE_EXTENSION`, so a missing observation reads as a failed one.
+3. Our own block Cases are RED when a supplier cannot run its Case, for example B1 without `npm ci` in kaal-packages. That is indistinguishable from the capability being absent. UNKNOWN is never RED.
 
 ## Move: current to intended
 
-Current truth: `skills/kaal-tests/SKILL.md` on main runs one file and says nothing about how to read the result. Intended truth: it states the reading rules REQ2 and REQ3 set, so a guided agent reads the same output correctly. This is a small Change on the current Skill. It does not wait for C1 and it removes none of C1's blocks. C1 carries the Skill into `13-source/skill` later, rules included.
+One small Change on the current truth, in three parts. It waits for nothing in C1, and C1's DO later carries the Skill into `13-source/skill` with the rules, and the observer replaces the wrapper.
+
+- **Skill:** `SKILL.md` states the REQ2 and REQ3 rules, and the exit code below.
+- **Wrapper:** a file that holds nothing executable (not a Node-runnable test file) is reported `UNKNOWN: <file> has nothing executable` with exit code 3, apart from a failure (1) and a tool error (2). The Skill states the three codes.
+- **Block Cases:** a supplier Case that cannot run because the supplier's own dependencies are not installed ends UNKNOWN, not RED. A present, runnable Case that fails is still RED.
 
 ## What this Change contains
 
-- [gaps/G1-skill-states-the-reading-rules.md](gaps/G1-skill-states-the-reading-rules.md) with its change Case. The Case reads the retained eval run: with the Skill, the agent matches the key frozen in the baseline for every file, and the run names the Skill version it used by digest. It is RED today because the re-run does not exist yet.
-- The DO edits `SKILL.md` only (the REQ2 and REQ3 rules), then re-runs the same frozen task with fresh agents, both arms, and retains the run as `runs/261204-03`.
+- [G1](gaps/G1-skill-states-the-reading-rules.md): the Skill states how to read an outcome (target REQ5). Its change Case reads the retained re-run of the frozen eval and never the wording of `SKILL.md`.
+- [G2](gaps/G2-nothing-executable-is-unknown.md): a file with nothing executable is UNKNOWN (target NFR5). Its change Case runs the wrapper on a prose Case, and checks that a passing and a failing test file still give 0 and 1.
+- [G3](gaps/G3-a-supplier-that-cannot-run-is-unknown.md): a supplier Case that cannot run is UNKNOWN (target NFR5). Its change Case classifies three fixture suppliers: GREEN, RED and not installed.
 
-## Verification
-
-The criterion is the agent's reading, not the Skill's wording: the Case checks the observed report against the frozen key, never the text of `SKILL.md`. One run per arm is exploratory. It shows the baseline's two misreadings gone or not, and it claims nothing more.
+All three change Cases are RED today. The DO makes them GREEN and re-runs the same frozen eval with fresh agents, both arms, retained as `runs/261204-03`. One run per arm is exploratory.
 
 ## Out of scope
 
-Discovery, the tracer and the report schema (C1). The `scripts/` wrapper and everything outside `SKILL.md`. No change to C1, its blocks or its gaps.
+Discovery, the tracer and the report schema (C1). Anything in PACKAGES: whether T4 and T5 become executable or declared prose is theirs. The PR-driven eval setup is held elsewhere.
