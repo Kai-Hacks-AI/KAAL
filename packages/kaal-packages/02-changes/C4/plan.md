@@ -15,21 +15,18 @@ The Owner decided the Case standard on 2026-12-04 ([TESTS #3860](https://github.
 | Stored reverse links | The `Verifier` column in `requirements.md`, the T8 link in `req7.md` and the "RED case" lines in the gaps. | Removed. Requirements and gaps state the need only. TESTS computes the Case list from `verifies`. |
 | `publishing-config.test.mjs` | A test file without frontmatter. | Either declare `verifies` for the requirement it checks, or state that it is not a Case. |
 
-## Gaps, block and Case
+## Gaps, block and Cases
 
-Declared with identities in this PLAN:
+The Change declares, and each declaration carries only an `id`, a `guid` and its own content:
 
-- [G1 - Targets carry an identity](gaps/G1-target-identity.md): the PLAN gives every existing gap and block an `id` and a `guid`, and adds [REQ4](../../11-requirements/req4.md) and [REQ5](../../11-requirements/req5.md) as files.
-- [G2 - No stored reverse links](gaps/G2-stored-reverse-links.md)
-- [G3 - A Case executes and reads nothing else](gaps/G3-case-independence.md)
-- [G4 - Every test file is a Case or states it is not](gaps/G4-publishing-config-test.md)
-- [B1 - TESTS reports Case-standard conformance](blocks/B1-tests-conformance-report.md): the supplier need.
+- [G1 - Targets carry an identity](gaps/G1-target-identity.md), [G2 - No stored reverse links](gaps/G2-stored-reverse-links.md), [G3 - A Case executes and reads nothing else](gaps/G3-case-independence.md) and [G4 - Every test file is a Case or states it is not](gaps/G4-publishing-config-test.md). Each names its `targets`: the enduring [REQ8 - Case standard](../../11-requirements/req8.md), and for G1 also [REQ4](../../11-requirements/req4.md) and [REQ5](../../11-requirements/req5.md), which are now files.
+- [B1 - TESTS reports Case-standard conformance](blocks/B1-tests-conformance-report.md): a need and its `From` only.
 
-Case identities are fixed now. [T4](../../11-requirements/test-cases/T4-ship-gate.md) and [T5](../../11-requirements/test-cases/T5-confirm-delivery.md) carry `guid` and `verifies` for REQ4 and REQ5 and report UNKNOWN until Ship and Confirm exist. [T9](../../11-requirements/test-cases/T9-case-standard-conformance.md) verifies G1 to G4 and reports UNKNOWN until B1 is met.
+Identities are fixed now. The solution Case [T9](../../11-requirements/test-cases/T9-case-standard-conformance.md) verifies REQ8. [T4](../../11-requirements/test-cases/T4-ship-gate.md) and [T5](../../11-requirements/test-cases/T5-confirm-delivery.md) verify REQ4 and REQ5. Each gap and the block has its own change Case beside it (`*.case.md`), which dies with the Change. No file stores a status. UNKNOWN is what an Observer reports when a Case cannot be observed, so T4, T5, T9 and the change Cases read UNKNOWN until Ship, Confirm and the TESTS report exist.
 
 ## Verification
 
-Verification goes through the TESTS contract and not through a PACKAGES script or the eval scan. On `main` TESTS only runs one test file. The computed lookup, the Case-without-`verifies` and dangling-guid findings and the target coverage are TESTS work ([TESTS #3860](https://github.com/Kai-Hacks-AI/KAAL/pull/3860), open), so they are declared as supplier need B1. T9 reads only the TESTS report. Until B1 is met, T9, T4 and T5 report UNKNOWN. T1 to T3, T6, T7 and T8 stay GREEN. The DO may use the eval scan as a manual check and records it as such.
+Verification goes through the TESTS contract, not a PACKAGES script and not the eval scan. On `main` TESTS only runs one test file. The computed lookup and the findings named in B1 are TESTS work ([TESTS #3860](https://github.com/Kai-Hacks-AI/KAAL/pull/3860), open). B1 declares that need. The change Case of B1 holds when the TESTS Case that verifies B1 by guid is present, GREEN and not skipped. **TESTS has to confirm that Case and its guid, and agree the requested findings**; until then B1 stays open. T9 and the gap Cases read only the TESTS report. T1 to T3, T6, T7 and T8 stay GREEN. The DO may run the eval scan as a manual check and records it as such.
 
 ## Scope
 
