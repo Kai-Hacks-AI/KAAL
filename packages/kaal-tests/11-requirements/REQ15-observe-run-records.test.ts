@@ -76,6 +76,9 @@ test('a record is complete only when it has arms, every arm is observed and ever
   writeFileSync(join(dir, 'inc', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'GREEN', runComplete: true }, { file: 'b', outcome: 'UNKNOWN', runComplete: false }] }));
   assert.equal(observe(rec('all-complete.json', { A: arm('ok/REPORT.json') })).complete, true, 'every arm observed and every file complete');
   assert.equal(observe(rec('incomplete-file.json', { A: arm('inc/REPORT.json') })).complete, false, 'an incomplete file result is not complete');
+  mkdirSync(join(dir, 'none'), { recursive: true });
+  writeFileSync(join(dir, 'none', 'REPORT.json'), JSON.stringify({ files: [] }));
+  assert.equal(observe(rec('no-results.json', { A: arm('none/REPORT.json') })).complete, false, 'an arm with no file results is not complete');
   assert.equal(observe(rec('empty-arms.json', {})).complete, false, 'a record with no arms is not complete');
   assert.equal(observe(rec('absent-arm.json', { A: arm('ok/REPORT.json'), B: arm('nope/REPORT.json') })).complete, false, 'an absent arm is not complete');
 });
