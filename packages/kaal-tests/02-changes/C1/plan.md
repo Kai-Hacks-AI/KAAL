@@ -1,0 +1,38 @@
+# PLAN - kaal-tests rc0: an observer with a stated contract
+
+## Why
+
+`kaal-tests` on main runs one Node test and passes Node's output through. An agent cannot tell a failed assertion from a file that never loaded, so nothing a consumer composes with it (a judge, for example) can rely on the result. It also cannot be published as it is: it is not built, not evaluated and not shaped as the intended solution.
+
+## Move: current to intended
+
+Current truth is `packages/kaal-tests` on main (flat: `skills/`, `test/`). Intended truth is the package skeleton below, and this Change is the move. This folder holds the delta in the same 10 to 15 numbering.
+
+```
+packages/kaal-tests/
+  00-strategy/  01-backlog/  02-changes/C1/
+  10-intent/  11-requirements/  12-architecture/  13-source/  14-operations/  15-defects/
+  20-learnings/   (repo only, never shipped; evals live in 20-learnings/rehearsals/RH<n>/)
+  dist/           (built from 13-source; this is what ships)
+```
+
+`13-source` holds `skill/` (SKILL.md, references/report.md), `scripts/` (kaal-tests.mjs, lib/reporter.mjs, lib/report.mjs) and `unit-tests/`. Test Cases sit in the folder whose element they verify, with fixtures next to the Case they serve. Nothing eval-related goes in the deployed skill, to avoid contamination.
+
+## What this Change contains
+
+- [10-intent](10-intent/intent.md)
+- [11-requirements](11-requirements/requirements.md): REQ1 to REQ5 and NFR1 to NFR5, flat and architecture-agnostic
+- [12-architecture](12-architecture/architecture.md): where the requirements are placed
+- [prerequisites](prerequisites.md): what kaal-tests needs from others before it can succeed
+
+## Status: BLOCKED
+
+This Change is blocked on the needs in [prerequisites](prerequisites.md) (P1 to P5). kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Which requirements wait on which need is stated in each need's "Blocks" column.
+
+## Verified by
+
+Each requirement states its own Test Case in its row. The Cases land RED with the DO's first step and go GREEN by the DO. Report and verdicts are never judged by wording.
+
+## Out of scope
+
+Publishing to npmjs, rulesets, migration of other capabilities, Case ids, comparing reports, a whole-run timeout (needs Hosting).
