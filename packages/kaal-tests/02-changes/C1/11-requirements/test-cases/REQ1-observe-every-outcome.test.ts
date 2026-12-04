@@ -1,10 +1,10 @@
 /*---
-id: T-G1
+id: T-REQ1
 guid: e9583a31-503c-4dfe-b4f9-a5f29133c5f1
-verifies: [1adb06bc-285c-4eea-bdf3-962ba4164476]
+verifies: [d7ecb1c5-c505-4568-a501-b603eeab8ba0]
 ---*/
 // Pass criterion: Every outcome yields a report: tests for pass, fail, skip, todo; a problem and complete:false for load failure, empty file and early exit.
-// Written first and RED: nothing implements it yet.
+// Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { observe, pass, fail, skipped, todo, empty, loadFailure, earlyExit } from './support.ts';

@@ -1,10 +1,10 @@
 /*---
-id: T-G10
+id: T-INT1
 guid: 25807c26-b822-4dc8-a88c-2172a913ad0d
-verifies: [43f68164-b757-41d4-8f36-bce4ff3e8c0e]
+verifies: [c7230f8e-5df7-4b53-9ad4-43c8dcdad5e3, 15a09874-42d6-4271-95a8-1aa497de850f]
 ---*/
 // Pass criterion: A recorded paired eval of the kaal-tests Skill exists, with a definition, a with-skill and a without-skill run, each with agent, model, runtime and digest.
-// Written first and RED: nothing implements it yet.
+// Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

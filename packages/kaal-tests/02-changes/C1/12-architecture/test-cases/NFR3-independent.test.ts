@@ -1,10 +1,10 @@
 /*---
-id: T-G7b
+id: T-NFR3
 guid: cdaeae3c-9b08-4b1a-8005-8ce62139b014
-verifies: [d0625e11-ad78-40a2-95cc-e66e4e7522b6]
+verifies: [f6fcb2d5-40d7-409c-a5fe-7599e7fb2a27]
 ---*/
 // Pass criterion: package.json has no main, exports or dependency on another KAAL package.
-// Written first and RED: nothing implements it yet.
+// Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

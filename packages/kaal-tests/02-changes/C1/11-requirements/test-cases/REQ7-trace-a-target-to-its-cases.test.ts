@@ -1,10 +1,10 @@
 /*---
-id: T-G12
+id: T-REQ7
 guid: 7ae8b801-b96f-4fe2-b9d9-d7ea2d6975e8
-verifies: [50914a1b-99cb-4dbf-bd51-47ecb9d6457b]
+verifies: [84f2a356-677d-4853-8394-e24bce8e41d8]
 ---*/
 // Pass criterion: For one target with two Cases the trace lists both with their observed outcome, and states no verdict.
-// Written first and RED: nothing implements it yet.
+// Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';

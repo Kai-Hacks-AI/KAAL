@@ -1,10 +1,10 @@
 /*---
-id: T-G7a
+id: T-NFR1
 guid: 23d09bb5-6efe-48f3-a0cb-bd1cf0b83a22
-verifies: [d0625e11-ad78-40a2-95cc-e66e4e7522b6]
+verifies: [8532298c-9aa3-48e8-8fe3-dac022a9ae17]
 ---*/
 // Pass criterion: Neither the report nor any nested field is a verdict (no verdict, met, pass or status key).
-// Written first and RED: nothing implements it yet.
+// Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { observe, pass, fail } from './support.ts';

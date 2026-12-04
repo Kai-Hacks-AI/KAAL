@@ -1,10 +1,10 @@
 /*---
-id: T-G9a
+id: T-NFR6
 guid: 24730c77-e9c5-4b7f-94b0-239796d62f1e
-verifies: [03cebd66-1470-4621-a976-cacee619758c]
+verifies: [b8d87d73-3604-46a0-a57b-e7109ea33090, c7230f8e-5df7-4b53-9ad4-43c8dcdad5e3]
 ---*/
 // Pass criterion: dist holds compiled .js and no TypeScript, 13-source is TypeScript with erasable syntax only.
-// Written first and RED: nothing implements it yet.
+// Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
