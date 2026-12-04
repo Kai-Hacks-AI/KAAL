@@ -8,4 +8,4 @@ Pick qualifies the selected contents of one source package.
 - Source-side verification under `test/` or `15-test/` stays outside the tarball.
 - Skill eval cases and fixtures under `skills/<skill>/evals/` and retained run evidence under `20-learning/rehearsal/` stay outside the tarball.
 
-A successful Pick saves the selected files under their intended package paths. Its handoff records those paths, per-file integrity and the content digest. The content digest covers the sorted paths and file digests.
+A successful Pick creates a fresh `dist/` containing the selected release files at their intended package paths. The sibling `pick.json` receipt records those paths, per-file integrity and the content digest. The digest covers the sorted paths and file digests. Pack checks the selected paths and bytes against the receipt before building the tarball.

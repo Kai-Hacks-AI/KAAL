@@ -11,9 +11,9 @@ Read the [package standard](references/package-standard.md). Select the source p
 npm exec --offline -- kaal-packages pick <package-dir>
 ```
 
-Report the candidate identity and any gaps. If Pick succeeds, retain its `pick.json` handoff and sibling `content/` directory for Pack.
+Report the candidate identity and any gaps. If Pick succeeds, retain its `pick.json` receipt and the sibling `dist/` produced by Pick.
 
-When asked to pack a successful selection, run `npm exec --offline -- kaal-packages pack <pick.json>` with `tar` on PATH. Report the resulting tarball path and integrity.
+When asked to pack a successful selection, run `npm exec --offline -- kaal-packages pack <pick.json> --tool-tarball <installed-packages.tgz>` with `tar` on PATH. Supply the exact tarball used to install the running PACKAGES tool. Report the resulting tarball path and integrity together with the recorded tool version and tool tarball integrity.
 
 ## Ship
 

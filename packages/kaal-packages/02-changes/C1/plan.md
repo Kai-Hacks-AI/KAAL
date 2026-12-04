@@ -15,7 +15,7 @@ PACKAGES is on its collector. It has no published or promoted baseline on `main`
 
 ## Status
 
-**BLOCKED** for end-to-end delivery. The external inputs are [B1 - package declaration](blocks/B1-package-declaration.md), [B2 - destination and policy](blocks/B2-consumer-policy.md) and [B3 - delivery authorization](blocks/B3-delivery-authorization.md). Acceptance cases use controlled fixture inputs. The release trial requires the actual inputs.
+**BLOCKED** for end-to-end delivery. The external inputs are [B1 - package declaration](blocks/B1-package-declaration.md), [B2 - destination and policy](blocks/B2-consumer-policy.md) and [B3 - delivery authorization](blocks/B3-delivery-authorization.md). Acceptance cases use controlled fixture inputs. The release trial requires the actual inputs. [B4 - TypeScript emission](blocks/B4-typescript-emission.md) applies when the target supplies TypeScript runtime sources.
 
 ## Verified by
 
