@@ -1,0 +1,26 @@
+{
+  "name": "@kaihacksai/kaal-tests",
+  "version": "0.0.1-rc.0",
+  "description": "Install and run one consumer-provided test.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-tests"
+  },
+  "bin": {
+    "kaal-tests": "skills/kaal-tests/scripts/kaal-tests.mjs"
+  },
+  "files": ["skills/"],
+  "scripts": {
+    "test": "node --test test/consumer.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  }
+}
