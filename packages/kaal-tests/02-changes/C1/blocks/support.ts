@@ -29,10 +29,12 @@ export function assertSupplierCaseGreen(capability: string, guid: string, what: 
   assert.match(r.stdout, /# pass [1-9]/, `the ${capability} Case ran at least one test`);
 }
 
+// A declared dependency is available only when its own folder is installed, in the supplier or at the root.
+// An empty or unrelated node_modules does not count.
 function dependenciesMissing(dir: string): boolean {
   const manifest = join(dir, 'package.json');
   if (!existsSync(manifest)) return false;
   const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
-  const declared = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length > 0;
-  return declared && !existsSync(join(dir, 'node_modules')) && !existsSync(join(repo, 'node_modules'));
+  const declared = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+  return declared.some((name) => !existsSync(join(dir, 'node_modules', name)) && !existsSync(join(repo, 'node_modules', name)));
 }
