@@ -34,7 +34,7 @@ This Change is blocked on the needs in [blocks/](blocks/) (B1 to B5). kaal-tests
 
 ## Verified by
 
-Each gap states its RED Case, and each requirement its own Test Case in its row. Report and verdicts are never judged by wording.
+Each gap states its RED Case and where it lives. A Case that tests the target belongs in the `test-cases/` of the solution folder it verifies (`10-intent`, `11-requirements`, `12-architecture`, `15-defects`, or `13-source/unit-tests`), because it outlives the Change. A Case that only tests the move lives in this Change folder and ceases to exist when the Change is done. While the Change is open, target Cases are authored in the matching `test-cases/` of this Change's delta folders (same numbering) and move with them into the solution. The intent's verification goes in `10-intent/test-cases/`. The requirements table says what each requirement is verified by. Report and verdicts are never judged by wording.
 
 ## Out of scope
 

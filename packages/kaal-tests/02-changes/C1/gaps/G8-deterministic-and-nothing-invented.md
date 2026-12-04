@@ -8,4 +8,6 @@
 
 **RED Case (turns GREEN when closed):** Two runs of one fixture give identical reports; the crash fixture has no extra test.
 
+**Case lives in:** `11-requirements/test-cases/` (tests the target)
+
 **Blocked by:** B5

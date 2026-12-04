@@ -8,4 +8,6 @@
 
 **RED Case (turns GREEN when closed):** One fixture per outcome expects its observation. RED until the observer exists.
 
+**Case lives in:** `11-requirements/test-cases/` (tests the target, outlives the Change)
+
 **Blocked by:** none

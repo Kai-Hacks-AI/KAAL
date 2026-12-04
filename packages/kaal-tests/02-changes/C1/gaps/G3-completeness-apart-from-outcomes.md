@@ -8,4 +8,6 @@
 
 **RED Case (turns GREEN when closed):** Load failure, crash, empty and early exit fixtures report `complete: false` and no invented test. A mixed fixture, an assertion failure and then a crash, reports that RED together with `complete: false`.
 
+**Case lives in:** `11-requirements/test-cases/` (tests the target), with its fixtures beside it
+
 **Blocked by:** none

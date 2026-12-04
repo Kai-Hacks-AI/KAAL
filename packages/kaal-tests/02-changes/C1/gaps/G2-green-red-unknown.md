@@ -8,4 +8,6 @@
 
 **RED Case (turns GREEN when closed):** Fixtures: assertion fail is RED; thrown error, skip, todo and timeout are UNKNOWN.
 
+**Case lives in:** `11-requirements/test-cases/` (tests the target)
+
 **Blocked by:** none

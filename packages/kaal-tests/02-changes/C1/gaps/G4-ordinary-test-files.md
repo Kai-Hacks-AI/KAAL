@@ -8,4 +8,6 @@
 
 **RED Case (turns GREEN when closed):** The fixtures are plain test files with no KAAL import or markup. GREEN today, kept so it stays true.
 
+**Case lives in:** `11-requirements/test-cases/` (tests the target)
+
 **Blocked by:** none
