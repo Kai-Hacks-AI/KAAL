@@ -1,7 +1,7 @@
 /*---
 id: TC47
 guid: f17b2300-d84b-4e31-8571-d8d4a66bf356
-verifies: [91258809-8894-4109-98de-364bc589746b]
+verifies: [91258809-8894-4109-98de-364bc589746b, 6e88efa7-08ad-4981-8cfc-67e654e4af30]
 ---*/
 // Pass criterion: good Cases (a Case verifying a requirement and a block together, a block that names no Cases) are not flagged; each bad one is flagged with its rule and nothing else is.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: no scan exists yet.
@@ -49,11 +49,40 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
   let out: any;
   try { out = JSON.parse(r.stdout); } catch { out = undefined; }
   assert.ok(out, 'a scan is printed');
-  const flagged = Object.fromEntries(out.violations.map((v: any) => [v.file.split(/[\\/]/).pop(), v.rule]));
+  const STANDARD = ['runs-another-case', 'reads-case-output', 'stored-reverse-link'];
+  const flagged = Object.fromEntries(out.violations.filter((v: any) => STANDARD.includes(v.rule)).map((v: any) => [v.file.split(/[\\/]/).pop(), v.rule]));
   assert.deepEqual(flagged, {
     'bad-runs.test.mjs': 'runs-another-case',
     'bad-reads.test.mjs': 'reads-case-output',
     'bad-link.md': 'stored-reverse-link',
   });
   assert.equal('met' in out || 'verdict' in out, false, 'the scan gives facts and no verdict');
+});
+
+// PACKAGES block C4-B1: the scan also reports the structure of a package tree, as facts.
+test('the scan reports Cases without verifies, unresolved guids, targets without id or guid, and unverified targets', () => {
+  const root = mkdtempSync(join(tmpdir(), 'kaal-tests-conf-'));
+  const put = (path: string, text: string) => { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), text); };
+  const REQ1 = 'aaaaaaaa-0000-4000-8000-0000000000a1';
+  put('11-requirements/REQ1.md', `---\nid: REQ1\nguid: ${REQ1}\n---\n`);
+  put('11-requirements/REQ2.md', `---\nid: REQ2\nguid: aaaaaaaa-0000-4000-8000-0000000000a2\n---\n`);
+  put('11-requirements/REQ3.md', `---\nid: REQ3\n---\n`);
+  put('11-requirements/test-cases/ok.test.mjs', front('TC1', 'cccccccc-0000-4000-8000-0000000000a1', REQ1) + body);
+  put('11-requirements/test-cases/no-verifies.test.mjs', `/*---\nid: TC2\nguid: cccccccc-0000-4000-8000-0000000000a2\n---*/\n` + body);
+  put('11-requirements/test-cases/dangling.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-0000000000a3', 'ffffffff-0000-4000-8000-0000000000ff') + body);
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [bin(), 'check-test-cases', root], { encoding: 'utf8', env });
+  let out: any;
+  try { out = JSON.parse(r.stdout); } catch { out = undefined; }
+  assert.ok(out, 'a scan is printed');
+  assert.equal(out.schema, 'kaal-tests/check-test-cases@1');
+  const found = out.violations.map((v: any) => `${v.file.split(/[\\/]/).pop()}:${v.rule}`).sort();
+  assert.deepEqual(found, [
+    'REQ2.md:unverified-target',
+    'REQ3.md:target-without-id-or-guid',
+    'dangling.test.mjs:unresolved-verifies',
+    'no-verifies.test.mjs:case-without-verifies',
+  ]);
+  assert.equal('met' in out || 'verdict' in out, false, 'facts only');
 });
