@@ -27,7 +27,7 @@ test('B1: the supplier builds a declared TypeScript package into a reproducible,
   assert.ok(Number(process.versions.node.split('.')[0]) >= 24, 'the run is on Node >=24');
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, ['--test', join(cases, found[0])], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', join(cases, found[0])], { encoding: 'utf8', env });
   assert.equal(r.status, 0, 'the supplier Case is GREEN');
   assert.match(r.stdout, /# skipped 0/, 'the supplier Case ran, it was not skipped');
 });
