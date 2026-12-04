@@ -65,7 +65,7 @@ Findings, not verdicts. K1 and K2 caught nothing in either specimen, so they are
 The DO found three things in this PLAN (all read from main 9ee71e4), so the DO waits on this amendment.
 
 - **Skill layout.** BOOTS installs from `node_modules/<package>/skills/<name>/SKILL.md` and copies only that folder. The Skill therefore ships as `skills/kaal-changes/SKILL.md` with `skills/kaal-changes/references/change.md` inside it. REQ5 and K4 now name that path; the DO moves the reference there (K4 is RED until it does). K1 to K3 keep their current path until the DO, so current testing stays GREEN. The authored source stays TypeScript under `11-requirements/test-cases` (Cases) only; the Skill is plain Markdown and is not built.
-- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs Node typings, which PACKAGES supplies through Pick (a need on PACKAGES, PACKAGES C6). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
+- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs `@types/node` as a dev dependency, and PACKAGES must supply it (a need on PACKAGES, stated in the PR, not a block here). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
 - **Target Cases.** G2 (NFR1) and G3 (INT1) had no target Case, so they could not close. [K6](../../11-requirements/test-cases/K6.test.ts) verifies NFR1 (no verdict field, no import leaves the package). [K7](../../11-requirements/test-cases/K7.test.ts) verifies INT1 structurally (the Skill is deployable and the package ships it). The eval itself, RH1, is evidence read by an Observer, not by a Case.
 
 K4, K6 and K7 are RED at this amendment. That is the expected RED.
@@ -74,10 +74,19 @@ K4, K6 and K7 are RED at this amendment. That is the expected RED.
 
 The CPO held the DO (#3883): the agreed Case standard (#3872) says a Case sits in the same folder as every target it verifies, not in a `test-cases/` folder. REQ3 now says so and K2 has a Case for it. The DO then moves the target Cases to sit beside their targets (K1 to K6 beside the requirements in `11-requirements/`, K7 beside the intent in `10-intent/`), adds the rule to `k2`, and aligns the Skill, the reference and the gap evidence. Case guids and ids do not change, so the evidence is preserved. Change Cases already sit beside their gap or block. K2 is RED at this amendment (the rule is not implemented yet).
 
-## DO notes after the CPO's second hold (#3883)
+## Amendment 3: block and gap Cases read observed results and execute no Case
 
-- **No Case runs another Case.** The gap Cases (`gaps/G*.test.ts`) read the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) through `gap-evidence.ts`, which only reads: a gap is closed when every target has a Case and the report says each is GREEN and is complete. Without a report the Case is skipped, which an Observer reads as UNKNOWN, never closed. The block Cases still check supplier readiness by running the supplier's Case (`blocks/support.ts`); that is a separate finding, raised on the PR.
-- **Node typings come from PACKAGES.** Local shims are not accepted: the package declares only the build (`kaalBuild`, `tsconfig.json`), and a pinned `@types/node` is supplied through Pick by PACKAGES (C6, #3890). #3883 stays disarmed until that DO is on main.
+Kai's ruling, relayed by the coordinator, and the CPO's hold on #3883: no Case executes another Case. The block Cases ran the supplier's own Case and the gap Cases ran the target Cases; both now consume the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) and read nothing else. Evidence is read as one of three outcomes, never defaulted:
+
+- **GREEN** (the Case passes): the report is complete, and the supplier Case (found by its confirmed guid) or every target Case of the gap is GREEN and its execution succeeded, and every target has a Case.
+- **RED** (the Case fails): the report is complete and a supplier or target Case it names is RED.
+- **UNKNOWN** (the Case is skipped): there is no report, the report is incomplete, a named Case is UNKNOWN or missing from it, its execution failed or was not run, or the supplier guid is null. UNKNOWN is never RED and never GREEN by default.
+
+A Case cannot print UNKNOWN, so it is skipped, which an Observer reads as UNKNOWN. Supplier Case identities (guids) do not change. The helpers `supplierOutcome` (in `blocks/support.ts`) and `gapOutcome` (in each Change's `gaps/gap-evidence.ts`) return the outcome and the reasons. [B1's Case](blocks/B1-build-to-dist.test.ts) and [G1's Case](gaps/G1-no-container-standard.test.ts) each get a second test with fixture reports for the three outcomes; both are RED until the DO adds the helpers and switches B1 to B4 and G1 to G5 to them.
+
+## DO note: Node typings
+
+Local shims are not accepted. The package declares only the build (`kaalBuild`, `tsconfig.json`), and a pinned `@types/node` is supplied through Pick by PACKAGES (C6, #3890). The DO PR stays disarmed until that DO is on main.
 
 ## Out of scope
 

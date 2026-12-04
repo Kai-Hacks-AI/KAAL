@@ -3,26 +3,27 @@ id: T-G1
 guid: 428cc742-c783-497a-b8d5-b94d3241ac52
 verifies: [a0c0f4af-637b-42a0-bc27-deb2019160a4]
 ---*/
-// Change Case of C1: it tests the delta and dies with the Change. It executes no Case: it reads the Observer's report (KAAL_OBSERVER_REPORT, `kaal-tests/observer@1`). Without a report the Case is skipped, which is UNKNOWN, never closed.
+// Change Case of C1: it tests the delta and dies with the Change. RED while any target Case for the gap's targets is RED or a target has no Case.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { observerReport, openGap, targetCaseGuids } from './gap-evidence.ts';
+import { gapOutcome, observerReport, targetCaseGuids } from './gap-evidence.ts';
 
-const report = observerReport();
+const gap = join(import.meta.dirname, 'G1-no-container-standard.md');
+const { outcome, reasons } = gapOutcome(gap, observerReport());
 
-test('G1: the gap is closed', { skip: report ? false : 'UNKNOWN: no Observer report (KAAL_OBSERVER_REPORT)' }, () => {
-  assert.deepEqual(openGap(join(import.meta.dirname, 'G1-no-container-standard.md'), report!), []);
+test('G1: the gap is closed', { skip: outcome === 'UNKNOWN' ? `UNKNOWN: ${reasons.join('; ')}` : false }, () => {
+  assert.equal(outcome, 'GREEN', reasons.join('; '));
 });
 
-// The evidence reads a report and nothing else: fixture reports built from the Cases of this package.
-test('G1: a report with every target Case GREEN closes the gap, and anything else keeps it open', () => {
-  const gap = join(import.meta.dirname, 'G1-no-container-standard.md');
+// A gap reads the target Cases' outcomes from the Observer's report; no Case is run here. Fixture reports built from this package's own Cases:
+test('G1: the report gives GREEN, RED or UNKNOWN for the gap, and nothing is defaulted', () => {
   const guids = targetCaseGuids();
-  const green = Object.fromEntries(guids.map((g) => [g, 'GREEN']));
-  assert.deepEqual(openGap(gap, { cases: green, complete: true }), [], 'all GREEN and complete');
-  assert.notDeepEqual(openGap(gap, { cases: Object.fromEntries(guids.map((g) => [g, 'RED'])), complete: true }), [], 'RED target Cases keep the gap open');
-  assert.notDeepEqual(openGap(gap, { cases: Object.fromEntries(guids.map((g) => [g, 'UNKNOWN'])), complete: true }), [], 'UNKNOWN target Cases keep the gap open');
-  assert.notDeepEqual(openGap(gap, { cases: {}, complete: true }), [], 'a missing target Case keeps the gap open');
-  assert.notDeepEqual(openGap(gap, { cases: green, complete: false }), [], 'an incomplete report keeps the gap open');
+  const all = (o: string) => Object.fromEntries(guids.map((g) => [g, o]));
+  const exec = Object.fromEntries(guids.map((g) => [g, 'succeeded']));
+  assert.equal(gapOutcome(gap, { cases: all('GREEN'), execution: exec, complete: true }).outcome, 'GREEN');
+  assert.equal(gapOutcome(gap, { cases: all('RED'), execution: exec, complete: true }).outcome, 'RED');
+  for (const unknown of [undefined, { cases: all('GREEN'), execution: exec, complete: false }, { cases: all('UNKNOWN'), execution: exec, complete: true }, { cases: {}, complete: true }]) {
+    assert.equal(gapOutcome(gap, unknown).outcome, 'UNKNOWN', 'no report, an incomplete report, UNKNOWN or missing Cases are UNKNOWN');
+  }
 });
