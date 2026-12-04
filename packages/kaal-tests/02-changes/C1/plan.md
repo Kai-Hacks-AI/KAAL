@@ -16,26 +16,30 @@ packages/kaal-tests/
   dist/           (built from 13-source; this is what ships)
 ```
 
-`13-source` holds `skill/` (SKILL.md, references/report.md), `scripts/` (kaal-tests.mjs, lib/reporter.mjs, lib/report.mjs) and `unit-tests/`. Test Cases sit in the folder whose element they verify, with fixtures next to the Case they serve. Nothing eval-related goes in the deployed skill, to avoid contamination.
+`13-source` is TypeScript and holds `skill/` (SKILL.md, references/report.md), `scripts/` (kaal-tests.ts, lib/reporter.ts, lib/report.ts, lib/tracer.ts) and `unit-tests/` (Cases as `.test.ts`). The existing `kaal-tests.mjs` is converted during the move. `dist/` holds the compiled `.js`. Test Cases sit in the folder whose element they verify, with fixtures next to the Case they serve. Nothing eval-related goes in the deployed skill, to avoid contamination.
 
 ## What this Change contains
 
 The three folders below describe kaal-tests cleanly as it is after the Change, with no change talk in them. This file, `gaps/` and `blocks/` say how to get there from main and what unlocks it.
 
 - [10-intent](10-intent/intent.md)
-- [11-requirements](11-requirements/requirements.md): REQ1 to REQ5 and NFR1 to NFR5, flat and architecture-agnostic
+- [11-requirements](11-requirements/requirements.md): REQ1 to REQ8 and NFR1 to NFR6, flat and architecture-agnostic, one file each with `id` and `guid` frontmatter
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
 - [gaps/](gaps/): current (main) against target, which kaal-tests owns. Each gap is a RED Case the Change turns GREEN.
 - [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block states need, why, met when and which gaps it blocks.
 
 ## Status: BLOCKED
 
-This Change is blocked on the needs in [blocks/](blocks/) (B1 to B5). kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Each block names the gaps it blocks. Gaps with no block (G1 to G4, G6, G7) are owned wholly by kaal-tests, but the Change as a whole waits.
+This Change is blocked on the needs in [blocks/](blocks/) (B1 to B5). kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Each block names the gaps it blocks. Gaps with no block (G1 to G4, G6, G7, G11 to G13) are owned wholly by kaal-tests, but the Change as a whole waits.
 
 ## Verified by
 
 Each gap states its RED Case and where it lives. A Case that tests the target belongs in the `test-cases/` of the solution folder it verifies (`10-intent`, `11-requirements`, `12-architecture`, `15-defects`, or `13-source/unit-tests`), because it outlives the Change. A Case that only tests the move lives in this Change folder and ceases to exist when the Change is done. While the Change is open, target Cases are authored in the matching `test-cases/` of this Change's delta folders (same numbering) and move with them into the solution. The intent's verification goes in `10-intent/test-cases/`. The requirements table says what each requirement is verified by. Report and verdicts are never judged by wording.
 
+## Tracing is part of C1
+
+Traceability (REQ6 to REQ8, the `tracer`, G11 to G13) is folded into this one Change to rc0, with no new blocks. Cases carry `id` and `verifies: [guid]` in a leading `/*--- ... ---*/` comment. The trace is observation only: it never says a target is met, which a Judge decides.
+
 ## Out of scope
 
-Publishing to npmjs, rulesets, migration of other capabilities, Case ids, comparing reports, a whole-run timeout (needs Hosting).
+Publishing to npmjs, rulesets, migration of other capabilities, Core-assigned ids, comparing reports, a whole-run timeout (needs Hosting).

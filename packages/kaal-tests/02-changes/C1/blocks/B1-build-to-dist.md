@@ -4,7 +4,7 @@
 
 **Why:** What ships must be derived from source, not assembled by hand.
 
-**Met when:** The same commit builds `dist` with the same content digest.
+**Met when:** The same commit builds `dist` with the same content digest, `dist` holds only compiled `.js`, and it runs from `node_modules` on Node >=24 (Node does not strip types inside `node_modules`).
 
 **Blocks:** G9
 
