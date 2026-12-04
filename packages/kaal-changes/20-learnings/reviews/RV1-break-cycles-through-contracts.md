@@ -1,10 +1,10 @@
 ---
-id: L1
+id: RV1
 guid: 2de30c10-d35e-458e-865c-0668008264c4
 status: observed
 ---
 
-# L1 - break cycles through contracts
+# RV1 - break cycles through contracts
 
 An observed learning, not a standard. It carries no requirement, no Case and no rule. Whether it becomes any of those is a separate product decision.
 
