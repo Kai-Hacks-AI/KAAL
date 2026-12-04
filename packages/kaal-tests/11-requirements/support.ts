@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const here = import.meta.dirname;
-// The package root is two folders up from 11-requirements/test-cases.
-export const pkg = join(here, '..', '..');
+// The package root is one folder up from 11-requirements.
+export const pkg = join(here, '..');
 
 export function bin(): string {
   const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
