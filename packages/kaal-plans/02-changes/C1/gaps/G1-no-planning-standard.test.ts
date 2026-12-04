@@ -7,7 +7,7 @@ verifies: [f11abba6-d6f5-4f30-8e50-87a312c81a9d]
 // RED while the gap is open: a target of the gap has no target Case, or a target Case is RED, or a removal check fails (none declared).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gapOpen } from '../../../11-requirements/test-cases/conformance.ts';
+import { gapOpen } from '../../../11-requirements/conformance.ts';
 
 test('G1 is closed', () => {
   assert.deepEqual(gapOpen('f11abba6-d6f5-4f30-8e50-87a312c81a9d'), []);
