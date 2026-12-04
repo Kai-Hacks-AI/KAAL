@@ -1,8 +1,7 @@
 ---
 id: T-B1
 guid: d5352bda-99cc-493f-8d02-44e9863553b8
-verifies: [6e88efa7-08ad-4981-8cfc-67e654e4af30
-For]
+verifies: [6e88efa7-08ad-4981-8cfc-67e654e4af30]
 ---
 
 # T-B1 - B1 is met
