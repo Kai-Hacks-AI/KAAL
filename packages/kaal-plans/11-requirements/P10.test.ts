@@ -4,7 +4,6 @@ guid: 06ed8669-44f9-437e-9f3a-22a2dba5fd47
 verifies: [00c2ded3-731a-4e50-aa24-a3c55628d9ac]
 ---*/
 // every requirement Case sits in the same folder as every requirement it verifies
-// RED at PLAN: the requirement Cases are all in 11-requirements/test-cases/ (G9).
 import assert from 'node:assert/strict';
 import { dirname } from 'node:path';
 import { test } from 'node:test';

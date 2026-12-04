@@ -16,4 +16,6 @@ A plan says what is wanted and what stands in the way, and nothing about how the
 
 One relationship carries all verification: a Case verifies a target guid by `verifies`, a block included. Which Cases verify a block is found by reverse lookup on its guid. A Case may verify a requirement and a gap or a block together; a shared Case stays in the solution and is not forced into the Change. The Runner executes the Cases and the Observer reports; the block stays unresolved while the evidence is RED, UNKNOWN or absent.
 
+A Case points at several targets only in one context, why (intent), what (requirements), where (architecture) or change (a gap or a block), and only in its own package. A requirement Case sits beside every requirement it verifies, with its fixtures. A requirement Case tests the What through the public interface only, never the internals, so it stays stable when the architecture changes: for kaal-plans the public interface is this reference and the `kaal-plans` command. A change Case tests the delta itself and does not execute another Case.
+
 A plan with no gaps and no blocks has nothing to judge, so its readiness verdict is UNKNOWN, never ready.
