@@ -39,15 +39,15 @@ async function saveSelection(directory, manifestBytes, paths, result) {
   try {
     const files = [];
     for (const path of [...paths].sort()) {
-      files.push(await copyFile(directory, join(selection, 'content'), path));
+      files.push(await copyFile(directory, join(selection, 'dist'), path));
     }
     if (files.find(file => file.path === 'package.json').integrity !== await digest(manifestBytes)) {
       throw new Error('The manifest changed while selecting the package');
     }
-    const receipt = { ...result, files, contentIntegrity: await contentDigest(files) };
+    const receipt = { ...result, layout: 'dist', files, contentIntegrity: await contentDigest(files) };
     const handoff = join(selection, 'pick.json');
     writeFileSync(handoff, JSON.stringify(receipt, null, 2) + '\n');
-    return { ...receipt, handoff };
+    return { ...receipt, dist: join(selection, 'dist'), handoff };
   } catch (error) {
     rmSync(selection, { recursive: true, force: true });
     throw error;
@@ -82,15 +82,14 @@ async function pick(candidate) {
 }
 
 async function main(args) {
-  const [command, target] = args;
-  if (args.length === 2 && target) {
-    if (command === 'pick') return pick(target);
-    if (command === 'pack') {
-      console.log(JSON.stringify(await pack(target), null, 2));
-      return 0;
-    }
+  const [command, target, option, toolTarball] = args;
+  if (command === 'pick' && target && args.length === 2) return pick(target);
+  const toolOption = args.length === 4 && option === '--tool-tarball' && toolTarball;
+  if (command === 'pack' && target && (args.length === 2 || toolOption)) {
+    console.log(JSON.stringify(await pack(target, toolTarball), null, 2));
+    return 0;
   }
-  console.error('Usage: kaal-packages pick <package-dir> | kaal-packages pack <pick.json>');
+  console.error('Usage: kaal-packages pick <package-dir> | kaal-packages pack <pick.json> --tool-tarball <file>');
   return 2;
 }
 

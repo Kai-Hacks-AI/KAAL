@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { contentDigest, copyFile, digest, npmPack, pathIn } from './content.mjs';
 
 function assertSelection(selection) {
@@ -23,9 +24,41 @@ function readTar(args, maxBuffer) {
   return result.stdout;
 }
 
+const toolRoot = fileURLToPath(new URL('../../../', import.meta.url));
+
+async function identifyTool(toolTarball) {
+  const tarball = resolve(toolTarball);
+  const before = await digest(readFileSync(tarball));
+  const inventory = npmPack(toolRoot, ['--dry-run']);
+  const files = [];
+  for (const { path } of inventory.files) {
+    const bytes = readFileSync(pathIn(toolRoot, path));
+    files.push({ path, size: bytes.length, integrity: await digest(bytes) });
+  }
+  try {
+    await verifyTarball(tarball, files);
+  } catch (error) {
+    throw new Error('Tool tarball does not match the running PACKAGES installation', { cause: error });
+  }
+  if (before !== await digest(readFileSync(tarball))) {
+    throw new Error('Tool tarball changed during verification');
+  }
+  return { version: inventory.version, tarballIntegrity: before };
+}
+
+function checkDist(directory, files) {
+  const actual = readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter(entry => !entry.isDirectory())
+    .map(entry => join(relative(directory, entry.parentPath), entry.name).split(sep).join('/'))
+    .sort();
+  if (JSON.stringify(actual) !== JSON.stringify(files.map(file => file.path))) {
+    throw new Error('Selected paths changed after Pick');
+  }
+}
+
 async function verifyTarball(tarball, files) {
   const actual = readTar(['-tzf', tarball]).toString().replace(/\n$/, '').split('\n').sort();
-  const expected = files.map(file => `package/${file.path}`);
+  const expected = files.map(file => `package/${file.path}`).sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error('Tarball contents differ from the selected package paths');
   }
@@ -37,7 +70,7 @@ async function verifyTarball(tarball, files) {
   }
 }
 
-export async function pack(handoff) {
+export async function pack(handoff, toolTarball) {
   const receipt = resolve(handoff);
   const directory = dirname(receipt);
   const selection = JSON.parse(readFileSync(receipt, 'utf8'));
@@ -46,13 +79,20 @@ export async function pack(handoff) {
     throw new Error('Pick handoff content digest does not match the inventory');
   }
 
+  const legacy = selection.layout === undefined;
+  if (!legacy && selection.layout !== 'dist') throw new Error('Unrecognized Pick handoff layout');
+  if (!legacy && !toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
+  const selected = join(directory, legacy ? 'content' : 'dist');
+  if (!legacy) checkDist(selected, selection.files);
+
+  const tool = toolTarball ? await identifyTool(toolTarball) : undefined;
   const temporary = mkdtempSync(join(directory, 'pack-'));
   try {
     const source = join(temporary, 'source');
     const output = join(temporary, 'output');
     mkdirSync(output);
     for (const file of selection.files) {
-      const actual = await copyFile(join(directory, 'content'), source, file.path);
+      const actual = await copyFile(selected, source, file.path);
       if (actual.size !== file.size || actual.integrity !== file.integrity) {
         throw new Error(`Selected content changed after Pick: ${file.path}`);
       }
@@ -78,6 +118,7 @@ export async function pack(handoff) {
       contentIntegrity: selection.contentIntegrity,
       tarball,
       tarballIntegrity,
+      ...(tool && { tool }),
       files: selection.files,
     };
   } finally {
