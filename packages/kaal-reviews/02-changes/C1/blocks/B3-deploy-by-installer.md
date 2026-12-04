@@ -10,4 +10,4 @@ from: Installer
 
 **Why:** kaal-reviews ships a Skill; placing it where an agent finds it is not its job.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B3-deploy-by-installer.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.

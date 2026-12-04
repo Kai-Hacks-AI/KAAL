@@ -10,4 +10,4 @@ from: Wirer
 
 **Why:** The eval only matters where the PR and the queue are. Which arms run where is the consumer's policy, not kaal-reviews'. Any loosening of the rules on main this needs is stated by the Wirer for the design review; this Change makes none and authorizes no wiring or ruleset change.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B7-wire-review-ruleset.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.

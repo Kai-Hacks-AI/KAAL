@@ -10,4 +10,4 @@ from: Evaluator
 
 **Why:** kaal-reviews runs a definition; it must not invent one. The method and the standard are GUIDES' to create.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B4-eval-definition.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.

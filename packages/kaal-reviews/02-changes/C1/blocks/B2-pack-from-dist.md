@@ -10,4 +10,4 @@ from: Packer
 
 **Why:** The bytes consumers receive must be identifiable and reproducible.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B2-pack-from-dist.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.

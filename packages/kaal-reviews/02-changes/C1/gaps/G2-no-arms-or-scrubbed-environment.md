@@ -10,4 +10,4 @@ targets: [99117c45-7356-4249-98b5-19face31ca2f, 10f61860-d334-4ca8-860c-b2b76a7f
 
 **Current (main):** Agent arms were run by hand in a sandbox that held credentials and context from the session.
 
-**Target:** Every row runs in arms P, A and B, and an agent arm starts fresh with no credential; TC3 and TC4 are GREEN.
+**Target:** Every row runs in arms P, A and B, and an agent arm starts fresh with no credential.
