@@ -1,7 +1,7 @@
 /*---
 id: T-B3
 guid: ba360710-2677-47dd-bfad-b952737e83b1
-verifies: [a14ad3b3-ed91-4a6a-8a27-8020263d04df]
+verifies: [a14ad3b3-ed91-4a6a-8a27-8020263d04df, ad015fdf-2be2-4b16-ab5f-7c46ef964e02]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
 // The block is dumb; this Case is its evidence. RED while the need is unmet. It passes when: A consumer gets the shipped Skill deployed and reachable from its agent instructions, with no kaal-changes-specific installer code.

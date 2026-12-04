@@ -1,7 +1,7 @@
 /*---
 id: T-B1
 guid: 32887ca1-d73c-4fb4-91d2-f92be65c3973
-verifies: [d85042cb-8ceb-4ceb-820b-05976d49386c]
+verifies: [d85042cb-8ceb-4ceb-820b-05976d49386c, 635b40e1-2aec-48f0-bea4-dd9c193d64fd]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
 // The block is dumb; this Case is its evidence. RED while the need is unmet. It passes when: The same commit builds `dist` with the same content digest, `dist` holds only compiled `.js` (no `.ts`), and it runs on Node >=24.
