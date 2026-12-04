@@ -17,4 +17,4 @@ When asked to pack a successful selection, run `npm exec --offline -- kaal-packa
 
 ## Ship
 
-Use the [Ship checklist](references/shipping.md) to establish which verified artifact is being delivered, who authorized it, its destination, the required protections, and the delivery mechanism. Read the supporting references that match the consumer's choices. Report any missing prerequisite before delivery.
+Use the [Ship checklist](references/shipping.md) to establish which verified artifact is being delivered, who authorized it, its destination, the required protections, and the delivery mechanism. Read the supporting references that match the consumer's choices. Proceed only when the artifact is verified, delivery is authorized, the destination and delivery mechanism are confirmed, and the consumer’s required protections are confirmed. Otherwise, stop and report what is missing or what failed.
