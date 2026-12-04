@@ -2,7 +2,7 @@
 
 ## Intent
 
-[Intent](10-intent/intent.md), [requirements](../../11-requirements/requirements.md) and [architecture](12-architecture/architecture.md) describe the target. PACKAGES owns delivery machinery. The capability supplying the package keeps ownership of its contents.
+[Intent](../../10-intent/intent.md), [requirements](../../11-requirements/requirements.md) and [architecture](../../12-architecture/architecture.md) describe the intended target. This PLAN proposes those elements. The collector behavior below is the implementation baseline. PACKAGES owns delivery machinery. The capability supplying the package keeps ownership of its contents.
 
 ## Current state and gaps
 
