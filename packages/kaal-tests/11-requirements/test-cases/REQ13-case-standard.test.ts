@@ -41,6 +41,7 @@ function fixture(): string {
   put('10-intent/INT1.md', `---\nid: INT1\nguid: ${INT}\n---\n`);
   put('11-requirements/bad-spans-gap.test.mjs', front('TC8', 'cccccccc-0000-4000-8000-000000000008', `${REQ}, ${GAP}`) + body);
   put('11-requirements/bad-spans-intent.test.mjs', front('TC10', 'cccccccc-0000-4000-8000-000000000010', `${REQ}, ${INT}`) + body);
+  put('11-requirements/misplaced/bad-placed.test.mjs', front('TC7', 'cccccccc-0000-4000-8000-000000000007', REQ) + body);
   put('11-requirements/bad-runs.test.mjs', front('TC5', 'cccccccc-0000-4000-8000-000000000005', REQ) + runs);
   put('11-requirements/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
     + "import {readFileSync} from 'node:fs';const t=readFileSync('report.tap','utf8');if(/# pass/.test(t)){}\n");
