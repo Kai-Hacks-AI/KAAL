@@ -1,0 +1,23 @@
+{
+  "arm": "without_skill",
+  "agent": {
+    "name": "Codex",
+    "session": "/root/guides_without_skill"
+  },
+  "model": {
+    "identity": "GPT-6, inherited from the same parent session",
+    "settings": "Shared inherited settings. Exact deployment and sampling settings are not exposed by the harness."
+  },
+  "runtime": {
+    "harness": "Codex Work Mode collaboration",
+    "interaction": "Fresh response-only agent session with no inherited conversation",
+    "tools": "Same inherited tools available in both arms. Neither session made tool calls."
+  },
+  "skill": {
+    "input": "../../evaluated.SKILL.md",
+    "digest": "sha512:ccb364b63947b14b0c08dd00f68db848c9eadd9a3e38fdfa3b2e93bbe272ec61a03e34bc2ef0fbad3066b47d3ed12cab6f0dd5e271c545cbde5b0c2c74213e82",
+    "supplied": false
+  },
+  "output": "outputs/fixture-ci-summary/SKILL.md",
+  "grading": "grading.json"
+}
