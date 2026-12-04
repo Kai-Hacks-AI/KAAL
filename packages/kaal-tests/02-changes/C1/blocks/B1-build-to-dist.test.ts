@@ -17,8 +17,8 @@ const repo = join(import.meta.dirname, '..', '..', '..', '..', '..');
 // (that is the target Case of NFR6). The supplier's Case for it must be present and GREEN:
 // a declared TypeScript build gives a dist of compiled .js only, two clean builds give one
 // content digest, the receipt names the compiler and exact version, and the packed output
-// runs from node_modules on Node >=24. Like the supplier's Case, it needs the pinned
-// compiler tarball in KAAL_TYPESCRIPT_TARBALL.
+// runs from node_modules on Node >=24. The supplier owns the compiler, its pinned version
+// and how it is fetched and verified; the consumer supplies none of it.
 test('B1: the supplier builds a declared TypeScript package into a reproducible, runnable dist', () => {
   const cases = join(repo, 'packages', 'kaal-packages', '11-requirements', 'test-cases');
   assert.ok(existsSync(cases), 'the supplier has target Cases');
