@@ -70,6 +70,10 @@ The DO found three things in this PLAN (all read from main 9ee71e4), so the DO w
 
 K4, K6 and K7 are RED at this amendment. That is the expected RED.
 
+## Amendment 2: a target Case sits beside its target
+
+The CPO held the DO (#3883): the agreed Case standard (#3872) says a Case sits in the same folder as every target it verifies, not in a `test-cases/` folder. REQ3 now says so and K2 has a Case for it. The DO then moves the target Cases to sit beside their targets (K1 to K6 beside the requirements in `11-requirements/`, K7 beside the intent in `10-intent/`), adds the rule to `k2`, and aligns the Skill, the reference and the gap evidence. Case guids and ids do not change, so the evidence is preserved. Change Cases already sit beside their gap or block. K2 is RED at this amendment (the rule is not implemented yet).
+
 ## Out of scope
 
 What a gap or prerequisite states (kaal-plans); lifecycle and continuity across plan, do, check and act (later, on a finding); publishing to npmjs; rulesets; the Skill and build themselves (DO); a verdict of any kind; migrating other packages' Changes.
