@@ -1,13 +1,13 @@
+---
+id: G7
+guid: d0625e11-ad78-40a2-95cc-e66e4e7522b6
+targets: [8532298c-9aa3-48e8-8fe3-dac022a9ae17, f6fcb2d5-40d7-409c-a5fe-7599e7fb2a27]
+---
+
 # G7 - observe only and independent
 
-**Serves:** NFR1, NFR3
+**Targets:** NFR1, NFR3
 
 **Current (main):** Holds today: no verdict, no dependency, no `main` or `exports`. No trace exists yet.
 
 **Target:** Holds after the Change, pinned.
-
-**RED Case (turns GREEN when closed):** `package.json` has no `main`, `exports` or KAAL dependency; the report and the trace have no verdict or `met` field. GREEN today for the report, kept.
-
-**Case lives in:** no verdict field (NFR1) in `11-requirements/test-cases/`; no `main`, `exports` or KAAL dependency (NFR3) in `12-architecture/test-cases/`
-
-**Blocked by:** none

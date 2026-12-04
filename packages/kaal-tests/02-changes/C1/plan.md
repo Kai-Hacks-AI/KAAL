@@ -25,16 +25,16 @@ The three folders below describe kaal-tests cleanly as it is after the Change, w
 - [10-intent](10-intent/intent.md)
 - [11-requirements](11-requirements/requirements.md): REQ1 to REQ8 and NFR1 to NFR6, flat and architecture-agnostic, one file each with `id` and `guid` frontmatter
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
-- [gaps/](gaps/): current (main) against target, which kaal-tests owns. Each gap is a RED Case the Change turns GREEN.
+- [gaps/](gaps/): current (main) against target, which kaal-tests owns. A gap is dumb: it declares only its `id`, `guid`, `targets`, the current state and the target. Its Case carries `verifies: [gap guid]` and the pass criterion.
 - [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block is dumb: it declares only its need (id, guid, the role it is needed from, need, why, the need stated precisely). Each block has `id` and `guid` frontmatter and one executable Case beside it (`B<n>-*.test.ts`) that checks exactly the need. The Case provides the evidence, as a Case does for any target. These Cases are change-only: they die with C1, and the owner of the need may adopt or replace them.
 
 ## Blocked-ness is derived
 
-This Change is open while any block Case in [blocks/](blocks/) (B1 to B5) is not GREEN. No file states a status. kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Each gap names the blocks it waits on. Gaps with no block (G1 to G4, G6, G7, G11 to G13) are owned wholly by kaal-tests, but the Change as a whole waits.
+This Change is open while any block Case in [blocks/](blocks/) (B1 to B5) is not GREEN. No file states a status. kaal-tests stays within what it owns, so no DO work starts until the needs are met. It names no solution and no owner for them: the agents of the capabilities that own them place them. The PLAN is raised so the needs are visible. Which gaps wait on which block is not stated in a file: it follows from what a Case needs (for example G9's Case needs `dist`).
 
 ## Verified by
 
-Each gap states its RED Case and where it lives. A Case that tests the target belongs in the `test-cases/` of the solution folder it verifies (`10-intent`, `11-requirements`, `12-architecture`, `15-defects`, or `13-source/unit-tests`), because it outlives the Change. A Case that only tests the move lives in this Change folder and ceases to exist when the Change is done. While the Change is open, target Cases are authored in the matching `test-cases/` of this Change's delta folders (same numbering) and move with them into the solution. The intent's verification goes in `10-intent/test-cases/`. The requirements table says what each requirement is verified by. Report and verdicts are never judged by wording.
+Each gap is verified by a Case with `verifies: [gap guid]`, written first and RED. A Case that tests the target belongs in the `test-cases/` of the solution folder it verifies (`10-intent`, `11-requirements`, `12-architecture`, `15-defects`, or `13-source/unit-tests`), because it outlives the Change. A Case that only tests the move lives in this Change folder and ceases to exist when the Change is done. While the Change is open, target Cases are authored in the matching `test-cases/` of this Change's delta folders (same numbering) and move with them into the solution. The intent's verification goes in `10-intent/test-cases/`. The requirements table says what each requirement is verified by. Report and verdicts are never judged by wording.
 
 ## Tracing is part of C1
 

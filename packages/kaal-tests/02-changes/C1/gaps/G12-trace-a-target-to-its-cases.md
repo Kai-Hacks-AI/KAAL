@@ -1,13 +1,13 @@
+---
+id: G12
+guid: 50914a1b-99cb-4dbf-bd51-47ecb9d6457b
+targets: [84f2a356-677d-4853-8394-e24bce8e41d8]
+---
+
 # G12 - trace a target to its cases
 
-**Serves:** REQ7
+**Targets:** REQ7
 
 **Current (main):** No way to ask which Cases verify a target.
 
 **Target:** For a target, the Cases that verify it and the GREEN, RED or UNKNOWN each observed.
-
-**RED Case (turns GREEN when closed):** T8: one target with two Cases reports both with their outcomes and no verdict.
-
-**Case lives in:** `11-requirements/test-cases/` (tests the target)
-
-**Blocked by:** none

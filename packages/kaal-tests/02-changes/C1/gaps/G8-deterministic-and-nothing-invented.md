@@ -1,13 +1,13 @@
+---
+id: G8
+guid: 51ddd026-3a2a-4a50-b480-6d5c3370de9a
+targets: [4f86a748-2072-432b-be7c-92c90d743186, 5f769fd5-48aa-4224-b110-4bca8fa9faf9]
+---
+
 # G8 - deterministic and nothing invented
 
-**Serves:** NFR4, NFR5
+**Targets:** NFR4, NFR5
 
 **Current (main):** Not applicable: no report.
 
 **Target:** The same input gives the same report. A crash yields no test that was not observed.
-
-**RED Case (turns GREEN when closed):** Two runs of one fixture give identical reports; the crash fixture has no extra test.
-
-**Case lives in:** `11-requirements/test-cases/` (tests the target)
-
-**Blocked by:** B5
