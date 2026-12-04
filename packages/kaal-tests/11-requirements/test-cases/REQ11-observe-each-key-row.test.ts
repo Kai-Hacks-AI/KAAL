@@ -1,7 +1,7 @@
 /*---
 id: TC38
 guid: c4ccec92-3482-4630-bf8e-9357ad554deb
-verifies: [6e70e1f1-c976-47fd-b8c1-a495fa88ab43]
+verifies: [6e70e1f1-c976-47fd-b8c1-a495fa88ab43, 021fee6a-8a49-4e20-b16d-6b4efbb8b71a]
 ---*/
 // Pass criterion: a matching row is GREEN, a differing row RED, a missing row UNKNOWN.
 // Target Case: it lives in the enduring solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
