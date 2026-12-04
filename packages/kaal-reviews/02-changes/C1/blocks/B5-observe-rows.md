@@ -10,4 +10,4 @@ from: Observer
 
 **Why:** kaal-reviews must report observations, not make them (NFR1).
 
-A block only declares the need: no status, no evidence, no `verifiedBy`, and it executes nothing. Its Case (`B5-observe-rows.test.ts`, `verifies` this guid and nothing else) provides the evidence. That Case reads the TESTS Observer report for TC38 that is passed in; it does not run or read the Case itself, and no Case of another package lists this guid. A missing or unreadable report is UNKNOWN, never met. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, no `verifiedBy`, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.
