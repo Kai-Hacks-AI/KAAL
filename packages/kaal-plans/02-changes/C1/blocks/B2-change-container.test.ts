@@ -3,29 +3,12 @@ id: T-B2
 guid: e0710d54-ad2a-4cec-870b-c181ce29104e
 verifies: [8d7bbe92-acec-4e69-b3fd-21dfa9ad345c]
 ---*/
-// Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the need is unmet. Met when: A reference that declares the Change container exists in the repository outside kaal-plans, marked `declares: [change-container]` in its frontmatter, and the fixture of the planning Cases locates gaps, blocks and change Cases through it instead of the interim assumption.
-import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+// Change Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
+// It checks the need on the supplier's own fixture, never with kaal-plans' output; whether the need is open is this Case's outcome.
 import { test } from 'node:test';
+import { assertSupplierCaseGreen } from './support.ts';
 
-const pkg = join(import.meta.dirname, '..', '..', '..');
-const packages = join(pkg, '..');
-
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    if (name === 'node_modules') return [];
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path) : [path];
-  });
-}
-
-test('B2: a Change container reference exists outside kaal-plans and the fixture no longer assumes it', () => {
-  const others = readdirSync(packages).filter((n) => join(packages, n) !== pkg);
-  const declared = others.flatMap((n) => files(join(packages, n))).filter((f) => f.endsWith('.md') &&
-    /^declares:\s*\[[^\]]*change-container/m.test(readFileSync(f, 'utf8').slice(0, 600)));
-  assert.ok(declared.length > 0, 'a reference declares change-container');
-  const fixture = join(pkg, '11-requirements', 'test-cases', 'conformance.ts');
-  assert.ok(existsSync(fixture) && !/Interim assumption/.test(readFileSync(fixture, 'utf8')), 'the fixture reads the container through the reference');
+// The supplier Case is K4 in kaal-changes (11-requirements/test-cases/K4.test.ts), confirmed by guid. The need stays open until that Case lands and is GREEN; no PLANS fixture change is required.
+test('B2: the supplier declares the Change container', () => {
+  assertSupplierCaseGreen('kaal-changes', 'a323d444-a888-47f7-89ad-25722f0eee40', 'declaring the change container');
 });
