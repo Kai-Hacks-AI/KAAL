@@ -27,7 +27,7 @@ The Cases are RED at this PLAN: the standard does not exist (G1). They run again
 
 Current truth: nothing (kaal-changes does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md and `references/change.md`, no scripts). This folder holds only the delta:
 
-- [gaps/](gaps/): G1 no container standard, G2 not shippable, G3 Skill not deployed or evaluated.
+- [gaps/](gaps/): G1 no container standard, G2 not shippable, G3 Skill not deployed or evaluated. A gap declares `targets` (guids of REQ, NFR, intent) and no status; it is open while a target Case for them is RED, plus any change Case that verifies it. Target Cases live in the solution and verify only targets; only change Cases verify a gap or block.
 - [blocks/](blocks/): B1 build to dist, B2 planning content, B3 installer, B4 eval method, each a dumb need (id, guid, need, role) with its change-only Case beside it; the Case verifies the block and is the evidence.
 
 ## Delivery order

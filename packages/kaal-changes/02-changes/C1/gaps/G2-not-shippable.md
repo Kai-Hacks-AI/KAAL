@@ -1,11 +1,10 @@
 ---
 id: G2
 guid: 635b40e1-2aec-48f0-bea4-dd9c193d64fd
+targets: [e26bb82d-8bd8-4ee9-8462-e3b7ee651ab4]
 ---
 
 # G2 - the conformance Cases cannot run from node_modules
-
-**Serves:** NFR1
 
 **Current (main):** There is no `dist`. The Cases are `.ts` in `11-requirements/test-cases`, which Node does not strip once installed under `node_modules`.
 

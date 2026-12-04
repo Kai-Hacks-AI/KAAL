@@ -1,11 +1,10 @@
 ---
 id: G3
 guid: ad015fdf-2be2-4b16-ab5f-7c46ef964e02
+targets: [76b27b98-111f-4889-85c7-2338df98836e]
 ---
 
 # G3 - the Skill is neither deployed nor evaluated
-
-**Serves:** INT1
 
 **Current (main):** There is no Skill, so no agent is guided and no behaviour has been observed.
 
