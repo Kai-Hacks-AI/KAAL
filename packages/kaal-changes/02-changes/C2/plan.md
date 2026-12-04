@@ -13,7 +13,7 @@ PLANS needs a published Change-container reference (its B2) and kaal-changes nee
 
 Current truth: no `change.md` exists. Intended truth: `13-source/skill/references/change.md` exists and its frontmatter declares `change-container`, saying where a Change lives and how it is identified (REQ1, REQ4). Nothing more.
 
-- [gaps/G4](gaps/G4-no-container-reference.md) is the one gap; the gap is dumb. Its evidence is [K4](../../11-requirements/test-cases/K4.test.ts), a Case in the solution's `test-cases` that carries `verifies: [G4 guid]` and outlives this Change.
+- [gaps/G4](gaps/G4-no-container-reference.md) is the one gap; the gap declares `targets` (REQ1, REQ4) and no status. It is open while the target Case [K4](../../11-requirements/test-cases/K4.test.ts), which lives in the solution's `test-cases`, verifies only REQ1 and REQ4 and outlives this Change, is RED.
 - No blocks: the delivery needs nothing from any other capability.
 
 ## Status: READY for DO once this PLAN merges
