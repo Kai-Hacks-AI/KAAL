@@ -1,31 +1,28 @@
-# PLAN - PR-driven eval: the smallest setup
+# PLAN - kaal-tests observes an eval for REVIEWS
 
 ## Why
 
-The eval baseline of 4 December showed what a Skill does and does not change, but it was run by hand and nothing keeps it current. Kai's idea: a PR opens an eval, the agent runs while the PR is open, and the approved PR goes through a queue that runs only what is deterministic.
+REVIEWS runs an eval setup as a review on a PR and owns running it: the arms, the scrubbed environment, the configuration and the report (see its PLAN). It needs something that **observes** each row of an arm's report against the key frozen in the run record, and that does the same for a package's own Cases. That observing is TESTS' job. This Change gives it, and nothing else. It replaces the held draft of a whole PR-driven setup: running, judging and wiring are not here.
 
-## The setup, smallest possible
+## Responsibility
 
-1. **While a PR is open** (the CHECK of PDCA): a fresh agent runs each frozen task from the rehearsal on the PR head, arm A with AGENTS.md only and arm B with the Skill. Each arm leaves a report in the shape the run record already uses. The observation (below) is posted on the PR as the evidence for review.
-2. **After approval, in the merge queue:** only arm P runs, the package's own Cases on the composed state. GREEN merges; RED or UNKNOWN is ejected. No agent runs in the queue, because an agent run is not deterministic.
-3. **Roles:** TESTS observes, CONTROLS judges, GUARDS wires. Nothing here lets one capability import another; the observation JSON is the contract.
-
-## What TESTS owns here
-
-- **REQ11:** given the key frozen in a run record and an arm's report, TESTS observes each row as GREEN (the report matches the key), RED (it differs) or UNKNOWN (the row is missing from the report).
-- **REQ12:** the observation names the arm, agent, model, runtime and Skill digest from the run record and gives no verdict. It is versioned (`kaal-tests/eval@1`).
-- Arm P needs nothing new: it is the observation C1 already makes of the package's Cases.
-
-## What TESTS needs from others (blocks, no solution named)
-
-- [B1](blocks/B1-judge-the-eval-observation.md), from a Judge: something that reads the observation and decides whether the PR check passes.
-- [B2](blocks/B2-wire-the-pr-and-the-queue.md), from a Wirer: the PR check that starts the agent arms and posts the observation, and the merge-queue check that runs arm P only and ejects RED or UNKNOWN. Any loosening of the rules on main that this needs is stated there, not made here.
-- [B3](blocks/B3-run-a-fresh-agent.md), from a Runtime provider: a fresh agent session that has only AGENTS.md (and the Skill in arm B), with the agent, model, runtime and digest recorded.
+- **TESTS observes:** each key row as GREEN, RED or UNKNOWN. Nothing more.
+- **REVIEWS runs:** it starts the arms, supplies the report and the run record, and reports. It imports nothing from TESTS; the observation JSON is the contract.
+- **CONTROLS judges** and **GUARDS wires**: neither is TESTS' concern, and this Change states no block on them. They are REVIEWS' needs.
+- **Arm P** (a package's own Cases) needs nothing new here. It is the observation C1 makes (REQ7, REQ9).
 
 ## What this Change contains
 
-REQ11 and REQ12 with a target Case each, gaps G1 and G2 with their change Cases, and the blocks above with their change Cases. The Change is open while any block Case or gap Case is not GREEN. No DO, no wiring and no ruleset change are in this PLAN.
+- **REQ11:** given the key frozen in a run record and an arm's report, TESTS observes each key row as GREEN when the report matches the key (outcome and completeness), RED when it differs, and UNKNOWN when the row is missing from the report.
+- **REQ12:** the observation names the arm, agent, model, runtime and Skill digest as the run record gives them, carries a `schema` value (`kaal-tests/eval@1`), and has no verdict field.
+- A target Case for each (TC38, TC39), RED until delivered, and gaps G1 and G2 with their change Cases.
+
+REVIEWS' block B5 cites TC38, the target Case of REQ11, as the supplier Case for its need.
+
+## Order
+
+The `eval` command lives in the same CLI that C1 builds, so this Change's DO follows C1's DO. It waits on no supplier, so it states no blocks. C1 stays blocked until its own five blocks are GREEN.
 
 ## Out of scope
 
-C1 (the observer), the held C2 (the Skill's reading rules), any change to main's rules, and how the agent arms are paid for or scheduled.
+Running agents, arms, the scrubbed environment, configuration, the review report and its baseline comparison (REVIEWS); deciding whether a PR check passes (CONTROLS); wiring the PR check and the merge queue, and any change to the rules on main (GUARDS, discussed at the design review); creating eval definitions (GUIDES).
