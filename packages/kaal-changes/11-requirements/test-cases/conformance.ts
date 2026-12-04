@@ -69,20 +69,20 @@ export function k1(pkg = target): string[] {
     if (rel.startsWith('02-changes/') || rel.startsWith('20-learnings/')) continue;
     if (/(^|\/)(gaps|blocks)\//.test(rel) || /(^|\/)plan\.md$/.test(rel)) out.push(`${rel}: Change content outside 02-changes`);
     else if (SOLUTION.some((d) => rel.startsWith(d + '/')) && rel.endsWith('.md')) {
-      const talk = /\bC\d+\b|\bBLOCKED\b|\bthis Change\b|\bPLAN\b/.exec(readFileSync(p, 'utf8').replace(/^---[\s\S]*?\n---\n/, ''));
+      const talk = /\bC\d+\b|\bBLOCKED\b|\bthis (?:Change|PLAN)\b/.exec(readFileSync(p, 'utf8').replace(/^---[\s\S]*?\n---\n/, ''));
       if (talk) out.push(`${rel}: change talk ("${talk[0]}") in a solution folder`);
     }
   }
   return out;
 }
 
-/** K2: target Cases live in the solution's test-cases; change-only Cases live in the Change and verify only blocks and gaps. */
+/** K2: target Cases live in the solution's test-cases; change-only Cases live in the Change and verify only blocks and gaps. A solution Case never verifies a gap or block guid; a gap declares `targets` and is open while a target Case for them is RED. */
 export function k2(pkg = target): string[] {
   const els = elements(pkg); const kindOf = new Map(els.map((e) => [String(e.meta.guid), e.kind]));
   return els.filter(isCase).flatMap((c) => {
     const verified = list(c.meta.verifies).map((g) => kindOf.get(g));
     if (c.rel.startsWith('02-changes/')) return verified.some((k) => k === 'solution') ? [`${c.rel}: a Case inside the Change verifies a solution element (a target Case belongs in test-cases)`] : [];
-    return verified.some((k) => k === 'block' || k === 'gap') ? [`${c.rel}: a Case inside the solution verifies a block or gap (a change-only Case belongs in the Change)`] : [];
+    return verified.some((k) => k === 'block' || k === 'gap') ? [`${c.rel}: a Case inside the solution verifies a block or gap (a change Case belongs in the Change)`] : [];
   });
 }
 

@@ -27,12 +27,22 @@ The Cases are RED at this PLAN: the standard does not exist (G1). They run again
 
 Current truth: nothing (kaal-changes does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md and `references/change.md`, no scripts). This folder holds only the delta:
 
-- [gaps/](gaps/): G1 no container standard, G2 not shippable, G3 Skill not deployed or evaluated.
-- [blocks/](blocks/): B1 build to dist, B2 planning content, B3 installer, B4 eval method, each a need with its change-only Case beside it.
+- [gaps/](gaps/): G1 no container standard, G2 not shippable, G3 Skill not deployed or evaluated. A gap declares `targets` (guids of REQ, NFR, intent) and no status; it is open while a target Case for them is RED, plus any change Case that verifies it. Target Cases live in the solution and verify only targets; only change Cases verify a gap or block.
+
+## Three kinds of testing
+
+- **Current testing** is regression: the Cases already on main stay GREEN through the Change.
+- **Target testing** is the solution Cases for the intended truth (K1 to K3): RED until delivered, then current testing once merged.
+- **Change testing** tests the delta and dies with the Change: each gap has its change Case beside it (`gaps/G<n>-*.test.ts`, `verifies: [gap guid]`), RED while a target Case for the gap's targets is RED or a target has no Case. Block Cases are change Cases too.
+- [blocks/](blocks/): B1 build to dist, B2 planning content, B3 installer, B4 eval method, each a dumb need (id, guid, need, role) with its change-only Case beside it; the Case verifies the block and is the evidence.
+
+## Delivery order
+
+The minimal container reference (`13-source/skill/references/change.md`, declaring `change-container`) is delivered first, by its own small Change C2 (guid 11809b0b-4af1-4878-a259-1d7ac34ebe09), so that kaal-plans can publish its planning content against it. C1 does not wait for it, and C2 does not complete C1: C1 delivers the full standard and the Skill and stays blocked.
 
 ## Status: BLOCKED
 
-The Change waits as a whole on B1 to B4 being GREEN. No solution and no owner is named.
+The Change waits as a whole on B1 to B4. A block holds no status: it is open while its Case (`verifies: [block guid]`) is RED, and that is derived from the Case's outcome, not written anywhere. No solution and no owner is named.
 
 ## Rehearsal
 
