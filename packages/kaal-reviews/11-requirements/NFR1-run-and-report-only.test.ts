@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const src = join(import.meta.dirname, '..', '..', '13-source', 'scripts');
+const src = join(import.meta.dirname, '..', '13-source', 'scripts');
 
 test('NFR1: run and report only', () => {
   assert.ok(Number(process.versions.node.split('.')[0]) >= 24, 'Node >=24');
