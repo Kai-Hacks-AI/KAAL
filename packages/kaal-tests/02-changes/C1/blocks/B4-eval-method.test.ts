@@ -20,14 +20,15 @@ function files(dir: string): string[] {
   });
 }
 
-test('B4: an eval RH<n> has a definition and a recorded run with agent, model, runtime and digest', () => {
-  const root = join(pkg, '20-learnings', 'rehearsals');
-  assert.ok(existsSync(root), '20-learnings/rehearsals exists');
-  const runs = files(root).filter((f) => f.endsWith(`${'run.json'}`));
-  assert.ok(runs.length > 0, 'a run is recorded');
+test('B4: the method exists, shown by a fixture rehearsal whose runs record agent, model, runtime and digest', () => {
+  const guides = join(repo, 'packages', 'kaal-guides');
+  assert.ok(existsSync(guides), 'the method owner has a package');
+  const all = files(guides).filter((f) => !f.includes('node_modules'));
+  assert.ok(all.some((f) => f.endsWith('evals.json')), 'an eval definition exists');
+  const runs = all.filter((f) => f.endsWith('run.json'));
+  assert.ok(runs.length >= 2, 'a with-skill and a without-skill run are recorded');
   for (const file of runs) {
     const run = JSON.parse(readFileSync(file, 'utf8'));
     for (const field of ['agent', 'model', 'runtime', 'digest']) assert.ok(run[field], `${file} records ${field}`);
   }
-  assert.ok(files(root).some((f) => f.endsWith('evals.json')), 'the eval definition exists');
 });
