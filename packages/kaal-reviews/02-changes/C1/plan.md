@@ -18,13 +18,13 @@ This PLAN moves the held TESTS draft [#3836](https://github.com/Kai-Hacks-AI/KAA
 Current truth: nothing (kaal-reviews does not exist on main; the legacy `kaal-review` of the focused-review capability is a different thing and is not reused except its words scope, reference and criteria). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source` (`skill/` and `scripts/`). This folder holds only the delta.
 
 - [gaps/](gaps/): G1 no definition or report, G2 no arms or scrubbed environment, G3 no selectable arms, G4 not shippable and Skill not evaluated. A gap declares `targets` and no status.
-- [blocks/](blocks/): B1 build, B2 pack, B3 installer, B4 eval definition, B5 observer, B6 judge, B7 wirer, B8 agent runtime. Each is a dumb need with its change Case beside it.
+- [blocks/](blocks/): B1 build, B2 pack, B3 installer, B4 eval definition, B5 observer, B6 judge, B7 wirer, B8 agent runtime. Each is a dumb need. B1 to B4 and B6 to B8 have their change Case beside them; B5 follows the Case standard instead and lists the supplier Case that verifies it (`verifiedBy`), with no Case of its own.
 
 ## Three kinds of testing
 
 - **Current testing**: nothing on main yet, so nothing to regress.
 - **Target testing**: the solution Cases TC1 to TC7, RED until delivered, verifying targets only.
-- **Change testing**: one change Case per gap (TC8 to TC11) and per block (TC12 to TC19), verifying the gap or block guid and dying with the Change.
+- **Change testing**: one change Case per gap (TC8 to TC11) and per block (TC12 to TC19, except B5 whose evidence is the supplier's TC38), verifying the gap or block guid and dying with the Change.
 
 ## Smallest setup
 
