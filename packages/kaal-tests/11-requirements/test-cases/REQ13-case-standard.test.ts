@@ -1,7 +1,7 @@
 /*---
 id: TC47
 guid: f17b2300-d84b-4e31-8571-d8d4a66bf356
-verifies: [91258809-8894-4109-98de-364bc589746b, 6e88efa7-08ad-4981-8cfc-67e654e4af30]
+verifies: [91258809-8894-4109-98de-364bc589746b]
 ---*/
 // Pass criterion: good Cases (beside their target; a Case verifying a requirement and a block together, a block that names no Cases) are not flagged; each bad one (including a Case not beside its target) is flagged with its rule and nothing else is.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: no scan exists yet.
@@ -62,7 +62,7 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
 });
 
 // PACKAGES block C4-B1: the scan also reports the structure of a package tree, as facts.
-test('the scan reports Cases without verifies, unresolved guids, targets without id or guid, and unverified targets, resolving guids across packages', () => {
+test('the scan reports Cases without verifies, unresolved guids, targets without id or guid, and unverified targets, resolving guids only within the package', () => {
   const root = mkdtempSync(join(tmpdir(), 'kaal-tests-conf-'));
   const put = (path: string, text: string) => { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), text); };
   const REQ1 = 'aaaaaaaa-0000-4000-8000-0000000000a1';
@@ -72,7 +72,7 @@ test('the scan reports Cases without verifies, unresolved guids, targets without
   put('packages/pkg/11-requirements/ok.test.mjs', front('TC1', 'cccccccc-0000-4000-8000-0000000000a1', REQ1) + body);
   put('packages/pkg/11-requirements/no-verifies.test.mjs', `/*---\nid: TC2\nguid: cccccccc-0000-4000-8000-0000000000a2\n---*/\n` + body);
   put('packages/pkg/11-requirements/dangling.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-0000000000a3', 'ffffffff-0000-4000-8000-0000000000ff') + body);
-  // Cross-package resolution: guids resolve, and Cases are found, across every package of the tree, not only the scanned one.
+  // A Case reaches only into its own package: a guid of another package is not resolved here.
   const EXT = 'eeeeeeee-0000-4000-8000-0000000000e1';
   const MINE = 'eeeeeeee-0000-4000-8000-0000000000e2';
   put('packages/other/02-changes/C1/blocks/B1.md', `---\nid: B1\nguid: ${EXT}\n---\n`);
@@ -88,9 +88,11 @@ test('the scan reports Cases without verifies, unresolved guids, targets without
   assert.equal(out.schema, 'kaal-tests/check-test-cases@1');
   const found = out.violations.map((v: any) => `${v.file.split(/[\\/]/).pop()}:${v.rule}`).sort();
   assert.deepEqual(found, [
+    'B9.md:unverified-target',
     'REQ2.md:unverified-target',
     'REQ3.md:target-without-id-or-guid',
     'dangling.test.mjs:unresolved-verifies',
+    'external.test.mjs:unresolved-verifies',
     'no-verifies.test.mjs:case-without-verifies',
   ]);
   assert.equal('met' in out || 'verdict' in out, false, 'facts only');
