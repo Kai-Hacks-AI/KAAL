@@ -71,45 +71,24 @@ export function setup(context) {
   return { work, consumer, installed, tool, toolTarball, command, pick };
 }
 
-// Installs a variant of the PACKAGES tarball, as a consumer would install any tarball, and returns its command.
-export function installVariant(work, toolTarball, name, edit) {
-  const unpacked = join(work, `${name}-unpacked`);
-  mkdirSync(unpacked);
-  const extracted = run('tar', ['-xzf', toolTarball, '-C', unpacked], work);
-  assert.equal(extracted.status, 0, extracted.stderr);
-  edit(join(unpacked, 'package'));
-  const variantTarball = join(work, `${name}.tgz`);
-  const repacked = run('tar', ['-czf', variantTarball, '-C', unpacked, 'package'], work);
-  assert.equal(repacked.status, 0, repacked.stderr);
-  const consumer = join(work, `${name}-consumer`);
-  install(variantTarball, consumer);
-  const cli = join(consumer, 'node_modules', '@kaihacksai', 'kaal-packages', 'skills', 'kaal-packages', 'scripts', 'kaal-packages.mjs');
-  return (...args) => run(process.execPath, [cli, ...args]);
-}
-
-export function target(work, name, source = '#!/usr/bin/env node\nimport { result } from "./message.ts";\nconsole.log(result);\n') {
+export function nodeTarget(work, name) {
   const root = join(work, name);
   mkdirSync(join(root, '13-source'), { recursive: true });
   writeFileSync(join(root, 'package.json'), JSON.stringify({
-    name: 'declared-build-fixture',
+    name: 'node-typings-fixture',
     version: '1.0.0',
     license: 'MIT',
     type: 'module',
-    bin: { 'declared-build-fixture': 'runtime/index.js' },
+    bin: { 'node-typings-fixture': 'runtime/index.js' },
     files: ['runtime/'],
     kaalBuild: { language: 'typescript', project: 'tsconfig.json', output: 'runtime' },
   }));
-  writeFileSync(join(root, 'README.md'), '# Declared build fixture\n');
+  writeFileSync(join(root, 'README.md'), '# Node typings fixture\n');
   writeFileSync(join(root, 'LICENSE'), 'MIT fixture\n');
-  writeFileSync(join(root, '13-source', 'index.ts'), source);
-  writeFileSync(join(root, '13-source', 'message.ts'), 'export const result: string = "compiled fixture";\n');
+  writeFileSync(join(root, '13-source', 'index.ts'), '#!/usr/bin/env node\nimport { readFileSync } from "node:fs";\nconsole.log(typeof readFileSync, process.versions.node.length > 0);\n');
   writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { module: 'NodeNext', target: 'ES2022', rootDir: '13-source', strict: true },
     include: ['13-source/**/*.ts'],
   }));
   return root;
-}
-
-export function nodeTarget(work, name) {
-  return target(work, name, '#!/usr/bin/env node\nimport { readFileSync } from "node:fs";\nconsole.log(typeof readFileSync, process.versions.node.length > 0);\n');
 }
