@@ -2,7 +2,7 @@
 
 ## Why
 
-A consumer should not have to run or parse a Case itself. TESTS supplies the observation, and the consumer chooses how to pipe and interpret it. Today a block Case runs a supplier's Case itself, and the Case standard (C4, REQ13) says a Case executes nothing. This Change supplies the path that needs no Case to run another: `kaal-tests observe <guid>` and one versioned report. Any consumer (Engineering, CI, CONTROLS, GUARDS) may use it; what it runs, how it passes the report on and how it reads the result are its own choice.
+A consumer should not have to run or parse a Case itself. TESTS supplies the observation, and the consumer chooses how to pipe and interpret it. Today a block Case runs a supplier's Case itself, and the Case standard (C4, REQ13) says a Case does not execute or read another Case. This Change supplies the path that needs no Case to run another: `kaal-tests observe <guid>` and one versioned report. Any consumer (Engineering, CI, CONTROLS, GUARDS) may use it; what it runs, how it passes the report on and how it reads the result are its own choice.
 
 ## Move: current to intended
 
