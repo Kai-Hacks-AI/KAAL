@@ -8,6 +8,6 @@ targets: [91258809-8894-4109-98de-364bc589746b]
 
 **Targets:** REQ13
 
-**Current (main):** Nothing says that a Case executes nothing, and Cases run other Cases and read their output; blocks name no verifying Cases of their own. PLANS' P8 read P3's output to decide UNKNOWN.
+**Current (main):** Nothing says that a Case executes nothing, and Cases run other Cases and read their output. PLANS' P8 read P3's output to decide UNKNOWN.
 
-**Target:** A scan flags a Case that executes another Case or reads another Case's output, and a block without verifying Cases. The Observer report is the one way results reach a consumer.
+**Target:** A scan flags a Case that executes another Case or reads another Case's output. The Observer report is the one way results reach a consumer.

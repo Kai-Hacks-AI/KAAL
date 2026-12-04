@@ -3,7 +3,7 @@ id: TC47
 guid: f17b2300-d84b-4e31-8571-d8d4a66bf356
 verifies: [91258809-8894-4109-98de-364bc589746b]
 ---*/
-// Pass criterion: good Cases (mixed targets, a block with verifying Cases) are not flagged; each bad one is flagged with its rule and nothing else is.
+// Pass criterion: good Cases (a Case verifying a requirement and a block together, a block that names no Cases) are not flagged; each bad one is flagged with its rule and nothing else is.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: no scan exists yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -30,9 +30,10 @@ function fixture(): string {
   put('11-requirements/test-cases/good-target.test.mjs', front('TC1', good1, REQ) + body);
   // A Case may verify several kinds of target at once.
   put('11-requirements/test-cases/good-mixed.test.mjs', front('TC2', 'cccccccc-0000-4000-8000-000000000002', `${REQ}, ${GAP}`) + body);
-  // A block carries its own set of verifying Case guids, which may overlap with a requirement's Cases.
-  put('02-changes/C1/blocks/B1-good.md', `---\nid: B1\nguid: eeeeeeee-0000-4000-8000-000000000001\nverifiedBy: [${good1}]\n---\n`);
-  put('02-changes/C1/blocks/B2-bad-no-cases.md', `---\nid: B2\nguid: eeeeeeee-0000-4000-8000-000000000002\n---\n`);
+  // A block is a target and names no Cases. A Case may verify a requirement and a block together.
+  const BLOCK = 'eeeeeeee-0000-4000-8000-000000000001';
+  put('02-changes/C1/blocks/B1.md', `---\nid: B1\nguid: ${BLOCK}\n---\n`);
+  put('11-requirements/test-cases/good-shared.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-000000000003', `${REQ}, ${BLOCK}`) + body);
   put('11-requirements/test-cases/bad-runs.test.mjs', front('TC5', 'cccccccc-0000-4000-8000-000000000005', REQ) + runs);
   put('11-requirements/test-cases/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
     + "import {readFileSync} from 'node:fs';const t=readFileSync('report.tap','utf8');if(/# pass/.test(t)){}\n");
@@ -50,7 +51,6 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
   assert.deepEqual(flagged, {
     'bad-runs.test.mjs': 'runs-another-case',
     'bad-reads.test.mjs': 'reads-case-output',
-    'B2-bad-no-cases.md': 'block-without-cases',
   });
   assert.equal('met' in out || 'verdict' in out, false, 'the scan gives facts and no verdict');
 });
