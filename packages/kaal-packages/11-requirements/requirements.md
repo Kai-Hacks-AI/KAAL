@@ -9,3 +9,4 @@
 | REQ5 | Confirmation requires observed identity and integrity at the destination, plus the requested channel where applicable. | [T5](test-cases/T5-confirm-delivery.md) |
 | [NFR1](nfr1.md) | Standalone installation | [T6](test-cases/T6-independent-install.test.mjs) |
 | [REQ6](req6.md) | Legacy Pick receipts | [T7](test-cases/T7-legacy-receipt.test.mjs) |
+| [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.mjs) |
