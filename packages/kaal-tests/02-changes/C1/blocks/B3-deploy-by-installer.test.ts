@@ -6,10 +6,10 @@ verifies: [8f9dcc2b-bee3-407d-9b66-80fd85f4b8fd]
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
 // It checks the need on the supplier's own fixture, never with kaal-tests' output; whether the need is open is this Case's outcome.
 import { test } from 'node:test';
-import { assertSupplierCaseAwaited } from './support.ts';
+import { assertSupplierCaseGreen } from './support.ts';
 
 // The supplier deploys a fixture package's skill into a consumer and points the consumer's agent
 // instructions at it, with no code specific to any one package.
 test('B3: the supplier installs a fixture skill into a consumer and points the agent instructions at it', () => {
-  assertSupplierCaseAwaited('kaal-boots', 'packages/kaal-boots/02-changes/C1/plan.md#test-case', 'installing a skill into a consumer');
+  assertSupplierCaseGreen('kaal-boots', '8e7f1e64-f4cd-4466-a794-1a83a5138a52', 'installing a skill into a consumer');
 });
