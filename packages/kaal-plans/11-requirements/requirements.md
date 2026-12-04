@@ -12,6 +12,8 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ3](REQ3.md) a prerequisite only declares its need and role; its Case provides the evidence.
 - [REQ4](REQ4.md) a script judges whether a plan is ready (ready or not ready), UNKNOWN is never ready.
 - [REQ5](REQ5.md) the planning reference exists and declares planning-content.
+- [REQ6](REQ6.md) the reference states what a gap and a block state, as data the checks read.
+- [REQ7](REQ7.md) P1 to P3 score the package they are pointed at.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
-The conformance Cases P1 to P5 are in [test-cases/](test-cases/). They read the gaps and prerequisites of a package and check them against the planning standard.
+The conformance Cases P1 to P7 are in [test-cases/](test-cases/). They read the gaps and prerequisites of a package and check them against the planning standard.
