@@ -1,0 +1,25 @@
+{
+  "skill_name": "kaal-guides",
+  "eval_case": "eval-add-ci-summary-description",
+  "run_summary": {
+    "with_skill": {
+      "runs": 1,
+      "passed": 1,
+      "pass_rate": {
+        "mean": 1
+      }
+    },
+    "without_skill": {
+      "runs": 1,
+      "passed": 1,
+      "pass_rate": {
+        "mean": 1
+      }
+    },
+    "delta": {
+      "pass_rate": 0
+    }
+  },
+  "conclusion": "No observed difference in task success. Both runs passed all three assertions and used different wording.",
+  "limits": "One fresh run per arm. The with-skill session received the retained SKILL.md inline. This run measures guidance exposure. The harness did not expose the exact deployment, sampling settings, timing or token counts."
+}
