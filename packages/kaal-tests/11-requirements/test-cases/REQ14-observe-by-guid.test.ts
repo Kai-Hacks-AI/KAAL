@@ -23,6 +23,8 @@ const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-obs-'));
 writeFileSync(join(dir, 'pass.test.mjs'), head(1) + t + "test('ok',()=>{});\n");
 writeFileSync(join(dir, 'fail.test.mjs'), head(2) + t + "test('bad',()=>{a.equal(1,2);});\n");
 writeFileSync(join(dir, 'throw.test.mjs'), head(3) + t + "test('boom',()=>{throw new Error('x');});\n");
+writeFileSync(join(dir, 'failcrash.test.mjs'), head(4) + t + "test('bad',()=>{a.equal(1,2);});test('wait',()=>new Promise((r)=>setTimeout(r,300)));setTimeout(()=>{throw new Error('late crash');},100);\n");
+writeFileSync(join(dir, 'earlyexit.test.mjs'), head(5) + t + "test('a',()=>{process.exit(3);});\n");
 
 function observe(guid: string): any {
   const env = { ...process.env };
@@ -32,12 +34,22 @@ function observe(guid: string): any {
 }
 
 test('observe gives GREEN, RED or UNKNOWN in a versioned report with no verdict', () => {
-  const expected: Record<string, string> = { [g(1)]: 'GREEN', [g(2)]: 'RED', [g(3)]: 'UNKNOWN', [g(9)]: 'UNKNOWN' };
-  for (const [guid, outcome] of Object.entries(expected)) {
+  // Outcome is kept apart from completeness: a failure seen before a crash is RED and not complete;
+  // a crash before any reliable outcome is UNKNOWN and not complete.
+  const expected: Record<string, [string, boolean]> = {
+    [g(1)]: ['GREEN', true],
+    [g(2)]: ['RED', true],
+    [g(3)]: ['UNKNOWN', true],
+    [g(4)]: ['RED', false],
+    [g(5)]: ['UNKNOWN', false],
+    [g(9)]: ['UNKNOWN', false],
+  };
+  for (const [guid, [outcome, complete]] of Object.entries(expected)) {
     const out = observe(guid);
     assert.ok(out, `a report is printed for ${guid}`);
     assert.equal(out.schema, 'kaal-tests/observer@1');
     assert.deepEqual(out.cases, { [guid]: outcome });
+    assert.equal(out.complete, complete, `complete is ${complete} for ${guid}`);
     assert.equal('met' in out || 'verdict' in out || 'ready' in out, false, 'the report gives facts and no verdict');
   }
 });
