@@ -16,7 +16,7 @@
 ## Interfaces (by role, not named)
 
 - **Test Author** supplies an ordinary test file.
-- **Installer** puts the shipped skill into a consumer (not owned here, see P3).
+- **Installer** puts the shipped skill into a consumer (not part of kaal-tests).
 - **Agent** runs the command and reads the report.
 - **Judge** takes the report as data and decides; it is not part of kaal-tests.
 
