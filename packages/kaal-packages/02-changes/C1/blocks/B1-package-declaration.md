@@ -1,3 +1,8 @@
+---
+id: C1-B1
+guid: 617df64d-390a-4727-9140-7b884da10371
+---
+
 # B1 - Package declaration
 
 **Need:** Target source and a declaration of its release contents.

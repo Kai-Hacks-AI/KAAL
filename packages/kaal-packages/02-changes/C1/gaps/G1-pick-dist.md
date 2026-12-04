@@ -1,3 +1,8 @@
+---
+id: C1-G1
+guid: e929dd61-3132-42c0-ab2e-d73196985c88
+---
+
 # G1 - Pick produces dist
 
 **Current:** Pick writes the selected files into temporary `content/`.

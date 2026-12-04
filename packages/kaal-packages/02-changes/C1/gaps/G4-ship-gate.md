@@ -1,3 +1,8 @@
+---
+id: C1-G4
+guid: 36adc4ac-dc9c-411b-a3a0-991b2693fc72
+---
+
 # G4 - Ship gates delivery
 
 **Current:** The skill tells the agent when to stop. There is no verified delivery through the proposed interface.

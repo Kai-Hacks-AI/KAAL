@@ -1,3 +1,8 @@
+---
+id: C1-B4
+guid: 2dbd3bb3-8261-4c1b-8092-346bfa4f801a
+---
+
 # B4 - TypeScript emission
 
 **Need:** A repeatable source-to-JavaScript step for targets that declare TypeScript runtime sources.
