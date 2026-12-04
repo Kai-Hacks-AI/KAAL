@@ -13,7 +13,7 @@ The pre-DO eval baseline (4 Dec, Sonnet 5.5, frozen revisions) ran P1 to P5 agai
 - **G5** (finding F3): P3 reads only the bold body labels, so `status: not-started` in a block's frontmatter passes. REQ3 forbids it. Fix: P3 also rejects it. The sub-test and a `status` fixture are in P3.
 - **G6** (finding F4): P1 to P3 assert that kaal-plans' own reference exists, so they cannot score a consumer's package or an agent-written one. Fix: they score the target; only P5 and P6 check the own reference (REQ7, P7).
 
-- **G7** (cross-package eval, X1): a package with no gaps and no blocks is UNKNOWN, never GREEN. BOOTS, GUIDES and HOSTS passed P1 to P3 only because they have none. New REQ8 and Case P8.
+- **G7** (cross-package eval, X1): the readiness verdict of a plan with no gaps and no blocks is UNKNOWN, never ready or GREEN. BOOTS, GUIDES and HOSTS passed P1 to P3 only because they have none. New REQ8 and Case P8, which asks PLANS' own readiness script for the verdict on an empty fixture and expects UNKNOWN. P8 neither runs nor reads another Case: observing results is TESTS' job.
 - **Prerequisite shape** (cross-package eval, X3): the agreed shape of a prerequisite is planning content and PLANS owns it. P3 and G4 already state it (Need and From, no status, owner or solution). A supplier's existing `Met when` format is a specimen to consider, not a dependency; the supplier aligns as a consumer afterwards.
 
 ## The move
@@ -22,7 +22,7 @@ Target Cases in the solution: REQ6 with P6, REQ7 with P7, REQ8 with P8, and the 
 
 ## Status
 
-Open. G4 to G7 are kaal-plans' own and no block is added. No DO is authorized by this PLAN. All Cases are RED today: the reference does not exist (P5, P6), P3 does not flag `status`, and P1 to P3 assert the own reference (P7). Findings for other capabilities (CHANGES, TESTS, PACKAGES, BOOTS, GUIDES, HOSTS) are theirs; the reports are in the project evals folder.
+Open. G4 to G7 are kaal-plans' own and no block is added. No DO is authorized by this PLAN. G7 closes only with the readiness script, which is C1's, so it is not in the C2 DO: the DO takes G4 to G6, and P8 stays RED until C1. All Cases are RED today: the reference does not exist (P5, P6), P3 does not flag `status`, and P1 to P3 assert the own reference (P7), and the readiness script does not exist (P8). Findings for other capabilities (CHANGES, TESTS, PACKAGES, BOOTS, GUIDES, HOSTS) are theirs; the reports are in the project evals folder.
 
 ## Out of scope
 
