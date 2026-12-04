@@ -4,7 +4,7 @@ guid: 8d427c3d-5f48-4723-a68f-21dde0186af4
 verifies: [55df457c-8ee4-4ef5-a3ce-43e8500ef766]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the block is unmet: it checks exactly the block's "Met when".
+// The block is dumb; this Case is its evidence. RED while the need is unmet. It passes when: A reference that declares planning content exists in the repository outside kaal-changes, marked `declares: [planning-content]` in its frontmatter.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

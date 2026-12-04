@@ -28,7 +28,7 @@ The Cases are RED at this PLAN: the standard does not exist (G1). They run again
 Current truth: nothing (kaal-changes does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md and `references/change.md`, no scripts). This folder holds only the delta:
 
 - [gaps/](gaps/): G1 no container standard, G2 not shippable, G3 Skill not deployed or evaluated.
-- [blocks/](blocks/): B1 build to dist, B2 planning content, B3 installer, B4 eval method, each a need with its change-only Case beside it.
+- [blocks/](blocks/): B1 build to dist, B2 planning content, B3 installer, B4 eval method, each a dumb need (id, guid, need, role) with its change-only Case beside it; the Case verifies the block and is the evidence.
 
 ## Delivery order
 
@@ -36,7 +36,7 @@ The minimal container reference (`13-source/skill/references/change.md`, declari
 
 ## Status: BLOCKED
 
-The Change waits as a whole on B1 to B4 being GREEN. No solution and no owner is named.
+The Change waits as a whole on B1 to B4. A block holds no status: it is open while its Case (`verifies: [block guid]`) is RED, and that is derived from the Case's outcome, not written anywhere. No solution and no owner is named.
 
 ## Rehearsal
 

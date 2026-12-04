@@ -4,7 +4,7 @@ guid: 32887ca1-d73c-4fb4-91d2-f92be65c3973
 verifies: [d85042cb-8ceb-4ceb-820b-05976d49386c]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the block is unmet: it checks exactly the block's "Met when".
+// The block is dumb; this Case is its evidence. RED while the need is unmet. It passes when: The same commit builds `dist` with the same content digest, `dist` holds only compiled `.js` (no `.ts`), and it runs on Node >=24.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

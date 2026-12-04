@@ -1,7 +1,6 @@
 ---
 id: B1
 guid: d85042cb-8ceb-4ceb-820b-05976d49386c
-case: 32887ca1-d73c-4fb4-91d2-f92be65c3973
 ---
 
 # B1 - build to dist
@@ -10,8 +9,8 @@ case: 32887ca1-d73c-4fb4-91d2-f92be65c3973
 
 **Why:** The conformance Cases ship and run from `node_modules`, where Node does not strip types, so what ships must be compiled `.js` derived from source.
 
-**Met when:** The same commit builds `dist` with the same content digest, `dist` holds only compiled `.js` (no `.ts`), and it runs on Node >=24.
+**Role:** Builder
 
 **Blocks:** G2
 
-A need, not a solution. kaal-changes does not own it and names no owner; the agents of the capability that does place it.
+A need, not a solution, and nothing else: no status and no evidence. Its Case carries `verifies: [this guid]`, and whether the block is open is derived from that Case's outcome. kaal-changes does not own the need and names no owner; the agents of the capability that does place it.
