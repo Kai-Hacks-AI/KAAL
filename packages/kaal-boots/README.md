@@ -17,5 +17,5 @@ node node_modules/@kaihacksai/kaal-boots/skills/kaal-boots/scripts/kaal.mjs inst
 Run the supplier Case with Node 24 and npm.
 
 ```sh
-node --test packages/kaal-boots/11-requirements/test-cases/T1-install-and-discover.test.mjs
+node --test packages/kaal-boots/11-requirements/T1-install-and-discover.test.mjs
 ```
