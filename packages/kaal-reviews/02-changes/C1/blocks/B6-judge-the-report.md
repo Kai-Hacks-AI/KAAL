@@ -10,4 +10,4 @@ from: Judge
 
 **Why:** The report carries no verdict by design (REQ4).
 
-A block only declares the need. It carries no status and no evidence: its Case (`B6-judge-the-report.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.

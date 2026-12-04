@@ -10,4 +10,4 @@ from: Runtime
 
 **Why:** Arms A and B need an agent; kaal-reviews prepares its folder and environment (REQ3) but does not own an agent runtime.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B8-fresh-agent-session.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.

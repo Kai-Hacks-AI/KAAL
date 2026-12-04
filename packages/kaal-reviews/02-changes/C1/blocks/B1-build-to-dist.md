@@ -10,4 +10,4 @@ from: Builder
 
 **Why:** What ships must be compiled `.js` derived from source: Node does not strip types inside `node_modules`.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B1-build-to-dist.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.
