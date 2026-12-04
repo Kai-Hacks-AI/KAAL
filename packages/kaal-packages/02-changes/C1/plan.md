@@ -2,7 +2,7 @@
 
 ## Intent
 
-[Intent](10-intent/intent.md), [requirements](11-requirements/requirements.md) and [architecture](12-architecture/architecture.md) describe the target. PACKAGES owns delivery machinery. The capability supplying the package keeps ownership of its contents.
+[Intent](10-intent/intent.md), [requirements](../../11-requirements/requirements.md) and [architecture](12-architecture/architecture.md) describe the target. PACKAGES owns delivery machinery. The capability supplying the package keeps ownership of its contents.
 
 ## Current state and gaps
 
@@ -19,7 +19,7 @@ PACKAGES is on its collector. It has no published or promoted baseline on `main`
 
 ## Verified by
 
-The six cases in [requirements](11-requirements/requirements.md) define the evidence. T3 preserves existing behavior at the new handoff and T6 verifies independent installation. Results against the proposed contract are UNKNOWN at PLAN. The first rehearsal uses TESTS [#3807](https://github.com/Kai-Hacks-AI/KAAL/pull/3807) to exercise Pick and Pack after the package declares its release contents. Its observer tests remain a separate launch gate. Ship and Confirm use an authorized local trial destination.
+The six cases in [requirements](../../11-requirements/requirements.md) define the evidence. These cases verify the target and stay with the package requirements. C1 records the current-to-target comparisons. T3 preserves handoff rejection and T6 preserves independent installation. Results against the proposed contract are UNKNOWN at PLAN. The first rehearsal uses TESTS [#3807](https://github.com/Kai-Hacks-AI/KAAL/pull/3807) to exercise Pick and Pack after the package declares its release contents. Its observer tests remain a separate launch gate. Ship and Confirm use an authorized local trial destination.
 
 ## Scope
 
