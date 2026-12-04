@@ -6,7 +6,7 @@ PLANS' P8 read P3's test output to decide UNKNOWN, because no usable observer re
 
 ## The product model
 
-- A **Test Case (TC)** defines verification. It executes nothing, including another TC.
+- A **Test Case (TC)** defines verification. It exercises the capability it verifies, and it does not execute or read another TC.
 - The **Test Runner** executes Cases.
 - The **Observer** reports outcomes, as the versioned per-Case GREEN, RED or UNKNOWN JSON. That report is the interface a consumer reads.
 - A Case may verify several targets, all in its own folder (see Placement). The arrow points from the Case to the target only. Intent, requirements and architecture become their own packages later, so these contexts become package boundaries.
