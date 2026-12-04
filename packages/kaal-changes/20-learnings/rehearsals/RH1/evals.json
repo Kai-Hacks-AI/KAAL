@@ -1,0 +1,11 @@
+{
+  "id": "RH1",
+  "status": "definition only; blocked on B4",
+  "question": "What difference does the Skill make to how an agent places a Change?",
+  "arms": ["without-skill", "with-skill"],
+  "task": "Given a stated move from a package's current state to its intended state, place the Change in the package.",
+  "specimens": ["#3807", "#3808"],
+  "grade": "K1 to K3 run against the written package; record counts of GREEN, RED, UNKNOWN per arm",
+  "expectation": "none: the observed difference is the result, including no difference.",
+  "record": "runs/YYMMDD-NN/run.json with agent, model, runtime, digest"
+}
