@@ -3,6 +3,6 @@ id: REQ3
 guid: e64485ba-72a8-4268-a1fb-278ca587e105
 ---
 
-A prerequisite (a block) states a need, why it matters and when it is met. It holds no solution and names no owner. It links by guid the Case that is RED while the need is unmet and checks exactly "met when".
+A prerequisite (a block) is dumb: it declares only its id, its guid, the need and the role the need is placed on. It carries no status, no RED or GREEN, no evidence, no solution and no owner. The Case that provides the evidence verifies it by guid, and whether it is open is derived from that Case's outcome.
 
-**Verified by:** P3 on fixtures with a missing field, a named owner and a prerequisite without a Case.
+**Verified by:** P3 on fixtures with a missing need or role, a status or evidence field, a named owner and a prerequisite no Case verifies.

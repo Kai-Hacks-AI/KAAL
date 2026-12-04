@@ -9,7 +9,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 
 - [REQ1](REQ1.md) a gap states current and target and links its Case.
 - [REQ2](REQ2.md) that Case is RED on the current state, or labelled regression.
-- [REQ3](REQ3.md) a prerequisite states need, why and met-when, with its Case.
+- [REQ3](REQ3.md) a prerequisite only declares its need and role; its Case provides the evidence.
 - [NFR1](NFR1.md) declare planning content only.
 
 The conformance Cases P1 to P3 are in [test-cases/](test-cases/). They read the gaps and prerequisites of a package and check them against the planning standard.

@@ -4,7 +4,7 @@ guid: 62a05af8-fab5-4bc7-8d07-3eb497b68690
 verifies: [c99dd481-873f-4242-9a47-978af699f762]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the block is unmet: it checks exactly the block's "Met when".
+// RED while the need is unmet. Met when: An eval `RH<n>` (definition plus runs) can be run and its records kept under `20-learnings/rehearsals/`.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

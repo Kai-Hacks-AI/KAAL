@@ -71,13 +71,13 @@ export function p2(pkg = target): string[] {
     }));
 }
 
-/** P3: every prerequisite has need, why and met-when; it names no solution or owner; a Case verifies it. */
+/** P3: every prerequisite declares a need and the role it comes from, and no status, solution or owner; a Case verifies it. */
 export function p3(pkg = target): string[] {
   const els = elements(pkg);
   return els.filter((e) => e.kind === 'block').flatMap((b) => {
     const out: string[] = [];
-    for (const f of ['Need', 'Why', 'Met when']) if (!new RegExp(`^\\*\\*${f}:\\*\\*\\s*\\S`, 'm').test(b.body)) out.push(`${b.rel}: missing **${f}:**`);
-    for (const f of ['Solution', 'Owner', 'Owned by', 'How', 'Assignee']) if (new RegExp(`^\\*\\*${f}:\\*\\*`, 'mi').test(b.body)) out.push(`${b.rel}: names **${f}:** (a prerequisite is a need, not a solution)`);
+    for (const f of ['Need', 'From']) if (!new RegExp(`^\\*\\*${f}:\\*\\*\\s*\\S`, 'm').test(b.body)) out.push(`${b.rel}: missing **${f}:**`);
+    for (const f of ['Solution', 'Owner', 'Owned by', 'How', 'Assignee', 'Status', 'Evidence', 'Met when']) if (new RegExp(`^\\*\\*${f}:\\*\\*`, 'mi').test(b.body)) out.push(`${b.rel}: names **${f}:** (a prerequisite only declares a need; its Case carries the evidence)`);
     if (!els.some((c) => isCase(c) && list(c.meta.verifies).includes(String(b.meta.guid)))) out.push(`${b.rel}: no Case verifies this prerequisite`);
     return out;
   });

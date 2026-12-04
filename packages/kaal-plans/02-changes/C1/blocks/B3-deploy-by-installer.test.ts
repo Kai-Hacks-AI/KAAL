@@ -4,7 +4,7 @@ guid: 1f68c4d1-2b52-4a91-bf67-948429ed5e93
 verifies: [0a0326e3-33a1-473c-aebc-ddb7546f3046]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the block is unmet: it checks exactly the block's "Met when".
+// RED while the need is unmet. Met when: A consumer gets the shipped Skill deployed and reachable from its agent instructions, with no kaal-plans-specific installer code.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

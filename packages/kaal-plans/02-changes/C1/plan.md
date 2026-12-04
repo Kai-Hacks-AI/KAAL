@@ -17,7 +17,7 @@ rc0 is the smallest content that can challenge whether kaal-tests (and the other
 | --- | --- | --- |
 | P1 | every gap links by guid a Case that resolves it | #3808: gaps point at prose, not at a Case |
 | P2 | that Case is RED on the current state, or the gap says `regression: true` | #3808: a gap whose Case was already GREEN |
-| P3 | every prerequisite has need, why, met-when, no solution, no owner, and a Case that verifies it | #3807, #3808: blocks mixed need and solution |
+| P3 | every prerequisite declares a need and its role, no status, solution or owner, and a Case verifies it | #3807, #3808: blocks mixed need and solution |
 
 The Cases are RED at this PLAN: the standard they check does not exist (G1). They run against `KAAL_PLANS_TARGET`, a package directory, by default kaal-plans itself. Structural findings (placement of Change content, Case lifetime, element identity) are not checked here; they are stated as a need, B2.
 
@@ -26,7 +26,7 @@ The Cases are RED at this PLAN: the standard they check does not exist (G1). The
 Current truth: nothing (kaal-plans does not exist on main). Intended truth: the package folders [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with its [test-cases](../../11-requirements/test-cases/), [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md and `references/plan.md`, no scripts). This folder holds only the delta:
 
 - [gaps/](gaps/): G1 no planning standard, G2 not shippable, G3 Skill not deployed or evaluated. Each links its RED Case(s) by guid.
-- [blocks/](blocks/): B1 build to dist, B2 change container and element identity, B3 installer, B4 eval method, each stated as a need, with its change-only Case beside it (same form as kaal-tests).
+- [blocks/](blocks/): B1 build to dist, B2 change container and element identity, B3 installer, B4 eval method, each a dumb declaration of a need and its role, with its change-only Case beside it. The Case provides the evidence; whether a block is open is derived from its outcome (same form as kaal-tests).
 
 ## Status: BLOCKED
 

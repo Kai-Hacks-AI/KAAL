@@ -4,7 +4,7 @@ guid: e0710d54-ad2a-4cec-870b-c181ce29104e
 verifies: [8d7bbe92-acec-4e69-b3fd-21dfa9ad345c]
 ---*/
 // Change-only Case of C1: it dies with the Change. The owner of the need may adopt or replace it.
-// RED while the block is unmet: it checks exactly the block's "Met when".
+// RED while the need is unmet. Met when: A reference that declares the Change container exists in the repository outside kaal-plans, marked `declares: [change-container, element-identity, case-placement]` in its frontmatter, and kaal-plans' Cases locate gaps and prerequisites through it instead of the interim assumption in their fixture.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
