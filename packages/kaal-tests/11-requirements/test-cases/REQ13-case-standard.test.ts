@@ -60,19 +60,26 @@ test('good Cases are not flagged, each bad Case is flagged with its rule', () =>
 });
 
 // PACKAGES block C4-B1: the scan also reports the structure of a package tree, as facts.
-test('the scan reports Cases without verifies, unresolved guids, targets without id or guid, and unverified targets', () => {
+test('the scan reports Cases without verifies, unresolved guids, targets without id or guid, and unverified targets, resolving guids across packages', () => {
   const root = mkdtempSync(join(tmpdir(), 'kaal-tests-conf-'));
   const put = (path: string, text: string) => { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), text); };
   const REQ1 = 'aaaaaaaa-0000-4000-8000-0000000000a1';
-  put('11-requirements/REQ1.md', `---\nid: REQ1\nguid: ${REQ1}\n---\n`);
-  put('11-requirements/REQ2.md', `---\nid: REQ2\nguid: aaaaaaaa-0000-4000-8000-0000000000a2\n---\n`);
-  put('11-requirements/REQ3.md', `---\nid: REQ3\n---\n`);
-  put('11-requirements/test-cases/ok.test.mjs', front('TC1', 'cccccccc-0000-4000-8000-0000000000a1', REQ1) + body);
-  put('11-requirements/test-cases/no-verifies.test.mjs', `/*---\nid: TC2\nguid: cccccccc-0000-4000-8000-0000000000a2\n---*/\n` + body);
-  put('11-requirements/test-cases/dangling.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-0000000000a3', 'ffffffff-0000-4000-8000-0000000000ff') + body);
+  put('packages/pkg/11-requirements/REQ1.md', `---\nid: REQ1\nguid: ${REQ1}\n---\n`);
+  put('packages/pkg/11-requirements/REQ2.md', `---\nid: REQ2\nguid: aaaaaaaa-0000-4000-8000-0000000000a2\n---\n`);
+  put('packages/pkg/11-requirements/REQ3.md', `---\nid: REQ3\n---\n`);
+  put('packages/pkg/11-requirements/test-cases/ok.test.mjs', front('TC1', 'cccccccc-0000-4000-8000-0000000000a1', REQ1) + body);
+  put('packages/pkg/11-requirements/test-cases/no-verifies.test.mjs', `/*---\nid: TC2\nguid: cccccccc-0000-4000-8000-0000000000a2\n---*/\n` + body);
+  put('packages/pkg/11-requirements/test-cases/dangling.test.mjs', front('TC3', 'cccccccc-0000-4000-8000-0000000000a3', 'ffffffff-0000-4000-8000-0000000000ff') + body);
+  // Cross-package resolution: guids resolve, and Cases are found, across every package of the tree, not only the scanned one.
+  const EXT = 'eeeeeeee-0000-4000-8000-0000000000e1';
+  const MINE = 'eeeeeeee-0000-4000-8000-0000000000e2';
+  put('packages/other/02-changes/C1/blocks/B1.md', `---\nid: B1\nguid: ${EXT}\n---\n`);
+  put('packages/pkg/02-changes/C1/blocks/B9.md', `---\nid: B9\nguid: ${MINE}\n---\n`);
+  put('packages/pkg/11-requirements/test-cases/external.test.mjs', front('TC4', 'cccccccc-0000-4000-8000-0000000000a4', EXT) + body);
+  put('packages/other/11-requirements/test-cases/supplier.test.mjs', front('TC9', 'cccccccc-0000-4000-8000-0000000000a9', MINE) + body);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [bin(), 'check-test-cases', root], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [bin(), 'check-test-cases', join(root, 'packages', 'pkg')], { encoding: 'utf8', env });
   let out: any;
   try { out = JSON.parse(r.stdout); } catch { out = undefined; }
   assert.ok(out, 'a scan is printed');
