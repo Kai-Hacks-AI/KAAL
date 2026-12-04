@@ -36,11 +36,11 @@ The Change waits as a whole on B1 to B4 being GREEN. kaal-plans names no solutio
 
 ## Rehearsal
 
-[RH1](../../20-learnings/rehearsals/RH1/evals.json) (definition only): with and without the Skill, an agent writes the planning content for a given gap, checked against P1 to P4. The result is the observed difference, including no difference. The unguided agent is not required to fail. B4 must be met before it runs.
+[RH1](../../20-learnings/rehearsals/RH1/evals.json) (definition only): with and without the Skill, an agent writes the planning content for a given gap, checked against P1 to P5. The result is the observed difference, including no difference. The unguided agent is not required to fail. B4 must be met before it runs.
 
 ## How kaal-plans and the others meet
 
-By data, never by import. TESTS runs P1 to P4 and reports what it saw (GREEN, RED or UNKNOWN per Case, with the trace of which Case verifies which element). The plans script reads the same results and judges whether the plan is ready; whether a Change is done or authorized is for others. kaal-changes declares the container that P1 to P4 read through. A consumer with only one of them still works.
+By data, never by import. TESTS runs P1 to P5 and reports what it saw (GREEN, RED or UNKNOWN per Case, with the trace of which Case verifies which element). The plans script reads the same results and judges whether the plan is ready; whether a Change is done or authorized is for others. kaal-changes declares the container that P1 to P5 read through. A consumer with only one of them still works.
 
 ## How P1 to P3 read against the specimens today
 

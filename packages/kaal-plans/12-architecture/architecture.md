@@ -9,10 +9,10 @@ guid: 21e8f15a-63bd-4e25-975b-86e59e7ca72d
 
 Each is a file in [components/](components/), with `id` and `guid`.
 
-- **guide** is the Skill: how an agent writes planning content (REQ1 to REQ4).
-- **reference** is `references/plan.md`: the planning standard, in one page (REQ1 to REQ4, NFR1).
+- **guide** is the Skill: how an agent writes planning content (REQ1 to REQ5).
+- **reference** is `references/plan.md`: the planning standard, in one page (REQ1 to REQ5, NFR1).
 - **script** is `kaal-plans ready <change-dir> --results <results.json>`: it reads the Change and the results, and gives a readiness verdict (ready or not ready) with the structure and each block's Case outcome as reasons. UNKNOWN is never ready. Exit 0 ready, 1 not ready, 2 the tool failed. It writes no status (REQ4, NFR1).
-- **conformance** is the Cases P1 to P4 with their shared fixture: they check a package's gaps and prerequisites against the reference (REQ1 to REQ4).
+- **conformance** is the Cases P1 to P5 with their shared fixture: they check a package's gaps and prerequisites against the reference (REQ1 to REQ5).
 
 ## Dependencies (named, hard)
 

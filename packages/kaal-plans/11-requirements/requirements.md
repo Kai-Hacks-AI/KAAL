@@ -11,6 +11,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ2](REQ2.md) the change Case of an open gap is RED on the current state.
 - [REQ3](REQ3.md) a prerequisite only declares its need and role; its Case provides the evidence.
 - [REQ4](REQ4.md) a script judges whether a plan is ready (ready or not ready), UNKNOWN is never ready.
+- [REQ5](REQ5.md) the planning reference exists and declares planning-content.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
-The conformance Cases P1 to P4 are in [test-cases/](test-cases/). They read the gaps and prerequisites of a package and check them against the planning standard.
+The conformance Cases P1 to P5 are in [test-cases/](test-cases/). They read the gaps and prerequisites of a package and check them against the planning standard.

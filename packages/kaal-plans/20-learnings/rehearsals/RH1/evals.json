@@ -5,7 +5,7 @@
   "arms": ["without-skill", "with-skill"],
   "task": "Given a stated gap between a package's current state and its intended state, write its planning content: the gap, its prerequisites and the proposed verification.",
   "specimens": ["#3807", "#3808"],
-  "grade": "P1 to P4 run against the written package; record counts of GREEN, RED, UNKNOWN per arm",
+  "grade": "P1 to P5 run against the written package; record counts of GREEN, RED, UNKNOWN per arm",
   "expectation": "none: the observed difference is the result, including no difference. The unguided arm is not required to fail.",
   "record": "runs/YYMMDD-NN/run.json with agent, model, runtime, digest"
 }
