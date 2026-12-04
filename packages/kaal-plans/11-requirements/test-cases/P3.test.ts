@@ -18,7 +18,7 @@ test('P3: a block with status in its frontmatter is rejected', () => {
   assert.notDeepEqual(p3(fixture), [], 'status in the frontmatter of a block is flagged');
 });
 
-test('P3: a block verified through verifiedBy is accepted', () => {
+test('P3: a block that lists its own Cases (verifiedBy) is rejected', () => {
   const fixture = join(import.meta.dirname, 'fixtures', 'verifiedby');
-  assert.deepEqual(p3(fixture), [], 'a Case listed in verifiedBy verifies the block');
+  assert.notDeepEqual(p3(fixture), [], 'a block knows nothing about Cases: verifiedBy in its frontmatter is flagged');
 });
