@@ -1,10 +1,10 @@
 ---
-id: L1
+id: RV1
 guid: cbe39aa7-12cf-4e0b-b467-098294857c94
 status: observed
 ---
 
-# L1 - plans age without being implemented
+# RV1 - plans age without being implemented
 
 **What happened:** An accepted plan can sit on main while other capabilities evolve. Its gaps can be resolved elsewhere in the meantime, so the Cases that were RED when the plan was accepted can turn GREEN without the plan's own DO ever starting.
 
