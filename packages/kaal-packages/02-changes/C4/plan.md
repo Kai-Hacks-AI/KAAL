@@ -13,6 +13,7 @@ The Owner decided the Case standard on 2026-12-04 ([TESTS #3860](https://github.
 | Markdown Cases | T1 to T6 `.md` describe the Cases and have no frontmatter. T1 to T3 and T6 are executed by their `.test.mjs`. T4 and T5 have no executable. | The `.test.mjs` is the Case. The `.md` descriptions of executed Cases are removed. T4 and T5 stay as the described, not yet executable Cases for REQ4 and REQ5, with `id`, `guid` and `verifies`, and report UNKNOWN until Ship and Confirm supply a body. |
 | Reads another Case's output | The T2 description says "Pack from the output of T1". | T2 produces its own Pick input through the shared fixture and names no other Case. The `.test.mjs` already does this. The prose is corrected. |
 | Stored reverse links | The `Verifier` column in `requirements.md`, the T8 link in `req7.md` and the "RED case" lines in the gaps. | Removed. Requirements and gaps state the need only. TESTS computes the Case list from `verifies`. |
+| Case placement | Requirement Cases sit in `11-requirements/test-cases/`, away from their requirements. | Each sits beside its requirement file, ids and guids unchanged. |
 | `publishing-config.test.mjs` | A test file without frontmatter. | Either declare `verifies` for the requirement it checks, or state that it is not a Case. |
 
 ## Gaps, block and Cases
@@ -27,6 +28,11 @@ Identities are fixed now. The solution Case [T9](../../11-requirements/test-case
 ## Verification
 
 Verification goes through the TESTS contract, not a PACKAGES script and not the eval scan. On `main` TESTS only runs one test file. TESTS agreed the contract in [TESTS #3872](https://github.com/Kai-Hacks-AI/KAAL/pull/3872): the report `{ "schema": "kaal-tests/check-test-cases@1", "violations": [ { "file", "rule" } ] }`, facts only, with the rules runs-another-case, reads-case-output, stored-reverse-link, case-without-verifies, unresolved-verifies, target-without-id-or-guid and unverified-target. Its Case TC47 (`f17b2300-d84b-4e31-8571-d8d4a66bf356`) is the TESTS supplier Case and does not list B1. The PACKAGES change Case `T-B1` verifies only B1: it is given the TESTS Observer report of TC47 as input, runs and reads no Case, and a missing report is UNKNOWN. B1 is met when that report shows TC47 GREEN on `main`, and stays unresolved until then. A Case stays in one context and does not reach into another package. T9 verifies only REQ8, each gap Case only its gap, and each Case sits beside its target. T9 and the gap Cases read only the TESTS report. T1 to T3, T6, T7 and T8 stay GREEN. The DO may run the eval scan as a manual check and records it as such.
+
+## Placement and interface (Owner rulings, 2026-12-04)
+
+- **Beside the target.** Test Cases sit next to what they test, and TESTS [#3872](https://github.com/Kai-Hacks-AI/KAAL/pull/3872) adds the `case-not-beside-target` rule. The folder `11-requirements/test-cases/` therefore no longer conforms. The DO moves the requirement Cases (T1 to T9, TC-style files included) beside their requirement files, with `id` and `guid` unchanged, and moves their fixtures beside them. The gap and block change Cases already sit beside their targets.
+- **Public interface only.** A requirement Case tests the What only through the package's public interface (the installed `kaal-packages` command and its documented outputs), never through internals, so it stays stable when the architecture changes. The DO checks each existing Case against this and reports any that reach into internals as findings.
 
 ## Scope
 
