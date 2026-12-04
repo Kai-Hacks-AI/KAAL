@@ -60,6 +60,16 @@ Dry probe (the checks without the standard-exists step), against #3807, #3808 an
 
 Findings, not verdicts. K1 and K2 caught nothing in either specimen, so they are unproven (UNKNOWN is not GREEN). Both specimens place intent, requirements and architecture inside the Change, whereas the container here puts them in the solution folders and the Change holds only the delta; K1 does not yet see that, a candidate for DO.
 
+## Amendment 1: shipped layout, build and the last two target Cases
+
+The DO found three things in this PLAN (all read from main 9ee71e4), so the DO waits on this amendment.
+
+- **Skill layout.** BOOTS installs from `node_modules/<package>/skills/<name>/SKILL.md` and copies only that folder. The Skill therefore ships as `skills/kaal-changes/SKILL.md` with `skills/kaal-changes/references/change.md` inside it. REQ5 and K4 now name that path; the DO moves the reference there (K4 is RED until it does). K1 to K3 keep their current path until the DO, so current testing stays GREEN. The authored source stays TypeScript under `11-requirements/test-cases` (Cases) only; the Skill is plain Markdown and is not built.
+- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs `@types/node` as a dev dependency, and PACKAGES must supply it (a need on PACKAGES, stated in the PR, not a block here). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
+- **Target Cases.** G2 (NFR1) and G3 (INT1) had no target Case, so they could not close. [K6](../../11-requirements/test-cases/K6.test.ts) verifies NFR1 (no verdict field, no import leaves the package). [K7](../../11-requirements/test-cases/K7.test.ts) verifies INT1 structurally (the Skill is deployable and the package ships it). The eval itself, RH1, is evidence read by an Observer, not by a Case.
+
+K4, K6 and K7 are RED at this amendment. That is the expected RED.
+
 ## Out of scope
 
 What a gap or prerequisite states (kaal-plans); lifecycle and continuity across plan, do, check and act (later, on a finding); publishing to npmjs; rulesets; the Skill and build themselves (DO); a verdict of any kind; migrating other packages' Changes.
