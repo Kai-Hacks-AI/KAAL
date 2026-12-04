@@ -10,6 +10,6 @@ from: Installer
 
 **Why:** kaal-tests ships a skill; placing it where an agent finds it is not its job.
 
-**The need, stated precisely:** A consumer gets the shipped skill deployed and reachable from its agent instructions with no kaal-tests-specific installer code.
+**The need, stated precisely:** For any package that ships a skill, a consumer gets the skill deployed and reachable from its agent instructions by generic installer code that is specific to no package. The supplier shows it on its own fixture, not on kaal-tests.
 
 A block only declares the need. It carries no status and no evidence: its Case (`B3-deploy-by-installer.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.

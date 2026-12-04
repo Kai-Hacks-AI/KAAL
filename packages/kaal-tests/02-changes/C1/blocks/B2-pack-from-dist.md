@@ -10,6 +10,6 @@ from: Packer
 
 **Why:** The bytes consumers receive must be identifiable and reproducible.
 
-**The need, stated precisely:** A tarball is packed from `dist`; its integrity and the tool revision are recorded.
+**The need, stated precisely:** For any package that declares one, a tarball is packed from its `dist`; its integrity and the packing tool's revision are recorded. The supplier shows it on its own fixture, not on kaal-tests.
 
 A block only declares the need. It carries no status and no evidence: its Case (`B2-pack-from-dist.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.

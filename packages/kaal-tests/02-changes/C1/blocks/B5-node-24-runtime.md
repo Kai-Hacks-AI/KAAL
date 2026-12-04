@@ -10,6 +10,6 @@ from: Runtime provider
 
 **Why:** The supplier dependency; the event shapes were observed on Node 22 only.
 
-**The need, stated precisely:** Fixture runs on Node >=24 are recorded.
+**The need, stated precisely:** The supplier's own fixture runs on Node >=24 are recorded with their `node --version`, not kaal-tests' runs.
 
 A block only declares the need. It carries no status and no evidence: its Case (`B5-node-24-runtime.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
