@@ -9,7 +9,11 @@ Owner ruling of 2026-12-04: a requirement Case tests the What only through the p
 | Gap | Current | Target |
 | --- | --- | --- |
 | [G1](gaps/G1-installed-compiler-read.md) | The standalone-installation Case (NFR1) reads the installed package's `node_modules/typescript` to see which compiler version came with it. | It reads the compiler identity PACKAGES records in a Pick receipt, which REQ7 already requires, and it lists only what an installation leaves for the consumer. |
-| [G2](gaps/G2-installed-tool-edited.md) | The declared-build Case (REQ7) edits `node_modules/typescript` inside the installed package to simulate a missing or mismatched compiler. | It installs a variant of the PACKAGES tarball whose bundled compiler is missing or another version, as a consumer would install any tarball, and runs the same command. |
+| [G2](gaps/G2-installed-tool-edited.md) | The declared-build Case (REQ7) edits `node_modules/typescript` inside the installed package to simulate a missing or mismatched compiler. | It supplies the invalid compiler through a public Pick input, `--compiler <directory>`, and runs the installed command. It does not open or rewrite the tarball or the installation. |
+
+## Amendment (2026-12-04, CPO hold on #3892)
+
+The first G2 target had the Case rewrite the PACKAGES tarball before installing it. That depends on the package layout one step earlier, so it is replaced. PACKAGES gets one narrow public input: `kaal-packages pick <package-dir> --compiler <directory>` names a directory that holds a TypeScript compiler package. Pick verifies it against the pin and uses it in place of the bundled compiler, so a consumer can only ever supply a compiler that matches the pin, and a Case can supply a deliberately wrong one. The same input serves the Node typings negative Case of C6 later, by the same rule. The input and its refusal messages are documented in the Skill and REQ7 is amended to state it. No other Pick or Pack behavior changes.
 
 ## Verification
 
