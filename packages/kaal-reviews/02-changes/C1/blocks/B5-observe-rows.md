@@ -10,4 +10,4 @@ from: Observer
 
 **Why:** kaal-reviews must report observations, not make them (NFR1).
 
-A block only declares the need: no status, no evidence, no `verifiedBy`, and it executes nothing. Which Case verifies it is shown from the Case side: a Case lists this block's guid in its `verifies`. The need is met when such a Case is GREEN on main as the Observer reports it; with none, or with no report, it is open (UNKNOWN, never met). kaal-reviews names no solution and no owner.
+A block only declares the need: no status, no evidence, no `verifiedBy`, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner.
