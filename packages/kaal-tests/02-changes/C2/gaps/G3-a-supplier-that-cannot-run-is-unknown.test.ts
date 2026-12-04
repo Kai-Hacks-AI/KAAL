@@ -26,7 +26,12 @@ function supplierTree(body: string, manifest: object, installed?: string[]): str
   writeFileSync(join(root, 'packages', 'kaal-packages', 'package.json'), JSON.stringify(manifest));
   writeFileSync(join(dir, 'T8.test.mjs'), `/*---\nid: T8\nguid: ${guid}\nverifies: []\n---*/\nimport {test} from 'node:test';import a from 'node:assert/strict';\n${body}\n`);
   if (installed) mkdirSync(join(root, 'packages', 'kaal-packages', 'node_modules'), { recursive: true });
-  for (const name of installed ?? []) mkdirSync(join(root, 'packages', 'kaal-packages', 'node_modules', name), { recursive: true });
+  for (const name of installed ?? []) {
+    // A name ending in '+' is installed (its folder holds a package.json); without it the folder is empty.
+    const folder = join(root, 'packages', 'kaal-packages', 'node_modules', name.replace(/\+$/, ''));
+    mkdirSync(folder, { recursive: true });
+    if (name.endsWith('+')) writeFileSync(join(folder, 'package.json'), '{}');
+  }
   return root;
 }
 
@@ -48,10 +53,10 @@ test('G3: the block Case is GREEN, RED, or UNKNOWN (never a pass) when the suppl
   const unknown = observe(supplierTree(pass, { dependencies: { typescript: '5.9.3' } }));
   assert.deepEqual([unknown.pass, unknown.fail, unknown.skipped], [0, 0, 1], 'dependencies declared but not installed: UNKNOWN, skipped, not a pass and not RED');
   const deps = { dependencies: { typescript: '5.9.3' } };
-  for (const installed of [[], ['unrelated']]) {
+  for (const installed of [[], ['unrelated+'], ['typescript']]) {
     const empty = observe(supplierTree(fail, deps, installed));
-    assert.deepEqual([empty.pass, empty.fail, empty.skipped], [0, 0, 1], `an empty or unrelated node_modules (${installed.length} entries) does not make the dependency available: UNKNOWN, never RED`);
+    assert.deepEqual([empty.pass, empty.fail, empty.skipped], [0, 0, 1], `an empty or unrelated node_modules (${installed.join() || 'none'}) does not make the dependency available: UNKNOWN, never RED`);
   }
-  const ready = observe(supplierTree(fail, deps, ['typescript']));
+  const ready = observe(supplierTree(fail, deps, ['typescript+']));
   assert.equal(ready.fail, 1, 'the declared dependency is installed, so a failed assertion in the runnable Case stays RED');
 });
