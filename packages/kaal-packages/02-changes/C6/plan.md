@@ -14,7 +14,7 @@ New requirement [REQ9](../../11-requirements/req9.md) carries this. `@types/node
 
 ## Verification
 
-The enduring Case [T10](../../11-requirements/T10-node-typings-supplied.md) verifies REQ9. It is described now and made executable in the DO. Its fixture declares a build that imports `node:fs` and uses `process`, installs the PACKAGES tarball offline into a consumer that has no `@types/node`, runs Pick through the installed command, and expects emitted JavaScript that runs, with the typings version in the receipt. The change Case beside G1 tests the delta directly through the installed command on the same kind of fixture, with no shim, and runs and reads no other Case. T8 and the other Cases stay GREEN. No file stores a status.
+The enduring Case [T10](../../11-requirements/T10-node-typings-supplied.md) verifies REQ9. It is described now and made executable in the DO. Its fixture declares a build that imports `node:fs` and uses `process`, installs the PACKAGES tarball offline into a consumer that has no `@types/node`, runs Pick through the installed command, and expects emitted JavaScript that runs, with the typings version in the receipt. A second fixture with the bundled declarations missing or another version expects no successful receipt. The change Case beside G1 tests the delta directly through the installed command on the same kind of fixture, with no shim, and runs and reads no other Case. T8 and the other Cases stay GREEN. No file stores a status.
 
 ## Scope
 
