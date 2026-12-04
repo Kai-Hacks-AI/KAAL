@@ -11,6 +11,6 @@ import { test } from 'node:test';
 import { p3, standard, target } from './conformance.ts';
 
 test('P3: every block has need, why and met-when, no solution, no owner, and a Case that verifies it', () => {
-  assert.ok(existsSync(standard), 'the Change standard exists: 13-source/skill/references/change.md');
+  assert.ok(existsSync(standard), 'the planning standard exists: 13-source/skill/references/plan.md');
   assert.deepEqual(p3(), [], `${target} conforms`);
 });

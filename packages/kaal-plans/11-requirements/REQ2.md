@@ -1,8 +1,8 @@
 ---
 id: REQ2
-guid: af4a1470-50ea-4cbb-8f22-44ad08e7dd06
+guid: 24e2ef02-abd4-4cf8-aac4-7a5841f80950
 ---
 
-A gap states the current state and the target, and links by guid the Case that closes it. That Case is RED against the current state, or the gap says it is a regression Case.
+The Case that closes a gap is RED against the current state, or the gap says it is a regression Case. A gap never links a Case that is already GREEN without saying so.
 
-**Verified by:** P1 and P2 on fixtures with an unlinked gap and with a GREEN, unlabelled Case.
+**Verified by:** P2 on a fixture with a GREEN, unlabelled Case.

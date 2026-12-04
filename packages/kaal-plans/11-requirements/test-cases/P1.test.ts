@@ -11,6 +11,6 @@ import { test } from 'node:test';
 import { p1, standard, target } from './conformance.ts';
 
 test('P1: every gap links by guid a Case that resolves it', () => {
-  assert.ok(existsSync(standard), 'the Change standard exists: 13-source/skill/references/change.md');
+  assert.ok(existsSync(standard), 'the planning standard exists: 13-source/skill/references/plan.md');
   assert.deepEqual(p1(), [], `${target} conforms`);
 });

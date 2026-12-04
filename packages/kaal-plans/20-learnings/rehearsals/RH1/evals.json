@@ -1,10 +1,11 @@
 {
   "id": "RH1",
   "status": "definition only; blocked on B4",
-  "question": "Does the Skill make an agent write a Change that conforms to the standard?",
+  "question": "What difference does the Skill make to the planning content an agent writes?",
   "arms": ["without-skill", "with-skill"],
-  "task": "Given a stated gap between a package's current state and its intended state, write the Change in 02-changes/C1.",
+  "task": "Given a stated gap between a package's current state and its intended state, write its planning content: the gap, its prerequisites and the proposed verification.",
   "specimens": ["#3807", "#3808"],
-  "grade": "P1 to P6 run against the written package; record counts of GREEN, RED, UNKNOWN per arm",
+  "grade": "P1 to P3 run against the written package; record counts of GREEN, RED, UNKNOWN per arm",
+  "expectation": "none: the observed difference is the result, including no difference. The unguided arm is not required to fail.",
   "record": "runs/YYMMDD-NN/run.json with agent, model, runtime, digest"
 }

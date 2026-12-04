@@ -1,8 +1,8 @@
 ---
 id: REQ1
-guid: 393573ea-f2c0-44af-9a55-bdf3210b76c6
+guid: af4a1470-50ea-4cbb-8f22-44ad08e7dd06
 ---
 
-A Change is a folder `02-changes/C<n>/` holding `plan.md`, `gaps/` and `blocks/`, and nothing else of the package's truth.
+A gap states the current state and the target, and links by guid the Case that closes it.
 
-**Verified by:** P4 on a fixture with Change content outside `02-changes`.
+**Verified by:** P1 on fixtures with an unlinked gap and a link to no Case.
