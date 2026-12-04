@@ -8,7 +8,7 @@ Flat on purpose: they say what must hold, not which component holds it. `12-arch
 | REQ2 | Each observed test is GREEN, RED or UNKNOWN. RED means a failed assertion and nothing else. | Fixtures: assertion fail is RED; thrown error, skip, todo and timeout are UNKNOWN. |
 | REQ3 | An incomplete run is never RED and never a pass. | Fixtures: load failure, crash, empty and early exit report `complete: false` with no RED and no invented test. |
 | REQ4 | Any ordinary test file works, with no KAAL markup in it. | The same fixtures are plain `node:test` files with no KAAL import or comment. |
-| REQ5 | The agent is guided: it reads the observation correctly, and UNKNOWN or incomplete is never taken as a pass. | An eval of the Skill, with and without it (waits on P3 and P4). |
+| REQ5 | The agent is guided: it reads the observation correctly, and UNKNOWN or incomplete is never taken as a pass. | An eval of the Skill, with and without it. |
 | NFR1 | Observe only: no verdict, no enforcement, no Git or GitHub. | Review of the report fields; no verdict field exists. |
 | NFR2 | The report shape is versioned. | Output carries a `schema` value; a Case pins its fields. |
 | NFR3 | Nothing depends on kaal-tests, and it depends on no other KAAL package. | `package.json` has no `main`, `exports` or KAAL dependency. |

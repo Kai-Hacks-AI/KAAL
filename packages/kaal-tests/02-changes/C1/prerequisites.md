@@ -10,4 +10,4 @@ kaal-tests owns the observer, reporter and guide. It cannot succeed without the 
 | P4 | A method to evaluate a Skill with and without it, recording agent, model, runtime and digest. | REQ5 is a claim about agent behaviour and can only be verified by observing agents. | An eval of `RH<n>` (definition plus runs) can be run and its records kept under `20-learnings/rehearsals/`. | REQ5 and the intent's verification. |
 | P5 | A runtime with Node >=24 where runs are recorded with their `node --version`. | The supplier dependency; the event shapes were observed on Node 22 only. | Fixture runs on Node >=24 are recorded. | Claiming REQ1 to REQ4 and NFR4 hold on the supported runtime. |
 
-Until the needs are met this Change is blocked and nothing is built. REQ5 and the intent stay UNKNOWN until P3 and P4 are met.
+Until the needs are met this Change is blocked and nothing is built. REQ5 and the intent's verification stay UNKNOWN until P3 and P4 are met, and the observations are recorded as seen on the runtime that ran them until P5 is met.

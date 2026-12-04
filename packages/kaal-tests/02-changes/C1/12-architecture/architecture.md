@@ -10,7 +10,7 @@
 
 ## Dependencies (named)
 
-- Supplier: Node >=24 (the runtime that provides the test events). Not yet proven on 24 (see P5).
+- Supplier: Node >=24 (the runtime that provides the test events).
 - Consumer: none. CONTROLS or any other capability composes with kaal-tests only by taking its JSON, never by importing it.
 
 ## Interfaces (by role, not named)

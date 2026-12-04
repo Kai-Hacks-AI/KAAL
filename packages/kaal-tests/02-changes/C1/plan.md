@@ -20,6 +20,8 @@ packages/kaal-tests/
 
 ## What this Change contains
 
+The three folders below describe kaal-tests cleanly as it is after the Change, with no change talk in them. This file and the prerequisites say how to get there from main and what unlocks it.
+
 - [10-intent](10-intent/intent.md)
 - [11-requirements](11-requirements/requirements.md): REQ1 to REQ5 and NFR1 to NFR5, flat and architecture-agnostic
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
