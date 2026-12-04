@@ -9,3 +9,19 @@ Pick qualifies the selected contents of one source package.
 - Skill eval cases and fixtures under `skills/<skill>/evals/` and retained run evidence under `20-learning/rehearsal/` stay outside the tarball.
 
 A successful Pick creates a fresh `dist/` containing the selected release files at their intended package paths. The sibling `pick.json` receipt records those paths, per-file integrity and the content digest. The digest covers the sorted paths and file digests. Pack checks the selected paths and bytes against the receipt before building the tarball.
+
+## Declared TypeScript build
+
+A package may declare a TypeScript build in its manifest:
+
+```json
+{
+  "kaalBuild": {
+    "compiler": { "name": "typescript", "version": "5.9.3" },
+    "project": "tsconfig.json",
+    "output": "runtime"
+  }
+}
+```
+
+The project's configuration selects its source inputs. Declare the emitted paths in the manifest's release contents and executable entries. Provide the exact compiler as an installed local dependency of the source package before Pick. Pick uses a fresh workspace, checks and records the compiler name and version, and qualifies the emitted JavaScript with the other selected release files. A failed build leaves no successful receipt. A package without a build declaration uses the existing copy behavior.
