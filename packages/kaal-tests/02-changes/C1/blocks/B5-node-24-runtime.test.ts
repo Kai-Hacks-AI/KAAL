@@ -9,6 +9,6 @@ import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
 // The supplier runs its own fixture on Node >=24 and records the run with its node --version.
-test('B5: the supplier records fixture runs on Node >=24 with their node --version', () => {
-  assertSupplierCaseGreen('kaal-hosts', 'fc11834f-863b-470b-90a0-20890700a3c7', 'recorded runs on Node >=24');
+test('B5: the supplier records fixture runs on Node >=24 with their node --version', (t) => {
+  assertSupplierCaseGreen('kaal-hosts', 'fc11834f-863b-470b-90a0-20890700a3c7', 'recorded runs on Node >=24', t);
 });

@@ -9,6 +9,6 @@ import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
 // The method exists: a paired rehearsal, with and without the skill, whose runs record agent, model, runtime and digest.
-test('B4: the supplier has the eval method, shown on its own fixture', () => {
-  assertSupplierCaseGreen('kaal-guides', 'c94f1841-7d3c-4373-9609-0b0c6a8d4b88', 'the paired Skill evaluation');
+test('B4: the supplier has the eval method, shown on its own fixture', (t) => {
+  assertSupplierCaseGreen('kaal-guides', 'c94f1841-7d3c-4373-9609-0b0c6a8d4b88', 'the paired Skill evaluation', t);
 });
