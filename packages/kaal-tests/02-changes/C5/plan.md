@@ -16,12 +16,13 @@ One requirement in the enduring solution, REQ14, with its target Case TC49. It p
 
 ## Amendment: the Observer also reads run records
 
-Proving that a run happened and what it showed needs the retained record of that run (a TR, such as an eval `run.json` or a CI record). The Observer reads it and reports it in the same versioned report, as facts only (REQ15, target Case TC51): `kaal-tests observe --record <file>`. Analysing runs is one script in TESTS, not one implementation per package. No Case reads a saved record, and the record format is checked on fixtures. A missing, unreadable or foreign record is UNKNOWN, never GREEN. CONTROLS or the consumer judges the report. The packages' own record-reading Cases (REVIEWS INT1, HOSTS T1, TESTS G3) are retired by their owners, not edited here. PLAN only: the DO waits for approval.
+Proving that a run happened and what it showed needs the retained record of that run (a TR, such as an eval `run.json` or a CI record). The Observer reads it and reports it in the same versioned report, as facts only (REQ15, target Case TC51): `kaal-tests observe --record <file>`. The report gains a `runs` section: for a readable record, `status: read` and `facts` copied from the record (its `rehearsal`, `runtime` and arm names); otherwise `status: unknown` with `reason` `missing`, `unreadable` or `foreign`. TC51 asserts those observed facts, not only the run's identity. Analysing runs is one script in TESTS, not one implementation per package. No Case reads a saved record, and the record format is checked on fixtures. A missing, unreadable or foreign record is UNKNOWN, never GREEN. CONTROLS or the consumer judges the report. The packages' own record-reading Cases (REVIEWS INT1, HOSTS T1, TESTS G3) are retired by their owners, not edited here. PLAN only: the DO waits for approval.
 
 ## What this Change contains
 
 - REQ14 and its target Case TC49 (fixture Cases: passing, failing, throwing, fail-then-crash, early exit and an unknown guid).
 - REQ15 and its target Case TC51 (fixture run records: good, missing, unreadable, foreign). RED today.
+- [G2](gaps/G2-observe-a-run-record.md) (target REQ15) and its change Case TC52, RED today.
 - [G1](gaps/G1-observe-a-case-by-guid.md) (target REQ14) and its change Case TC50. Both are RED today.
 - No blocks: it waits on no supplier.
 
