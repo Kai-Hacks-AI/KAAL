@@ -3,20 +3,21 @@ id: P8
 guid: c1739807-5bf7-4924-9716-e305f0d38dfa
 verifies: [f332671d-ebdf-4070-b346-2dd0f12da23c]
 ---*/
-// P1 to P3 skip, and do not pass, on a package with no gaps and no blocks
-// RED at PLAN: P1 to P3 pass or fail but never skip, and they assert the own reference (G7).
+// the readiness verdict of a plan with no gaps and no blocks is UNKNOWN, never ready
+// RED at PLAN: the readiness script does not exist yet (C1); it also does not run or read any other Case (G7).
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import { own } from './conformance.ts';
 
-const here = import.meta.dirname;
+const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const empty = join(import.meta.dirname, 'fixtures', 'empty');
 
-for (const name of ['P1.test.ts', 'P2.test.ts', 'P3.test.ts']) {
-  test(`P8: ${name} reports nothing to check as skipped, not passed`, () => {
-    const { NODE_TEST_CONTEXT: _drop, ...env } = process.env;
-    const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', join(here, name)], { encoding: 'utf8', env: { ...env, KAAL_PLANS_TARGET: join(here, 'fixtures', 'empty') } });
-    assert.match(run.stdout, /# skipped [1-9]/, 'the empty package is skipped');
-    assert.match(run.stdout, /# pass 0/, 'nothing is passed');
-  });
-}
+test('P8: a plan with nothing to judge has the verdict UNKNOWN', () => {
+  assert.ok(existsSync(script), 'the readiness script exists: 13-source/scripts/kaal-plans.ts');
+  const run = spawnSync(process.execPath, [script, 'ready', join(empty, '02-changes', 'C1'), '--results', join(empty, 'results.json'), '--json'], { encoding: 'utf8' });
+  assert.equal(run.status, 1, 'never ready: exit 1');
+  assert.equal(JSON.parse(run.stdout).verdict, 'UNKNOWN');
+});
