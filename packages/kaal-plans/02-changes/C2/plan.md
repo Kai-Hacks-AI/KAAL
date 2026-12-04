@@ -22,7 +22,7 @@ Target Cases in the solution: REQ6 with P6, REQ7 with P7, P3 rejecting a block t
 
 ## Status
 
-Open. G4 to G6 are kaal-plans' own and no block is added. G7 moved to C1, so C2 can reach its ACT without the readiness script; P8 stays RED in the solution until C1. All C2 Cases are RED today: the reference does not exist (P5, P6) and P3 does not flag `status` or `verifiedBy`. Findings for other capabilities (CHANGES, TESTS, PACKAGES, BOOTS, GUIDES, HOSTS) are theirs; the reports are in the project evals folder.
+DO done: the planning reference exists (13-source/skill/references/plan.md), P3 flags `status` and `verifiedBy` in a block's frontmatter, and P1 to P3 score the package they are pointed at (their Case text was amended in the PLAN). The G4 to G6 gaps and their change Cases were removed once GREEN, as P2 requires. P5 to P7 are GREEN. G7 moved to C1, so C2 has no open gap and can reach its ACT. The helpers `gapOpen` and `assertSupplierCaseGreen` stay as transitional evidence.
 
 ## Out of scope
 
