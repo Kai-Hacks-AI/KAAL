@@ -26,6 +26,8 @@ writeFileSync(join(dir, 'throw.test.mjs'), head(3) + t + "test('boom',()=>{throw
 writeFileSync(join(dir, 'failcrash.test.mjs'), head(4) + t + "test('bad',()=>{a.equal(1,2);});test('wait',()=>new Promise((r)=>setTimeout(r,300)));setTimeout(()=>{throw new Error('late crash');},100);\n");
 writeFileSync(join(dir, 'earlyexit.test.mjs'), head(5) + t + "test('a',()=>{process.exit(3);});\n");
 
+writeFileSync(join(dir, 'mixed.test.mjs'), head(6) + t + "test('ok',()=>{});test.skip('later',()=>{});\n");
+
 function observe(guid: string): any {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
@@ -43,6 +45,7 @@ test('observe gives the verification outcome and the execution outcome apart, in
     [g(3)]: ['UNKNOWN', 'failed', true],
     [g(4)]: ['RED', 'failed', false],
     [g(5)]: ['UNKNOWN', 'failed', false],
+    [g(6)]: ['UNKNOWN', 'succeeded', true], // a pass beside a skipped test is never GREEN
     [g(9)]: ['UNKNOWN', 'not-run', false],
   };
   for (const [guid, [outcome, execution, complete]] of Object.entries(expected)) {
