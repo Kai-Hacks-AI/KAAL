@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, json, npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
+import { install, json, toolchain, npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
 
 const compiler = { name: 'typescript', version: '5.9.3' };
 
@@ -41,17 +41,7 @@ test('T8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a fai
   const { work, command } = setup(context);
   const targetRoot = target(work, 'valid');
   const invalid = target(work, 'invalid', 'const result: string = 42;\n');
-  const sourceRoot = join(work, 'packaging-source');
-  const parts = json(join(sourceRoot, 'package.json')).bundleDependencies;
-  const toolchain = (name, edit) => {
-    const root = join(work, name);
-    mkdirSync(root);
-    if (edit) {
-      for (const part of parts) cpSync(join(sourceRoot, 'node_modules', part), join(root, part), { recursive: true });
-      edit(root);
-    }
-    return root;
-  };
+  const parts = json(join(work, 'packaging-source', 'package.json')).bundleDependencies;
   const pickWith = (source, root) => command('pick', source, '--compiler', root);
   const rejected = (result, reason) => {
     assert.notEqual(result.status, 0);
@@ -59,19 +49,19 @@ test('T8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a fai
     assert.doesNotMatch(result.stdout, /"handoff"/);
   };
   rejected(command('pick', invalid), /declared build failed/i);
-  const accepted = pickWith(targetRoot, toolchain('toolchain-matching', () => {}));
+  const accepted = pickWith(targetRoot, toolchain(work, 'toolchain-matching'));
   assert.equal(accepted.status, 0, accepted.stderr);
   const receipt = JSON.parse(accepted.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   assert.deepEqual(receipt.build.compiler, compiler);
-  rejected(pickWith(targetRoot, toolchain('toolchain-empty')), /compiler is missing/i);
+  rejected(pickWith(targetRoot, toolchain(work, 'toolchain-empty', root => rmSync(join(root, 'typescript'), { recursive: true, force: true }))), /compiler is missing/i);
   for (const part of parts) {
-    const mismatched = toolchain(`toolchain-mismatched-${part.replace('/', '-')}`, root => {
+    const mismatched = toolchain(work, `toolchain-mismatched-${part.replace('/', '-')}`, root => {
       const manifestPath = join(root, part, 'package.json');
       writeFileSync(manifestPath, JSON.stringify({ ...json(manifestPath), version: '0.0.0' }));
     });
     rejected(pickWith(targetRoot, mismatched), /version/i);
-    const missing = toolchain(`toolchain-missing-${part.replace('/', '-')}`, root => rmSync(join(root, part), { recursive: true, force: true }));
+    const missing = toolchain(work, `toolchain-missing-${part.replace('/', '-')}`, root => rmSync(join(root, part), { recursive: true, force: true }));
     rejected(pickWith(targetRoot, missing), /is missing/i);
   }
   rejected(pickWith(targetRoot, join(work, 'no-such-toolchain')), /is missing/i);
