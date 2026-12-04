@@ -12,6 +12,7 @@ export type Meta = Record<string, string | string[]>;
 export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'plan' | 'case' | 'solution' | 'change-other' }
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const LAYOUT = ['00-strategy', '01-backlog', '02-changes', '10-intent', '11-requirements', '12-architecture', '13-source', '14-operations', '15-defects', '20-learnings'];
 const SOLUTION = ['10-intent', '11-requirements', '12-architecture', '13-source', '14-operations', '15-defects'];
 
 export function walk(dir: string): string[] {
@@ -61,11 +62,13 @@ const list = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === 'str
 const isCase = (e: Element) => e.rel.endsWith('.test.ts');
 const caseByGuid = (els: Element[]) => new Map(els.filter(isCase).map((e) => [String(e.meta.guid), e]));
 
-/** K1: no Change content outside 02-changes; no change talk in the solution folders. */
+/** K1: no Change content outside 02-changes; no change talk in the solution folders; no numbered folder outside the layout that holds files (REQ6). */
 export function k1(pkg = target): string[] {
   const out: string[] = [];
   for (const p of walk(pkg)) {
     const rel = relative(pkg, p).split('\\').join('/');
+    const top = rel.split('/')[0];
+    if (rel.includes('/') && /^\d{2}-/.test(top) && !LAYOUT.includes(top) && /\.(md|test\.ts)$/.test(rel)) { out.push(`${rel}: a folder outside the package layout (${top}) holds files`); continue; }
     if (rel.startsWith('02-changes/') || rel.startsWith('20-learnings/')) continue;
     if (/(^|\/)(gaps|blocks)\//.test(rel) || /(^|\/)plan\.md$/.test(rel)) out.push(`${rel}: Change content outside 02-changes`);
     else if (SOLUTION.some((d) => rel.startsWith(d + '/')) && rel.endsWith('.md')) {
@@ -96,4 +99,9 @@ export function k3(pkg = target): string[] {
     else if (seen.has(g)) out.push(`${e.rel}: guid repeats ${seen.get(g)}`); else seen.set(g, e.rel);
   }
   return out;
+}
+
+/** UNKNOWN (REQ6): a package where no element is found has nothing to judge, so it is never conformant. Empty means a Change was found. */
+export function unknownChange(pkg = target): string[] {
+  return elements(pkg).some((e) => e.kind === 'plan') ? [] : ['no Change found: no 02-changes/C<n>/plan.md, so nothing was observed (UNKNOWN, not conformant)'];
 }
