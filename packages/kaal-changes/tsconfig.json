@@ -9,7 +9,12 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [],
+    "noImplicitAny": false
   },
-  "include": ["10-intent/*.ts", "11-requirements/*.ts"]
+  "include": [
+    "types/*.d.ts",
+    "10-intent/*.ts",
+    "11-requirements/*.ts"
+  ]
 }

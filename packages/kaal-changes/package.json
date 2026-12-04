@@ -16,8 +16,5 @@
     "language": "typescript",
     "project": "tsconfig.json",
     "output": "dist"
-  },
-  "devDependencies": {
-    "@types/node": "24.0.0"
   }
 }

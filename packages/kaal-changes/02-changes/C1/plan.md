@@ -65,7 +65,7 @@ Findings, not verdicts. K1 and K2 caught nothing in either specimen, so they are
 The DO found three things in this PLAN (all read from main 9ee71e4), so the DO waits on this amendment.
 
 - **Skill layout.** BOOTS installs from `node_modules/<package>/skills/<name>/SKILL.md` and copies only that folder. The Skill therefore ships as `skills/kaal-changes/SKILL.md` with `skills/kaal-changes/references/change.md` inside it. REQ5 and K4 now name that path; the DO moves the reference there (K4 is RED until it does). K1 to K3 keep their current path until the DO, so current testing stays GREEN. The authored source stays TypeScript under `11-requirements/test-cases` (Cases) only; the Skill is plain Markdown and is not built.
-- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs `@types/node` as a dev dependency, and PACKAGES must supply it (a need on PACKAGES, stated in the PR, not a block here). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
+- **Build.** The package declares `kaalBuild` (TypeScript, `tsconfig.json`, output `dist`) and lists `skills/` and `dist/` in `files`. The Cases import `node:*`, so the build needs Node typings (resolved in the DO by a small shim, with no need on PACKAGES). The compiled Cases find the package root by walking up to `package.json`, never by a fixed `..` depth, so they run the same from `dist/`.
 - **Target Cases.** G2 (NFR1) and G3 (INT1) had no target Case, so they could not close. [K6](../../11-requirements/test-cases/K6.test.ts) verifies NFR1 (no verdict field, no import leaves the package). [K7](../../11-requirements/test-cases/K7.test.ts) verifies INT1 structurally (the Skill is deployable and the package ships it). The eval itself, RH1, is evidence read by an Observer, not by a Case.
 
 K4, K6 and K7 are RED at this amendment. That is the expected RED.
@@ -73,6 +73,11 @@ K4, K6 and K7 are RED at this amendment. That is the expected RED.
 ## Amendment 2: a target Case sits beside its target
 
 The CPO held the DO (#3883): the agreed Case standard (#3872) says a Case sits in the same folder as every target it verifies, not in a `test-cases/` folder. REQ3 now says so and K2 has a Case for it. The DO then moves the target Cases to sit beside their targets (K1 to K6 beside the requirements in `11-requirements/`, K7 beside the intent in `10-intent/`), adds the rule to `k2`, and aligns the Skill, the reference and the gap evidence. Case guids and ids do not change, so the evidence is preserved. Change Cases already sit beside their gap or block. K2 is RED at this amendment (the rule is not implemented yet).
+
+## DO notes after the CPO's second hold (#3883)
+
+- **No Case runs another Case.** The gap Cases (`gaps/G*.test.ts`) read the Observer's report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) through `gap-evidence.ts`, which only reads: a gap is closed when every target has a Case and the report says each is GREEN and is complete. Without a report the Case is skipped, which an Observer reads as UNKNOWN, never closed. The block Cases still check supplier readiness by running the supplier's Case (`blocks/support.ts`); that is a separate finding, raised on the PR.
+- **No typings need on PACKAGES.** The build no longer needs `@types/node`: `types/node-shim.d.ts` types Node's built-in modules loosely, so the declared build runs with the compiler alone and `package.json` has no dev dependency.
 
 ## Out of scope
 
