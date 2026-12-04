@@ -1,5 +1,5 @@
 /*---
-id: TST8
+id: TC8
 guid: 02ad3955-99c6-421e-91ab-ac64faad1c13
 verifies: [0a6ceb62-21c2-4115-9b1a-c8c63397ec9d]
 ---*/

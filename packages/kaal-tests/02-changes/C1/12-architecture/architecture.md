@@ -28,6 +28,10 @@ Every target (requirement, intent, component) and every Case carries frontmatter
 - **Judge** takes the report and the trace as data and decides whether a target is met; it is not part of kaal-tests.
 - **Observer** is an interface a consumer defines for the observation it reads: per Case guid, GREEN, RED or UNKNOWN. kaal-tests meets it by the shape of its trace, owns its own implementation, and imports nothing from the consumer (REQ9).
 
+## Test model
+
+kaal-tests declares the model every package follows (REQ10): TC Test Case, TS Test Suite, TP Test Plan, TF Test Fixture and TR Test Run, with TP n:m TS n:m TC and TF and TR at any level. rc0 implements the Case only.
+
 ## Where the report goes
 
 The report and the trace are the contract: schema, counts, per-test result, execution problems, and per target the Cases that verify it with their outcomes. It is the only public surface besides the command.

@@ -1,5 +1,5 @@
 /*---
-id: TST1
+id: TC1
 guid: 25807c26-b822-4dc8-a88c-2172a913ad0d
 verifies: [c7230f8e-5df7-4b53-9ad4-43c8dcdad5e3, 15a09874-42d6-4271-95a8-1aa497de850f]
 ---*/

@@ -1,5 +1,5 @@
 /*---
-id: TST25
+id: TC25
 guid: 770567c5-a5ad-47e0-9372-12684acf628a
 verifies: [50914a1b-99cb-4dbf-bd51-47ecb9d6457b]
 ---*/
