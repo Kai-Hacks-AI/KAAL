@@ -26,7 +26,7 @@ Identities are fixed now. The solution Case [T9](../../11-requirements/test-case
 
 ## Verification
 
-Verification goes through the TESTS contract, not a PACKAGES script and not the eval scan. On `main` TESTS only runs one test file. The computed lookup and the findings named in B1 are TESTS work ([TESTS #3860](https://github.com/Kai-Hacks-AI/KAAL/pull/3860), open). B1 declares that need. The change Case of B1 holds when the TESTS Case that verifies B1 by guid is present, GREEN and not skipped. **TESTS has to confirm that Case and its guid, and agree the requested findings**; until then B1 stays open. T9 and the gap Cases read only the TESTS report. T1 to T3, T6, T7 and T8 stay GREEN. The DO may run the eval scan as a manual check and records it as such.
+Verification goes through the TESTS contract, not a PACKAGES script and not the eval scan. On `main` TESTS only runs one test file. TESTS agreed the contract in [TESTS #3872](https://github.com/Kai-Hacks-AI/KAAL/pull/3872): the report `{ "schema": "kaal-tests/check-test-cases@1", "violations": [ { "file", "rule" } ] }`, facts only, with the rules runs-another-case, reads-case-output, stored-reverse-link, case-without-verifies, unresolved-verifies, target-without-id-or-guid and unverified-target. Its Case TC47 (`f17b2300-d84b-4e31-8571-d8d4a66bf356`) verifies B1 by guid. B1 stays open until #3872 is delivered. T9 and the gap Cases read only the TESTS report. T1 to T3, T6, T7 and T8 stay GREEN. The DO may run the eval scan as a manual check and records it as such.
 
 ## Scope
 
