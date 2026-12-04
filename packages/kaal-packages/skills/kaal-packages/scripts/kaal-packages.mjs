@@ -23,6 +23,13 @@ function checkContents(manifest, files, findings) {
       findings.push(`Declared shipping path is missing from the tarball: ${entry}`);
     }
   }
+  const bundle = manifest.bundleDependencies ?? manifest.bundledDependencies;
+  const bundled = bundle === true ? Object.keys(manifest.dependencies ?? {}) : bundle;
+  for (const dependency of Array.isArray(bundled) ? bundled : []) {
+    if (!files.has(`node_modules/${dependency}/package.json`)) {
+      findings.push(`Declared bundled dependency is missing from the tarball: ${dependency}`);
+    }
+  }
   const skills = new Set([...files].filter(path => path.startsWith('skills/')).map(path => path.split('/')[1]));
   for (const skill of skills) {
     if (!files.has(`skills/${skill}/SKILL.md`)) findings.push(`The tarball is missing skills/${skill}/SKILL.md`);

@@ -17,11 +17,11 @@ A package may declare a TypeScript build in its manifest:
 ```json
 {
   "kaalBuild": {
-    "compiler": { "name": "typescript", "version": "5.9.3" },
+    "language": "typescript",
     "project": "tsconfig.json",
     "output": "runtime"
   }
 }
 ```
 
-The project's configuration selects its source inputs. Declare the emitted paths in the manifest's release contents and executable entries. Provide the exact compiler as an installed local dependency of the source package before Pick. Pick uses a fresh workspace, checks and records the compiler name and version, and qualifies the emitted JavaScript with the other selected release files. A failed build leaves no successful receipt. A package without a build declaration uses the existing copy behavior.
+The project's configuration selects its source inputs and their relative layout. Pick places the emitted tree under the package-relative `output` directory. Declare the emitted paths in the manifest's release contents and executable entries. PACKAGES supplies its own pinned TypeScript compiler and records its name and version. Pick rewrites relative TypeScript imports to their JavaScript equivalents and qualifies the emitted JavaScript with the other selected release files. A failed build leaves no successful receipt. A package without a build declaration uses the existing copy behavior.

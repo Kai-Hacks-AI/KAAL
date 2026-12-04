@@ -5,7 +5,7 @@ description: Qualify, pack, and prepare delivery of KAAL packages. Use when aske
 
 # KAAL PACKAGES
 
-Read the [package standard](references/package-standard.md). Select the source package directory. For a declared TypeScript build, check that the source package has the exact compiler installed. From the consumer with KAAL PACKAGES installed, run:
+Read the [package standard](references/package-standard.md). Select the source package directory. For a declared TypeScript build, Pick uses the compiler bundled with PACKAGES. From the consumer with KAAL PACKAGES installed, run:
 
 ```sh
 npm exec --offline -- kaal-packages pick <package-dir>

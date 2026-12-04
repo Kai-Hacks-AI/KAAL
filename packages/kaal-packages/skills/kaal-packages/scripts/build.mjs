@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pathIn } from './content.mjs';
 
 function runCompiler(compiler, args, cwd) {
@@ -14,22 +15,22 @@ function runCompiler(compiler, args, cwd) {
   return result.stdout.trim();
 }
 
-function resolveCompiler(source, declaration) {
-  const { name, version } = declaration ?? {};
-  if (name !== 'typescript' || typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-    throw new Error('Declare the TypeScript compiler and an exact version');
-  }
+const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
-  const root = join(source, 'node_modules', name);
+function resolveCompiler() {
+  const name = 'typescript';
+  const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+  const version = manifest.dependencies?.[name];
+  const root = join(packageRoot, 'node_modules', name);
   let installed;
   try {
     installed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    throw new Error(`Declared compiler is not installed: ${name}@${version}`);
+    throw new Error(`PACKAGES compiler is missing: ${name}@${version}`);
   }
   if (installed.name !== name || installed.version !== version) {
-    throw new Error(`Declared compiler version ${name}@${version} does not match installed ${installed.name}@${installed.version}`);
+    throw new Error(`PACKAGES compiler version ${name}@${version} does not match installed ${installed.name}@${installed.version}`);
   }
   const bin = installed.bin?.tsc?.replace(/^\.\//, '');
   return { name, version, executable: pathIn(root, bin) };
@@ -37,8 +38,9 @@ function resolveCompiler(source, declaration) {
 
 export function prepareBuild(directory, declaration) {
   const source = realpathSync(directory);
-  const { compiler, project, output } = declaration ?? {};
-  const tool = resolveCompiler(source, compiler);
+  const { language, project, output } = declaration ?? {};
+  if (language !== 'typescript') throw new Error('Declare a supported build language: typescript');
+  const tool = resolveCompiler();
   const sourceProject = pathIn(source, project);
   const sourceOutput = pathIn(source, output);
   if (project.split('/').includes('node_modules') || output.split('/').includes('node_modules') ||
@@ -60,16 +62,18 @@ export function prepareBuild(directory, declaration) {
         return true;
       },
     });
-    symlinkSync(join(source, 'node_modules'), join(staged, 'node_modules'), 'junction');
+    const dependencies = join(source, 'node_modules');
+    if (existsSync(dependencies)) symlinkSync(dependencies, join(staged, 'node_modules'), 'junction');
     const config = pathIn(staged, project);
     const emitted = join(temporary, 'emitted');
     if (runCompiler(tool.executable, ['--version'], staged) !== `Version ${tool.version}`) {
-      throw new Error('The running compiler version differs from the declared version');
+      throw new Error('The running compiler version differs from the PACKAGES pin');
     }
     runCompiler(tool.executable, [
       '--project', config,
       '--outDir', emitted,
       '--noEmitOnError',
+      '--rewriteRelativeImportExtensions',
       '--incremental', 'false',
     ], staged);
     if (!existsSync(emitted) || !readdirSync(emitted, { recursive: true, withFileTypes: true })
