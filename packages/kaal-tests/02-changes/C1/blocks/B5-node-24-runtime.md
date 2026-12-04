@@ -1,3 +1,8 @@
+---
+id: B5
+guid: 40c6872c-0bc9-47aa-a4f7-efd504f6653b
+---
+
 # B5 - node 24 runtime
 
 **Need:** A runtime with Node >=24 where runs are recorded with their `node --version`.

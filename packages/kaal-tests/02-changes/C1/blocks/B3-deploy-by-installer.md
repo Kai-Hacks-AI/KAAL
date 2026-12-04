@@ -1,3 +1,8 @@
+---
+id: B3
+guid: 8f9dcc2b-bee3-407d-9b66-80fd85f4b8fd
+---
+
 # B3 - deploy by installer
 
 **Need:** Deployment into a consumer by an Installer, covering init and the pointer from the agent's instructions to the skill.

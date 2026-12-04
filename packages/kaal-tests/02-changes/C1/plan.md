@@ -26,7 +26,7 @@ The three folders below describe kaal-tests cleanly as it is after the Change, w
 - [11-requirements](11-requirements/requirements.md): REQ1 to REQ8 and NFR1 to NFR6, flat and architecture-agnostic, one file each with `id` and `guid` frontmatter
 - [12-architecture](12-architecture/architecture.md): where the requirements are placed
 - [gaps/](gaps/): current (main) against target, which kaal-tests owns. Each gap is a RED Case the Change turns GREEN.
-- [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block states need, why, met when and which gaps it blocks.
+- [blocks/](blocks/): what kaal-tests needs from others before it can succeed. Each block states need, why, met when and which gaps it blocks. Each block has `id` and `guid` frontmatter and one executable Case beside it (`B<n>-*.test.ts`) that is RED today and checks exactly its "met when". These Cases are change-only: they die with C1, and the owner of the need may adopt or replace them. The Change stays BLOCKED until all five are GREEN.
 
 ## Status: BLOCKED
 

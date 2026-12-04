@@ -1,3 +1,8 @@
+---
+id: B2
+guid: f2dae118-66e2-4807-af39-7298b71a92d4
+---
+
 # B2 - pack from dist
 
 **Need:** Packing from `dist`, with the digest and the packing tool's revision recorded.

@@ -1,3 +1,8 @@
+---
+id: B1
+guid: 6eacdf31-11b7-479c-806a-dc99d6560f98
+---
+
 # B1 - build to dist
 
 **Need:** A repeatable build of the shipped content into `dist`, from `13-source`.

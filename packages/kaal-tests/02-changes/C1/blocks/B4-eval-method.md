@@ -1,3 +1,8 @@
+---
+id: B4
+guid: f7621a29-02e1-4a6b-94fa-b9c6f33d4e0e
+---
+
 # B4 - eval method
 
 **Need:** A method to evaluate a Skill with and without it, recording agent, model, runtime and digest.
