@@ -1,0 +1,17 @@
+{
+  "name": "@kaihacksai/kaal-boots",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL BOOTS installs independently packaged Agent Skills.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaal": "skills/kaal-boots/scripts/kaal.mjs"
+  },
+  "files": [
+    "AGENTS.md",
+    "skills/"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}
