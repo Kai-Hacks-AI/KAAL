@@ -32,6 +32,16 @@ Current truth: nothing (kaal-reviews does not exist on main; the legacy `kaal-re
 2. **The consumer's ruleset** (not in this package): Engineering names a selection for the PR (all arms, CHECK evidence on the PR) and one for the merge queue (arm P only, deterministic). GUARDS wires them (B7), CONTROLS judges the report (B6).
 3. **Rules on main**: any loosening that wiring needs is stated by B7 for Kai's design review. This PLAN authorizes no wiring and no ruleset change, and arms nothing.
 
+## Amendment 1: block and gap Cases read observed results and execute no Case
+
+Kai's ruling and the CPO's note on the layout amendment, consistent with the kaal-changes amendment (#3891): no Case executes another Case. The block Cases ran the supplier's Case and the gap Cases ran the target Cases. Both now read the TESTS Observer report (`kaal-tests/observer@1`, a path in `KAAL_OBSERVER_REPORT`) and this package's own Case frontmatter, and nothing else. B5's Case uses the same helper, and the placeholder report shape is replaced by TESTS' `cases`, `execution` and `complete`. The outcome is one of three, never defaulted:
+
+- **GREEN**: the report is complete, and the supplier Case (found by its confirmed guid) or every target Case of the gap is GREEN with its execution succeeded, and every target has a Case.
+- **RED**: the report is complete and a named Case is RED.
+- **UNKNOWN**: there is no report, it is unreadable or incomplete, a named Case is UNKNOWN or missing from it, its execution did not succeed, a target has no Case, or the supplier guid is null (B6 to B8). UNKNOWN is never RED and never GREEN by default.
+
+A Case cannot print UNKNOWN, so it is skipped, which an Observer reads as UNKNOWN. Supplier Case guids do not change. The helpers `supplierOutcome` (`blocks/support.ts`) and `gapOutcome` (`gaps/gap-evidence.ts`) return the outcome and the reasons. B1's Case holds a second test with fixture reports for the three outcomes.
+
 ## Status: BLOCKED
 
 Open while any block Case is RED, and derived from the Case outcome, never written. No DO, no wiring and no ruleset change in this PLAN.
