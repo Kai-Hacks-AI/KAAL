@@ -1,7 +1,7 @@
 ---
 id: G1
 guid: f11abba6-d6f5-4f30-8e50-87a312c81a9d
-targets: [af4a1470-50ea-4cbb-8f22-44ad08e7dd06, 24e2ef02-abd4-4cf8-aac4-7a5841f80950, e64485ba-72a8-4268-a1fb-278ca587e105]
+targets: [136f489f-95ad-48ba-a4c4-74ba7f97950f, af4a1470-50ea-4cbb-8f22-44ad08e7dd06, 24e2ef02-abd4-4cf8-aac4-7a5841f80950, e64485ba-72a8-4268-a1fb-278ca587e105]
 ---
 
 # G1 - no planning standard

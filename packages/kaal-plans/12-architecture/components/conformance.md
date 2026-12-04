@@ -3,6 +3,6 @@ id: conformance
 guid: 17f20dea-64ea-4761-92b1-10a799780079
 ---
 
-Cases P1 to P3 and their shared fixture; they check a package against the reference.
+Cases P1 to P4 and their shared fixture; they check a package against the reference.
 
-**Places:** REQ1 to REQ3
+**Places:** REQ1 to REQ4

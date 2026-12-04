@@ -17,4 +17,4 @@ A plan can be accepted without being authorized. Many accepted plans can wait, e
 
 kaal-plans only declares. Observing whether it is true belongs to TESTS, judging whether the plan is ready to CONTROLS, managing the progression of a Change to CHANGES, and authorizing implementation to the Owner. kaal-plans never observes a run, judges blocked, ready or done, or imports another capability.
 
-**Verified by:** an agent guided by the Skill writes the planning content for a stated gap that passes the conformance Cases P1 to P3. RH1 records the observed difference with and without the Skill, including no difference.
+**Verified by:** an agent guided by the Skill writes the planning content for a stated gap that passes the conformance Cases P1 to P4. RH1 records the observed difference with and without the Skill, including no difference.

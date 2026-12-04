@@ -1,0 +1,11 @@
+{
+  "structure": "ok",
+  "blocks": [
+    {
+      "id": "B1",
+      "role": "a Builder",
+      "outcome": "UNKNOWN"
+    }
+  ],
+  "exit": 0
+}

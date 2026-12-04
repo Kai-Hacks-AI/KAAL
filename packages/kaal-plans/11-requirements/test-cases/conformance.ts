@@ -1,4 +1,4 @@
-// Fixture beside the Cases P1 to P3: the checks they share. Each check returns violations; none means conformant.
+// Fixture beside the Cases P1 to P4: the checks they share. Each check returns violations; none means conformant.
 // The target package is KAAL_PLANS_TARGET (a package directory), by default this package.
 // Interim assumption, pending the Change container's supplier (block B2): gaps are files under a `gaps/` folder, prerequisites
 // (blocks) under a `blocks/` folder, Cases are `*.test.ts`, and each carries `id`, `guid` in frontmatter and links by guid.
@@ -17,7 +17,7 @@ export interface Element { path: string; rel: string; meta: Meta; body: string; 
 export function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((n) => {
-    if (n === 'node_modules' || n === 'dist') return [];
+    if (n === 'node_modules' || n === 'dist' || n === 'fixtures') return [];
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : [p];
   });

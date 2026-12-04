@@ -19,6 +19,8 @@ rc0 is the smallest content that can challenge whether kaal-tests (and the other
 | P2 | the change Case of every gap is RED on the current state (GREEN means the gap is stale) | #3808: a gap whose Case was already GREEN |
 | P3 | every prerequisite declares a need and its role, no status, solution or owner, and a Case verifies it | #3807, #3808: blocks mixed need and solution |
 
+P4 (REQ4) is the Case of the readiness report: it runs the script on four fixture plans (ready, a RED block, an UNKNOWN block, a malformed plan) with fixture results and checks the report line by line. It serves the idea that a DO may start only when the plan is green to go: PLANS only reports, and CONTROLS or GUARDS decide. PLANS owns its input (the Observer results shape in 12-architecture), so no new block is needed.
+
 The Cases are RED at this PLAN: the standard they check does not exist (G1). They run against `KAAL_PLANS_TARGET`, a package directory, by default kaal-plans itself. Structural findings (placement of Change content, Case lifetime, element identity) are not checked here; they are stated as a need, B2.
 
 ## The move
@@ -34,11 +36,11 @@ The Change waits as a whole on B1 to B4 being GREEN. kaal-plans names no solutio
 
 ## Rehearsal
 
-[RH1](../../20-learnings/rehearsals/RH1/evals.json) (definition only): with and without the Skill, an agent writes the planning content for a given gap, checked against P1 to P3. The result is the observed difference, including no difference. The unguided agent is not required to fail. B4 must be met before it runs.
+[RH1](../../20-learnings/rehearsals/RH1/evals.json) (definition only): with and without the Skill, an agent writes the planning content for a given gap, checked against P1 to P4. The result is the observed difference, including no difference. The unguided agent is not required to fail. B4 must be met before it runs.
 
 ## How kaal-plans and the others meet
 
-By data, never by import. TESTS runs P1 to P3 and reports what it saw (GREEN, RED or UNKNOWN per Case, with the trace of which Case verifies which element). CONTROLS, or whoever holds both, decides from that report whether a Change is blocked, ready or done. kaal-changes declares the container that P1 to P3 read through. A consumer with only one of them still works.
+By data, never by import. TESTS runs P1 to P4 and reports what it saw (GREEN, RED or UNKNOWN per Case, with the trace of which Case verifies which element). CONTROLS, or whoever holds both, decides from that report whether a Change is blocked, ready or done. kaal-changes declares the container that P1 to P3 read through. A consumer with only one of them still works.
 
 ## How P1 to P3 read against the specimens today
 
