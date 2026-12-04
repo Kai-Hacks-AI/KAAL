@@ -41,7 +41,7 @@ print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cas
 
 ## Writing a Test Case
 
-A Test Case defines verification and executes nothing, including another Case. It starts with a frontmatter comment (`id`, `guid`, `verifies: [guid]`) and sits in the same folder as every target it verifies, in its own package. Do not store a link from a target back to its Case, and do not run or read another Case. A requirement Case tests only through the package's public interface (CLI or exported API), never through internals, paths or layout, so it stays stable while the architecture changes.
+A Test Case defines verification. It exercises the capability it verifies, and it does not execute or read another Case: the Runner executes Cases and the Observer reports them. It starts with a frontmatter comment (`id`, `guid`, `verifies: [guid]`) and sits in the same folder as every target it verifies, in its own package. Do not store a link from a target back to its Case, and do not run or read another Case. A requirement Case tests only through the package's public interface (CLI or exported API), never through internals, paths or layout, so it stays stable while the architecture changes.
 
 ```sh
 node .kaal/kaal-tests/scripts/kaal-tests.mjs check-test-cases <package-dir>
