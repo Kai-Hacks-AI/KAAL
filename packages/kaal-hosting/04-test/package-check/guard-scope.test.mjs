@@ -8,10 +8,7 @@
 // like a return (hosting/D14). Every case registered after it in that function never happens on that host, so Testing
 // must not count those cases as evidence there (hosting/F29, hosting/F40).
 //
-// This file is RED by design. No suite, lane or script names it, so required CI does not run it; run it by hand:
-//
-//   npm run build -w @kaihacksai/kaal-hosting
-//   node --test packages/kaal-hosting/06-defects/guard-scope.red.mjs
+// This file runs in `test:publisher` as a package-check Case. The defect it records is answered, so every Case here passes.
 //
 // hosting/D13 is answered when hosting/T243 and hosting/T244 pass, unmodified, with hosting/T245 still passing.
 // hosting/D14 is answered when hosting/T246 and hosting/T247 pass, unmodified, with hosting/T248 still passing.
@@ -21,7 +18,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { portability } from "../dist/skills/kaal-hosting/scripts/boundary-core.js";
+import { portability } from "@kaihacksai/kaal-hosting/boundary";
 
 /** The `challenged` cases of `portability` over one test source in a temporary capability. */
 async function challenged(body) {

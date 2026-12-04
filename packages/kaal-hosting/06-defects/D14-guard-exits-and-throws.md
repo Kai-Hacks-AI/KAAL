@@ -20,7 +20,7 @@ Owner: Hosting. Raised on 8 November 2026 from Codex's P2 finding on #1174 at c2
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T246, hosting/T247 | RED on 4d80a07: the guard exits the process, the guard throws | [guard-scope.red.mjs](guard-scope.red.mjs) |
+| hosting/T246, hosting/T247 | RED on 4d80a07: the guard exits the process, the guard throws | [guard-scope.test.mjs](../04-test/package-check/guard-scope.test.mjs) |
 | hosting/T248 | control, passes before and after: a throw caught by a try/catch around the guard challenges nothing after it | same file |
 
 **Confirming Run (8 Nov, Node 24, Linux, 4d80a07, the collector head carrying the D12 fix):** T246 and T247 fail; T248 passes. The fix is a separate Change; the Cases are not edited. **Answered:** the Cases pass unmodified with the fix: the range of a leaving guard ends at the function it leaves (an enclosing try with a catch handler excepted for throws), and `leavesScope` now also classifies throwing and exiting guards (`couplings.ts`).

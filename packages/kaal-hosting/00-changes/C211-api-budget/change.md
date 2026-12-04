@@ -25,7 +25,7 @@ Kai's rule on the API budget: events over polling, Hosting owns the long-term bu
 
 1. Regression: Hosting's Cases T1 to T366 stay GREEN. Nothing existing changes: new exports, no change to any adapter.
 2. Accept list: none.
-3. Feature Cases, RED today. Executable drafts in this folder (`call-counter.red.mjs`; they run on a checkout of the C210 collector, where they pass against an implementation, and mutants that drop each rule fail them); the DO turns them into delivered Cases **unchanged**.
+3. Feature Cases, RED today. Executable drafts in this folder (`call-counter.red-draft.txt`; they run on a checkout of the C210 collector, where they pass against an implementation, and mutants that drop each rule fail them); the DO turns them into delivered Cases **unchanged**.
    - hosting/T367: a counter counts each call by operation with no repository, number, commit, branch or query in it, keeps the last word of GitHub on each bucket with only the figures its headers carried, is frozen and copied, and names a bucket only from the documented list.
    - hosting/T368: the measures are only those made: nothing counted gives none, calls with no budget header give no budget measure, the budget measures are those of the current bucket with the fewest calls left, a newer answer replaces an older one, a figure with no reset time gives none, and they are dropped after the reset time; every value is a whole number.
    - hosting/T369: a spent budget is handed over exactly as `classifyPlatformFailure` takes it and drives the `budget` basis; nothing is said when it is not known, not spent, already reset, or exhausted with no reset time said; a newer answer with some left ends it; the counter refuses nothing.

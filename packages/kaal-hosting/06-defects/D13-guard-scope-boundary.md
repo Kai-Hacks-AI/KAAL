@@ -20,7 +20,7 @@ Owner: Hosting. Raised on 8 November 2026 from Codex's P2 finding on #1174 at c2
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T243, hosting/T244 | RED on 4d80a07: the guard in a try block, in a bare block | [guard-scope.red.mjs](guard-scope.red.mjs) |
+| hosting/T243, hosting/T244 | RED on 4d80a07: the guard in a try block, in a bare block | [guard-scope.test.mjs](../04-test/package-check/guard-scope.test.mjs) |
 | hosting/T245 | control, passes before and after: a guard in a block inside a case callback leaves only that case | same file |
 | hosting/T249 to hosting/T254 | controls, added with the fix after Codex review: a caught throw skips the registrations to the end of its try block and no further; a function body with a return-type annotation is the boundary a return leaves; the finally block of the try a guard sits in still runs; a process exit runs no finally block; an exit guard in a never-called function challenges no module-level case; the other branch of an enclosing if is not challenged | [guard-scope.controls.mjs](guard-scope.controls.mjs) |
 

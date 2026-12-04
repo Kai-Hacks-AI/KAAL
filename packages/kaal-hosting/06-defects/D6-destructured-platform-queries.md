@@ -30,12 +30,12 @@ Reproduced on the `kaal/hosting` 35df842 build (Node 22 sandbox; Codex reproduce
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T104 | RED: CommonJS destructured `platform` from `node:os` | [destructured-require.red.mjs](destructured-require.red.mjs) |
+| hosting/T104 | RED: CommonJS destructured `platform` from `node:os` | [destructured-require.test.mjs](../04-test/package-check/destructured-require.test.mjs) |
 | hosting/T105 | RED: CommonJS destructured `sep` from `node:path` | same file |
 | hosting/T106 | RED: destructuring a namespace-imported `os` | same file |
 | hosting/T107 | control, passes today: ESM named import `platform` is a finding | same file |
 
-**Case version:** the Git blob id of `destructured-require.red.mjs`, `ef0311e5f387b4231130c1032130ea4bed7a6773`. Run by hand from the repository root after `npm run build -w @kaihacksai/kaal-hosting`: `node --test packages/kaal-hosting/defects/destructured-require.red.mjs`. **Confirming Run (4 Nov, Node 22 sandbox):** hosting/T107 passes; hosting/T104, T105 and T106 fail.
+**Case version:** the Git blob id of `destructured-require.test.mjs`, `320136fe74bc66c4d70b30b59249fe8c5bcec570`. Run by hand from the repository root after `npm run build -w @kaihacksai/kaal-hosting`: `node --test packages/kaal-hosting/04-test/package-check/destructured-require.test.mjs`. **Confirming Run (4 Nov, Node 22 sandbox):** hosting/T107 passes; hosting/T104, T105 and T106 fail.
 
 **Answered** only by a later Run in which hosting/T104 to hosting/T106 pass, at this Case version, in the Change that fixes `couplings.ts`, with hosting/T107 still passing.
 

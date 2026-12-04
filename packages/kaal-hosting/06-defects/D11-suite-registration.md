@@ -20,7 +20,7 @@ Owner: Hosting. Raised on 8 November 2026 from Codex's P2 finding on #1030 at 68
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T227 to hosting/T229 | RED on 68d5b28: skip option on a suite, conditional suite selector, nested suites | [suite-registration.red.mjs](suite-registration.red.mjs) |
+| hosting/T227 to hosting/T229 | RED on 68d5b28: skip option on a suite, conditional suite selector, nested suites | [suite-registration.test.mjs](../04-test/package-check/suite-registration.test.mjs) |
 | hosting/T230 | control, passes before and after: a sibling case outside the suite is not challenged | same file |
 | hosting/T231 | control, passes before and after: a suite with no platform condition challenges nothing | same file |
 | hosting/T232 | control, passes before and after: a selector choosing a case on one branch and a suite on the other still challenges the registration | [suite-registration.controls.mjs](suite-registration.controls.mjs) |

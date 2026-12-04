@@ -29,11 +29,11 @@ Reproduced on the `kaal/hosting` 35df842 build (Node 22 sandbox; Codex reproduce
 
 | Identity | Role | File |
 | --- | --- | --- |
-| hosting/T101 | the RED Case: a return after other statements in the platform branch challenges the case | [early-return.red.mjs](early-return.red.mjs) |
+| hosting/T101 | the RED Case: a return after other statements in the platform branch challenges the case | [early-return.test.mjs](../04-test/package-check/early-return.test.mjs) |
 | hosting/T102 | control, passes today: the return is the branch's first statement and the case is challenged | same file |
 | hosting/T103 | control, passes today: a return inside a function declared in the branch is not an early return | same file |
 
-**Case version:** the Git blob id of `early-return.red.mjs`, `09d1fffd965799ac0ddbd0fe1a27b418ef685f1d`. Run by hand from the repository root after `npm run build -w @kaihacksai/kaal-hosting`: `node --test packages/kaal-hosting/defects/early-return.red.mjs`. **Confirming Run (4 Nov, Node 22 sandbox):** hosting/T102 and hosting/T103 pass, hosting/T101 fails (`challenged` is `[]`, expected `["c1"]`).
+**Case version:** the Git blob id of `early-return.test.mjs`, `2526f40e116369f98f05d0250cc1ceacb9f4a8c0`. Run by hand from the repository root after `npm run build -w @kaihacksai/kaal-hosting`: `node --test packages/kaal-hosting/04-test/package-check/early-return.test.mjs`. **Confirming Run (4 Nov, Node 22 sandbox):** hosting/T102 and hosting/T103 pass, hosting/T101 fails (`challenged` is `[]`, expected `["c1"]`).
 
 **Answered** only by a later Run in which hosting/T101 passes, at this Case version, in the Change that fixes `couplings.ts`, with hosting/T102 and hosting/T103 still passing.
 

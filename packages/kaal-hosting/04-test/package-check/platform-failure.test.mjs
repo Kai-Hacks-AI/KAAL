@@ -1,6 +1,6 @@
 // os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C210 (T360 to T366): one typed platform failure. Delivered from the drafts of the PLAN (`00-changes/C210-platform-failure/
-// platform-failure.red.mjs`), unchanged but for this header and the import paths of the App fixtures. Nothing reaches GitHub.
+// platform-failure.red-draft.txt`), unchanged but for this header and the import paths of the App fixtures. Nothing reaches GitHub.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import * as hosting from "@kaihacksai/kaal-hosting";

@@ -1,6 +1,6 @@
 // os-need: platforms=linux,macos,windows; classification=in-memory; confidence=estimated
 // hosting/C212 (T372 to T375): which abilities each of the three Apps may hold, and the Dispatcher enabling auto-merge as itself. Delivered from the
-// drafts of the PLAN (`00-changes/C212-app-authority/app-authority.red.mjs`), unchanged but for this header and the import path of the App fixtures.
+// drafts of the PLAN (`00-changes/C212-app-authority/app-authority.red-draft.txt`), unchanged but for this header and the import path of the App fixtures.
 // Nothing reaches GitHub.
 import assert from "node:assert/strict";
 import { it } from "node:test";

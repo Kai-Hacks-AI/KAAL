@@ -23,7 +23,7 @@ The Approver's token has its own installation budget and the permissions of one 
 
 1. Regression: Hosting's Cases T1 to T355 stay GREEN (T341 to T355 once their collectors are on `main`). Nothing existing changes; `AppAdapterError` gains three codes, absent unless a call sets them.
 2. Accept list: none.
-3. Feature Cases, RED today. Executable drafts in this folder (`post-review.red.mjs`; they run on a checkout of `main` with the C114 fixtures, where they pass against an implementation); the DO turns them into delivered Cases **unchanged**.
+3. Feature Cases, RED today. Executable drafts in this folder (`post-review.red-draft.txt`; they run on a checkout of `main` with the C114 fixtures, where they pass against an implementation); the DO turns them into delivered Cases **unchanged**.
    - hosting/T356: one POST of the fixed form at the named commit with the grant's token (no read, no retry); the approval returned as a frozen fact attributed to the App; no note means none sent.
    - hosting/T357: a missing, forged, foreign, read-only or contents-only grant, another repository, any key outside the review whatever its value (symbols included) and any other option are refused before any call.
    - hosting/T358: each invalid number, revision, event and note is refused before any call; the longest note is posted.
