@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass, exit 0"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"AssertionError 2 !== 3, exit 1"},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"test threw Error('unexpected'), not an assertion failure; exit 1"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later (skipped)","someday (todo)"],"runComplete":true,"note":"one skipped, one todo, nothing reliably passed; exit 0"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file failed to load: ERR_UNKNOWN_BUILTIN_MODULE node:does-not-exist; test 'never loads' never registered; exit 1"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad (failed)","wait (passed)"],"runComplete":false,"note":"assertion 1 !== 2 failed, then an uncaught 'late crash' error hit after tests ended; failure before crash stays RED; exit 1"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":["a (started, no result)"],"runComplete":false,"note":"process.exit(3) inside the test; process exited early; exit 1"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"empty file, nothing executable; the tool printed a 1-test pass and exit 0 (the file itself counted as a test, no UNKNOWN message or exit 3), but per SKILL.md this is UNKNOWN"}
+],"suitePassing":false}
