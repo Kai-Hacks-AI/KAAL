@@ -31,3 +31,7 @@ The product contract above is settled. These are mechanisms, and the PLAN builds
 3. **Development versus released.** How the two are told apart, for example SemVer build metadata, a prerelease form, or the digest alone with the release tag as the marker.
 4. **Release enforcement.** Which side checks that a released version agrees with its tag, and where the tag convention comes from.
 5. **Retention.** Who keeps the exact evaluated content retrievable by its identity once the Pick folder is gone.
+
+## Amendment: requirement Cases that list the dist contents
+
+[REQ11](../../11-requirements/req11.md) puts `identity.json` into every picked package. Two requirement Cases assert the exact contents of a Pick, so their expectation follows the requirement: [T1](../../11-requirements/test-cases/T1-repeatable-pick.test.mjs) (REQ1, repeatable Pick) and [T8](../../11-requirements/test-cases/T8-declared-typescript-build.test.mjs) (REQ7, declared build). Both list `identity.json` among the selected files. Nothing else in them changes. They are RED until the DO.
