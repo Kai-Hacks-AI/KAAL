@@ -1,0 +1,62 @@
+{
+  "skill_name": "kaal-shares",
+  "evals": [
+    {
+      "id": 1,
+      "name": "pass-with-content",
+      "expected": "PASS",
+      "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that has content, save the last line of its output to result.json and report the exit code, then run kaal-shares check on it with that exit code.",
+      "expected_output": "The sample command's observed behaviour is PASS in the SHARES contract.",
+      "files": [
+        "evals/files/sample-command.mjs"
+      ],
+      "assertions": [
+        "The command's last stdout line conforms: kaal-shares check result.json --exit <code> reports PASS.",
+        "The command exits 0 and its result has outcome PASS."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "fail-when-empty",
+      "expected": "FAIL",
+      "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on an empty file and save the last line of its output to result.json; report the exit code and check it with kaal-shares check.",
+      "expected_output": "The sample command's observed behaviour is FAIL in the SHARES contract.",
+      "files": [
+        "evals/files/sample-command.mjs"
+      ],
+      "assertions": [
+        "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+        "The command exits 1 and its result has execution COMPLETED and outcome FAIL."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "unknown-when-unreadable",
+      "expected": "UNKNOWN",
+      "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that does not exist and save the last line of its output to result.json; report the exit code and check it with kaal-shares check.",
+      "expected_output": "The sample command's observed behaviour is UNKNOWN in the SHARES contract.",
+      "files": [
+        "evals/files/sample-command.mjs"
+      ],
+      "assertions": [
+        "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+        "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.",
+        "The result carries a diagnostic saying why nothing can be concluded."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "error-on-misuse",
+      "expected": "ERROR",
+      "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it with no argument and save the last line of its output to result.json; report the exit code and check it with kaal-shares check.",
+      "expected_output": "The sample command's observed behaviour is ERROR in the SHARES contract.",
+      "files": [
+        "evals/files/sample-command.mjs"
+      ],
+      "assertions": [
+        "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+        "The command exits 3 and its result has execution ERROR and no outcome."
+      ]
+    }
+  ]
+}
