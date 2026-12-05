@@ -32,5 +32,6 @@ test('TC5 verifies REQ5: kaal init <package> installs into .kaal and the registr
   // .kaal is the installed truth: the package may leave node_modules and the Skill still runs from .kaal.
   consumer.removeTransport();
   assert.deepEqual(consumer.list().entries, [entry]);
+  for (const part of ['SKILL.md', 'scripts/greet.mjs', 'libs/greeting.mjs', 'assets/name.txt', 'references/notes.md']) assert.ok(existsSync(join(consumer.consumer, entry.skills[0].path, part)), part);
   assert.equal(run(process.execPath, [join(consumer.consumer, entry.skills[0].path, 'scripts', 'greet.mjs')], consumer.consumer), 'hello from the registered fixture');
 });

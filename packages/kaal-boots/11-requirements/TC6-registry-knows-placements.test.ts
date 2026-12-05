@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { registryConsumer } from './fixtures/registry.ts';
+import { run } from './fixtures/boots-build.ts';
+import { digest, registryConsumer } from './fixtures/registry.ts';
 
 test('TC6 verifies REQ6: kaal knows deterministically whether a Skill is placed in .agents or .claude', context => {
   const consumer = registryConsumer(context);
@@ -18,6 +19,13 @@ test('TC6 verifies REQ6: kaal knows deterministically whether a Skill is placed 
   consumer.kaal('place', 'greeter', '--to', 'agents');
   assert.ok(existsSync(join(consumer.consumer, '.agents', 'skills', 'greeter', 'SKILL.md')));
   assert.deepEqual(state(), { agents: 'same', claude: 'absent' });
+
+  // The whole Skill is placed unchanged, and it still runs from there with its libs and assets.
+  const installed = join(consumer.consumer, consumer.list().entries[0].skills[0].path);
+  const placed = join(consumer.consumer, '.agents', 'skills', 'greeter');
+  assert.equal(digest(placed), digest(installed));
+  for (const part of ['SKILL.md', 'scripts/greet.mjs', 'libs/greeting.mjs', 'assets/name.txt', 'references/notes.md']) assert.ok(existsSync(join(placed, part)), part);
+  assert.equal(run(process.execPath, [join(placed, 'scripts', 'greet.mjs')], consumer.consumer), 'hello from the registered fixture');
 
   consumer.kaal('place', 'greeter', '--to', 'claude');
   assert.deepEqual(state(), { agents: 'same', claude: 'same' });

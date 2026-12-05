@@ -12,12 +12,14 @@ Target model, as the Owner aligned it. The tarball that PACKAGES produces carrie
 
 This first Change covers two of the three questions: what is registered and installed (REQ5), and where it is placed (REQ6). The update question needs a source adapter, such as npmjs, and follows in its own Change. The existing `kaal install` stays until the registry replaces it, and its removal is a separate decision.
 
+BOOTS does not restructure a Skill. It installs and places the whole Skill folder as the tarball delivers it, whatever the Skill organises inside (the LASER convention of `scripts/`, `libs/`, `assets/`, `evals/`, `references/` is the Owner's; PACKAGES lays it out, BOOTS never inspects or requires it).
+
 ## Test Case
 
 RED Cases TC5, TC6 and TC7 go through the public interface only: the packaged BOOTS, fixture packages whose tarballs carry `skills/greeter/` at the root, `kaal init <package>`, `kaal place` and `kaal list --json`, in a consumer that is not a Git repository.
 
 - TC5 (REQ5): `kaal list --json` is empty at first. After `kaal init <package>` it reports the package, its version and its Skill as installed. After the package leaves `node_modules`, the report is unchanged and the Skill still runs from `.kaal/`. A repeat of `init` leaves the report and every byte under `.kaal/` identical.
-- TC6 (REQ6): `kaal list --json` reports `absent` for both locations, then `same` after `kaal place --to agents`, and the same for `claude`. A local edit in one location reports `differs`, and `place` does not overwrite it. Placing again over the local edit is refused and leaves the edit untouched. A removed location reports `absent` again.
+- TC6 (REQ6): `kaal list --json` reports `absent` for both locations, then `same` after `kaal place --to agents`, and the same for `claude`. The placed Skill equals the installed one byte for byte and still runs from `.agents/skills/` with its libs and assets. A local edit in one location reports `differs`, and `place` does not overwrite it. Placing again over the local edit is refused and leaves the edit untouched. A removed location reports `absent` again.
 - TC7 (REQ6): two fixture packages supply a Skill with the same name. A bare `kaal place <skill>` is ambiguous, places nothing and names both packages. `--from <package>` selects one, and the other package's Skill never replaces what the first placed.
 
 Skill identity is the package plus the name, so the same name from two packages can coexist in `.kaal/` and is never resolved silently.
