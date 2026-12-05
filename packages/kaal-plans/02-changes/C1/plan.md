@@ -19,7 +19,7 @@ rc0 is the smallest content that can challenge whether kaal-tests (and the other
 | P2 | the change Case of every gap is RED on the current state (GREEN means the gap is stale) | #3808: a gap whose Case was already GREEN |
 | P3 | every prerequisite declares a need and its role, no status, solution or owner, and a Case verifies it | #3807, #3808: blocks mixed need and solution |
 
-Readiness contract (CPO review of the DO): the verdict says whether a DO may start, not whether it is done. A plan is not ready when its structure is not ok: a gap without a change Case that verifies it, or a gap target no Case verifies, counts as missing coverage. Only existence is judged: target and gap Cases are RED before the DO and their outcome is never consulted. P11 is the negative Case for missing coverage.
+Readiness contract (CPO review of the DO): the verdict says whether a DO may start, not whether it is done. A plan is not ready when its structure is not ok: a gap without a change Case that verifies it, or a gap target no Case verifies, counts as missing coverage. Only existence is judged: target and gap Cases are RED before the DO and their outcome is never consulted. TC3 holds the negative Cases for missing coverage and the positive Case: a fully covered gap-only plan with no blocks is ready although its target and gap Cases are RED.
 
 P4 (REQ4) is the Case of the readiness verdict: it runs the script on four fixture plans (ready, a RED block, an UNKNOWN block, a malformed plan) with fixture results and checks the verdict, the exit code and the reasons line by line. PLANS does planning work, and that includes judging whether a plan is ready to go; CONTROLS and GUARDS may later enforce the verdict, for example by refusing a DO in CI. PLANS owns its input (the Observer results shape in 12-architecture), so no new block is needed.
 
@@ -31,6 +31,10 @@ Current truth: nothing (kaal-plans does not exist on main). Intended truth: the 
 
 - [gaps/](gaps/): G1 no planning standard, G2 not shippable, G3 Skill not deployed or evaluated, G7 nothing to check reads as GREEN (moved from C2: the empty-plan verdict needs the readiness script; REQ8 and P8 stay in the solution). Each only declares; it names its `targets` and has its own change Case beside it. Three kinds of testing stay apart: current (regression, Cases already on main), target (solution Cases, RED until delivered, then current) and change (this folder, the delta, dies with the Change).
 - [blocks/](blocks/): B1 build to dist, B2 change container, B3 installer, B4 eval method, each a dumb declaration of a need and its role, with its change-only Case beside it. A block Case checks the need on the supplier's own fixture: it runs the supplier's own Case, found by its confirmed guid, and is GREEN only when that Case is present, GREEN and not skipped. A supplier that has not confirmed a Case guid leaves the need open (RED). B1 is checked against kaal-packages, B2 against kaal-changes (K4), B3 against kaal-boots and B4 against kaal-guides. No block Case inspects kaal-plans' own build, deployment or rehearsal output, and none requires a change to a kaal-plans fixture. The Case provides the evidence; whether a block is open is derived from its outcome (same form as kaal-tests).
+
+## Known coverage gap (tracked)
+
+The targets of G2 and G3 are NFR1 and the intent. Both are verified by review and no Case verifies them, so under the readiness contract C1 itself would read not ready (missing target Case coverage). C1 is not claimed ready. G2 and G3 are acknowledged open work; closing them needs a Case for each target (or the target stated as review-verified) in a later PLAN amendment, before they are removed.
 
 ## Status: BLOCKED
 
