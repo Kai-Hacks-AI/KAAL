@@ -23,6 +23,8 @@ test('REQ4: the conformance check', async () => {
     { ...base, kind: 'judgement', execution: 'COMPLETED', conclusion: '' },
     { ...base, kind: 'deterministic', execution: 'ERROR', outcome: 'PASS' },
     { ...base, kind: 'surprise', execution: 'COMPLETED', outcome: 'PASS' },
+    { ...base, kind: 'deterministic', execution: 'COMPLETED', outcome: ['PASS'] },
+    { schema: 'kaal-shares/result@1', tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS' },
     { ...base, kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: 'x' },
   ]) {
     const r = run(['check', file(JSON.stringify(bad)), '--exit', '0']);
