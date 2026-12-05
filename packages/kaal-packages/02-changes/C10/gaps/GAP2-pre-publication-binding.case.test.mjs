@@ -4,7 +4,7 @@ guid: a1facdd2-f43e-466a-9669-5f0705bd82d8
 verifies: [dced9f29-b408-40cf-aeaf-4993e6134d90]
 ---*/
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { output, run, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -64,6 +64,36 @@ test('TC29 verifies CHG10/GAP2: a missing tag and a tag that stands for other co
   assert.equal(other.status, fail, 'a tag at other content is an observed discrepancy');
   assert.match(reportOf(other), /identity/i);
   assert.doesNotMatch(reportOf(other), /no tag|missing/i, 'the tag exists, its content differs');
+});
+
+test('TC29 verifies CHG10/GAP2: a modified or substituted tarball is a tarball integrity discrepancy, kept apart from the source identity', async context => {
+  const fail = await exitOf('FAIL');
+  const unknown = await exitOf('UNKNOWN');
+  if (fail === undefined || unknown === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { receipt, repository, tag, bind } = prepared(context, 'bind-tarball');
+  git(repository, 'tag', tag);
+  const original = readFileSync(receipt.tarball);
+
+  const modified = Buffer.from(original);
+  modified[modified.length - 1] ^= 1;
+  writeFileSync(receipt.tarball, modified);
+  const changed = bind();
+  assert.equal(changed.status, fail, 'a tarball modified after Pack is an observed discrepancy even though the source identity is equal');
+  assert.match(reportOf(changed), /integrity/i);
+  assert.doesNotMatch(reportOf(changed), /identity|no tag|missing/i, 'the source is intact, only the tarball differs');
+
+  writeFileSync(receipt.tarball, Buffer.from('another tarball entirely'));
+  const substituted = bind();
+  assert.equal(substituted.status, fail, 'a substituted tarball is an observed discrepancy');
+  assert.match(reportOf(substituted), /integrity/i);
+
+  writeFileSync(receipt.tarball, original);
+  rmSync(receipt.tarball);
+  const absent = bind();
+  assert.equal(absent.status, unknown, 'a tarball that cannot be read is unavailable evidence');
+  assert.doesNotMatch(reportOf(absent), /^confirmed/im);
+  writeFileSync(receipt.tarball, original);
+  assert.equal(bind().status, 0, 'the restored tarball and the tag confirm again: no repacking was involved');
 });
 
 test('TC29 verifies CHG10/GAP2: a repository that cannot be read is UNKNOWN', async context => {
