@@ -14,16 +14,19 @@ The CPO aligned the public commands with the jobs consumers commission: TESTS ve
 One requirement in the enduring solution, REQ17, with a target Case beside it. The gap GAP1 and its change Case are the only parts that live in this Change.
 
 - **`verify` is the command.** `kaal-tests verify <guid> [<package-dir>]` and `kaal-tests verify --record <file>` give exactly the report and the exit code that `observe` gives today.
-- **`observe` stays as an alias** for `0.0.1-rc.0`, with identical output and exit code, documented as deprecated. A later release candidate removes it, never within this Change. Consumers switch on their own next touch, because a capability stays within what it owns.
-- **The report is unchanged.** The schema stays `kaal-tests/observer@1`: it is the contract consumers read, and it is not renamed here. `run` and `check-test-cases` are unchanged.
-- **Need on SHARES (stated, not solved here):** the minimum command contract for exit codes, structured output and diagnostics. Until SHARES supplies it, `verify` keeps today's behaviour, and a follow-up Change adopts the SHARES contract. TESTS defines no exit semantics of its own and no OS, Git or GitHub behaviour.
+- **`observe` stays as a temporary alias** through the release candidates, with identical output and exit code, documented as deprecated. It is removed before the stable `0.0.1`, and a Case in the stable cut checks it is gone. Consumers switch on their own next touch, because a capability stays within what it owns.
+- **The evidence schema is preserved.** The report schema stays `kaal-tests/observer@1`, byte for byte: it is the contract consumers read. `run` and `check-test-cases` are unchanged.
+- **Compatibility of existing consumers.** The CHANGES block and gap Cases and PACKAGES' conformance Case read the report by JSON, so they keep working with no edit, through `observe` or through `verify` alike. TESTS edits none of them. Until each consumer moves to `verify`, the alias is what keeps it GREEN, and the alias is not removed while a consumer on `main` still calls `observe`.
+- **`kaal-tests help` is mandatory.** It lists the commands (`verify`, `run`, `check-test-cases`, and `observe` as the deprecated alias). The same help is equivalent through BOOTS registration (BLK2).
+- **SHARES is adopted in this DO.** The minimum command contract (exit codes, structured output, diagnostics) comes from SHARES, and TESTS defines none of its own. It is a formal supplier block, [BLK1](blocks/BLK1-shares-command-contract.md): the Change is blocked as a whole while its Case is RED, so there is no partial DO. TESTS has no OS, Git or GitHub behaviour.
 - **Skill:** moving the Skill to `verify` is the DO's part and needs an eval re-run, because TC37 pins the Skill hash.
 
 ## What this Change contains
 
-- REQ17 with its target Case beside it (the same fixture Cases as REQ14: `verify` and `observe` give the same report and exit code).
+- REQ17 with its target Case beside it (`verify` and `observe` give the same report and exit code for a GUID and for `--record`, and `help` lists the commands).
 - [GAP1](gaps/GAP1-verify-is-the-command.md) (target REQ17) with its own change Case, which tests the delta directly: `verify` observes a Case. Both Cases are RED today.
+- [BLK1](blocks/BLK1-shares-command-contract.md) (SHARES: the command contract) and [BLK2](blocks/BLK2-boots-registers-the-commands.md) (BOOTS: registers the commands), each with its own block Case, both RED today.
 
 ## Out of scope
 
-Removing `observe`, renaming the report schema, `verify` for structure (`check-test-cases`), the SHARES exit contract, and the consumers' own edits. No DO is authorized.
+Removing `observe` (before stable, in its own Change), renaming the report schema, `verify` for structure (`check-test-cases`), and the consumers' own edits. No DO is authorized.

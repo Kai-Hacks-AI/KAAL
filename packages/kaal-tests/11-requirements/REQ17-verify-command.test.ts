@@ -3,11 +3,11 @@ id: TC55
 guid: fdab75f4-8ef6-4c4a-b36e-83f893d049d0
 verifies: [ed968060-cf19-46c2-a2da-b32d039791f1]
 ---*/
-// Pass criterion: for a passing, a failing and an unknown guid, `verify` prints the same report and gives the same exit code as `observe`, and `observe` still works.
+// Pass criterion: for a passing, a failing and an unknown guid, and for a run record (`--record`), `verify` prints the same report and gives the same exit code as `observe`, and `observe` still works. `help` lists verify, run, check-test-cases and observe.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: `verify` does not exist yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -41,4 +41,29 @@ test('verify gives the same report and exit code as observe, and observe remains
     assert.equal(v.out, o.out, 'the same output as observe');
     assert.equal(v.code, o.code, 'the same exit code as observe');
   }
+});
+
+test('verify --record gives the same report and exit code as observe --record', () => {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  mkdirSync(join(dir, 'arm'), { recursive: true });
+  writeFileSync(join(dir, 'arm', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'GREEN', runComplete: true }] }));
+  const record = join(dir, 'rec.json');
+  writeFileSync(record, JSON.stringify({ run: 'r1', rehearsal: 'RH0', runtime: {}, arms: { A: { report: 'arm/REPORT.json', score: 's', suitePassing: true } } }));
+  const v = spawnSync(process.execPath, [bin(), 'verify', '--record', record], { encoding: 'utf8', env });
+  const o = spawnSync(process.execPath, [bin(), 'observe', '--record', record], { encoding: 'utf8', env });
+  let report: any;
+  try { report = JSON.parse(v.stdout); } catch { report = undefined; }
+  assert.ok(report, 'verify --record prints a report');
+  assert.equal(report.schema, 'kaal-tests/observer@1');
+  assert.equal(v.stdout, o.stdout, 'the same output as observe --record');
+  assert.equal(v.status, o.status, 'the same exit code');
+});
+
+test('help lists the commands', () => {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [bin(), 'help'], { encoding: 'utf8', env });
+  assert.equal(r.status, 0);
+  for (const word of ['verify', 'run', 'check-test-cases', 'observe']) assert.match(r.stdout, new RegExp(word), `help names ${word}`);
 });
