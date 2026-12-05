@@ -15,4 +15,6 @@ test('REQ4: stale', async () => {
   assert.equal(r.result.outcome, 'FAIL');
   assert.equal(r.status, await exitCodeOf(r.result));
   assert.deepEqual(r.result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['stale', w.ids.gapCase]]);
+  const t = world({ targetCase: 'GREEN', targeted: true });
+  assert.deepEqual(run(['check', t.rule, t.report]).result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['stale', t.ids.targetCase]], 'a Case of a named target that is GREEN is stale too');
 });

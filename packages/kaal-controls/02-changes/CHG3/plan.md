@@ -14,7 +14,7 @@ One more rule kind for the `kaal-controls check <rule> <report>` command of CHG1
 
 The paths are relative to the rule file. The report is the TESTS Observer report (`kaal-tests/observer@1`).
 
-1. **Derive.** The planned Cases are the Cases in the open Changes that `verify` a gap or a block of the same Changes, found by `guid` from content. An open Change is one whose folder exists; a Change dies with its folder.
+1. **Derive.** A PLAN adds Cases for its blocks, gaps, intent, requirements (functional and non-functional) and architecture, so all of them can be planned RED. A Case is planned when an open Change added or targets it: it `verifies` a gap or a block of that Change, or it verifies a target (intent, requirement, architecture or other) that a gap of that Change names in `targets`. Everything is found by `guid` from content. An open Change is one whose folder exists; a Change dies with its folder.
 2. **Judge.** Against the report:
    - PASS: valid and complete report, every planned Case RED and executed, no other RED.
    - FAIL: a RED Case that is not planned (finding `unplanned-red`), or a planned Case that is GREEN (finding `stale`), on valid and complete evidence only.
@@ -39,9 +39,9 @@ BLK1 SHARES result contract; BLK2 TESTS Observer report; BLK3 TESTS Case standar
 
 [10-intent](10-intent/intent.md); REQ1 to REQ6 in [11-requirements](11-requirements/), each with an executable target Case through the public interface; GAP1 to GAP6 in [gaps/](gaps/), each with its own Case on its own fixtures. All are RED today. The Change is blocked as a whole while a block Case is not GREEN.
 
-## Open questions for review
+## Open question for review
 
-A target Case (verifying a requirement) is RED while its gap is open. By the rule above it is an unplanned RED. If it should be planned too, the derivation widens to the targets named by an open gap. The PLAN keeps Kai's narrower rule until told otherwise.
+A planned Case that is GREEN is stale, also when it is the Case of a target that an open gap names and that has always been GREEN. If such Cases should not be flagged, the stale rule narrows to Cases added by the Change. The PLAN keeps the uniform rule until told otherwise.
 
 ## Out of scope
 

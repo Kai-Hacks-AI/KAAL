@@ -25,8 +25,8 @@ export function tmp(): string {
 
 const frontmatter = (fields: Record<string, string>) => `/*---\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---*/\n`;
 
-/** A fixture repository: one open Change with a gap and a block, each with its own Case, plus a target Case outside the Change. */
-export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string } = {}) {
+/** A fixture repository: one open Change with a gap and a block, each with its own Case, plus a target Case outside the Change. The gap names that target (`targets`) only when `targeted` is set. */
+export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean } = {}) {
   const dir = tmp();
   const ids = { gap: randomUUID(), block: randomUUID(), gapCase: randomUUID(), blockCase: randomUUID(), req: randomUUID(), targetCase: randomUUID() };
   const change = join(dir, 'packages', 'x', '02-changes', 'CHG9');
@@ -34,7 +34,7 @@ export function world(states: { gapCase?: State | null; blockCase?: State | null
   mkdirSync(join(change, 'blocks'), { recursive: true });
   mkdirSync(join(dir, 'packages', 'x', '11-requirements'), { recursive: true });
   writeFileSync(join(change, 'plan.md'), '# plan\n');
-  writeFileSync(join(change, 'gaps', 'GAP1.md'), `---\nid: GAP1\nguid: ${ids.gap}\n---\n`);
+  writeFileSync(join(change, 'gaps', 'GAP1.md'), `---\nid: GAP1\nguid: ${ids.gap}\n${states.targeted ? `targets: [${ids.req}]\n` : ''}---\n`);
   writeFileSync(join(change, 'gaps', 'GAP1.test.ts'), frontmatter({ id: 'TC9', guid: ids.gapCase, verifies: `[${ids.gap}]` }));
   writeFileSync(join(change, 'blocks', 'BLK1.md'), `---\nid: BLK1\nguid: ${ids.block}\n---\n`);
   writeFileSync(join(change, 'blocks', 'BLK1.test.ts'), frontmatter({ id: 'TC10', guid: ids.blockCase, verifies: `[${ids.block}]` }));
