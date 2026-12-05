@@ -30,7 +30,7 @@ All are supplier needs, shown by the supplier's own Case in the Observer report,
 | Build to dist | PACKAGES | CHG2 BLK1 | UNKNOWN (no report passed in) |
 | Pack from dist | PACKAGES | CHG2 BLK2 | UNKNOWN |
 | Deploy by installer | BOOTS | CHG2 BLK3 | UNKNOWN |
-| Command contract (exit codes, output, execution vs evidence vs conclusions) | SHARES (TC301 to TC303) | CHG2 BLK4 | RED until the SHARES DO |
+| Command contract (exit codes, output, execution vs evidence vs conclusions) | SHARES (TC301 to TC303 and TC308) | CHG2 BLK4 | RED until the SHARES DO |
 | OS and file access, if needed | HOSTS (foundational, only as justified) | NFR1 | none declared |
 | Eval definition | GUIDES | C1 B4 | UNKNOWN, deferred scope |
 | Observe rows | TESTS (TC38) | C1 B5 | UNKNOWN, deferred scope |
