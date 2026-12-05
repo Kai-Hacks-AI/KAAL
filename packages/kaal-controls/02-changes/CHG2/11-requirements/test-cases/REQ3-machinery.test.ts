@@ -10,14 +10,15 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { change, repo, readJson, sha256, isKnowledge, destination } from './support.ts';
+import { change, repo, readJson, sha256, isKnowledge, destination, interim } from './support.ts';
 
 test('REQ3: machinery', () => {
   const s = readJson(join(change, 'snapshot.json'));
   assert.ok(s?.files, 'snapshot.json exists');
-  const machinery = Object.keys(s.files).filter((p) => !isKnowledge(p));
+  const machinery = Object.keys(s.files).filter((p) => !isKnowledge(p) && !interim(p));
   assert.ok(machinery.length > 0, 'the scope holds machinery to retire');
   for (const path of machinery) assert.ok(!existsSync(join(repo, destination(path))), `${path} is retired`);
+  for (const [path, digest] of Object.entries<string>(s.files).filter(([p]) => interim(p))) assert.equal(sha256(join(repo, path)), digest, `${path} stays in place unchanged`);
   assert.ok(!existsSync(join(repo, 'engineering', 'placement', 'lane')), 'the placement lane is retired');
   assert.ok(!existsSync(join(repo, 'packages', 'kaal-controls.old', 'package.json')), 'no second CONTROLS package remains');
 });

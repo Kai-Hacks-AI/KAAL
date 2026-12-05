@@ -25,7 +25,12 @@ export const destination = (path: string): string =>
 const external = [
   'engineering/release-management/00-changes/C131-triggers-baseline-file/T1419.test.mjs',
   'engineering/release-management/00-changes/C134-ratchet-history-adoption/T1523.test.mjs',
+  'engineering/release-management/04-controls/CTL1-verify-stages/T540.test.mjs',
 ];
 export const inScope = (path: string): boolean =>
   (path.startsWith('packages/kaal-controls/') && !path.startsWith('packages/kaal-controls/02-changes/') && path !== 'packages/kaal-controls/14-operations/release-readiness.md')
   || path.startsWith('engineering/placement/') || external.includes(path);
+
+// Interim exception: the live CI gates (Branching, Change Isolation, Promotion Source, verify Triggers) import these legacy scripts.
+// They stay in place, unchanged, until Engineering retires those gates step by step; that last step deletes them.
+export const interim = (path: string): boolean => path.startsWith('packages/kaal-controls/skills/kaal-controls/scripts/');
