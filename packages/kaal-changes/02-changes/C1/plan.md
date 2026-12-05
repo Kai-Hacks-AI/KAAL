@@ -84,6 +84,26 @@ Kai's ruling, relayed by the coordinator, and the CPO's hold on #3883: no Case e
 
 A Case cannot print UNKNOWN, so it is skipped, which an Observer reads as UNKNOWN. Supplier Case identities (guids) do not change. The helpers `supplierOutcome` (in `blocks/support.ts`) and `gapOutcome` (in each Change's `gaps/gap-evidence.ts`) return the outcome and the reasons. [B1's Case](blocks/B1-build-to-dist.test.ts) and [G1's Case](gaps/G1-no-container-standard.test.ts) each get a second test with fixture reports for the three outcomes; both are RED until the DO adds the helpers and switches B1 to B4 and G1 to G5 to them.
 
+## Amendment 4: a gap Case verifies its own delta directly
+
+CPO hold on #3883: reading the target Cases' outcomes from the Observer is progress, but a gap Case must independently verify its own current-to-target delta, not aggregate target Case outcomes. Block Cases keep reading the supplier's Observer report (amendment 3); that part does not change.
+
+A change Case for G1, G2 and G3 now reads the package itself and asserts the state its gap's **Target** names, which is what changed from its **Current**. It executes no Case, reads no Observer report, and is independent of the target Cases (K1 to K7 verify the targets; the gap Case verifies the delta). Three outcomes stay, never defaulted:
+
+- **GREEN** (the Case passes): every fact the Target names holds.
+- **RED** (the Case fails): a fact the Target names is read and does not hold.
+- **UNKNOWN** (the Case is skipped): evidence the Target needs does not exist yet.
+
+The delta each Case asserts:
+
+- **G1:** `skills/kaal-changes/references/change.md` exists, declares `change-container`, `element-identity` and `case-placement`, and states where change Cases and target Cases live.
+- **G2:** `package.json` declares `kaalBuild` (language `typescript`, output `dist`), `files` includes `dist/`, and `tsconfig.json` compiles the Cases and the fixture (`10-intent` and `11-requirements`). It does not need `dist` to exist, which is a build product.
+- **G3:** the Skill exists at `skills/kaal-changes/SKILL.md` and `package.json` ships it (`files` includes `skills/`); and RH1 has a recorded run (`20-learnings/rehearsals/RH1/runs/<YYMMDD-NN>/run.json`). With no recorded run the Case is skipped (UNKNOWN), because the Target also needs the observed difference. That is the open RH1 evidence; the gap stays open until it exists.
+
+`gap-evidence.ts` and `gapOutcome` are removed from C1. G1's second test (the three-outcome fixture for the helper) becomes a test of the delta Case's own fixtures (a package missing the declaration is RED, a complete one GREEN, no RH1 run UNKNOWN), RED until the DO. G4 and G5 belong to the merged C2 and C3 and are untouched. The block Cases and `blocks/support.ts` are untouched.
+
+Node typings: local shims are not accepted. The package declares only the build, and a pinned `@types/node` is supplied through Pick by PACKAGES (C6, on main).
+
 ## Out of scope
 
 What a gap or prerequisite states (kaal-plans); lifecycle and continuity across plan, do, check and act (later, on a finding); publishing to npmjs; rulesets; the Skill and build themselves (DO); a verdict of any kind; migrating other packages' Changes.
