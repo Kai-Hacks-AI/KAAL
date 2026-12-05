@@ -8,8 +8,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { skillDir } from './support.ts';
 
+function digestOf(dir: string): string {
+  const h = createHash('sha256');
+  for (const f of readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => !readdirSync(join(dir, f), { withFileTypes: true, recursive: false }).length || true).sort()) {
+    try { h.update(f + '\0' + readFileSync(join(dir, f))); } catch { /* directories carry no content */ }
+  }
+  return h.digest('hex');
+}
 const pkg = join(import.meta.dirname, '..', '..', '..', '..');
 
 test('REQ9: the Skill ships an eval definition covering positive and negative outcomes', () => {
@@ -45,5 +53,11 @@ test('REQ9: a rehearsal run is recorded with observed evidence', () => {
   assert.ok(run.skill?.version && run.skill?.digest, 'the run names the exact Skill (version and digest)');
   assert.ok(Array.isArray(run.evals) && run.evals.length > 0, 'the run records per-eval results');
   for (const e of run.evals) for (const a of e.assertions ?? []) assert.ok(['PASS', 'FAIL', 'UNKNOWN'].includes(a.outcome), 'each assertion has an observed outcome, never defaulted');
-  assert.ok(run.evals.some((e: any) => /FAIL|UNKNOWN|ERROR/.test(e.expected ?? '')), 'at least one negative outcome was exercised');
+  const dir = skillDir()!;
+  assert.equal(run.skill.digest, digestOf(dir), 'the run is bound to the actual shipped Skill');
+  assert.equal(run.definitionDigest, createHash('sha256').update(readFileSync(join(dir, 'evals', 'evals.json'))).digest('hex'), 'the run is bound to the shipped definition');
+  for (const outcome of ['PASS', 'FAIL', 'UNKNOWN', 'ERROR']) {
+    const ok = run.evals.some((e: any) => e.expected === outcome && e.assertions.length > 0 && e.assertions.every((a: any) => a.outcome === 'PASS'));
+    assert.ok(ok, 'an eval expecting ' + outcome + ' has all its assertions observed PASS');
+  }
 });
