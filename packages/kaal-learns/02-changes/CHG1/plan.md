@@ -1,0 +1,35 @@
+---
+id: CHG1
+guid: 97ee439c-44c0-4114-a9c6-e877505f773f
+---
+
+# PLAN - kaal-learns rc0: one place, four kinds, one standard
+
+## Why
+
+Learnings are produced by several capabilities and have no owner. Layout line 11 of kaal-engineering's `package-layout.md` names four kinds (`retros` RT, `research` R, `rehearsals` RH, `reviews` RV), but no file defines them, and the spelling has drifted: `20-learning/rehearsal/` in kaal-packages and kaal-guides, `20-learnings/rehearsals/` in kaal-plans, `02-learnings/` in the legacy packages. kaal-learns owns the place, the four kinds and their ids. Producers stay with their owners: CHANGES writes the retro in its ACT, REVIEWS produces review findings (review to finding, not rehearsal), GUIDES defines the evals a rehearsal points at. Research has no producer yet.
+
+## The move
+
+Current truth: nothing (kaal-learns does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with Cases L1 to L4 beside them, [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md, `references/learnings.md`, `scripts/kaal-learns.ts`). This folder holds only the delta:
+
+- [gaps/GAP1](gaps/GAP1-no-learnings-standard.md): no learnings standard and no check; targets REQ1 to REQ4. Its change Case is RED while any target Case is RED.
+- [blocks/](blocks/): BLK1 a Packer that keeps the whole `20-learnings` out of the tarball (today it excludes the misspelled `20-learning/rehearsal/`), BLK2 an Evaluator whose rehearsal definition a run can point at, BLK3 a Builder to dist. Each is a dumb need with its change Case beside it, checked on the supplier's own fixture by the supplier's confirmed Case guid. No guid is confirmed yet, so every block reads RED, the true state.
+
+L1 to L4 are RED at this PLAN: the check does not exist.
+
+## Status: BLOCKED
+
+The Change waits as a whole on BLK1 to BLK3 being GREEN. kaal-learns names no solution and no owner for them.
+
+## Questions for Kai (not decided here)
+
+- **Q1 ids:** standalone kinds now have three letters (REQ, NFR, GAP, BLK, CHG). The kinds here are RT, R, RH, RV. Should they become RTR, RES, RHS, REV? The Cases read the prefixes from one table in `support.ts`, so the answer is a one-line change; it must be settled before DO.
+- **Q2 mnemonic:** proposed "Learnings Enable Agents to Reuse Needed Steps". Replace freely.
+- **Q3 rehearsal folder:** does `RH<n>/` hold its own definition, or only `runs/`, with the definition living in the Skill's `evals/` (LASER)? L3 assumes the pointer `definition` in `run.json` and checks only that it resolves.
+- **Q4 research:** keep the kind with no producer, or hold it until one exists?
+- **Q5 legacy folders:** `02-learnings` is reported (REQ2), never moved. Each package migrates in its own later Change; none is started here.
+
+## Out of scope
+
+Migrating any other package's folders; the producers' own standards (CHANGES retro, REVIEWS findings, GUIDES eval definition); packing and building; rulesets; npmjs.
