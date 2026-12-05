@@ -24,7 +24,7 @@ Gate T of the first governed BOOTS 0.0.1-rc.0 publication needs operational tag 
 - The key comes from the environment only and the token lives in memory only. The production key (`KAAL_APP_KEY`) goes only to `https://api.github.com`; a loopback test origin takes only a separate test key (`KAAL_APP_KEY_TEST`), so a production credential can never reach a test endpoint. HOSTS stores no secret and reads no key file.
 - The API origin cannot be chosen freely: only `https://api.github.com` or a loopback origin for tests, and redirects are never followed. No credential can reach an untrusted destination through a configurable endpoint.
 - The tag-name pattern is the consumer's policy, passed as `--pattern` (Ship passes Engineering's `releaseTagPattern`). HOSTS does not read Engineering's files.
-- Command semantics come from SHARES (one result keeping execution COMPLETED or ERROR, evidence PASS, FAIL or UNKNOWN and judgement apart; exit codes 0 PASS or completed judgement, 1 FAIL, 2 UNKNOWN, 3 ERROR; and help). HOSTS consumes the SHARES library and duplicates none of it, not even temporarily. SHARES depends on nothing, so there is no cycle. The CHG2 commands move to it in this DO.
+- Command semantics come from SHARES, and this plan restates none of its vocabulary or exit mapping. HOSTS consumes the SHARES library and duplicates none of it, not even temporarily. SHARES depends on nothing, so there is no cycle. The CHG2 commands move to it in this DO.
 - The common abstraction grows only by what these requirements need. Grants for other abilities and the AID and PUSH migration stay later Changes.
 
 ## Verification
