@@ -56,7 +56,12 @@ function judge(changeDir: string, results: Record<string, unknown>): Report {
     if (!gap.meta.guid) findings.push(`${gap.rel}: no guid`);
     const targets = list(gap.meta.targets);
     if (!targets.length) findings.push(`${gap.rel}: no targets`);
-    for (const target of targets) if (!guids.has(target)) findings.push(`${gap.rel}: target ${target} is not an element of this package`);
+    for (const target of targets) {
+      if (!guids.has(target)) findings.push(`${gap.rel}: target ${target} is not an element of this package`);
+      // Coverage is existence only: the outcome of a target or gap Case is never consulted, it is RED before the DO.
+      else if (!cases.some((c) => list(c.meta.verifies).includes(target))) findings.push(`${gap.rel}: no Case verifies target ${target}`);
+    }
+    if (!cases.some((c) => inside(c) && list(c.meta.verifies).includes(String(gap.meta.guid ?? '')))) findings.push(`${gap.rel}: no change Case verifies this gap`);
   }
 
   const reported = blocks.map((block) => {
