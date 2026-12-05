@@ -7,7 +7,7 @@ verifies: [7acd1da9-b3e2-4356-9cec-96f612f45f30]
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fakeGitHub } from './fixtures-tag/fake-github.ts';
-import { codes, createTag } from './fixtures-tag/run.ts';
+import { codes, createTag, pem } from './fixtures-tag/run.ts';
 
 test('TC7 verifies REQ4: the token is narrowed to one repository and the one permission, and is what creates the tag', async () => {
   const gh = await fakeGitHub({ appId: 4242 });

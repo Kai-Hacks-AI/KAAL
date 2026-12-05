@@ -29,7 +29,7 @@ Gate T of the first governed BOOTS 0.0.1-rc.0 publication needs operational tag 
 
 ## Amendment: the CHG2 commands keep their content, in the shared shape
 
-Moving the CHG2 commands to the SHARES contract (GAP3) changes where their output sits, not what it says. `publisher identity` prints its result and the identity report (`kaal-hosts/publisher-identity@1`) is the result's `detail`, so a consumer reads `detail` instead of the whole line. An unrecorded App id is UNKNOWN evidence, and a Publisher that is not valid is a failed result with no `detail`. `github-app check` keeps its `verified` and `failed` wording in the diagnostics, so TC2 and CHG2's change Cases stay as they are. Only TC3 and TC6 change, to read the result, and TC3 still skips as UNKNOWN until the App id is recorded. The consumers of the report (Engineering's TC1 step) read `detail`.
+Moving the CHG2 commands to the SHARES contract (GAP3) changes where their output sits, not what it says. `publisher identity` prints its result and the identity report (`kaal-hosts/publisher-identity@1`) is the result's `detail`, so a consumer reads `detail` instead of the whole line. An unrecorded App id is UNKNOWN evidence, and a Publisher that is not valid is a failed result with no `detail`. `github-app check` keeps its `verified` and `failed` wording in the diagnostics, so TC2 and CHG2's change Cases stay as they are. Only TC3 and TC6 change, to read the result, and TC3 still skips as UNKNOWN until the App id is recorded. The consumers of the report (Engineering's TC1 step) read `detail`. TC7 also gains the missing import of the fixture key it already uses.
 
 ## Verification
 
