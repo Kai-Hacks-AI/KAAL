@@ -10,7 +10,7 @@ CHG1 delivers the new `kaal-controls check` in `packages/kaal-controls`, where t
 
 **Knowledge** is every Markdown or SVG file in scope, plus the LICENSE. **Machinery** is every other file in scope: Cases, scripts, mutation patches and logs, manifests, the lane.
 
-1. **Snapshot first.** An annotated tag on main names the exact tree. `snapshot.json` in this Change records the commit, the tag, the tree id and a SHA-256 digest of every file in scope, so retired machinery and retained knowledge are both recoverable.
+1. **Snapshot first.** An annotated tag on main names the exact tree. `snapshot.json` in this Change records the commit, the tag, the tree id and a SHA-256 digest of every file in scope, so retired machinery and retained knowledge are both recoverable. The inventory is exhaustive and is verified against the tagged tree, not by counts.
 2. **Keep the knowledge.** The legacy package's knowledge moves with `git mv` (history kept) to `packages/kaal-controls.old`. Placement and release-management knowledge stays where it is. `packages/kaal-controls` is then free for CHG1. The LICENSE is kept in both.
 3. **Retire the machinery.** Everything in scope that is not knowledge is deleted. No `package.json`, Case or script remains in `packages/kaal-controls.old`, so it is not a package and nothing runs there.
 4. **Retire the wiring.** The `packages/kaal-controls` entry leaves root `workspaces` and both lock entries, and the placement lane step leaves root `test:engineering`. References inside the knowledge files are not rewritten. The new package returns to the workspaces in CHG1.

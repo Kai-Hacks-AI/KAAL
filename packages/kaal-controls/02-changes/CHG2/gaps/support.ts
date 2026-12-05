@@ -20,3 +20,12 @@ export const isKnowledge = (path: string): boolean => /\.(md|svg)$/.test(path) |
 // Where a scope file lives after CHG2: legacy package files move to .old, the placement and release-management files stay where they are.
 export const destination = (path: string): string =>
   path.startsWith('packages/kaal-controls/') ? path.replace('packages/kaal-controls/', 'packages/kaal-controls.old/') : path;
+
+// The retirement scope: the legacy package (not the CHG folder and the readiness record, which stay), the placement lane, and the two release-management Cases.
+const external = [
+  'engineering/release-management/00-changes/C131-triggers-baseline-file/T1419.test.mjs',
+  'engineering/release-management/00-changes/C134-ratchet-history-adoption/T1523.test.mjs',
+];
+export const inScope = (path: string): boolean =>
+  (path.startsWith('packages/kaal-controls/') && !path.startsWith('packages/kaal-controls/02-changes/') && path !== 'packages/kaal-controls/14-operations/release-readiness.md')
+  || path.startsWith('engineering/placement/') || external.includes(path);
