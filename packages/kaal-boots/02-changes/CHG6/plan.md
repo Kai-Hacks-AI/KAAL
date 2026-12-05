@@ -1,4 +1,4 @@
-# PLAN - KAAL BOOTS dispatches the commands of registered capabilities
+# PLAN CHG6 - KAAL BOOTS dispatches the commands of registered capabilities
 
 ## Intent
 
