@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, output, run, setup } from './test-cases/fixtures/pick-pack.mjs';
+import { install, output, run, setup } from './fixtures/pick-pack.mjs';
 
 function fixture(work, folder, version, body) {
   const source = join(work, folder);
