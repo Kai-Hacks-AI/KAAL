@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -42,7 +43,7 @@ export function check(required: string[], report: object, env: NodeJS.ProcessEnv
   const r = spawn(['check', rule, evidence], env);
   let last: any = {};
   try { last = JSON.parse(r.stdout.trim().split('\n').pop() ?? ''); } catch { /* no result */ }
-  return { status: r.status, last };
+  return { status: r.status, last, result: last };
 }
 
 export function help() { return spawn(['help']); }
@@ -51,4 +52,12 @@ export function sources(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .filter((f) => /\.(js|mjs)$/.test(f))
     .map((f) => readFileSync(join(dir, f), 'utf8'));
+}
+
+// The exit-code mapping is SHARES's: Cases ask its library, never a literal. A missing library is an assertion failure (RED), not a load error.
+export async function exitCodeOf(result: object): Promise<number> {
+  let shares: any;
+  try { shares = await import('@kaihacksai/kaal-shares'); } catch { /* reported below */ }
+  assert.equal(typeof shares?.exitCodeOf, 'function', 'the SHARES library is installed and exports exitCodeOf');
+  return shares.exitCodeOf(result);
 }

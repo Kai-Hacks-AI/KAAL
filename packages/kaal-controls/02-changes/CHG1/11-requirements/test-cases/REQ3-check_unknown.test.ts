@@ -7,9 +7,9 @@ verifies: [f9d0b438-bace-4070-abe5-15eba5ae767d]
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { file, report, rule, run, shipped, tmp } from './support.ts';
+import { file, report, rule, run, shipped, tmp, exitCodeOf } from './support.ts';
 
-test('REQ3: each kind of unusable evidence', () => {
+test('REQ3: each kind of unusable evidence', async () => {
   const cases = [
     ['no file', join(tmp(), 'absent.json')],
     ['not json', file('{nope')],
@@ -21,7 +21,7 @@ test('REQ3: each kind of unusable evidence', () => {
   ];
   for (const [name, evidence] of cases) {
     const r = run(['check', rule(['g1']), evidence]);
-    assert.equal(r.status, 2, name);
+    assert.equal(r.status, await exitCodeOf(r.result), name);
     assert.equal(r.result.outcome, 'UNKNOWN', name);
   }
 });

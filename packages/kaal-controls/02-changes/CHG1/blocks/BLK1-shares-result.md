@@ -10,6 +10,6 @@ from: SHARES
 
 **Why:** CONTROLS has no result envelope or exit-code mapping of its own.
 
-**The need, stated precisely:** The library exports `createResult`, `serialize` and `exitCodeOf` for `kaal-shares/result@1` (execution, outcome, diagnostics, opaque `detail`; exit codes 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR; execution is COMPLETED or ERROR, evidence is PASS, FAIL or UNKNOWN), with no runtime dependency. The supplier owns the contract; CONTROLS supplies only its verdict values and its `detail`.
+**The need, stated precisely:** The library exports `createResult`, `serialize` and `exitCodeOf` for `kaal-shares/result@1`, with its vocabulary and exit-code mapping defined once, with no runtime dependency, and carries capability evidence in an opaque `detail`. The supplier owns the contract; CONTROLS restates none of it and supplies only its evidence outcomes and its `detail`.
 
 A block only declares the need. It carries no status and no evidence: a Case that `verifies` this guid provides the evidence.

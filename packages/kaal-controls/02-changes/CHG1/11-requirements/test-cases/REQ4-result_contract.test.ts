@@ -7,18 +7,15 @@ verifies: [fa9ef9b3-ff0c-476a-9868-9956ab2a5946]
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { file, report, rule, run, shipped, tmp } from './support.ts';
+import { exitCodeOf, report, rule, run, tmp } from './support.ts';
 
-test('REQ4: the result contract', () => {
-  const bad = run(['check']);
-  assert.equal(bad.status, 3);
-  const unreadable = run(['check', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]);
-  assert.equal(unreadable.status, 3);
+test('REQ4: the SHARES result and exit code', async () => {
   const ok = run(['check', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]);
-  assert.equal(ok.result.schema, 'kaal-shares/result@1');
-  assert.equal(ok.result.tool, 'kaal-controls');
-  assert.equal(ok.result.kind, 'deterministic');
-  assert.equal(ok.result.execution, 'COMPLETED');
-  assert.ok(ok.result.detail?.cases && 'g1' in ok.result.detail.cases);
-  assert.equal(bad.result.execution, 'ERROR');
+  assert.equal(ok.status, await exitCodeOf(ok.result), 'the exit code is the SHARES mapping of the printed result');
+  assert.ok(ok.result.detail?.cases && 'g1' in ok.result.detail.cases, 'what was found per Case travels in detail');
+  for (const args of [['check'], ['check', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]]) {
+    const bad = run(args);
+    assert.equal(bad.status, await exitCodeOf(bad.result), 'an execution problem maps through SHARES too');
+    assert.equal(bad.result.outcome, undefined, 'an execution problem carries no evidence outcome');
+  }
 });

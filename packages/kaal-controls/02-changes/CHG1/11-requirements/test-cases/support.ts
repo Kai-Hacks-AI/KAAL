@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import assert from 'node:assert/strict';
 
 // Target Cases reach CONTROLS only through its public interface: the `kaal-controls` bin that package.json declares.
 const pkg = join(import.meta.dirname, '..', '..', '..', '..');
@@ -60,4 +61,12 @@ export function spawnHelp() {
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, [command, 'help'], { encoding: 'utf8', env });
   return { status: r.status, stdout: r.stdout ?? '' };
+}
+
+// The exit-code mapping is SHARES's: Cases ask its library, never a literal. A missing library is an assertion failure (RED), not a load error.
+export async function exitCodeOf(result: object): Promise<number> {
+  let shares: any;
+  try { shares = await import('@kaihacksai/kaal-shares'); } catch { /* reported below */ }
+  assert.equal(typeof shares?.exitCodeOf, 'function', 'the SHARES library is installed and exports exitCodeOf');
+  return shares.exitCodeOf(result);
 }
