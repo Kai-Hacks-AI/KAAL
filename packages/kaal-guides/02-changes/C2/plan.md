@@ -25,8 +25,9 @@ No folder is mandatory and no empty folder is required. KAAL keeps no whitelist,
 | Gap | Current | Target |
 | --- | --- | --- |
 | [G1](gaps/G1-evals-not-shipped.md) | The GUIDES Skill keeps `evals/evals.json` and `evals/files/` in source only. Its package `files` list omits them and its evaluation guide says eval cases and fixtures stay in source. | The shipped Skill carries `evals/evals.json` and the files it names. Run evidence stays outside it. The guide states LASER and the evaluation conventions below. |
+| [G2](gaps/G2-runs-hold-own-definition.md) | A rehearsal keeps its own `definition.json`, a copy of an eval, and its runs point to that copy. | Each run points back at its eval in the Skill's `evals/evals.json` by file and id. The rehearsal holds no copy. Results stay in the repository under `20-learning` and do not ship. |
 
-New requirement [REQ2](../../11-requirements/req2.md) carries the convention. The enduring Case [TC2](../../11-requirements/TC2-skill-carries-evals-not-results.test.mjs) verifies REQ2, and the change Case [TC3](gaps/G1-evals-not-shipped.case.test.mjs) verifies G1. Both are executable and RED now, because the tarball lacks `evals/`.
+New requirement [REQ2](../../11-requirements/req2.md) carries the convention. The enduring Case [TC2](../../11-requirements/TC2-skill-carries-evals-not-results.test.mjs) verifies REQ2, the change Case [TC3](gaps/G1-evals-not-shipped.case.test.mjs) verifies G1, and the change Case [TC4](gaps/G2-runs-hold-own-definition.case.test.mjs) verifies G2. All are executable and RED now, because the tarball lacks `evals/` (TC2, TC3) and the run records point at a copy of the definition (TC4).
 
 ## Alignment with the official evaluation conventions
 
@@ -39,7 +40,7 @@ Differences to settle in the DO, none of them gaps today: the official guide rec
 - **PACKAGES C7 ([#3925](https://github.com/Kai-Hacks-AI/KAAL/pull/3925)).** `dist/skills/<name>/` as the tarball root path matches the contract. C7 compiles "the folder's TypeScript scripts". LASER puts TypeScript in `libs/` too, so the wording should read "TypeScript in the folder". C7's Cases check the receipt, but none runs a built Skill after placement. A C7 amendment should add that Case, because PACKAGES owns the build.
 - **BOOTS C5 ([#3926](https://github.com/Kai-Hacks-AI/KAAL/pull/3926)).** It already installs and places the whole folder and never inspects the layout. Its TC6 runs the placed Skill with its `libs/` and `assets/`. No change is needed. It stays outside the rc.0 promotion.
 
-GUIDES does not duplicate those Cases. It owns the criterion in REQ2, TC2 and TC3.
+GUIDES does not duplicate those Cases. It owns the criterion in REQ2 and its Cases.
 
 ## Test Case
 
@@ -47,9 +48,10 @@ Both Cases run `npm pack`, unpack the real tarball and inspect the unpacked file
 
 - TC2 (REQ2) passes when every Skill in the artifact whose source defines evals ships `evals/evals.json` and every file it names, and when the artifact holds nothing from the recorded rehearsal evidence. That evidence is the actual files under `20-learning/rehearsal`, compared by path and by content. A run's own copy of the evaluated Skill is not counted as evidence, because it may legitimately equal a shipped file. No file name is blacklisted, so a legitimate fixture that happens to be called `run.json` is not refused.
 - TC3 (G1) passes when the unpacked GUIDES Skill holds `evals/evals.json` and every file it names, byte for byte equal to the source. It fails now because the tarball has no `evals/`.
+- TC4 (G2) passes when every `run.json` under `20-learning/rehearsal` carries `definition: { file, id }`, where `file` resolves to the Skill's `evals/evals.json` and `id` names an eval in it, and when no JSON file in the rehearsal equals an eval entry. It fails now because runs carry no pointer and `definition.json` is a copy. The `definition` shape is the PLAN's proposal, and the Case pins only that it resolves to the shipped definition.
 
 If the DO adds a layout check, a further Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
 
 ## Scope
 
-PLAN only. It adds no layout check, no mandatory folder and no empty folder, and it changes no package, version or publication. rc.0 promotion scope stays as it is, and LASER belongs to later Changes. The DO ships `evals/` in the GUIDES package, updates the guide and its evaluation reference, and turns TC2 and TC3 GREEN.
+PLAN only. It adds no layout check, no mandatory folder and no empty folder, and it changes no package, version or publication. rc.0 promotion scope stays as it is, and LASER belongs to later Changes. The DO ships `evals/` in the GUIDES package, updates the guide and its evaluation reference, and migrates the existing rehearsal and amends REQ1 and T1, which today assert the rehearsal's own `definition.json`, then turns TC2, TC3 and TC4 GREEN.
