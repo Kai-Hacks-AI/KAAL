@@ -18,7 +18,7 @@ test('REQ4: the result contract', () => {
   assert.equal(ok.result.schema, 'kaal-shares/result@1');
   assert.equal(ok.result.tool, 'kaal-controls');
   assert.equal(ok.result.kind, 'deterministic');
-  assert.equal(ok.result.execution, 'completed');
+  assert.equal(ok.result.execution, 'COMPLETED');
   assert.ok(ok.result.detail?.cases && 'g1' in ok.result.detail.cases);
-  assert.equal(bad.result.execution, 'failed');
+  assert.equal(bad.result.execution, 'ERROR');
 });
