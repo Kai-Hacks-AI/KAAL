@@ -4,7 +4,7 @@ export const SCHEMA = 'kaal-shares/result@1';
 
 export type Outcome = 'PASS' | 'FAIL' | 'UNKNOWN';
 export type Kind = 'deterministic' | 'judgement';
-export type Execution = 'completed' | 'failed';
+export type Execution = 'COMPLETED' | 'ERROR';
 export type Diagnostic = { code: string; message: string };
 export type Evidence = { valid?: boolean; complete?: boolean };
 
@@ -37,12 +37,12 @@ const OUTCOMES: readonly string[] = ['PASS', 'FAIL', 'UNKNOWN'];
 export function createResult(input: ResultInput): Result {
   const diagnostics: Diagnostic[] = (input.diagnostics ?? []).map((d) => ({ code: String(d.code), message: String(d.message) }));
   let execution = input.execution;
-  if (execution === 'completed' && input.kind === 'judgement' && (typeof input.conclusion !== 'string' || input.conclusion === '')) {
-    execution = 'failed';
-    diagnostics.push({ code: 'CONCLUSION_MISSING', message: 'a completed judgement needs a conclusion, so the execution is recorded as failed' });
+  if (execution === 'COMPLETED' && input.kind === 'judgement' && (typeof input.conclusion !== 'string' || input.conclusion === '')) {
+    execution = 'ERROR';
+    diagnostics.push({ code: 'CONCLUSION_MISSING', message: 'a completed judgement needs a conclusion, so the execution is recorded as ERROR' });
   }
   const result: Result = { schema: SCHEMA, tool: input.tool, kind: input.kind, execution, diagnostics };
-  if (execution === 'completed') {
+  if (execution === 'COMPLETED') {
     if (input.kind === 'judgement') {
       result.conclusion = input.conclusion;
     } else {
@@ -66,16 +66,16 @@ export function createResult(input: ResultInput): Result {
 export function exitCodeOf(result: unknown): number {
   if (problemsOf(result).length > 0) return 3;
   const r = result as Result;
-  if (r.execution !== 'completed') return 3;
+  if (r.execution !== 'COMPLETED') return 3;
   if (r.kind === 'judgement') return 0;
   return r.outcome === 'PASS' ? 0 : r.outcome === 'FAIL' ? 1 : r.outcome === 'UNKNOWN' ? 2 : 3;
 }
 
 // An exit code alone cannot say PASS: a completed judgement also exits 0, so the kind is required.
-export function outcomeOfExit(code: number, kind?: string): Outcome | 'COMPLETED' | 'FAILED' {
-  if (kind === 'deterministic') return code === 0 ? 'PASS' : code === 1 ? 'FAIL' : code === 2 ? 'UNKNOWN' : 'FAILED';
-  if (kind === 'judgement') return code === 0 ? 'COMPLETED' : 'FAILED';
-  return 'FAILED';
+export function outcomeOfExit(code: number, kind?: string): Outcome | 'COMPLETED' | 'ERROR' {
+  if (kind === 'deterministic') return code === 0 ? 'PASS' : code === 1 ? 'FAIL' : code === 2 ? 'UNKNOWN' : 'ERROR';
+  if (kind === 'judgement') return code === 0 ? 'COMPLETED' : 'ERROR';
+  return 'ERROR';
 }
 
 export function serialize(result: Result): string {
@@ -90,10 +90,10 @@ export function problemsOf(value: unknown): string[] {
   if (r.schema !== SCHEMA) out.push(`schema is not ${SCHEMA}`);
   if (typeof r.tool !== 'string' || r.tool === '') out.push('tool is missing');
   if (r.kind !== 'deterministic' && r.kind !== 'judgement') out.push('kind is neither deterministic nor judgement');
-  if (r.execution !== 'completed' && r.execution !== 'failed') out.push('execution is neither completed nor failed');
-  if (r.kind === 'deterministic' && r.execution === 'completed' && !OUTCOMES.includes(String(r.outcome))) out.push('a completed deterministic result needs outcome PASS, FAIL or UNKNOWN');
-  if ((r.execution === 'failed' || r.kind === 'judgement') && 'outcome' in r) out.push('a failed execution or a judgement carries no outcome');
-  if (r.kind === 'judgement' && r.execution === 'completed' && (typeof r.conclusion !== 'string' || r.conclusion === '')) out.push('a completed judgement needs a non-empty conclusion');
+  if (r.execution !== 'COMPLETED' && r.execution !== 'ERROR') out.push('execution is neither COMPLETED nor ERROR');
+  if (r.kind === 'deterministic' && r.execution === 'COMPLETED' && !OUTCOMES.includes(String(r.outcome))) out.push('a completed deterministic result needs outcome PASS, FAIL or UNKNOWN');
+  if ((r.execution === 'ERROR' || r.kind === 'judgement') && 'outcome' in r) out.push('an ERROR execution or a judgement carries no outcome');
+  if (r.kind === 'judgement' && r.execution === 'COMPLETED' && (typeof r.conclusion !== 'string' || r.conclusion === '')) out.push('a completed judgement needs a non-empty conclusion');
   if ('diagnostics' in r) {
     const d = r.diagnostics;
     if (!Array.isArray(d) || d.some((x) => !x || typeof (x as Diagnostic).code !== 'string' || typeof (x as Diagnostic).message !== 'string')) out.push('diagnostics must be a list of {code, message}');
@@ -117,9 +117,9 @@ export function helpText(spec: { command: string; purpose: string; usage: string
     '',
     'Exit codes:',
     '  0  PASS (or a judgement that completed)',
-    '  1  FAIL',
+    '  1  FAIL (a finding)',
     '  2  UNKNOWN',
-    '  3  execution failed',
+    '  3  ERROR (an execution problem, not a finding)',
     '',
     `Result: one JSON line on stdout, schema ${SCHEMA}.`,
   ];

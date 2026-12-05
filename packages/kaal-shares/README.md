@@ -2,13 +2,13 @@
 
 The common KAAL command contract.
 
-- Exit codes: `0` PASS, `1` FAIL, `2` UNKNOWN, `3` execution failed.
+- Exit codes: `0` PASS, `1` FAIL, `2` UNKNOWN, `3` ERROR (an execution problem; FAIL is a finding).
 - One result line on stdout, schema `kaal-shares/result@1`, keeping execution status, evidence outcome and judgement conclusion apart.
 - `help`, `--help` and `-h` for every command.
 
 ```js
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
-const result = createResult({ tool: 'my-tool', kind: 'deterministic', execution: 'completed', outcome: 'PASS' });
+const result = createResult({ tool: 'my-tool', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS' });
 console.log(serialize(result));
 process.exitCode = exitCodeOf(result);
 ```

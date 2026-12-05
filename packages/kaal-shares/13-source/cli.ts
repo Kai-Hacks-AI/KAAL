@@ -10,8 +10,8 @@ function emit(result: Result): never {
   process.exit(exitCodeOf(result));
 }
 
-const failed = (message: string): never => emit(createResult({ tool: 'kaal-shares', kind: 'deterministic', execution: 'failed', diagnostics: [{ code: 'USAGE', message }] }));
-const done = (outcome: string, diagnostics: Diagnostic[] = []): never => emit(createResult({ tool: 'kaal-shares check', kind: 'deterministic', execution: 'completed', outcome, diagnostics }));
+const errored = (message: string): never => emit(createResult({ tool: 'kaal-shares', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
+const done = (outcome: string, diagnostics: Diagnostic[] = []): never => emit(createResult({ tool: 'kaal-shares check', kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics }));
 
 function check(args: string[]): never {
   const rest = [...args];
@@ -19,11 +19,11 @@ function check(args: string[]): never {
   const at = rest.indexOf('--exit');
   if (at >= 0) {
     const value = rest[at + 1];
-    if (value === undefined || !/^-?\d+$/.test(value)) return failed('--exit needs an integer');
+    if (value === undefined || !/^-?\d+$/.test(value)) return errored('--exit needs an integer');
     expected = Number(value);
     rest.splice(at, 2);
   }
-  if (rest.length !== 1) return failed('usage: kaal-shares check <result.json> [--exit <code>]');
+  if (rest.length !== 1) return errored('usage: kaal-shares check <result.json> [--exit <code>]');
   let text: string;
   try { text = readFileSync(rest[0], 'utf8'); } catch { return done('UNKNOWN', [{ code: 'UNREADABLE', message: 'the result file is missing or unreadable, so nothing can be concluded' }]); }
   let value: unknown;
@@ -40,4 +40,4 @@ if (isHelpRequest(args)) {
   process.exit(0);
 }
 if (args[0] === 'check') check(args.slice(1));
-else failed(args.length === 0 ? 'no command given; try kaal-shares help' : `unknown command ${args[0]}; try kaal-shares help`);
+else errored(args.length === 0 ? 'no command given; try kaal-shares help' : `unknown command ${args[0]}; try kaal-shares help`);
