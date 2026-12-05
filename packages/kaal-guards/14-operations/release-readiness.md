@@ -8,7 +8,7 @@ Nothing delivered yet. Target: `kaal-guards run [<folder>]` finds `guards.json` 
 
 ## Outstanding Changes
 
-- [CHG1](02-changes/CHG1/plan.md): the run command (PLAN open in #3983, DO next).
+- [CHG1](../02-changes/CHG1/plan.md): the run command (PLAN open in #3983, DO next).
 
 ## Deferred
 
