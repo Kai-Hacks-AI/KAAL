@@ -36,10 +36,15 @@ const OUTCOMES: readonly string[] = ['PASS', 'FAIL', 'UNKNOWN'];
 // SHARES never judges domain evidence; it only refuses to make a conclusive outcome out of evidence declared otherwise.
 export function createResult(input: ResultInput): Result {
   const diagnostics: Diagnostic[] = (input.diagnostics ?? []).map((d) => ({ code: String(d.code), message: String(d.message) }));
-  const result: Result = { schema: SCHEMA, tool: input.tool, kind: input.kind, execution: input.execution, diagnostics };
-  if (input.execution === 'completed') {
+  let execution = input.execution;
+  if (execution === 'completed' && input.kind === 'judgement' && (typeof input.conclusion !== 'string' || input.conclusion === '')) {
+    execution = 'failed';
+    diagnostics.push({ code: 'CONCLUSION_MISSING', message: 'a completed judgement needs a conclusion, so the execution is recorded as failed' });
+  }
+  const result: Result = { schema: SCHEMA, tool: input.tool, kind: input.kind, execution, diagnostics };
+  if (execution === 'completed') {
     if (input.kind === 'judgement') {
-      if (input.conclusion !== undefined) result.conclusion = input.conclusion;
+      result.conclusion = input.conclusion;
     } else {
       let outcome: Outcome = 'UNKNOWN';
       if (input.outcome !== undefined && OUTCOMES.includes(input.outcome)) outcome = input.outcome as Outcome;
@@ -59,20 +64,17 @@ export function createResult(input: ResultInput): Result {
 }
 
 export function exitCodeOf(result: unknown): number {
-  const r = result as Partial<Result> | null;
-  if (!r || typeof r !== 'object' || r.schema !== SCHEMA || r.execution !== 'completed') return 3;
+  if (problemsOf(result).length > 0) return 3;
+  const r = result as Result;
+  if (r.execution !== 'completed') return 3;
   if (r.kind === 'judgement') return 0;
-  if (r.kind !== 'deterministic') return 3;
-  if (r.outcome === 'PASS') return 0;
-  if (r.outcome === 'FAIL') return 1;
-  if (r.outcome === 'UNKNOWN') return 2;
-  return 3;
+  return r.outcome === 'PASS' ? 0 : r.outcome === 'FAIL' ? 1 : r.outcome === 'UNKNOWN' ? 2 : 3;
 }
 
-export function outcomeOfExit(code: number): Outcome | 'FAILED' {
-  if (code === 0) return 'PASS';
-  if (code === 1) return 'FAIL';
-  if (code === 2) return 'UNKNOWN';
+// An exit code alone cannot say PASS: a completed judgement also exits 0, so the kind is required.
+export function outcomeOfExit(code: number, kind?: string): Outcome | 'COMPLETED' | 'FAILED' {
+  if (kind === 'deterministic') return code === 0 ? 'PASS' : code === 1 ? 'FAIL' : code === 2 ? 'UNKNOWN' : 'FAILED';
+  if (kind === 'judgement') return code === 0 ? 'COMPLETED' : 'FAILED';
   return 'FAILED';
 }
 
@@ -91,6 +93,7 @@ export function problemsOf(value: unknown): string[] {
   if (r.execution !== 'completed' && r.execution !== 'failed') out.push('execution is neither completed nor failed');
   if (r.kind === 'deterministic' && r.execution === 'completed' && !OUTCOMES.includes(String(r.outcome))) out.push('a completed deterministic result needs outcome PASS, FAIL or UNKNOWN');
   if ((r.execution === 'failed' || r.kind === 'judgement') && 'outcome' in r) out.push('a failed execution or a judgement carries no outcome');
+  if (r.kind === 'judgement' && r.execution === 'completed' && (typeof r.conclusion !== 'string' || r.conclusion === '')) out.push('a completed judgement needs a non-empty conclusion');
   if ('diagnostics' in r) {
     const d = r.diagnostics;
     if (!Array.isArray(d) || d.some((x) => !x || typeof (x as Diagnostic).code !== 'string' || typeof (x as Diagnostic).message !== 'string')) out.push('diagnostics must be a list of {code, message}');
