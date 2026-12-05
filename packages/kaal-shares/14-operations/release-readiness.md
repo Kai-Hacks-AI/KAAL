@@ -1,0 +1,38 @@
+# Release readiness - SHARES 0.0.1-rc.0
+
+A living record, not a PLAN and not a backlog. Shared gates are referenced, not copied. Deferred requirements do not block rc.0 when the delivered scope is coherent, verified and useful.
+
+## Next npmjs version
+
+`0.0.1-rc.0` on dist-tag `next`. The first publish is Kai's manual go.
+
+## Delivered scope (on main)
+
+Nothing yet.
+
+## Planned rc.0 scope
+
+- CHG1: the result contract (exit codes, envelope, inconclusive evidence, judgement without authority), a tiny library and `kaal-shares check`. PLAN: `02-changes/CHG1/plan.md`, requirements REQ1 to REQ6 and NFR1, gaps GAP1 to GAP7, RED Cases (all RED today).
+
+## Outstanding (not part of rc.0)
+
+- Skill for consumers' agents; further shared conventions (for example diagnostics codes) only when two capabilities need them.
+- Adoption by CONTROLS (#3988), GUARDS (#3983), TESTS (`verify`) and REVIEWS: their own Changes.
+
+## Dependencies
+
+- Runtime: none. SHARES is foundational and consumer-agnostic.
+- Build and publication: PACKAGES (Pick and Pack, Ship and Confirm).
+
+## Shared gates (see the owning capability)
+
+| Gate | Owner | State for SHARES |
+| --- | --- | --- |
+| S Ship and Confirm | PACKAGES | pending |
+| T tag protection and operational tag creation | Engineering (Publisher declaration, ruleset, tag creation) | pending |
+| G CI evidence | Engineering | to be referenced from Engineering's record |
+| Publish go | Kai | pending |
+
+## Publication status
+
+Not published. Nothing is published until Kai's explicit go.
