@@ -13,6 +13,10 @@ One small requirement in the enduring solution, REQ16, with its target Case TC53
 - **One check.** `kaal-tests check-test-cases` reports a Case whose `id` is not `TC<n>` (a positive integer, no leading zero) as the ninth fact `case-id-invalid`: `T-REQ2`, `TC`, `TC0`, `TC01`, `tc3`, `TST7`. Duplicates stay with REQ10's trace in C1. Only the Case is implemented now, since only Cases exist.
 - **No sweep.** An id of another shape in an existing package switches when that file is next touched. Nothing here edits another package.
 
+## Cleanup carried here (CPO review of #3941)
+
+C4 is promoted and stays as it was; its stale lines are not amended. The cleanup lives in this active Change instead: the five C1 blocks (B1 to B5) named their own Case file (`its Case (B1-....test.ts ...)`), which is a stored link back to a Case, the relationship REQ13 prohibits. They now say that a Case that `verifies` the guid provides the evidence, found by the reverse lookup and never named. REQ13's fixture prose says "a block that names no Case". Wording only: no id, guid or `verifies` changes.
+
 ## What this Change contains
 
 - REQ16 and its target Case TC53 (a fixture package, good ids not flagged, bad ids flagged with `case-id-invalid` and nothing else).
