@@ -2,37 +2,34 @@
 
 ## Intent
 
-A consumer can run every guard its folders declare with one command, and see exactly what ran and what could not be run. This is step one of GUARDS. Wiring the command into CI or a Git hook is a separate WIRE and is not part of this Change.
+GUARDS is the common execution of declared assignments: the same `kaal-guards run` at a Git hook, in CI (including a check a ruleset requires) or in cron, over what folders declare in `guards.json`. See [INT1](10-intent/intent.md). This Change delivers `run` only, as `@kaihacksai/kaal-guards` `0.0.1-rc.0`.
+
+## Roles
+
+GUARDS executes declared assignments and reports facts. TESTS discovers and observes Cases. CONTROLS judges evidence. Engineering owns all wiring and may wire any executable directly, without GUARDS, so GUARDS is not a mandatory intermediary and its own delivery does not depend on it. Discoverable declared coverage (where is Case X exercised, where is Control Y judged) may follow in later rc.x and is not in this Change.
 
 ## Current and target
 
-Current: the CI Case runner knows only the old `00-changes` layout, so the new packages get no CI evidence. The legacy `kaal-guard` reads `.kaal/config/guard/<name>.md`, stays in service and is not touched.
+Current: no `kaal-guards` package exists. The legacy `kaal-guard` reads `.kaal/config/guard/<name>.md`, stays in service and is not touched. Target: `kaal-guards run [<folder>]` as stated by the requirements.
 
-Target: a new package `packages/kaal-guards` (`@kaihacksai/kaal-guards`, `0.0.1-rc.0`, new package layout, shipping through PACKAGES, no dependency on another KAAL package). Its public command is:
+- [10-intent](10-intent/intent.md)
+- [11-requirements](11-requirements/requirements.md): REQ1 to REQ6 and NFR1 to NFR2, one file each with `id` and `guid`
+- [gaps/](gaps/): G1 to G6, one per requirement: current (main) against target. A gap is dumb and holds no status.
 
-```sh
-kaal-guards run [<folder>]
-```
+## Verification
 
-- It walks the folder tree for `guards.json` files. Each declares guards by name, and each guard declares a command, which may be a pipeline such as `pick | kaal init | kaal-tests observe | judge`. The declaration lives next to what it guards, for example `engineering/.kaal/guards.json`.
-- It runs each declared guard from the folder that declares it and prints one versioned report (`kaal-guards/run@1`): per guard where it was declared, the command, whether it ran, its exit code and its output as found.
-- It wires and judges nothing. Exit codes and reports from the commands pass through unchanged. The command's own exit is non-zero when any declared guard exited non-zero or could not be run.
-- Missing evidence is UNKNOWN, never a pass: a command that cannot start, a `guards.json` that cannot be read or is invalid, and a folder with no declaration at all each report UNKNOWN with the reason, and make the exit non-zero.
+Target Cases `TC1` to `TC8` in [test-cases](11-requirements/test-cases/) verify the requirements through the public command only, on fixture workspaces. They are executable and RED now, because the package does not exist: each stops at "a report is printed" or "the package has a manifest". They stay GREEN-or-RED on their own and outlive the Change. A gap is open while a Case for its target is RED. No file stores a status.
 
-## Test Case
-
-Cases verify through the public command only, on fixture workspaces. Each observes one outcome and stays independent of the legacy Guard and of other KAAL packages:
-
-1. Two nested folders declare guards; both run from their own folder and the report names each declaration.
-2. A passing and a failing guard: the failing exit code and output are passed through unchanged and the run exits non-zero.
-3. A pipeline declaration runs as one guard.
-4. Unreadable or invalid `guards.json`, a missing command, and a tree with no declaration each give UNKNOWN with a reason, never a pass.
-5. The report is deterministic across two runs on the same tree.
+The Cases cover: declared guards run from their own folder (REQ1), exit codes and output pass through with no verdict (REQ2), an upstream pipeline failure is not masked (REQ3), a tree without any declaration is UNKNOWN while a folder without one beside declaring folders is not (REQ4), `node_modules`, `.git` and `dist` are not traversed and are listed as skipped (REQ5), a deterministic report (REQ6), and independence from other KAAL packages (NFR1, NFR2).
 
 ## Name in GitHub
 
-When step two wires the command into CI, it appears in GitHub as one check named `KAAL guards`. This Change only records the name; creating the check is the WIRE.
+When wired, the check appears in GitHub as `KAAL guards`. This Change only records the name.
+
+## Release readiness
+
+[14-operations/release-readiness.md](../../14-operations/release-readiness.md) tracks the path to `0.0.1-rc.0`.
 
 ## Scope
 
-PLAN only. Out of scope: wiring into CI, a Git hook or a ruleset (a WIRE needing Kai's go), activation, the judging of any result (CONTROLS), observing tests (TESTS), publication to npmjs, migration of the legacy Guard. The exact `guards.json` field names are a DO decision inside the behavior above.
+PLAN only. No WIRE, activation, ruleset, publication or migration of the legacy Guard. The `guards.json` field names and the report shape are DO decisions inside the behavior the requirements state; the Cases use a placeholder shape stated in `support.ts`.
