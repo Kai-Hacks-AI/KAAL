@@ -17,6 +17,18 @@ test('REQ4: the conformance check', async () => {
   assert.equal(ok.result.outcome, 'PASS');
   const extra = file(s.serialize({ ...s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome: 'PASS' }), vendorField: 1 }));
   assert.equal(run(['check', extra, '--exit', '0']).status, 0);
+  const base = { schema: 'kaal-shares/result@1', tool: 't', diagnostics: [] };
+  for (const bad of [
+    { ...base, kind: 'judgement', execution: 'completed' },
+    { ...base, kind: 'judgement', execution: 'completed', conclusion: '' },
+    { ...base, kind: 'deterministic', execution: 'failed', outcome: 'PASS' },
+    { ...base, kind: 'surprise', execution: 'completed', outcome: 'PASS' },
+    { ...base, kind: 'deterministic', execution: 'completed', outcome: 'PASS', diagnostics: 'x' },
+  ]) {
+    const r = run(['check', file(JSON.stringify(bad)), '--exit', '0']);
+    assert.equal(r.status, 1, JSON.stringify(bad));
+    assert.equal(r.result.outcome, 'FAIL');
+  }
   const wrong = run(['check', good, '--exit', '0']);
   assert.equal(wrong.status, 1);
   assert.equal(wrong.result.outcome, 'FAIL');
