@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { basename, dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,14 @@ function installFile(source, target) {
 
 const CODE = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'];
 const SKIP = new Set(['node_modules', '.git', 'dist', 'fixtures', '20-learnings']);
+
+// The installed script must work where it is: SHARES (bundled with this package) goes beside it, where the script's import resolves it.
+function installShares(deployment) {
+  const entry = fileURLToPath(import.meta.resolve('@kaihacksai/kaal-shares'));
+  const root = dirname(dirname(entry));
+  const target = resolve(deployment, 'node_modules', '@kaihacksai', 'kaal-shares');
+  cpSync(root, target, { recursive: true, filter: (source) => !/[\\/]node_modules$/.test(source) });
+}
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -314,6 +322,7 @@ async function main(args) {
     const deployment = resolve('.kaal', 'kaal-tests');
     installFile(new URL('../SKILL.md', import.meta.url), resolve(deployment, 'SKILL.md'));
     installFile(new URL(import.meta.url), resolve(deployment, 'scripts', 'kaal-tests.mjs'));
+    installShares(deployment);
     return 0;
   }
   if (command === 'run' && args.length === 2 && testFile) {

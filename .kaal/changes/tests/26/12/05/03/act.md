@@ -14,7 +14,7 @@ The supplier block resolved cleanly: SHARES' three Cases read GREEN once its pac
 
 ## Lacked
 
-The tarball in `vendor/` is the same verified SHARES tarball PACKAGES vendored (same file, same integrity), so one SHARES artifact serves every consumer; it is replaced by the npmjs dependency when that lands. A copy of the script installed by `init` has no SHARES, so `help` and `verify` need the package install, while `run` works anywhere. `test/consumer.test.mjs` already failed on the collector base and still does. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the `observe` alias is the guarantee.
+The tarball in `vendor/` is the same verified SHARES tarball PACKAGES vendored (same file, same integrity), so one SHARES artifact serves every consumer; it is replaced by the npmjs dependency when that lands. `kaal-tests init` now installs the bundled SHARES beside the deployed script (`.kaal/kaal-tests/node_modules`), so the invocation the Skill recommends, `help` and `verify` from the installed script, works; `npm test` packs, installs, runs `init` and then `run`, `help` and `verify` through the installed script. `test/consumer.test.mjs` fails when run with `node --test` directly because it needs `npm_execpath`; `npm test` is the supported way. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the `observe` alias is the guarantee.
 
 ## Longed For
 
