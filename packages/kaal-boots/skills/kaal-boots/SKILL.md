@@ -3,12 +3,16 @@ name: kaal-boots
 description: Install an Agent Skill shipped by an independently installed npm package and register it in the consumer's agent instructions.
 ---
 
+# Bootstrap a consumer
+
+To give a consumer the KAAL CASE standard, run from the consumer workspace `node node_modules/@kaihacksai/kaal-boots/dist/kaal.js init [--dir .kaal] [--instructions AGENTS.md]`. It writes the Capability, Agent, Skill and Exchange definitions under `.kaal/case/` and registers one link to `CASE.md` in the agent instructions. Repeating it changes nothing. If `.kaal/case/` already holds a different standard it refuses and changes nothing; there is no upgrade command yet, so tell the consumer instead of deleting their files.
+
 # Install a Skill
 
 Confirm which package and Skill the consumer wants to install and which workspace paths it uses for Skills and agent instructions. From the consumer workspace, run:
 
 ```sh
-node node_modules/@kaihacksai/kaal-boots/skills/kaal-boots/scripts/kaal.mjs install <package> <skill> --skills-dir <directory> --instructions <file>
+node node_modules/@kaihacksai/kaal-boots/dist/kaal.js install <package> <skill> --skills-dir <directory> --instructions <file>
 ```
 
 The package must already be installed in the workspace. The installer prints the workspace-relative path to the deployed `SKILL.md`. In the configured instructions file, it registers a Markdown link labeled with the Skill name. The destination is relative to that instructions file and is enclosed in angle brackets, as in `[workspace-greeting](<../.agent skills/workspace-greeting/SKILL.md>)`. Follow that link to use the Skill. Repeating the same install keeps one discovery link.
