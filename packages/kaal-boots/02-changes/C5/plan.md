@@ -26,7 +26,7 @@ Skill identity is the package plus the name, so the same name from two packages 
 
 Package identity is SemVer plus content digest, owned by PACKAGES. BOOTS preserves both through installation and registration as delivered, and never derives or alters them. The registry is shaped for all CASE elements, which a package may deliver, but only Skills are installed and placed now. No independent element versioning and no new install mechanisms.
 
-Dependency: the supplied digest comes from PACKAGES' identity implementation, whose metadata contract the CTO decides. Until it lands, TC5's fixture supplies the digest as `kaalIdentity.digest` in its `package.json`, a provisional placeholder, and the Case asserts exact equality with that supplied value, so BOOTS cannot pass by deriving its own. When the contract is decided, only the fixture and the one location BOOTS reads change.
+Dependency: the supplied digest comes from PACKAGES' identity implementation, whose metadata contract the CTO decides. PACKAGES C9 has landed on main and documents the location: `identity.json` at the installed package root, holding `version` and `digest`. TC5's fixtures supply their identity there, and the Case asserts exact equality with the supplied values, so BOOTS cannot pass by deriving its own. This replaces the earlier provisional `kaalIdentity` field in `package.json`.
 
 ## Scope
 
@@ -43,4 +43,4 @@ C5 and its RED Cases stay outside the rc.0 promotion. The PR is held, not merged
 
 ## Status: BLOCKED
 
-The DO does not start until TC8 is GREEN, which UNKNOWN and RED both prevent. The block holds no status: it is open until its Case (`verifies: [block guid]`) is GREEN, derived from the Case's outcome. No solution and no owner is named. TC5's provisional `kaalIdentity.digest` fixture changes when the contract is decided.
+The DO does not start until TC8 is GREEN, which UNKNOWN and RED both prevent. The block holds no status: it is open until its Case (`verifies: [block guid]`) is GREEN, derived from the Case's outcome. No solution and no owner is named. 
