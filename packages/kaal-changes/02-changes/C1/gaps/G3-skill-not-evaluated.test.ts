@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { g3Delta, latestRehearsal } from './delta.ts';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-const { outcome, reasons } = g3Delta(pkg, latestRehearsal(pkg));
+const { outcome, reasons } = g3Delta(pkg, latestRehearsal(pkg), process.env.KAAL_ARTIFACT_DIGEST);
 
 test('G3: the gap is closed', { skip: outcome === 'UNKNOWN' ? `UNKNOWN: ${reasons.join('; ')}` : false }, () => {
   assert.equal(outcome, 'GREEN', reasons.join('; '));

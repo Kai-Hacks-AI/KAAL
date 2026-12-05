@@ -11,10 +11,10 @@ import { test } from 'node:test';
 import { g2Delta, type ConsumerRun } from './delta.ts';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-// The consumer's Observer report of the installed package running its shipped dist Cases (a path in KAAL_CONSUMER_RUN), if any.
+// The consumer's Observer report of the installed package running its shipped dist Cases (a path in KAAL_CONSUMER_RUN), if any, and the digest of the artifact under evaluation (KAAL_ARTIFACT_DIGEST) it must carry.
 const file = process.env.KAAL_CONSUMER_RUN;
 const run: ConsumerRun | undefined = file ? JSON.parse(readFileSync(file, 'utf8')) : undefined;
-const { outcome, reasons } = g2Delta(pkg, run);
+const { outcome, reasons } = g2Delta(pkg, run, process.env.KAAL_ARTIFACT_DIGEST);
 
 test('G2: the gap is closed', { skip: outcome === 'UNKNOWN' ? `UNKNOWN: ${reasons.join('; ')}` : false }, () => {
   assert.equal(outcome, 'GREEN', reasons.join('; '));

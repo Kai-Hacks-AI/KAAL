@@ -8,8 +8,12 @@ import { join } from 'node:path';
 export type Outcome = 'GREEN' | 'RED' | 'UNKNOWN';
 export interface Result { outcome: Outcome; reasons: string[] }
 export interface Artifact { name?: string; version?: string; integrity?: string }
-export interface ConsumerRun { artifact?: Artifact; cases?: Record<string, string>; execution?: Record<string, string>; complete?: boolean }
-export interface Arm { complete?: boolean; graded?: boolean; passed?: boolean }
+export interface Shipped { path?: string; guid?: string }
+// The consumer's Observer report of the installed artifact: the inventory it actually shipped, and the Cases it ran from that inventory.
+export interface ConsumerRun { artifact?: Artifact; inventory?: Shipped[]; cases?: Record<string, string>; execution?: Record<string, string>; complete?: boolean }
+export interface Assertion { id?: string; pass?: boolean }
+export interface Arm { assertions?: Assertion[] }
+// One RH1 run: graded assertions per arm and the observed difference between the arms (none, with-better, without-better or mixed).
 export interface Rehearsal { artifact?: Artifact; skillDeployed?: boolean; arms?: Record<string, Arm>; difference?: string }
 
 const result = (red: string[], unknown: string[]): Result => (red.length ? { outcome: 'RED', reasons: red } : unknown.length ? { outcome: 'UNKNOWN', reasons: unknown } : { outcome: 'GREEN', reasons: [] });
@@ -17,13 +21,14 @@ const text = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : undefined
 const json = (f: string): any => { const t = text(f); return t === undefined ? undefined : JSON.parse(t); };
 const walk = (d: string): string[] => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || e.name === 'dist' ? [] : walk(join(d, e.name))) : [join(d, e.name)])) : []);
 
-/** Exact identity of the artifact the evidence is about; evidence for another artifact is not evidence. */
-function identity(pkg: string, a: Artifact | undefined, what: string): string[] {
+/** Exact identity: the evidence's artifact digest must equal the digest supplied for the artifact under evaluation (KAAL_ARTIFACT_DIGEST). Presence is not identity. */
+function identity(pkg: string, a: Artifact | undefined, digest: string | undefined, what: string): string[] {
   const own = json(join(pkg, 'package.json')) ?? {};
-  if (!a) return [`${what} names no artifact`];
+  if (!digest) return ['no artifact digest was supplied (KAAL_ARTIFACT_DIGEST), so no evidence can be bound to an artifact'];
+  if (!a || !a.integrity) return [`${what} carries no artifact digest`];
   const out: string[] = [];
-  if (a.name !== own.name || a.version !== own.version) out.push(`${what} is for ${a.name}@${a.version}, not ${own.name}@${own.version}`);
-  if (!a.integrity) out.push(`${what} has no artifact integrity`);
+  if (a.integrity !== digest) out.push(`${what} is for another artifact (digest ${a.integrity}, not ${digest})`);
+  if (a.name !== own.name || a.version !== own.version) out.push(`${what} names ${a.name}@${a.version}, not ${own.name}@${own.version}`);
   return out;
 }
 
@@ -40,13 +45,8 @@ export function g1Delta(pkg: string): Result {
   return result(red, []);
 }
 
-/** The shipped Cases: the guids of the Cases the build compiles into dist. */
-export function shippedGuids(pkg: string): string[] {
-  return ['10-intent', '11-requirements'].flatMap((d) => walk(join(pkg, d))).filter((f) => f.endsWith('.test.ts')).map((f) => /^guid:\s*(.*)$/m.exec(readFileSync(f, 'utf8'))?.[1].trim() ?? '');
-}
-
 /** G2: the build is declared, and a consumer's report shows the installed package's shipped Cases ran. */
-export function g2Delta(pkg: string, run: ConsumerRun | undefined): Result {
+export function g2Delta(pkg: string, run: ConsumerRun | undefined, digest: string | undefined): Result {
   const own = json(join(pkg, 'package.json')) ?? {};
   const red: string[] = []; const unknown: string[] = [];
   const b = own.kaalBuild;
@@ -54,14 +54,23 @@ export function g2Delta(pkg: string, run: ConsumerRun | undefined): Result {
   if (!(own.files ?? []).includes('dist/')) red.push('package.json files does not include dist/');
   if (!run) unknown.push('no consumer run (KAAL_CONSUMER_RUN)');
   else {
-    unknown.push(...identity(pkg, run.artifact, 'the consumer run'));
-    if (run.complete !== true) unknown.push('the consumer run is not complete');
-    for (const g of shippedGuids(pkg)) {
-      const seen = run.cases?.[g];
-      if (seen === undefined) { if (run.complete === true) red.push(`shipped Case ${g} is not among the Cases the consumer ran`); else unknown.push(`shipped Case ${g} is not in the incomplete run`); }
-      else if (seen === 'RED') red.push(`shipped Case ${g} is RED in the consumer`);
-      else if (seen !== 'GREEN') unknown.push(`shipped Case ${g} is ${seen}`);
-      else if (run.execution?.[g] !== 'succeeded') unknown.push(`shipped Case ${g} did not execute successfully`);
+    const who = identity(pkg, run.artifact, digest, 'the consumer run');
+    if (who.length) unknown.push(...who); // evidence for another artifact decides nothing
+    else {
+      // The shipped inventory is what the consumer actually installed, not what the source would produce.
+      const shippedCases = (run.inventory ?? []).filter((f) => /^dist\/.*\.test\.js$/.test(f.path ?? ''));
+      if (!run.inventory) unknown.push('the consumer run lists no shipped inventory');
+      else if (shippedCases.length === 0) red.push('the shipped inventory holds no Case in dist');
+      if (run.complete !== true) unknown.push('the consumer run is not complete');
+      for (const f of shippedCases) {
+        const g = f.guid ?? '';
+        const seen = run.cases?.[g];
+        if (!g) unknown.push(`${f.path} has no guid in the inventory`);
+        else if (seen === undefined) { if (run.complete === true) red.push(`shipped Case ${f.path} is not among the Cases the consumer ran`); else unknown.push(`shipped Case ${f.path} is not in the incomplete run`); }
+        else if (seen === 'RED') red.push(`shipped Case ${f.path} is RED in the consumer`);
+        else if (seen !== 'GREEN') unknown.push(`shipped Case ${f.path} is ${seen}`);
+        else if (run.execution?.[g] !== 'succeeded') unknown.push(`shipped Case ${f.path} did not execute successfully`);
+      }
     }
   }
   return result(red, unknown);
@@ -74,23 +83,35 @@ export function latestRehearsal(pkg: string): Rehearsal | undefined {
   return runs.length ? json(join(dir, runs[runs.length - 1], 'run.json')) : undefined;
 }
 
-/** G3: the Skill ships, and RH1's graded observed evidence for this artifact shows what the rehearsal demonstrated. */
-export function g3Delta(pkg: string, run: Rehearsal | undefined): Result {
+/** G3: the Skill ships, and RH1's graded assertions for this artifact are consistent with the observed difference they report. */
+export function g3Delta(pkg: string, run: Rehearsal | undefined, digest: string | undefined): Result {
   const own = json(join(pkg, 'package.json')) ?? {};
   const red: string[] = []; const unknown: string[] = [];
   if (!existsSync(join(pkg, 'skills', 'kaal-changes', 'SKILL.md'))) red.push('skills/kaal-changes/SKILL.md does not exist');
   if (!(own.files ?? []).includes('skills/')) red.push('package.json files does not include skills/');
   if (!run) unknown.push('no recorded RH1 run');
   else {
-    unknown.push(...identity(pkg, run.artifact, 'the RH1 run'));
-    if (run.skillDeployed !== true) unknown.push('the Skill is not recorded as deployed in the rehearsal consumer');
-    for (const arm of ['without-skill', 'with-skill']) {
-      const a = run.arms?.[arm];
-      if (!a || a.complete !== true) unknown.push(`arm ${arm} is missing or incomplete`);
-      else if (a.graded !== true) unknown.push(`arm ${arm} is not graded`);
-      else if (arm === 'with-skill' && a.passed === false) red.push('a graded assertion of the with-Skill arm fails');
+    const who = identity(pkg, run.artifact, digest, 'the RH1 run');
+    if (who.length) unknown.push(...who); // a rehearsal of another artifact decides nothing
+    else {
+      if (run.skillDeployed !== true) unknown.push('the Skill is not recorded as deployed in the rehearsal consumer');
+      const arms = ['without-skill', 'with-skill'].map((n) => run.arms?.[n]?.assertions);
+      if (arms.some((a) => !Array.isArray(a) || a.length === 0 || a.some((x) => !x.id || typeof x.pass !== 'boolean'))) unknown.push('an arm has no graded assertions (an assertion needs an id and a pass value)');
+      else {
+        const [without, withSkill] = arms as Assertion[][];
+        const ids = (a: Assertion[]) => a.map((x) => x.id).sort().join(',');
+        if (ids(without) !== ids(withSkill)) unknown.push('the arms were not graded on the same assertions');
+        else {
+          if (withSkill.some((x) => !x.pass)) red.push('a graded assertion of the with-Skill arm fails');
+          const passed = (a: Assertion[]) => a.filter((x) => x.pass).length;
+          const derived = passed(withSkill) === passed(without) ? 'none' : passed(withSkill) > passed(without) ? 'with-better' : 'without-better';
+          const pairs = withSkill.some((x) => without.find((y) => y.id === x.id)!.pass !== x.pass);
+          const expected = derived === 'none' && pairs ? 'mixed' : derived;
+          if (!run.difference) unknown.push('no observed difference is recorded (including none)');
+          else if (run.difference !== expected) red.push(`the recorded difference "${run.difference}" contradicts the graded assertions (${expected})`);
+        }
+      }
     }
-    if (typeof run.difference !== 'string' || !run.difference) unknown.push('no observed difference is recorded (including none)');
   }
   return result(red, unknown);
 }
