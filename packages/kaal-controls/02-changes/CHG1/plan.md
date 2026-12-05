@@ -1,4 +1,4 @@
-# PLAN - kaal-controls rc0: one judge command over a TESTS observation
+# PLAN - kaal-controls rc0: one check command over a TESTS observation
 
 ## Why
 
@@ -9,12 +9,12 @@ Engineering judges TESTS results with an interim judge that lives in Engineering
 One command and one Skill, with no dependency on other KAAL packages:
 
 ```sh
-node .kaal/kaal-controls/scripts/kaal-controls.mjs judge <rule.json> <report.json>
+node .kaal/kaal-controls/scripts/kaal-controls.mjs check <rule.json> <report.json>
 ```
 
 - **Rule** (consumer-owned JSON): the report schema it accepts (`kaal-tests/observer@1`) and the Case guids that must be `GREEN`.
 - **Report**: read as plain JSON. CONTROLS never imports TESTS and never runs a test.
-- **Verdict**, as one JSON line on stdout and as the exit code: `PASS` (0), `FAIL` (1), `UNKNOWN` (2), tool failure (3).
+- **Verdict**, as a structured JSON result on stdout (`schema`, `verdict`, the rule checked, and per required guid what was found and why it was not conclusive) and as the exit code: `PASS` (0), `FAIL` (1), `UNKNOWN` (2), tool failure (3).
   - `PASS`: every required guid is `GREEN`, its execution `succeeded`, and `complete` is `true`.
   - `FAIL`: a required guid is `RED`.
   - `UNKNOWN`: everything else: report missing, unreadable or of another schema, a required guid absent or `UNKNOWN`, execution `failed` or `not-run`, or `complete` not `true`. `UNKNOWN` is never `PASS`.
@@ -31,8 +31,12 @@ Through the packaged command only, in a clean fixture: a GREEN complete report g
 ## Contracts to confirm before the DO
 
 - **TESTS (in)**: the fields read are `schema`, `cases`, `execution` and `complete` of `kaal-tests/observer@1`, as on `kaal/engineering/kaal-tests`.
-- **GUARDS (out)**: the exit codes and the one JSON line above (#3795, CHG1).
+- **GUARDS (out)**: the exit codes and the one JSON line above (#3795, CHG1): GUARDS captures the exit code and the JSON result without interpreting CONTROLS semantics. Engineering may also wire `check` directly at any station.
 - **Engineering**: replaces its interim judge by this command in its own Change.
+
+## Legacy Controls and transition
+
+The legacy Controls keep enforcing until a replacement exists. CHG1 deletes, moves and rewires nothing. A separate Change (after CHG1) moves the legacy content out of `packages/kaal-controls` in a recoverable way (a recorded tag or collector holds the old tree, existing enforcement stays on its present wiring until each use is replaced). Engineering's interim judge (`13-source/controls/judge-run.mjs`) is replaced by `kaal-controls check` in an Engineering Change; until then both exist. Impact checked: Engineering wiring, the legacy Skill and its Cases, and `package.json` (`private`, `files`, version) are untouched by this PLAN and change only in the DO or the follow-up Changes. The TESTS `observe` interface is read as it is (`observer@1`); any renaming to `kaal-tests verify` is TESTS's Change and CONTROLS follows the schema, not the command.
 
 ## Out of scope
 
@@ -40,4 +44,4 @@ Other strategies (ratchet, drift, routing, actors), enforcement, running tests, 
 
 ## CI check names
 
-Every CI check this package contributes is named `KAAL controls - <specific name>`, for example `KAAL controls - judge verdicts`.
+Every CI check this package contributes is named `KAAL controls - <specific name>`, for example `KAAL controls - check verdicts`.
