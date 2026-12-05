@@ -127,18 +127,37 @@ function init(workspace: string, values: Record<string, string | undefined>): vo
   process.stdout.write(`${relative(workspace, join(target, 'CASE.md'))}\n`);
 }
 
+const usage = `kaal init [--dir <directory>] [--instructions <file>]
+kaal install <package> <skill> --skills-dir <directory> --instructions <file>`;
+
+const help = `kaal - KAAL BOOTS
+
+Usage:
+${usage.replace(/^/gm, '  ')}
+  kaal help | --help | -h
+
+Commands:
+  init     Write the CASE standard to <directory> (default .kaal) and register one link in the agent instructions
+  install  Copy a Skill from an installed npm package into <directory> and register it in the agent instructions
+  help     Show this help
+`;
+
 try {
-  const { values, positionals: [command, name, skill, ...extra] } = parseArgs({
+  const { values: { help: wantsHelp, ...values }, positionals: [command, name, skill, ...extra] } = parseArgs({
     allowPositionals: true,
-    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' } },
+    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
   });
   const workspace = realpathSync(process.cwd());
-  if (command === 'init' && !name && !extra.length) {
+  if (wantsHelp || command === 'help' || !command) {
+    process.stdout.write(help);
+  } else if (command === 'init' && !name && !extra.length) {
     init(workspace, values);
   } else if (command === 'install' && !extra.length) {
     install(workspace, name, skill, values);
+  } else if (command !== 'init' && command !== 'install') {
+    throw new Error(`kaal: unknown command '${command}'. Run 'kaal help' for usage.`);
   } else {
-    throw new Error('Usage: kaal init [--dir <directory>] [--instructions <file>]\n       kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
+    throw new Error(`Usage:\n${usage.replace(/^/gm, '  ')}\nRun 'kaal help' for more.`);
   }
 } catch (error) {
   console.error((error as Error).message);

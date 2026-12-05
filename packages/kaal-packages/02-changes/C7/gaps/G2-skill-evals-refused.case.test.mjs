@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { setup, skillTarget } from '../../../11-requirements/test-cases/fixtures/pick-pack.mjs';
+import { setup, skillTarget } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 test('TC13 verifies C7-G2: a Skill with evals/ picks as ready-to-pack and ships its evaluation definitions', context => {
   const { work, command } = setup(context);
