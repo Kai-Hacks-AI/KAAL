@@ -22,14 +22,14 @@ function delivered(context, folder, approved = true) {
   const authorization = join(work, 'authorization.json');
   writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }));
   const policy = join(work, 'policy.json');
-  writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'] }));
+  writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'] }));
   const protection = join(work, 'protection.json');
   writeFileSync(protection, JSON.stringify({ destination, protection: 'no-overwrite', verified: true }));
   const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
   assert.equal(shipped.status, 0, shipped.stderr);
   if (approved) approve(destination);
   rmSync(receipt.tarball);
-  const confirm = (where = destination) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next');
+  const confirm = (where = destination, ...extra) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next', ...extra);
   const [artifact] = readdirSync(destination).filter(name => name.endsWith('.tgz'));
   return { work, receipt, destination, artifact, confirm };
 }
@@ -79,7 +79,7 @@ test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never conf
   assert.doesNotMatch(unknown.stdout, /^confirmed/im);
 });
 
-test('TC23 verifies CHG8/GAP2: a staged package awaiting approval is UNKNOWN, and Confirm never approves it', context => {
+test('TC23 verifies CHG8/GAP2: a package still in staging is UNKNOWN when publication is expected, confirmed when staging is expected, and Confirm gives no approval', context => {
   const { destination, confirm } = delivered(context, 'confirm-awaiting', false);
   const waiting = confirm();
   assert.notEqual(waiting.status, 0);
@@ -87,6 +87,9 @@ test('TC23 verifies CHG8/GAP2: a staged package awaiting approval is UNKNOWN, an
   assert.match(waiting.stdout, /\bUNKNOWN\b.*approval/i);
   assert.doesNotMatch(waiting.stdout, /^confirmed/im);
   assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
+  const staged = confirm(destination, '--expect', 'staged');
+  assert.equal(staged.status, 0, staged.stderr);
+  assert.match(staged.stdout, /^confirmed.*staged/im);
   approve(destination);
   const confirmed = confirm();
   assert.equal(confirmed.status, 0, confirmed.stderr);

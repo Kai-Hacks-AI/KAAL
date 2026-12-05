@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// The Owner's approval happens at the destination boundary, not in any KAAL command. A Case plays that act here:
+// The destination's approval happens at the destination boundary, not in any KAAL command. A Case plays that act here:
 // it publishes what the destination holds in staging, with the dist-tag the staged record names.
 export function approve(destination) {
   const staging = join(destination, 'staging');

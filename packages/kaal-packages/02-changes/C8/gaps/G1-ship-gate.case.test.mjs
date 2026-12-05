@@ -29,7 +29,7 @@ function packed(context, folder) {
   let written = 0;
   const policy = (changes = {}) => {
     const file = join(work, `policy-${written++}.json`);
-    writeFileSync(file, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'], ...changes }));
+    writeFileSync(file, JSON.stringify({ destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'], ...changes }));
     return file;
   };
   const protection = (changes = {}) => {
@@ -66,6 +66,7 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
     ['policy', { policyFile: null }],
     ['policy', { policyFile: policy({ destination: join(work, 'elsewhere') }) }],
     ['mechanism', { policyFile: policy({ mechanism: 'registry' }) }],
+    ['release', { policyFile: policy({ release: undefined }) }],
     ['protection', { protectionFile: null }],
     ['protection', { protectionFile: protection({ verified: false }) }],
     ['protection', { protectionFile: protection({ destination: join(work, 'elsewhere') }) }],
@@ -86,7 +87,7 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
   assert.deepEqual(readdirSync(destination), [], 'a modified artifact is never delivered');
 });
 
-test('TC22 verifies CHG8/GAP1: Ship stages exactly the Pack bytes once, publishes nothing and refuses to overwrite', context => {
+test('TC22 verifies CHG8/GAP1: Ship delivers exactly the Pack bytes once as the consumer policy releases them and refuses to overwrite', context => {
   const { receipt, destination, authorize, ship } = packed(context, 'ship-staged');
   const staged = ship(authorize());
   assert.equal(staged.status, 0, staged.stderr);
@@ -108,4 +109,14 @@ test('TC22 verifies CHG8/GAP1: Ship stages exactly the Pack bytes once, publishe
   const published = ship(authorize());
   assert.notEqual(published.status, 0, 'a published version is refused too');
   assert.match(published.stderr, /exists|already/i);
+});
+
+test('TC22 verifies CHG8/GAP1: a consumer policy that releases immediately makes the package available and tagged at once', context => {
+  const { receipt, destination, authorize, policy, ship } = packed(context, 'ship-immediate');
+  const delivered = ship(authorize(), { policyFile: policy({ release: 'immediate' }) });
+  assert.equal(delivered.status, 0, delivered.stderr);
+  const tarballs = readdirSync(destination).filter(name => name.endsWith('.tgz'));
+  assert.equal(tarballs.length, 1, 'the package is available without a staging step');
+  assert.deepEqual(readFileSync(join(destination, tarballs[0])), readFileSync(receipt.tarball), 'the destination holds exactly the Pack bytes');
+  assert.equal(JSON.parse(readFileSync(join(destination, 'dist-tags.json'), 'utf8')).next, receipt.version);
 });
