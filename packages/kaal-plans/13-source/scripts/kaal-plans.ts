@@ -2,6 +2,7 @@
 // kaal-plans ready <change-dir> --results <results.json> [--json]
 // Judges one thing: whether a plan is ready to go, from the Case outcomes an Observer reported.
 // Exit 0 ready, 1 not ready (including UNKNOWN), 2 the tool failed. Reads only; writes no status anywhere.
+// Results file: { cases, execution, complete } as an Observer reports them; a missing or failed fact is UNKNOWN.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -41,7 +42,10 @@ function read(root: string, path: string): Element | undefined {
   return { path, rel, meta: front ? parseMeta(front[1]) : {}, body: front ? front[2] : text };
 }
 
-function judge(changeDir: string, results: Record<string, unknown>): Report {
+function judge(changeDir: string, report: Record<string, unknown>): Report {
+  const results = (report.cases ?? {}) as Record<string, unknown>;
+  const execution = (report.execution ?? {}) as Record<string, unknown>;
+  const whole = report.complete === true;
   const change = resolve(changeDir);
   const root = dirname(dirname(change));
   const elements = walk(root).flatMap((path) => read(root, path) ?? []);
@@ -73,8 +77,11 @@ function judge(changeDir: string, results: Record<string, unknown>): Report {
     const verifying = cases.filter((c) => list(c.meta.verifies).includes(String(block.meta.guid ?? '')));
     // Evidence is only what the Observer reported: no Case, a missing result or an unknown word is UNKNOWN, never GREEN.
     const seen = verifying.map((c): Outcome => {
-      const outcome = results[String(c.meta.guid ?? '')];
-      return outcome === 'GREEN' || outcome === 'RED' ? outcome : 'UNKNOWN';
+      const guid = String(c.meta.guid ?? '');
+      const outcome = results[guid];
+      if (outcome === 'RED') return 'RED';
+      // GREEN only as the Observer reported it whole: the Case executed successfully and the report is complete.
+      return outcome === 'GREEN' && execution[guid] === 'succeeded' && whole ? 'GREEN' : 'UNKNOWN';
     });
     const outcome: Outcome = !seen.length || seen.includes('UNKNOWN') && !seen.includes('RED') ? 'UNKNOWN' : seen.includes('RED') ? 'RED' : 'GREEN';
     return { id: String(block.meta.id ?? basename(block.rel, '.md')), role: from ? from[1].trim() : '', outcome };
@@ -103,7 +110,7 @@ function main(args: string[]): number {
   try {
     const parsed = JSON.parse(readFileSync(resultsFile, 'utf8'));
     if (!parsed || typeof parsed.cases !== 'object' || parsed.cases === null) throw new Error('no "cases" object');
-    results = parsed.cases;
+    results = parsed;
   } catch (error) {
     console.error(`kaal-plans: cannot read results ${resultsFile}: ${(error as Error).message}`);
     return 2;

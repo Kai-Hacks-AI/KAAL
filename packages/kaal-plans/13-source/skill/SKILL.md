@@ -13,10 +13,10 @@ To write a plan:
 2. Write one prerequisite for each need on a role outside the plan: **Need:** and **From:** only. No solution, owner, status or evidence.
 3. Put a Case beside every target it verifies, in one context, in your own package, and test only through the public interface.
 
-To judge a plan, have the consumer's Observer run the Cases and write `{ "cases": { "<case guid>": "GREEN" | "RED" | "UNKNOWN" } }`, then run:
+To judge a plan, have the consumer's Observer run the Cases and write its report (`cases`, `execution` per Case and `complete`), then run:
 
 ```sh
 kaal-plans ready <change-dir> --results <results.json> [--json]
 ```
 
-Exit 0 is ready, 1 is not ready (a RED or UNKNOWN block, a malformed plan, or a plan with nothing to judge), 2 the tool failed. Report the verdict and its reasons as shown. The command writes no status.
+A GREEN counts only with execution `succeeded` and `complete: true`; a missing or failed fact is UNKNOWN. Exit 0 is ready, 1 is not ready (a RED or UNKNOWN block, a malformed plan, or a plan with nothing to judge), 2 the tool failed. Report the verdict and its reasons as shown. The command writes no status.
