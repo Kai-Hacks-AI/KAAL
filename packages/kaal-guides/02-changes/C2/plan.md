@@ -8,6 +8,10 @@ State LASER (Let Agent Skills Execute Reliably), the Owner's convention for orga
 
 A consumer receives the evals so that it can prove the Skill's value in its own context, for its own client. The definition therefore has to run outside KAAL, in the consumer's own setup: it names its files relative to the Skill root, every named file lies inside the Skill, and it needs nothing from the KAAL repository. Results are the consumer's own and stay where it keeps them. KAAL keeps its own results in the repository and does not ship them.
 
+## Identity of what was evaluated
+
+SemVer gives the Skill's lifecycle identity and a content digest gives its exact identity. A released version is distinct from work between releases, for example 0.0.1, then 0.0.2-dev+sha.95484ff, then 0.0.2-rc.0, then 0.0.2. That format is illustrative, and the CTO decides how the version and the digest are derived. Build metadata does not affect SemVer precedence. A digest detects change but cannot recover content, so the exact evaluated Skill is retained or retrievable. A run stays attributable to the definition it was run against after later upgrades, and the retained Skill is the only authority for that definition. `20-learning` is KAAL's own place for results, and a consumer organizes its results as it likes.
+
 ## The convention
 
 LASER stands for Let Agent Skills Execute Reliably, one letter per folder below. `SKILL.md` stays the one mandatory entry point. LASER names the optional folders a Skill creates by need:
@@ -29,7 +33,7 @@ No folder is mandatory and no empty folder is required. KAAL keeps no whitelist,
 | Gap | Current | Target |
 | --- | --- | --- |
 | [G1](gaps/G1-evals-not-shipped.md) | The GUIDES Skill keeps `evals/evals.json` and `evals/files/` in source only. Its package `files` list omits them and its evaluation guide says eval cases and fixtures stay in source. | The shipped Skill carries `evals/evals.json` and the files it names. Run evidence stays outside it. The guide states LASER and the evaluation conventions below. |
-| [G2](gaps/G2-runs-hold-own-definition.md) | A rehearsal keeps its own `definition.json`, a copy of an eval, and its runs point to that copy. | Each run points back at its eval in the Skill's `evals/evals.json` by file and id. The rehearsal holds no copy. Results stay in the repository under `20-learning` and do not ship. |
+| [G2](gaps/G2-runs-hold-own-definition.md) | A rehearsal keeps its own `definition.json`, a copy of an eval, and its runs point to that copy. | Each run records the Skill's SemVer version, the exact content digest of the evaluated Skill, the eval id and the definition file. The exact evaluated Skill stays retrievable, and the rehearsal holds no independent copy. Results stay in the repository under `20-learning` and do not ship. |
 
 New requirement [REQ2](../../11-requirements/req2.md) carries the convention. The enduring Case [TC2](../../11-requirements/TC2-skill-carries-evals-not-results.test.mjs) verifies REQ2, the change Case [TC3](gaps/G1-evals-not-shipped.case.test.mjs) verifies G1, and the change Case [TC4](gaps/G2-runs-hold-own-definition.case.test.mjs) verifies G2. All are executable and RED now, because the tarball lacks `evals/` (TC2, TC3) and the run records point at a copy of the definition (TC4).
 
@@ -52,7 +56,7 @@ Both Cases run `npm pack`, unpack the real tarball and inspect the unpacked file
 
 - TC2 (REQ2) passes when every Skill in the artifact whose source defines evals ships `evals/evals.json` and every file it names, with each named path relative and inside the Skill, and when the artifact holds nothing from the recorded rehearsal evidence. That evidence is the actual files under `20-learning/rehearsal`, compared by path and by content. A run's own copy of the evaluated Skill is not counted as evidence, because it may legitimately equal a shipped file. No file name is blacklisted, so a legitimate fixture that happens to be called `run.json` is not refused.
 - TC3 (G1) passes when the unpacked GUIDES Skill holds `evals/evals.json` and every file it names, byte for byte equal to the source. It fails now because the tarball has no `evals/`.
-- TC4 (G2) passes when every `run.json` under `20-learning/rehearsal` carries `definition: { file, id }`, where `file` resolves to the Skill's `evals/evals.json` and `id` names an eval in it, and when no JSON file in the rehearsal equals an eval entry. It fails now because runs carry no pointer and `definition.json` is a copy. The `definition` shape is the PLAN's proposal, and the Case pins only that it resolves to the shipped definition.
+- TC4 (G2) passes when every `run.json` under `20-learning/rehearsal` carries `skill.version` (valid SemVer 2.0, build metadata allowed), `skill.digest` that equals the digest of the Skill content it retains at `skill.input`, the eval id as `eval`, and `definition.file`. For a run at the package's current version, `definition.file` resolves to the Skill's `evals/evals.json`. For a run at an earlier version it resolves inside that run's retained Skill, so the exact definition survives an upgrade. In both cases `eval` names an eval there, and no other JSON file in the rehearsal equals an eval entry. It fails now because runs carry no version, eval id or definition file. The field names are the PLAN's proposal. The Case pins only that version, digest, eval id and definition resolve as stated, and it accepts any valid SemVer, so the CTO's derivation stays open.
 
 If the DO adds a layout check, a further Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
 
