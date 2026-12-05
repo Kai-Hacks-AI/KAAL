@@ -15,7 +15,7 @@ test('TC1 verifies REQ1: two clean Picks produce identical dist contents', conte
   const second = pick('second');
   for (const result of [first, second]) {
     assert.equal(result.dist, join(dirname(result.handoff), 'dist'));
-    assert.deepEqual(readdirSync(result.dist).sort(), ['LICENSE', 'README.md', 'index.js', 'package.json']);
+    assert.deepEqual(readdirSync(result.dist).sort(), ['LICENSE', 'README.md', 'identity.json', 'index.js', 'package.json']);
   }
   assert.equal(first.contentIntegrity, second.contentIntegrity);
   assert.deepEqual(first.files, second.files);

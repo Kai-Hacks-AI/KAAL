@@ -39,6 +39,14 @@ node .kaal/kaal-tests/scripts/kaal-tests.mjs observe --record <run-record.json>
 
 print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cases` (GREEN, RED, UNKNOWN), `execution` (succeeded, failed, not-run) and `complete` are three separate facts: an assertion failure alone is RED with execution succeeded; a thrown error or a crash is a failed execution; a pass beside a skipped or todo test is UNKNOWN. A record's `runs` section copies what the record states and reads the outcomes from each arm's own report; absent evidence is `evidence: absent`, never a result. Pass the report on as it is. Do not turn UNKNOWN into GREEN.
 
+## Verifying a whole package
+
+```sh
+node .kaal/kaal-tests/scripts/kaal-tests.mjs verify <package-dir>
+```
+
+finds every Case of the package (a test file whose frontmatter declares `verifies`), observes each one as `observe <guid>` does, and prints one `kaal-tests/observer@1` report. A package with no Case gives an empty `cases` and `complete: false`. A Case file without a `guid` is reported by its path as UNKNOWN and not-run. Two Case files with one `guid` are refused: that guid is UNKNOWN and not-run, and neither file is run. A RED Case that ran completely does not make the report incomplete; an UNKNOWN or not-run Case does. The report holds no verdict: pass it on as it is.
+
 ## Writing a Test Case
 
 A Test Case defines verification. It exercises the capability it verifies, and it does not execute or read another Case: the Runner executes Cases and the Observer reports them. It starts with a frontmatter comment (`id`, `guid`, `verifies: [guid]`) and sits in the same folder as every target it verifies, in its own package. Do not store a link from a target back to its Case, and do not run or read another Case. A requirement Case tests only through the package's public interface (CLI or exported API), never through internals, paths or layout, so it stays stable while the architecture changes.
@@ -47,6 +55,6 @@ A Test Case defines verification. It exercises the capability it verifies, and i
 node .kaal/kaal-tests/scripts/kaal-tests.mjs check-test-cases <package-dir>
 ```
 
-prints `{ "schema": "kaal-tests/check-test-cases@1", "violations": [ { "file", "rule" } ] }`: facts only, no verdict. Rules: `runs-another-case`, `reads-case-output`, `stored-reverse-link`, `case-not-beside-target`, `case-without-verifies`, `unresolved-verifies`, `target-without-id-or-guid`, `unverified-target`. Exit `0` whenever the scan ran.
+prints `{ "schema": "kaal-tests/check-test-cases@1", "violations": [ { "file", "rule" } ] }`: facts only, no verdict. Rules: `runs-another-case`, `reads-case-output`, `stored-reverse-link`, `case-not-beside-target`, `case-without-verifies`, `unresolved-verifies`, `target-without-id-or-guid`, `unverified-target`, `case-id-invalid` (a Case id must be `TC<n>`). Exit `0` whenever the scan ran.
 
 Report only what the command showed. Never invent a result.
