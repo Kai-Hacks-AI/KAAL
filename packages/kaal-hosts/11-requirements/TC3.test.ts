@@ -13,12 +13,16 @@ const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.
 
 test('TC3 verifies REQ3: the Publisher is the one identity that may create release tags', (t) => {
   const r = spawnSync(process.execPath, [command, 'publisher', 'identity'], { encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr || r.stdout);
-  const report = JSON.parse(r.stdout);
+  const result = JSON.parse(r.stdout.trim().split('\n').pop() ?? '');
+  const report = result.detail;
   assert.equal(report.schema, 'kaal-hosts/publisher-identity@1');
   assert.equal(report.app, 'publisher');
   assert.deepEqual(report.abilities, ['create-release-tag']);
-  if (report.appId === null) return t.skip('UNKNOWN: the Owner has not recorded the Publisher App id');
+  if (report.appId === null) {
+    assert.equal(result.outcome, 'UNKNOWN', 'an unrecorded App id is UNKNOWN evidence, never a pass');
+    return t.skip('UNKNOWN: the Owner has not recorded the Publisher App id');
+  }
+  assert.equal(r.status, 0, r.stderr || r.stdout);
   assert.ok(Number.isInteger(report.appId) && report.appId > 0);
   assert.deepEqual(report.bypassActor, { actor_id: report.appId, actor_type: 'Integration', bypass_mode: 'always' });
 });
