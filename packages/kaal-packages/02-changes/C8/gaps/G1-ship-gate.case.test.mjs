@@ -23,12 +23,25 @@ function packed(context, folder) {
     writeFileSync(file, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', ...changes }));
     return file;
   };
-  const ship = (authorization, extra = []) => command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', ...(authorization ? ['--authorization', authorization] : []), ...extra);
-  return { work, command, receipt, destination, authorize, ship };
+  // The consumer policy names the destination, the local delivery mechanism and the protection it requires. The protection
+  // result is fixture evidence for the local trial: a probe of a second write to an existing version, with the bytes intact.
+  const policy = (changes = {}) => {
+    const file = join(work, 'policy.json');
+    writeFileSync(file, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'], ...changes }));
+    return file;
+  };
+  const protection = (changes = {}) => {
+    const file = join(work, 'protection.json');
+    writeFileSync(file, JSON.stringify({ destination, protection: 'no-overwrite', verified: true, ...changes }));
+    return file;
+  };
+  const ship = (authorization, { policyFile = policy(), protectionFile = protection() } = {}) => command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next',
+    ...(authorization ? ['--authorization', authorization] : []), ...(policyFile ? ['--policy', policyFile] : []), ...(protectionFile ? ['--protection', protectionFile] : []));
+  return { work, command, receipt, destination, authorize, policy, protection, ship };
 }
 
 test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and delivers nothing', context => {
-  const { work, receipt, destination, authorize, ship } = packed(context, 'ship-refused');
+  const { work, receipt, destination, authorize, policy, protection, ship } = packed(context, 'ship-refused');
   const none = ship();
   assert.notEqual(none.status, 0);
   assert.match(none.stderr, /authorization/i);
@@ -45,6 +58,21 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
     assert.notEqual(mismatched.status, 0, `an authorization for another ${what} is refused`);
     assert.match(mismatched.stderr, new RegExp(what, 'i'), `the refusal names the ${what}`);
     assert.deepEqual(readdirSync(destination), [], `nothing is delivered for a mismatched ${what}`);
+  }
+
+  for (const [what, options] of [
+    ['policy', { policyFile: null }],
+    ['policy', { policyFile: policy({ destination: join(work, 'elsewhere') }) }],
+    ['mechanism', { policyFile: policy({ mechanism: 'registry' }) }],
+    ['protection', { protectionFile: null }],
+    ['protection', { protectionFile: protection({ verified: false }) }],
+    ['protection', { protectionFile: protection({ destination: join(work, 'elsewhere') }) }],
+    ['protection', { protectionFile: protection({ protection: 'another-protection' }) }],
+  ]) {
+    const refused = ship(authorize(), options);
+    assert.notEqual(refused.status, 0, `a delivery with a missing or failed ${what} is refused`);
+    assert.match(refused.stderr, new RegExp(what, 'i'), `the refusal names the ${what}`);
+    assert.deepEqual(readdirSync(destination), [], `nothing is delivered with a missing or failed ${what}`);
   }
 
   const bytes = readFileSync(receipt.tarball);

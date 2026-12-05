@@ -20,7 +20,11 @@ function delivered(context, folder) {
   mkdirSync(destination);
   const authorization = join(work, 'authorization.json');
   writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }));
-  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization);
+  const policy = join(work, 'policy.json');
+  writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'] }));
+  const protection = join(work, 'protection.json');
+  writeFileSync(protection, JSON.stringify({ destination, protection: 'no-overwrite', verified: true }));
+  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
   assert.equal(shipped.status, 0, shipped.stderr);
   rmSync(receipt.tarball);
   const confirm = (where = destination) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next');
