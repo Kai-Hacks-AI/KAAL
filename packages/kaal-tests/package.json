@@ -26,7 +26,7 @@
     "tag": "next"
   },
   "dependencies": {
-    "@kaihacksai/kaal-shares": "file:vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz"
+    "@kaihacksai/kaal-shares": "0.0.1-rc.0"
   },
   "bundleDependencies": [
     "@kaihacksai/kaal-shares"
