@@ -1,0 +1,7 @@
+{
+  "name": "@boots-fixture/greeter",
+  "version": "2.1.0",
+  "license": "MIT",
+  "description": "A package whose tarball carries a Skill under dist/skills, as PACKAGES builds it.",
+  "files": ["dist/"]
+}

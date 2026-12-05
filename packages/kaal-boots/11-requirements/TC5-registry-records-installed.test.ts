@@ -1,0 +1,34 @@
+/*---
+id: TC5
+guid: 5c0c1cf8-58fc-4a53-a259-291ee783e0ac
+verifies: [2c739f4c-d912-437b-a28d-6262c10b9bcc]
+---*/
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { run } from './fixtures/boots-build.ts';
+import { registryConsumer } from './fixtures/registry.ts';
+
+test('TC5 verifies REQ5: kaal init <package> installs into .kaal and the registry reports what is installed', context => {
+  const consumer = registryConsumer(context);
+  assert.equal(existsSync(join(consumer.consumer, '.git')), false);
+  assert.deepEqual(consumer.list().entries, []);
+
+  consumer.kaal('init', '@boots-fixture/greeter');
+  const [entry] = consumer.list().entries;
+  assert.equal(entry.package, '@boots-fixture/greeter');
+  assert.equal(entry.version, '2.1.0');
+  assert.deepEqual(entry.skills.map((skill: { name: string }) => skill.name), ['greeter']);
+  assert.equal(entry.skills[0].installed, true);
+
+  // Repeating init changes nothing.
+  consumer.kaal('init', '@boots-fixture/greeter');
+  assert.deepEqual(consumer.list().entries, [entry]);
+
+  // .kaal is the installed truth: the package may leave node_modules and the Skill still runs from .kaal.
+  consumer.removeTransport();
+  assert.deepEqual(consumer.list().entries, [entry]);
+  assert.equal(run(process.execPath, [join(consumer.consumer, entry.skills[0].path, 'scripts', 'greet.mjs')], consumer.consumer), 'hello from the registered fixture');
+
+});

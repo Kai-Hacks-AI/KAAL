@@ -1,0 +1,31 @@
+/*---
+id: TC6
+guid: d0827cff-6879-4e5e-a9e0-01b551b8360a
+verifies: [fb0c132d-27c9-4e26-b3a0-e7e3316ab05f]
+---*/
+import assert from 'node:assert/strict';
+import { appendFileSync, existsSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { registryConsumer } from './fixtures/registry.ts';
+
+test('TC6 verifies REQ6: kaal knows deterministically whether a Skill is placed in .agents or .claude', context => {
+  const consumer = registryConsumer(context);
+  consumer.kaal('init', '@boots-fixture/greeter');
+  const state = () => consumer.list().entries[0].skills[0].placements;
+  assert.deepEqual(state(), { agents: 'absent', claude: 'absent' });
+
+  consumer.kaal('place', 'greeter', '--to', 'agents');
+  assert.ok(existsSync(join(consumer.consumer, '.agents', 'skills', 'greeter', 'SKILL.md')));
+  assert.deepEqual(state(), { agents: 'same', claude: 'absent' });
+
+  consumer.kaal('place', 'greeter', '--to', 'claude');
+  assert.deepEqual(state(), { agents: 'same', claude: 'same' });
+
+  // A local edit is reported, never overwritten silently.
+  appendFileSync(join(consumer.consumer, '.claude', 'skills', 'greeter', 'SKILL.md'), '\nlocal change\n');
+  assert.deepEqual(state(), { agents: 'same', claude: 'differs' });
+
+  rmSync(join(consumer.consumer, '.agents', 'skills', 'greeter'), { recursive: true });
+  assert.deepEqual(state(), { agents: 'absent', claude: 'differs' });
+});

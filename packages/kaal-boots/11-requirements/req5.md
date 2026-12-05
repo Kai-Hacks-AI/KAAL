@@ -1,0 +1,8 @@
+---
+id: REQ5
+guid: 2c739f4c-d912-437b-a28d-6262c10b9bcc
+---
+
+# REQ5 - Registry of what is installed
+
+`kaal init <package>` installs a package that an npm install delivered into the consumer's `.kaal/`, taking the Skills the tarball carries under `dist/skills/<name>/`. `.kaal/` is the installed truth, and `node_modules` is only transport. `kaal list --json` reports each registered package with its version and its Skills, and whether each is installed. Repeating `kaal init <package>` changes nothing. BOOTS runs no Git or GitHub operation.
