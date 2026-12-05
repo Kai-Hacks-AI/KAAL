@@ -8,6 +8,6 @@ targets: [9011d41c-5e54-441a-b9e1-373efdb0f5ac]
 
 **Current:** There is no Ship. Nothing PACKAGES produces reaches a destination through a verified interface.
 
-**Target:** Ship delivers exactly the Pack artifact to one destination and dist-tag, only when the verified Pack record, an authorization binding name, version and integrity to that destination, the destination, the delivery mechanism and the evidence of its required protections are present. A missing or failed prerequisite names itself and leaves the destination without the artifact.
+**Target:** Ship reads the Pack receipt and delivers exactly the artifact Pack verified, without repacking, to one destination and dist-tag. It does so only when the receipt, an authorization binding name, version and integrity to that destination, the destination, the delivery mechanism and the evidence of its required protections are present, and the artifact still matches the receipt's integrity. An authorization for another name, version, integrity or destination, an artifact modified after Pack and an already delivered version are each refused, name themselves and leave the destination as it was.
 
 A declaration only: no status and no Case pointer.
