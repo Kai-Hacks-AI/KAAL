@@ -6,11 +6,13 @@ verifies: [b7f20265-c5df-4165-b4f1-c82d764705ce]
 // Change Case: it lives in the Change, verifies the gap on its own fixture and dies with CHG1.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { check } from './support.ts';
+import { check, exitCodeOf } from './support.ts';
 
-test('GAP2 is closed', () => {
+test('GAP2 is closed', async () => {
   const r = check(['g1'], { cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true });
-  assert.equal(r.status, 1);
+  assert.equal(r.result.outcome, 'FAIL');
+  assert.equal(r.status, await exitCodeOf(r.result));
   const mixed = check(['g1', 'g2'], { cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true });
-  assert.equal(mixed.status, 2);
+  assert.equal(mixed.result.outcome, 'UNKNOWN');
+  assert.equal(mixed.status, await exitCodeOf(mixed.result));
 });

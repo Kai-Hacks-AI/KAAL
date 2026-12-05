@@ -7,16 +7,16 @@ verifies: [8894c12d-45c2-436e-9137-44280afca2df]
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { file, report, rule, run, shipped, tmp } from './support.ts';
+import { file, report, rule, run, shipped, tmp, exitCodeOf } from './support.ts';
 
-test('REQ2: a RED observed Case', () => {
+test('REQ2: a RED observed Case', async () => {
   const red = run(['check', rule(['g1']), report({ cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true })]);
-  assert.equal(red.status, 1);
+  assert.equal(red.status, await exitCodeOf(red.result));
   assert.equal(red.result.outcome, 'FAIL');
   const mixed = run(['check', rule(['g1', 'g2']), report({ cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true })]);
-  assert.equal(mixed.status, 2);
+  assert.equal(mixed.status, await exitCodeOf(mixed.result));
   assert.equal(mixed.result.outcome, 'UNKNOWN');
   const crashed = run(['check', rule(['g1']), report({ cases: { g1: 'RED' }, execution: { g1: 'failed' }, complete: false })]);
-  assert.equal(crashed.status, 2);
+  assert.equal(crashed.status, await exitCodeOf(crashed.result));
   assert.equal(crashed.result.outcome, 'UNKNOWN');
 });
