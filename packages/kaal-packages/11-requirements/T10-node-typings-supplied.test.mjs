@@ -1,5 +1,5 @@
 /*---
-id: T10
+id: TC10
 guid: 0397459f-ff47-43cc-8689-52307946f1d0
 verifies: [ba9e067b-7fd6-49c3-8719-6b66f3ec2508]
 ---*/
@@ -11,7 +11,7 @@ import { json, nodeTarget, run, setup, toolchain } from './fixtures/pick-pack.mj
 
 const typings = { name: '@types/node', version: '24.19.4' };
 
-test('T10 verifies REQ9: Pick supplies Node typings to a declared build', context => {
+test('TC10 verifies REQ9: Pick supplies Node typings to a declared build', context => {
   const { work, command } = setup(context);
   const picked = command('pick', nodeTarget(work, 'uses-node'));
   assert.equal(picked.status, 0, picked.stderr || picked.stdout);
@@ -23,7 +23,7 @@ test('T10 verifies REQ9: Pick supplies Node typings to a declared build', contex
   assert.equal(ran.stdout.trim(), 'function true');
 });
 
-test('T10 verifies REQ9: a missing or mismatched typings package yields no successful receipt', context => {
+test('TC10 verifies REQ9: a missing or mismatched typings package yields no successful receipt', context => {
   const { work, command } = setup(context);
   const source = nodeTarget(work, 'typings-negative');
   const rejected = (root, reason) => {
@@ -44,7 +44,7 @@ test('T10 verifies REQ9: a missing or mismatched typings package yields no succe
   rejected(toolchain(work, 'typings-missing', root => rmSync(join(root, '@types'), { recursive: true, force: true })), /typings is missing/i);
 });
 
-test('T10 verifies REQ9: a project that declares its own types keeps them', context => {
+test('TC10 verifies REQ9: a project that declares its own types keeps them', context => {
   const { work, command } = setup(context);
   const source = nodeTarget(work, 'own-types');
   const configPath = join(source, 'tsconfig.json');
