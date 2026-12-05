@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { output, setup } from './test-cases/fixtures/pick-pack.mjs';
+import { install, output, setup } from './test-cases/fixtures/pick-pack.mjs';
 
 function fixture(work, folder, version, body) {
   const source = join(work, folder);
   mkdirSync(source);
-  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: 'identity-fixture', version, license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: 'identity-fixture', ...(version && { version }), license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
   writeFileSync(join(source, 'README.md'), '# Fixture\n');
   writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
   writeFileSync(join(source, 'index.js'), `#!/usr/bin/env node\nconsole.log(${JSON.stringify(body)});\n`, { mode: 0o755 });
@@ -36,10 +36,22 @@ test('TC20 verifies REQ11: the receipt carries the SemVer and a content digest, 
   assert.notEqual(changed.digest, first.digest);
 });
 
-test('TC20 verifies REQ11: Pick without a usable package version yields no successful receipt', context => {
+test('TC20 verifies REQ11: a package without a version, outside any Git SemVer tag, has the version 0.0.0', context => {
   const { work, command } = setup(context);
-  const source = fixture(work, 'identity-versionless', '1.0.0', 'one');
-  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: 'identity-fixture', license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
-  const result = command('pick', source);
-  assert.ok(!result.stdout.includes('"handoff"'), 'no handoff is produced');
+  const result = output(command('pick', fixture(work, 'identity-versionless', undefined, 'one')));
+  context.after(() => rmSync(dirname(result.handoff), { recursive: true, force: true }));
+  assert.equal(result.identity.version, '0.0.0');
+  assert.ok(result.identity.digest);
+});
+
+test('TC20 verifies REQ11: the identity survives Pack and installation and is readable from the installed package', context => {
+  const { work, toolTarball, command } = setup(context);
+  const picked = output(command('pick', fixture(work, 'identity-installed', '2.0.0', 'one')));
+  context.after(() => rmSync(dirname(picked.handoff), { recursive: true, force: true }));
+  const packed = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
+  assert.deepEqual(packed.identity, picked.identity);
+  const consumer = join(work, 'identity-consumer');
+  install(packed.tarball, consumer);
+  const read = output(command('identity', join(consumer, 'node_modules', 'identity-fixture')));
+  assert.deepEqual(read, picked.identity);
 });
