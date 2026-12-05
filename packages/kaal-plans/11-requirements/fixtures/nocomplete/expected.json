@@ -4,9 +4,9 @@
     {
       "id": "B1",
       "role": "a Builder",
-      "outcome": "GREEN"
+      "outcome": "UNKNOWN"
     }
   ],
-  "exit": 0,
-  "verdict": "ready"
+  "exit": 1,
+  "verdict": "not ready"
 }

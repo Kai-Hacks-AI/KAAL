@@ -3,8 +3,7 @@ id: TC4
 guid: 2f6d1c4e-7a93-4b58-8e0d-a15c3b9e7d24
 verifies: [136f489f-95ad-48ba-a4c4-74ba7f97950f]
 ---*/
-// The Observer's execution and completeness facts count: GREEN with a failed execution or in an incomplete report is UNKNOWN and not ready;
-// a whole report (execution succeeded, complete) is ready.
+// GREEN counts only with the Observer's execution `succeeded` for that Case and the report `complete: true`. A failed, missing or incomplete fact makes the outcome UNKNOWN and the plan not ready.
 // RED at PLAN: the readiness script does not read these facts yet (C1).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,8 +15,8 @@ import { own } from './conformance.ts';
 const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 
-for (const name of ['failedexec', 'incomplete', 'observed']) {
-  test(`TC4: ${name} report is judged as observed`, () => {
+for (const name of ['failedexec', 'incomplete', 'noexecution', 'nocomplete']) {
+  test(`TC4: ${name} report is is not a whole report`, () => {
     assert.ok(existsSync(script), 'the script exists');
     const dir = join(fixtures, name);
     const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json'), '--json'], { encoding: 'utf8' });
