@@ -1,0 +1,8 @@
+{
+  "name": "@boots-fixture/kaal-fixture",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "A capability package with its own command, to show dispatch through registration.",
+  "bin": { "kaal-fixture": "bin/kaal-fixture.mjs" },
+  "files": ["bin/"]
+}

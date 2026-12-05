@@ -1,0 +1,12 @@
+{
+  "name": "@boots-fixture/greeter",
+  "version": "2.1.0",
+  "license": "MIT",
+  "description": "A package whose tarball carries a Skill at the tarball root under skills/, as PACKAGES packs a built dist.",
+  "files": [
+    "skills/"
+  ],
+  "kaalIdentity": {
+    "digest": "sha256:5ca1ab1e5ca1ab1e5ca1ab1e5ca1ab1e5ca1ab1e5ca1ab1e5ca1ab1e5ca1ab1e"
+  }
+}

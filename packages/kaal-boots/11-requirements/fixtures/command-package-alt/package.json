@@ -1,0 +1,8 @@
+{
+  "name": "@boots-fixture/kaal-fixture-alt",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "A second capability package that declares the same command name as the first.",
+  "bin": { "kaal-fixture": "bin/kaal-fixture.mjs" },
+  "files": ["bin/"]
+}
