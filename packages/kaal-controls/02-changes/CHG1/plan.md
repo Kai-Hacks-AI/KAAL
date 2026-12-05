@@ -37,3 +37,7 @@ Through the packaged command only, in a clean fixture: a GREEN complete report g
 ## Out of scope
 
 Other strategies (ratchet, drift, routing, actors), enforcement, running tests, legacy Controls migration or retirement, the Ship, tag and CI gates (referenced in `14-operations/release-readiness.md`), and publication.
+
+## CI check names
+
+Every CI check this package contributes is named `KAAL controls - <specific name>`, for example `KAAL controls - judge verdicts`.

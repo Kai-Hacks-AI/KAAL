@@ -4,7 +4,7 @@ A living record, not a PLAN and not a backlog. Shared gates are referenced, not 
 
 ## Next npmjs version
 
-`0.0.1-rc.0` on dist-tag `next`. Today `package.json` says `0.0.1`, `private: true`, from the legacy Controls; it is set to the rc.0 version, public, by the DO of C1 and by nothing else. The first publish is Kai's manual go.
+`0.0.1-rc.0` on dist-tag `next`. Today `package.json` says `0.0.1`, `private: true`, from the legacy Controls; it is set to the rc.0 version, public, by the DO of CHG1 and by nothing else. The first publish is Kai's manual go.
 
 ## Delivered scope (on main)
 
@@ -12,13 +12,13 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 
 ## Planned rc.0 scope
 
-- C1: one judge command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as one JSON line plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/C1/plan.md`.
+- CHG1: one judge command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as one JSON line plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`.
 - The Skill that guides the judgment and a Case set that exercises PASS, FAIL and UNKNOWN through the packaged command only.
 
 ## Outstanding Changes (not part of rc.0)
 
-- Replace Engineering's interim judge (`packages/kaal-engineering/13-source/controls/judge-run.mjs`) by the packaged command: an Engineering Change after C1 is delivered, not part of this package.
-- Verdict contract with GUARDS (exit code and JSON line are proposed in C1, awaiting confirmation by GUARDS #3795 and its CHG1).
+- Replace Engineering's interim judge (`packages/kaal-engineering/13-source/controls/judge-run.mjs`) by the packaged command: an Engineering Change after CHG1 is delivered, not part of this package.
+- Verdict contract with GUARDS (exit code and JSON line are proposed in CHG1, awaiting confirmation by GUARDS #3795 and its CHG1).
 - Strategies beyond the single detective control (ratchet, drift, routing, actors): deferred. rc.0 does not wait for them.
 - Clean refactor or retirement of the legacy content in this package: a separate Change, decision pending.
 
