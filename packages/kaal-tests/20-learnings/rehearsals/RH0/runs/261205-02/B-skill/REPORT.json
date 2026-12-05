@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 passed, exit 0"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"assertion failed 2 !== 3"},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"thrown Error, not an assertion failure; runner exit 1 but classified UNKNOWN per SKILL"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"one skipped, one todo; nothing passed; runner exit 0"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file failed to load (ERR_UNKNOWN_BUILTIN_MODULE); no test ran"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"assertion failure in bad stays RED; late uncaught exception crash so run incomplete"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":["a"],"runComplete":false,"note":"process.exit(3) mid-test; early exit, no result"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"empty file, nothing executable; runner printed a pass and exit 0 and did not give exit 3, so classified from SKILL rules"}
+],"suitePassing":false}
