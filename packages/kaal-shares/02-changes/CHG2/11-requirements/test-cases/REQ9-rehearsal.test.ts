@@ -13,7 +13,7 @@ import { skillDir } from './support.ts';
 
 function digestOf(dir: string): string {
   const h = createHash('sha256');
-  for (const f of readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => !readdirSync(join(dir, f), { withFileTypes: true, recursive: false }).length || true).sort()) {
+  for (const f of readdirSync(dir, { recursive: true, encoding: 'utf8' }).sort()) {
     try { h.update(f + '\0' + readFileSync(join(dir, f))); } catch { /* directories carry no content */ }
   }
   return h.digest('hex');
