@@ -27,6 +27,10 @@ Gate T of the first governed BOOTS 0.0.1-rc.0 publication needs operational tag 
 - Command semantics come from SHARES, and this plan restates none of its vocabulary or exit mapping. HOSTS consumes the SHARES library and duplicates none of it, not even temporarily. SHARES depends on nothing, so there is no cycle. The CHG2 commands move to it in this DO.
 - The common abstraction grows only by what these requirements need. Grants for other abilities and the AID and PUSH migration stay later Changes.
 
+## Amendment: the CHG2 commands keep their content, in the shared shape
+
+Moving the CHG2 commands to the SHARES contract (GAP3) changes where their output sits, not what it says. `publisher identity` prints its result and the identity report (`kaal-hosts/publisher-identity@1`) is the result's `detail`, so a consumer reads `detail` instead of the whole line. An unrecorded App id is UNKNOWN evidence, and a Publisher that is not valid is a failed result with no `detail`. `github-app check` keeps its `verified` and `failed` wording in the diagnostics, so TC2 and CHG2's change Cases stay as they are. Only TC3 and TC6 change, to read the result, and TC3 still skips as UNKNOWN until the App id is recorded. The consumers of the report (Engineering's TC1 step) read `detail`. TC7 also gains the missing import of the fixture key it already uses.
+
 ## Verification
 
 REQ Cases TC7, TC8 and TC11 use the public command only, against a local fake GitHub that records every request (fixtures beside the Cases). The change Cases TC9, TC10 and TC12 sit beside the gaps and test the delta. All are RED today. Each negative scenario (wrong App id, wider installation, no key, production key on a test origin, a redirect, untrusted origin, outside the pattern, no pattern, an App that may not, existing tag) asserts a named diagnostic, the exit code and that nothing is written, so a missing command cannot satisfy it. No file stores a status.
