@@ -24,11 +24,11 @@ kaal-controls check <rule.json> <report.json>
 
 ## Where
 
-`packages/kaal-controls`: `02-changes/CHG1` holds the intent, requirements, gaps and Cases below; `13-source` is TypeScript built to `dist` by PACKAGES; `14-operations` holds the release readiness record. Foundational dependencies (Foundation, Hosting, SHARES) are permitted; no other KAAL capability package is imported, and nothing is OS-specific or uses Git or GitHub directly ([REQ5](11-requirements/REQ5.md)). File access goes through the foundational file access. `package.json` becomes `0.0.1-rc.0`, public, dist-tag `next`, by the DO, and `files` lists only the built Skill.
+`packages/kaal-controls`: `02-changes/CHG1` holds the intent, requirements, gaps and Cases below; `13-source` is TypeScript built to `dist` by PACKAGES; `14-operations` holds the release readiness record. Foundational dependencies (Foundation, Hosting, SHARES) are permitted; no other KAAL capability package is imported, and nothing is OS-specific or uses Git or GitHub directly ([REQ5](11-requirements/REQ5.md)). File access goes through the foundational file access. `package.json` declares the `kaal-controls` bin, becomes `0.0.1-rc.0`, public, dist-tag `next`, by the DO, and `files` lists only the built Skill.
 
 ## Enduring requirements, gaps and Cases
 
-[10-intent](10-intent/intent.md) and REQ1 to REQ6 are written as they hold after the Change. [gaps/](gaps/) G1 to G6 state current (main) against target, one per requirement. Each requirement has an executable target Case in [11-requirements/test-cases](11-requirements/test-cases/) that reaches CONTROLS only through the built command. All six are RED today because the command does not exist (REQ6 included: it asserts a `PASS` first). A gap is open while its Case is RED. Case ids are provisional; Core assigns ids. CI checks this package contributes are named `KAAL controls - <specific name>`, for example `KAAL controls - check verdicts`.
+[10-intent](10-intent/intent.md) and REQ1 to REQ6 are written as they hold after the Change. [gaps/](gaps/) GAP1 to GAP6 state current (main) against target, one per requirement. Each requirement has an executable target Case in [11-requirements/test-cases](11-requirements/test-cases/) that reaches CONTROLS only through the built command. All six are RED today because the command does not exist (REQ6 included: it asserts a `PASS` first). A gap is open while its Case is RED. CI checks this package contributes are named `KAAL controls - <specific name>`, for example `KAAL controls - check verdicts`.
 
 ## Legacy Controls: a separate Change
 

@@ -7,4 +7,4 @@ verifies: [24af8367-3963-49e8-96ff-28ae26cff392]
 import { test } from 'node:test';
 import { assertGapClosed } from './support.ts';
 
-test('G6 is closed', () => assertGapClosed('G6-content-only.md'));
+test('GAP6 is closed', () => assertGapClosed('GAP6-content-only.md'));

@@ -1,10 +1,10 @@
 /*---
-id: TC204
-guid: 621fd34e-0697-4709-9431-db3e15912746
-verifies: [493bbf3f-b6e5-4eee-b1bd-c619839b623e]
+id: TC201
+guid: db9d1442-5336-42bc-8191-9a3baa4bbe8b
+verifies: [3ee89a65-9a12-48bd-923d-6094b4f14c5e]
 ---*/
 // Change Case: it lives in the Change, verifies the gap and dies with CHG1.
 import { test } from 'node:test';
 import { assertGapClosed } from './support.ts';
 
-test('G4 is closed', () => assertGapClosed('G4-result-contract.md'));
+test('GAP1 is closed', () => assertGapClosed('GAP1-check-pass.md'));

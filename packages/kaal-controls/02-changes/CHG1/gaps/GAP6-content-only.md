@@ -1,10 +1,10 @@
 ---
-id: G6
+id: GAP6
 guid: 24af8367-3963-49e8-96ff-28ae26cff392
 targets: [8b35c4aa-b91b-41a3-b96f-8231ee98a0fd]
 ---
 
-# G6 - content only
+# GAP6 - content only
 
 **Targets:** REQ6
 

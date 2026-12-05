@@ -1,10 +1,10 @@
 ---
-id: G1
+id: GAP1
 guid: 3ee89a65-9a12-48bd-923d-6094b4f14c5e
 targets: [91c3809d-e1e9-471e-9bd1-879f4d87a82a]
 ---
 
-# G1 - check pass
+# GAP1 - check pass
 
 **Targets:** REQ1
 

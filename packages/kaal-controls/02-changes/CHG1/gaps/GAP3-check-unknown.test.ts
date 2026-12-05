@@ -7,4 +7,4 @@ verifies: [eb2d56f3-ff33-40e7-b704-344cbbd0e565]
 import { test } from 'node:test';
 import { assertGapClosed } from './support.ts';
 
-test('G3 is closed', () => assertGapClosed('G3-check-unknown.md'));
+test('GAP3 is closed', () => assertGapClosed('GAP3-check-unknown.md'));

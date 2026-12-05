@@ -1,10 +1,10 @@
 ---
-id: G3
+id: GAP3
 guid: eb2d56f3-ff33-40e7-b704-344cbbd0e565
 targets: [f9d0b438-bace-4070-abe5-15eba5ae767d]
 ---
 
-# G3 - check unknown
+# GAP3 - check unknown
 
 **Targets:** REQ3
 

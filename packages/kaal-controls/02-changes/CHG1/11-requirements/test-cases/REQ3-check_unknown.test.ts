@@ -3,7 +3,7 @@ id: TC103
 guid: 04ca99ff-32d4-4352-acd1-7879c95e4003
 verifies: [f9d0b438-bace-4070-abe5-15eba5ae767d]
 ---*/
-// Target Case, RED until the DO delivers `kaal-controls check`. Id is provisional: Core assigns ids.
+// Target Case, RED until the DO delivers `kaal-controls check`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';

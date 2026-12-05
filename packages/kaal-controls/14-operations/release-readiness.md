@@ -12,7 +12,7 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 
 ## Planned rc.0 scope
 
-- CHG1: one `kaal-controls check` command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as a structured JSON result plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`, with requirements REQ1 to REQ6, gaps G1 to G6 and RED Cases (all RED today).
+- CHG1: one `kaal-controls check` command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as a structured JSON result plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`, with requirements REQ1 to REQ6, gaps GAP1 to GAP6 and RED Cases (all RED today).
 - The Skill that guides the judgment and a Case set that exercises PASS, FAIL and UNKNOWN through the packaged command only.
 
 ## Outstanding Changes (not part of rc.0)

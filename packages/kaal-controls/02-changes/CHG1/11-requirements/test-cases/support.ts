@@ -3,9 +3,15 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// Target Cases reach CONTROLS only through the built, packaged command.
+// Target Cases reach CONTROLS only through its public interface: the `kaal-controls` bin that package.json declares.
 const pkg = join(import.meta.dirname, '..', '..', '..', '..');
-const command = join(pkg, 'dist', 'skills', 'kaal-controls', 'scripts', 'kaal-controls.js');
+function binPath(): string | undefined {
+  try {
+    const bin = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin;
+    const rel = typeof bin === 'string' ? bin : bin?.['kaal-controls'];
+    return rel ? join(pkg, rel) : undefined;
+  } catch { return undefined; }
+}
 
 let box: string | undefined;
 export function tmp(): string {
@@ -30,6 +36,8 @@ export function report(body: object): string {
 export function run(args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}) {
   const env = { ...process.env, ...options.env };
   delete env.NODE_TEST_CONTEXT;
+  const command = binPath();
+  if (!command || !existsSync(command)) return { status: null, result: {} as any };
   const r = spawnSync(process.execPath, [command, ...args], { encoding: 'utf8', cwd: options.cwd, env });
   let result: any;
   try { result = JSON.parse((r.stdout ?? '').trim().split('\n').pop() ?? ''); } catch { result = {}; }
@@ -37,8 +45,9 @@ export function run(args: string[], options: { cwd?: string; env?: NodeJS.Proces
 }
 
 export function shipped(): string[] {
-  const dir = join(pkg, 'dist', 'skills', 'kaal-controls');
-  if (!existsSync(dir)) return [];
+  const command = binPath();
+  if (!command || !existsSync(command)) return [];
+  const dir = join(command, '..');
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .filter((f) => /\.(js|mjs)$/.test(f))
     .map((f) => readFileSync(join(dir, f), 'utf8'));

@@ -1,10 +1,10 @@
 ---
-id: G4
+id: GAP4
 guid: 493bbf3f-b6e5-4eee-b1bd-c619839b623e
 targets: [fa9ef9b3-ff0c-476a-9868-9956ab2a5946]
 ---
 
-# G4 - result contract
+# GAP4 - result contract
 
 **Targets:** REQ4
 

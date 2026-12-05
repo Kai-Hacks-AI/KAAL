@@ -1,10 +1,10 @@
 /*---
-id: TC205
-guid: fc396a62-5e97-46f4-b19f-40b13d86bfe2
-verifies: [b5908b06-fb31-4a6d-9a86-73b921ecdb77]
+id: TC202
+guid: 9e8ac10b-9fa3-4767-a4e9-f83bdee9e651
+verifies: [b7f20265-c5df-4165-b4f1-c82d764705ce]
 ---*/
 // Change Case: it lives in the Change, verifies the gap and dies with CHG1.
 import { test } from 'node:test';
 import { assertGapClosed } from './support.ts';
 
-test('G5 is closed', () => assertGapClosed('G5-independence.md'));
+test('GAP2 is closed', () => assertGapClosed('GAP2-check-fail.md'));

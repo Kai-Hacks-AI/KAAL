@@ -1,10 +1,10 @@
 ---
-id: G2
+id: GAP2
 guid: b7f20265-c5df-4165-b4f1-c82d764705ce
 targets: [8894c12d-45c2-436e-9137-44280afca2df]
 ---
 
-# G2 - check fail
+# GAP2 - check fail
 
 **Targets:** REQ2
 
