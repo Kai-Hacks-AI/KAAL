@@ -1,0 +1,39 @@
+{
+  "name": "@kaihacksai/kaal-shares",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL SHARES holds the common command contract: exit codes, result envelope and help.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-shares"
+  },
+  "homepage": "https://github.com/Kai-Hacks-AI/KAAL/tree/main/packages/kaal-shares#readme",
+  "bugs": {
+    "url": "https://github.com/Kai-Hacks-AI/KAAL/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "kaal-shares": "dist/cli.js"
+  },
+  "files": [
+    "AGENTS.md",
+    "dist/"
+  ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
