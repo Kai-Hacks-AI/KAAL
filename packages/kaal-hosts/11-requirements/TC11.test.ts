@@ -18,11 +18,11 @@ for (const args of [['help'], ['--help'], ['-h'], ['github-app', 'check', '--hel
   });
 }
 
-test('TC11 verifies REQ6: an unknown command could not run (exit 3) and still prints a result, never PASS', async () => {
+test('TC11 verifies REQ6: an unknown command is an execution ERROR (exit 3, not FAIL) and still prints a result, never PASS', async () => {
   const r = await run(['no-such-command']);
   assert.equal(r.status, 3);
   assert.equal(r.result.schema, 'kaal-shares/result@1');
-  assert.equal(r.result.execution, 'failed');
+  assert.equal(r.result.execution, 'ERROR');
   assert.equal(r.result.outcome, undefined);
 });
 
@@ -30,5 +30,6 @@ test('TC11 verifies REQ6: a command prints one result whose outcome matches its 
   const r = await run(['github-app', 'check', 'no-such-app']);
   assert.equal(r.status, 1);
   assert.equal(r.result.schema, 'kaal-shares/result@1');
+  assert.equal(r.result.execution, 'COMPLETED');
   assert.equal(r.result.outcome, 'FAIL');
 });
