@@ -8,3 +8,11 @@ export async function exitOf(outcome) {
     return undefined;
   }
 }
+
+// A consumer keeps its own report in the `detail` of the SHARES result envelope on stdout.
+export function resultOf(run) {
+  return JSON.parse(run.stdout);
+}
+export function reportOf(run) {
+  return resultOf(run).detail?.report ?? '';
+}

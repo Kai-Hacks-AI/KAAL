@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest } from './content.mjs';
 
 const OPTIONS = ['--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect'];
@@ -30,7 +31,26 @@ function readReceipt(path) {
   return receipt;
 }
 
-export async function ship(receiptPath, args) {
+
+// The command contract belongs to SHARES: statuses, exit codes and the result envelope come from its library. Ship and
+// Confirm keep their own report in the envelope's detail and decide nothing about the contract.
+async function run(fn) {
+  let result;
+  try {
+    const { outcome, detail } = await fn();
+    result = createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'COMPLETED', outcome, detail });
+  } catch (error) {
+    console.error(`KAAL PACKAGES: ${error.message}`);
+    result = createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'REFUSED', message: error.message }] });
+  }
+  console.log(serialize(result));
+  return exitCodeOf(result);
+}
+
+export const ship = (receiptPath, args) => run(() => deliver(receiptPath, args));
+export const confirm = (receiptPath, args) => run(() => verify(receiptPath, args));
+
+async function deliver(receiptPath, args) {
   const given = options(args);
   const { destination, 'dist-tag': distTag, authorization: authorizationPath } = given;
   if (!destination || !distTag) throw new Error('Ship requires --destination and --dist-tag');
@@ -87,38 +107,32 @@ export async function ship(receiptPath, args) {
     const tags = existsSync(tagsPath) ? readJson(tagsPath, 'destination dist-tags') : {};
     writeFileSync(tagsPath, JSON.stringify({ ...tags, [distTag]: receipt.version }, null, 2) + '\n');
   }
-  console.log(JSON.stringify({ delivered: basename(receipt.tarball), release: policy.release, name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, distTag }, null, 2));
-  return 0;
+  return { outcome: 'PASS', detail: { delivered: basename(receipt.tarball), release: policy.release, name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, distTag } };
 }
 
-export async function confirm(receiptPath, args) {
+async function verify(receiptPath, args) {
   const { destination, 'dist-tag': distTag, expect = 'published' } = options(args);
   if (!['published', 'staged'].includes(expect)) throw new Error('--expect is published or staged');
   if (!destination || !distTag) throw new Error('Confirm requires --destination and --dist-tag');
   const receipt = readReceipt(receiptPath);
   if (!existsSync(destination) || !statSync(destination).isDirectory()) {
-    console.log('UNKNOWN: the destination cannot be read');
-    return 2;
+    return { outcome: 'UNKNOWN', detail: { report: 'UNKNOWN: the destination cannot be read' } };
   }
   const discrepancies = [];
   const artifact = join(destination, basename(receipt.tarball));
   const stagedArtifact = join(destination, 'staging', basename(receipt.tarball));
   if (expect === 'staged') {
     if (!existsSync(stagedArtifact)) {
-      console.log(`unconfirmed\nversion: the destination does not hold ${receipt.name}@${receipt.version} in staging`);
-      return 1;
+      return unconfirmed([`version: the destination does not hold ${receipt.name}@${receipt.version} in staging`]);
     }
     if (await digest(readFileSync(stagedArtifact)) !== receipt.tarballIntegrity) {
-      console.log('unconfirmed\nintegrity: the staged artifact differs from the Pack receipt');
-      return 1;
+      return unconfirmed(['integrity: the staged artifact differs from the Pack receipt']);
     }
-    console.log(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) staged for ${distTag}`);
-    return 0;
+    return confirmed(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) staged for ${distTag}`);
   }
   if (!existsSync(artifact) && existsSync(stagedArtifact)) {
     // A known staged state when publication is expected is a finding about the destination, not unobservable state.
-    console.log(`unconfirmed\npublication: ${receipt.name}@${receipt.version} is staged and not published`);
-    return 1;
+    return unconfirmed([`publication: ${receipt.name}@${receipt.version} is staged and not published`]);
   }
   if (!existsSync(artifact)) {
     discrepancies.push(`version: the destination does not hold ${receipt.name}@${receipt.version}`);
@@ -136,9 +150,10 @@ export async function confirm(receiptPath, args) {
     discrepancies.push(`dist-tag: ${distTag} ${tags?.[distTag] === undefined ? 'is not set' : `points at ${tags[distTag]}`}, the receipt says ${receipt.version}`);
   }
   if (discrepancies.length) {
-    console.log(`unconfirmed\n${discrepancies.join('\n')}`);
-    return 1;
+    return unconfirmed(discrepancies);
   }
-  console.log(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) at ${distTag}`);
-  return 0;
+  return confirmed(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) at ${distTag}`);
 }
+
+const confirmed = report => ({ outcome: 'PASS', detail: { report } });
+const unconfirmed = discrepancies => ({ outcome: 'FAIL', detail: { report: `unconfirmed\n${discrepancies.join('\n')}`, discrepancies } });

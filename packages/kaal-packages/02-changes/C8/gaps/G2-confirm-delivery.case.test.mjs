@@ -8,7 +8,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { approve } from '../../../11-requirements/fixtures/destination.mjs';
-import { exitOf } from '../../../11-requirements/fixtures/shares.mjs';
+import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 // Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
@@ -39,7 +39,7 @@ test('TC23 verifies CHG8/GAP2: Confirm observes the delivery on its own, with no
   const { confirm } = delivered(context, 'confirm-delivered');
   const confirmed = confirm();
   assert.equal(confirmed.status, 0, confirmed.stderr);
-  assert.match(confirmed.stdout, /^confirmed/im);
+  assert.match(reportOf(confirmed), /^confirmed/im);
 });
 
 test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity and a wrong dist-tag separately', context => {
@@ -52,8 +52,8 @@ test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity 
   writeFileSync(path, bytes);
   const integrity = confirm();
   assert.notEqual(integrity.status, 0);
-  assert.match(integrity.stdout + integrity.stderr, /integrity/i);
-  assert.doesNotMatch(integrity.stdout + integrity.stderr, /dist-tag|version/i, 'only the integrity differs');
+  assert.match(reportOf(integrity), /integrity/i);
+  assert.doesNotMatch(reportOf(integrity), /dist-tag|version/i, 'only the integrity differs');
   writeFileSync(path, original);
 
   const tags = join(destination, 'dist-tags.json');
@@ -61,15 +61,15 @@ test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity 
   writeFileSync(tags, JSON.stringify({ next: '9.9.9' }));
   const tag = confirm();
   assert.notEqual(tag.status, 0);
-  assert.match(tag.stdout + tag.stderr, /dist-tag/i);
-  assert.doesNotMatch(tag.stdout + tag.stderr, /integrity/i, 'only the dist-tag differs');
+  assert.match(reportOf(tag), /dist-tag/i);
+  assert.doesNotMatch(reportOf(tag), /integrity/i, 'only the dist-tag differs');
 
   writeFileSync(tags, correctTags);
   renameSync(path, join(destination, 'another-package-9.9.9.tgz'));
   const version = confirm();
   assert.notEqual(version.status, 0);
-  assert.match(version.stdout + version.stderr, /version/i);
-  assert.doesNotMatch(version.stdout + version.stderr, /integrity/i, 'the version is absent, not altered');
+  assert.match(reportOf(version), /version/i);
+  assert.doesNotMatch(reportOf(version), /integrity/i, 'the version is absent, not altered');
 });
 
 test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never confirmed', async context => {
@@ -78,8 +78,8 @@ test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never conf
   const { work, confirm } = delivered(context, 'confirm-unreachable');
   const unreachable = confirm(join(work, 'no-such-destination'));
   assert.equal(unreachable.status, unknown, 'unobservable state has the status of UNKNOWN in the SHARES contract');
-  assert.match(unreachable.stdout + unreachable.stderr, /\bUNKNOWN\b/);
-  assert.doesNotMatch(unreachable.stdout, /^confirmed/im);
+  assert.match(reportOf(unreachable), /\bUNKNOWN\b/);
+  assert.doesNotMatch(reportOf(unreachable), /^confirmed/im);
 });
 
 test('TC23 verifies CHG8/GAP2: a package still in staging is a publication discrepancy when publication is expected and confirmed when staging is expected', async context => {
@@ -88,14 +88,14 @@ test('TC23 verifies CHG8/GAP2: a package still in staging is a publication discr
   const { destination, confirm } = delivered(context, 'confirm-staged', false);
   const staged = confirm(destination, '--expect', 'staged');
   assert.equal(staged.status, 0, staged.stderr);
-  assert.match(staged.stdout, /^confirmed.*staged/im, 'staging is confirmed without publication');
+  assert.match(reportOf(staged), /^confirmed.*staged/im, 'staging is confirmed without publication');
   const early = confirm();
   assert.equal(early.status, fail, 'a known staged state when publication is expected is a finding, not unobservable state');
-  assert.match(early.stdout, /publication/i);
-  assert.doesNotMatch(early.stdout, /\bUNKNOWN\b|^confirmed/im);
+  assert.match(reportOf(early), /publication/i);
+  assert.doesNotMatch(reportOf(early), /\bUNKNOWN\b|^confirmed/im);
   assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
   approve(destination);
   const published = confirm();
   assert.equal(published.status, 0, published.stderr);
-  assert.match(published.stdout, /^confirmed/im);
+  assert.match(reportOf(published), /^confirmed/im);
 });
