@@ -36,11 +36,11 @@ Current truth: nothing (kaal-plans does not exist on main). Intended truth: the 
 
 ## Known coverage gap (tracked)
 
-The targets of G2 and G3 are NFR1 and the intent. Both are verified by review and no Case verifies them, so under the readiness contract C1 itself would read not ready (missing target Case coverage). C1 is not claimed ready. G2 and G3 are acknowledged open work; closing them needs a Case for each target (or the target stated as review-verified) in a later PLAN amendment, before they are removed.
+The targets of G2 and G3 are NFR1 and the intent. No Case verifies them, so under the readiness contract C1 itself would read not ready (missing target Case coverage). C1 is not claimed ready. G2 and G3 are acknowledged open work; closing them needs a Case for each target, added in a later PLAN amendment, before they are removed. There is no implicit review-only exception.
 
-## Status: BLOCKED
+## Status: DO in progress
 
-The Change waits as a whole on B1 to B4 being GREEN. kaal-plans names no solution and no owner for them. B2 is the boundary with kaal-changes: until a Change container is declared, P1 to P3 read an interim assumption stated in their fixture (gaps under `gaps/`, prerequisites under `blocks/`, a Case lists the guid of what it verifies).
+B1 to B4 are GREEN on main, so the DO started. The DO delivered the readiness script, the Skill and the package entry with its declared build; G1 and G7 are closed and removed with their change Cases. G2 (the Cases ship as compiled `.js`) and G3 (the Skill deployed, RH1 run) stay open.
 
 ## Rehearsal
 
