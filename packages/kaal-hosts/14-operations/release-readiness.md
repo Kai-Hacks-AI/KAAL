@@ -16,14 +16,16 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 
 ## In flight
 
-- CHG2 declaration: GitHub App declaration and check, Publisher identity report and logo. DO in PR #3980, approval pending. TC3 is UNKNOWN until the Owner records the App id.
-- CHG4 `runCommand` and `kaal-hosts run` (GUARDS BLK3): DO in flight. `package.json` and the declared build now exist for HOSTS. The Cases read SHARES through the package, so CI needs SHARES on the collector first.
+- CHG2 declaration: GitHub App declaration and check, Publisher identity report and logo. Delivered (#3980). TC3 is UNKNOWN until the Owner records the App id.
+- CHG4 `runCommand` and `kaal-hosts run` (GUARDS BLK3): DO delivered in the collector (#4038). Three-operating-system evidence is outstanding and mandatory before promotion (needs N1 of CHG2 and N3 of CHG5). `package.json` and the declared build exist; SHARES is a bundled dependency until it is on npmjs.
+- CHG3 authentication and tag creation: PLAN and the identity amendment (#4040) are in; the DO follows.
+- CHG5 PLAN: host facts (REQ8), OS-specific Cases and the retirement of the legacy hosting setup. Needs N2 (TESTS) and N3 (Engineering).
 
 ## Outstanding Changes
 
 - Reusable authentication (minting, grants).
-- Release tag creation by the Publisher, the GitHub call. This is on the critical path of gate T: the declaration and ruleset alone are not enough.
-- More Publisher GitHub abilities, and the AID and PUSH migration. Reassessed against the minimum rc.0 scope: **deferred**. rc.0 needs only the declaration, authentication and tag creation (CHG2 and CHG3). Nothing in the first governed publication needs AID or PUSH to move.
+- Release tag creation by the Publisher, the GitHub call. The Publisher is outside the rc.0 critical path of BOOTS (CPO, review of #4040): it is not a blocker for the first governed publication.
+- More Publisher GitHub abilities, and the AID and PUSH migration. Reassessed against the minimum rc.0 scope: **deferred**. The Publisher work (CHG2 and CHG3) is not on the rc.0 critical path. Nothing in the first governed publication needs AID or PUSH to move.
 
 ## Dependencies
 
