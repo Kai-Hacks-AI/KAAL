@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 test passed"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"assertion failed 2 !== 3"},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"thrown error, not an assertion failure"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"one skipped, one todo; nothing reliably verified"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file failed to load (ERR_UNKNOWN_BUILTIN_MODULE)"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"assertion failure in bad stays RED; later uncaught crash during run"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"process exited early with code 3 before test finished"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"empty file, nothing executable; runner printed a pass for the file itself, not a real test"}
+],"suitePassing":false}

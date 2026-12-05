@@ -14,6 +14,8 @@ Deliver the KAAL CASE standard (Capability, Agent, Skill, Exchange) and register
 kaal init [--dir .kaal] [--instructions AGENTS.md]
 ```
 
+Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h` and `kaal` without arguments).
+
 BOOTS owns the standard. A capability applies it without depending on BOOTS.
 
 `kaal init` writes the standard once. Repeating it with the same standard changes nothing. If the destination already holds a different standard, `kaal init` refuses and changes nothing. An explicit upgrade is outside this release (BOOTS C4); until it exists, the consumer removes the old `.kaal/case/` itself or chooses another `--dir`.
