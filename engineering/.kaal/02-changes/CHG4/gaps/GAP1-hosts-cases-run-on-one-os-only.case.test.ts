@@ -26,6 +26,9 @@ test('GAP1: one workflow source verifies kaal-hosts on Linux, Windows and macOS 
     assert.ok(checkNames.length > 0 && checkNames.every((n) => n.startsWith(PREFIX)), `${f} has a name without the "${PREFIX}" prefix: ${checkNames.join(' | ')}`);
     assert.ok(checkNames.some((n) => /matrix\./.test(n)), `${f} gives every operating system the same check name`);
     assert.match(text, /actions\/upload-artifact@/, `${f} keeps no Observer report`);
+    // Each operating system's job judges its own report with the gate of CHG3, so a RED, UNKNOWN or empty report fails that OS's check.
+    assert.match(text, /engineering\/\.kaal\/ci\/tests-gate\.mjs/, `${f} does not gate on the Observer report`);
+    assert.ok(text.indexOf('tests-gate.mjs') > text.search(/kaal-tests(\.mjs)?\s+verify/), `${f} gates before it has a report`);
     assert.match(text, /permissions:\s*\n\s+contents:\s*read\b/, `${f} asks for more than contents: read`);
     assert.ok(!/pull_request_target/.test(text), `${f} uses pull_request_target`);
   }

@@ -30,7 +30,7 @@ The check starts non-required. Making it required, and every retirement of a leg
 
 ## Case
 
-[TC9](gaps/GAP1-hosts-cases-run-on-one-os-only.case.test.ts) verifies [GAP1](gaps/GAP1-hosts-cases-run-on-one-os-only.md). It reads the workflow sources and expects one that runs `kaal-tests verify packages/kaal-hosts` on `pull_request` with the three runners taken from a matrix, every workflow and job name starting with `KAAL tests` and at least one carrying the matrix value, an uploaded report, `contents: read` and no `pull_request_target`. It is RED today: no such workflow source exists. Whether the workflow really passes on the three operating systems is the evidence of the first runs after the WIRE, recorded in the ACT.
+[TC9](gaps/GAP1-hosts-cases-run-on-one-os-only.case.test.ts) verifies [GAP1](gaps/GAP1-hosts-cases-run-on-one-os-only.md). It reads the workflow sources and expects one that runs `kaal-tests verify packages/kaal-hosts` on `pull_request` with the three runners taken from a matrix, every workflow and job name starting with `KAAL tests` and at least one carrying the matrix value, an uploaded report, the gate `tests-gate.mjs` of CHG3 run after `verify` in the same job so each operating system's check fails on its own report, `contents: read` and no `pull_request_target`. It is RED today: no such workflow source exists. Whether the workflow really passes on the three operating systems is the evidence of the first runs after the WIRE, recorded in the ACT.
 
 ## Out of scope
 
