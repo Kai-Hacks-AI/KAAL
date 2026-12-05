@@ -22,6 +22,7 @@ test('REQ7: common help', async () => {
   for (const code of ['0', '1', '2', '3']) assert.match(text, new RegExp('\\b' + code + '\\b'));
   assert.match(text, /kaal-shares\/result@1/);
   assert.equal(text, s.helpText({ command: 'demo', purpose: 'does a thing', usage: 'demo <file>', examples: ['demo a.json'] }));
+  assert.equal(s.helpText({ command: 'kaal-guards', purpose: 'p', usage: 'u' }), s.helpText({ command: 'kaal-guards', purpose: 'p', usage: 'u' }), 'same content however it is reached');
   const bin = binPath();
   assert.ok(bin, 'the command exists');
   for (const a of [['help'], ['check', '--help']]) {
