@@ -19,8 +19,12 @@ function delivered(context, folder) {
   const destination = join(work, `${folder}-destination`);
   mkdirSync(destination);
   const authorization = join(work, 'authorization.json');
-  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination }));
-  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization);
+  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }));
+  const policy = join(work, 'policy.json');
+  writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'] }));
+  const protection = join(work, 'protection.json');
+  writeFileSync(protection, JSON.stringify({ destination, protection: 'no-overwrite', verified: true }));
+  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
   assert.equal(shipped.status, 0, shipped.stderr);
   rmSync(receipt.tarball);
   const confirm = (where = destination) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next');
@@ -50,12 +54,14 @@ test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity 
   writeFileSync(path, original);
 
   const tags = join(destination, 'dist-tags.json');
+  const correctTags = readFileSync(tags);
   writeFileSync(tags, JSON.stringify({ next: '9.9.9' }));
   const tag = confirm();
   assert.notEqual(tag.status, 0);
   assert.match(tag.stdout + tag.stderr, /dist-tag/i);
   assert.doesNotMatch(tag.stdout + tag.stderr, /integrity/i, 'only the dist-tag differs');
 
+  writeFileSync(tags, correctTags);
   renameSync(path, join(destination, 'another-package-9.9.9.tgz'));
   const version = confirm();
   assert.notEqual(version.status, 0);
