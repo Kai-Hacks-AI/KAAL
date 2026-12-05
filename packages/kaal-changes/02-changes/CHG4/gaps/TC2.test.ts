@@ -11,13 +11,19 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-const reference = join(pkg, '13-source', 'skill', 'references', 'change.md');
+const reference = join(pkg, 'skills', 'kaal-changes', 'references', 'change.md');
 const change = join(import.meta.dirname, '..');
 
 test('TC2: the reference states the three id forms', () => {
   assert.ok(existsSync(reference), 'the reference exists');
   const text = readFileSync(reference, 'utf8');
   for (const form of ['CHG<n>', 'GAP<n>', 'BLK<n>']) assert.ok(text.includes(form), `the reference states ${form}`);
+});
+
+test('TC2: the check component documents the public check', () => {
+  const component = join(pkg, '12-architecture', 'components', 'check.md');
+  assert.ok(existsSync(component), 'the check component exists');
+  assert.ok(readFileSync(component, 'utf8').includes('check(pkg'), 'it documents check(pkg)');
 });
 
 test('TC2: this Change and its gaps follow the id forms', () => {
