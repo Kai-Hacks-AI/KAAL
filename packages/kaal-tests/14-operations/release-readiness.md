@@ -10,13 +10,14 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 
 ## Outstanding Changes
 
-- CHG7: `verify` as the public command, `observe` kept as an alias (PLAN).
+- CHG7: `verify` as the public command, `observe` kept as a temporary alias until before stable (PLAN; blocked on SHARES BLK1).
 - C1: discovery, the tracer and the shippable package (PLAN only; blocked until supplier blocks are GREEN on main).
+- Deferred, outside rc.0: help equivalent through BOOTS registration (BOOTS has no registry Case for listing commands yet; a later BOOTS Change).
 - C3: observing an eval for REVIEWS (PLAN only; follows the CHANGES C1 DO).
 
 ## Dependencies
 
-- Needs from SHARES: the minimum command contract (exit codes, structured output, diagnostics). Until it lands `verify` and `observe` keep today's behaviour.
+- Needs from SHARES (BLK1 in CHG7): the command contract (exit codes, structured output, diagnostics) and help (`isHelpRequest`, `helpText`). Until it lands `verify` and `observe` keep today's behaviour.
 - No implementation dependency on another functional capability. HOSTS owns OS, Git and GitHub; TESTS has none of those.
 
 ## Publication status
