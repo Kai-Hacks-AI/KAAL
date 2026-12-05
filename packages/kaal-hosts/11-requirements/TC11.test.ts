@@ -43,10 +43,10 @@ test('TC11 verifies REQ6: every result conforms to the SHARES contract, exit cod
   }
 });
 
-test('TC11 verifies REQ6: an expected finding is a completed execution with an outcome, an execution error is an ERROR execution with none', async () => {
+test('TC11 verifies REQ6: an expected finding is a completed execution with the exact outcome FAIL for the undeclared App, an execution error is an ERROR execution with none', async () => {
   const finding = await run(['github-app', 'check', 'no-such-app']);
   assert.equal(finding.result.execution, 'COMPLETED', 'a finding is not an execution error');
-  assert.ok(['FAIL', 'UNKNOWN'].includes(finding.result.outcome), 'a finding carries an evidence outcome');
+  assert.equal(finding.result.outcome, 'FAIL', 'an App that is not declared is a known FAIL, not an unknown');
   assert.equal(finding.status, exitCodeOf(finding.result));
   const misuse = await run(['no-such-command']);
   assert.equal(misuse.result.execution, 'ERROR', 'misuse is an execution error');
