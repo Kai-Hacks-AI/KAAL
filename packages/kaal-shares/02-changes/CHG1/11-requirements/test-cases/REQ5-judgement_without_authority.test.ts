@@ -11,19 +11,19 @@ import { file, library, run, shipped } from './support.ts';
 test('REQ5: judgement carries no authority', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const done = s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion: 'the intent is met' });
+  const done = s.createResult({ tool: 't', kind: 'judgement', execution: 'COMPLETED', conclusion: 'the intent is met' });
   assert.equal(done.conclusion, 'the intent is met');
   assert.equal('outcome' in done, false);
   assert.equal(s.exitCodeOf(done), 0);
   assert.equal(done.kind, 'judgement');
   assert.notEqual(done.outcome, 'PASS');
-  const withOutcome = s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion: 'x', outcome: 'FAIL' });
+  const withOutcome = s.createResult({ tool: 't', kind: 'judgement', execution: 'COMPLETED', conclusion: 'x', outcome: 'FAIL' });
   assert.equal('outcome' in withOutcome, false);
-  assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'judgement', execution: 'failed' })), 3);
+  assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'judgement', execution: 'ERROR' })), 3);
   // negative: a completed judgement without a conclusion is not a success
   for (const conclusion of [undefined, '']) {
-    const empty = s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion });
-    assert.equal(empty.execution, 'failed');
+    const empty = s.createResult({ tool: 't', kind: 'judgement', execution: 'COMPLETED', conclusion });
+    assert.equal(empty.execution, 'ERROR');
     assert.ok(empty.diagnostics.length > 0);
     assert.equal(s.exitCodeOf(empty), 3);
   }
