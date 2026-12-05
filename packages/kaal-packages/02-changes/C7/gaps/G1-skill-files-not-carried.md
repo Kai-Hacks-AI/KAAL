@@ -8,6 +8,6 @@ targets: [0bbfcced-dab4-48ba-b9d8-c05399bc64c7]
 
 **Current:** A declared build emits only compiled JavaScript. Skill files in `13-source` do not reach the shipped output.
 
-**Target:** The declaration names a Skill, a source folder and a name. Pick carries the folder unchanged into `dist` at `skills/<name>/` and records it in the receipt, and Pack packs `dist` unchanged.
+**Target:** The declaration names a Skill, a source folder and a name. Pick assembles the whole folder into `dist/skills/<name>/` (non-TypeScript files unchanged, TypeScript compiled beside its source, no empty folder created) and records it in the receipt, and Pack packs `dist` unchanged.
 
 A declaration only: no status and no Case pointer.
