@@ -34,10 +34,12 @@ export function check(pkg = target): Fact[] {
   }
   out.push(fact('REQ6', '02-changes', els.some((e) => e.kind === 'plan') ? 'a Change' : 'no Change found, nothing was observed', 'a Change'));
   const reference = join(pkg, 'skills', 'kaal-changes', 'references', 'change.md');
-  if (existsSync(reference)) {
-    const declared = /^declares:\s*\[(.*)\]/m.exec(readFileSync(reference, 'utf8'))?.[1] ?? '';
-    const need = ['change-container', 'element-identity', 'case-placement'];
-    out.push(fact('REQ5', 'skills/kaal-changes/references/change.md', declared ? 'declares ' + declared.split(',').map((x) => x.trim()).join(', ') : 'declares nothing', 'declares ' + need.join(', ')));
+  const need = ['change-container', 'element-identity', 'case-placement'];
+  const expected = 'the reference declaring ' + need.join(', ');
+  if (!existsSync(reference)) out.push(fact('REQ5', 'skills/kaal-changes/references/change.md', 'missing', expected));
+  else {
+    const declared = (/^declares:\s*\[(.*)\]/m.exec(readFileSync(reference, 'utf8'))?.[1] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+    out.push(fact('REQ5', 'skills/kaal-changes/references/change.md', need.every((n) => declared.includes(n)) ? expected : 'the reference declaring ' + (declared.join(', ') || 'nothing'), expected));
   }
   return out;
 }

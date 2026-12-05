@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import * as publicCheck from './check.ts';
 
+const reference = '---\nid: change\nguid: ' + randomUUID() + '\ndeclares: [change-container, element-identity, case-placement]\n---\n';
 const md = (id: string) => `---\nid: ${id}\nguid: ${randomUUID()}\n---\n`;
 function pkg(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'tc3-'));
@@ -29,7 +30,26 @@ test('TC3: each fact names rule, element, found and expected, and carries no ver
   }
 });
 
+test('TC3: a missing reference is reported as a fact (found missing), not omitted and not judged', () => {
+  const facts = publicCheck.check(pkg({ '02-changes/CHG1/plan.md': 'CHG1' }));
+  const missing = facts.filter((f) => f.rule === 'REQ5');
+  assert.equal(missing.length, 1, 'the absence of the reference is reported');
+  assert.equal(missing[0].found, 'missing');
+  assert.match(missing[0].expected, /^the reference declaring /);
+});
+
+test('TC3: a reference that declares too little is reported as a fact', () => {
+  const root = pkg({ '02-changes/CHG1/plan.md': 'CHG1' });
+  mkdirSync(join(root, 'skills', 'kaal-changes', 'references'), { recursive: true });
+  writeFileSync(join(root, 'skills', 'kaal-changes', 'references', 'change.md'), '---\nid: change\nguid: ' + randomUUID() + '\ndeclares: [change-container]\n---\n');
+  const f = publicCheck.check(root).find((x) => x.rule === 'REQ5')!;
+  assert.notEqual(f.found, f.expected);
+});
+
 test('TC3: a conforming package yields no fact that differs', () => {
-  const facts = publicCheck.check(pkg({ '02-changes/CHG1/plan.md': 'CHG1', '02-changes/CHG1/gaps/GAP1-a.md': 'GAP1' }));
+  const root = pkg({ '02-changes/CHG1/plan.md': 'CHG1', '02-changes/CHG1/gaps/GAP1-a.md': 'GAP1' });
+  mkdirSync(join(root, 'skills', 'kaal-changes', 'references'), { recursive: true });
+  writeFileSync(join(root, 'skills', 'kaal-changes', 'references', 'change.md'), reference);
+  const facts = publicCheck.check(root);
   assert.deepEqual(facts.filter((f) => f.found !== f.expected), []);
 });
