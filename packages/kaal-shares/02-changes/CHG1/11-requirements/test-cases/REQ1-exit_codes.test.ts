@@ -22,6 +22,9 @@ test('REQ1: exit codes', async () => {
   assert.equal(s.outcomeOfExit(0, 'surprise'), 'ERROR');
   const base = { schema: 'kaal-shares/result@1', tool: 't', execution: 'COMPLETED', diagnostics: [] };
   assert.equal(s.exitCodeOf({ ...base, kind: 'judgement' }), 3, 'a completed judgement without a conclusion');
+  assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', outcome: ['PASS'] }), 3, 'a non-string outcome is not coerced');
+  const { diagnostics: _omitted, ...noDiagnostics } = base;
+  assert.equal(s.exitCodeOf({ ...noDiagnostics, kind: 'deterministic', outcome: 'PASS' }), 3, 'diagnostics are required');
   assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', outcome: 'PASS', tool: '' }), 3, 'a result without a tool');
   assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', outcome: 'PASS', diagnostics: 'x' }), 3, 'malformed diagnostics');
   assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', execution: 'completed', outcome: 'PASS' }), 3, 'the retired lowercase vocabulary');
