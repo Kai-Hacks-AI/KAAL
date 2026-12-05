@@ -62,6 +62,15 @@ Both Cases run `npm pack`, unpack the real tarball and inspect the unpacked file
 
 If the DO adds a layout check, a further Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
 
+## Dependencies
+
+The DO starts once both of these are on main and their blocks are GREEN.
+
+- **PACKAGES package version identity** ([#3932](https://github.com/Kai-Hacks-AI/KAAL/pull/3932), merged on the C7 collector). GUIDES records the package identity PACKAGES supplies and derives none. The DO reads that identity from what PACKAGES builds and records it in each run.
+- **LEARNS rehearsal place** ([#3938](https://github.com/Kai-Hacks-AI/KAAL/pull/3938), open). It fixes `20-learnings/rehearsals/RH<n>/runs/<run>/run.json` and the `definition` pointer. If it settles a different layout, G2's target path and TC4 follow it in a narrow amendment before the DO.
+
+TC4 today checks that the Skill digest is consistent with the retained Skill content: equal content, equal digest, and different content, different digest. It does not recompute the digest, because how digests are calculated and represented is a CTO decision. Once that contract is settled, a narrow amendment strengthens TC4 to verify the recorded digest against the retained Skill content, and the DO waits for it.
+
 ## Scope
 
 PLAN only. It adds no layout check, no mandatory folder and no empty folder, and it changes no package, version or publication. rc.0 promotion scope stays as it is, and LASER belongs to later Changes. The DO ships `evals/` in the GUIDES package, updates the guide and its evaluation reference, and moves the existing rehearsal to `20-learnings/rehearsals` and amends REQ1 and T1, which today assert the rehearsal's own `definition.json` in the legacy place, then turns TC2, TC3 and TC4 GREEN.
