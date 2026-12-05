@@ -13,14 +13,18 @@ GUARDS exercises safeguards and reports facts, capturing their exit codes and ou
 Current: no `kaal-guards` package exists. The legacy `kaal-guard` reads `.kaal/config/guard/<name>.md`, stays in service and is not touched. Target: `kaal-guards protect <subject> [<folder>]` as stated by the requirements.
 
 - [10-intent](10-intent/intent.md)
-- [11-requirements](11-requirements/requirements.md): REQ1 to REQ7 and NFR1 to NFR2, one file each with `id` and `guid`
+- [11-requirements](11-requirements/requirements.md): REQ1 to REQ7 and NFR1 to NFR3, one file each with `id` and `guid`
 - [gaps/](gaps/): GAP1 to GAP7, one per requirement: current (main) against target. A gap is dumb and holds no status.
 
 ## Verification
 
-Target Cases `TC1` to `TC9` in [test-cases](11-requirements/test-cases/) verify the requirements through the public command only, on fixture workspaces. They are executable and RED now, because the package does not exist: each stops at "a report is printed" or "the package has a manifest". They stay GREEN-or-RED on their own and outlive the Change. A gap is open while a Case for its target is RED. No file stores a status.
+Target Cases `TC1` to `TC10` in [test-cases](11-requirements/test-cases/) verify the requirements through the public command only, on fixture workspaces. They are executable and RED now, because the package does not exist: each stops at "a report is printed" or "the package has a manifest". They stay GREEN-or-RED on their own and outlive the Change. A gap is open while a Case for its target is RED. No file stores a status.
 
-The Cases cover: the subject's safeguards run from their own folder and the declared subjects are listed (REQ1), exit codes and output are captured uninterpreted with the exit contract 0 / 1 / 2 / 3 (REQ2), an upstream pipeline failure is not masked (REQ3), UNKNOWN for an empty tree, an unknown subject and an invalid declaration while a folder without one is not (REQ4), `node_modules`, `.git` and `dist` are not traversed and are listed as skipped (REQ5), a deterministic report (REQ6), the same result at any station (REQ7), and no verdict and independence from other KAAL packages (NFR1, NFR2).
+The Cases cover: the subject's safeguards run from their own folder and the declared subjects are listed (REQ1), exit codes and output are captured uninterpreted and the command's exit follows the common contract SHARES owns, with UNKNOWN never collapsed into FAIL (REQ2), an upstream pipeline failure is not masked (REQ3), UNKNOWN for an empty tree, an unknown subject and an invalid declaration while a folder without one is not (REQ4), `node_modules`, `.git` and `dist` are not traversed and are listed as skipped (REQ5), the complete report is deterministic (REQ6), the same result at any station (REQ7), no verdict (NFR1), independence from the functional capabilities with only HOSTS and SHARES allowed (NFR2), and no OS specifics, Git or GitHub outside HOSTS (NFR3).
+
+## Suppliers
+
+SHARES owns the common command semantics, including exit codes (PASS, FAIL, UNKNOWN, tool failure); GUARDS uses that contract and defines none, and never turns a shared UNKNOWN into FAIL. HOSTS exclusively abstracts OS-specific execution, Git and GitHub; GUARDS implements no OS specifics and uses neither Git nor GitHub directly. GUARDS may depend on HOSTS and SHARES and stays independent of the functional capabilities. Both suppliers are consumer-agnostic: they know nothing of GUARDS. Until they supply what GUARDS needs, DO states the gap as a block and does not reimplement it.
 
 ## Name in GitHub
 
@@ -36,4 +40,4 @@ PLAN only. No WIRE, activation, ruleset, publication or migration of the legacy 
 
 ## Impact of the alignment
 
-The command was `run`, the unit a `guard` and the report `kaal-guards/run@1`; it is now `protect <subject>`, a `safeguard` and `kaal-guards/protect@1`. No consumer exists yet and nothing is wired, so nothing migrates. A CONTROLS `check` result (0 PASS, 1 FAIL, 2 UNKNOWN, 3 tool failure, with JSON) is carried as the safeguard's output; GUARDS sets its own exit code (1 when any safeguard exited non-zero) and does not read CONTROLS semantics. The legacy `kaal-guard` stays in service.
+The command was `run`, the unit a `guard` and the report `kaal-guards/run@1`; it is now `protect <subject>`, a `safeguard` and `kaal-guards/protect@1`. No consumer exists yet and nothing is wired, so nothing migrates. A CONTROLS `check` result (with its JSON) is carried as the safeguard's output; GUARDS takes its own exit code from the SHARES contract and does not read CONTROLS semantics. The proposed values 0 PASS, 1 FAIL, 2 UNKNOWN, 3 tool failure are the Cases' placeholder until SHARES supplies the contract. The legacy `kaal-guard` stays in service.

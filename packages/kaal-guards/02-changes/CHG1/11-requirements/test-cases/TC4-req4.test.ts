@@ -7,24 +7,24 @@ verifies: [739f3c9e-5b9e-48da-85df-cf9c6225789f]
 // Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run, declare, exit } from './support.ts';
+import { run, declare, exit, UNKNOWN } from './support.ts';
 
 test('missing evidence is UNKNOWN', () => {
   const empty = run({ 'README.md': 'nothing declared' });
   assert.ok(empty.report, 'a report is printed');
   assert.ok(empty.report.unknown, 'a tree without declarations is UNKNOWN');
-  assert.equal(empty.status, 2);
+  assert.equal(empty.status, UNKNOWN);
 
   const unknownSubject = run({ 'guards.json': declare('g', exit(0), 'publication') });
   assert.ok(unknownSubject.report, 'a report is printed');
   assert.ok(unknownSubject.report.unknown, 'a subject nothing is assigned to is UNKNOWN');
   assert.deepEqual(unknownSubject.report.subjects, ['publication']);
-  assert.equal(unknownSubject.status, 2);
+  assert.equal(unknownSubject.status, UNKNOWN);
 
   const invalid = run({ 'guards.json': '{ not json' });
   assert.ok(invalid.report, 'a report is printed');
   assert.ok(invalid.report.unknown);
-  assert.equal(invalid.status, 2);
+  assert.equal(invalid.status, UNKNOWN);
 });
 
 test('a folder without a declaration is not UNKNOWN', () => {

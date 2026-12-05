@@ -9,3 +9,4 @@
 - [REQ7](REQ7.md)
 - [NFR1](NFR1.md)
 - [NFR2](NFR2.md)
+- [NFR3](NFR3.md)

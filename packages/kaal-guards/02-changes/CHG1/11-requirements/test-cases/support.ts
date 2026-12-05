@@ -18,25 +18,27 @@ export function bin(): string | undefined {
 // report = { schema: 'kaal-guards/protect@1', subject, subjects: [ subject ],
 //            safeguards: [ { folder, name, command, ran, exitCode, stdout, stderr, output? } ],
 //            skipped: [ folder ], unknown?: reason }
-// Exit: 0 all safeguards exited 0, 1 a safeguard exited non-zero, 2 UNKNOWN, 3 tool failure.
+// Exit codes follow the common contract SHARES owns. Until SHARES supplies it these Cases use its proposed values:
+// PASS 0, FAIL 1, UNKNOWN 2, tool failure 3. GUARDS defines none of its own.
+export const PASS = 0, FAIL = 1, UNKNOWN = 2;
 export function declare(name: string, command: string, subject = 'promotion') {
   return JSON.stringify({ safeguards: [{ subject, name, command }] });
 }
 
-export function run(files: Record<string, string>, subject = 'promotion', env: Record<string, string> = {}): { status: number | null; report: any } {
-  const dir = mkdtempSync(join(tmpdir(), 'kaal-guards-'));
+export function run(files: Record<string, string>, subject = 'promotion', env: Record<string, string> = {}, root?: string): { status: number | null; report: any; dir: string } {
+  const dir = root ?? mkdtempSync(join(tmpdir(), 'kaal-guards-'));
   for (const [rel, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     writeFileSync(join(dir, rel), text);
   }
   const entry = bin();
-  if (!entry || !existsSync(entry)) return { status: null, report: undefined };
+  if (!entry || !existsSync(entry)) return { status: null, report: undefined, dir };
   const full = { ...process.env, ...env };
   delete full.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, [entry, 'protect', subject, dir], { encoding: 'utf8', env: full });
   let report: any;
   try { report = JSON.parse(r.stdout); } catch { report = undefined; }
-  return { status: r.status, report };
+  return { status: r.status, report, dir };
 }
 
 export const exit = (code: number) => `node -e "process.exit(${code})"`;

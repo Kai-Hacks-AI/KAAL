@@ -16,7 +16,7 @@ CI and Git hook wiring (a WIRE, needs Kai's go; appears in GitHub under the chec
 
 ## Dependencies
 
-No KAAL package. Engineering may wire TESTS directly where needed, so GUARDS does not become a circular dependency of its own delivery.
+Suppliers only: HOSTS (OS-specific execution, Git, GitHub) and SHARES (common command semantics, exit codes). Independent of the functional capabilities. Engineering may wire TESTS directly where needed, so GUARDS is not a circular dependency of its own delivery. Until SHARES exists its contract is a block for DO.
 
 ## Shared gates (referenced, not duplicated)
 
