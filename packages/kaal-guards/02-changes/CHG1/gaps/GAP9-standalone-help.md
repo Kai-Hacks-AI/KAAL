@@ -10,4 +10,4 @@ targets: [61c63be1-93df-4c99-bfea-ba9789b67114]
 
 **Current (main):** No `kaal-guards` package exists.
 
-**Target:** `kaal-guards help` prints standalone plain-text help from an empty folder: the command, the declaration, the result contract and the exit codes, and exits with the SHARES PASS code.
+**Target:** `kaal-guards help`, `-h` and `--help` print standalone plain-text help from an empty folder: the command, the declaration, the result contract and the exit codes, and exits with the SHARES PASS code.
