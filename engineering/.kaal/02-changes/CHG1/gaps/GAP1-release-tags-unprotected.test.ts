@@ -3,7 +3,7 @@ id: TC1
 guid: 6f2aac57-fd4b-4520-9ec5-35e8e6c36b5e
 verifies: [2a03f25d-ff0b-4acd-a70e-011fe7db0e34]
 ---*/
-// Change Case of CHG1. It reads facts and changes nothing. PACKAGES reads its outcome through the Observer's report.
+// Change Case of CHG1, creation only: who may create a release tag. Immutability is TC8. It reads facts and changes nothing. PACKAGES reads its outcome through the Observer's report.
 // Input: KAAL_RULESETS_EXPORT, a JSON array of ruleset details (GET /repos/{owner}/{repo}/rulesets/{id}), and the authorized Publisher
 // identity in the policy (`github.publisher`: { actorType, actorId }), which HOSTS supplies (BLK1). No input, or no identity yet, is UNKNOWN, never RED.
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ type Ruleset = { name?: string; target?: string; enforcement?: string; condition
 const toRegExp = (glob: string) => new RegExp('^' + glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$');
 const matches = (patterns: string[] | undefined, ref: string) => (patterns ?? []).some((p) => toRegExp(p).test(ref));
 
-test('GAP1: a release tag is created only by the one authorized actor and cannot be moved or deleted', (t) => {
+test('GAP1: a release tag is created only by the one authorized Publisher', (t) => {
   const unknown = (why: string) => t.skip(`UNKNOWN: ${why}`);
   const policyPath = new URL('../../../config/publishing.json', import.meta.url);
   let pattern: unknown;
@@ -43,9 +43,4 @@ test('GAP1: a release tag is created only by the one authorized actor and cannot
     return actors.length === 1 && actors[0].actor_type === publisher!.actorType && actors[0].actor_id === publisher!.actorId && actors[0].bypass_mode === 'always';
   }), `creation of a release tag is not restricted to the authorized Publisher (${publisher.actorType} ${publisher.actorId}, always)`);
   assert.ok(creation.every((r) => (r.bypass_actors ?? []).every((a) => a.actor_type === publisher!.actorType && a.actor_id === publisher!.actorId)), 'an actor other than the authorized Publisher can create a release tag');
-  for (const type of ['update', 'deletion', 'non_fast_forward']) {
-    const rs = carrying(type);
-    assert.ok(rs.length > 0, `${type} of a release tag is not refused`);
-    assert.ok(rs.every((r) => (r.bypass_actors ?? []).length === 0), `a bypass actor can still ${type} a release tag`);
-  }
 });
