@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
@@ -39,6 +40,22 @@ function checkContents(manifest, files, findings) {
   }
 }
 
+const IDENTITY = 'identity.json';
+const SEMVER = '(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?)';
+
+// The SemVer of a package without a version: the relevant Git SemVer tag on HEAD, else 0.0.0.
+function resolveVersion(manifest, directory) {
+  if (typeof manifest.version === 'string' && manifest.version.trim()) return manifest.version;
+  const listed = spawnSync('git', ['tag', '--points-at', 'HEAD'], { cwd: directory, encoding: 'utf8' });
+  const versions = listed.error || listed.status !== 0 ? [] : listed.stdout.split('\n').flatMap(tag => {
+    const match = tag.trim().match(new RegExp(`^(?:${manifest.name?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}@|v)?${SEMVER}$`));
+    return match ? [match[1]] : [];
+  });
+  const rank = version => version.split(/[-+]/)[0].split('.').map(Number);
+  versions.sort((a, b) => rank(b).reduce((diff, part, i) => diff || part - rank(a)[i], 0));
+  return versions[0] ?? '0.0.0';
+}
+
 async function saveSelection(directory, manifestBytes, paths, result) {
   const selection = mkdtempSync(join(tmpdir(), 'kaal-pick-'));
   try {
@@ -49,7 +66,13 @@ async function saveSelection(directory, manifestBytes, paths, result) {
     if (files.find(file => file.path === 'package.json').integrity !== await digest(manifestBytes)) {
       throw new Error('The manifest changed while selecting the package');
     }
-    const receipt = { ...result, layout: 'dist', files, contentIntegrity: await contentDigest(files) };
+    const contentIntegrity = await contentDigest(files);
+    const identity = { version: result.version, digest: contentIntegrity };
+    const identityBytes = Buffer.from(JSON.stringify(identity, null, 2) + '\n');
+    writeFileSync(join(selection, 'dist', IDENTITY), identityBytes);
+    files.push({ path: IDENTITY, integrity: await digest(identityBytes), size: identityBytes.length });
+    files.sort((a, b) => (a.path < b.path ? -1 : 1));
+    const receipt = { ...result, identity, layout: 'dist', files, contentIntegrity };
     const handoff = join(selection, 'pick.json');
     writeFileSync(handoff, JSON.stringify(receipt, null, 2) + '\n');
     return { ...receipt, dist: join(selection, 'dist'), handoff };
@@ -64,8 +87,11 @@ async function pick(candidate, toolchain) {
   const manifestBytes = readFileSync(join(directory, 'package.json'));
   const manifest = JSON.parse(manifestBytes);
   const findings = [];
-  for (const field of ['name', 'version', 'license']) {
+  for (const field of ['name', 'license']) {
     if (typeof manifest[field] !== 'string' || !manifest[field].trim()) findings.push(`Missing manifest ${field}`);
+  }
+  if (manifest.version !== undefined && (typeof manifest.version !== 'string' || !manifest.version.trim())) {
+    findings.push('Manifest version must be a SemVer string');
   }
   if (manifest.private !== undefined && typeof manifest.private !== 'boolean') findings.push('Manifest private must be a boolean');
   if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.some(entry => typeof entry !== 'string' || !entry.trim())) {
@@ -74,25 +100,44 @@ async function pick(candidate, toolchain) {
   const build = !findings.length && manifest.kaalBuild !== undefined
     ? prepareBuild(directory, manifest.kaalBuild, toolchain)
     : undefined;
+  let staging;
   try {
-    const packageRoot = build?.directory ?? directory;
+    let packageRoot = build?.directory ?? directory;
+    let stampedBytes = manifestBytes;
+    const version = findings.length ? manifest.version ?? null : resolveVersion(manifest, directory);
+    if (!findings.length) {
+      if (!build) {
+        staging = mkdtempSync(join(tmpdir(), 'kaal-stage-'));
+        packageRoot = join(staging, 'package');
+        cpSync(directory, packageRoot, { recursive: true, filter: path => path !== join(directory, '.git') });
+      }
+      if (manifest.files.some(entry => entry.replace(/^\.\//, '') === IDENTITY)) {
+        findings.push(`The package must not declare ${IDENTITY}: PACKAGES writes it`);
+      }
+      stampedBytes = Buffer.from(JSON.stringify({ ...manifest, version, files: [...manifest.files, IDENTITY] }, null, 2) + '\n');
+      writeFileSync(join(packageRoot, 'package.json'), stampedBytes);
+    }
     const paths = findings.length ? undefined : new Set(npmPack(packageRoot, ['--dry-run']).files.map(({ path }) => path));
-    if (paths) checkContents(manifest, paths, findings);
+    if (paths) {
+      checkContents(manifest, paths, findings);
+      if (paths.has(IDENTITY)) findings.push(`The package already contains ${IDENTITY}`);
+    }
     if (build && [...paths].some(path => /(?<!\.d)\.[cm]?ts$/.test(path))) {
       findings.push('The declared build includes TypeScript runtime sources in the release');
     }
     const result = {
       verdict: findings.length ? 'needs-fix' : 'ready-to-pack',
       name: manifest.name ?? null,
-      version: manifest.version ?? null,
+      version,
       visibility: manifest.private === true ? 'private' : 'public',
       findings,
       ...(build && { build: { compiler: build.compiler, typings: build.typings } }),
     };
-    console.log(JSON.stringify(findings.length ? result : await saveSelection(packageRoot, manifestBytes, paths, result), null, 2));
+    console.log(JSON.stringify(findings.length ? result : await saveSelection(packageRoot, stampedBytes, paths, result), null, 2));
     return findings.length ? 1 : 0;
   } finally {
     build?.cleanup();
+    if (staging) rmSync(staging, { recursive: true, force: true });
   }
 }
 

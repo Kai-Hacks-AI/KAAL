@@ -75,8 +75,13 @@ export async function pack(handoff, toolTarball) {
   const directory = dirname(receipt);
   const selection = JSON.parse(readFileSync(receipt, 'utf8'));
   assertSelection(selection);
-  if (await contentDigest(selection.files) !== selection.contentIntegrity) {
+  const identified = selection.identity !== undefined;
+  const shipped = identified ? selection.files.filter(file => file.path !== 'identity.json') : selection.files;
+  if (await contentDigest(shipped) !== selection.contentIntegrity) {
     throw new Error('Pick handoff content digest does not match the inventory');
+  }
+  if (identified && (selection.identity.version !== selection.version || selection.identity.digest !== selection.contentIntegrity)) {
+    throw new Error('Pick handoff identity does not match the selected package');
   }
 
   const legacy = selection.layout === undefined;
@@ -115,6 +120,7 @@ export async function pack(handoff, toolTarball) {
     return {
       name: packed.name,
       version: packed.version,
+      ...(identified && { identity: selection.identity }),
       contentIntegrity: selection.contentIntegrity,
       tarball,
       tarballIntegrity,
