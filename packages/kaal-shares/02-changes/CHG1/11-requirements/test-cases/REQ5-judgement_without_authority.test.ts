@@ -20,4 +20,11 @@ test('REQ5: judgement carries no authority', async () => {
   const withOutcome = s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion: 'x', outcome: 'FAIL' });
   assert.equal('outcome' in withOutcome, false);
   assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'judgement', execution: 'failed' })), 3);
+  // negative: a completed judgement without a conclusion is not a success
+  for (const conclusion of [undefined, '']) {
+    const empty = s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion });
+    assert.equal(empty.execution, 'failed');
+    assert.ok(empty.diagnostics.length > 0);
+    assert.equal(s.exitCodeOf(empty), 3);
+  }
 });
