@@ -101,7 +101,21 @@ export function k3(pkg = target): string[] {
   return out;
 }
 
+/** K8 (REQ7): a Change is CHG<n> in a folder of that name, a gap is GAP<n> and a block BLK<n>, each file named from its id. */
+export function k8(pkg = target): string[] {
+  const out: string[] = [];
+  for (const e of elements(pkg)) {
+    if (!['plan', 'gap', 'block'].includes(e.kind)) continue;
+    const id = String(e.meta.id ?? ''); const parts = e.rel.split('/');
+    const form = e.kind === 'plan' ? /^CHG\d+$/ : e.kind === 'gap' ? /^GAP\d+$/ : /^BLK\d+$/;
+    if (!form.test(id)) out.push(`${e.rel}: the id "${id}" is not ${e.kind === 'plan' ? 'CHG<n>' : e.kind === 'gap' ? 'GAP<n>' : 'BLK<n>'}`);
+    if (parts[1] !== id && /^CHG\d+$/.test(id)) out.push(`${e.rel}: the Change ${id} sits in the folder ${parts[1]}, not ${id}`);
+    else if (e.kind !== 'plan' && !(parts[3] ?? '').startsWith(id + '-') && parts[3] !== `${id}.md`) out.push(`${e.rel}: the file name does not start with the id ${id}`);
+  }
+  return out;
+}
+
 /** UNKNOWN (REQ6): a package where no element is found has nothing to judge, so it is never conformant. Empty means a Change was found. */
 export function unknownChange(pkg = target): string[] {
-  return elements(pkg).some((e) => e.kind === 'plan') ? [] : ['no Change found: no 02-changes/C<n>/plan.md, so nothing was observed (UNKNOWN, not conformant)'];
+  return elements(pkg).some((e) => e.kind === 'plan') ? [] : ['no Change found: no 02-changes/CHG<n>/plan.md, so nothing was observed (UNKNOWN, not conformant)'];
 }
