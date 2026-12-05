@@ -1,0 +1,7 @@
+{
+  "name": "@boots-fixture/orders",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "A capability that follows the KAAL CASE standard and does not use BOOTS.",
+  "files": ["skills/"]
+}
