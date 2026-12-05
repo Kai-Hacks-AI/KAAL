@@ -9,6 +9,6 @@ import { test } from 'node:test';
 import { assertSupplierOutcomeGreen } from './support.ts';
 
 // The supplier has not confirmed a Case guid yet, so the need stays open.
-test('BLK1: the supplier shows repo-only content that never ships', () => {
-  assertSupplierOutcomeGreen('kaal-packages', null, 'repo-only content that never ships');
+test('BLK1: the supplier shows repo-only content that never ships', (t) => {
+  assertSupplierOutcomeGreen('kaal-packages', null, 'repo-only content that never ships', t);
 });

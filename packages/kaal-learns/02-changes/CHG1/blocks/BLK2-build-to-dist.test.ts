@@ -9,6 +9,6 @@ import { test } from 'node:test';
 import { assertSupplierOutcomeGreen } from './support.ts';
 
 // Confirmed by kaal-packages: the need stays open until the Observer reports that Case GREEN.
-test('BLK2: the supplier shows a declared TypeScript build', () => {
-  assertSupplierOutcomeGreen('kaal-packages', '6613a3c0-5e43-45cd-bcc3-b84180b6dac5', 'a declared TypeScript build');
+test('BLK2: the supplier shows a declared TypeScript build', (t) => {
+  assertSupplierOutcomeGreen('kaal-packages', '6613a3c0-5e43-45cd-bcc3-b84180b6dac5', 'a declared TypeScript build', t);
 });
