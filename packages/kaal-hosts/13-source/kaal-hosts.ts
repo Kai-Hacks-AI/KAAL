@@ -45,6 +45,11 @@ export function problems(dir: string, app: string): string[] {
     }
   }
   if (d.logo !== undefined) { const p = logoProblem(join(dir, d.logo)); if (p) out.push(p); }
+  if (app === 'publisher') {
+    // The Publisher is the one identity that may create release tags: exactly that ability, and a logo of its own.
+    if (!Array.isArray(d.abilities) || d.abilities.length !== 1 || d.abilities[0] !== 'create-release-tag') out.push("the Publisher's abilities must be exactly 'create-release-tag'");
+    if (d.logo === undefined) out.push('the Publisher must declare its logo');
+  }
   return out;
 }
 
