@@ -2,7 +2,7 @@
 
 ## Intent
 
-The first real delivery through PACKAGES: **`@kaihacksai/kaal-boots` 0.0.1-rc.0 is published to npmjs on the dist-tag `next`**, governed, and then confirmed. It goes Pick, Pack, Ship, Confirm. CHG8 (the delivery mechanism, planned in its own collector) is developed and verified against a disposable destination. This Change points that mechanism at npmjs. It is blocked until what a real publication needs and the mechanism cannot give itself is in place. The release is a candidate: the stable 0.0.1 and the dist-tag `latest` are separate later steps.
+The first real delivery through PACKAGES: **`@kaihacksai/kaal-boots` 0.0.1-rc.0 is published to npmjs on the dist-tag `next`**, governed, and then confirmed. It goes Pick, Pack, Ship, Confirm, and those are the only steps: Ship delivers to npmjs, automated and bound to the verified Pack receipt, and Confirm independently verifies the result. CHG8 (the delivery mechanism, planned in its own collector) is developed and verified against a disposable destination. This Change points that mechanism at npmjs. It is blocked until what a real publication needs and the mechanism cannot give itself is in place. The release is a candidate: the stable 0.0.1 and the dist-tag `latest` are separate later steps.
 
 ## Three different facts
 
@@ -30,3 +30,11 @@ The gap of this Change, a real Ship that refuses without the evidence of the des
 ## Scope
 
 PLAN only. No publication, WIRE or ruleset change happens in this Change without Kai's explicit go for the exact artifact.
+
+## Amendment: Ship delivers, Confirm verifies, the consumer governs
+
+Kai and the CPO (2026-12-05): follow the established KHAI-CVI publication model with the four steps Pick, Pack, Ship and Confirm. For npmjs, Ship is automated to the destination, including the actual push, and bound to the verified Pack receipt. npmjs governs its own staging and approval lifecycle, and whether the consumer stages or publishes at once is the consumer's decision, not KAAL's. Confirm independently compares identity, integrity, staging status, publication status, dist-tag and availability with the expected destination state, as far as npmjs exposes them, and what is unobservable is UNKNOWN. BOOTS is the first package through the whole flow. GitHub orchestration comes later and commissions this same portable mechanism, CHG8's Ship and Confirm, rather than a second one.
+
+Two CPO conditions from the review of this PLAN stay with the gap amendment: the exact source binding (tag, commit and identity of the shipped source) is established before Ship, even if the permanent tag is created after Confirm, and the recovery from a failed tag creation after a published version is defined.
+
+The remaining gap of this Change, a real Ship that refuses without the evidence of the destination's required protections and without the authorization bound to the exact artifact, is written as a narrow amendment once CHG8's interface is on main. Its Case belongs to the real destination and is blocked behind BLK1, so it is not written against a trial. Nothing in this amendment publishes, wires or changes a ruleset.
