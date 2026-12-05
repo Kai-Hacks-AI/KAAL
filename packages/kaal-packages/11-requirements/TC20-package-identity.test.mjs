@@ -4,6 +4,7 @@ guid: db04a36c-c43d-4195-a411-e3be309861c2
 verifies: [6fab70a4-294a-4565-9a57-c129985876f9]
 ---*/
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -104,4 +105,20 @@ test('TC20 verifies REQ11: a tag of this package takes precedence over a generic
 test('TC20 verifies REQ11: among several valid tags the highest SemVer is selected, and invalid tags are ignored', context => {
   assert.equal(tagged(context, 'identity-highest', [`${name}@1.9.0`, `${name}@1.10.0`, `${name}@1.10.0-rc.1`, `${name}@1.x`, `${name}@01.2.3`]), '1.10.0');
   assert.equal(tagged(context, 'identity-prerelease', [`${name}@2.0.0-rc.1`, `${name}@2.0.0-beta.2`]), '2.0.0-rc.1');
+});
+
+test('TC20 verifies REQ11: Pack refuses a shipped identity file that contradicts the receipt identity, even when its own integrity is consistent', context => {
+  const { work, toolTarball, command } = setup(context);
+  const picked = output(command('pick', fixture(work, 'identity-contradicted', '2.0.0', 'one')));
+  context.after(() => rmSync(dirname(picked.handoff), { recursive: true, force: true }));
+  const contradiction = Buffer.from(JSON.stringify({ version: '9.9.9', digest: picked.identity.digest }) + '\n');
+  writeFileSync(join(dirname(picked.handoff), 'dist', 'identity.json'), contradiction);
+  const receipt = JSON.parse(readFileSync(picked.handoff, 'utf8'));
+  const entry = receipt.files.find(file => file.path === 'identity.json');
+  entry.size = contradiction.length;
+  entry.integrity = `sha512-${createHash('sha512').update(contradiction).digest('base64')}`;
+  writeFileSync(picked.handoff, JSON.stringify(receipt, null, 2) + '\n');
+  const result = command('pack', picked.handoff, '--tool-tarball', toolTarball);
+  assert.notEqual(result.status, 0, 'Pack refuses');
+  assert.equal(result.stdout, '', 'no successful receipt');
 });

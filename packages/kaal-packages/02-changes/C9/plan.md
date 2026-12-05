@@ -39,3 +39,7 @@ The product contract above is settled. These are mechanisms, and the PLAN builds
 ## Amendment: SemVer validity and tag selection
 
 CPO review of the DO (#3967): the SemVer the identity carries must be a valid SemVer, and the Git tag chosen when the package has no version must be chosen deterministically. [TC20](../../11-requirements/TC20-package-identity.test.mjs) gains three observations through the public interface: an explicit version that is not a valid SemVer (`1.2`, `latest`, `01.2.3`, `v1.2.3`, `1.2.3.4`, `1.2.3-`, empty) is refused with `needs-fix` and no handoff; a tag of this package (`<name>@<semver>`) takes precedence over generic tags (`v<semver>`, `<semver>`) and tags of other packages never count; among valid tags the highest SemVer by precedence is selected, with prerelease ordering and numeric comparison (`1.10.0` over `1.9.0`, `2.0.0-rc.1` over `2.0.0-beta.2`), and invalid tags are ignored. They are RED until the DO. Release tag agreement and retention stay deferred (REQ12, REQ13).
+
+## Amendment: Pack verifies the shipped identity file
+
+CPO review of the DO (#3967): Pack must verify that the `identity.json` it ships equals the identity in the receipt, not only that its bytes match the inventory. [TC20](../../11-requirements/TC20-package-identity.test.mjs) gains one negative observation: a `dist/identity.json` that contradicts the receipt identity, with the receipt's per-file integrity updated to match it, is refused by Pack with no successful receipt. It is RED until the DO.
