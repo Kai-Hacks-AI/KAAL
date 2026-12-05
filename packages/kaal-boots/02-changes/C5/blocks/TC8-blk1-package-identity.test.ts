@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 // The guid of the supplier Case that shows package identity (SemVer and digest). Null until PACKAGES confirms it.
-const supplierCaseGuid: string | null = null;
+const supplierCaseGuid: string | null = 'db04a36c-c43d-4195-a411-e3be309861c2';
 
 test('BLK1: the supplier Case for package identity is GREEN, succeeded and complete in its Observer report', (t) => {
   if (!supplierCaseGuid) return t.skip('UNKNOWN: PACKAGES has not confirmed the guid of its Case for package identity');

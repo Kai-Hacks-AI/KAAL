@@ -39,7 +39,7 @@ C5 and its RED Cases stay outside the rc.0 promotion. The PR is held, not merged
 
 ## Blocks
 
-- [blocks/](blocks/): BLK1 package identity supplied, a dumb need (id, guid, need, role) with its change-only Case TC8 beside it. TC8 verifies the block and reads the supplier Case's Observer report (`kaal-tests/observer@1`) that the consumer passes in. The block is met only when that report shows GREEN, succeeded and complete. A confirmed guid alone is not evidence. Missing, incomplete or failed-execution evidence is UNKNOWN (a skipped Case), never GREEN, and RED is only an observed verification failure. It is not GREEN until then; its metadata contract is the CTO's decision.
+- [blocks/](blocks/): BLK1 package identity supplied, a dumb need (id, guid, need, role) with its change-only Case TC8 beside it. TC8 verifies the block and reads the supplier Case's Observer report (`kaal-tests/observer@1`) that the consumer passes in. The block is met only when that report shows GREEN, succeeded and complete. A confirmed guid alone is not evidence. Missing, incomplete or failed-execution evidence is UNKNOWN (a skipped Case), never GREEN, and RED is only an observed verification failure. TC8 pins the PACKAGES identity Case TC20 (guid `db04a36c-c43d-4195-a411-e3be309861c2`, on main since promotion #4019), and the block is open until that Case reports GREEN, succeeded and complete; its metadata contract is the CTO's decision.
 
 ## Status: BLOCKED
 
