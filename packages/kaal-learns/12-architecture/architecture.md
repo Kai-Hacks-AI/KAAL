@@ -10,7 +10,7 @@ guid: c2f90766-746b-45aa-8d89-68d779975dcf
 Each is a file in [components/](components/), with `id` and `guid`.
 
 - **guide** is the Skill: how an agent places a learning and names it (REQ1 to REQ3).
-- **reference** is `references/learnings.md`: the folder, the four kinds, their ids and the run pointer, on one page (REQ1 to REQ4, NFR1).
+- **reference** is `references/learnings.md`: the four kinds, their ids and the run pointer, on one page (REQ1 to REQ4, NFR1).
 - **script** is `kaal-learns check <package-dir> --json`: reads the folders, reports a verdict (GREEN, RED or UNKNOWN) with each finding as file and reason. It writes and moves nothing (REQ1 to REQ4, NFR1).
 
 ## Dependencies (named, hard)

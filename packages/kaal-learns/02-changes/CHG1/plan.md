@@ -7,7 +7,7 @@ guid: 97ee439c-44c0-4114-a9c6-e877505f773f
 
 ## Why
 
-Learnings are produced by several capabilities and have no owner. Layout line 11 of kaal-engineering's `package-layout.md` names four kinds (`retros` RT, `research` R, `rehearsals` RH, `reviews` RV), but no file defines them, and the spelling has drifted: `20-learning/rehearsal/` in kaal-packages and kaal-guides, `20-learnings/rehearsals/` in kaal-plans, `02-learnings/` in the legacy packages. kaal-learns owns the place, the four kinds and their ids. Producers stay with their owners: CHANGES writes the retro in its ACT, REVIEWS produces review findings (review to finding, not rehearsal), GUIDES defines the evals a rehearsal points at. Research has no producer yet.
+Learnings are produced by several capabilities and have no owner. Layout line 11 of kaal-engineering's `package-layout.md` names four kinds (`retros` RT, `research` RS, `rehearsals` RH, `reviews` RV), but no file defines them, and the spelling has drifted: `20-learning/rehearsal/` in kaal-packages and kaal-guides, `20-learnings/rehearsals/` in kaal-plans, `02-learnings/` in the legacy packages. kaal-learns owns the four kinds and their ids; the folder structure is owned by the package layout (PACKAGES) and LEARNS sits inside it. Producers stay with their owners: CHANGES writes the retro in its ACT, REVIEWS produces review findings (review to finding, not rehearsal), GUIDES defines the evals a rehearsal points at. Research has no producer yet.
 
 ## The move
 
@@ -22,13 +22,14 @@ L1 to L4 are RED at this PLAN: the check does not exist.
 
 The Change waits as a whole on BLK1 to BLK3 being GREEN. kaal-learns names no solution and no owner for them.
 
-## Questions for Kai (not decided here)
+## Decisions (Kai, 12-05)
 
-- **Q1 ids:** standalone kinds now have three letters (REQ, NFR, GAP, BLK, CHG). The kinds here are RT, R, RH, RV. Should they become RTR, RES, RHS, REV? The Cases read the prefixes from one table in `support.ts`, so the answer is a one-line change; it must be settled before DO.
-- **Q2 mnemonic:** proposed "Learnings Enable Agents to Reuse Needed Steps". Replace freely.
-- **Q3 rehearsal folder:** does `RH<n>/` hold its own definition, or only `runs/`, with the definition living in the Skill's `evals/` (LASER)? L3 assumes the pointer `definition` in `run.json` and checks only that it resolves.
-- **Q4 research:** keep the kind with no producer, or hold it until one exists?
-- **Q5 legacy folders:** `02-learnings` is reported (REQ2), never moved. Each package migrates in its own later Change; none is started here.
+- **Ids** stay two letters, a family like T: RT, RS, RH, RV.
+- **Mnemonic** must spell L-E-A-R-N-S with one word per letter and no filler; proposed in [10-intent](../../10-intent/intent.md), replace freely.
+- **Rehearsals:** `RH<n>/` holds runs only; each `run.json` points at the eval definition in the Skill's `evals/`, and at another definition if a later reason to rehearse appears.
+- **Research** is kept, as a bare agent for now, in case something should be persisted.
+- **Legacy folders** (`02-learnings`, `20-learning`) are reported by the check and never moved; each package migrates in its own later Change.
+- **Layout ownership:** PACKAGES owns the layout including `20-learnings`; LEARNS owns only the kinds and ids and sits inside it.
 
 ## Out of scope
 
