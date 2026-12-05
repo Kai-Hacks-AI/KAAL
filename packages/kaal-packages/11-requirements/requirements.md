@@ -12,3 +12,4 @@
 | [REQ7](req7.md) | Execute declared builds |
 | [REQ8](req8.md) | Case standard |
 | [REQ9](req9.md) | Node declarations for declared builds |
+| [REQ10](req10.md) | Declared build carries a Skill |
