@@ -9,3 +9,4 @@
 | [REQ8](req8.md) | Basic help |
 | [REQ9](req9.md) | BOOTS commands speak the SHARES command contract |
 | [REQ10](req10.md) | BOOTS help is answered through SHARES |
+| [REQ11](req11.md) | The amended BOOTS Skill is rehearsed |

@@ -20,17 +20,18 @@ Target, as SHARES defines it. `init` and `install` print exactly one `kaal-share
 
 RED Cases, all through the packaged BOOTS built by PACKAGES, using only SHARES' own `check` command to judge conformance:
 
-- TC17 (REQ9): `init` prints one result line, PASS, exit 0, path in `detail`, accepted by the SHARES check with its exit code.
+- TC17 (REQ9): a successful `init` and a successful `install`, a repeat included, each print one result line, PASS, exit 0, path in `detail`, accepted by the SHARES check with its exit code.
 - TC18 (REQ9): a refused `init` over a different CASE standard and an `install` of a Skill the package does not ship are FAIL exit 1. `install` without arguments, an unknown command and surplus arguments are ERROR exit 3 with a diagnostic. Each is one line accepted by the SHARES check.
 - TC19 (REQ10): the four help invocations exit 0 with identical text that names `init` and `install` and carries the SHARES exit-code and result contract.
-- TC20 (REQ10): BOOTS declares and bundles `@kaihacksai/kaal-shares`, the packed tarball carries it, and README, AGENTS.md and the Skill point to it without restating the exit codes.
+- TC20 (REQ10): BOOTS declares and bundles `@kaihacksai/kaal-shares`, and the bundled copy in the packed tarball is identical, byte for byte, to the verified tarball BOOTS pins in `vendor/` (identity, not presence). README, AGENTS.md and the Skill point to it without restating the exit codes.
+- TC23 (REQ11): the Skill's agent-facing command and output contract changes, so the amended Skill is rehearsed with an agent. A run recorded under `20-learnings/rehearsals/` names the digest of the Skill BOOTS ships, as SHARES' rehearsal does (sorted paths and contents, until PACKAGES' digest contract is used). GUIDES owns eval definitions; the rehearsal is the DO's evidence, recorded in this package.
 - Amended: TC1 reads the installed path from the result's `detail`, and TC15 expects the ERROR result for an unknown command (REQ8 reworded). They are RED until the DO.
 
 Node 24 is the supported runtime and the only one the Cases are run on, so no finding here is runtime-dependent.
 
 ## Scope
 
-PLAN only. Not here: the registry commands (C5), dispatch (CHG6), a changed rc.0 promotion sequence, any WIRE or publication. The evaluation findings do not become a release gate. The DO adds the bundled tarball under `vendor/` through PACKAGES' Pick and Pack (SHARES' tarball is produced by its own build), adapts `13-source/kaal.ts`, and updates the README, AGENTS.md and Skill, which needs no Skill eval beyond the Skill's own check.
+PLAN only. Not here: the registry commands (C5), dispatch (CHG6), a changed rc.0 promotion sequence, any WIRE or publication. The evaluation findings do not become a release gate. The DO adds the bundled tarball under `vendor/` through PACKAGES' Pick and Pack (SHARES' tarball is produced by its own build), adapts `13-source/kaal.ts`, and updates the README, AGENTS.md and Skill, and runs the rehearsal of the amended Skill (REQ11).
 
 ## Blocks
 

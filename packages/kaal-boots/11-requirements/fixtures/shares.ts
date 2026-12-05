@@ -1,14 +1,18 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { buildBoots, install } from './boots-build.ts';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildBoots, install, pack } from './boots-build.ts';
+
+const skillFixture = fileURLToPath(new URL('./skill-package/', import.meta.url));
 
 // A clean consumer with only BOOTS installed. The SHARES library that BOOTS bundles is reached only to check the
 // conformance of what BOOTS prints, through SHARES' own `check` command; no result shape is restated here.
-export function sharesConsumer(context: { after: (fn: () => void) => void }) {
+export function sharesConsumer(context: { after: (fn: () => void) => void }, options: { skill?: boolean } = {}) {
   const { work, tarball } = buildBoots(context);
   const consumer = join(work, 'consumer');
-  install(consumer, work, [tarball]);
+  install(consumer, work, [tarball, ...(options.skill ? [pack(skillFixture, work)] : [])]);
   const bootRoot = join(consumer, 'node_modules', '@kaihacksai', 'kaal-boots');
   const bootManifest = JSON.parse(readFileSync(join(bootRoot, 'package.json'), 'utf8'));
   const bin = join(bootRoot, bootManifest.bin.kaal);
@@ -28,4 +32,18 @@ export function sharesConsumer(context: { after: (fn: () => void) => void }) {
     return { lines, parsed: JSON.parse(lines[0] ?? 'null') };
   };
   return { work, consumer, bootRoot, bootManifest, kaal, conformance, result };
+}
+
+// A digest of every file under a directory (sorted paths and contents), to show two trees hold the same content.
+export function treeDigest(directory: string): string {
+  const hash = createHash('sha256');
+  const walk = (path: string): void => {
+    for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = join(path, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else hash.update(relative(directory, full)).update(readFileSync(full));
+    }
+  };
+  walk(directory);
+  return hash.digest('hex');
 }
