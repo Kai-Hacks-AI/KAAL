@@ -49,3 +49,36 @@ test('TC8 verifies REQ5: an existing tag is never moved, deleted or recreated', 
     assert.equal(writes(gh.seen).length, 0);
   } finally { await gh.close(); }
 });
+
+// The creation is reported only when GitHub returns the very ref and commit asked for.
+const created = (ref: string, objectSha: string) => ({ 'POST /repos/o/r/git/refs': { status: 201, json: { ref, object: { sha: objectSha } } } });
+
+for (const [why, respond, status, code] of [
+  ['a different ref than asked for', created('refs/tags/other', sha), 1, 'tag-response-mismatch'],
+  ['a different commit than asked for', created(`refs/tags/${tag}`, 'f'.repeat(40)), 1, 'tag-response-mismatch'],
+  ['an answer without a ref', { 'POST /repos/o/r/git/refs': { status: 201, json: {} } }, 1, 'tag-response-mismatch'],
+  ['a refusal GitHub establishes', { 'POST /repos/o/r/git/refs': { status: 422, json: { message: 'Reference already exists' } } }, 1, 'tag-refused'],
+  ['a write that GitHub answers with a server error', { 'POST /repos/o/r/git/refs': { status: 500 } }, 2, 'tag-write-unconfirmed'],
+] as const) {
+  test(`TC8 verifies REQ5: ${why} is never reported as created`, async () => {
+    const gh = await fakeGitHub({ appId: 4242, respond });
+    try {
+      const r = await createTag(gh.origin);
+      assert.equal(r.status, status);
+      assert.equal(r.result.execution, 'COMPLETED');
+      assert.ok(codes(r).includes(code), JSON.stringify(r.result.diagnostics));
+      assert.equal(r.result.detail, undefined, 'no creation is reported');
+      assert.equal(writes(gh.seen).length, 1, 'the one write was tried once and never retried');
+    } finally { await gh.close(); }
+  });
+}
+
+test('TC8 verifies REQ5: when GitHub does not say whether the tag exists, nothing is written and the outcome is UNKNOWN', async () => {
+  const gh = await fakeGitHub({ appId: 4242, respond: { [`GET /repos/o/r/git/ref/tags/${encodeURIComponent(tag)}`]: { status: 500 } } });
+  try {
+    const r = await createTag(gh.origin);
+    assert.equal(r.status, 2);
+    assert.ok(codes(r).includes('tag-unreadable'));
+    assert.equal(writes(gh.seen).length, 0);
+  } finally { await gh.close(); }
+});

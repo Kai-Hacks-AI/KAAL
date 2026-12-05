@@ -80,3 +80,39 @@ test('TC7 verifies REQ4: an origin that is not GitHub or loopback is refused bef
   assert.ok(codes(r).includes('api-origin-untrusted'));
   assert.doesNotMatch(r.stdout + r.stderr, /BEGIN|Bearer/);
 });
+
+// What GitHub establishes is a finding. What it does not say is UNKNOWN. A command that cannot reach GitHub has an execution error. Nothing is written and no secret is printed in any of them.
+const noSecret = (r: { stdout: string; stderr: string }) => assert.doesNotMatch(r.stdout + r.stderr, /BEGIN|ghs_fake|Bearer/);
+const writesOf = (gh: { seen: { method: string; path: string }[] }) => gh.seen.filter((s) => s.method === 'POST' && s.path.includes('/git/refs'));
+
+for (const [why, respond, status, code] of [
+  ['GitHub rejects the App credential', { 'GET /app': { status: 401 } }, 1, 'app-authentication-refused'],
+  ['GitHub is unavailable when proving the App', { 'GET /app': { status: 503 } }, 2, 'github-unavailable'],
+  ['the App is not installed on the repository', { 'GET /repos/o/r/installation': { status: 404 } }, 1, 'installation-missing'],
+  ['GitHub fails when reading the installation', { 'GET /repos/o/r/installation': { status: 500 } }, 2, 'github-unavailable'],
+  ['GitHub refuses the installation token', { 'POST /app/installations/7/access_tokens': { status: 403 } }, 1, 'token-refused'],
+  ['GitHub fails when issuing the installation token', { 'POST /app/installations/7/access_tokens': { status: 502 } }, 2, 'github-unavailable'],
+] as const) {
+  test(`TC7 verifies REQ4: ${why} is ${status === 1 ? 'a finding' : 'UNKNOWN'}, with nothing written`, async () => {
+    const gh = await fakeGitHub({ appId: 4242, respond });
+    try {
+      const r = await createTag(gh.origin);
+      assert.equal(r.status, status);
+      assert.equal(r.result.execution, 'COMPLETED');
+      assert.ok(codes(r).includes(code), JSON.stringify(r.result.diagnostics));
+      assert.equal(writesOf(gh).length, 0);
+      noSecret(r);
+    } finally { await gh.close(); }
+  });
+}
+
+test('TC7 verifies REQ4: a GitHub that cannot be reached is an execution error, never a finding', async () => {
+  const gh = await fakeGitHub({ appId: 4242 });
+  const origin = gh.origin;
+  await gh.close();
+  const r = await createTag(origin);
+  assert.equal(r.status, 3);
+  assert.equal(r.result.execution, 'ERROR');
+  assert.equal(r.result.outcome, undefined);
+  noSecret(r);
+});
