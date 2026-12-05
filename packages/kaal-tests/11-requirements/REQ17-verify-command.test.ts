@@ -3,7 +3,7 @@ id: TC55
 guid: fdab75f4-8ef6-4c4a-b36e-83f893d049d0
 verifies: [ed968060-cf19-46c2-a2da-b32d039791f1]
 ---*/
-// Pass criterion: for a passing, a failing and an unknown guid, and for a run record (`--record`), `verify` prints the same report as `observe` and exits through the SHARES mapping (PASS 0, FAIL 1, UNKNOWN 2), and `observe` still works with its former exit status 0. `help` lists verify, run, check-test-cases and observe.
+// Pass criterion: for a passing, a failing and an unknown guid, and for a run record (`--record`) and a package directory, `verify` prints the same report as `observe` and exits through the SHARES mapping (PASS 0, FAIL 1, UNKNOWN 2), and `observe` still works with its former exit status 0. `help` lists verify, run, check-test-cases and observe.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: `verify` does not exist yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -59,7 +59,12 @@ test('verify --record gives the same report and exit code as observe --record', 
   assert.equal(report.schema, 'kaal-tests/observer@1');
   assert.equal(v.stdout, o.stdout, 'the same output as observe --record');
   assert.equal(o.status, 0, 'observe keeps its former exit status');
-  assert.equal(v.status, report.complete === true ? 0 : 2, 'verify exits through the SHARES mapping');
+  assert.equal(v.status, 0, 'a complete record without RED exits PASS');
+  // A record whose evidence contains RED is never PASS.
+  writeFileSync(join(dir, 'arm', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'RED', runComplete: true }] }));
+  assert.equal(spawnSync(process.execPath, [bin(), 'verify', '--record', record], { encoding: 'utf8', env }).status, 1, 'RED evidence in a record exits FAIL');
+  writeFileSync(join(dir, 'arm', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'RED', runComplete: true }, { file: 'b', outcome: 'UNKNOWN', runComplete: false }] }));
+  assert.equal(spawnSync(process.execPath, [bin(), 'verify', '--record', record], { encoding: 'utf8', env }).status, 2, 'RED beside incomplete evidence exits UNKNOWN');
 });
 
 test('help lists the commands', () => {
@@ -68,6 +73,23 @@ test('help lists the commands', () => {
   const r = spawnSync(process.execPath, [bin(), 'help'], { encoding: 'utf8', env });
   assert.equal(r.status, 0);
   for (const word of ['verify', 'run', 'check-test-cases', 'observe']) assert.match(r.stdout, new RegExp(word), `help names ${word}`);
+});
+
+test('verify <package-dir> exits with the same semantics: PASS, FAIL, UNKNOWN with RED beside UNKNOWN', () => {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const make = (cases: Array<[string, string, string]>) => {
+    const d = mkdtempSync(join(tmpdir(), 'kaal-tests-pkgexit-'));
+    for (const [id, guid, body] of cases) writeFileSync(join(d, `${id}.test.mjs`), head(id, guid) + body);
+    return spawnSync(process.execPath, [bin(), 'verify', d], { encoding: 'utf8', env }).status;
+  };
+  const ok: [string, string, string] = ['TC1', PASS, "test('ok',()=>{});\n"];
+  const bad: [string, string, string] = ['TC2', FAIL, "test('bad',()=>{a.equal(1,2);});\n"];
+  const boom: [string, string, string] = ['TC3', 'eeeeeeee-0000-4000-8000-000000000003', "test('boom',()=>{throw new Error('x');});\n"];
+  assert.equal(make([ok]), 0, 'every Case GREEN and complete: PASS');
+  assert.equal(make([ok, bad]), 1, 'a Case that ran is RED and the report is complete: FAIL');
+  assert.equal(make([ok, bad, boom]), 2, 'RED beside an UNKNOWN Case: UNKNOWN, never conclusive');
+  assert.equal(make([]), 2, 'no Case found: UNKNOWN');
 });
 
 // The Observer reports as frozen before the change: the evidence schema is unchanged, not merely equal to observe.

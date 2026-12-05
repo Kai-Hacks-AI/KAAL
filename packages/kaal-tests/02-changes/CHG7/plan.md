@@ -13,8 +13,8 @@ The CPO aligned the public commands with the jobs consumers commission: TESTS ve
 
 One requirement in the enduring solution, REQ17, with a target Case beside it. The gap GAP1 and its change Case are the only parts that live in this Change.
 
-- **`verify` is the command.** `kaal-tests verify <guid> [<package-dir>]` and `kaal-tests verify --record <file>` give exactly the report that `observe` gives today and exit through the SHARES command contract; `observe` keeps its former exit status (0 whenever a report is printed), so no existing consumer changes.
-- **`observe` stays as a temporary alias** through the release candidates, with identical output and exit code, documented as deprecated. It is removed before the stable `0.0.1`, and a Case in the stable cut checks it is gone. Consumers switch on their own next touch, because a capability stays within what it owns.
+- **`verify` is the command.** `kaal-tests verify <guid> [<package-dir>]` and `kaal-tests verify --record <file>` give exactly the report that `observe` gives today and exit through the SHARES command contract (precedence in REQ17: ERROR, then UNKNOWN for incomplete or UNKNOWN evidence even beside a RED Case, then FAIL, then PASS), and `verify <package-dir>` (REQ18) exits the same way; `observe` keeps its former exit status (0 whenever a report is printed), so no existing consumer changes.
+- **`observe` stays as a temporary alias** through the release candidates, with the identical report and its former exit status (0 whenever a report is printed), documented as deprecated. It is removed before the stable `0.0.1`, and a Case in the stable cut checks it is gone. Consumers switch on their own next touch, because a capability stays within what it owns.
 - **Existing consumers are verified, not assumed.** After SHARES is adopted, the DO runs the actual consumer Cases (the CHANGES block and gap Cases and PACKAGES' conformance Case) against the new `verify` and `observe`, and they stay GREEN. TC55 also compares `verify` with the frozen `observer@1` reports captured before the change, so equality with `observe` is not the only evidence.
 - **The evidence schema is preserved.** The report schema stays `kaal-tests/observer@1`, byte for byte: it is the contract consumers read. `run` and `check-test-cases` are unchanged.
 - **Compatibility of existing consumers.** The CHANGES block and gap Cases and PACKAGES' conformance Case read the report by JSON, so they keep working with no edit, through `observe` or through `verify` alike. TESTS edits none of them. Until each consumer moves to `verify`, the alias is what keeps it GREEN, and the alias is not removed while a consumer on `main` still calls `observe`.
@@ -24,7 +24,7 @@ One requirement in the enduring solution, REQ17, with a target Case beside it. T
 
 ## What this Change contains
 
-- REQ17 with its target Case beside it (`verify` and `observe` give the same report and exit code for a GUID and for `--record`, and `help` lists the commands).
+- REQ17 with its target Case beside it (`verify` and `observe` give the same report for a GUID and for `--record`, `observe` exits 0, `verify` exits through the SHARES mapping with the precedence above for a GUID, a package directory and a record, and `help` lists the commands).
 - [GAP1](gaps/GAP1-verify-is-the-command.md) (target REQ17) with its own change Case, which tests the delta directly: `verify` observes a Case. Both Cases are RED today.
 - [BLK1](blocks/BLK1-shares-command-contract.md) (SHARES: the command contract and help) with its block Case. The block Case reads the supplier's Observer report (`kaal-tests/observer@1`, passed in by the consumer) and is UNKNOWN when the report is missing or incomplete; BLK1 reads SHARES' Cases TC301, TC302 and TC308.
 
