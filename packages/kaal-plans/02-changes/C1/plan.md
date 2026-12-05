@@ -30,9 +30,9 @@ Current truth: nothing (kaal-plans does not exist on main). Intended truth: the 
 - [gaps/](gaps/): G1 no planning standard, G2 not shippable, G3 Skill not deployed or evaluated, G7 nothing to check reads as GREEN (moved from C2: the empty-plan verdict needs the readiness script; REQ8 and P8 stay in the solution). Each only declares; it names its `targets` and has its own change Case beside it. Three kinds of testing stay apart: current (regression, Cases already on main), target (solution Cases, RED until delivered, then current) and change (this folder, the delta, dies with the Change).
 - [blocks/](blocks/): B1 build to dist, B2 change container, B3 installer, B4 eval method, each a dumb declaration of a need and its role, with its change-only Case beside it. A block Case checks the need on the supplier's own fixture: it runs the supplier's own Case, found by its confirmed guid, and is GREEN only when that Case is present, GREEN and not skipped. A supplier that has not confirmed a Case guid leaves the need open (RED). B1 is checked against kaal-packages, B2 against kaal-changes (K4), B3 against kaal-boots and B4 against kaal-guides. No block Case inspects kaal-plans' own build, deployment or rehearsal output, and none requires a change to a kaal-plans fixture. The Case provides the evidence; whether a block is open is derived from its outcome (same form as kaal-tests).
 
-## Status: BLOCKED
+## Status: DO in progress
 
-The Change waits as a whole on B1 to B4 being GREEN. kaal-plans names no solution and no owner for them. B2 is the boundary with kaal-changes: until a Change container is declared, P1 to P3 read an interim assumption stated in their fixture (gaps under `gaps/`, prerequisites under `blocks/`, a Case lists the guid of what it verifies).
+B1 to B4 are GREEN on main, so the DO started. The DO delivered the readiness script, the Skill and the package entry with its declared build; G1 and G7 are closed and removed with their change Cases. G2 (the Cases ship as compiled `.js`) and G3 (the Skill deployed, RH1 run) stay open.
 
 ## Rehearsal
 
