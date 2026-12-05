@@ -12,7 +12,7 @@ import { install, output, run, setup } from './test-cases/fixtures/pick-pack.mjs
 function fixture(work, folder, version, body) {
   const source = join(work, folder);
   mkdirSync(source);
-  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: '@kaihacksai/identity-fixture', ...(version && { version }), license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: '@kaihacksai/identity-fixture', ...(version !== undefined && { version }), license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
   writeFileSync(join(source, 'README.md'), '# Fixture\n');
   writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
   writeFileSync(join(source, 'index.js'), `#!/usr/bin/env node\nconsole.log(${JSON.stringify(body)});\n`, { mode: 0o755 });
@@ -67,4 +67,41 @@ test('TC20 verifies REQ11: the identity survives Pack and installation and is re
   install(packed.tarball, consumer);
   const read = JSON.parse(readFileSync(join(consumer, 'node_modules', '@kaihacksai', 'identity-fixture', 'identity.json'), 'utf8'));
   assert.deepEqual(read, picked.identity);
+});
+
+const name = '@kaihacksai/identity-fixture';
+
+function tagged(context, folder, tags) {
+  const { work, command } = setup(context);
+  const source = fixture(work, folder, undefined, 'one');
+  const git = (...args) => assert.equal(run('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], source).status, 0);
+  git('init', '-q');
+  git('add', '.');
+  git('commit', '-q', '-m', 'fixture');
+  for (const tag of tags) git('tag', tag);
+  const result = output(command('pick', source));
+  context.after(() => rmSync(dirname(result.handoff), { recursive: true, force: true }));
+  return result.identity.version;
+}
+
+test('TC20 verifies REQ11: an explicit version that is not a valid SemVer is refused', context => {
+  const { work, command } = setup(context);
+  for (const version of ['1.2', 'latest', '01.2.3', 'v1.2.3', '1.2.3.4', '1.2.3-', '']) {
+    const result = command('pick', fixture(work, `identity-invalid-${version.replace(/\W/g, '_') || 'empty'}`, version, 'one'));
+    assert.equal(result.status, 1, `version "${version}" is refused`);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.verdict, 'needs-fix');
+    assert.equal(receipt.handoff, undefined, 'no handoff is written');
+  }
+});
+
+test('TC20 verifies REQ11: a tag of this package takes precedence over a generic tag, and tags of other packages are ignored', context => {
+  assert.equal(tagged(context, 'identity-precedence', ['v9.0.0', '3.0.0', `${name}@1.4.0`]), '1.4.0');
+  assert.equal(tagged(context, 'identity-unrelated', ['@kaihacksai/other@3.0.0', 'other@4.0.0']), '0.0.0');
+  assert.equal(tagged(context, 'identity-generic', ['v2.1.0']), '2.1.0');
+});
+
+test('TC20 verifies REQ11: among several valid tags the highest SemVer is selected, and invalid tags are ignored', context => {
+  assert.equal(tagged(context, 'identity-highest', [`${name}@1.9.0`, `${name}@1.10.0`, `${name}@1.10.0-rc.1`, `${name}@1.x`, `${name}@01.2.3`]), '1.10.0');
+  assert.equal(tagged(context, 'identity-prerelease', [`${name}@2.0.0-rc.1`, `${name}@2.0.0-beta.2`]), '2.0.0-rc.1');
 });
