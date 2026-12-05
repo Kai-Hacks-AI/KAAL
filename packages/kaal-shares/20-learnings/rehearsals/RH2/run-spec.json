@@ -3,18 +3,108 @@
   "tasks": "skills/kaal-shares/evals/evals.json",
   "focal": "SHARES",
   "allowList": [
-    { "package": "BOOTS", "name": "@kaihacksai/kaal-boots", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "SHARES", "name": "@kaihacksai/kaal-shares", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "HOSTS", "name": "@kaihacksai/kaal-hosts", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "PACKAGES", "name": "@kaihacksai/kaal-packages", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "TESTS", "name": "@kaihacksai/kaal-tests", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "CONTROLS", "name": "@kaihacksai/kaal-controls", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "GUARDS", "name": "@kaihacksai/kaal-guards", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "REVIEWS", "name": "@kaihacksai/kaal-reviews", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "PLANS", "name": "@kaihacksai/kaal-plans", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "CHANGES", "name": "@kaihacksai/kaal-changes", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "LEARNS", "name": "@kaihacksai/kaal-learns", "version": "0.0.1-rc.0", "digest": null },
-    { "package": "GUIDES", "name": "@kaihacksai/kaal-guides", "version": "0.0.1-rc.0", "digest": null }
+    {
+      "package": "BOOTS",
+      "name": "@kaihacksai/kaal-boots",
+      "version": "0.0.1-rc.0",
+      "digest": "c16fa4a9af2af254ff13328c441c9652c5bb1d1e68cc56fcd15238e1cac8b489",
+      "file": "tarballs/kaihacksai-kaal-boots-0.0.1-rc.0.tgz",
+      "size": 5504,
+      "delivery": "packed with PACKAGES Pick and Pack from the repository at the pinned collector tip; installed and its bins run in a fresh consumer"
+    },
+    {
+      "package": "SHARES",
+      "name": "@kaihacksai/kaal-shares",
+      "version": "0.0.1-rc.0",
+      "digest": "de2ebcb6e8ee455384c4cab2486893eab6bfcb403d1cc3ac1910dbc46648693a",
+      "file": "tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+      "size": 7811,
+      "delivery": "packed with PACKAGES Pick and Pack from the repository at the pinned collector tip; installed and its bins run in a fresh consumer"
+    },
+    {
+      "package": "HOSTS",
+      "name": "@kaihacksai/kaal-hosts",
+      "version": "0.0.1-rc.0",
+      "digest": null,
+      "file": null,
+      "unknownReason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "PACKAGES",
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "digest": "3f4340a42b395f292ae953faf2bc668cc0d8db93f3645ac8122e8f2d2fef3cae",
+      "file": "tarballs/kaihacksai-kaal-packages-0.0.1-rc.0.tgz",
+      "size": 4891024,
+      "delivery": "packed with PACKAGES Pick and Pack from the repository at the pinned collector tip; installed and its bins run in a fresh consumer"
+    },
+    {
+      "package": "TESTS",
+      "name": "@kaihacksai/kaal-tests",
+      "version": "0.0.1-rc.0",
+      "digest": "c248050b4c7f882730693714b7b33edf76fb47b3f1070991307a78bc0128b6c0",
+      "file": "tarballs/kaihacksai-kaal-tests-0.0.1-rc.0.tgz",
+      "size": 7251,
+      "delivery": "packed with PACKAGES Pick and Pack from the repository at the pinned collector tip; installed and its bins run in a fresh consumer"
+    },
+    {
+      "package": "CONTROLS",
+      "name": "@kaihacksai/kaal-controls",
+      "version": "0.0.1-rc.0",
+      "digest": null,
+      "file": null,
+      "unknownReason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "GUARDS",
+      "name": "@kaihacksai/kaal-guards",
+      "version": "0.0.1-rc.0",
+      "digest": null,
+      "file": null,
+      "unknownReason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "REVIEWS",
+      "name": "@kaihacksai/kaal-reviews",
+      "version": "0.0.1-rc.0",
+      "digest": null,
+      "file": null,
+      "unknownReason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "PLANS",
+      "name": "@kaihacksai/kaal-plans",
+      "version": "0.0.1-rc.0",
+      "digest": null,
+      "file": null,
+      "unknownReason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "CHANGES",
+      "name": "@kaihacksai/kaal-changes",
+      "version": "0.0.1-rc.0",
+      "digest": "fb5b2673438151d9b2f49b6264aa56681852e9b66e5ccc1c0fc14a47e2137102",
+      "file": "tarballs/kaihacksai-kaal-changes-0.0.1-rc.0.tgz",
+      "size": 8043,
+      "delivery": "packed with PACKAGES Pick and Pack from the repository at the pinned collector tip; installed and its bins run in a fresh consumer"
+    },
+    {
+      "package": "LEARNS",
+      "name": "@kaihacksai/kaal-learns",
+      "version": "0.0.1-rc.0",
+      "digest": null,
+      "file": null,
+      "unknownReason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "GUIDES",
+      "name": "@kaihacksai/kaal-guides",
+      "version": "0.0.1-rc.0",
+      "digest": "a0e1a849020c8b273b082b17c30bf47cb6015268ffdd5e6a45df43cabd42cc44",
+      "file": "tarballs/kaihacksai-kaal-guides-0.0.1-rc.0.tgz",
+      "size": 3552,
+      "delivery": "packed with PACKAGES Pick and Pack from the repository at the pinned collector tip; installed and its bins run in a fresh consumer"
+    }
   ],
   "scope": {
     "discovery": "none",
@@ -22,6 +112,10 @@
     "unpackable": "UNKNOWN",
     "unpinned": "UNKNOWN"
   },
-  "pinning": "A digest of null means not pinned: that package is UNKNOWN (not pinned). The run PR that commissions Antigravity pins each digest (SHA-256 of the packed .tgz) and names where each tarball is retrieved. The name and version of a package not yet on main are confirmed from its own package.json when pinned. @kaihacksai/kaal-controls is also the name of a legacy private package: only the exact version and digest identify the CONTROLS tarball, and the legacy package is never in scope.",
-  "instructions": "You are an external agent. Work only from this run spec and the definition it names; you need no other KAAL context. 1) For every allowList entry with a digest, obtain its tarball from where the run PR says and verify its SHA-256 against the digest; a missing, unpinned or mismatching tarball is UNKNOWN for that package and is never replaced by anything found elsewhere. 2) Create a fresh, empty consumer directory outside any repository and install only the verified tarballs into it. Never scan, clone or read the KAAL repository to find packages, and do not run anything that is not in the allow-list; list anything else you notice as reported, not run. 3) Focal phase: with only the SHARES tarball installed, run arm P, then arms A and B (one fresh agent per eval and arm, tasks in evals.json; arm A has the Skill folder removed), scoring by re-running what each agent produced with kaal-shares check, as the definition says. 4) Combined phase: install every other verified package alongside SHARES in one consumer. For each subject package, discover its commands only through its bin entries and help, and apply the five checks of the definition with the kaal-shares Skill. Write one finding per subject, with UNKNOWN and the reason where a check cannot be observed, and note any incoherence or confusion you or the agents experienced. 5) Record runs/<YYMMDD-NN>/run.json beside this file with the definition digest, the Skill digest (SHA-256 over sorted relative paths and contents of the installed skills/kaal-shares folder) and every tarball digest you ran, plus your model and the arms. Findings are a signal for the Owner, not a gate: do not decide, fix or publish anything, and change no package."
+  "pinning": "Digests are SHA-256 of the .tgz files kept beside this spec in tarballs/ (the run PR is the delivery: fetch them from the PR branch). Entries with digest null are UNKNOWN (not packed). The name and version of a package not yet packable are expected from its own package.json once it exists. @kaihacksai/kaal-controls is also the name of a legacy private package on main: only the exact version and digest identify the CONTROLS tarball, and the legacy package is never in scope. How these were packed and one caveat are in pack-record/PACK-RECORD.md.",
+  "instructions": "You are an external agent. Work only from this run spec, the files beside it and the definition it names; you need no other KAAL context. 1) Take the allow-listed tarballs from tarballs/ (this PR branch). Verify each SHA-256 against the digest; a missing, unpinned or mismatching tarball is UNKNOWN for that package and is never replaced by anything found elsewhere. Entries with digest null are UNKNOWN (not packed) and are not run. 2) Create a fresh, empty consumer directory outside any repository and install only the verified tarballs into it (npm install --ignore-scripts, offline). Never scan, clone or read the KAAL repository to find packages, and do not run anything that is not in the allow-list; list anything else you notice as reported, not run. 3) Keep the scorer apart from the agents. The definition (evals/external.json), tasks and assertions (evals/evals.json) belong to you as scorer and are never placed in an agent's workspace. An agent workspace holds only the installed packages, a copy of sample-command.mjs from the SHARES tarball (evals/files/), the single eval prompt, and for arm B the Skill folder without its evals/ folder. Arm A has no Skill folder at all. Do not show an agent the expected outcome or the assertions. 4) Focal phase, SHARES alone installed: arm P scores p-baseline/sample-command.mjs on the four outcomes (PASS file with content, FAIL empty file, UNKNOWN missing file, ERROR no argument); arms A and B use one fresh agent per eval and arm. Score every produced command yourself by re-running it and kaal-shares check, never from an agent's report. 5) Combined phase: install every verified package alongside SHARES in one consumer. For each subject package other than SHARES, discover commands only through its bin entries and help output. Treat help invocations (help, --help, -h) separately from result-producing invocations: a help invocation is judged only on the help check and must not be required to print a result line; judge the result-line and exit-code checks only on invocations that produce a result, and say for each command which kind it is and how you found out. Apply the five checks of the definition with the kaal-shares Skill. Write one finding per subject, with UNKNOWN and the reason where a check cannot be observed, and note any incoherence or agent confusion. 6) Record runs/<YYMMDD-NN>/run.json beside this file with the definition digest, the Skill digest (SHA-256 over sorted relative paths and contents of the installed skills/kaal-shares folder), every tarball digest you ran, your model, and the arms. Findings are a signal for the Owner and remain open for independent evidence review. Do not decide, fix or publish anything and change no package.",
+  "baseline": {
+    "P": "p-baseline/sample-command.mjs",
+    "note": "Deterministic reference implementation for arm P, scored by the same scorer as the agents."
+  }
 }
