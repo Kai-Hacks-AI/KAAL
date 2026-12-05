@@ -1,5 +1,5 @@
 /*---
-id: T6
+id: TC6
 guid: 1b581832-3252-4d8a-866d-d3f389527a49
 verifies: [18e08743-a34b-4095-9795-5c810be05c5d]
 ---*/
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
 
-test('T6 verifies NFR1: PACKAGES runs as the sole installed KAAL package', context => {
+test('TC6 verifies NFR1: PACKAGES runs as the sole installed KAAL package', context => {
   const { work, consumer, command, pick } = setup(context);
   assert.deepEqual(readdirSync(join(consumer, 'node_modules', '@kaihacksai')), ['kaal-packages']);
   const listing = output(npmRun(['ls', '--all', '--json'], consumer));
