@@ -6,7 +6,7 @@ verifies: [c91bdff3-ce1b-4f52-8f6e-0f1cd4f23776]
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { packageRoot, packAndUnpack, readJson, walk } from './fixtures/packed.mjs';
 
@@ -23,6 +23,8 @@ test('TC2 verifies REQ2: every packed Skill carries its evaluation definition, a
     const shipped = join(root, 'skills', name, 'evals/evals.json');
     assert.ok(existsSync(shipped), `${name} ships evals/evals.json`);
     for (const file of readJson(shipped).evals.flatMap(item => item.files ?? [])) {
+      const inside = !isAbsolute(file) && !relative(join(root, 'skills', name), resolve(root, 'skills', name, file)).startsWith('..');
+      assert.ok(inside, `${name}: ${file} is relative and inside the Skill`);
       assert.ok(existsSync(join(root, 'skills', name, file)), `${name} ships ${file}`);
     }
   }
