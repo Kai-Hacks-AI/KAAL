@@ -12,4 +12,4 @@ from: Installer
 
 **The need, stated precisely:** For any package that ships a skill, a consumer gets the skill deployed and reachable from its agent instructions by generic installer code that is specific to no package. The supplier shows it on its own fixture, not on kaal-tests.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B3-deploy-by-installer.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
+A block only declares the need. It carries no status and no evidence: a Case that `verifies` this guid provides the evidence (found by the reverse lookup, never named here), and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
