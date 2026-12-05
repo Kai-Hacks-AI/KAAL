@@ -11,8 +11,8 @@ import { file, library, run, shipped } from './support.ts';
 test('NFR1: deterministic output', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const a = s.serialize(s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome: 'PASS', diagnostics: [{ code: 'D', message: 'm' }] }));
-  const b = s.serialize(s.createResult({ diagnostics: [{ message: 'm', code: 'D' }], outcome: 'PASS', execution: 'completed', kind: 'deterministic', tool: 't' }));
+  const a = s.serialize(s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [{ code: 'D', message: 'm' }] }));
+  const b = s.serialize(s.createResult({ diagnostics: [{ message: 'm', code: 'D' }], outcome: 'PASS', execution: 'COMPLETED', kind: 'deterministic', tool: 't' }));
   assert.equal(a, b);
   assert.doesNotMatch(a, /\d{4}-\d\d-\d\dT|\/home\/|[A-Za-z]:\\\\/);
 });
