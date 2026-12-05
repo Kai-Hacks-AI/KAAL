@@ -16,11 +16,17 @@ A living record, not a PLAN and not a backlog. Shared gates are referenced, not 
 ## Outstanding Changes (not part of rc.0)
 
 - C5, the registry: `kaal init <package>`, `kaal place`, `kaal list --json`, complete Skill placement (LASER) and package identity preservation. PLAN is merged on the registry collector. The DO is blocked on BLK1 (PACKAGES package identity, TC8). Deferred by decision, rc.0 does not wait for it.
-- Update discovery from npmjs, a declared Skill location, extensible `kaal` commands, an `init` upgrade path and `kaal --help`: not started.
+- Update discovery from npmjs, a declared Skill location, an `init` upgrade path: not started.
+- CHG6, dispatch of registered capability commands (`kaal <name> help` preserves the authoritative `kaal-<name> help`): PLAN #3996, outside rc.0, blocked on C5, SHARES and HOSTS.
+
+## Open Owner decision: help in rc.0
+
+Every capability must provide `help` (SHARES convention). rc.0 delivers `init` and `install` and no `kaal help` or `kaal --help`, so BOOTS does not yet meet it. The CPO recommends a basic `kaal help` in rc.0, subject to the Owner's decision, or an explicit release exception. Either keeps rc.0 coherent: (a) add a small Change for a basic `kaal help` before publication, or (b) publish rc.0 with a stated exception and deliver it in the next candidate. Pending the Owner's decision.
 
 ## Dependencies
 
 - PACKAGES: Pick and Pack (on main), Ship and Confirm (planned), package identity (C9, in flight).
+- For CHG6 only, not rc.0: SHARES (command contract and help), HOSTS (platform launching).
 - No dependency on TESTS, CONTROLS, GUARDS or GUIDES at runtime.
 
 ## Shared gates (see the owning capability)
@@ -28,8 +34,9 @@ A living record, not a PLAN and not a backlog. Shared gates are referenced, not 
 | Gate | Owner | State for BOOTS |
 | --- | --- | --- |
 | S Ship and Confirm | PACKAGES | pending |
-| T tag protection and operational tag creation | Engineering | pending |
-| G CI evidence | Engineering | on main, runs the Cases |
+| T tag protection | Engineering (ruleset) | pending, ruleset promotion first |
+| T operational tag creation | HOSTS | pending |
+| G CI evidence | Engineering | not in place for BOOTS: no workflow on main runs the BOOTS Cases (CI runs the legacy Guard suites). Until Engineering wires it, which needs the Owner's WIRE authorization, the evidence for rc.0 is the Case runs recorded in the DO notes (`.kaal/changes/boots/26/12/04/`) |
 | Publish go | Kai | pending |
 
 ## Publication status
