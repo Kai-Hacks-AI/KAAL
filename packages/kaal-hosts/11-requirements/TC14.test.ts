@@ -55,12 +55,6 @@ test('TC14 verifies REQ7: a command that cannot start is not started, with a rea
   assert.equal(r.report.exitCode, undefined);
 });
 
-test('TC14 verifies REQ7: a folder that does not exist is not started', () => {
-  const r = hostsRun(`${node} ${script('exit.mjs')} 0`, '/no/such/folder/anywhere');
-  assert.equal(r.report.started, false);
-  assert.equal(r.report.exitCode, undefined);
-});
-
 test('TC14 verifies REQ7: when a later stage cannot start, the stages that started keep their facts and the missing stage is named', () => {
   const r = hostsRun(`${node} ${script('exit.mjs')} 3 | kaal-no-such-command-anywhere`);
   assert.equal(r.report.started, true, 'a stage did start');
@@ -71,13 +65,31 @@ test('TC14 verifies REQ7: when a later stage cannot start, the stages that start
   assert.equal(r.report.stages[1]?.exitCode, undefined);
 });
 
-test('TC14 verifies REQ7: a child exit and a command that cannot start are reported facts, a HOSTS fault is an execution error', () => {
+test('TC14 verifies REQ7: a child exit and a valid command that cannot start are observed facts, completed runs', () => {
   for (const line of [`${node} ${script('exit.mjs')} 7`, 'kaal-no-such-command-anywhere']) {
     const r = hostsRun(line);
     assert.equal(r.result.execution, 'COMPLETED', 'HOSTS ran correctly');
+    assert.ok(r.report, 'the report is carried');
   }
-  const misuse = spawnSync(process.execPath, [command, 'run', '--', 'x'], { encoding: 'utf8' });
-  assert.equal(JSON.parse(misuse.stdout).execution, 'ERROR', 'a missing --cwd is a HOSTS execution error');
+});
+
+test('TC14 verifies REQ7: an invalid invocation has no report, is rejected by the library and is an execution error for the command', async () => {
+  const bad: [string, string][] = [
+    [`${node} ${script('exit.mjs')} 0`, '/no/such/folder/anywhere'],
+    [`${node} ${script('exit.mjs')} 0`, script('exit.mjs').replaceAll('"', '')],
+    [`${node} "${script('exit.mjs')}`, folder],
+    [`${node} ${script('exit.mjs')} 0 |`, folder],
+    ['', folder],
+  ];
+  for (const [line, cwd] of bad) {
+    const r = hostsRun(line, cwd);
+    assert.equal(r.result.execution, 'ERROR', `a command invoked with ${JSON.stringify(line)} in ${cwd}`);
+    assert.equal(r.result.outcome, undefined);
+    assert.equal(r.report, undefined, 'no report is carried');
+    await assert.rejects(runCommand({ commandLine: line, cwd }), { name: 'InvalidInvocation' });
+  }
+  const noCwd = spawnSync(process.execPath, [command, 'run', '--', 'x'], { encoding: 'utf8' });
+  assert.equal(JSON.parse(noCwd.stdout).execution, 'ERROR', 'a missing --cwd is an invalid invocation');
 });
 
 test('TC14 verifies REQ7: the library runCommand returns the report the command carries', async () => {
