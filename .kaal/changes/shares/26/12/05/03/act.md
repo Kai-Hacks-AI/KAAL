@@ -8,7 +8,7 @@ The eval ran outside the thread that built the package: another agent, pointed b
 
 ## Learned
 
-- The Skill improved the agents' independence from implementation knowledge, but did not improve the observed pass rate. On SHARES alone, arms P, A (no Skill) and B (Skill) all conformed on 4 of 4 evals. Agents without the Skill read the unminified `dist` source to recover the contract (4 of 4) and left `diagnostics` empty on PASS (4 of 4); with the Skill none read source and all populated `diagnostics`. N is 1 per eval and one model, so this is exploratory.
+- The Skill improved the agents' independence from implementation knowledge, but did not improve the observed pass rate. On SHARES alone, arms P, A (no Skill) and B (Skill) all conformed on 4 of 4 evals. Agents without the Skill read the unminified `dist` source to recover the contract (4 of 4) and left `diagnostics` empty on PASS (4 of 4); with the Skill none read source and all populated `diagnostics`. N is 1 per eval and the agents ran on Antigravity's host-configured default model (subagents inherit it; the exact model is not exposed in the run record, so it is not confirmed to be Sonnet), so this is exploratory.
 - Guidance gap in the Skill: step 6 shows `helpText({ command, purpose, usage, examples })` without the parameter types (`usage` is a string, `examples` a string array) or that `helpText` appends the `<command> help | --help | -h` line itself; three of four Skill agents stumbled on it. The Skill is not changed in this ACT; the gap is for a later SHARES Change.
 - Because an installed SHARES tarball carries `skills/kaal-shares/evals/` with the assertions, isolation of the agents from the scoring material must delete that copy from every agent workspace; the CPO amendment made that explicit.
 - The repository `.gitignore` excludes `*.tgz`, so pinned tarballs staged for a run silently stayed out of the commit. Run one found them missing and recorded UNKNOWN; the tarballs were force-added for run two. A run PR needs a check that every pinned file is tracked.
@@ -19,7 +19,7 @@ The eval ran outside the thread that built the package: another agent, pointed b
 ## Lacked
 
 - Six of twelve allow-listed packages were not packed (HOSTS, PLANS, CONTROLS, GUARDS, REVIEWS, LEARNS): UNKNOWN, not run.
-- Run two used one agent per eval and arm on Sonnet only. The CPO did not reproduce digests, isolation or execution independently. Runtime-dependent findings, for example the `pick` crash on npm 12, were seen on the evaluator's runtime and must be confirmed on supported Node 24.
+- Run two used one agent per eval and arm on Antigravity's host-configured default model, whose exact identifier the run record does not expose (not confirmed Sonnet). The CPO did not reproduce digests, isolation or execution independently. Runtime-dependent findings, for example the `pick` crash on npm 12, were seen on the evaluator's runtime (Node v22.23.5, npm 12.2.2 per the run record) and must be confirmed on supported Node 24.
 - No consumer has corrected its use of SHARES yet.
 
 ## Longed For
