@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export const own = join(import.meta.dirname, '..', '..');
+export const own = join(import.meta.dirname, '..');
 export const target = process.env.KAAL_PLANS_TARGET ?? own;
 export const standard = join(own, '13-source', 'skill', 'references', 'plan.md');
 
@@ -100,5 +100,20 @@ export function p3(pkg = target): string[] {
     for (const f of ['Solution', 'Owner', 'Owned by', 'How', 'Assignee', 'Status', 'Evidence', 'Met when']) if (new RegExp(`^\\*\\*${f}:\\*\\*`, 'mi').test(b.body)) out.push(`${b.rel}: names **${f}:** (a prerequisite only declares a need; its Case carries the evidence)`);
     if (!els.some((c) => isCase(c) && list(c.meta.verifies).includes(String(b.meta.guid)))) out.push(`${b.rel}: no Case verifies this prerequisite`);
     return out;
+  });
+}
+
+/** The context of an element: why (intent), what (requirements), where (architecture) or change (a gap or a block). */
+const contextOf = (e: Element): string => e.kind === 'gap' || e.kind === 'block' ? 'change'
+  : e.rel.startsWith('10-intent/') ? 'why' : e.rel.startsWith('11-requirements/') && !isCase(e) ? 'what' : e.rel.startsWith('12-architecture/') ? 'where' : 'other';
+
+/** P9: a Case points at several targets only in one context and only in its own package. */
+export function p9(pkg = target): string[] {
+  const els = elements(pkg); const byGuid = new Map(els.map((e) => [String(e.meta.guid), e]));
+  return els.filter(isCase).flatMap((c) => {
+    const targets = list(c.meta.verifies);
+    const foreign = targets.filter((g) => !byGuid.has(g)).map((g) => `${c.rel}: verifies ${g}, which is not an element of this package`);
+    const contexts = new Set(targets.filter((g) => byGuid.has(g)).map((g) => contextOf(byGuid.get(g) as Element)));
+    return contexts.size > 1 ? [...foreign, `${c.rel}: verifies targets of more than one context (${[...contexts].join(', ')})`] : foreign;
   });
 }

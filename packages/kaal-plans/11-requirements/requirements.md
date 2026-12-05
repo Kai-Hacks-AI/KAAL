@@ -15,6 +15,9 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ6](REQ6.md) the reference states what a gap and a block state, as data the checks read.
 - [REQ7](REQ7.md) P1 to P3 score the package they are pointed at.
 - [REQ8](REQ8.md) the readiness verdict of a plan with nothing to judge is UNKNOWN, never GREEN.
+- [REQ9](REQ9.md) a Case points at several targets only in one context (why, what, where, or change) and only in its own package.
+- [REQ10](REQ10.md) a Case sits beside every target it verifies; moving it changes no id or guid.
+- [REQ11](REQ11.md) a requirement Case tests only through the public interface, never the internals; Skill guidance and review, not a scan.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
-The conformance Cases P1 to P8 are in [test-cases/](test-cases/). They read the gaps and prerequisites of a package and check them against the planning standard.
+The conformance Cases P1 to P10 sit beside the requirement they verify. They read the gaps and prerequisites of a package and check them against the planning standard.
