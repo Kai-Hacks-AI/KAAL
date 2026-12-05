@@ -18,7 +18,7 @@ REVIEWS validates intent and outcomes through agent or human judgement (public c
 ## Outstanding Changes
 
 - **CHG2** (this record's PLAN): the first slice above. Blocked by BLK1 to BLK4.
-- **C1**: the rest (arms, scrubbing, selection, Skill and rehearsal). Blocked by B1 to B8. Its G1 closes with CHG2's GAP1, and its B1 to B3 are removed in an amendment after CHG2.
+- **C1**: the rest (arms, scrubbing, selection, Skill and rehearsal). Blocked by B4 to B8. Its G1 and B1 to B3 moved to CHG2 (C1 Amendment 2).
 - **Collector**: `kaal/engineering/kaal-reviews-rc0` needs a SYNC with main before any promotion (main moved on; the collector cannot be fast-forwarded).
 
 ## Dependencies
@@ -27,10 +27,10 @@ All are supplier needs, shown by the supplier's own Case in the Observer report,
 
 | Need | Supplier | Needed by | State |
 | --- | --- | --- | --- |
-| Build to dist | PACKAGES | CHG2 BLK1, C1 B1 | UNKNOWN (no report passed in) |
-| Pack from dist | PACKAGES | CHG2 BLK2, C1 B2 | UNKNOWN |
-| Deploy by installer | BOOTS | CHG2 BLK3, C1 B3 | UNKNOWN |
-| Command contract (exit codes, output, execution vs evidence vs conclusions) | SHARES (does not exist yet) | CHG2 BLK4 | UNKNOWN (supplier guid not confirmed) |
+| Build to dist | PACKAGES | CHG2 BLK1 | UNKNOWN (no report passed in) |
+| Pack from dist | PACKAGES | CHG2 BLK2 | UNKNOWN |
+| Deploy by installer | BOOTS | CHG2 BLK3 | UNKNOWN |
+| Command contract (exit codes, output, execution vs evidence vs conclusions) | SHARES (TC301 to TC303 and TC308) | CHG2 BLK4 | RED until the SHARES DO |
 | OS and file access, if needed | HOSTS (foundational, only as justified) | NFR1 | none declared |
 | Eval definition | GUIDES | C1 B4 | UNKNOWN, deferred scope |
 | Observe rows | TESTS (TC38) | C1 B5 | UNKNOWN, deferred scope |

@@ -17,8 +17,8 @@ This PLAN moves the held TESTS draft [#3836](https://github.com/Kai-Hacks-AI/KAA
 
 Current truth: nothing (kaal-reviews does not exist on main; the legacy `kaal-review` of the focused-review capability is a different thing and is not reused except its words scope, reference and criteria). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with the Cases beside them, [12-architecture](../../12-architecture/architecture.md), and in DO `13-source` (`skill/` and `scripts/`). This folder holds only the delta.
 
-- [gaps/](gaps/): G1 no definition or report, G2 no arms or scrubbed environment, G3 no selectable arms, G4 not shippable and Skill not evaluated. A gap declares `targets` and no status.
-- [blocks/](blocks/): B1 build, B2 pack, B3 installer, B4 eval definition, B5 observer, B6 judge, B7 wirer, B8 agent runtime. Each is a dumb need that names no Case.
+- [gaps/](gaps/): G2 no arms or scrubbed environment, G3 no selectable arms, G4 not shippable and Skill not evaluated. A gap declares `targets` and no status. G1, B1, B2 and B3 are removed (Amendment 2): ids are never renumbered.
+- [blocks/](blocks/): B4 eval definition, B5 observer, B6 judge, B7 wirer, B8 agent runtime. Each is a dumb need that names no Case.
 
 ## Three kinds of testing
 
@@ -41,6 +41,12 @@ Kai's ruling and the CPO's note on the layout amendment, consistent with the kaa
 - **UNKNOWN**: there is no report, it is unreadable or incomplete, a named Case is UNKNOWN or missing from it, its execution did not succeed, a target has no Case, or the supplier guid is null (B6 to B8). UNKNOWN is never RED and never GREEN by default.
 
 A Case cannot print UNKNOWN, so it is skipped, which an Observer reads as UNKNOWN. Supplier Case guids do not change. The helpers `supplierOutcome` (`blocks/support.ts`) and `gapOutcome` (`gaps/gap-evidence.ts`) return the outcome and the reasons. B1's Case holds a second test with fixture reports for the three outcomes.
+
+## Amendment 2: the first slice moves to CHG2
+
+CHG2 ([plan](../CHG2/plan.md)) delivers the first release scope: `kaal-reviews validate` (REQ1, REQ4, REQ6) with its shipping needs. Its GAP1 has the targets of this Change's G1 and tests the delta independently, and its BLK1 to BLK3 are the needs this Change had as B1 to B3. G1 (TC8) and B1 to B3 (TC12 to TC14) are therefore removed here, so that no need or gap is stated twice. The supplier-evidence fixture test of B1's Case moves to B4's Case, where the shared helper stays tested.
+
+What remains is the deferred scope: agent arms, the scrubbed environment, the selection and the Skill's rehearsal (G2 to G4, B4 to B8). It is aligned with the independence rule (NFR1): a block is a role that a consumer composes, never an import, so B5 to B8 are met by what a consumer supplies and wires (Engineering owns the wiring, GUARDS is not a mandatory intermediary), and `run` follows the shared command contract of SHARES (CHG2 BLK4) when it is built. Agent orchestration stays out of REVIEWS until a Change asks for it. Case ids TC8 and TC12 to TC14 are retired and not reused.
 
 ## Status: BLOCKED
 
