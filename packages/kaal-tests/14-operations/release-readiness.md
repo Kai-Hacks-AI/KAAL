@@ -12,7 +12,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 
 - CHG7: `verify` as the public command, `observe` kept as a temporary alias until before stable (PLAN; blocked on SHARES BLK1).
 - C1: discovery, the tracer and the shippable package (PLAN only; blocked until supplier blocks are GREEN on main).
-- Deferred, outside rc.0: help equivalent through BOOTS registration (BOOTS has no registry Case for listing commands yet; a later BOOTS Change).
+- Need on BOOTS (BLK2 in CHG7): `kaal tests help` equivalent to `kaal-tests help`; BOOTS prepares it as its CHG6, UNKNOWN until its Case is named. Registration stays optional.
 - C3: observing an eval for REVIEWS (PLAN only; follows the CHANGES C1 DO).
 
 ## Dependencies
