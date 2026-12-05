@@ -33,7 +33,7 @@ kaal-controls check <rule.json> <report.json>
 
 ## Blocks (supplier needs)
 
-[blocks/](blocks/) states what CONTROLS needs from SHARES, one block per need, each with a change Case that checks the need on the supplier: BLK1 the `kaal-shares/result@1` library (`createResult`, `serialize`, `exitCodeOf`), BLK2 the mandatory `help` facility. The CHG1 DO stays blocked while a block Case is RED. CI checks this package contributes are named `KAAL controls - <specific name>`, for example `KAAL controls - check verdicts`.
+[blocks/](blocks/) states what CONTROLS needs from SHARES, one block per need, each with a change Case that reads the supplier's `kaal-tests/observer@1` report (`KAAL_OBSERVER_REPORT`) and never inspects the SHARES package: BLK1 is SHARES's Case TC302 (guid `2380de1b-e90c-4dbf-bbf2-f761082c26be`), BLK2 waits for SHARES to name its help Case, so it is UNKNOWN until then. Missing, incomplete or unobserved evidence is UNKNOWN (a skipped Case), never RED or GREEN. BLK1 the `kaal-shares/result@1` library (`createResult`, `serialize`, `exitCodeOf`), BLK2 the mandatory `help` facility. The CHG1 DO stays blocked until both block Cases are GREEN. CI checks this package contributes are named `KAAL controls - <specific name>`, for example `KAAL controls - check verdicts`.
 
 ## Legacy Controls: a separate Change
 
