@@ -40,7 +40,7 @@ test('verify gives the same report as observe and exits through the SHARES mappi
     assert.equal(report.schema, 'kaal-tests/observer@1');
     assert.equal(v.out, o.out, 'the same output as observe');
     assert.equal(o.code, 0, 'observe keeps its former exit status');
-    assert.equal(v.code, report.complete !== true || report.cases[guid] === 'UNKNOWN' ? 2 : report.cases[guid] === 'RED' ? 1 : 0, 'verify exits through the SHARES mapping');
+    assert.equal(v.code, report.cases[guid] === 'RED' ? 1 : report.complete !== true || report.cases[guid] === 'UNKNOWN' ? 2 : 0, 'verify exits through the SHARES mapping');
   }
 });
 
@@ -64,7 +64,7 @@ test('verify --record gives the same report as observe --record and exits throug
   writeFileSync(join(dir, 'arm', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'RED', runComplete: true }] }));
   assert.equal(spawnSync(process.execPath, [bin(), 'verify', '--record', record], { encoding: 'utf8', env }).status, 1, 'RED evidence in a record exits FAIL');
   writeFileSync(join(dir, 'arm', 'REPORT.json'), JSON.stringify({ files: [{ file: 'a', outcome: 'RED', runComplete: true }, { file: 'b', outcome: 'UNKNOWN', runComplete: false }] }));
-  assert.equal(spawnSync(process.execPath, [bin(), 'verify', '--record', record], { encoding: 'utf8', env }).status, 2, 'RED beside incomplete evidence exits UNKNOWN');
+  assert.equal(spawnSync(process.execPath, [bin(), 'verify', '--record', record], { encoding: 'utf8', env }).status, 1, 'RED beside incomplete evidence still exits FAIL');
 });
 
 test('help lists the commands', () => {
@@ -75,7 +75,7 @@ test('help lists the commands', () => {
   for (const word of ['verify', 'run', 'check-test-cases', 'observe']) assert.match(r.stdout, new RegExp(word), `help names ${word}`);
 });
 
-test('verify <package-dir> exits with the same semantics: PASS, FAIL, UNKNOWN with RED beside UNKNOWN', () => {
+test('verify <package-dir> exits with the same semantics: PASS, FAIL (also beside UNKNOWN), UNKNOWN', () => {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const make = (cases: Array<[string, string, string]>) => {
@@ -88,7 +88,8 @@ test('verify <package-dir> exits with the same semantics: PASS, FAIL, UNKNOWN wi
   const boom: [string, string, string] = ['TC3', 'eeeeeeee-0000-4000-8000-000000000003', "test('boom',()=>{throw new Error('x');});\n"];
   assert.equal(make([ok]), 0, 'every Case GREEN and complete: PASS');
   assert.equal(make([ok, bad]), 1, 'a Case that ran is RED and the report is complete: FAIL');
-  assert.equal(make([ok, bad, boom]), 2, 'RED beside an UNKNOWN Case: UNKNOWN, never conclusive');
+  assert.equal(make([ok, bad, boom]), 1, 'RED beside an UNKNOWN Case: FAIL, incomplete evidence does not erase an established failure');
+  assert.equal(make([ok, boom]), 2, 'an UNKNOWN Case without RED: UNKNOWN');
   assert.equal(make([]), 2, 'no Case found: UNKNOWN');
 });
 
