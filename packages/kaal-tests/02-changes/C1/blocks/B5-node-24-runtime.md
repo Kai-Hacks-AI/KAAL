@@ -12,4 +12,4 @@ from: Runtime provider
 
 **The need, stated precisely:** The supplier's own fixture runs on Node >=24 are recorded with their `node --version`, not kaal-tests' runs.
 
-A block only declares the need. It carries no status and no evidence: its Case (`B5-node-24-runtime.test.ts`, `verifies` this guid) provides the evidence, and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
+A block only declares the need. It carries no status and no evidence: a Case that `verifies` this guid provides the evidence (found by the reverse lookup, never named here), and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
