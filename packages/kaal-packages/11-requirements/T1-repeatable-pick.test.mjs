@@ -1,5 +1,5 @@
 /*---
-id: T1
+id: TC1
 guid: 44759b23-2342-4849-84a6-6cbbdff8462c
 verifies: [c474d588-66e8-4172-86d6-8fe3ceece7f3]
 ---*/
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from './fixtures/pick-pack.mjs';
 
-test('T1 verifies REQ1: two clean Picks produce identical dist contents', context => {
+test('TC1 verifies REQ1: two clean Picks produce identical dist contents', context => {
   const { pick } = setup(context);
   const first = pick('first');
   const second = pick('second');
