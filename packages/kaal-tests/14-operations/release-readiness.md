@@ -9,6 +9,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 - The `T` id family and `case-id-invalid` (CHG6).
 - `verify <package-dir>` for the whole package, one `observer@1` report (CHG8).
 - `verify <guid>` / `verify --record` as the public command, `observe` as deprecated alias, and `help` (CHG7), with eval runs 261205-01 and -02.
+- `verify --revision/--artifact` adds a declared `subject` to the report, additive in `observer@1` (CHG9, for BOOTS F7); eval run 261205-03.
 
 ## Outstanding Changes
 

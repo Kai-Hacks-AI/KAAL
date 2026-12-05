@@ -41,6 +41,10 @@ node .kaal/kaal-tests/scripts/kaal-tests.mjs verify --record <run-record.json>
 
 Both commands print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cases` (GREEN, RED, UNKNOWN), `execution` (succeeded, failed, not-run) and `complete` are three separate facts: an assertion failure alone is RED with execution succeeded; a thrown error or a crash is a failed execution; a pass beside a skipped or todo test is UNKNOWN. A record's `runs` section copies what the record states and reads the outcomes from each arm's own report; absent evidence is `evidence: absent`, never a result. Pass the report on as it is. Do not turn UNKNOWN into GREEN.
 
+## Naming what was verified
+
+`verify` takes `--revision <commit>` and optionally `--artifact <digest>` after the other arguments, and the report then carries `subject: { revision, artifact }` so that a consumer can bind it to a release. TESTS records what you declare and checks nothing: it neither reads the repository nor hashes the artifact. A revision is a full lowercase hex commit id (40 or 64 characters), an artifact is `sha256:` and 64 lowercase hex characters; anything else, or `--artifact` without `--revision`, exits `3` and prints no report. Without the options the report has no `subject`. Whether the subject is the release is the consumer's judgement.
+
 ## Verifying a whole package
 
 ```sh

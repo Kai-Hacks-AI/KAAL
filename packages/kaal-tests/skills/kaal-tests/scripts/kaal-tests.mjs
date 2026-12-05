@@ -311,7 +311,31 @@ async function usageError(message) {
   return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
 }
 
+// The subject a consumer declares for a report: TESTS records it verbatim and neither reads a repository nor checks an artifact.
+function takeSubject(args) {
+  const rest = [];
+  const given = {};
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--revision' || args[i] === '--artifact') {
+      const name = args[i].slice(2);
+      if (i + 1 >= args.length || name in given) return { error: `${args[i]} needs exactly one value` };
+      given[name] = args[++i];
+    } else rest.push(args[i]);
+  }
+  if (given.revision !== undefined && !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(given.revision)) return { error: '--revision must be a full lowercase hexadecimal commit id (40 or 64 characters)' };
+  if (given.artifact !== undefined && !/^sha256:[0-9a-f]{64}$/.test(given.artifact)) return { error: '--artifact must be sha256: followed by 64 lowercase hexadecimal characters' };
+  if (given.artifact !== undefined && given.revision === undefined) return { error: '--artifact needs --revision' };
+  return { rest, subject: given.revision === undefined ? undefined : { revision: given.revision, ...(given.artifact === undefined ? {} : { artifact: given.artifact }) } };
+}
+
 async function main(args) {
+  let subject;
+  if (args[0] === 'verify' && args.some((a) => a === '--revision' || a === '--artifact')) {
+    const taken = takeSubject(args.slice(1));
+    if (taken.error) return usageError(taken.error);
+    args = ['verify', ...taken.rest];
+    subject = taken.subject;
+  }
   const [command, testFile] = args;
   // Only a help-looking command loads SHARES, which then decides: `init` and `run` need nothing else.
   if (args.some((a) => ['help', '--help', '-h'].includes(a)) && (await loadShares()).isHelpRequest(args)) {
@@ -345,12 +369,14 @@ async function main(args) {
   }
   if (command === 'verify' && args.length === 2 && testFile && existsSync(testFile) && statSync(testFile).isDirectory()) {
     const report = verifyPackage(testFile);
+    if (subject) report.subject = subject;
     console.log(JSON.stringify(report, null, 2));
     return exitFor(report);
   }
   if (command === 'observe' || command === 'verify') {
     const report = observe(args.slice(1));
     if (report) {
+      if (subject) report.subject = subject;
       console.log(JSON.stringify(report, null, 2));
       return command === 'verify' ? exitFor(report) : 0;
     }
