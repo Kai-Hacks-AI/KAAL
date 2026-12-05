@@ -83,7 +83,7 @@ test('TC23 verifies CHG8/GAP2: a staged package awaiting approval is UNKNOWN, an
   const { destination, confirm } = delivered(context, 'confirm-awaiting', false);
   const waiting = confirm();
   assert.notEqual(waiting.status, 0);
-  assert.equal(waiting.status, 3, 'UNKNOWN has its own status, it is not a tool failure or a discrepancy');
+  assert.equal(waiting.status, 2, 'UNKNOWN is exit 2 of the common contract, it is not a tool failure (3) or a discrepancy (1)');
   assert.match(waiting.stdout, /\bUNKNOWN\b.*approval/i);
   assert.doesNotMatch(waiting.stdout, /^confirmed/im);
   assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
