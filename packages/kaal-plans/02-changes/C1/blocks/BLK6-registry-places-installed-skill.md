@@ -1,9 +1,9 @@
 ---
-id: B6
+id: BLK6
 guid: 77bb9b87-5190-409b-af12-23150ec9db40
 ---
 
-# B6 - registry places the installed Skill
+# BLK6 - registry places the installed Skill
 
 **Need:** A Registry installs a package into `.kaal` and places its Skill at the agent location (`.agents/skills` or `.claude/skills`), knowing what is registered, what is installed and where.
 

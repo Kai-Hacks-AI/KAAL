@@ -1,9 +1,9 @@
 ---
-id: B5
+id: BLK5
 guid: 19cb3691-ddb6-4e81-a837-6b3aaee6f8f7
 ---
 
-# B5 - Skill built into dist
+# BLK5 - Skill built into dist
 
 **Need:** A declared build carries the Skill written in `13-source` (SKILL.md and its references, not TypeScript) into the built result that ships.
 
