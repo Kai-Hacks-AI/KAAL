@@ -20,4 +20,4 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ11](REQ11.md) a requirement Case tests only through the public interface, never the internals; Skill guidance and review, not a scan.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
-The conformance Cases P1 to P10 and TC3 sit beside the requirement they verify. They read the gaps and prerequisites of a package and check them against the planning standard.
+The conformance Cases P1 to P10, TC3 and TC4 sit beside the requirement they verify. They read the gaps and prerequisites of a package and check them against the planning standard.
