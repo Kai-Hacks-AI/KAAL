@@ -3,9 +3,9 @@ id: K2
 guid: 1274065c-96f5-4774-b8e6-62830d362f67
 verifies: [342beafc-b62a-4bc0-81a8-3eab76edc331]
 ---*/
-// target Cases are in the solution's test-cases, change-only Cases in the Change
+// target Cases sit beside their target, change-only Cases in the Change
 // A target Case sits beside its target: in the same folder as every target it verifies (the agreed Case standard, #3872).
-// RED at the C1 amendment 2: k2 does not yet flag a target Case that is not beside its target; the DO adds that and moves the Cases.
+// the rule is in k2 (conformance.ts); the Cases sit beside their targets in this package.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';

@@ -5,16 +5,14 @@ verifies: [588234de-bcd2-472b-adfd-949a708cd88d]
 ---*/
 // the minimal container reference exists and declares change-container and case-placement, and the placement it declares is checked:
 // change Cases (verifying gaps and blocks) live in the Change, target Cases live in the solution.
-// RED at the C1 amendment: the reference moves to skills/kaal-changes in the DO (BOOTS installs from skills/<name>/). The placement test uses fixtures built at run time and is not RED by itself.
+// The reference ships inside the Skill folder (BOOTS installs from skills/<name>/). The placement test uses fixtures built at run time and is not RED by itself.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { k2, own } from './conformance.ts';
-
-const standard = join(own, 'skills', 'kaal-changes', 'references', 'change.md');
+import { k2, standard } from './conformance.ts';
 
 test('K4: references/change.md exists and declares change-container and case-placement', () => {
   assert.ok(existsSync(standard), 'the reference exists: skills/kaal-changes/references/change.md');
@@ -41,5 +39,5 @@ function pkg(placement: 'good' | 'bad'): string {
 
 test('K4: the declared placement holds for a placed package and is violated by a misplaced one', () => {
   assert.deepEqual(k2(pkg('good')), [], 'change Cases in the Change and target Cases in the solution conform');
-  assert.equal(k2(pkg('bad')).length, 2, 'a target Case in the Change and a change Case in the solution are both flagged');
+  assert.equal(new Set(k2(pkg('bad')).map((v) => v.split(':')[0])).size, 2, 'a target Case in the Change and a change Case in the solution are both flagged');
 });

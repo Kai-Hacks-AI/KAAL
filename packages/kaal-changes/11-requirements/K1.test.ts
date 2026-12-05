@@ -11,6 +11,6 @@ import { test } from 'node:test';
 import { k1, standard, target } from './conformance.ts';
 
 test('K1: no Change content outside 02-changes and no change talk in the solution folders', () => {
-  assert.ok(existsSync(standard), 'the container standard exists: 13-source/skill/references/change.md');
+  assert.ok(existsSync(standard), 'the container standard exists: skills/kaal-changes/references/change.md');
   assert.deepEqual(k1(), [], `${target} conforms`);
 });
