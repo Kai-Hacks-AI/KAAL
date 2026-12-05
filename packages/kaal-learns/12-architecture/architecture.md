@@ -22,7 +22,7 @@ Each is a file in [components/](components/), with `id` and `guid`.
 
 - **Producer** writes a learning of its kind in the place the standard names: the ACT of a Change (retro), a Reviewer (review), an Evaluator (rehearsal run), a Researcher (research, none yet). LEARNS gives the place; the producers keep their own work.
 - **Evaluator** defines the eval a rehearsal points at. LEARNS checks only that the pointer resolves.
-- **Packer** keeps `20-learnings` out of the tarball.
+- **Packer** ships only what a package declares, so repo-only learnings never ship (BLK1).
 - **Judge** reads the facts (and the Observer's evidence) and judges them. It is not part of kaal-learns.
 
 ## Contract
