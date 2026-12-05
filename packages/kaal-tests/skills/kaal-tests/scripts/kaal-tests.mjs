@@ -115,6 +115,7 @@ function checkTestCases(dir) {
     const { code, strings } = codeOf(c.rest);
     if (matches(code, strings, RUNS, (s) => s === '--test') || matches(code, strings, EXEC, (s) => s.includes('--test'))) flag(c.file, 'runs-another-case');
     if (matches(code, strings, READS, (s) => /\.(?:tap|log|xml)$|report/i.test(s))) flag(c.file, 'reads-case-output');
+    if (!/^TC[1-9]\d*$/.test(c.meta.id ?? '')) flag(c.file, 'case-id-invalid');
     if (c.verifies.length === 0) { flag(c.file, 'case-without-verifies'); continue; }
     const resolved = c.verifies.map((guid) => byGuid.get(guid));
     if (resolved.some((t) => !t)) flag(c.file, 'unresolved-verifies');

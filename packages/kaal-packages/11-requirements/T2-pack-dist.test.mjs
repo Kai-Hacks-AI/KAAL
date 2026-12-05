@@ -1,5 +1,5 @@
 /*---
-id: T2
+id: TC2
 guid: 1b38d485-293b-4a9c-9e02-ae21ea1ba3b8
 verifies: [a4d1f47b-6025-48fc-9efd-c111a17d00e3]
 ---*/
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { install, json, npmRun, output, setup } from './fixtures/pick-pack.mjs';
 
-test('T2 verifies REQ2: pack the selected files and run the installed bin offline', async context => {
+test('TC2 verifies REQ2: pack the selected files and run the installed bin offline', async context => {
   const { work, installed, tool, toolTarball, command, pick } = setup(context);
   const receipt = pick('source');
   const unrelated = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], receipt.dist))[0];
