@@ -33,13 +33,17 @@ export function parse(line: string): { stages: string[][] } | { problem: string 
   return { stages };
 }
 
-const notStarted = (reason: string, stages: Stage[] = []): Report => ({ started: false, stages, stdout: '', stderr: '', reason });
+// An invalid invocation of HOSTS itself: it has no report, because it is no observation of any command line.
+export class InvalidInvocation extends Error {
+  override name = 'InvalidInvocation';
+}
 
 export function runCommand(input: { commandLine: string; cwd: string }): Promise<Report> {
+  if (typeof input.commandLine !== 'string' || input.commandLine.trim() === '') return Promise.reject(new InvalidInvocation('the command line is empty'));
   const parsed = parse(input.commandLine);
-  if ('problem' in parsed) return Promise.resolve(notStarted(parsed.problem));
-  try { if (!statSync(input.cwd).isDirectory()) return Promise.resolve(notStarted(`the folder ${input.cwd} is not a folder`)); }
-  catch { return Promise.resolve(notStarted(`the folder ${input.cwd} does not exist`)); }
+  if ('problem' in parsed) return Promise.reject(new InvalidInvocation(parsed.problem));
+  try { if (!statSync(input.cwd).isDirectory()) return Promise.reject(new InvalidInvocation(`the folder ${input.cwd} is not a folder`)); }
+  catch { return Promise.reject(new InvalidInvocation(`the folder ${input.cwd} does not exist`)); }
 
   const stages: Stage[] = parsed.stages.map((words) => ({ command: words.join(' '), started: false }));
   const stderrs: string[] = stages.map(() => '');

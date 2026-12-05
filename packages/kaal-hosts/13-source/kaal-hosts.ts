@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
-import { runCommand } from './run-command.ts';
+import { InvalidInvocation, runCommand } from './run-command.ts';
 
 // The closed vocabulary of abilities HOSTS defines. An ability states what an App may do, in no GitHub permission word.
 const ABILITIES = ['create-release-tag'];
@@ -71,7 +71,13 @@ if (group === 'run') {
     const line = at >= 0 ? args.slice(at + 1).join(' ') : undefined;
     let result;
     if (cwd === undefined || line === undefined || line === '') result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `usage: ${RUN.usage}` }] });
-    else result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', detail: await runCommand({ commandLine: line, cwd }) });
+    else {
+      try { result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', detail: await runCommand({ commandLine: line, cwd }) }); }
+      catch (e) {
+        if (!(e instanceof InvalidInvocation)) throw e;
+        result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'INVALID_INVOCATION', message: e.message }] });
+      }
+    }
     process.stdout.write(serialize(result) + '\n');
     process.exitCode = exitCodeOf(result);
   }
