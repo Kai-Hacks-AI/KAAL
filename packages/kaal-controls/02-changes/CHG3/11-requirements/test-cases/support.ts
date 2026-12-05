@@ -26,7 +26,7 @@ export function tmp(): string {
 const frontmatter = (fields: Record<string, string>) => `/*---\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---*/\n`;
 
 /** A fixture repository: one open Change with a gap and a block, each with its own Case, plus a target Case outside the Change. The gap names that target (`targets`) only when `targeted` is set. */
-export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean } = {}) {
+export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean; phase?: string } = {}) {
   const dir = tmp();
   const ids = { gap: randomUUID(), block: randomUUID(), gapCase: randomUUID(), blockCase: randomUUID(), req: randomUUID(), targetCase: randomUUID() };
   const change = join(dir, 'packages', 'x', '02-changes', 'CHG9');
@@ -48,7 +48,7 @@ export function world(states: { gapCase?: State | null; blockCase?: State | null
     execution[guid] = st === 'UNKNOWN' ? 'failed' : 'succeeded';
   }
   const rule = join(dir, 'rule.json');
-  writeFileSync(rule, JSON.stringify({ schema: 'kaal-controls/planned-red@1', changes: ['packages/x/02-changes'] }));
+  writeFileSync(rule, JSON.stringify({ schema: 'kaal-controls/planned-red@1', phase: states.phase ?? 'plan', changes: ['packages/x/02-changes'] }));
   const report = join(dir, 'report.json');
   writeFileSync(report, JSON.stringify({ schema: states.schema ?? 'kaal-tests/observer@1', cases: states_, execution, complete: states.complete ?? true }));
   return { dir, rule, report, change, ids };

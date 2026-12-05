@@ -15,12 +15,11 @@ test('REQ5: unknown', async () => {
     ['planned Case missing', world({ blockCase: null })],
     ['a Case that is UNKNOWN', world({ gapCase: 'UNKNOWN' })],
     ['foreign report', world({ schema: 'x/y@1' })],
-    ['unplanned RED beside an incomplete run', world({ targetCase: 'RED', complete: false })],
+    ['a phase the check does not know', world({ phase: 'later' })],
   ];
-  const gone = world();
-  rmSync(gone.change, { recursive: true });
-  rmSync(gone.dir + '/packages', { recursive: true });
-  cases.push(['unreadable Change folder', gone]);
+  const gone = world({ targetCase: 'RED' });
+  rmSync(gone.dir + '/packages/x/02-changes', { recursive: true });
+  cases.push(['unreadable Change folder, so the RED cannot be judged', gone]);
   for (const [name, w] of cases) {
     const r = run(['check', w.rule, w.report]);
     assert.equal(r.result.outcome, 'UNKNOWN', name);

@@ -10,4 +10,4 @@ targets: [d5fc417f-8465-443e-9403-ca079ab7532e]
 
 **Current (main):** CONTROLS has no planned-RED check; its legacy red-ratchet takes a hand-kept list.
 
-**Target:** UNKNOWN, never PASS: an incomplete run, a planned Case missing from the report, a Case that is UNKNOWN, a foreign report, an unreadable Change folder, and a RED beside any of these. UNKNOWN is never turned into FAIL by a RED beside unusable evidence.
+**Target:** UNKNOWN, never PASS: an incomplete run, a planned Case missing from the report, a Case that is UNKNOWN, a foreign report, an unreadable Change folder (the RED cannot be judged), a phase the check does not know, and the same beside a planned RED. UNKNOWN never hides an established failure: that is REQ3.

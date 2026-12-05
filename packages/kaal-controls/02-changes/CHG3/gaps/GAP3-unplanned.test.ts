@@ -16,4 +16,11 @@ test('GAP3 is closed', async () => {
   assert.equal(r.result.execution, 'COMPLETED');
   assert.equal(r.status, await exitCodeOf(r.result));
   assert.deepEqual(r.result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['unplanned-red', w.ids.targetCase]]);
+  // A failure that is established by itself is not masked by an unrelated UNKNOWN or an incomplete run.
+  for (const extra of [{ blockCase: 'UNKNOWN' as const }, { complete: false }]) {
+    const m = world({ targetCase: 'RED', ...extra });
+    const mr = run(['check', m.rule, m.report]);
+    assert.equal(mr.result.outcome, 'FAIL', `an unplanned RED is not masked by ${Object.keys(extra)[0]}`);
+    assert.deepEqual(mr.result.detail?.findings?.map((f: any) => f.kind), ['unplanned-red']);
+  }
 });
