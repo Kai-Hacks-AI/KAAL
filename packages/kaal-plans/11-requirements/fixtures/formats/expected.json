@@ -1,0 +1,12 @@
+{
+  "structure": "ok",
+  "blocks": [
+    {
+      "id": "B1",
+      "role": "a Builder",
+      "outcome": "GREEN"
+    }
+  ],
+  "exit": 0,
+  "verdict": "ready"
+}
