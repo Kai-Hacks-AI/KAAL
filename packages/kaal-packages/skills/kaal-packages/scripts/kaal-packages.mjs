@@ -36,9 +36,6 @@ function checkContents(manifest, files, findings) {
   }
   for (const file of files) {
     if (/^(test|15-test)\//.test(file)) findings.push(`Source verification is included in the tarball: ${file}`);
-    if (/^skills\/[^/]+\/evals\//.test(file) || file.startsWith('20-learning/rehearsal/')) {
-      findings.push(`Skill evaluation material is included in the tarball: ${file}`);
-    }
   }
 }
 

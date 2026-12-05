@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +52,32 @@ function resolveCompiler(toolchain) {
   };
 }
 
+// A declared Skill is assembled as a whole folder: every file is carried unchanged except TypeScript,
+// which compiles with the declared project's options and lands beside its source's place in skills/<name>/.
+function assembleSkill(staged, declaration, tool, config, temporary) {
+  const { name, source } = declaration;
+  if (typeof name !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) throw new Error(`Declare a valid Skill name: ${name}`);
+  const from = pathIn(staged, source);
+  if (!existsSync(from) || !lstatSync(from).isDirectory() || !existsSync(join(from, 'SKILL.md'))) {
+    throw new Error(`The declared Skill source is missing or has no SKILL.md: ${source}`);
+  }
+  const target = pathIn(staged, `skills/${name}`);
+  if (existsSync(target)) throw new Error(`The Skill folder already exists in the package: skills/${name}`);
+  const sources = readdirSync(from, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && /(?<!\.d)\.[cm]?ts$/.test(entry.name));
+  cpSync(from, target, { recursive: true, filter: path => lstatSync(path).isFile() ? !/(?<!\.d)\.[cm]?ts$/.test(path) : true });
+  if (!sources.length) return;
+  const project = join(temporary, 'skill.tsconfig.json');
+  writeFileSync(project, JSON.stringify({
+    extends: config, include: [join(from, '**/*')], files: [], exclude: [],
+    compilerOptions: { rootDir: from, outDir: target, noEmit: false, composite: false, incremental: false },
+  }));
+  runCompiler(tool.executable, [
+    '--project', project, ...(tool.typings ? ['--typeRoots', tool.typings.typeRoots] : []),
+    '--noEmitOnError', '--rewriteRelativeImportExtensions',
+  ], staged);
+}
+
 export function prepareBuild(directory, declaration, toolchain) {
   const source = realpathSync(directory);
   const { language, project, output } = declaration ?? {};
@@ -98,6 +124,7 @@ export function prepareBuild(directory, declaration, toolchain) {
       throw new Error('Declared build did not emit runnable JavaScript');
     }
     cpSync(emitted, pathIn(staged, output), { recursive: true });
+    if (declaration.skill !== undefined) assembleSkill(staged, declaration.skill, tool, config, temporary);
     return { directory: staged, compiler: { name: tool.name, version: tool.version }, typings: tool.typings && { name: tool.typings.name, version: tool.typings.version }, cleanup };
   } catch (error) {
     cleanup();
