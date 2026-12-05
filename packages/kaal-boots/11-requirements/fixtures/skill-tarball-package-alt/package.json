@@ -1,0 +1,7 @@
+{
+  "name": "@boots-fixture/greeter-alt",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "A package whose tarball carries a Skill at the tarball root under skills/, as PACKAGES packs a built dist.",
+  "files": ["skills/"]
+}

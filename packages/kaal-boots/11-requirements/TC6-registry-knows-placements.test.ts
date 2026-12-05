@@ -4,7 +4,7 @@ guid: d0827cff-6879-4e5e-a9e0-01b551b8360a
 verifies: [fb0c132d-27c9-4e26-b3a0-e7e3316ab05f]
 ---*/
 import assert from 'node:assert/strict';
-import { appendFileSync, existsSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { registryConsumer } from './fixtures/registry.ts';
@@ -24,6 +24,14 @@ test('TC6 verifies REQ6: kaal knows deterministically whether a Skill is placed 
 
   // A local edit is reported, never overwritten silently.
   appendFileSync(join(consumer.consumer, '.claude', 'skills', 'greeter', 'SKILL.md'), '\nlocal change\n');
+  assert.deepEqual(state(), { agents: 'same', claude: 'differs' });
+
+  // Placing again must refuse and leave the differing content exactly as the local edit left it.
+  const edited = join(consumer.consumer, '.claude', 'skills', 'greeter', 'SKILL.md');
+  const content = readFileSync(edited, 'utf8');
+  const refused = consumer.attempt('place', 'greeter', '--to', 'claude');
+  assert.notEqual(refused.status, 0);
+  assert.equal(readFileSync(edited, 'utf8'), content);
   assert.deepEqual(state(), { agents: 'same', claude: 'differs' });
 
   rmSync(join(consumer.consumer, '.agents', 'skills', 'greeter'), { recursive: true });
