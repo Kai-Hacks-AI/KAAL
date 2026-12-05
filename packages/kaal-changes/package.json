@@ -1,0 +1,20 @@
+{
+  "name": "@kaihacksai/kaal-changes",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL CHANGES declares where a Change lives and how its elements are identified.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "AGENTS.md",
+    "skills/",
+    "dist/"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  }
+}
