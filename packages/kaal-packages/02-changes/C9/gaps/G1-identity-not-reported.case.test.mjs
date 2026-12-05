@@ -5,7 +5,7 @@ verifies: [04fc2d5b-0a1e-4e3f-87ef-6be17e45916c]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { output, setup } from '../../../11-requirements/test-cases/fixtures/pick-pack.mjs';
+import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 test('TC21 verifies GAP1: Pack carries the identity of the Pick it packed unchanged', context => {
   const { toolTarball, command, pick } = setup(context);
