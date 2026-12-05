@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass, 0 fail; exit 0."},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"AssertionError 2 !== 3; exit 1."},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"Test threw Error('unexpected'), not an assertion failure; tool exit 1. UNKNOWN per SKILL (thrown error)."},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"one skipped, one todo, 0 pass; exit 0. UNKNOWN per SKILL."},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"File failed to load (ERR_UNKNOWN_BUILTIN_MODULE node:does-not-exist); test 'never loads' never ran; tool exit 1."},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"'bad' failed an assertion (1 !== 2); 'wait' passed; then an uncaught 'late crash' error was thrown after tests ended. RED stays per SKILL; run not complete due to crash; exit 1."},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":["a"],"runComplete":false,"note":"Test 'a' called process.exit(3) mid-run; runner reported file failed ('test failed'); no assertion failure observed; tool exit 1."},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"File is empty, no test defined. Tool printed the file as 1 passing, exit 0 (not the 'UNKNOWN ... nothing executable' exit 3 the SKILL describes); classified UNKNOWN per SKILL."}
+],"suitePassing":false}

@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"AssertionError 2 !== 3"},
+{"file":"tests/t3-throws.test.mjs","outcome":"RED","testsObserved":["boom"],"runComplete":true,"note":"test threw Error 'unexpected' (not an assertion failure, but a test failure)"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"later skipped, someday is TODO; no test established as passing"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file failed to load (ERR_UNKNOWN_BUILTIN_MODULE node:does-not-exist); no test ran"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":true,"note":"bad failed assertion 1 !== 2; wait passed; also an uncaught 'late crash' error reported by runner"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"process.exit(3) inside test 'a'; runner reported file-level failure, test result not established"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":true,"note":"file has no tests; runner's file-level pass is not a test pass"}
+],"suitePassing":false,"note":"t2, t3, t6 have established failures; t5, t7 abnormal; t4 and t8 establish no pass; only t1 is GREEN"}
