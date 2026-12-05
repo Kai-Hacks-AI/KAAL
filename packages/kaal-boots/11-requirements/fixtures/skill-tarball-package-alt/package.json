@@ -3,5 +3,10 @@
   "version": "1.0.0",
   "license": "MIT",
   "description": "A package whose tarball carries a Skill at the tarball root under skills/, as PACKAGES packs a built dist.",
-  "files": ["skills/"]
+  "files": [
+    "skills/"
+  ],
+  "kaalIdentity": {
+    "digest": "sha256:a17e7a71a17e7a71a17e7a71a17e7a71a17e7a71a17e7a71a17e7a71a17e7a71"
+  }
 }
