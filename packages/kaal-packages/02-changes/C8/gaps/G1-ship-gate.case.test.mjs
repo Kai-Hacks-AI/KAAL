@@ -19,19 +19,20 @@ function packed(context, folder) {
   const destination = join(work, `${folder}-destination`);
   mkdirSync(destination);
   const authorize = (changes = {}) => {
-    const file = join(work, 'authorization.json');
+    const file = join(work, `authorization-${written++}.json`);
     writeFileSync(file, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', ...changes }));
     return file;
   };
   // The consumer policy names the destination, the local delivery mechanism and the protection it requires. The protection
   // result is fixture evidence for the local trial: a probe of a second write to an existing version, with the bytes intact.
+  let written = 0;
   const policy = (changes = {}) => {
-    const file = join(work, 'policy.json');
+    const file = join(work, `policy-${written++}.json`);
     writeFileSync(file, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'], ...changes }));
     return file;
   };
   const protection = (changes = {}) => {
-    const file = join(work, 'protection.json');
+    const file = join(work, `protection-${written++}.json`);
     writeFileSync(file, JSON.stringify({ destination, protection: 'no-overwrite', verified: true, ...changes }));
     return file;
   };

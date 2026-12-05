@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync
 import { basename, join, resolve } from 'node:path';
 import { digest } from './content.mjs';
 
-const OPTIONS = ['--destination', '--dist-tag', '--authorization'];
+const OPTIONS = ['--destination', '--dist-tag', '--authorization', '--policy', '--protection'];
 
 function options(args) {
   const found = {};
@@ -31,7 +31,8 @@ function readReceipt(path) {
 }
 
 export async function ship(receiptPath, args) {
-  const { destination, 'dist-tag': distTag, authorization: authorizationPath } = options(args);
+  const given = options(args);
+  const { destination, 'dist-tag': distTag, authorization: authorizationPath } = given;
   if (!destination || !distTag) throw new Error('Ship requires --destination and --dist-tag');
   const receipt = readReceipt(receiptPath);
   if (!authorizationPath) throw new Error('Ship requires an authorization binding the package, destination and dist-tag');
@@ -48,6 +49,21 @@ export async function ship(receiptPath, args) {
   if (mismatched.length) {
     throw new Error(`The authorization does not match the Pack receipt and the requested delivery: ${mismatched.map(field => (field === 'distTag' ? 'dist-tag' : field)).join(', ')}`);
   }
+  // The consumer policy names where, how and under which protections the delivery happens. The protection evidence shows
+  // the destination meets each of them. Ship checks both and produces neither.
+  if (!given.policy) throw new Error('Ship requires the consumer policy of the delivery');
+  const policy = readJson(resolve(given.policy), 'policy');
+  if (typeof policy.destination !== 'string' || resolve(policy.destination) !== expected.destination) {
+    throw new Error('The policy does not name the requested destination');
+  }
+  if (policy.mechanism !== 'local') throw new Error(`The delivery mechanism ${JSON.stringify(policy.mechanism)} of the policy is not supported here: this Ship delivers locally`);
+  const required = Array.isArray(policy.protections) ? policy.protections : [];
+  if (!required.length) throw new Error('The policy names no required protection');
+  if (!given.protection) throw new Error('Ship requires the evidence of the protections the policy names');
+  const evidence = readJson(resolve(given.protection), 'protection evidence');
+  const protectedHere = typeof evidence.destination === 'string' && resolve(evidence.destination) === expected.destination &&
+    evidence.verified === true && required.every(protection => protection === evidence.protection);
+  if (!protectedHere) throw new Error('The protection evidence does not show the required protection verified for this destination');
   if (!existsSync(receipt.tarball)) throw new Error('The Pack artifact named by the receipt is missing: integrity cannot be verified');
   const bytes = readFileSync(receipt.tarball);
   if (await digest(bytes) !== receipt.tarballIntegrity) throw new Error('The Pack artifact differs from the receipt: integrity does not match');
