@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const command = fileURLToPath(new URL('../../13-source/kaal-hosts.ts', import.meta.url));
+export const command = fileURLToPath(new URL('../../13-source/kaal-hosts.ts', import.meta.url));
 export const folder = fileURLToPath(new URL('./', import.meta.url));
 const quote = (s: string) => `"${s}"`;
 export const node = quote(process.execPath);

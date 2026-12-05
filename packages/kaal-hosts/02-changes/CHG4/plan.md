@@ -21,7 +21,9 @@ HOSTS exclusively abstracts OS-specific behaviour, Git and GitHub, and functiona
 - **Command:** `kaal-hosts run --cwd <folder> -- <command line>` prints the report as the `detail` of a SHARES result, following the SHARES contract and restating none of it.
 - **Grammar:** words, quotes and `|` between stages. HOSTS parses it and starts each stage itself, connected by pipes, with no shell. `&&`, `;`, `$` and redirections are plain text. This is what makes it the same on every OS.
 - **Report:** per stage its command and its exit code or signal; for the line the stdout of the last stage, the stderr of every stage and, when a stage fails, the first failing stage. A pipeline fails when any stage fails.
-- **Not started:** a command that cannot start (not found, not executable, no such folder) is `started: false` with a reason, no stage exit code and no line exit code, so it can never be read as a result.
+- **Not started:** a command that cannot start (not found, not executable, no such folder) is reported with a reason and no exit code, so it can never be read as a result. When a later stage of a pipeline cannot start, the stages that did start keep their facts (command, exit code or signal, stderr) and the report names the stage that did not, with its reason. The line is `started: false` only when no stage started.
+- **Child exit versus HOSTS error:** a child's non-zero exit and a command that cannot start are reported facts about the line, and HOSTS ran correctly. Only a fault of HOSTS itself (an unparsable command line, a missing `--cwd`) is a HOSTS execution error, told apart in the SHARES result by the contract, not here.
+- **Library and command agree:** `runCommand` returns the report the command carries as `detail`.
 
 ## Scope kept small
 
@@ -31,7 +33,7 @@ HOSTS exclusively abstracts OS-specific behaviour, Git and GitHub, and functiona
 
 ## Verification
 
-REQ Case TC14 uses the public command only, with fixture scripts run by the node that runs the Case, and decides nothing by platform. It covers a started command with its code and output, a non-zero exit, a failing stage in a pipeline whose last stage succeeds, data passing between stages, shell syntax kept as plain text, a missing command and a missing folder. The change Case TC15 sits beside the gap and tests the delta. Both are RED today. No file stores a status.
+REQ Case TC14 uses the public command and the public library `runCommand`, with fixture scripts run by the node that runs the Case, and decides nothing by platform. It covers a started command with its code and output, a non-zero exit, a failing stage in a pipeline whose last stage succeeds, data passing between stages, shell syntax kept as plain text, a missing command, a missing folder, a pipeline whose second stage cannot start with the first stage's facts kept, a child exit told apart from a HOSTS execution error, and the library returning the same report as the command. The change Case TC15 sits beside the gap and tests the delta. Both are RED today. No file stores a status.
 
 That the Case behaves the same on Linux, Windows and macOS is shown by running the same Case on all three. How CI runs it, and where, is Engineering's choice (need N1 of CHG2). One run on one OS is not the proof.
 
