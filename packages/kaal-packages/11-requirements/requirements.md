@@ -9,6 +9,7 @@
 | [REQ5](req5.md) | Confirm delivery |
 | [NFR1](nfr1.md) | Standalone installation |
 | [REQ6](req6.md) | Legacy Pick receipts |
-| [REQ7](req7.md) | Execute declared builds |
 | [REQ8](req8.md) | Case standard |
 | [REQ9](req9.md) | Node declarations for declared builds |
+| [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.mjs) |
+| [REQ10](req10.md) | Declared build carries a Skill | |
