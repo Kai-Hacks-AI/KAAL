@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { approve } from '../../../11-requirements/fixtures/destination.mjs';
+import { approve, probeNoOverwrite } from '../../../11-requirements/fixtures/destination.mjs';
+import { exitOf } from '../../../11-requirements/fixtures/shares.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 // The Pack receipt is Ship's only input about the artifact. Ship never repacks: the receipt names the tarball Pack verified.
@@ -25,7 +26,7 @@ function packed(context, folder) {
     return file;
   };
   // The consumer policy names the destination, the local delivery mechanism and the protection it requires. The protection
-  // result is fixture evidence for the local trial: a probe of a second write to an existing version, with the bytes intact.
+  // result is established by probing a disposable copy of the destination boundary: a second write to an existing version.
   let written = 0;
   const policy = (changes = {}) => {
     const file = join(work, `policy-${written++}.json`);
@@ -34,7 +35,7 @@ function packed(context, folder) {
   };
   const protection = (changes = {}) => {
     const file = join(work, `protection-${written++}.json`);
-    writeFileSync(file, JSON.stringify({ destination, protection: 'no-overwrite', verified: true, ...changes }));
+    writeFileSync(file, JSON.stringify({ ...probeNoOverwrite(destination), ...changes }));
     return file;
   };
   const ship = (authorization, { policyFile = policy(), protectionFile = protection() } = {}) => command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next',
@@ -42,11 +43,13 @@ function packed(context, folder) {
   return { work, command, receipt, destination, authorize, policy, protection, ship };
 }
 
-test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and delivers nothing', context => {
+test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and delivers nothing', async context => {
+  const status = { FAIL: await exitOf('FAIL'), UNKNOWN: await exitOf('UNKNOWN'), ERROR: await exitOf('ERROR') };
   const { work, receipt, destination, authorize, policy, protection, ship } = packed(context, 'ship-refused');
   const none = ship();
   assert.notEqual(none.status, 0);
   assert.match(none.stderr, /authorization/i);
+  assert.equal(none.status, status.FAIL, 'no authorization is an established negative: FAIL, not an execution error');
   assert.deepEqual(readdirSync(destination), [], 'the destination stays empty without an authorization');
 
   for (const [what, changes] of [
@@ -58,23 +61,27 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
   ]) {
     const mismatched = ship(authorize(changes));
     assert.notEqual(mismatched.status, 0, `an authorization for another ${what} is refused`);
+    assert.equal(mismatched.status, status.FAIL, `a mismatched ${what} is an established negative: FAIL`);
     assert.match(mismatched.stderr, new RegExp(what, 'i'), `the refusal names the ${what}`);
     assert.deepEqual(readdirSync(destination), [], `nothing is delivered for a mismatched ${what}`);
   }
 
-  for (const [what, options] of [
-    ['policy', { policyFile: null }],
-    ['policy', { policyFile: policy({ destination: join(work, 'elsewhere') }) }],
-    ['mechanism', { policyFile: policy({ mechanism: 'registry' }) }],
-    ['release', { policyFile: policy({ release: undefined }) }],
-    ['protection', { protectionFile: null }],
-    ['protection', { protectionFile: protection({ verified: false }) }],
-    ['protection', { protectionFile: protection({ destination: join(work, 'elsewhere') }) }],
-    ['protection', { protectionFile: protection({ protection: 'another-protection' }) }],
+  // FAIL: an established negative. UNKNOWN: evidence that is unavailable. ERROR: the command cannot judge (consumer configuration).
+  for (const [what, outcome, options] of [
+    ['policy', 'ERROR', { policyFile: null }],
+    ['policy', 'FAIL', { policyFile: policy({ destination: join(work, 'elsewhere') }) }],
+    ['mechanism', 'ERROR', { policyFile: policy({ mechanism: 'registry' }) }],
+    ['release', 'ERROR', { policyFile: policy({ release: undefined }) }],
+    ['protection', 'UNKNOWN', { protectionFile: null }],
+    ['protection', 'FAIL', { protectionFile: protection({ verified: false }) }],
+    ['protection', 'FAIL', { protectionFile: protection({ destination: join(work, 'elsewhere') }) }],
+    ['protection', 'FAIL', { protectionFile: protection({ protection: 'another-protection' }) }],
+    ['protection', 'FAIL', { protectionFile: protection(probeNoOverwrite(destination, { protectedDestination: false })) }],
   ]) {
     const refused = ship(authorize(), options);
     assert.notEqual(refused.status, 0, `a delivery with a missing or failed ${what} is refused`);
     assert.match(refused.stderr, new RegExp(what, 'i'), `the refusal names the ${what}`);
+    assert.equal(refused.status, status[outcome], `the ${what} refusal is ${outcome} in the SHARES contract`);
     assert.deepEqual(readdirSync(destination), [], `nothing is delivered with a missing or failed ${what}`);
   }
 
@@ -84,6 +91,7 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
   const modified = ship(authorize());
   assert.notEqual(modified.status, 0, 'an artifact modified after Pack is refused even with a matching authorization');
   assert.match(modified.stderr, /integrity/i);
+  assert.equal(modified.status, status.FAIL, 'a modified artifact is an established negative: FAIL');
   assert.deepEqual(readdirSync(destination), [], 'a modified artifact is never delivered');
 });
 
