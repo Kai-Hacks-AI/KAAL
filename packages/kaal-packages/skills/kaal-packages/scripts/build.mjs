@@ -19,9 +19,18 @@ const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 const label = name => (name === 'typescript' ? 'compiler' : name === '@types/node' ? 'typings' : 'toolchain package');
 
+// A dependency pinned to a local tarball (`file:vendor/<scope>-<name>-<version>.tgz`, how a library such as SHARES is
+// bundled before it is on npmjs) carries its pin in the tarball name. Every other pin is the version itself.
+function pinnedVersion(name, spec) {
+  if (typeof spec !== 'string' || !spec.startsWith('file:')) return spec;
+  const prefix = `${name.replace(/^@/, '').replace('/', '-')}-`;
+  const file = spec.slice(spec.lastIndexOf('/') + 1);
+  return file.startsWith(prefix) && file.endsWith('.tgz') ? file.slice(prefix.length, -'.tgz'.length) : spec;
+}
+
 function resolveBundled(name, nodeModules) {
   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
-  const version = manifest.dependencies?.[name];
+  const version = pinnedVersion(name, manifest.dependencies?.[name]);
   const root = join(nodeModules, name);
   let installed;
   try {
