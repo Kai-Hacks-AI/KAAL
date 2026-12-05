@@ -4,14 +4,14 @@ guid: 3160b5f0-7416-4bd6-bc05-7432b567073f
 verifies: [0a79075c-58bd-4d89-a13b-a80cbc8a1533]
 ---*/
 // Change ids are CHG<n>, gap ids GAP<n> and block ids BLK<n>; any other id or Change folder is flagged.
-// RED at PLAN: conformance.ts has no k8 yet (GAP1). Fixtures are built at run time.
+// Verified through the documented public check (REQ8), never its internals. RED at this PLAN until the check exists. Fixtures are built at run time.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import * as conformance from './test-cases/conformance.ts';
+import * as publicCheck from './check.ts';
 
 const md = (id: string) => `---\nid: ${id}\nguid: ${randomUUID()}\n---\n`;
 function pkg(files: Record<string, string>): string {
