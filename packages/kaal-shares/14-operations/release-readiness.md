@@ -14,9 +14,11 @@ Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, a
 
 - CHG1: the result contract (exit codes, envelope, inconclusive evidence, judgement without authority), a common help facility, a tiny library and `kaal-shares check`. PLAN: `02-changes/CHG1/plan.md`, requirements REQ1 to REQ7 and NFR1, gaps GAP1 to GAP8, RED Cases (all RED today).
 
+- CHG2: the `kaal-shares` Agent Skill beside the library, with its eval definition and one recorded agent rehearsal (`20-learnings/rehearsals/RH1`), all four outcomes observed on the revised Skill.
+
 ## Outstanding (not part of rc.0)
 
-- A portable Skill beside the library (future increment, not required for rc.0); further shared conventions (for example diagnostics codes) only when two capabilities need them.
+- Further shared conventions (for example diagnostics codes) only when two capabilities need them.
 - Adoption by CONTROLS (#3988), GUARDS (#3983), TESTS (`verify`) and REVIEWS: their own Changes, after the SHARES DO; CONTROLS and GUARDS carry no local copy of the exit codes.
 
 ## Dependencies

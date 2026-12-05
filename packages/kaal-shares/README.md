@@ -14,3 +14,5 @@ process.exitCode = exitCodeOf(result);
 ```
 
 `kaal-shares check <result.json> [--exit <code>]` checks that a result conforms to the contract.
+
+An Agent Skill ships beside the library at `skills/kaal-shares/SKILL.md`: it guides an agent to make a command conform and to check it, by reference to this package.
