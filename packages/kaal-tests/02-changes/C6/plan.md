@@ -1,0 +1,23 @@
+# PLAN - kaal-tests: the T id family
+
+## Why
+
+Kai assigned the `T` id family to kaal-tests (5 December): `TP`, `TS`, `TC`, `TF` and `TR`. REQ10 in C1 already declares the test model, but C1's DO is not done and nothing on `main` states the family or checks a Case id. Other packages still name Cases their own way (`T1`, `P4`, `K2`).
+
+## Move: current to intended
+
+One small requirement in the enduring solution, REQ16, with its target Case TC53. The gap G1 and its change Case TC54 are the only parts that live in this Change.
+
+- **The family.** kaal-tests owns the `T` family, two letters and a number: `TP<n>` Test Plan, `TS<n>` Test Suite, `TC<n>` Test Case, `TF<n>` Test Fixture, `TR<n>` Test Run. The ids are local, for people; the `guid` stays the identity. Two letters keep the family short and leave the three-letter ids to standalone kinds (REQ, NFR, GAP, BLK, CHG).
+- **Open for Kai, stated here as proposed:** whether the family stays at two letters, and what `TF` and `TR` mean (here Fixture and Run, which REQ10 also says).
+- **One check.** `kaal-tests check-test-cases` reports a Case whose `id` is not `TC<n>` (a positive integer, no leading zero) as the ninth fact `case-id-invalid`: `T-REQ2`, `TC`, `TC0`, `TC01`, `tc3`, `TST7`. Duplicates stay with REQ10's trace in C1. Only the Case is implemented now, since only Cases exist.
+- **No sweep.** An id of another shape in an existing package switches when that file is next touched. Nothing here edits another package.
+
+## What this Change contains
+
+- REQ16 and its target Case TC53 (a fixture package, good ids not flagged, bad ids flagged with `case-id-invalid` and nothing else).
+- [G1](gaps/G1-the-t-family.md) (target REQ16) and its change Case TC54. Both are RED today.
+
+## Out of scope
+
+TS, TP, TF and TR as files (C1's DO), duplicate ids (REQ10's trace), renaming ids in other packages, and the CHANGES, PLANS and BLOCK id families. No DO is authorized.
