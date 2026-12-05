@@ -1,99 +1,82 @@
-// kaal-hosts: the declaration of a GitHub App and the Publisher identity (HOSTS CHG2). It reads files only: it creates no App,
-// reads no key and calls no GitHub endpoint. Erasable TypeScript syntax, Node 24 or later.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
+// kaal-hosts: GitHub App declarations and the Publisher identity (CHG2), authentication and release tag creation (CHG3) and running a command line (CHG4).
+// Every command prints one result as the SHARES contract defines and answers help. Erasable TypeScript syntax, Node 24 or later.
+import { createResult, exitCodeOf, helpText, isHelpRequest, serialize, type Diagnostic } from '@kaihacksai/kaal-shares';
+import { defaultDeclarations, problems, read, type Declaration } from './declarations.ts';
+import { createReleaseTag } from './github-app.ts';
 import { InvalidInvocation, runCommand } from './run-command.ts';
 
-// The closed vocabulary of abilities HOSTS defines. An ability states what an App may do, in no GitHub permission word.
-const ABILITIES = ['create-release-tag'];
-const FIELDS = ['app', 'name', 'purpose', 'appId', 'abilities', 'logo'];
-const defaultDeclarations = fileURLToPath(new URL('./github-apps/', import.meta.url));
-
-type Declaration = { app: string; name: string; purpose: string; appId: number | null; abilities: string[]; logo?: string };
-
-const read = (dir: string, app: string): unknown => {
-  const file = join(dir, `${app}.json`);
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined;
+const TOOL = 'kaal-hosts';
+const helps = {
+  top: { command: TOOL, purpose: 'GitHub Apps, the Publisher and command lines, the same on every OS', usage: `${TOOL} github-app check <app> | github-app create-tag <tag> ... | publisher identity | run --cwd <folder> -- <command line>` },
+  check: { command: `${TOOL} github-app check`, purpose: 'verify the declaration of a GitHub App', usage: `${TOOL} github-app check <app> [--declarations <dir>]` },
+  create: { command: `${TOOL} github-app create-tag`, purpose: 'create a release tag as a declared App that may', usage: `${TOOL} github-app create-tag <tag> --app <app> --sha <commit> --repo <owner/name> --pattern <refs/tags/...> [--declarations <dir>]`, examples: [`${TOOL} github-app create-tag @kaihacksai/kaal-boots@0.0.1-rc.0 --app publisher --sha <commit> --repo Kai-Hacks-AI/KAAL --pattern 'refs/tags/@kaihacksai/kaal-*@*'`] },
+  identity: { command: `${TOOL} publisher identity`, purpose: 'report the identity of the Publisher, the one App that may create release tags', usage: `${TOOL} publisher identity [--declarations <dir>]` },
+  run: { command: `${TOOL} run`, purpose: 'run a command line in a folder, the same on every OS', usage: `${TOOL} run --cwd <folder> -- <command line>`, examples: [`${TOOL} run --cwd . -- node --version`] },
 };
 
-function logoProblem(file: string): string | undefined {
-  if (!existsSync(file)) return 'the logo file does not exist';
-  const b = readFileSync(file);
-  const png = b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) && b.subarray(12, 16).toString('latin1') === 'IHDR';
-  if (!png) return 'the logo is not a PNG';
-  const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
-  if (w !== h) return `the logo is not square (${w} by ${h})`;
-  if (w < 200) return `the logo is smaller than 200 by 200 (${w})`;
-  return undefined;
-}
+const args = process.argv.slice(2);
+const [group, verb, ...rest] = args;
+const option = (name: string, from: string[] = rest) => { const i = from.indexOf(name); return i >= 0 ? from[i + 1] : undefined; };
+const usageError = (message: string, tool = TOOL) => createResult({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] });
+const completed = (tool: string, outcome: string, diagnostics: Diagnostic[] = [], detail?: unknown, evidence?: { complete?: boolean }) => createResult({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics, detail, evidence });
 
-export function problems(dir: string, app: string): string[] {
-  let d: any;
-  try { d = read(dir, app); } catch { return ['the declaration is not valid JSON']; }
-  if (d === undefined) return [`no declaration for the App '${app}'`];
-  const out: string[] = [];
-  if (typeof d !== 'object' || d === null || Array.isArray(d)) return ['the declaration is not an object'];
-  for (const k of Object.keys(d)) if (!FIELDS.includes(k)) out.push(`'${k}' is not a declaration field (no GitHub permission words)`);
-  if (d.app !== app) out.push('the declared app differs from its file name');
-  for (const k of ['name', 'purpose']) if (typeof d[k] !== 'string' || d[k] === '') out.push(`'${k}' is missing`);
-  if (d.appId !== null && !(Number.isInteger(d.appId) && d.appId > 0)) out.push("'appId' is neither empty nor a GitHub App id");
-  if (!Array.isArray(d.abilities) || d.abilities.length === 0) out.push("'abilities' is empty or missing");
-  else for (const a of d.abilities) if (!ABILITIES.includes(a)) out.push(`the ability '${a}' is outside the vocabulary`);
-  if (typeof d.appId === 'number') {
-    for (const f of readdirSync(dir).filter((f) => f.endsWith('.json') && f !== `${app}.json`)) {
-      try { if (JSON.parse(readFileSync(join(dir, f), 'utf8')).appId === d.appId) out.push(`the App id ${d.appId} is shared with ${f}`); } catch { /* another file is not this App's concern */ }
-    }
+async function main() {
+  // `help` is a help request first or last, after any command.
+  const own = args.includes('--') ? args.slice(0, args.indexOf('--')) : args; // what follows `--` is a command line, never HOSTS' own words
+  if (isHelpRequest(own) || isHelpRequest(own.slice(-1))) {
+    const kind = args.includes('create-tag') ? helps.create : args.includes('identity') ? helps.identity : args.includes('check') ? helps.check : group === 'run' ? helps.run : helps.top;
+    process.stdout.write(helpText(kind));
+    return undefined;
   }
-  if (d.logo !== undefined) { const p = logoProblem(join(dir, d.logo)); if (p) out.push(p); }
-  if (app === 'publisher') {
-    // The Publisher is the one identity that may create release tags: exactly that ability, and a logo of its own.
-    if (!Array.isArray(d.abilities) || d.abilities.length !== 1 || d.abilities[0] !== 'create-release-tag') out.push("the Publisher's abilities must be exactly 'create-release-tag'");
-    if (d.logo === undefined) out.push('the Publisher must declare its logo');
-  }
-  return out;
-}
+  const dir = option('--declarations') ?? defaultDeclarations;
 
-const [group, verb, ...rest] = process.argv.slice(2);
-const option = (name: string) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
-const dir = option('--declarations') ?? defaultDeclarations;
-
-const RUN = { command: 'kaal-hosts run', purpose: 'run a command line in a folder, the same on every OS', usage: 'kaal-hosts run --cwd <folder> -- <command line>', examples: ['kaal-hosts run --cwd . -- node --version'] };
-if (group === 'run') {
-  const args = [verb, ...rest].filter((a) => a !== undefined);
-  if (isHelpRequest(args)) process.stdout.write(helpText(RUN));
-  else {
-    const at = args.indexOf('--');
-    const flags = at >= 0 ? args.slice(0, at) : args;
-    const cwdAt = flags.indexOf('--cwd');
-    const cwd = cwdAt >= 0 ? flags[cwdAt + 1] : undefined;
-    const line = at >= 0 ? args.slice(at + 1).join(' ') : undefined;
-    let result;
-    if (cwd === undefined || line === undefined || line === '') result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `usage: ${RUN.usage}` }] });
-    else {
-      try { result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', detail: await runCommand({ commandLine: line, cwd }) }); }
-      catch (e) {
-        if (!(e instanceof InvalidInvocation)) throw e;
-        result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'INVALID_INVOCATION', message: e.message }] });
-      }
-    }
-    process.stdout.write(serialize(result) + '\n');
-    process.exitCode = exitCodeOf(result);
+  if (group === 'github-app' && verb === 'check') {
+    const app = rest[0];
+    if (!app || app.startsWith('--')) return usageError(`usage: ${helps.check.usage}`, helps.check.command);
+    const found = problems(dir, app);
+    return found.length === 0
+      ? completed(helps.check.command, 'PASS', [{ code: 'verified', message: `verified: ${app}` }])
+      : completed(helps.check.command, 'FAIL', [{ code: 'failed', message: `failed: ${app}` }, ...found.map((message) => ({ code: 'declaration-problem', message }))]);
   }
-} else if (group === 'github-app' && verb === 'check' && rest[0]) {
-  const found = problems(dir, rest[0]);
-  if (found.length === 0) console.log(`verified: ${rest[0]}`);
-  else { console.log(`failed: ${rest[0]}`); for (const p of found) console.log(`  ${p}`); process.exitCode = 1; }
-} else if (group === 'publisher' && verb === 'identity') {
-  const found = problems(dir, 'publisher');
-  if (found.length > 0) { console.error(`failed: publisher\n  ${found.join('\n  ')}`); process.exitCode = 1; }
-  else {
+
+  if (group === 'publisher' && verb === 'identity') {
+    const found = problems(dir, 'publisher');
+    if (found.length > 0) return completed(helps.identity.command, 'FAIL', [{ code: 'failed', message: 'failed: publisher' }, ...found.map((message) => ({ code: 'declaration-problem', message }))]);
     const d = read(dir, 'publisher') as Declaration;
-    console.log(JSON.stringify({ schema: 'kaal-hosts/publisher-identity@1', app: d.app, name: d.name, appId: d.appId, abilities: d.abilities,
-      bypassActor: d.appId === null ? null : { actor_id: d.appId, actor_type: 'Integration', bypass_mode: 'always' } }, null, 2));
+    const report = { schema: 'kaal-hosts/publisher-identity@1', app: d.app, name: d.name, appId: d.appId, abilities: d.abilities,
+      bypassActor: d.appId === null ? null : { actor_id: d.appId, actor_type: 'Integration', bypass_mode: 'always' } };
+    // An unrecorded App id is evidence that is not complete, so the outcome is UNKNOWN and never a pass.
+    return completed(helps.identity.command, 'PASS', d.appId === null ? [{ code: 'app-id-not-recorded', message: 'the Owner has not recorded the Publisher App id' }] : [], report, { complete: d.appId !== null });
   }
-} else {
-  console.error('usage: kaal-hosts github-app check <app> [--declarations <dir>] | kaal-hosts publisher identity [--declarations <dir>]');
-  process.exitCode = 2;
+
+  if (group === 'github-app' && verb === 'create-tag') {
+    const tag = rest[0];
+    const app = option('--app'), sha = option('--sha'), repo = option('--repo'), pattern = option('--pattern');
+    if (!tag || tag.startsWith('--') || !app || !sha || !repo || pattern === undefined) return usageError(`usage: ${helps.create.usage}`, helps.create.command);
+    const done = await createReleaseTag({ app, tag, sha, repo, pattern, declarations: dir, api: option('--api') });
+    return completed(helps.create.command, done.outcome, done.diagnostics, done.detail);
+  }
+
+  if (group === 'run') {
+    const all = [verb, ...rest].filter((a): a is string => a !== undefined);
+    const at = all.indexOf('--');
+    const cwd = option('--cwd', at >= 0 ? all.slice(0, at) : all);
+    if (cwd === undefined || at < 0) return usageError(`usage: ${helps.run.usage}`, helps.run.command);
+    try { return completed(helps.run.command, 'PASS', [], await runCommand({ commandLine: all.slice(at + 1).join(' '), cwd })); }
+    catch (e) {
+      if (!(e instanceof InvalidInvocation)) throw e;
+      return createResult({ tool: helps.run.command, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'INVALID_INVOCATION', message: e.message }] });
+    }
+  }
+
+  return usageError(args.length === 0 ? `no command given; try ${TOOL} help` : `unknown command ${args.join(' ')}; try ${TOOL} help`);
+}
+
+try {
+  const result = await main();
+  if (result) { process.stdout.write(serialize(result) + '\n'); process.exitCode = exitCodeOf(result); }
+} catch (e) {
+  const result = createResult({ tool: TOOL, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'FAULT', message: e instanceof Error ? e.message : 'HOSTS failed' }] });
+  process.stdout.write(serialize(result) + '\n');
+  process.exitCode = exitCodeOf(result);
 }
