@@ -21,10 +21,12 @@ export async function library(): Promise<any> {
   if (!path || !existsSync(path)) return undefined;
   return import(pathToFileURL(path).href);
 }
-/** The built Skill folder, beside the built command: `<dist>/skills/kaal-shares`. Undefined when nothing is built. */
+/** The built Skill folder. Undefined when nothing is built. A package picked for delivery has the tarball as root and the command in `dist/`, so the Skill sits at `<root>/skills/kaal-shares`; a build whose output folder is itself the root has it beside the command. */
 export function skillDir(): string | undefined {
   const command = binPath();
-  return command && existsSync(command) ? join(command, '..', 'skills', 'kaal-shares') : undefined;
+  if (!command || !existsSync(command)) return undefined;
+  const candidates = [join(command, '..', '..', 'skills', 'kaal-shares'), join(command, '..', 'skills', 'kaal-shares')];
+  return candidates.find((c) => existsSync(c)) ?? candidates[0];
 }
 export function run(args: string[]) {
   const env = { ...process.env };
