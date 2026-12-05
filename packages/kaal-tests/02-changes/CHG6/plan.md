@@ -1,3 +1,8 @@
+---
+id: CHG6
+guid: 4d8b08c6-c7da-4c0d-8564-da58a63b6307
+---
+
 # PLAN - kaal-tests: the T id family
 
 ## Why

@@ -3,7 +3,7 @@ id: TC53
 guid: 0a1b7e55-6f4e-4d7e-9a43-3c2f6d1b9e07
 verifies: [0358b3b8-6d69-48a3-a723-e28f0f4b3697]
 ---*/
-// Pass criterion: Cases with ids TC1, TC2 and TC12 are not flagged; each Case with another id shape is flagged `case-id-invalid` and nothing else is.
+// Pass criterion: a fixture package with Cases TC1, TC2 and TC12 gives no violation; Cases with ids T-REQ2, TC, TC0, TC01, tc3 and TST7 each give `case-id-invalid`, and nothing else is flagged.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: the scan has no such rule yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
