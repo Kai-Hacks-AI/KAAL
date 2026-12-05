@@ -8,7 +8,7 @@ verifies: [db6a06c0-b36d-40ea-b152-7c0571d197b8]
 import { test } from 'node:test';
 import { assertSupplierOutcomeGreen } from './support.ts';
 
-// HOSTS has not confirmed a Case guid yet, so the need stays open.
+// HOSTS confirmed its Case T3 (PLAN #3975): it identifies the authorized Publisher, and is UNKNOWN until the App id is recorded.
 test('BLK1: HOSTS shows the identity of the authorized Publisher', (t) => {
-  assertSupplierOutcomeGreen('kaal-hosts', null, 'the authorized Publisher identity', t);
+  assertSupplierOutcomeGreen('kaal-hosts', '25d17dd1-4185-4634-94f6-06be29a4a415', 'the authorized Publisher identity', t);
 });
