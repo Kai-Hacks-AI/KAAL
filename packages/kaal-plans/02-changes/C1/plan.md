@@ -19,6 +19,8 @@ rc0 is the smallest content that can challenge whether kaal-tests (and the other
 | P2 | the change Case of every gap is RED on the current state (GREEN means the gap is stale) | #3808: a gap whose Case was already GREEN |
 | P3 | every prerequisite declares a need and its role, no status, solution or owner, and a Case verifies it | #3807, #3808: blocks mixed need and solution |
 
+Readiness contract (CPO review of the DO): the verdict says whether a DO may start, not whether it is done. A plan is not ready when its structure is not ok: a gap without a change Case that verifies it, or a gap target no Case verifies, counts as missing coverage. Only existence is judged: target and gap Cases are RED before the DO and their outcome is never consulted. P11 is the negative Case for missing coverage.
+
 P4 (REQ4) is the Case of the readiness verdict: it runs the script on four fixture plans (ready, a RED block, an UNKNOWN block, a malformed plan) with fixture results and checks the verdict, the exit code and the reasons line by line. PLANS does planning work, and that includes judging whether a plan is ready to go; CONTROLS and GUARDS may later enforce the verdict, for example by refusing a DO in CI. PLANS owns its input (the Observer results shape in 12-architecture), so no new block is needed.
 
 The Cases are RED at this PLAN: the standard they check does not exist (G1). They run against `KAAL_PLANS_TARGET`, a package directory, by default kaal-plans itself. Structural findings (placement of Change content, Case lifetime, element identity) are not checked here; they are stated as a need, B2.
