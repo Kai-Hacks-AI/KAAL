@@ -18,23 +18,27 @@ A GitHub bypass applies to the whole ruleset that grants it. An actor that may c
 | Ruleset | Rules | Bypass |
 | --- | --- | --- |
 | publishing: immutability | `update`, `deletion`, `non_fast_forward` | none, for anyone |
-| publishing: creation | `creation` | the one authorized actor, `always` |
+| publishing: creation | `creation` | the authorized Publisher, `always`, and no other actor |
 
 Both `target: tag`, enforcement `active`. `trial-*@*` is not part of the standard: the old rulesets are retired, not carried over.
 
+## The authorized actor (Owner, 12-05)
+
+The Publisher App is the authorized actor for release tag creation. Publisher is an Actor, not a capability. HOSTS owns the common GitHub App abstraction and the Publisher, and every GitHub operation goes through it; further Publisher responsibilities and the migration of AID and PUSH are separate Changes. Engineering names no solution: [BLK1](blocks/BLK1-authorized-publisher-identity.md) is the need for the Publisher's identity, From HOSTS. Once HOSTS supplies it, Engineering records it in its own policy as `github.publisher` (`actorType`, `actorId`) next to `releaseTagPattern`, in DO. WIRE needs the Owner's separate authorization after DO.
+
 ## Case
 
-[TC1](gaps/GAP1-release-tags-unprotected.test.ts) verifies GAP1 and is the Case PACKAGES reads through an Observer report (`kaal-tests observe 6f2aac57-fd4b-4520-9ec5-35e8e6c36b5e`, report `kaal-tests/observer@1`). It reads facts only: an export of the repository's tag rulesets (`KAAL_RULESETS_EXPORT`, the JSON of `GET /repos/{owner}/{repo}/rulesets/{id}` for each, an array) and the policy pattern. It changes nothing and reaches nothing. It judges a sample tag derived from the pattern:
+[TC1](gaps/GAP1-release-tags-unprotected.test.ts) verifies GAP1 and [TC2](blocks/BLK1-authorized-publisher-identity.test.ts) verifies BLK1 (UNKNOWN until HOSTS confirms a Case guid, read only through the Observer's report). TC1 verifies GAP1 and is the Case PACKAGES reads through an Observer report (`kaal-tests observe 6f2aac57-fd4b-4520-9ec5-35e8e6c36b5e`, report `kaal-tests/observer@1`). It reads facts only: an export of the repository's tag rulesets (`KAAL_RULESETS_EXPORT`, the JSON of `GET /repos/{owner}/{repo}/rulesets/{id}` for each, an array), the policy pattern and the policy's authorized Publisher identity. It changes nothing and reaches nothing. It judges a sample tag derived from the pattern:
 
-- GREEN: active rulesets cover the sample tag; `creation` is enforced by a ruleset with exactly one bypass actor; `update`, `deletion` and `non_fast_forward` are each enforced, and every ruleset carrying any of them has an empty bypass list.
-- RED: the export is complete and a part of the above is missing. Today's live export is RED (neither ruleset matches the sample tag).
-- UNKNOWN (skipped, never RED): no export, an unreadable or malformed one, or no policy pattern. An `evaluate` ruleset does not count as enforcing.
+- GREEN: active rulesets cover the sample tag; `creation` is enforced by a ruleset whose one bypass actor is the policy's authorized Publisher (same type and id, mode `always`), and no creation ruleset lets any other actor bypass; `update`, `deletion` and `non_fast_forward` are each enforced, and every ruleset carrying any of them has an empty bypass list.
+- RED: the export and the identity are known and a part of the above is missing (a wrong or extra bypass actor, a missing ruleset).
+- UNKNOWN (skipped, never RED): no export, an unreadable or malformed one, no policy pattern, or no authorized Publisher identity in the policy. Until HOSTS supplies the identity (BLK1) TC1 is therefore UNKNOWN, even against today's live rulesets, which cover no release tag. An `evaluate` ruleset does not count as enforcing.
 
 TC1 does not prove enforcement. That is the controlled trial on a disposable tag: the authorized actor creates it; a writer without bypass cannot; moving and deleting are refused for both. It is a separate step, after the upload, and its record is evidence, not a Case.
 
 ## Status: BLOCKED
 
-- **The authorized actor** has no identity yet (Kai decides: the Publisher App, or the repository admin role). The creation ruleset needs it. TC1 only requires exactly one.
+- **BLK1**: HOSTS supplies the authorized Publisher identity. Engineering records it in DO.
 - **The upload is a WIRE** and needs Kai's own go. DO writes the source; Kai uploads it by hand, then the old rulesets are disabled, rechecked and deleted.
 
 ## Out of scope
