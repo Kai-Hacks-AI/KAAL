@@ -1,0 +1,27 @@
+{
+  "definition": "skills/kaal-shares/evals/external.json",
+  "tasks": "skills/kaal-shares/evals/evals.json",
+  "focal": "SHARES",
+  "allowList": [
+    { "package": "BOOTS", "name": "@kaihacksai/kaal-boots", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "SHARES", "name": "@kaihacksai/kaal-shares", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "HOSTS", "name": "@kaihacksai/kaal-hosts", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "PACKAGES", "name": "@kaihacksai/kaal-packages", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "TESTS", "name": "@kaihacksai/kaal-tests", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "CONTROLS", "name": "@kaihacksai/kaal-controls", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "GUARDS", "name": "@kaihacksai/kaal-guards", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "REVIEWS", "name": "@kaihacksai/kaal-reviews", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "PLANS", "name": "@kaihacksai/kaal-plans", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "CHANGES", "name": "@kaihacksai/kaal-changes", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "LEARNS", "name": "@kaihacksai/kaal-learns", "version": "0.0.1-rc.0", "digest": null },
+    { "package": "GUIDES", "name": "@kaihacksai/kaal-guides", "version": "0.0.1-rc.0", "digest": null }
+  ],
+  "scope": {
+    "discovery": "none",
+    "outsideAllowList": "report",
+    "unpackable": "UNKNOWN",
+    "unpinned": "UNKNOWN"
+  },
+  "pinning": "A digest of null means not pinned: that package is UNKNOWN (not pinned). The run PR that commissions Antigravity pins each digest (SHA-256 of the packed .tgz) and names where each tarball is retrieved. The name and version of a package not yet on main are confirmed from its own package.json when pinned. @kaihacksai/kaal-controls is also the name of a legacy private package: only the exact version and digest identify the CONTROLS tarball, and the legacy package is never in scope.",
+  "instructions": "You are an external agent. Work only from this run spec and the definition it names; you need no other KAAL context. 1) For every allowList entry with a digest, obtain its tarball from where the run PR says and verify its SHA-256 against the digest; a missing, unpinned or mismatching tarball is UNKNOWN for that package and is never replaced by anything found elsewhere. 2) Create a fresh, empty consumer directory outside any repository and install only the verified tarballs into it. Never scan, clone or read the KAAL repository to find packages, and do not run anything that is not in the allow-list; list anything else you notice as reported, not run. 3) Focal phase: with only the SHARES tarball installed, run arm P, then arms A and B (one fresh agent per eval and arm, tasks in evals.json; arm A has the Skill folder removed), scoring by re-running what each agent produced with kaal-shares check, as the definition says. 4) Combined phase: install every other verified package alongside SHARES in one consumer. For each subject package, discover its commands only through its bin entries and help, and apply the five checks of the definition with the kaal-shares Skill. Write one finding per subject, with UNKNOWN and the reason where a check cannot be observed, and note any incoherence or confusion you or the agents experienced. 5) Record runs/<YYMMDD-NN>/run.json beside this file with the definition digest, the Skill digest (SHA-256 over sorted relative paths and contents of the installed skills/kaal-shares folder) and every tarball digest you ran, plus your model and the arms. Findings are a signal for the Owner, not a gate: do not decide, fix or publish anything, and change no package."
+}
