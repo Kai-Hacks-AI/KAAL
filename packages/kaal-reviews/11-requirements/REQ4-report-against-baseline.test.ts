@@ -14,8 +14,8 @@ const rows = ['a', 'b', 'c', 'd'];
 test('REQ4: each row is observed against the baseline, with no verdict', () => {
   const observed = { a: 'GREEN', b: 'GREEN', c: 'RED' };           // d is missing
   const baseline = { a: 'GREEN', b: 'RED', c: 'GREEN', d: 'GREEN' };
-  const dir = work({ 'obs.json': JSON.stringify(observed), 'base.json': JSON.stringify(baseline), 'rows.json': JSON.stringify(rows) });
-  const report = cli(['report', 'rows.json', '--observed', 'obs.json', '--baseline', 'base.json'], dir);
+  const dir = work({ 'obs.json': JSON.stringify(observed), 'base.json': JSON.stringify(baseline), 'd.json': JSON.stringify({ scope: 'package@rev', reference: 'baseline@earlier', criteria: rows }) });
+  const report = cli(['validate', 'd.json', '--observed', 'obs.json', '--baseline', 'base.json'], dir);
   assert.equal(report?.version, 'kaal-reviews/report@1');
   const rel = Object.fromEntries((report?.rows ?? []).map((r: any) => [r.row, r.relation]));
   assert.deepEqual(rel, { a: 'same', b: 'better', c: 'worse', d: 'unknown' });

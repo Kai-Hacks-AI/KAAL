@@ -12,10 +12,10 @@ import { cli, work } from './support.ts';
 const def = (o: object) => JSON.stringify({ scope: 'package@rev', reference: 'baseline@earlier', criteria: ['6e70e1f1-c976-47fd-b8c1-a495fa88ab43'], ...o });
 
 test('REQ1: scope, reference and criteria are mandatory and distinct', () => {
-  const ok = cli(['check', 'd.json'], work({ 'd.json': def({}) }));
+  const ok = cli(['validate', 'd.json'], work({ 'd.json': def({}) }));
   assert.equal(ok?.complete, true, 'a complete definition is accepted');
-  const noRef = cli(['check', 'd.json'], work({ 'd.json': def({ reference: undefined }) }));
+  const noRef = cli(['validate', 'd.json'], work({ 'd.json': def({ reference: undefined }) }));
   assert.deepEqual(noRef?.missing, ['reference']);
-  const same = cli(['check', 'd.json'], work({ 'd.json': def({ criteria: ['baseline@earlier'] }) }));
+  const same = cli(['validate', 'd.json'], work({ 'd.json': def({ criteria: ['baseline@earlier'] }) }));
   assert.equal(same?.overlap, true, 'criteria that restate the reference overlap');
 });

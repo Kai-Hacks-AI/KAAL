@@ -13,7 +13,7 @@ Nothing is delivered. kaal-reviews is not on main: it exists only as a PLAN on t
 
 ## Intended rc.0 scope
 
-REVIEWS is review to finding: a review is declared (scope, reference, criteria, REQ1) and its findings are reported against a baseline, with no verdict (REQ4), shipped with its Skill. This is CHG2's scope. Deferred, and not needed for rc.0: running agent arms, the scrubbed environment and the arm selection (REQ2, REQ3, REQ5, in C1). Not REVIEWS' to do: creating eval definitions (GUIDES) and the learning kind that records what was learned (LEARNS).
+REVIEWS validates intent and outcomes through agent or human judgement (public command `kaal-reviews validate`) and is not deterministic. For rc.0 that is review to finding: a review is declared (scope, reference, criteria, REQ1) and its findings are reported against a baseline, with no verdict (REQ4), shipped with its Skill. This is CHG2's scope. Deferred, and not needed for rc.0: running agent arms, the scrubbed environment and the arm selection (REQ2, REQ3, REQ5, in C1). Not REVIEWS' to do: creating eval definitions (GUIDES) and the learning kind that records what was learned (LEARNS).
 
 ## Outstanding Changes
 
