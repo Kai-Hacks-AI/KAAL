@@ -10,10 +10,11 @@ The supplier block resolved cleanly: SHARES' three Cases read GREEN once its pac
 
 - A supplier's Cases can read RED on a fresh checkout only because its `dist` is not built; the observation needs the build first.
 - The alias keeps consumers GREEN without any edit to them.
+- A bundled dependency must load lazily: an eager import broke `run` in the installed copy and the eval caught it (5/8).
 
 ## Lacked
 
-The script is installed standalone, so it carries the help text in the SHARES shape instead of importing SHARES. How a consumer-installed script depends on SHARES at runtime is open. The exit code of `verify` stays that of `observe` (0 when a report is produced); mapping it to SHARES' 0 to 3 would change the contract of consumers and needs its own decision. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the alias is the guarantee.
+The tarball in `vendor/` was built from main's SHARES source with `tsc` and `npm pack` here, not with Pick and Pack, so it is not the PACKAGES-verified artifact yet; replace it with the verified tarball (then with the npmjs dependency). A copy of the script installed by `init` has no SHARES, so `help` and `verify` need the package install, while `run` works anywhere. `test/consumer.test.mjs` already failed on the collector base and still does. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the `observe` alias is the guarantee.
 
 ## Longed For
 

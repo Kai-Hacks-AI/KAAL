@@ -269,29 +269,45 @@ function verifyPackage(dir) {
   return { schema: 'kaal-tests/observer@1', cases, execution, complete };
 }
 
-// Help follows the SHARES command contract (help request words, exit codes, text shape). The script is installed standalone, so it carries the text it needs.
-const HELP = `kaal-tests - observe tests and report GREEN, RED or UNKNOWN as facts
+// The command contract (help, exit codes) comes from SHARES, a bundled dependency. It is loaded only where a command needs it, so `init` and `run` work without it.
+async function loadShares() {
+  return import('@kaihacksai/kaal-shares');
+}
 
-Usage:
-  kaal-tests verify <guid> [<package-dir>]   verify one Case, print a kaal-tests/observer@1 report
-  kaal-tests verify <package-dir>            verify every Case of a package, print one report
-  kaal-tests verify --record <file>          read a retained run record, print a report
-  kaal-tests run <test-file>                 run one test file
-  kaal-tests check-test-cases <package-dir>  scan Cases against the Case rules
-  kaal-tests observe ...                     deprecated alias of verify, removed before stable 0.0.1
-  kaal-tests help | --help | -h
+const HELP_SPEC = {
+  command: 'kaal-tests',
+  purpose: 'observe tests and report GREEN, RED or UNKNOWN as facts',
+  usage: 'kaal-tests verify <guid> [<package-dir>] | verify <package-dir> | verify --record <file> | run <test-file> | check-test-cases <package-dir> | observe (deprecated alias of verify, removed before stable 0.0.1)',
+  examples: ['kaal-tests verify <guid> .', 'kaal-tests verify packages/kaal-tests', 'kaal-tests check-test-cases packages/kaal-tests'],
+};
 
-Exit codes:
-  0  PASS (or a report that was produced)
-  1  FAIL (a finding)
-  2  UNKNOWN (or a usage problem)
-  3  ERROR (an execution problem, not a finding)
-`;
+// Evidence of one report as a SHARES outcome, with one precedence: FAIL when a Case was observed RED, else UNKNOWN when anything is incomplete, unknown or not run, else PASS.
+function evidenceOf(report) {
+  const outcomes = Object.values(report.cases ?? {});
+  for (const run of Object.values(report.runs ?? {})) {
+    for (const arm of Object.values(run.facts?.arms ?? {})) for (const f of Object.values(arm.outcomes ?? {})) outcomes.push(f.outcome);
+  }
+  if (outcomes.includes('RED')) return 'FAIL';
+  if (report.complete !== true || outcomes.length === 0 && Object.keys(report.runs ?? {}).length === 0 || outcomes.some((o) => o !== 'GREEN')) return 'UNKNOWN';
+  return 'PASS';
+}
 
-function main(args) {
+async function exitFor(report) {
+  const shares = await loadShares();
+  return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests verify', kind: 'deterministic', execution: 'COMPLETED', outcome: evidenceOf(report) }));
+}
+
+async function usageError(message) {
+  const shares = await loadShares();
+  console.error(`kaal-tests: ${message}`);
+  return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
+}
+
+async function main(args) {
   const [command, testFile] = args;
-  if (args.length > 0 && (['help', '--help', '-h'].includes(args[0]) || args.includes('--help') || args.includes('-h'))) {
-    process.stdout.write(HELP);
+  // Only a help-looking command loads SHARES, which then decides: `init` and `run` need nothing else.
+  if (args.some((a) => ['help', '--help', '-h'].includes(a)) && (await loadShares()).isHelpRequest(args)) {
+    process.stdout.write((await loadShares()).helpText(HELP_SPEC));
     return 0;
   }
   if (command === 'init' && args.length === 1) {
@@ -319,23 +335,25 @@ function main(args) {
     return 0;
   }
   if (command === 'verify' && args.length === 2 && testFile && existsSync(testFile) && statSync(testFile).isDirectory()) {
-    console.log(JSON.stringify(verifyPackage(testFile), null, 2));
-    return 0;
+    const report = verifyPackage(testFile);
+    console.log(JSON.stringify(report, null, 2));
+    return exitFor(report);
   }
   if (command === 'observe' || command === 'verify') {
     const report = observe(args.slice(1));
     if (report) {
       console.log(JSON.stringify(report, null, 2));
-      return 0;
+      return command === 'verify' ? exitFor(report) : 0;
     }
   }
+  if (command === 'verify') return usageError('usage: kaal-tests verify <guid> [<package-dir>] | verify <package-dir> | verify --record <file>');
   console.error('Usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir> | kaal-tests verify <package-dir> | kaal-tests observe <guid> [<package-dir>] | kaal-tests observe --record <file>');
   return 2;
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
   console.error(`kaal-tests: ${error.message}`);
-  process.exitCode = 2;
+  process.exitCode = process.argv[2] === 'verify' ? 3 : 2;
 }

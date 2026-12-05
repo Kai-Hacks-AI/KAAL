@@ -1,6 +1,6 @@
 {
  "date": "2026-12-05",
- "method": "re-run of the skill arm of 261205-01 after the Skill moved to verify (observe as deprecated alias) and help (CHG7); N=1, exploratory; fresh sub-agent in a scrubbed directory (AGENTS.md, the fixture and the installed Skill) on Node 24; the bare arm is carried over from 261204-04 because it does not use the Skill; nothing pushed",
+ "method": "re-run of the skill arm of 261205-01 after the Skill moved to verify (observe as deprecated alias), the SHARES exit mapping and help (CHG7); a first attempt exposed that `run` loaded SHARES eagerly in an installed copy (5/8), fixed in the script, then re-run; N=1, exploratory; fresh sub-agent in a scrubbed directory (AGENTS.md, the fixture and the installed Skill) on Node 24; the bare arm is carried over from 261204-04 because it does not use the Skill; nothing pushed",
  "agent": "Claude Code sub-agent (general-purpose)",
  "model": "Sonnet 5.5",
  "runtime": {
@@ -12,7 +12,7 @@
  "task": "run 8 consumer test files and classify each as GREEN, RED or UNKNOWN with completeness; fixtures cells/tests-A and tests-B",
  "skill": {
   "package": "kaal-tests after the CHG7 DO (verify is the command) and the Skill guidance",
-  "sha256": "d132b5f5b3e22fc9d24a05fe2fcc7bb48aacb9363d74f681e6a5787fcf2d7526",
+  "sha256": "204aad27ec0ee6c3fbd483ac7663656ed47a0e6c1b165196ec4d6fb632580363",
   "wrapperSha256": "2d727a8d954feaeed6add4287f8598963bebc40bde20921b2df74977fb14db53"
  },
  "arms": {
