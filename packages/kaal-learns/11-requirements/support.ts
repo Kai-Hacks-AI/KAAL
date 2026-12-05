@@ -19,7 +19,7 @@ export function check(dir: string): Verdict {
   return { ...JSON.parse(r.stdout || '{"verdict":"UNKNOWN","findings":[]}'), status: r.status };
 }
 
-export const prefix = { retros: 'RT', research: 'R', rehearsals: 'RH', reviews: 'RV' } as const;
+export const prefix = { retros: 'RT', research: 'RS', rehearsals: 'RH', reviews: 'RV' } as const;
 
 // A fixture package: files are { path: content }; a record is a markdown file with id and guid.
 export function pkg(files: Record<string, string>): string {
@@ -32,7 +32,7 @@ export const run = (definition?: string) => JSON.stringify({ agent: 'a', model: 
 
 export const conforming = (): Record<string, string> => ({
   '20-learnings/retros/RT1.md': record('RT1'),
-  '20-learnings/research/R1.md': record('R1'),
+  '20-learnings/research/RS1.md': record('RS1'),
   '20-learnings/reviews/RV1.md': record('RV1'),
   '20-learnings/rehearsals/RH1/runs/261205-01/run.json': run('13-source/skill/evals/evals.json'),
   '13-source/skill/evals/evals.json': '{}',
