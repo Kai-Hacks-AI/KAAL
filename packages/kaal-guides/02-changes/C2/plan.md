@@ -62,14 +62,16 @@ Both Cases run `npm pack`, unpack the real tarball and inspect the unpacked file
 
 If the DO adds a layout check, a further Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
 
-## Dependencies
+## Blocks
 
-The DO starts once both of these are on main and their blocks are GREEN.
+The DO waits on two needs on suppliers, declared as blocks. Each block has a change Case beside it that reads the Observer report TESTS produces for the supplier's own Case. The need is met only when that report says GREEN, the execution succeeded and the report is complete. A missing guid, package or Observer, or a report that cannot be read, is UNKNOWN and never meets the need.
 
-- **PACKAGES package version identity** ([#3932](https://github.com/Kai-Hacks-AI/KAAL/pull/3932), merged on the C7 collector). GUIDES records the package identity PACKAGES supplies and derives none. The DO reads that identity from what PACKAGES builds and records it in each run.
-- **LEARNS rehearsal place** ([#3938](https://github.com/Kai-Hacks-AI/KAAL/pull/3938), open). It fixes `20-learnings/rehearsals/RH<n>/runs/<run>/run.json` and the `definition` pointer. If it settles a different layout, G2's target path and TC4 follow it in a narrow amendment before the DO.
+- [BLK1](blocks/BLK1-package-identity-delivered.md), checked by [TC5](blocks/BLK1-package-identity-delivered.case.test.mjs): PACKAGES delivers the package version identity (SemVer plus digest) that a build carries. PACKAGES #3932 establishes ownership only, not a delivered identity, and PACKAGES has confirmed no Case for it, so the guid is null and the need is open (UNKNOWN).
+- [BLK2](blocks/BLK2-learns-layout-delivered.md), checked by [TC6](blocks/BLK2-learns-layout-delivered.case.test.mjs): LEARNS delivers the rehearsal layout `20-learnings/rehearsals/RH<n>/runs/<run>/run.json` and the `definition` pointer. LEARNS #3938 is a PLAN and delivers no layout yet. TC6 reads the Observer report of its Cases TC1 (places) and TC3 (pointer), using the guids #3938 declares. The need stays open until LEARNS is on main and both are observed GREEN. If LEARNS settles a different layout, G2's target path and TC4 follow it in a narrow amendment.
 
-TC4 today checks that the Skill digest is consistent with the retained Skill content: equal content, equal digest, and different content, different digest. It does not recompute the digest, because how digests are calculated and represented is a CTO decision. Once that contract is settled, a narrow amendment strengthens TC4 to verify the recorded digest against the retained Skill content, and the DO waits for it.
+Both Cases are RED now: TC5 as UNKNOWN for want of a confirmed guid, and TC6 as UNKNOWN because `kaal-learns` has no package yet. The DO starts when both are GREEN on main, so it waits on those Cases, not on prose.
+
+TC4 today checks that the Skill digest is consistent with the retained Skill content: equal content, equal digest, and different content, different digest. It does not recompute the digest, because how digests are calculated and represented is a CTO decision. Once the CTO settles that contract, a narrow amendment strengthens TC4 to verify the recorded digest against the retained Skill content, and the DO waits for it.
 
 ## Scope
 
