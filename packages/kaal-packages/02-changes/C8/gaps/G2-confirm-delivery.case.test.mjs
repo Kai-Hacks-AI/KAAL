@@ -127,3 +127,38 @@ test('TC23 verifies CHG8/GAP2: staged Confirm reads the staged record of the des
   assert.notEqual(unreadable.status, 0, 'a staged record that cannot be read is never confirmed');
   assert.match(reportOf(unreadable), /\bUNKNOWN\b/);
 });
+
+test('TC23 verifies CHG8/GAP2: an unreadable dist-tag record is UNKNOWN while an observed absent or wrong tag and an established discrepancy are FAIL', async context => {
+  const fail = await exitOf('FAIL');
+  const unknown = await exitOf('UNKNOWN');
+  if (fail === undefined || unknown === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { destination, artifact, confirm } = delivered(context, 'confirm-unreadable-tags');
+  const tags = join(destination, 'dist-tags.json');
+  const correct = readFileSync(tags);
+
+  writeFileSync(tags, '{ not json');
+  const unreadable = confirm();
+  assert.equal(unreadable.status, unknown, 'a dist-tag record that cannot be read is unavailable evidence');
+  assert.match(reportOf(unreadable), /\bUNKNOWN\b/);
+  assert.doesNotMatch(reportOf(unreadable), /^confirmed|^unconfirmed/im);
+
+  rmSync(tags);
+  assert.equal(confirm().status, unknown, 'a missing dist-tag record is unavailable evidence');
+
+  writeFileSync(tags, JSON.stringify({}));
+  const absent = confirm();
+  assert.equal(absent.status, fail, 'a readable record without the tag is an observed absent tag');
+  assert.match(reportOf(absent), /dist-tag/i);
+
+  const path = join(destination, artifact);
+  const original = readFileSync(path);
+  const bytes = Buffer.from(original);
+  bytes[bytes.length - 1] ^= 1;
+  writeFileSync(path, bytes);
+  writeFileSync(tags, '{ not json');
+  const established = confirm();
+  assert.equal(established.status, fail, 'an independently established integrity discrepancy is FAIL even when the tag record is unreadable');
+  assert.match(reportOf(established), /integrity/i);
+  writeFileSync(path, original);
+  writeFileSync(tags, correct);
+});

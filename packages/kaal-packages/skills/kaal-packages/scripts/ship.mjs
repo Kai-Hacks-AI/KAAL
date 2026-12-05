@@ -168,14 +168,20 @@ async function verify(receiptPath, args) {
   let tags;
   try {
     tags = JSON.parse(readFileSync(tagsPath, 'utf8'));
+    if (!tags || typeof tags !== 'object' || Array.isArray(tags)) tags = undefined;
   } catch {
     tags = undefined;
   }
-  if (tags?.[distTag] !== receipt.version) {
-    discrepancies.push(`dist-tag: ${distTag} ${tags?.[distTag] === undefined ? 'is not set' : `points at ${tags[distTag]}`}, the receipt says ${receipt.version}`);
+  // An unreadable dist-tag record is unavailable evidence. Only a readable record that lacks the tag or points elsewhere
+  // is an observed discrepancy.
+  if (tags && tags[distTag] !== receipt.version) {
+    discrepancies.push(`dist-tag: ${distTag} ${tags[distTag] === undefined ? 'is not set' : `points at ${tags[distTag]}`}, the receipt says ${receipt.version}`);
   }
   if (discrepancies.length) {
     return unconfirmed(discrepancies);
+  }
+  if (!tags) {
+    return { outcome: 'UNKNOWN', detail: { report: 'UNKNOWN: the dist-tag record of the destination cannot be read' } };
   }
   return confirmed(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) at ${distTag}`);
 }
