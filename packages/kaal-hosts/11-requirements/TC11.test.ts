@@ -7,7 +7,11 @@ verifies: [0adf0dd6-3ebd-432e-81a1-7cc6f1501811]
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { exitCodeOf, isHelpRequest } from '@kaihacksai/kaal-shares';
-import { run } from './fixtures-tag/run.ts';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { declared, run } from './fixtures-tag/run.ts';
 
 for (const args of [['help'], ['--help'], ['-h'], ['github-app', 'check', '--help'], ['publisher', 'identity', 'help'], ['github-app', 'create-tag', '--help']]) {
   test(`TC11 verifies REQ6: \`kaal-hosts ${args.join(' ')}\` answers help with no result`, async () => {
@@ -19,12 +23,34 @@ for (const args of [['help'], ['--help'], ['-h'], ['github-app', 'check', '--hel
   });
 }
 
-test('TC11 verifies REQ6: every result is the contract result and its exit code is the one the contract gives it', async () => {
-  const finding = await run(['github-app', 'check', 'no-such-app']);
-  const misuse = await run(['no-such-command']);
-  for (const r of [finding, misuse]) {
+// Conformance is judged by the packaged `kaal-shares check`, independent of the exit-code mapping, which this Case never restates.
+function conforms(r: { status: number | null; stdout: string }): { status: number | null; result: any } {
+  const dir = mkdtempSync(join(tmpdir(), 'tc11-'));
+  const file = join(dir, 'result.json');
+  writeFileSync(file, r.stdout.trim().split('\n').pop() ?? '');
+  const out = spawnSync('kaal-shares', ['check', file, '--exit', String(r.status)], { encoding: 'utf8', env: { ...process.env, PATH: `${join(process.cwd(), 'node_modules', '.bin')}:${process.env.PATH}` } });
+  rmSync(dir, { recursive: true, force: true });
+  let result: any; try { result = JSON.parse(out.stdout.trim().split('\n').pop() ?? ''); } catch { /* unreadable */ }
+  return { status: out.status, result };
+}
+
+test('TC11 verifies REQ6: every result conforms to the SHARES contract, exit code included, as the SHARES check judges it', async () => {
+  const runs = [await run(['github-app', 'check', 'no-such-app']), await run(['no-such-command']), await run(['github-app', 'check', 'publisher', '--declarations', declared])];
+  for (const r of runs) {
     assert.ok(r.result, 'a result is printed');
-    assert.equal(r.status, exitCodeOf(r.result));
+    const c = conforms(r);
+    assert.equal(c.result?.outcome, 'PASS', `${JSON.stringify(c.result)} for ${r.stdout}`);
   }
-  assert.notEqual(finding.status, misuse.status, 'a finding and an execution problem are told apart');
+});
+
+test('TC11 verifies REQ6: an expected finding is a completed execution with an outcome, an execution error is an ERROR execution with none', async () => {
+  const finding = await run(['github-app', 'check', 'no-such-app']);
+  assert.equal(finding.result.execution, 'COMPLETED', 'a finding is not an execution error');
+  assert.ok(['FAIL', 'UNKNOWN'].includes(finding.result.outcome), 'a finding carries an evidence outcome');
+  assert.equal(finding.status, exitCodeOf(finding.result));
+  const misuse = await run(['no-such-command']);
+  assert.equal(misuse.result.execution, 'ERROR', 'misuse is an execution error');
+  assert.equal(misuse.result.outcome, undefined, 'an execution error carries no outcome');
+  assert.equal(misuse.status, exitCodeOf(misuse.result));
+  assert.notEqual(finding.result.execution, misuse.result.execution);
 });
