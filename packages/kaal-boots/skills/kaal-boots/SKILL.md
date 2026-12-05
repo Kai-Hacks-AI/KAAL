@@ -3,6 +3,10 @@ name: kaal-boots
 description: Install an Agent Skill shipped by an independently installed npm package and register it in the consumer's agent instructions.
 ---
 
+# Bootstrap a consumer
+
+To give a consumer the KAAL CASE standard, run from the consumer workspace `node node_modules/@kaihacksai/kaal-boots/dist/kaal.js init [--dir .kaal] [--instructions AGENTS.md]`. It writes the Capability, Agent, Skill and Exchange definitions under `.kaal/case/` and registers one link to `CASE.md` in the agent instructions. Repeating it changes nothing.
+
 # Install a Skill
 
 Confirm which package and Skill the consumer wants to install and which workspace paths it uses for Skills and agent instructions. From the consumer workspace, run:

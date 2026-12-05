@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const packageName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
@@ -99,15 +100,46 @@ function install(workspace: string, name: string | undefined, skill: string | un
   process.stdout.write(`${relative(workspace, skillFile)}\n`);
 }
 
+// The CASE standard ships beside dist/ in the package.
+const standard = fileURLToPath(new URL('../case/', import.meta.url));
+
+function init(workspace: string, values: Record<string, string | undefined>): void {
+  const target = workspacePath(workspace, `${values.dir ?? '.kaal'}/case`);
+  const instructions = workspacePath(workspace, values.instructions ?? 'AGENTS.md');
+  if (target === instructions || instructions.startsWith(target + sep) || target.startsWith(instructions + sep)) {
+    throw new Error('Choose agent instructions outside the delivered standard.');
+  }
+  mkdirSync(dirname(instructions), { recursive: true });
+  const lock = `${instructions}.kaal-install-lock`;
+  mkdirSync(lock);
+  try {
+    const current = lstatSync(instructions, { throwIfNoEntry: false }) ? readFileSync(instructions, 'utf8') : '';
+    if (lstatSync(target, { throwIfNoEntry: false })) {
+      if (!sameTree(standard, target)) throw new Error(`A different CASE standard already exists at ${relative(workspace, target)}.`);
+    } else {
+      deploy(standard, target);
+    }
+    const link = relative(dirname(instructions), join(target, 'CASE.md')).split(sep).join('/');
+    register(instructions, current, `- [KAAL CASE](<${link}>)`);
+  } finally {
+    rmdirSync(lock);
+  }
+  process.stdout.write(`${relative(workspace, join(target, 'CASE.md'))}\n`);
+}
+
 try {
   const { values, positionals: [command, name, skill, ...extra] } = parseArgs({
     allowPositionals: true,
-    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' } },
+    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' } },
   });
-  if (command !== 'install' || extra.length) {
-    throw new Error('Usage: kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
+  const workspace = realpathSync(process.cwd());
+  if (command === 'init' && !name && !extra.length) {
+    init(workspace, values);
+  } else if (command === 'install' && !extra.length) {
+    install(workspace, name, skill, values);
+  } else {
+    throw new Error('Usage: kaal init [--dir <directory>] [--instructions <file>]\n       kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
   }
-  install(realpathSync(process.cwd()), name, skill, values);
 } catch (error) {
   console.error((error as Error).message);
   process.exitCode = 1;

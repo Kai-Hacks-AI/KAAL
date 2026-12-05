@@ -18,6 +18,7 @@
   },
   "files": [
     "AGENTS.md",
+    "case/",
     "skills/",
     "dist/"
   ],

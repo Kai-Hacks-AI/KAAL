@@ -4,49 +4,18 @@ guid: 8e7f1e64-f4cd-4466-a794-1a83a5138a52
 verifies: [c5a4808e-baf6-47ce-91ee-791f5d191749]
 ---*/
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { buildBoots, install, pack, run } from './fixtures/boots-build.ts';
 
-const packageRoot = fileURLToPath(new URL('../', import.meta.url));
-const packagesRoot = fileURLToPath(new URL('../../kaal-packages/', import.meta.url));
 const fixture = fileURLToPath(new URL('./fixtures/skill-package/', import.meta.url));
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-
-function run(command: string, args: string[], cwd: string): string {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8', shell: command === 'npm.cmd' });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr || result.stdout);
-  return result.stdout.trim();
-}
-
-function pack(source: string, work: string): string {
-  const [info] = JSON.parse(run(npm, ['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], source));
-  return join(work, info.filename);
-}
 
 test('T1 verifies REQ1: an offline-installed BOOTS deploys a Skill and registers discovery once', context => {
-  // BOOTS ships what PACKAGES builds: install the PACKAGES tool from its tarball, then Pick and Pack through its CLI.
-  const work = mkdtempSync(join(tmpdir(), 'kaal-boots-case-'));
-  context.after(() => rmSync(work, { recursive: true, force: true }));
-  const packagesSource = join(work, 'packages-source');
-  cpSync(packagesRoot, packagesSource, { recursive: true, filter: (path: string) => basename(path) !== 'node_modules' });
-  run(npm, ['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], packagesSource);
-  const toolTarball = pack(packagesSource, work);
-  const tool = join(work, 'tool');
-  mkdirSync(tool);
-  run(npm, ['install', '--offline', '--ignore-scripts', '--no-save', '--package-lock=false', '--cache', join(work, 'tool-cache'), toolTarball], tool);
-  const cli = join(tool, 'node_modules', '@kaihacksai', 'kaal-packages', 'skills', 'kaal-packages', 'scripts', 'kaal-packages.mjs');
-  const picked = JSON.parse(run(process.execPath, [cli, 'pick', packageRoot], work));
-  context.after(() => rmSync(dirname(picked.handoff), { recursive: true, force: true }));
-  const packed = JSON.parse(run(process.execPath, [cli, 'pack', picked.handoff, '--tool-tarball', toolTarball], work));
-  const archives = [packed.tarball, pack(fixture, work)];
+  const { work, tarball } = buildBoots(context);
   const consumer = join(work, 'consumer');
-  mkdirSync(consumer);
-  run(npm, ['install', '--offline', '--ignore-scripts', '--no-save', '--package-lock=false', '--cache', join(work, 'cache'), ...archives], consumer);
+  install(consumer, work, [tarball, pack(fixture, work)]);
   const installedFixture = join(consumer, 'node_modules', '@boots-fixture', 'workspace-greeting');
   const installedManifest = JSON.parse(readFileSync(join(installedFixture, 'package.json'), 'utf8'));
   assert.equal(installedManifest.bin, undefined);
