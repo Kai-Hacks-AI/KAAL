@@ -8,6 +8,6 @@ verifies: [77bb9b87-5190-409b-af12-23150ec9db40]
 import { test } from 'node:test';
 import { assertSupplierCaseGreen } from './support.ts';
 
-test('B6: the supplier installs a Skill from the path its build ships it at', () => {
+test('B6: the supplier installs a package into .kaal and places its Skill at the agent location', () => {
   assertSupplierCaseGreen('kaal-boots', null, 'installing a built Skill');
 });
