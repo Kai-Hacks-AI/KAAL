@@ -56,7 +56,8 @@ const created = (ref: string, objectSha: string) => ({ 'POST /repos/o/r/git/refs
 for (const [why, respond, status, code] of [
   ['a different ref than asked for', created('refs/tags/other', sha), 1, 'tag-response-mismatch'],
   ['a different commit than asked for', created(`refs/tags/${tag}`, 'f'.repeat(40)), 1, 'tag-response-mismatch'],
-  ['an answer without a ref', { 'POST /repos/o/r/git/refs': { status: 201, json: {} } }, 1, 'tag-response-mismatch'],
+  ['a success answer that names no ref and no commit', { 'POST /repos/o/r/git/refs': { status: 201, json: {} } }, 2, 'tag-response-malformed'],
+  ['a success answer that names a ref but no commit', { 'POST /repos/o/r/git/refs': { status: 201, json: { ref: `refs/tags/${tag}` } } }, 2, 'tag-response-malformed'],
   ['a refusal GitHub establishes', { 'POST /repos/o/r/git/refs': { status: 422, json: { message: 'Reference already exists' } } }, 1, 'tag-refused'],
   ['a write that GitHub answers with a server error', { 'POST /repos/o/r/git/refs': { status: 500 } }, 2, 'tag-write-unconfirmed'],
 ] as const) {

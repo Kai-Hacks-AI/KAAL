@@ -122,7 +122,10 @@ export async function createReleaseTag(input: CreateTagInput): Promise<Done> {
     catch (e) { if (e instanceof Unreachable) return unconfirmed(); throw e; }
     if (created.status === 201) {
       // Reported as created only when GitHub returns the very ref and commit that were asked for.
-      if (created.json?.ref !== ref || created.json?.object?.sha !== input.sha) return refuse('tag-response-mismatch', 'GitHub answered with another ref or commit than the one asked for, so no creation is reported');
+      const answeredRef = created.json?.ref, answeredSha = created.json?.object?.sha;
+      // A success answer that does not name a ref and a commit cannot be checked: it is malformed, so the outcome is UNKNOWN. Only an answer that names another ref or commit is an observed mismatch.
+      if (typeof answeredRef !== 'string' || typeof answeredSha !== 'string') return refuse('tag-response-malformed', 'GitHub answered success without naming the ref and the commit, so the creation cannot be verified and the tag may exist', 'UNKNOWN');
+      if (answeredRef !== ref || answeredSha !== input.sha) return refuse('tag-response-mismatch', 'GitHub answered with another ref or commit than the one asked for, so no creation is reported');
       return { outcome: 'PASS', diagnostics: [], detail: { tag: input.tag, sha: input.sha, repo: input.repo, created: true } };
     }
     if ([401, 403, 409, 422].includes(created.status)) return refuse('tag-refused', `GitHub refused to create the tag (${created.status})`);
