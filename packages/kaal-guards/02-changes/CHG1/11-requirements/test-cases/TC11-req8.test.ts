@@ -31,6 +31,11 @@ test('mixed outcomes are aggregated without losing UNKNOWN or failed executions'
   assert.equal(noFail.result.outcome, 'UNKNOWN');
   assert.equal(noFail.status, c.UNKNOWN);
 
+  const withJudgement = run({ ...safeguards([pass]), 'j/guards.json': declare('j', exit(c.PASS), 'promotion', 'judgement') });
+  assert.equal(withJudgement.result.outcome, 'PASS');
+  assert.equal(withJudgement.report.counts.judged, 1);
+  assert.equal(withJudgement.report.safeguards.find((s: any) => s.name === 'j').status, 'judged');
+
   const onlyFailed = run(safeguards([pass, failed]));
   assert.equal(onlyFailed.result.outcome, 'UNKNOWN');
   assert.notEqual(onlyFailed.status, c.PASS);

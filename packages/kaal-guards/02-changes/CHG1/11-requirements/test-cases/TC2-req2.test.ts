@@ -3,7 +3,7 @@ id: TC2
 guid: 70f4c7c2-674a-4662-9506-ed68d2987fad
 verifies: [50a5b436-219f-4d81-8a61-219ebe339a91]
 ---*/
-// Pass criterion: The result is one kaal-shares/result@1 line; the failing safeguard's exit code and output appear unchanged in detail, JSON output is carried as found, and the exit code is the SHARES code for FAIL; UNKNOWN and an undefined exit code give the SHARES UNKNOWN, never FAIL or PASS; a failed execution gives the SHARES execution-failed code.
+// Pass criterion: A completed judgement is judged and never PASS, a declaration without a kind is UNKNOWN; the result is one kaal-shares/result@1 line; the failing safeguard's exit code and output appear unchanged in detail, JSON output is carried as found, and the exit code is the SHARES code for FAIL; UNKNOWN and an undefined exit code give the SHARES UNKNOWN, never FAIL or PASS; a failed execution gives the SHARES execution-failed code.
 // Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -51,4 +51,18 @@ test('the SHARES envelope is the last stdout line and a failed execution exits a
   assert.ok(gone.result, 'a result is printed');
   assert.equal(gone.result.execution, 'failed');
   assert.equal(gone.status, FAILED);
+});
+
+test('a completed judgement is never a PASS and a missing kind is invalid', async () => {
+  const { PASS, UNKNOWN } = await codes();
+  const only = run({ 'j/guards.json': declare('j', exit(0), 'promotion', 'judgement') });
+  assert.ok(only.report, 'a report is printed');
+  assert.equal(only.report.safeguards[0].status, 'judged');
+  assert.equal(only.result.outcome, 'UNKNOWN');
+  assert.equal(only.status, UNKNOWN);
+  assert.notEqual(only.status, PASS);
+  const noKind = run({ 'g/guards.json': declare('g', exit(0), 'promotion', undefined) });
+  assert.ok(noKind.result, 'a result is printed');
+  assert.equal(noKind.result.outcome, 'UNKNOWN');
+  assert.equal(noKind.status, UNKNOWN);
 });

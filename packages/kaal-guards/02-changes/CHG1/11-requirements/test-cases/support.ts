@@ -14,14 +14,14 @@ export function bin(): string | undefined {
 }
 
 // Placeholder shape, fixed by the DO inside the behavior the requirements state:
-// guards.json = { "safeguards": [ { "subject", "name", "command" } ] };
+// guards.json = { "safeguards": [ { "subject", "name", "command", "kind": "deterministic" | "judgement" } ] };
 // result.detail = { subject, subjects: [ subject ],
 //            safeguards: [ { folder, name, command, ran, exitCode, stdout, stderr, output? } ],
 //            skipped: [ folder ], unknown?: reason }
 // GUARDS prints one `kaal-shares/result@1` as the last stdout line and exits with the SHARES exit code for it.
 // Its own report travels in `detail`. Cases take every code from SHARES; none is defined here.
-export function declare(name: string, command: string, subject = 'promotion') {
-  return JSON.stringify({ safeguards: [{ subject, name, command }] });
+export function declare(name: string, command: string, subject = 'promotion', kind: string | undefined = 'deterministic') {
+  return JSON.stringify({ safeguards: [{ subject, name, command, ...(kind ? { kind } : {}) }] });
 }
 
 export function run(files: Record<string, string>, subject = 'promotion', env: Record<string, string> = {}, root?: string): { status: number | null; result: any; report: any; dir: string } {
