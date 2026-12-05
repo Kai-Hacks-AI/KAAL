@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const packageName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function workspacePath(workspace, value) {
+function workspacePath(workspace: string, value: string | undefined): string {
   const parts = value?.split('/') ?? [];
-  if (!parts.length || parts.some(part => !part || ['.', '..', 'node_modules', '.git'].includes(part) || /[<>:\\%#?\u0000-\u001f]/.test(part))) {
+  if (!parts.length || parts.some((part: string) => !part || ['.', '..', 'node_modules', '.git'].includes(part) || /[<>:\\%#?\u0000-\u001f]/.test(part))) {
     throw new Error('Choose a workspace-relative deployment directory and instructions file.');
   }
   let path = workspace;
@@ -21,7 +22,7 @@ function workspacePath(workspace, value) {
   return path;
 }
 
-function sameTree(source, target) {
+function sameTree(source: string, target: string): boolean {
   const sourceStat = lstatSync(source);
   const targetStat = lstatSync(target, { throwIfNoEntry: false });
   if (sourceStat.isFile() && targetStat?.isFile()) {
@@ -29,17 +30,17 @@ function sameTree(source, target) {
   }
   if (!sourceStat.isDirectory() || !targetStat?.isDirectory()) return false;
   const entries = readdirSync(source);
-  return entries.length === readdirSync(target).length && entries.every(entry => sameTree(join(source, entry), join(target, entry)));
+  return entries.length === readdirSync(target).length && entries.every((entry: string) => sameTree(join(source, entry), join(target, entry)));
 }
 
-function deploy(source, target) {
+function deploy(source: string, target: string): void {
   mkdirSync(dirname(target), { recursive: true });
   const temporary = mkdtempSync(join(dirname(target), '.kaal-install-'));
   const staged = join(temporary, 'skill');
   try {
     cpSync(source, staged, {
       recursive: true,
-      filter(path) {
+      filter(path: string) {
         const stat = lstatSync(path);
         if (!stat.isFile() && !stat.isDirectory()) throw new Error(`Unsupported Skill entry: ${path}`);
         return true;
@@ -51,7 +52,7 @@ function deploy(source, target) {
   }
 }
 
-function register(instructions, current, entry) {
+function register(instructions: string, current: string, entry: string): void {
   if (current.split(/\r?\n/).includes(entry)) return;
   const eol = current.includes('\r\n') ? '\r\n' : '\n';
   const separator = current && !current.endsWith(eol + eol) ? (current.endsWith(eol) ? eol : eol + eol) : '';
@@ -67,8 +68,8 @@ function register(instructions, current, entry) {
   }
 }
 
-function install(workspace, name, skill, values) {
-  if (!packageName.test(name ?? '') || !skillName.test(skill ?? '') || skill.length > 64) {
+function install(workspace: string, name: string | undefined, skill: string | undefined, values: Record<string, string | undefined>): void {
+  if (!name || !skill || !packageName.test(name) || !skillName.test(skill) || skill.length > 64) {
     throw new Error('Provide an installed npm package name and an Agent Skill name.');
   }
   const target = workspacePath(workspace, `${values['skills-dir'] ?? ''}/${skill}`);
@@ -99,16 +100,47 @@ function install(workspace, name, skill, values) {
   process.stdout.write(`${relative(workspace, skillFile)}\n`);
 }
 
+// The CASE standard ships beside dist/ in the package.
+const standard = fileURLToPath(new URL('../case/', import.meta.url));
+
+function init(workspace: string, values: Record<string, string | undefined>): void {
+  const target = workspacePath(workspace, `${values.dir ?? '.kaal'}/case`);
+  const instructions = workspacePath(workspace, values.instructions ?? 'AGENTS.md');
+  if (target === instructions || instructions.startsWith(target + sep) || target.startsWith(instructions + sep)) {
+    throw new Error('Choose agent instructions outside the delivered standard.');
+  }
+  mkdirSync(dirname(instructions), { recursive: true });
+  const lock = `${instructions}.kaal-install-lock`;
+  mkdirSync(lock);
+  try {
+    const current = lstatSync(instructions, { throwIfNoEntry: false }) ? readFileSync(instructions, 'utf8') : '';
+    if (lstatSync(target, { throwIfNoEntry: false })) {
+      if (!sameTree(standard, target)) throw new Error(`A different CASE standard already exists at ${relative(workspace, target)}.`);
+    } else {
+      deploy(standard, target);
+    }
+    const link = relative(dirname(instructions), join(target, 'CASE.md')).split(sep).join('/');
+    register(instructions, current, `- [KAAL CASE](<${link}>)`);
+  } finally {
+    rmdirSync(lock);
+  }
+  process.stdout.write(`${relative(workspace, join(target, 'CASE.md'))}\n`);
+}
+
 try {
   const { values, positionals: [command, name, skill, ...extra] } = parseArgs({
     allowPositionals: true,
-    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' } },
+    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' } },
   });
-  if (command !== 'install' || extra.length) {
-    throw new Error('Usage: kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
+  const workspace = realpathSync(process.cwd());
+  if (command === 'init' && !name && !extra.length) {
+    init(workspace, values);
+  } else if (command === 'install' && !extra.length) {
+    install(workspace, name, skill, values);
+  } else {
+    throw new Error('Usage: kaal init [--dir <directory>] [--instructions <file>]\n       kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
   }
-  install(realpathSync(process.cwd()), name, skill, values);
 } catch (error) {
-  console.error(error.message);
+  console.error((error as Error).message);
   process.exitCode = 1;
 }
