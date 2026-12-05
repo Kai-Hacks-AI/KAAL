@@ -8,6 +8,6 @@ targets: [1964bc4d-e5ec-46d2-aec1-f0ca73407e21]
 
 **Targets:** REQ1
 
-**Current (main):** The legacy Controls occupy `packages/kaal-controls`; there is no snapshot, no `.old` folder and no retired register.
+**Current (main):** The legacy Controls, the placement lane and the two release-management Cases are all in place; there is no snapshot, no `.old` folder, and the workspace and lock still carry the legacy package.
 
-**Target:** A snapshot of the legacy tree is recorded in `snapshot.json`: the commit, an annotated tag name, the tree id and a SHA-256 digest of every legacy file.
+**Target:** A snapshot of the retirement scope is recorded in `snapshot.json`: the commit, an annotated tag name, the tree id and a SHA-256 digest of every file in scope (the legacy package, `engineering/placement` and the two release-management Cases).
