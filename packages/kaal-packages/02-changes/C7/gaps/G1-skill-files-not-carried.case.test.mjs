@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { setup, skillFiles, skillTarget } from '../../../11-requirements/test-cases/fixtures/pick-pack.mjs';
+import { setup, skillFiles, skillTarget } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 test('TC12 verifies C7-G1: the receipt lists the Skill under skills/<name>/ with the script compiled beside it', context => {
   const { work, command } = setup(context);
