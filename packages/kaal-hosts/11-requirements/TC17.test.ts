@@ -6,6 +6,9 @@ verifies: [14da22ee-0498-4785-a706-072c81357ad1]
 // REQ8, through the public command only. The same Case runs on every OS and decides nothing by platform: it checks the shape of what HOSTS reports, not which facts hold where.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -24,19 +27,44 @@ test('TC17 verifies REQ8: every fact is reported as holding, not holding or unkn
   }
 });
 
-test('TC17 verifies REQ8: the first fact is special-entries', () => {
-  assert.ok(host().result.detail.facts.some((f: { fact: string }) => f.fact === 'special-entries'));
+test('TC17 verifies REQ8: special-entries names both a FIFO and a socket, each with its own state and evidence', () => {
+  const fact = host().result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+  assert.ok(fact, 'special-entries is reported');
+  for (const part of ['fifo', 'socket']) {
+    assert.ok(['holds', 'does-not-hold', 'unknown'].includes(fact[part]?.state), `${part} has a state`);
+    assert.ok(typeof fact[part]?.evidence === 'string' && fact[part].evidence !== '', `${part} says how it was established`);
+  }
+  const states = [fact.fifo.state, fact.socket.state];
+  const expected = states.every((s) => s === 'holds') ? 'holds' : states.includes('does-not-hold') ? 'does-not-hold' : 'unknown';
+  assert.equal(fact.state, expected, 'the fact is the combination of both parts: a half-established fact is unknown');
 });
 
-test('TC17 verifies REQ8: a fact that holds can be used, so the report is established by trial and matches reality', async () => {
-  const { mkdtempSync, rmSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
-  const { join } = await import('node:path');
+// The Case tries the same two things itself. A trial it cannot carry out is inconclusive: the Case is then UNKNOWN (skipped), never a pass and never a failure.
+type Trial = 'holds' | 'does-not-hold' | 'inconclusive';
+async function trySocket(dir: string): Promise<Trial> {
   const { createServer } = await import('node:net');
-  const fact = host().result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+  return new Promise((ok) => {
+    const s = createServer();
+    s.on('error', (e: NodeJS.ErrnoException) => ok(['EADDRINUSE', 'ENAMETOOLONG', 'EMFILE', 'ENOSPC', 'ENOMEM'].includes(e.code ?? '') ? 'inconclusive' : 'does-not-hold'));
+    s.listen(join(dir, 's.sock'), () => s.close(() => ok('holds')));
+  });
+}
+function tryFifo(dir: string): Trial {
+  const r = spawnSync('mkfifo', [join(dir, 'f')], { encoding: 'utf8' });
+  if (r.error) return 'inconclusive';
+  if (r.status === 0) return statSync(join(dir, 'f')).isFIFO() ? 'holds' : 'inconclusive';
+  return r.stderr ? 'does-not-hold' : 'inconclusive';
+}
+
+test('TC17 verifies REQ8: each part of special-entries agrees with trying it here, and an inconclusive trial is UNKNOWN, never a pass', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'tc17-'));
   try {
-    const works = await new Promise<boolean>((ok) => { const s = createServer(); s.on('error', () => ok(false)); s.listen(join(dir, 's.sock'), () => s.close(() => ok(true))); });
-    assert.equal(fact.state, works ? 'holds' : 'does-not-hold', 'the report agrees with trying it here');
+    const fact = host().result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+    const trials: [string, Trial][] = [['socket', await trySocket(dir)], ['fifo', tryFifo(dir)]];
+    for (const [part, trial] of trials) {
+      if (trial === 'inconclusive') continue;
+      assert.equal(fact[part].state, trial === 'holds' ? 'holds' : 'does-not-hold', `${part}: HOSTS must not report unknown or the opposite where the trial is conclusive`);
+    }
+    if (trials.some(([, trial]) => trial === 'inconclusive')) t.skip('UNKNOWN: a trial of this Case was inconclusive on this host');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
