@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { approve } from '../../../11-requirements/fixtures/destination.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 // The Pack receipt is Ship's only input about the artifact. Ship never repacks: the receipt names the tarball Pack verified.
@@ -85,18 +86,26 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
   assert.deepEqual(readdirSync(destination), [], 'a modified artifact is never delivered');
 });
 
-test('TC22 verifies CHG8/GAP1: Ship delivers exactly the Pack bytes once and refuses to overwrite an existing version', context => {
-  const { receipt, destination, authorize, ship } = packed(context, 'ship-delivered');
-  const delivered = ship(authorize());
-  assert.equal(delivered.status, 0, delivered.stderr);
-  const tarballs = readdirSync(destination).filter(name => name.endsWith('.tgz'));
+test('TC22 verifies CHG8/GAP1: Ship stages exactly the Pack bytes once, publishes nothing and refuses to overwrite', context => {
+  const { receipt, destination, authorize, ship } = packed(context, 'ship-staged');
+  const staged = ship(authorize());
+  assert.equal(staged.status, 0, staged.stderr);
+  assert.deepEqual(readdirSync(destination), ['staging'], 'Ship publishes nothing: no artifact and no dist-tag outside staging');
+  const tarballs = readdirSync(join(destination, 'staging')).filter(name => name.endsWith('.tgz'));
   assert.equal(tarballs.length, 1);
-  const bytes = readFileSync(join(destination, tarballs[0]));
-  assert.deepEqual(bytes, readFileSync(receipt.tarball), 'the destination holds exactly the Pack bytes');
-  assert.equal(JSON.parse(readFileSync(join(destination, 'dist-tags.json'), 'utf8')).next, receipt.version, 'the dist-tag points at the delivered version');
+  const bytes = readFileSync(join(destination, 'staging', tarballs[0]));
+  assert.deepEqual(bytes, readFileSync(receipt.tarball), 'staging holds exactly the Pack bytes');
+  const record = JSON.parse(readFileSync(join(destination, 'staging', 'staged.json'), 'utf8'));
+  assert.equal(record.version, receipt.version);
+  assert.equal(record.distTag, 'next', 'the staged record is bound to the authorized dist-tag');
 
   const again = ship(authorize());
-  assert.notEqual(again.status, 0, 'a second delivery of the same version is refused');
+  assert.notEqual(again.status, 0, 'a second staging of the same version is refused');
   assert.match(again.stderr, /exists|already/i);
-  assert.deepEqual(readFileSync(join(destination, tarballs[0])), bytes, 'the delivered bytes are untouched');
+  assert.deepEqual(readFileSync(join(destination, 'staging', tarballs[0])), bytes, 'the staged bytes are untouched');
+
+  approve(destination);
+  const published = ship(authorize());
+  assert.notEqual(published.status, 0, 'a published version is refused too');
+  assert.match(published.stderr, /exists|already/i);
 });

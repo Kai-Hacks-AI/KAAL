@@ -7,10 +7,11 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { approve } from '../../../11-requirements/fixtures/destination.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 // Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
-function delivered(context, folder) {
+function delivered(context, folder, approved = true) {
   const { work, toolTarball, command, pick } = setup(context);
   const picked = pick(folder);
   const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
@@ -26,6 +27,7 @@ function delivered(context, folder) {
   writeFileSync(protection, JSON.stringify({ destination, protection: 'no-overwrite', verified: true }));
   const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
   assert.equal(shipped.status, 0, shipped.stderr);
+  if (approved) approve(destination);
   rmSync(receipt.tarball);
   const confirm = (where = destination) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next');
   const [artifact] = readdirSync(destination).filter(name => name.endsWith('.tgz'));
@@ -75,4 +77,18 @@ test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never conf
   assert.notEqual(unknown.status, 0);
   assert.match(unknown.stdout + unknown.stderr, /\bUNKNOWN\b/);
   assert.doesNotMatch(unknown.stdout, /^confirmed/im);
+});
+
+test('TC23 verifies CHG8/GAP2: a staged package awaiting approval is UNKNOWN, and Confirm never approves it', context => {
+  const { destination, confirm } = delivered(context, 'confirm-awaiting', false);
+  const waiting = confirm();
+  assert.notEqual(waiting.status, 0);
+  assert.equal(waiting.status, 3, 'UNKNOWN has its own status, it is not a tool failure or a discrepancy');
+  assert.match(waiting.stdout, /\bUNKNOWN\b.*approval/i);
+  assert.doesNotMatch(waiting.stdout, /^confirmed/im);
+  assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
+  approve(destination);
+  const confirmed = confirm();
+  assert.equal(confirmed.status, 0, confirmed.stderr);
+  assert.match(confirmed.stdout, /^confirmed/im);
 });
