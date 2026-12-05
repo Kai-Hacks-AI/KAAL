@@ -12,7 +12,7 @@ import { install, output, run, setup } from './test-cases/fixtures/pick-pack.mjs
 function fixture(work, folder, version, body) {
   const source = join(work, folder);
   mkdirSync(source);
-  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: '@kaihacksai/identity-fixture', ...(version && { version }), license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ name: '@kaihacksai/identity-fixture', ...(version !== undefined && { version }), license: 'MIT', bin: { 'identity-fixture': 'index.js' }, files: ['index.js'] }));
   writeFileSync(join(source, 'README.md'), '# Fixture\n');
   writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
   writeFileSync(join(source, 'index.js'), `#!/usr/bin/env node\nconsole.log(${JSON.stringify(body)});\n`, { mode: 0o755 });
