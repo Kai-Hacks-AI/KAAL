@@ -91,13 +91,11 @@ export function problemsOf(value: unknown): string[] {
   if (typeof r.tool !== 'string' || r.tool === '') out.push('tool is missing');
   if (r.kind !== 'deterministic' && r.kind !== 'judgement') out.push('kind is neither deterministic nor judgement');
   if (r.execution !== 'COMPLETED' && r.execution !== 'ERROR') out.push('execution is neither COMPLETED nor ERROR');
-  if (r.kind === 'deterministic' && r.execution === 'COMPLETED' && !OUTCOMES.includes(String(r.outcome))) out.push('a completed deterministic result needs outcome PASS, FAIL or UNKNOWN');
+  if (r.kind === 'deterministic' && r.execution === 'COMPLETED' && (typeof r.outcome !== 'string' || !OUTCOMES.includes(r.outcome))) out.push('a completed deterministic result needs outcome PASS, FAIL or UNKNOWN');
   if ((r.execution === 'ERROR' || r.kind === 'judgement') && 'outcome' in r) out.push('an ERROR execution or a judgement carries no outcome');
   if (r.kind === 'judgement' && r.execution === 'COMPLETED' && (typeof r.conclusion !== 'string' || r.conclusion === '')) out.push('a completed judgement needs a non-empty conclusion');
-  if ('diagnostics' in r) {
-    const d = r.diagnostics;
-    if (!Array.isArray(d) || d.some((x) => !x || typeof (x as Diagnostic).code !== 'string' || typeof (x as Diagnostic).message !== 'string')) out.push('diagnostics must be a list of {code, message}');
-  }
+  const d = r.diagnostics;
+  if (!Array.isArray(d) || d.some((x) => !x || typeof (x as Diagnostic).code !== 'string' || typeof (x as Diagnostic).message !== 'string')) out.push('diagnostics is required and must be a list of {code, message}');
   return out;
 }
 
