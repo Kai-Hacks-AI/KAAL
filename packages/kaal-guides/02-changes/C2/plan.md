@@ -2,11 +2,11 @@
 
 ## Intent
 
-State LASER, the Owner's convention for organizing a portable Agent Skill across KAAL, on top of the Agent Skills specification and not as a competitor to it. GUIDES owns the convention and its alignment with the official evaluation conventions. PACKAGES owns the distribution layout, BOOTS installs and places a Skill without restructuring it, and TESTS verifies capability requirements through Cases, which are distinct from Skill evaluations.
+State LASER (Let Agent Skills Execute Reliably), the Owner's convention for organizing a portable Agent Skill across KAAL, on top of the Agent Skills specification and not as a competitor to it. GUIDES owns the convention and its alignment with the official evaluation conventions. PACKAGES owns the distribution layout, BOOTS installs and places a Skill without restructuring it, and TESTS verifies capability requirements through Cases, which are distinct from Skill evaluations.
 
 ## The convention
 
-`SKILL.md` stays the one mandatory entry point. LASER names the optional folders a Skill creates by need:
+LASER stands for Let Agent Skills Execute Reliably, one letter per folder below. `SKILL.md` stays the one mandatory entry point. LASER names the optional folders a Skill creates by need:
 
 | | Folder | Holds |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ No folder is mandatory and no empty folder is required. KAAL keeps no whitelist,
 | --- | --- | --- |
 | [G1](gaps/G1-evals-not-shipped.md) | The GUIDES Skill keeps `evals/evals.json` and `evals/files/` in source only. Its package `files` list omits them and its evaluation guide says eval cases and fixtures stay in source. | The shipped Skill carries `evals/evals.json` and the files it names. Run evidence stays outside it. The guide states LASER and the evaluation conventions below. |
 
-New requirement [REQ2](../../11-requirements/req2.md) carries the convention. [T2](../../11-requirements/test-cases/T2-skill-carries-evals-not-results.test.mjs) verifies it on the packed GUIDES Skill, and fails now because the tarball lacks `evals/`.
+New requirement [REQ2](../../11-requirements/req2.md) carries the convention. The enduring Case [TC2](../../11-requirements/TC2-skill-carries-evals-not-results.test.mjs) verifies REQ2, and the change Case [TC3](gaps/G1-evals-not-shipped.case.test.mjs) verifies G1. Both are executable and RED now, because the tarball lacks `evals/`.
 
 ## Alignment with the official evaluation conventions
 
@@ -43,8 +43,13 @@ GUIDES does not duplicate those Cases. It owns the criterion in REQ2 and T2.
 
 ## Test Case
 
-T2 reads only the packed result (`npm pack`, no install). It passes when the tarball holds the Skill's `evals/evals.json` and every file that definition names, and holds no run record, grading, timing or benchmark file inside any shipped Skill. It fails now on the missing `evals/evals.json`. If the DO adds a layout check, a Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
+Both Cases run `npm pack`, unpack the real tarball and inspect the unpacked files. Neither installs the package or reads the other.
+
+- TC2 (REQ2) passes when every Skill in the artifact whose source defines evals ships `evals/evals.json` and every file it names, and when the artifact holds nothing from the recorded rehearsal evidence. That evidence is the actual files under `20-learning/rehearsal`, compared by path and by content. A run's own copy of the evaluated Skill is not counted as evidence, because it may legitimately equal a shipped file. No file name is blacklisted, so a legitimate fixture that happens to be called `run.json` is not refused.
+- TC3 (G1) passes when the unpacked GUIDES Skill holds `evals/evals.json` and every file it names, byte for byte equal to the source. It fails now because the tarball has no `evals/`.
+
+If the DO adds a layout check, a further Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
 
 ## Scope
 
-PLAN only. It adds no layout check, no mandatory folder and no empty folder, and it changes no package, version or publication. rc.0 promotion scope stays as it is, and LASER belongs to later Changes. The DO ships `evals/` in the GUIDES package, updates the guide and its evaluation reference, and turns T2 GREEN.
+PLAN only. It adds no layout check, no mandatory folder and no empty folder, and it changes no package, version or publication. rc.0 promotion scope stays as it is, and LASER belongs to later Changes. The DO ships `evals/` in the GUIDES package, updates the guide and its evaluation reference, and turns TC2 and TC3 GREEN.
