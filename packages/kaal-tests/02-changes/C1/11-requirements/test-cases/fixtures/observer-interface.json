@@ -1,0 +1,7 @@
+{
+  "declaredBy": "kaal-plans, as stated in its architecture (Observer role), PR 3810",
+  "note": "A copy of the shape a consumer declares. kaal-tests imports nothing from the consumer; this fixture is the only link.",
+  "shape": { "cases": { "<case guid>": "GREEN | RED | UNKNOWN" } },
+  "outcomes": ["GREEN", "RED", "UNKNOWN"],
+  "missingOrCrashedIs": "UNKNOWN"
+}
