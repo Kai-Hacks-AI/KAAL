@@ -1,5 +1,5 @@
 /*---
-id: T7
+id: TC7
 guid: bb30f41f-9cf2-45e2-9523-c481e7142440
 verifies: [ecaa91bb-72e2-4fc9-a7b5-b99a1e845da2]
 ---*/
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { json, output, setup } from './fixtures/pick-pack.mjs';
 
-test('T7 verifies REQ6: Pack accepts a legacy content receipt', context => {
+test('TC7 verifies REQ6: Pack accepts a legacy content receipt', context => {
   const { command, toolTarball, pick } = setup(context);
   const modern = pick('modern');
   const legacy = pick('legacy');
