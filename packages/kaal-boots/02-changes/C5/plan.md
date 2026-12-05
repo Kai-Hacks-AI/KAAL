@@ -36,3 +36,11 @@ PLAN only: REQ5, REQ6 and their RED Cases (TC5 to TC7), which fail now because `
 ## Placement
 
 C5 and its RED Cases stay outside the rc.0 promotion. The PR is held, not merged, until the BOOTS promotion has merged, and then it is retargeted so that it does not enter that promotion.
+
+## Blocks
+
+- [blocks/](blocks/): B1 package identity supplied, a dumb need (id, guid, need, role) with its change-only Case beside it. The Case verifies the block and is the evidence. It stays RED until PACKAGES confirms its identity Case; its metadata contract is the CTO's decision.
+
+## Status: BLOCKED
+
+The DO does not start while B1's Case is RED. The block holds no status: it is open while its Case (`verifies: [block guid]`) is RED, derived from the Case's outcome. No solution and no owner is named. TC5's provisional `kaalIdentity.digest` fixture changes when the contract is decided.
