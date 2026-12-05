@@ -22,4 +22,17 @@ export function cli(args: string[], cwd: string, env: Record<string, string> = {
   const r = spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: e, cwd });
   try { return JSON.parse(r.stdout); } catch { return undefined; }
 }
+/**
+ * Whether a result conforms to the SHARES contract, asked of SHARES itself (`kaal-shares check <result.json>`), never restated here.
+ * undefined = UNKNOWN: SHARES is not installed, so the caller skips. The bin path is a placeholder until the SHARES DO fixes it (amendment #4006).
+ */
+export function conformsToShares(result: unknown, cwd: string): boolean | undefined {
+  const sharesBin = join(pkg, 'node_modules', '@kaihacksai', 'kaal-shares', 'dist', 'kaal-shares.js');
+  if (!existsSync(sharesBin)) return undefined;
+  const file = join(cwd, 'result.json');
+  writeFileSync(file, JSON.stringify(result));
+  const e = { ...process.env } as Record<string, string | undefined>;
+  delete e.NODE_TEST_CONTEXT;
+  return spawnSync(process.execPath, [sharesBin, 'check', file], { encoding: 'utf8', env: e, cwd }).status === 0;
+}
 export { readFileSync };
