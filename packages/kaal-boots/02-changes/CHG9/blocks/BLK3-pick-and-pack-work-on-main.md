@@ -11,6 +11,8 @@ guid: a09d99d6-801d-4c95-8dd0-b66712684239
 
 **Role:** PACKAGES
 
+**Kind:** product
+
 **Blocks:** CHG9
 
 **Evidence today:** PACKAGES TC8 `6613a3c0-5e43-45cd-bcc3-b84180b6dac5` (Pick), TC2 `1b38d485-293b-4a9c-9e02-ae21ea1ba3b8` (Pack), TC20 `db04a36c-c43d-4195-a411-e3be309861c2` (identity) exist. Today Pick fails on main for packages that bundle a `file:` dependency, which the PACKAGES thread has been told.

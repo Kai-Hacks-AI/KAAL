@@ -11,6 +11,8 @@ guid: ca15b840-4630-4c7e-81f5-71be579e9ca7
 
 **Role:** Engineering
 
+**Kind:** product
+
 **Blocks:** CHG9
 
 **Evidence today:** Engineering TC8 `e23d07a0-94f4-4c91-87ab-a164231e3a0f` exists and is RED against today's live rulesets. A WIRE is the Owner's own go.

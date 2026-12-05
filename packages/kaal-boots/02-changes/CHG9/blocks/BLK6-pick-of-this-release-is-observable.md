@@ -11,6 +11,8 @@ guid: 521c4e72-6bda-4b89-b0c5-2cedfeb4ef06
 
 **Role:** PACKAGES
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** NO observable evidence yet: the pick receipt exists as a file, but no Case reads the receipt of a given release. Finding F1.

@@ -33,7 +33,16 @@ The guid lists are in the Case files; a list that is empty is a finding, not an 
 - F5 Bind and registry Confirm are planned in PACKAGES CHG10 (TC28, TC29) but are not on main, so their guids cannot be pinned.
 - F6 The manual publication has no Case of its own; Confirm is its evidence.
 
+- F7 The Observer report schema `kaal-tests/observer@1` has no `subject` (revision and artifact digest). Until TESTS adds one, no report can be bound to a release and every block stays UNKNOWN; this is the first thing the TESTS thread should settle.
+
 Each finding is for the owner of the step to resolve with its own small Change; this PLAN only makes the gap visible.
+
+## Semantics (settled here before other capabilities copy the form)
+
+- **UNKNOWN is open.** A block is met only when its Case is GREEN. UNKNOWN and RED both leave it open. A block already GREEN on main, such as a delivered supplier Case, is legitimate: it is a met need, and must not be confused with the planned-RED development Cases of a Change (RED by design until its DO). The planned-RED check belongs to development Cases, not to release blocks.
+- **Evidence is bound to this release.** A report counts only if it states the source revision the release is cut from (`subject.revision`, compared with `BOOTS_CHG9_SOURCE_REVISION`) and, for every step from Pick on, the digest of the exact release artifact (`subject.artifact`, compared with `BOOTS_CHG9_ARTIFACT_DIGEST`). A GREEN report of another revision or another artifact, or one that states no subject, is UNKNOWN, so an arbitrary historical GREEN cannot satisfy a block.
+- **Product blocks and release blocks are different.** BLK1 to BLK5 are `product` blocks: needs of the BOOTS source before any Pick, observed at the source revision. BLK6 to BLK13 are `release` blocks: observations of this release's own run, from Pick to Confirm. The dependency runs one way: product blocks, then Pick, Pack, evaluation, authorization, tag, bind, publication, Confirm. A release block never gates a product block, so the plan cannot wait on itself.
+- **Closing needs every block.** The ACT closes this PLAN only when all thirteen blocks are GREEN, not BLK13 alone.
 
 ## Rules
 
@@ -45,4 +54,4 @@ PLAN only, small, on its own collector. Not here: CHG8, CHG10, C5, CHG6, any WIR
 
 ## Status
 
-Every block is open. The ACT closes this PLAN once BLK13, Confirm of the published release, is GREEN.
+Every block is open. The ACT closes this PLAN only when all thirteen blocks are GREEN, bound to this release's source revision and exact artifact.

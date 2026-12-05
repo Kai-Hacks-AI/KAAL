@@ -11,6 +11,8 @@ guid: 6b291af4-8733-47bd-9619-df5d7280bfe9
 
 **Role:** Owner (manual for rc.0) with HOSTS
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** No Case observes that the tag exists or where it points. BOOTS needs no Git; the observation belongs to the consumer, Engineering. Finding F4.

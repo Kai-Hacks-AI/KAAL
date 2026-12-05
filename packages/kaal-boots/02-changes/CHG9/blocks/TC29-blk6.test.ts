@@ -14,5 +14,5 @@ const supplierCaseGuids: string[] = [];
 
 test('BLK6: Pick of this release is observable', (t) => {
   if (supplierCaseGuids.length === 0) return t.skip('UNKNOWN: no observable Case exists yet for this step');
-  for (const guid of supplierCaseGuids) observedGreen(t, guid, 'BOOTS_CHG9_BLK6_REPORT');
+  for (const guid of supplierCaseGuids) observedGreen(t, guid, 'BOOTS_CHG9_BLK6_REPORT', { artifact: true });
 });

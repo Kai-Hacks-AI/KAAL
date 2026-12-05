@@ -11,6 +11,8 @@ guid: 1634ba0f-59e0-434a-9444-685208c95588
 
 **Role:** PACKAGES
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** PACKAGES CHG10 plans `bind` (TC29) on its own collector; it is not on main, so its guid cannot be pinned yet. Finding F5.

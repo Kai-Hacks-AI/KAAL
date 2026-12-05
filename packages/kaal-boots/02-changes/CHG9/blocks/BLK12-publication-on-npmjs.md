@@ -11,6 +11,8 @@ guid: 2a77c112-7c29-4067-95a0-882e2cd87ffd
 
 **Role:** Owner
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** The publication is a manual act with no Case of its own; its evidence is Confirm (next block).

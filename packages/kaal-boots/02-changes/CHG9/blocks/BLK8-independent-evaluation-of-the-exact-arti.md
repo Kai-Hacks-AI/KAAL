@@ -11,6 +11,8 @@ guid: faf76552-1904-4fc5-aaa3-5cf2492ce0da
 
 **Role:** Evaluation (SHARES learnings, GUIDES definitions)
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** Evaluation runs are recorded as `run.json` under `20-learnings/rehearsals/` (for example the SHARES RH2 run that packed BOOTS). No Case ties a run to the digest of the release tarball. Finding F2.

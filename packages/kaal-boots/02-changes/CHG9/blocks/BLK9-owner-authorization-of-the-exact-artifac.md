@@ -11,6 +11,8 @@ guid: a3f2b7ae-b2a1-488b-89ef-4aefc0110a7a
 
 **Role:** Owner
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** Ship consumes an authorization file (PACKAGES TC22 shows it refuses without a matching one). No Case reads the authorization of this release. Finding F3.

@@ -11,6 +11,8 @@ guid: 936bd2f7-4fdf-4ad5-a811-a2b50d4ddd7e
 
 **Role:** PACKAGES
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** NO observable evidence yet: the pack receipt (`pack.json`) exists, but no Case reads the receipt of a given release. Finding F1.

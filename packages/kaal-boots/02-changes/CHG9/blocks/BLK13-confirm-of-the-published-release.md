@@ -11,6 +11,8 @@ guid: d076ca91-6864-4cf9-81d9-65088e7a9bb8
 
 **Role:** PACKAGES
 
+**Kind:** release
+
 **Blocks:** CHG9
 
 **Evidence today:** PACKAGES CHG10 plans `confirm --registry` (TC28) on its own collector; not on main yet, so its guid cannot be pinned. Finding F5.
