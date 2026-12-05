@@ -29,15 +29,16 @@ test('TC2 verifies REQ2: every packed Skill carries its evaluation definition, a
     }
   }
 
-  // The recorded rehearsal evidence is the real thing under 20-learning/rehearsal. A run's own
-  // skill input is a copy of the evaluated Skill and may legitimately equal a shipped file.
-  const rehearsal = join(packageRoot, '20-learning/rehearsal');
-  const evidence = walk(rehearsal);
-  const skillInputs = new Set(evidence.filter(path => path.endsWith('/run.json'))
-    .map(path => resolve(dirname(path), readJson(path).skill.input)));
-  const recorded = evidence.filter(path => !skillInputs.has(path));
+  // The recorded rehearsal evidence is the actual files under the repository's learnings, in the
+  // LEARNS place `20-learnings` and in the legacy `20-learning`. A run's own retained copy of the
+  // evaluated Skill may legitimately equal a shipped file, so it is not counted as evidence.
+  const places = ['20-learnings', '20-learning'].map(name => join(packageRoot, name)).filter(existsSync);
+  const evidence = places.flatMap(walk);
+  const retained = evidence.filter(path => path.endsWith('/run.json'))
+    .map(path => resolve(dirname(path), readJson(path).skill.input));
+  const recorded = evidence.filter(path => !retained.some(input => path === input || path.startsWith(`${input}/`)));
   assert.ok(recorded.length > 0, 'the rehearsal evidence exists in source');
   const recordedDigests = new Set(recorded.map(digest));
-  const leaked = files.filter(path => path.startsWith('20-learning/') || recordedDigests.has(digest(join(root, path))));
+  const leaked = files.filter(path => path.startsWith('20-learning') || recordedDigests.has(digest(join(root, path))));
   assert.deepEqual(leaked, [], 'no recorded rehearsal evidence in the artifact');
 });
