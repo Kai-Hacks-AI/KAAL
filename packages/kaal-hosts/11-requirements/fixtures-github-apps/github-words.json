@@ -1,0 +1,13 @@
+{
+  "app": "github-words",
+  "name": "Github-Words",
+  "purpose": "fixture",
+  "appId": null,
+  "abilities": [
+    "create-release-tag"
+  ],
+  "logo": "logo-ok.png",
+  "permissions": {
+    "contents": "write"
+  }
+}
