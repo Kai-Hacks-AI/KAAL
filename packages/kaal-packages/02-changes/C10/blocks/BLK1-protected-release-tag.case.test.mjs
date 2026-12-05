@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-// Engineering's Case TC1 (verifies its GAP1, release tags unprotected) is the supplier. Its kaal-tests/observer@1 report is the
+// Engineering's Case TC1 is the supplier. It reads the creation and the immutability of the release tag namespace together and
+// needs the Publisher identity, so it serves rc.1 and later, not the manual rc.0. Its kaal-tests/observer@1 report is the
 // only input. Anything short of a complete, successful observation of it is UNKNOWN (a skipped test), never RED or GREEN.
 const SUPPLIER = '6f2aac57-fd4b-4520-9ec5-35e8e6c36b5e';
 const path = process.env.KAAL_TESTS_OBSERVER_REPORT;

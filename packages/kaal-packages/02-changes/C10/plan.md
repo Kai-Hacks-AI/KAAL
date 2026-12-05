@@ -67,3 +67,18 @@ Four things are verified, each from evidence and none inferred from another. Wha
 Because the tag exists before the publish, rc.0 has no recovery from a failed tag creation after publication: if the tag is not in place and protected, nothing is published.
 
 The Cases for (1) to (4) are written in the gap amendment of this PLAN, once CHG8's interface is on main. They read the recorded evidence and the Observer reports and do not run any publication. Nothing here publishes, wires or changes a ruleset. Publication needs Kai's explicit go for the exact artifact.
+
+## Amendment: the gaps of a manual rc.0
+
+CHG8's interface is on main (#4063): Ship and Confirm against a disposable local destination, with statuses from SHARES. Real Ship to npmjs is rc.1 and later, so the remaining gaps of this Change are the ones a manual rc.0 needs. Each is a gap between current and target and its Case tests only that gap.
+
+| Gap | What is missing | Verifies (of the four above) | Case |
+| --- | --- | --- | --- |
+| [GAP1](gaps/GAP1-registry-confirm.md) | Confirm cannot read a registry, so nothing independently verifies what npmjs serves. It must read the package document, compare version, integrity and dist-tag with the Pack receipt, only read, and report an unreachable or non-package answer as UNKNOWN. | (2) artifact integrity and (4) destination state | [TC28](gaps/GAP1-registry-confirm.case.test.mjs) |
+| [GAP2](gaps/GAP2-pre-publication-binding.md) | Nothing binds the release tag to the exact shipped source before publication. A check must compare the identity of the content at the tag's commit with the identity in the Pack receipt, name a missing tag and other content separately, and be UNKNOWN for an unreadable repository. | (1) source binding and (3) release tag | [TC29](gaps/GAP2-pre-publication-binding.case.test.mjs) |
+
+- **Interfaces the Cases state.** `confirm <pack.json> --registry <url> --dist-tag <tag>` and `bind <pack.json> --repository <dir>`. The statuses and the result envelope are those of SHARES and are not restated here. The reports are kept in the envelope's `detail`.
+- **Disposable evidence only.** TC28 serves a package document from a local server that logs the methods it receives, and TC29 uses a disposable Git repository. Nothing talks to npmjs or GitHub, and nothing is published, tagged, wired or changed in a ruleset.
+- **The deferred REQ12.** GAP2 makes REQ12 concrete for rc.0 only. The tag convention is the decided `@kaihacksai/<name>@<version>`. A decision remains for the CTO: whether `bind` is the enforcing side of REQ12 or a check that the consumer runs. Until it is made, GAP2 targets REQ12 and nothing claims REQ12 is satisfied.
+- **BLK1 description.** The Case TC24 comment no longer describes Engineering's TC1 as the unprotected-tags Case. It reads the creation and immutability of the namespace together and needs the Publisher identity, which is why BLK1 belongs to rc.1 and later. The Case itself does not change.
+- **Order.** Both gap Cases are RED until the DO. The DO of this Change stays blocked while BLK2 and BLK3 are not GREEN. A manual rc.0 additionally needs Kai's explicit go for the exact artifact.
