@@ -25,7 +25,7 @@ The Change waits as a whole on BLK1 to BLK3 being GREEN. kaal-learns names no so
 ## Decisions (Kai, 12-05)
 
 - **Ids** stay two letters, a family like T: RT, RS, RH, RV.
-- **Mnemonic** must spell L-E-A-R-N-S with one word per letter and no filler; proposed in [10-intent](../../10-intent/intent.md), replace freely.
+- **Mnemonic** (decided): Learnings Every Agent Retrieves Next Session, the headline of [10-intent](../../10-intent/intent.md).
 - **Rehearsals:** `RH<n>/` holds runs only; each `run.json` points at the eval definition in the Skill's `evals/`, and at another definition if a later reason to rehearse appears.
 - **Research** is kept, as a bare agent for now, in case something should be persisted.
 - **Legacy folders** (`02-learnings`, `20-learning`) are reported by the check and never moved; each package migrates in its own later Change.

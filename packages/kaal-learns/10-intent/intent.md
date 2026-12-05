@@ -3,7 +3,7 @@ id: INT1
 guid: 37a33d65-4377-4f97-bf27-494fc48b4683
 ---
 
-# LEARNS
+# LEARNS: Learnings Every Agent Retrieves Next Session
 
 What we learned stays where we learn it, in one place, with one standard.
 
@@ -18,6 +18,6 @@ Learnings are content in context: repo only, never shipped and never deployed. A
 
 LEARNS declares where a learning lives and what identifies it. It does not run a rehearsal (REVIEWS), define an eval (GUIDES), write a retro (CHANGES), judge or enforce, or import another capability.
 
-**Mnemonic (Kai: one word per letter, no filler; proposal):** Lessons Educate Agents Reusing Notes Smartly.
+**Mnemonic (Kai, decided):** Learnings Every Agent Retrieves Next Session.
 
 **Verified by:** the Cases L1 to L4 on fixture packages: a conforming `20-learnings` is GREEN, each kind of drift is RED with its reason, and a package with no learnings is UNKNOWN.
