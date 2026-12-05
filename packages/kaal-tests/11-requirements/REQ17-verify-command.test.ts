@@ -67,3 +67,17 @@ test('help lists the commands', () => {
   assert.equal(r.status, 0);
   for (const word of ['verify', 'run', 'check-test-cases', 'observe']) assert.match(r.stdout, new RegExp(word), `help names ${word}`);
 });
+
+// The Observer reports as frozen before the change: the evidence schema is unchanged, not merely equal to observe.
+test('verify prints the frozen observer@1 reports', () => {
+  const frozen: Record<string, unknown> = {
+    [PASS]: { schema: 'kaal-tests/observer@1', cases: { [PASS]: 'GREEN' }, execution: { [PASS]: 'succeeded' }, complete: true },
+    [FAIL]: { schema: 'kaal-tests/observer@1', cases: { [FAIL]: 'RED' }, execution: { [FAIL]: 'succeeded' }, complete: true },
+    'ffffffff-0000-4000-8000-0000000000ff': { schema: 'kaal-tests/observer@1', cases: { 'ffffffff-0000-4000-8000-0000000000ff': 'UNKNOWN' }, execution: { 'ffffffff-0000-4000-8000-0000000000ff': 'not-run' }, complete: false },
+  };
+  for (const [guid, expected] of Object.entries(frozen)) {
+    let report: unknown;
+    try { report = JSON.parse(run('verify', guid).out); } catch { report = undefined; }
+    assert.deepEqual(report, expected, guid);
+  }
+});
