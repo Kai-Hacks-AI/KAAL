@@ -1,5 +1,5 @@
 /*---
-id: TC8
+id: TC7
 guid: b765711d-600a-4698-9cd5-e480f08d53c2
 verifies: [d1d0749c-a1b6-4f59-9984-ae26f3f6a4ad]
 ---*/
@@ -9,6 +9,6 @@ import { test } from 'node:test';
 import { assertSupplierOutcomeGreen } from './support.ts';
 
 // Confirmed by kaal-packages: the need stays open until the Observer reports that Case GREEN.
-test('BLK3: the supplier shows a declared TypeScript build', () => {
+test('BLK2: the supplier shows a declared TypeScript build', () => {
   assertSupplierOutcomeGreen('kaal-packages', '6613a3c0-5e43-45cd-bcc3-b84180b6dac5', 'a declared TypeScript build');
 });

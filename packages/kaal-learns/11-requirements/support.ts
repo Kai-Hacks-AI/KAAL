@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
 // The one binding of the requirement Cases to the architecture: how the check is called.
 // It is the only place that changes if the architecture changes; the Cases test through the public interface.
@@ -15,7 +16,7 @@ export const codes = (r: Report, file?: string): string[] => r.facts.filter((f) 
 
 // `kaal-learns check <package-dir> --json` prints { records, facts: [{ code, file }] } and exits 0 when it reported, 2 on tool failure.
 export function check(dir: string): Report {
-  if (!existsSync(entry)) throw new Error('the check does not exist yet: a missing check fails the Case');
+  if (!existsSync(entry)) assert.fail('the check does not exist yet: the requirement is not met');
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, [entry, 'check', dir, '--json'], { encoding: 'utf8', env });
@@ -31,10 +32,9 @@ export function pkg(files: Record<string, string>): string {
   return root;
 }
 export const record = (id: string, guid: string | null = randomUUID()) => `---\nid: ${id}\n${guid ? `guid: ${guid}\n` : ''}---\nA learning.\n`;
-export const digest = (content: string) => createHash('sha256').update(content).digest('hex');
 export const evalsFile = '{}';
-// A run names the retained Skill definition it ran and that file's digest.
-export const run = (definition?: string, sum: string = digest(evalsFile)) => JSON.stringify({ agent: 'a', model: 'm', ...(definition ? { definition, digest: sum } : {}) });
+// A run names the retained definition it ran.
+export const run = (definition?: string) => JSON.stringify({ agent: 'a', model: 'm', ...(definition ? { definition } : {}) });
 
 export const conforming = (): Record<string, string> => ({
   '20-learnings/retros/RT1.md': record('RT1'),

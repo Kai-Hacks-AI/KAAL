@@ -21,7 +21,7 @@ Each is a file in [components/](components/), with `id` and `guid`.
 ## Interfaces (roles, unnamed)
 
 - **Producer** writes a learning of its kind in the place the standard names: the ACT of a Change (retro), a Reviewer (review), an Evaluator (rehearsal run), a Researcher (research, none yet). LEARNS gives the place; the producers keep their own work.
-- **Evaluator** defines the eval a rehearsal points at. LEARNS checks only that the pointer resolves.
+- **Evaluator** (GUIDES) runs rehearsals and owns the identity of the evaluated Skill. LEARNS depends on none of that: it fixes the structure and the pointer, and an Evaluator conforms to it.
 - **Packer** ships only what a package declares, so repo-only learnings never ship (BLK1).
 - **Judge** reads the facts (and the Observer's evidence) and judges them. It is not part of kaal-learns.
 

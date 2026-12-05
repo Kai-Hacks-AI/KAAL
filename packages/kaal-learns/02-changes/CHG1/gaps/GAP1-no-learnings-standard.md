@@ -8,6 +8,6 @@ targets: [c761d601-59ed-4e98-84db-cc3f534e8aec, 0b93c0df-aa05-4458-9645-d69a7a8d
 
 **Current (main):** No file defines the learnings folder, its four kinds or their ids, and the spelling differs between packages. A package with no learnings cannot be told from one that conforms.
 
-**Target:** `references/learnings.md` states the standard and `kaal-learns check` reports GREEN, RED or UNKNOWN as REQ1 to REQ4 say.
+**Target:** `references/learnings.md` states the standard and `kaal-learns check` reports facts as REQ1 to REQ4 say.
 
 A declaration only: no status and no Case pointer.

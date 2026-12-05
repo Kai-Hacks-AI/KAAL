@@ -1,9 +1,9 @@
 ---
-id: BLK3
+id: BLK2
 guid: d1d0749c-a1b6-4f59-9984-ae26f3f6a4ad
 ---
 
-# BLK3 - build to dist
+# BLK2 - build to dist
 
 **Need:** A repeatable build of the shipped content into `dist`, from `13-source`.
 
