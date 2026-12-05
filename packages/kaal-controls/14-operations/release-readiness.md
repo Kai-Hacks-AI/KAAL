@@ -18,7 +18,7 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 ## Outstanding Changes (not part of rc.0)
 
 - Replace Engineering's interim judge (`packages/kaal-engineering/13-source/controls/judge-run.mjs`) by the packaged command: an Engineering Change after CHG1 is delivered, not part of this package.
-- SHARES DO (#3993 PLAN): common command semantics (`kaal-shares/result@1`, exit codes) are owned there. The CONTROLS DO waits for it, with no temporary local implementation. Verdict contract with GUARDS (exit codes 0 PASS, 1 FAIL, 2 UNKNOWN, 3 tool failure plus a structured JSON result, accepted by the CPO; GUARDS #3983 follows it).
+- SHARES DO (#3993 PLAN): common command semantics (`kaal-shares/result@1`, exit codes) are owned there. The CONTROLS DO waits for it, with no temporary local implementation.
 - Strategies beyond the single detective control (ratchet, drift, routing, actors): deferred. rc.0 does not wait for them.
 - Clean refactor or retirement of the legacy content in this package: a separate Change (CHG2) that first records the exact recoverable snapshot and a verified recovery procedure, and preserves enforcement until replaced.
 
