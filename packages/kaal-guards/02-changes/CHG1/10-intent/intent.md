@@ -11,8 +11,8 @@ Consumers commission protection of a subject, for example a promotion, not the r
 - Missing evidence is UNKNOWN, never a pass. A failure anywhere in a pipeline stays visible.
 - rc.0 is the `protect` command. Cross-station discoverability (where a Case is verified, where a Control is checked, which safeguards protect an operation) grows in later rc.x; rc.0 already lists the declared subjects.
 
-Common command semantics (exit codes) come from SHARES, and OS specifics, Git and GitHub from HOSTS; GUARDS owns neither.
+Common command semantics (the `kaal-shares/result@1` result and its exit codes) come from SHARES, and OS specifics, Git and GitHub from HOSTS; GUARDS owns neither.
 
 Out of scope for this Change: any WIRE, activation, ruleset or publication, and migration of the legacy Guard. When wired, the check appears in GitHub under the check-name prefix `KAAL guards`.
 
-**Verified by:** a clean consumer's agent runs `kaal-guards protect <subject>` on a fixture workspace and reports which safeguards ran, which failed and what could not be run, without calling UNKNOWN or an incomplete run a pass.
+**Verified by:** a clean consumer's agent runs `kaal-guards protect <subject>` on a fixture workspace and reports which safeguards ran, which are FAIL and which ended in ERROR or UNKNOWN, without calling UNKNOWN or an incomplete run a pass.
