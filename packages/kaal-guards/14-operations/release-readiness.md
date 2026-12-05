@@ -16,7 +16,7 @@ CI and Git hook wiring (a WIRE, needs Kai's go; appears in GitHub under the chec
 
 ## Dependencies
 
-Suppliers only: HOSTS (OS-specific execution, Git, GitHub) and SHARES (common command semantics, exit codes). Independent of the functional capabilities. Engineering may wire TESTS directly where needed, so GUARDS is not a circular dependency of its own delivery. Until SHARES exists its contract is a block for DO.
+Suppliers only: HOSTS (OS-specific execution, Git, GitHub) and SHARES (common command semantics, exit codes). Independent of the functional capabilities. Engineering may wire TESTS directly where needed, so GUARDS is not a circular dependency of its own delivery. The GUARDS DO waits on the SHARES DO (#3993); GUARDS defines no exit codes of its own.
 
 ## Shared gates (referenced, not duplicated)
 
