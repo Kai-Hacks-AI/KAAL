@@ -7,9 +7,11 @@ import { readFileSync } from 'node:fs';
 // `cases` and `execution` keyed by Case guid, and `complete`.
 //
 // The need is met only when the supplier Case is GREEN, its execution succeeded and the report is complete.
-// A supplier Case that is RED fails this Case, so the Observer reports it RED. Evidence that is not there
-// (no confirmed guid, no report, a foreign report, a Case the report does not hold, a supplier UNKNOWN or an
-// incomplete observation) is marked todo, which the Observer reads as UNKNOWN. UNKNOWN never meets the need.
+// Execution and completeness are checked first, for RED as well as GREEN: an incomplete or unsuccessful
+// observation is UNKNOWN even when it holds a RED. A complete, successful RED fails this Case, so the
+// Observer reports it RED. Evidence that is not there is marked todo, and TESTS owns what a todo means:
+// its Observer contract (REQ14) reads a Case that is skipped or todo as UNKNOWN, and this Case follows
+// that contract and defines no reading of its own. UNKNOWN never meets the need.
 export function consume(context, needs) {
   const open = [];
   let report;
@@ -21,10 +23,10 @@ export function consume(context, needs) {
     if (!report) { open.push('the supplied Observer report cannot be read'); continue; }
     if (report.schema !== 'kaal-tests/observer@1') { open.push('the supplied report is not a kaal-tests/observer@1 report'); continue; }
     const outcome = report.cases?.[guid];
+    if (outcome === undefined) { open.push(`the report holds no outcome for the Case for ${what}`); continue; }
+    if (report.execution?.[guid] !== 'succeeded' || report.complete !== true) { open.push(`the observation of the Case for ${what} is not a complete, successful run`); continue; }
     if (outcome === 'RED') assert.fail(`the supplier Case for ${what} is RED`);
-    if (outcome === undefined) open.push(`the report holds no outcome for the Case for ${what}`);
-    else if (outcome !== 'GREEN') open.push(`the supplier Case for ${what} is ${outcome}`);
-    else if (report.execution?.[guid] !== 'succeeded' || report.complete !== true) open.push(`the observation of the Case for ${what} is not a complete, successful run`);
+    if (outcome !== 'GREEN') open.push(`the supplier Case for ${what} is ${outcome}`);
   }
   if (open.length > 0) context.todo(`UNKNOWN: ${open.join('; ')}`);
 }
