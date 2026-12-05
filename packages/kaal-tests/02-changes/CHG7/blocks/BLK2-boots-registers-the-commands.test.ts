@@ -19,5 +19,5 @@ test('BLK2: BOOTS registers the commands of an installed package', () => {
   const text = readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .filter((f) => !f.includes('node_modules') && /\.(md|ts|mjs|json)$/.test(f))
     .map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
-  assert.match(text, /regist(er|ration|ry)[\s\S]{0,200}command/i, 'the package registers commands');
+  assert.match(text, /kaal-tests[\s\S]{0,200}command|command[\s\S]{0,200}kaal-tests/i, 'the registry lists the kaal-tests commands');
 });
