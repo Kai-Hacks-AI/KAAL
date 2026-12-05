@@ -126,3 +126,20 @@ export function toolchain(work, name, edit) {
   edit?.(root);
   return root;
 }
+
+// The Skill declaration is made here only, so a change of its shape touches this one helper.
+export function skillTarget(work, name, { skill = 'demo', source = '13-source/skill' } = {}) {
+  const root = nodeTarget(work, name);
+  const manifestPath = join(root, 'package.json');
+  const manifest = json(manifestPath);
+  writeFileSync(manifestPath, JSON.stringify({ ...manifest, files: ['runtime/', 'skills/'], kaalBuild: { ...manifest.kaalBuild, skill: { name: skill, source } } }));
+  mkdirSync(join(root, '13-source', 'skill', 'references'), { recursive: true });
+  mkdirSync(join(root, '13-source', 'skill', 'scripts'), { recursive: true });
+  writeFileSync(join(root, '13-source', 'skill', 'SKILL.md'), '---\nname: demo\ndescription: A demo Skill.\n---\n\n# Demo\n');
+  writeFileSync(join(root, '13-source', 'skill', 'references', 'reference.md'), '# Reference\n');
+  writeFileSync(join(root, '13-source', 'skill', 'data.json'), '{"case":"data"}\n');
+  writeFileSync(join(root, '13-source', 'skill', 'scripts', 'run.ts'), 'console.log("skill script ran");\n');
+  return root;
+}
+
+export const skillFiles = ['skills/demo/SKILL.md', 'skills/demo/data.json', 'skills/demo/references/reference.md', 'skills/demo/scripts/run.js'];
