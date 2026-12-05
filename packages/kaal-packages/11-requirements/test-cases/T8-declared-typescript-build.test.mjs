@@ -22,7 +22,7 @@ test('T8 verifies REQ7: Pick executes the declared build and emits repeatable ru
     const receipt = JSON.parse(result.stdout);
     context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
     assert.deepEqual(receipt.build.compiler, compiler);
-    assert.deepEqual(receipt.files.map(file => file.path), ['LICENSE', 'README.md', 'package.json', 'runtime/index.js', 'runtime/message.js']);
+    assert.deepEqual(receipt.files.map(file => file.path), ['LICENSE', 'README.md', 'identity.json', 'package.json', 'runtime/index.js', 'runtime/message.js']);
     assert.match(readFileSync(join(receipt.dist, 'runtime/index.js'), 'utf8'), /from ["']\.\/message\.js["']/);
     assert.equal(existsSync(join(source, 'runtime')), false);
     picked.push(receipt);
