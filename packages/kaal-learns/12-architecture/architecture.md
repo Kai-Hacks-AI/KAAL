@@ -11,7 +11,7 @@ Each is a file in [components/](components/), with `id` and `guid`.
 
 - **guide** is the Skill: how an agent places a learning and names it (REQ1 to REQ3).
 - **reference** is `references/learnings.md`: the four kinds, their ids and the run pointer, on one page (REQ1 to REQ4, NFR1).
-- **script** is `kaal-learns check <package-dir> --json`: reads the folders, reports a verdict (GREEN, RED or UNKNOWN) with each finding as file and reason. It writes and moves nothing (REQ1 to REQ4, NFR1).
+- **script** is `kaal-learns check <package-dir> --json`: reads the folders, reports facts (code and file), never a verdict. It writes and moves nothing (REQ1 to REQ4, NFR1).
 
 ## Dependencies (named, hard)
 
@@ -23,7 +23,7 @@ Each is a file in [components/](components/), with `id` and `guid`.
 - **Producer** writes a learning of its kind in the place the standard names: the ACT of a Change (retro), a Reviewer (review), an Evaluator (rehearsal run), a Researcher (research, none yet). LEARNS gives the place; the producers keep their own work.
 - **Evaluator** defines the eval a rehearsal points at. LEARNS checks only that the pointer resolves.
 - **Packer** keeps `20-learnings` out of the tarball.
-- **Judge** enforces a verdict. It is not part of kaal-learns.
+- **Judge** reads the facts (and the Observer's evidence) and judges them. It is not part of kaal-learns.
 
 ## Contract
 

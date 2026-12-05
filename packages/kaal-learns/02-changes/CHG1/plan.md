@@ -11,12 +11,12 @@ Learnings are produced by several capabilities and have no owner. Layout line 11
 
 ## The move
 
-Current truth: nothing (kaal-learns does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with Cases L1 to L4 beside them, [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md, `references/learnings.md`, `scripts/kaal-learns.ts`). This folder holds only the delta:
+Current truth: nothing (kaal-learns does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with Cases TC1 to TC4 beside them, [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md, `references/learnings.md`, `scripts/kaal-learns.ts`). This folder holds only the delta:
 
-- [gaps/GAP1](gaps/GAP1-no-learnings-standard.md): no learnings standard and no check; targets REQ1 to REQ4. Its change Case is RED while any target Case is RED.
-- [blocks/](blocks/): BLK1 repo-only learnings never ship (the tarball holds only what a package declares, so `20-learnings` stays out without a filename list; PACKAGES C7 #3937 drops its blacklist), BLK2 an Evaluator whose rehearsal definition a run can point at, BLK3 a Builder to dist. Each is a dumb need with its change Case beside it, checked on the supplier's own fixture by the supplier's confirmed Case guid. No guid is confirmed yet, so every block reads RED, the true state.
+- [gaps/GAP1](gaps/GAP1-no-learnings-standard.md): no learnings standard and no check; targets REQ1 to REQ4. Its change Case (TC5) tests the delta itself, the standard and the check that do not exist on main, and runs no other Case; it is RED while either is missing.
+- [blocks/](blocks/): BLK1 repo-only learnings never ship (the tarball holds only what a package declares, so `20-learnings` stays out without a filename list; PACKAGES C7 #3937 drops its blacklist), BLK2 an Evaluator whose rehearsal definition a run can point at, BLK3 a Builder to dist. Each is a dumb need with its change Case beside it, met when the Observer's report holds the supplier's confirmed Case guid as GREEN (`KAAL_OBSERVER_REPORT`); a block Case never runs a supplier's Case. No report is passed and no guid is confirmed for BLK1 and BLK2 yet, so the needs are open, the true state.
 
-L1 to L4 are RED at this PLAN: the check does not exist.
+TC1 to TC4 are RED at this PLAN: the check does not exist. The check reports facts only (REQ4); judging them, with the Observer's evidence, is for CONTROLS.
 
 ## Status: BLOCKED
 

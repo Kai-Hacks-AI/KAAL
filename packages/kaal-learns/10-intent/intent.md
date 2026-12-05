@@ -20,4 +20,4 @@ LEARNS declares where a learning lives and what identifies it. It does not run a
 
 **Mnemonic (Kai, decided):** Learnings Every Agent Retrieves Next Session.
 
-**Verified by:** the Cases L1 to L4 on fixture packages: a conforming `20-learnings` is GREEN, each kind of drift is RED with its reason, and a package with no learnings is UNKNOWN.
+**Met when:** on fixture packages the check reports no fact for a conforming `20-learnings`, a fact with its file for each kind of drift, and the fact `no-learnings` where there are none. It never reports a verdict.
