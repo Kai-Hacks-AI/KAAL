@@ -1,5 +1,5 @@
 ---
-id: C2-BLK1
+id: BLK1
 guid: bcb107b6-7552-4ba0-a92f-cae53ecc6ae6
 ---
 
@@ -9,4 +9,4 @@ guid: bcb107b6-7552-4ba0-a92f-cae53ecc6ae6
 
 **From:** PACKAGES
 
-A need, not a solution, and no status: the block only declares. Its Case reads the supplier Case's Observer report and verifies this block by guid. Whether the need is open is derived from that report.
+A need, not a solution, and no status: the block only declares. Its Case consumes the supplied Observer report for the supplier Case and verifies this block by guid. Whether the need is open is derived from that report.

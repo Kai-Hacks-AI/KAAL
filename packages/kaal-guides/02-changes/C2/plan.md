@@ -62,14 +62,18 @@ Both Cases run `npm pack`, unpack the real tarball and inspect the unpacked file
 
 If the DO adds a layout check, a further Case then shows that a Skill with only `SKILL.md` and a Skill with an unlisted folder both pass. Until then nothing in KAAL rejects a layout, so there is nothing to show red.
 
+## Status: BLOCKED
+
+The DO waits on two needs on suppliers, declared as blocks. The Change is blocked until both are GREEN.
+
 ## Blocks
 
-The DO waits on two needs on suppliers, declared as blocks. Each block has a change Case beside it that reads the Observer report TESTS produces for the supplier's own Case. The need is met only when that report says GREEN, the execution succeeded and the report is complete. A missing guid, package or Observer, or a report that cannot be read, is UNKNOWN and never meets the need.
+Each block has a change Case beside it. The Case consumes the Observer report that the Runner and the Observer supply from outside, as the file named by `KAAL_OBSERVER_REPORT`. It never launches the Observer or runs a supplier Case. The need is met only when the report says the supplier Case is GREEN, its execution succeeded and the observation is complete. A supplier Case that is RED makes the block's Case fail, so the Observer reports RED. Evidence that is not there is marked todo, which the Observer reads as UNKNOWN: no confirmed guid, no report, a foreign report, a Case the report does not hold, a supplier UNKNOWN or an incomplete observation. UNKNOWN never meets the need.
 
-- [BLK1](blocks/BLK1-package-identity-delivered.md), checked by [TC5](blocks/BLK1-package-identity-delivered.case.test.mjs): PACKAGES delivers the package version identity (SemVer plus digest) that a build carries. PACKAGES #3932 establishes ownership only, not a delivered identity, and PACKAGES has confirmed no Case for it, so the guid is null and the need is open (UNKNOWN).
-- [BLK2](blocks/BLK2-learns-layout-delivered.md), checked by [TC6](blocks/BLK2-learns-layout-delivered.case.test.mjs): LEARNS delivers the rehearsal layout `20-learnings/rehearsals/RH<n>/runs/<run>/run.json` and the `definition` pointer. LEARNS #3938 is a PLAN and delivers no layout yet. TC6 reads the Observer report of its Cases TC1 (places) and TC3 (pointer), using the guids #3938 declares. The need stays open until LEARNS is on main and both are observed GREEN. If LEARNS settles a different layout, G2's target path and TC4 follow it in a narrow amendment.
+- [BLK1](blocks/BLK1-package-identity-delivered.md), checked by [TC5](blocks/BLK1-package-identity-delivered.case.test.mjs): PACKAGES delivers the package version identity (SemVer plus digest) that a build carries. PACKAGES #3932 establishes ownership only, not a delivered identity, and PACKAGES has confirmed no Case for it, so the guid is null and the Observer reads TC5 as UNKNOWN.
+- [BLK2](blocks/BLK2-learns-layout-delivered.md), checked by [TC6](blocks/BLK2-learns-layout-delivered.case.test.mjs): LEARNS delivers the rehearsal layout `20-learnings/rehearsals/RH<n>/runs/<run>/run.json` and the `definition` pointer. LEARNS #3938 is a PLAN and delivers no layout yet. TC6 consumes the report for its Cases TC1 (places) and TC3 (pointer), using the guids #3938 declares. The need stays open until LEARNS is on main and both are observed GREEN. If LEARNS settles a different layout, G2's target path and TC4 follow it in a narrow amendment.
 
-Both Cases are RED now: TC5 as UNKNOWN for want of a confirmed guid, and TC6 as UNKNOWN because `kaal-learns` has no package yet. The DO starts when both are GREEN on main, so it waits on those Cases, not on prose.
+Both Cases read UNKNOWN now: TC5 for want of a confirmed guid, and TC6 because no report holds the LEARNS Cases. The DO starts when both are GREEN on main, so it waits on those Cases, not on prose.
 
 TC4 today checks that the Skill digest is consistent with the retained Skill content: equal content, equal digest, and different content, different digest. It does not recompute the digest, because how digests are calculated and represented is a CTO decision. Once the CTO settles that contract, a narrow amendment strengthens TC4 to verify the recorded digest against the retained Skill content, and the DO waits for it.
 

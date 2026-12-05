@@ -1,5 +1,5 @@
 ---
-id: C2-BLK2
+id: BLK2
 guid: d87f49db-30b0-436a-89f1-91f64c54192c
 ---
 
@@ -9,4 +9,4 @@ guid: d87f49db-30b0-436a-89f1-91f64c54192c
 
 **From:** LEARNS
 
-A need, not a solution, and no status: the block only declares. Its Case reads the Observer report of the supplier's Cases, TC1 for the places and TC3 for the pointer, and verifies this block by guid. Their guids are the ones #3938 declares, so they stay unconfirmed until LEARNS is on main.
+A need, not a solution, and no status: the block only declares. Its Case consumes the supplied Observer report for the supplier Cases, TC1 for the places and TC3 for the pointer, and verifies this block by guid. Their guids are the ones #3938 declares, so they stay unconfirmed until LEARNS is on main.

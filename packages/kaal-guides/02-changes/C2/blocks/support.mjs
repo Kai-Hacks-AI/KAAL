@@ -1,26 +1,30 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 
-const packages = join(import.meta.dirname, '..', '..', '..', '..');
-const observer = join(packages, 'kaal-tests', 'skills', 'kaal-tests', 'scripts', 'kaal-tests.mjs');
-
-// A block is a need on a supplier. This Case reads the supplier Case's Observer report from TESTS and never
-// the supplier's output. The need is met only when the report says the Case is GREEN, its execution
-// succeeded and the report is complete. A Case with no confirmed guid, a missing supplier or Observer,
-// or a report that cannot be read is UNKNOWN, and UNKNOWN never meets the need.
-export function assertSupplierObserved(capability, guid, what) {
-  assert.ok(guid, `UNKNOWN: ${capability} has not confirmed the guid of its Case for ${what}`);
-  assert.ok(existsSync(join(packages, capability)), `UNKNOWN: ${capability} has no package here`);
-  assert.ok(existsSync(observer), 'UNKNOWN: the TESTS Observer is not available');
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const run = spawnSync(process.execPath, [observer, 'observe', guid, join(packages, capability)], { encoding: 'utf8', env });
+// A block is a need on a supplier. Its Case consumes the Observer report that the Runner and the Observer
+// supply from outside, in the file named by KAAL_OBSERVER_REPORT. It never launches the Observer, runs a
+// supplier Case or reads a supplier's output. The report has the shape `kaal-tests/observer@1`:
+// `cases` and `execution` keyed by Case guid, and `complete`.
+//
+// The need is met only when the supplier Case is GREEN, its execution succeeded and the report is complete.
+// A supplier Case that is RED fails this Case, so the Observer reports it RED. Evidence that is not there
+// (no confirmed guid, no report, a foreign report, a Case the report does not hold, a supplier UNKNOWN or an
+// incomplete observation) is marked todo, which the Observer reads as UNKNOWN. UNKNOWN never meets the need.
+export function consume(context, needs) {
+  const open = [];
   let report;
-  try { report = JSON.parse(run.stdout); } catch { assert.fail(`UNKNOWN: the Observer gave no report for the ${capability} Case for ${what}`); }
-  assert.equal(report.schema, 'kaal-tests/observer@1', 'the Observer report has the expected schema');
-  assert.equal(report.cases?.[guid], 'GREEN', `the ${capability} Case for ${what} is GREEN (observed ${report.cases?.[guid] ?? 'nothing'})`);
-  assert.equal(report.execution?.[guid], 'succeeded', `the ${capability} Case for ${what} ran to completion`);
-  assert.equal(report.complete, true, `the ${capability} observation of ${what} is complete`);
+  const file = process.env.KAAL_OBSERVER_REPORT;
+  if (file) { try { report = JSON.parse(readFileSync(file, 'utf8')); } catch { report = undefined; } }
+  for (const [guid, what] of needs) {
+    if (!guid) { open.push(`the supplier has not confirmed the guid of its Case for ${what}`); continue; }
+    if (!file) { open.push('no Observer report was supplied (KAAL_OBSERVER_REPORT)'); continue; }
+    if (!report) { open.push('the supplied Observer report cannot be read'); continue; }
+    if (report.schema !== 'kaal-tests/observer@1') { open.push('the supplied report is not a kaal-tests/observer@1 report'); continue; }
+    const outcome = report.cases?.[guid];
+    if (outcome === 'RED') assert.fail(`the supplier Case for ${what} is RED`);
+    if (outcome === undefined) open.push(`the report holds no outcome for the Case for ${what}`);
+    else if (outcome !== 'GREEN') open.push(`the supplier Case for ${what} is ${outcome}`);
+    else if (report.execution?.[guid] !== 'succeeded' || report.complete !== true) open.push(`the observation of the Case for ${what} is not a complete, successful run`);
+  }
+  if (open.length > 0) context.todo(`UNKNOWN: ${open.join('; ')}`);
 }
