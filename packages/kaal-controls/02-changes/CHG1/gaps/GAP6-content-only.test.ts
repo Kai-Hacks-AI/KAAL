@@ -1,10 +1,16 @@
 /*---
 id: TC206
-guid: 47cec398-8366-4d63-8906-c8be2f29c475
+guid: 976d3b13-c16c-44c0-82b6-d3ee99366668
 verifies: [24af8367-3963-49e8-96ff-28ae26cff392]
 ---*/
-// Change Case: it lives in the Change, verifies the gap and dies with CHG1.
+// Change Case: it lives in the Change, verifies the gap on its own fixture and dies with CHG1.
 import { test } from 'node:test';
-import { assertGapClosed } from './support.ts';
+import assert from 'node:assert/strict';
+import { check } from './support.ts';
 
-test('GAP6 is closed', () => assertGapClosed('GAP6-content-only.md'));
+test('GAP6 is closed', () => {
+  const a = check(['g1'], { cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true });
+  const b = check(['g1'], { cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true }, { GITHUB_HEAD_REF: 'x' });
+  assert.equal(a.status, 0);
+  assert.equal(b.status, 0);
+});

@@ -1,10 +1,14 @@
 /*---
 id: TC201
-guid: db9d1442-5336-42bc-8191-9a3baa4bbe8b
+guid: 6c8b1085-4cc5-4f14-a399-dc682d160b56
 verifies: [3ee89a65-9a12-48bd-923d-6094b4f14c5e]
 ---*/
-// Change Case: it lives in the Change, verifies the gap and dies with CHG1.
+// Change Case: it lives in the Change, verifies the gap on its own fixture and dies with CHG1.
 import { test } from 'node:test';
-import { assertGapClosed } from './support.ts';
+import assert from 'node:assert/strict';
+import { check } from './support.ts';
 
-test('GAP1 is closed', () => assertGapClosed('GAP1-check-pass.md'));
+test('GAP1 is closed', () => {
+  const r = check(['g1'], { cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true });
+  assert.equal(r.status, 0);
+});

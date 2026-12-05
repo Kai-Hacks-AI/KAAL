@@ -12,7 +12,7 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 
 ## Planned rc.0 scope
 
-- CHG1: one `kaal-controls check` command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as a structured JSON result plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`, with requirements REQ1 to REQ6, gaps GAP1 to GAP6 and RED Cases (all RED today).
+- CHG1: one `kaal-controls check` command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as a structured JSON result plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`, with requirements REQ1 to REQ7, gaps GAP1 to GAP7 and RED Cases (all RED today).
 - The Skill that guides the judgment and a Case set that exercises PASS, FAIL and UNKNOWN through the packaged command only.
 
 ## Outstanding Changes (not part of rc.0)
@@ -22,9 +22,11 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 - Strategies beyond the single detective control (ratchet, drift, routing, actors): deferred. rc.0 does not wait for them.
 - Clean refactor or retirement of the legacy content in this package: a separate Change (CHG2) that first records the exact recoverable snapshot and a verified recovery procedure, and preserves enforcement until replaced.
 
+- BOOTS registration of `kaal-controls help` equivalent to the bin's: verified when BOOTS registration is delivered.
+
 ## Dependencies
 
-- Runtime: `@kaihacksai/kaal-shares` (not yet delivered, blocks the CHG1 DO); no capability package. CONTROLS reads report JSON; foundational packages (Foundation, Hosting, SHARES) are permitted.
+- Runtime: `@kaihacksai/kaal-shares` (result contract and mandatory help; not yet delivered; blocks the CHG1 DO as BLK1 and BLK2); no capability package. CONTROLS reads report JSON; only HOSTS and SHARES are permitted as foundational KAAL dependencies.
 - Input contract: the `kaal-tests/observer@1` report from TESTS (on `kaal/engineering/kaal-tests`); TESTS stays unaware of CONTROLS.
 - Build and publication: PACKAGES (Pick and Pack, Ship and Confirm).
 

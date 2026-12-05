@@ -1,48 +1,54 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, sep } from 'node:path';
-import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
-const here = import.meta.dirname;
-const pkg = join(here, '..', '..', '..');
+// A gap Case verifies the delta on its own fixture. It never runs a target Case.
+const pkg = join(import.meta.dirname, '..', '..', '..');
 
-function list(text: string | undefined): string[] {
-  return (text ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+export function binDir(): string | undefined {
+  try {
+    const bin = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin;
+    const rel = typeof bin === 'string' ? bin : bin?.['kaal-controls'];
+    const path = rel ? join(pkg, rel) : undefined;
+    return path && existsSync(path) ? dirname(path) : undefined;
+  } catch { return undefined; }
 }
 
-function frontmatter(file: string): Record<string, string> {
-  const text = readFileSync(file, 'utf8');
-  const m = text.match(/^(?:\/\*---\n|---\n)([\s\S]*?)\n(?:---\*\/|---)/);
-  const out: Record<string, string> = {};
-  for (const line of (m?.[1] ?? '').split('\n')) {
-    const kv = line.match(/^(\w+):\s*\[?(.*?)\]?\s*$/);
-    if (kv) out[kv[1]] = kv[2];
-  }
-  return out;
+function binFile(): string | undefined {
+  try {
+    const bin = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin;
+    const rel = typeof bin === 'string' ? bin : bin?.['kaal-controls'];
+    const path = rel ? join(pkg, rel) : undefined;
+    return path && existsSync(path) ? path : undefined;
+  } catch { return undefined; }
 }
 
-function targetCases(): string[] {
-  return readdirSync(pkg, { recursive: true, encoding: 'utf8' })
-    .filter((f) => f.endsWith('.test.ts') && !f.includes('node_modules') && !f.startsWith('dist'))
-    .filter((f) => f.split(sep).some((p) => p === 'test-cases' || p === 'unit-tests'))
-    .map((f) => join(pkg, f));
+function spawn(args: string[], env: NodeJS.ProcessEnv = {}) {
+  const file = binFile();
+  if (!file) return { status: null as number | null, stdout: '' };
+  const clean = { ...process.env, ...env };
+  delete clean.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', env: clean });
+  return { status: r.status, stdout: r.stdout ?? '' };
 }
 
-// A gap is closed when every target it names has a target Case and every such Case passes.
-// It is open while a target Case is RED or a target has no Case.
-export function assertGapClosed(gapFile: string): void {
-  const gap = frontmatter(join(here, gapFile));
-  const targets = list(gap.targets);
-  assert.ok(targets.length > 0, 'the gap names its targets');
-  const cases = targetCases().map((file) => ({ file, verifies: list(frontmatter(file).verifies) }));
-  for (const target of targets) {
-    const mine = cases.filter((c) => c.verifies.includes(target));
-    assert.ok(mine.length > 0, `target ${target} has a Case`);
-    for (const c of mine) {
-      const env = { ...process.env };
-      delete env.NODE_TEST_CONTEXT;
-      const r = spawnSync(process.execPath, ['--test', c.file], { encoding: 'utf8', env });
-      assert.equal(r.status, 0, `the target Case ${c.file} is GREEN`);
-    }
-  }
+export function check(required: string[], report: object, env: NodeJS.ProcessEnv = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'kaal-controls-gap-'));
+  const rule = join(dir, 'rule.json');
+  const evidence = join(dir, 'report.json');
+  writeFileSync(rule, JSON.stringify({ schema: 'kaal-tests/observer@1', require: required }));
+  writeFileSync(evidence, JSON.stringify({ schema: 'kaal-tests/observer@1', ...report }));
+  const r = spawn(['check', rule, evidence], env);
+  let last: any = {};
+  try { last = JSON.parse(r.stdout.trim().split('\n').pop() ?? ''); } catch { /* no result */ }
+  return { status: r.status, last };
+}
+
+export function help() { return spawn(['help']); }
+
+export function sources(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.(js|mjs)$/.test(f))
+    .map((f) => readFileSync(join(dir, f), 'utf8'));
 }

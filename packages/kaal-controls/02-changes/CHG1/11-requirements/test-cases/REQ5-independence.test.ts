@@ -13,7 +13,7 @@ test('REQ5: the shipped command source', () => {
   const src = shipped();
   assert.ok(src.length > 0, 'the shipped command exists');
   for (const text of src) {
-    assert.doesNotMatch(text, /@kaihacksai\/kaal-(tests|guards|reviews|engineering|packages|boots|guides)/);
+    assert.doesNotMatch(text, /@kaihacksai\/kaal-(tests|guards|reviews|engineering|packages|boots|guides|foundation|hosting)/);
     assert.doesNotMatch(text, /node:child_process|process\.platform|from ['"]node:os['"]|\bgit\b|api\.github\.com/);
   }
 });

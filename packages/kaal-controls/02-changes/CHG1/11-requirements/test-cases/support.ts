@@ -52,3 +52,12 @@ export function shipped(): string[] {
     .filter((f) => /\.(js|mjs)$/.test(f))
     .map((f) => readFileSync(join(dir, f), 'utf8'));
 }
+
+export function spawnHelp() {
+  const command = binPath();
+  if (!command || !existsSync(command)) return { status: null, stdout: '' };
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [command, 'help'], { encoding: 'utf8', env });
+  return { status: r.status, stdout: r.stdout ?? '' };
+}
