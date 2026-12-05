@@ -167,6 +167,10 @@ function registerPackage(workspace: string, name: string | undefined, values: Re
     }
     if (lstatSync(target, { throwIfNoEntry: false })) {
       if (!known) throw new Error(`An unregistered package already exists at ${relative(workspace, target)}.`);
+      // Same identity again: the installed content must still be what the package delivers. Report, never repair.
+      const intact = sameTree(identityFile, join(target, 'identity.json')) && known.skills.join('\n') === skills.join('\n')
+        && skills.every((skill: string) => sameTree(join(skillsSource, skill), join(target, 'skills', skill)));
+      if (!intact) throw new Error(`${name}@${identity.version} is registered, but its installed content under ${relative(workspace, target)} is missing or modified. Repair is not supported here.`);
     } else {
       const temporary = mkdtempSync(join(workspacePath(workspace, dir), '.kaal-install-'));
       try {
