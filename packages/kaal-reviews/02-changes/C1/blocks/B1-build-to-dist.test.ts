@@ -24,7 +24,7 @@ test('B1: the helper reads GREEN, RED and UNKNOWN from an Observer report', () =
   const base = { schema: 'kaal-tests/observer@1', complete: true };
   assert.equal(supplierOutcome(guid, report({ ...base, cases: { [guid]: 'GREEN' }, execution: { [guid]: 'succeeded' } })).outcome, 'GREEN');
   assert.equal(supplierOutcome(guid, report({ ...base, cases: { [guid]: 'RED' }, execution: { [guid]: 'succeeded' } })).outcome, 'RED');
-  for (const r of [{ ...base, cases: { [guid]: 'UNKNOWN' }, execution: {} }, { ...base, cases: {}, execution: {} }, { ...base, complete: false, cases: { [guid]: 'GREEN' }, execution: { [guid]: 'succeeded' } }, { ...base, cases: { [guid]: 'GREEN' }, execution: { [guid]: 'failed' } }]) assert.equal(supplierOutcome(guid, report(r)).outcome, 'UNKNOWN');
+  for (const r of [{ ...base, cases: { [guid]: 'UNKNOWN' }, execution: {} }, { ...base, cases: {}, execution: {} }, { ...base, complete: false, cases: { [guid]: 'GREEN' }, execution: { [guid]: 'succeeded' } }, { ...base, cases: { [guid]: 'GREEN' }, execution: { [guid]: 'failed' } }, { ...base, schema: 'other', cases: { [guid]: 'RED' }, execution: { [guid]: 'succeeded' } }, { ...base, cases: { [guid]: 'RED' }, execution: { [guid]: 'not-run' } }, { ...base, complete: false, cases: { [guid]: 'RED' }, execution: { [guid]: 'succeeded' } }]) assert.equal(supplierOutcome(guid, report(r)).outcome, 'UNKNOWN');
   assert.equal(supplierOutcome(guid, undefined).outcome, 'UNKNOWN', 'no report');
   assert.equal(supplierOutcome(null, report({ ...base, cases: {} })).outcome, 'UNKNOWN', 'no confirmed guid');
 });

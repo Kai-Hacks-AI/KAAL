@@ -12,4 +12,5 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ3](REQ3.md) an agent arm starts fresh in a scrubbed environment.
 - [REQ4](REQ4.md) the report observes every row against the baseline and gives no verdict.
 - [REQ5](REQ5.md) a run takes a selection of arms, directly or by name from a consumer-owned configuration.
-- [NFR1](NFR1.md) run and report only.
+- [REQ6](REQ6.md) a review is validated by reasoned judgement, apart from execution and evidence, with no decision.
+- [NFR1](NFR1.md) judge and report only, independent, portable, no decision authority.

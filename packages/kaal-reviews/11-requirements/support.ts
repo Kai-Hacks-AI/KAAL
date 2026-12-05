@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 // The package root is one folder up from 11-requirements, where the Cases and this fixture sit beside their requirements.
 export const pkg = join(import.meta.dirname, '..');
-// The command shape is a placeholder: kaal-reviews check <definition.json>, kaal-reviews run <definition.json> --arms P,A,B | --config <file> --selection <name>.
+// The command shape is a placeholder: kaal-reviews validate <definition.json> [--observed <file> --baseline <file>], kaal-reviews run <definition.json> --arms P,A,B | --config <file> --selection <name>.
 export const bin = join(pkg, 'dist', 'kaal-reviews.js');
 
 export function work(files: Record<string, string>): string {

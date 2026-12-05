@@ -10,4 +10,4 @@ targets: [735004e5-a10b-4372-b8a8-9ac0d50c5a18, 02609b5a-f89f-42bb-aa80-3b6b23a0
 
 **Current (main):** No way to declare scope, reference and criteria or to produce a report against a baseline. The baseline of 4 December was compared by hand.
 
-**Target:** `kaal-reviews check` and `report` exist.
+**Target:** `kaal-reviews validate` exists.
