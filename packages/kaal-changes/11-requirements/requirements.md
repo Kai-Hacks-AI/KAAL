@@ -14,4 +14,4 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ5](REQ5.md) the minimal change-container reference exists and declares it.
 - [NFR1](NFR1.md) declare the container only.
 
-The conformance Cases K1 to K4 are in [test-cases/](test-cases/).
+The conformance Cases K1 to K6 sit beside the requirements here; K7 sits beside the intent in [10-intent](../10-intent/).
