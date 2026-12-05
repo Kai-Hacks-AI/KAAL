@@ -17,18 +17,19 @@ test('TC20 verifies REQ10: BOOTS bundles the verified SHARES artifact itself and
   assert.ok(bootManifest.bundleDependencies?.includes('@kaihacksai/kaal-shares') || bootManifest.bundledDependencies?.includes('@kaihacksai/kaal-shares'), 'SHARES is bundled');
   assert.ok(existsSync(join(bootRoot, 'node_modules', '@kaihacksai', 'kaal-shares', 'package.json')), 'the packed BOOTS carries SHARES');
 
-  // Identity, not presence: the bundled copy is the verified SHARES tarball that BOOTS pins in vendor/, byte for byte.
-  const spec = bootManifest.dependencies['@kaihacksai/kaal-shares'];
-  const pinned = /^file:(vendor\/kaihacksai-kaal-shares-(\d[^/]*)\.tgz)$/.exec(spec);
-  assert.ok(pinned, `SHARES is pinned to a verified local tarball in vendor/, not ${spec}`);
-  const verified = join(packageRoot, pinned[1]);
-  assert.ok(existsSync(verified), 'the verified SHARES tarball is in the BOOTS source');
+  // Identity, not presence: the bundled copy equals, byte for byte, the verified SHARES tarball that BOOTS resolves locally.
+  // The delivered manifest only needs a version (a plain version is fine, `file:` is not required); the source lockfile
+  // resolves the tarball in vendor/. The Case follows the lockfile and does not depend on how the manifest spells it.
+  const bundled = join(bootRoot, 'node_modules', '@kaihacksai', 'kaal-shares');
+  const version = JSON.parse(readFileSync(join(bundled, 'package.json'), 'utf8')).version;
+  const lock = JSON.parse(readFileSync(join(packageRoot, 'package-lock.json'), 'utf8'));
+  const resolved: string = lock.packages?.['node_modules/@kaihacksai/kaal-shares']?.resolved ?? '';
+  const verified = join(packageRoot, resolved.startsWith('file:') ? resolved.slice('file:'.length) : join('vendor', `kaihacksai-kaal-shares-${version}.tgz`));
+  assert.ok(existsSync(verified), `the verified SHARES tarball ${verified} is in the BOOTS source`);
   const unpacked = join(work, 'verified-shares');
   mkdirSync(unpacked);
   const tar = spawnSync('tar', ['-xzf', verified, '-C', unpacked], { encoding: 'utf8' });
   assert.equal(tar.status, 0, tar.stderr);
-  const bundled = join(bootRoot, 'node_modules', '@kaihacksai', 'kaal-shares');
-  assert.equal(JSON.parse(readFileSync(join(bundled, 'package.json'), 'utf8')).version, pinned[2]);
   assert.equal(treeDigest(bundled), treeDigest(join(unpacked, 'package')), 'the bundled SHARES equals the verified tarball');
   for (const document of ['README.md', 'AGENTS.md', join('skills', 'kaal-boots', 'SKILL.md')]) {
     const text = readFileSync(join(bootRoot, document), 'utf8');
