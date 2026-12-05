@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { approve } from '../../../11-requirements/fixtures/destination.mjs';
+import { exitOf } from '../../../11-requirements/fixtures/shares.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 // Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
-function delivered(context, folder) {
+function delivered(context, folder, approved = true) {
   const { work, toolTarball, command, pick } = setup(context);
   const picked = pick(folder);
   const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
@@ -21,13 +23,14 @@ function delivered(context, folder) {
   const authorization = join(work, 'authorization.json');
   writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }));
   const policy = join(work, 'policy.json');
-  writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', protections: ['no-overwrite'] }));
+  writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'] }));
   const protection = join(work, 'protection.json');
   writeFileSync(protection, JSON.stringify({ destination, protection: 'no-overwrite', verified: true }));
   const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
   assert.equal(shipped.status, 0, shipped.stderr);
+  if (approved) approve(destination);
   rmSync(receipt.tarball);
-  const confirm = (where = destination) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next');
+  const confirm = (where = destination, ...extra) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next', ...extra);
   const [artifact] = readdirSync(destination).filter(name => name.endsWith('.tgz'));
   return { work, receipt, destination, artifact, confirm };
 }
@@ -69,10 +72,30 @@ test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity 
   assert.doesNotMatch(version.stdout + version.stderr, /integrity/i, 'the version is absent, not altered');
 });
 
-test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never confirmed', context => {
+test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never confirmed', async context => {
+  const unknown = await exitOf('UNKNOWN');
+  if (unknown === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
   const { work, confirm } = delivered(context, 'confirm-unreachable');
-  const unknown = confirm(join(work, 'no-such-destination'));
-  assert.notEqual(unknown.status, 0);
-  assert.match(unknown.stdout + unknown.stderr, /\bUNKNOWN\b/);
-  assert.doesNotMatch(unknown.stdout, /^confirmed/im);
+  const unreachable = confirm(join(work, 'no-such-destination'));
+  assert.equal(unreachable.status, unknown, 'unobservable state has the status of UNKNOWN in the SHARES contract');
+  assert.match(unreachable.stdout + unreachable.stderr, /\bUNKNOWN\b/);
+  assert.doesNotMatch(unreachable.stdout, /^confirmed/im);
+});
+
+test('TC23 verifies CHG8/GAP2: a package still in staging is a publication discrepancy when publication is expected and confirmed when staging is expected', async context => {
+  const fail = await exitOf('FAIL');
+  if (fail === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { destination, confirm } = delivered(context, 'confirm-staged', false);
+  const staged = confirm(destination, '--expect', 'staged');
+  assert.equal(staged.status, 0, staged.stderr);
+  assert.match(staged.stdout, /^confirmed.*staged/im, 'staging is confirmed without publication');
+  const early = confirm();
+  assert.equal(early.status, fail, 'a known staged state when publication is expected is a finding, not unobservable state');
+  assert.match(early.stdout, /publication/i);
+  assert.doesNotMatch(early.stdout, /\bUNKNOWN\b|^confirmed/im);
+  assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
+  approve(destination);
+  const published = confirm();
+  assert.equal(published.status, 0, published.stderr);
+  assert.match(published.stdout, /^confirmed/im);
 });
