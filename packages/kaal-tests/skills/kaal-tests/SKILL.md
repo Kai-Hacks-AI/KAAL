@@ -30,14 +30,16 @@ A run is **not complete** when the file failed to load, the process exited early
 - `2` the tool itself failed.
 - `3` UNKNOWN: the file holds nothing executable. The command prints `UNKNOWN: <file> has nothing executable`.
 
-## Observing one Case or one run record
+## Verifying one Case or one run record
 
 ```sh
-node .kaal/kaal-tests/scripts/kaal-tests.mjs observe <guid> [<package-dir>]
-node .kaal/kaal-tests/scripts/kaal-tests.mjs observe --record <run-record.json>
+node .kaal/kaal-tests/scripts/kaal-tests.mjs verify <guid> [<package-dir>]
+node .kaal/kaal-tests/scripts/kaal-tests.mjs verify --record <run-record.json>
 ```
 
-print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cases` (GREEN, RED, UNKNOWN), `execution` (succeeded, failed, not-run) and `complete` are three separate facts: an assertion failure alone is RED with execution succeeded; a thrown error or a crash is a failed execution; a pass beside a skipped or todo test is UNKNOWN. A record's `runs` section copies what the record states and reads the outcomes from each arm's own report; absent evidence is `evidence: absent`, never a result. Pass the report on as it is. Do not turn UNKNOWN into GREEN.
+`observe` is a deprecated alias with identical output and exit code, removed before the stable `0.0.1`. `kaal-tests.mjs help` lists the commands.
+
+Both commands print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cases` (GREEN, RED, UNKNOWN), `execution` (succeeded, failed, not-run) and `complete` are three separate facts: an assertion failure alone is RED with execution succeeded; a thrown error or a crash is a failed execution; a pass beside a skipped or todo test is UNKNOWN. A record's `runs` section copies what the record states and reads the outcomes from each arm's own report; absent evidence is `evidence: absent`, never a result. Pass the report on as it is. Do not turn UNKNOWN into GREEN.
 
 ## Verifying a whole package
 
@@ -45,7 +47,7 @@ print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cas
 node .kaal/kaal-tests/scripts/kaal-tests.mjs verify <package-dir>
 ```
 
-finds every Case of the package (a test file whose frontmatter declares `verifies`), observes each one as `observe <guid>` does, and prints one `kaal-tests/observer@1` report. A package with no Case gives an empty `cases` and `complete: false`. A Case file without a `guid` is reported by its path as UNKNOWN and not-run. Two Case files with one `guid` are refused: that guid is UNKNOWN and not-run, and neither file is run. A RED Case that ran completely does not make the report incomplete; an UNKNOWN or not-run Case does. The report holds no verdict: pass it on as it is.
+finds every Case of the package (a test file whose frontmatter declares `verifies`), verifies each one as `verify <guid>` does, and prints one `kaal-tests/observer@1` report. A package with no Case gives an empty `cases` and `complete: false`. A Case file without a `guid` is reported by its path as UNKNOWN and not-run. Two Case files with one `guid` are refused: that guid is UNKNOWN and not-run, and neither file is run. A RED Case that ran completely does not make the report incomplete; an UNKNOWN or not-run Case does. The report holds no verdict: pass it on as it is.
 
 ## Writing a Test Case
 

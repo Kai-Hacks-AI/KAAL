@@ -269,8 +269,31 @@ function verifyPackage(dir) {
   return { schema: 'kaal-tests/observer@1', cases, execution, complete };
 }
 
+// Help follows the SHARES command contract (help request words, exit codes, text shape). The script is installed standalone, so it carries the text it needs.
+const HELP = `kaal-tests - observe tests and report GREEN, RED or UNKNOWN as facts
+
+Usage:
+  kaal-tests verify <guid> [<package-dir>]   verify one Case, print a kaal-tests/observer@1 report
+  kaal-tests verify <package-dir>            verify every Case of a package, print one report
+  kaal-tests verify --record <file>          read a retained run record, print a report
+  kaal-tests run <test-file>                 run one test file
+  kaal-tests check-test-cases <package-dir>  scan Cases against the Case rules
+  kaal-tests observe ...                     deprecated alias of verify, removed before stable 0.0.1
+  kaal-tests help | --help | -h
+
+Exit codes:
+  0  PASS (or a report that was produced)
+  1  FAIL (a finding)
+  2  UNKNOWN (or a usage problem)
+  3  ERROR (an execution problem, not a finding)
+`;
+
 function main(args) {
   const [command, testFile] = args;
+  if (args.length > 0 && (['help', '--help', '-h'].includes(args[0]) || args.includes('--help') || args.includes('-h'))) {
+    process.stdout.write(HELP);
+    return 0;
+  }
   if (command === 'init' && args.length === 1) {
     const deployment = resolve('.kaal', 'kaal-tests');
     installFile(new URL('../SKILL.md', import.meta.url), resolve(deployment, 'SKILL.md'));
@@ -299,7 +322,7 @@ function main(args) {
     console.log(JSON.stringify(verifyPackage(testFile), null, 2));
     return 0;
   }
-  if (command === 'observe') {
+  if (command === 'observe' || command === 'verify') {
     const report = observe(args.slice(1));
     if (report) {
       console.log(JSON.stringify(report, null, 2));
