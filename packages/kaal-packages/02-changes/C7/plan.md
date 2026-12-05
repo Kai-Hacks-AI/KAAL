@@ -32,3 +32,9 @@ The first draft of REQ10 also refused a second Skill of the same name. That clau
 ## Scope
 
 PLAN only. The proposed path `skills/<name>/` is the one open choice for the Owner. It sits in REQ10 and TC11 only, so changing it is a one-line amendment. This PLAN adds no npm publication and no Ship or Confirm work.
+
+## Package version identity (ownership only)
+
+Owner decision, 2026-12-05: PACKAGES owns package version identity. A package delivers Capabilities, Agents, Skills and Exchanges, and they inherit the package's identity; versioning a single element on its own is deferred. Identity is SemVer plus a content digest, resolved from the package version, then the relevant Git SemVer tag, then `0.0.0`.
+
+This Change records that ownership and does nothing more about it. It adds no gap, no Case, no digest, no derivation rule and no metadata. Those remain CTO decisions and belong to a later Change. The Skill assembly above is unchanged, and nothing in it limits a package to one Skill.
