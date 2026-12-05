@@ -15,7 +15,7 @@ The contract and a tiny library, nothing else.
 - **Judgement without authority** ([REQ5](11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; a completed judgement exits 0 but is never a PASS (`kind` tells them apart); the consumer decides what it means.
 - **Independence and determinism** ([REQ6](11-requirements/REQ6.md), [NFR1](11-requirements/NFR1.md)).
 
-Library surface: `createResult(input)`, `exitCodeOf(result)`, `serialize(result)`. A consumer holding both a functional package and SHARES composes them; SHARES never coordinates capabilities.
+Library surface: `createResult(input)`, `exitCodeOf(result)`, `outcomeOfExit(code)`, `serialize(result)`. A consumer holding both a functional package and SHARES composes them; SHARES never coordinates capabilities.
 
 ## Where
 

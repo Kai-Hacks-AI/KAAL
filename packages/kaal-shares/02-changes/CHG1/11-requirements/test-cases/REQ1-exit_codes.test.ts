@@ -15,4 +15,5 @@ test('REQ1: exit codes', async () => {
   assert.deepEqual([code('PASS'), code('FAIL'), code('UNKNOWN')], [0, 1, 2]);
   assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'deterministic', execution: 'failed' })), 3);
   assert.equal(s.exitCodeOf({ schema: 'kaal-shares/result@1', status: 'SURPRISE' }), 3);
+  assert.deepEqual([0, 1, 2, 3, 4, -1, 255].map((c) => s.outcomeOfExit(c)), ['PASS', 'FAIL', 'UNKNOWN', 'FAILED', 'FAILED', 'FAILED', 'FAILED']);
 });
