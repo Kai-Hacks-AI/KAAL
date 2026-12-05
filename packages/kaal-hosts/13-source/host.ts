@@ -11,15 +11,16 @@ export type State = 'holds' | 'does-not-hold' | 'unknown';
 export type Part = { state: State; evidence: string };
 export type Fact = { fact: string; state: State; evidence: string; fifo: Part; socket: Part };
 
-// Errors that say nothing about the host's ability: the trial itself was disturbed.
-const DISTURBED = ['EADDRINUSE', 'ENAMETOOLONG', 'EMFILE', 'ENOSPC', 'ENOMEM'];
+// A refusal is recognised only by a named refusal of the very thing tried. Everything else, including a disturbed trial and an error that cannot be classified, is unknown.
+const SOCKET_REFUSED = ['EOPNOTSUPP', 'ENOTSUP', 'EAFNOSUPPORT', 'EPROTONOSUPPORT', 'ENOSYS', 'EPERM'];
+const FIFO_REFUSED = /not supported|not implemented|operation not permitted/i;
 
 function trySocket(dir: string): Promise<Part> {
   return new Promise((ok) => {
     const server = createServer();
-    server.on('error', (e: NodeJS.ErrnoException) => ok(DISTURBED.includes(e.code ?? '')
-      ? { state: 'unknown', evidence: `listening on a Unix-domain socket path was disturbed (${e.code}), which says nothing about support` }
-      : { state: 'does-not-hold', evidence: `the host refused to listen on a Unix-domain socket path (${e.code ?? 'error'})` }));
+    server.on('error', (e: NodeJS.ErrnoException) => ok(SOCKET_REFUSED.includes(e.code ?? '')
+      ? { state: 'does-not-hold', evidence: `the host refused to listen on a Unix-domain socket path (${e.code})` }
+      : { state: 'unknown', evidence: `listening on a Unix-domain socket path failed (${e.code ?? 'error'}) without showing that the host lacks support` }));
     server.listen(join(dir, 's.sock'), () => server.close(() => ok({ state: 'holds', evidence: 'a server listened on a Unix-domain socket path in a directory' })));
   });
 }
@@ -32,9 +33,9 @@ function tryFifo(dir: string): Part {
     try { if (statSync(path).isFIFO()) return { state: 'holds', evidence: 'mkfifo made a FIFO in a directory' }; } catch { /* checked below */ }
     return { state: 'unknown', evidence: 'mkfifo succeeded but the entry is not a FIFO, so the trial is inconclusive' };
   }
-  return r.stderr.trim() !== ''
-    ? { state: 'does-not-hold', evidence: 'the host refused to make a FIFO with mkfifo' }
-    : { state: 'unknown', evidence: 'mkfifo failed without saying why, so the trial is inconclusive' };
+  return FIFO_REFUSED.test(r.stderr)
+    ? { state: 'does-not-hold', evidence: 'mkfifo reported that a FIFO is not supported or not permitted' }
+    : { state: 'unknown', evidence: 'mkfifo failed, but an error message alone does not show that the host lacks FIFO support' };
 }
 
 export async function hostFacts(): Promise<Fact[]> {

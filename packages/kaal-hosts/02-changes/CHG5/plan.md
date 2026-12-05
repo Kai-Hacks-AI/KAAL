@@ -24,7 +24,7 @@ Owner direction (2026-12-05): HOSTS runs OS-specific test Cases itself, and the 
 
 ## Verification
 
-REQ Case TC17 uses the public command only, checks the shape of the report, that `special-entries` names both its parts and combines them (a half-established fact is unknown), and that each part agrees with the Case's own trial on that host. A trial the Case cannot carry out is UNKNOWN for the Case, never a pass. It decides nothing by platform. The change Case TC18 sits beside the gap and tests the delta. Both are RED today. The behavior is the same on three operating systems only when TC17 and the other HOSTS Cases ran on each, which is N3. One run on one OS is not the proof.
+REQ Case TC17 uses the public command only, checks the shape of the report, that `special-entries` names both its parts and combines them (a half-established fact is unknown), and that each part agrees with the Case's own trial on that host. A trial the Case cannot carry out is UNKNOWN for the Case, never a pass. A refusal is recognised only by a named refusal; a disturbed or unclassified failure, or an error message alone, is unknown, and the command's result is UNKNOWN whenever a fact is unknown. Negative Cases run the command with no `mkfifo` (an empty PATH) and with no usable temporary folder. It decides nothing by platform. The change Case TC18 sits beside the gap and tests the delta. Both are RED today. The behavior is the same on three operating systems only when TC17 and the other HOSTS Cases ran on each, which is N3. One run on one OS is not the proof.
 
 ## Legacy pieces to retire
 

@@ -59,7 +59,12 @@ async function main() {
     return completed(helps.create.command, done.outcome, done.diagnostics, done.detail);
   }
 
-  if (group === 'host') return completed(helps.host.command, 'PASS', [], { facts: await hostFacts() });
+  if (group === 'host') {
+    const facts = await hostFacts();
+    const unknown = facts.filter((f) => f.state === 'unknown');
+    // Host evidence that is incomplete is UNKNOWN, never a pass.
+    return completed(helps.host.command, 'PASS', unknown.map((f) => ({ code: 'fact-unknown', message: `${f.fact} could not be established on this host` })), { facts }, { complete: unknown.length === 0 });
+  }
 
   if (group === 'run') {
     const all = [verb, ...rest].filter((a): a is string => a !== undefined);
