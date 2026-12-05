@@ -1,10 +1,10 @@
 ---
-id: G1
+id: GAP1
 guid: a849268b-178d-4aab-8ad6-661d7d393948
 targets: [0358b3b8-6d69-48a3-a723-e28f0f4b3697]
 ---
 
-# G1 - the T id family
+# GAP1 - the T id family
 
 **Targets:** REQ16
 
