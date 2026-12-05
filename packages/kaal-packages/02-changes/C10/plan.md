@@ -39,12 +39,28 @@ Two CPO conditions from the review of this PLAN stay with the gap amendment: the
 
 The remaining gap of this Change, a real Ship that refuses without the evidence of the destination's required protections and without the authorization bound to the exact artifact, is written as a narrow amendment once CHG8's interface is on main. Its Case belongs to the real destination and is blocked behind BLK1, so it is not written against a trial. Nothing in this amendment publishes, wires or changes a ruleset.
 
-## Amendment: rc.0 is published by hand, tag protection leaves the rc.0 path
+## Amendment: manual rc.0, automated rc.1 and later
 
-Kai (2026-12-05): the first npm publication is manual, by the Owner, and the Publisher App is automation for later. npm needs a package to exist before trusted publishing can be set up for it, so rc.0 cannot be automated anyway. For `@kaihacksai/kaal-boots` 0.0.1-rc.0 the Owner creates the release tag and runs the publish by hand. PACKAGES supplies the verified Pack artifact, whose identity (SemVer and content digest) is bound to the Pack receipt, and the Owner publishes exactly that tarball. Confirm independently verifies the published state against the receipt, the identity, the integrity and the dist-tag, and what npmjs does not expose is UNKNOWN as SHARES defines it.
+Kai (2026-12-05): the first npm publication is manual, by the Owner, and the Publisher App is automation for later. npm needs a package to exist before trusted publishing can be set up for it, so rc.0 cannot be automated anyway. The scope is split in two and neither borrows from the other.
+
+| | rc.0, `@kaihacksai/kaal-boots` 0.0.1-rc.0 on `next` | rc.1 and later |
+| --- | --- | --- |
+| Release tag | Created by the Owner by hand, in the protected and immutable namespace | Created by the Publisher App only |
+| Delivery | The Owner publishes by hand exactly the verified Pack tarball, after the Owner's authorization | Ship, automated, to npmjs |
+| Verification | Confirm, independently, against the Pack receipt | Confirm, the same |
+| Blocks | BLK1 as to immutability (a tag in the namespace can never be moved or deleted), BLK2 | BLK1 in full (creation only by the Publisher App), BLK2 |
 
 - **Owner authorization precedes Ship, destination approval is separate.** The Owner's explicit authorization of the exact artifact, destination and dist-tag exists before the delivery and is never created or inferred by PACKAGES. It authorizes the delivery and is not the destination's approval, which npmjs and the consumer govern. Confirm verifies the expected destination state and never takes the authorization as evidence of it.
-- **BLK1 leaves the rc.0 path.** The protected release tag and the Publisher App (the Engineering ruleset, T) are the automation of rc.1 and later. BLK1 stays as the need of that later automated Ship and does not block the manual rc.0. The three facts stay apart: for rc.0 the tag is the Owner's hand act, and the exact source binding (tag, commit and identity of the shipped source) is still established before the publish.
-- **BLK2 is unchanged.** The verified Ship and Confirm mechanism of CHG8 stays the need, because Confirm verifies rc.0 and the same mechanism carries the automated Ship of rc.1 and later. The CHG10 gap amendment remains as written above, and its real automated Ship is the rc.1 and later path.
+- **Tag immutability is not deferred.** Deferring the Publisher App defers who may create a tag, not whether a tag can be moved or deleted. For rc.0 the namespace stays protected against update and deletion (BLK1 as to immutability), with the Owner creating the tag by hand. A manual rc.0 without that protection needs the Owner's explicit risk acceptance of that exact departure, and without it the protection stays required. The restriction of creation to the Publisher App is the part that moves to rc.1.
+- **BLK2 is unchanged.** Confirm verifies rc.0, and the same mechanism carries the automated Ship of rc.1 and later.
 
-Nothing here publishes, wires or changes a ruleset. Publication needs Kai's explicit go for the exact artifact.
+### What verifies a manual rc.0
+
+Four things are verified, each from evidence and none inferred from another. What cannot be observed is UNKNOWN as SHARES defines it, never confirmed.
+
+1. **Source binding, before the publish.** The tag names the exact commit that Pick selected, and the identity in the Pack receipt (SemVer and content digest, REQ11) equals the identity inside the tarball. The tag, the commit and the identity are recorded before the Owner publishes, even if the permanent tag is created after Confirm.
+2. **Artifact integrity.** The integrity of the tarball the Owner publishes equals the integrity in the Pack receipt, and the published integrity that Confirm reads equals it again.
+3. **Release tag.** The tag `@kaihacksai/kaal-boots@0.0.1-rc.0` exists, points at the commit of (1), and sits in a namespace shown protected against update and deletion by the BLK1 evidence. These are the three facts above, kept apart.
+4. **Destination state.** Confirm reads npmjs and checks the version, the integrity, the dist-tag `next` and the availability against the receipt. A failed tag creation after a published version has a defined recovery: the version is never re-published, the tag is created or repaired on the recorded commit, and the source binding of (1) is the evidence.
+
+The Cases for (1) to (4) are written in the gap amendment of this PLAN, once CHG8's interface is on main. They read the recorded evidence and the Observer reports and do not run any publication. Nothing here publishes, wires or changes a ruleset. Publication needs Kai's explicit go for the exact artifact.
