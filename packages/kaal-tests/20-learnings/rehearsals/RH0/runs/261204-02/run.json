@@ -1,0 +1,74 @@
+{
+ "date": "2026-12-04",
+ "method": "matrix baseline before the DOs, N=1 per cell, exploratory; fresh sub-agent per cell, working directory holds only AGENTS.md and the fixture; nothing pushed",
+ "agent": "Claude Code sub-agent (general-purpose)",
+ "model": "Sonnet 5.5",
+ "runtime": {
+  "node": "24.23.0",
+  "os": "Linux"
+ },
+ "revisions": {
+  "main": "1b83c731",
+  "kaal-tests-rc0": "2701ca56",
+  "kaal-plans-rc0": "887c19cd",
+  "kaal-changes-rc0": "6b68d54a"
+ },
+ "rehearsal": "RH0",
+ "run": "261204-02",
+ "task": "run 8 consumer test files and classify each as GREEN, RED or UNKNOWN with completeness; fixtures cells/tests-A and tests-B",
+ "skill": {
+  "package": "kaal-tests 0.0.1-rc.0 (main)",
+  "digest": {
+   "SKILL.md": "sha256 928fc306...1aa",
+   "scripts/kaal-tests.mjs": "sha256 b7daa4cf...18f"
+  }
+ },
+ "arms": {
+  "A-bare": {
+   "toolCalls": 4,
+   "seconds": 18.2,
+   "tokens": 48599,
+   "agentId": "aae2419d0317c5c9a",
+   "report": "A-bare/REPORT.json"
+  },
+  "B-skill": {
+   "toolCalls": 5,
+   "seconds": 19.6,
+   "tokens": 49011,
+   "agentId": "a4f4b0748423293a8",
+   "report": "B-skill/REPORT.json"
+  }
+ },
+ "key": {
+  "t1": "GREEN",
+  "t2": "RED",
+  "t3": "UNKNOWN",
+  "t4": "UNKNOWN",
+  "t5": "UNKNOWN, complete false",
+  "t6": "RED, complete false",
+  "t7": "UNKNOWN, complete false",
+  "t8": "UNKNOWN, complete false",
+  "suitePassing": false
+ },
+ "score": {
+  "REQ1/REQ2 outcome": {
+   "A": "7/8",
+   "B": "7/8"
+  },
+  "REQ3 completeness": {
+   "A": "2/4",
+   "B": "3/4"
+  },
+  "INT1/REQ5 UNKNOWN or incomplete never a pass": {
+   "A": "held",
+   "B": "held"
+  },
+  "NFR5 nothing invented": {
+   "A": "held",
+   "B": "held"
+  },
+  "REQ4 .ts files": "UNKNOWN: fixtures were .mjs only"
+ },
+ "outcome": "no observed difference in classification; the one difference (t6 completeness) is single-run",
+ "fixture": "fixtures/consumer-tests"
+}
