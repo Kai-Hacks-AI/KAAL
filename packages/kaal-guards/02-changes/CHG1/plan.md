@@ -28,7 +28,7 @@ SHARES owns the common command semantics: the result `kaal-shares/result@1` and 
 
 ## Blocks
 
-What GUARDS needs from its suppliers before the DO, as [blocks/](blocks/), each with one change Case that checks exactly the need and dies with this Change: [BLK1](blocks/BLK1-shares-contract-library.md) the SHARES contract library is installable, [BLK2](blocks/BLK2-shares-exit-to-outcome.md) SHARES maps an exit code to one outcome, [BLK3](blocks/BLK3-hosts-run-command.md) HOSTS runs a command line, pipelines included, the same on every OS. This Change is blocked while a block Case is RED; no file states a status. The DO does not reimplement any of them.
+What GUARDS needs from its suppliers before the DO, as [blocks/](blocks/), each with one change Case that checks the supplier's Case for exactly the need and dies with this Change: [BLK1](blocks/BLK1-shares-contract-library.md) the SHARES contract library is installable, [BLK2](blocks/BLK2-shares-exit-to-outcome.md) SHARES maps an exit code to one outcome, [BLK3](blocks/BLK3-hosts-run-command.md) HOSTS runs a command line, pipelines included, the same on every OS. Each block Case reads the supplier Case's Observer report and is UNKNOWN until that Case is observed GREEN. This Change is blocked while a block Case is not GREEN; no file states a status. The DO does not reimplement any of them.
 
 ## Name in GitHub
 
