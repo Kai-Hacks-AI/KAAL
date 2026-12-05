@@ -7,14 +7,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-// The supplier is an Engineering Case that establishes immutability alone, independent of the Publisher identity. Engineering
-// names it in its own PLAN and its guid is added here by a narrow amendment. Until then no supplier Case is named and the
-// observation is UNKNOWN (a skipped test), never RED or GREEN. Its kaal-tests/observer@1 report is the only input.
-const SUPPLIERS = [];
+// The supplier is Engineering's Case TC8 (PLAN #4029), which establishes immutability alone, independent of the Publisher
+// identity: update, deletion and non_fast_forward all cover the release tag pattern with no bypass. Its kaal-tests/observer@1
+// report is the only input. Anything short of a complete, successful observation of it is UNKNOWN (a skipped test), never
+// RED or GREEN.
+const SUPPLIERS = ['e23d07a0-94f4-4c91-87ab-a164231e3a0f'];
 const path = process.env.KAAL_TESTS_OBSERVER_REPORT;
 
 test('TC27 verifies BLK3: the Observer report shows release tags immutable, independent of who creates them', context => {
-  if (SUPPLIERS.length === 0) return context.skip('no supplier Case is named yet: UNKNOWN');
   if (!path) return context.skip('no Observer report was supplied: UNKNOWN');
   let report;
   try {
