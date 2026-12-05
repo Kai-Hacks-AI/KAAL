@@ -3,6 +3,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
+import { runCommand } from './run-command.ts';
 
 // The closed vocabulary of abilities HOSTS defines. An ability states what an App may do, in no GitHub permission word.
 const ABILITIES = ['create-release-tag'];
@@ -57,7 +59,23 @@ const [group, verb, ...rest] = process.argv.slice(2);
 const option = (name: string) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
 const dir = option('--declarations') ?? defaultDeclarations;
 
-if (group === 'github-app' && verb === 'check' && rest[0]) {
+const RUN = { command: 'kaal-hosts run', purpose: 'run a command line in a folder, the same on every OS', usage: 'kaal-hosts run --cwd <folder> -- <command line>', examples: ['kaal-hosts run --cwd . -- node --version'] };
+if (group === 'run') {
+  const args = [verb, ...rest].filter((a) => a !== undefined);
+  if (isHelpRequest(args)) process.stdout.write(helpText(RUN));
+  else {
+    const at = args.indexOf('--');
+    const flags = at >= 0 ? args.slice(0, at) : args;
+    const cwdAt = flags.indexOf('--cwd');
+    const cwd = cwdAt >= 0 ? flags[cwdAt + 1] : undefined;
+    const line = at >= 0 ? args.slice(at + 1).join(' ') : undefined;
+    let result;
+    if (cwd === undefined || line === undefined || line === '') result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `usage: ${RUN.usage}` }] });
+    else result = createResult({ tool: 'kaal-hosts run', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', detail: await runCommand({ commandLine: line, cwd }) });
+    process.stdout.write(serialize(result) + '\n');
+    process.exitCode = exitCodeOf(result);
+  }
+} else if (group === 'github-app' && verb === 'check' && rest[0]) {
   const found = problems(dir, rest[0]);
   if (found.length === 0) console.log(`verified: ${rest[0]}`);
   else { console.log(`failed: ${rest[0]}`); for (const p of found) console.log(`  ${p}`); process.exitCode = 1; }

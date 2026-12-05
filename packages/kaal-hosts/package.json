@@ -1,0 +1,37 @@
+{
+  "name": "@kaihacksai/kaal-hosts",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL HOSTS abstracts the operating system, Git and GitHub.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-hosts"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "kaal-hosts": "dist/kaal-hosts.js"
+  },
+  "files": [
+    "dist/"
+  ],
+  "dependencies": {
+    "@kaihacksai/kaal-shares": "0.0.1-rc.0"
+  },
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
