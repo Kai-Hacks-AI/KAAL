@@ -1,0 +1,10 @@
+{
+  "app": "sound",
+  "name": "Sound",
+  "purpose": "fixture",
+  "appId": 101,
+  "abilities": [
+    "create-release-tag"
+  ],
+  "logo": "logo-ok.png"
+}
