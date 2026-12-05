@@ -1,9 +1,9 @@
 ---
-id: B1
+id: BLK1
 guid: 23b9b30c-04d3-4440-88c7-3f7043bd91b1
 ---
 
-# B1 - package identity supplied
+# BLK1 - package identity supplied
 
 **Need:** A package's SemVer and content digest, stated by the package itself in a documented place, so that a consumer can read them without deriving anything.
 
