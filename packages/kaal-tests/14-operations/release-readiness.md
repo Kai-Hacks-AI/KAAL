@@ -12,7 +12,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 
 - CHG7: `verify` as the public command, `observe` kept as a temporary alias until before stable (PLAN; blocked on SHARES BLK1 only).
 - C1: discovery, the tracer and the shippable package (PLAN only; blocked until supplier blocks are GREEN on main).
-- Registered help (`kaal tests help` equivalent to `kaal-tests help`): registered-help integration scope (BOOTS CHG6, Engineering wiring); it does not block standalone TESTS. Registration stays optional.
+- Registered help (`kaal tests help` may enrich, but must not contradict or omit, the authoritative `kaal-tests help`): registered-help integration scope (BOOTS CHG6, Engineering wiring); it does not block standalone TESTS. Registration stays optional.
 - C3: observing an eval for REVIEWS (PLAN only; follows the CHANGES C1 DO).
 
 ## Dependencies
