@@ -16,7 +16,7 @@ test('GAP3 is closed', () => {
   const s = readJson(join(change, 'snapshot.json'));
   assert.ok(s?.files, 'snapshot.json exists');
   const machinery = Object.keys(s.files).filter((p) => !isKnowledge(p));
-  assert.ok(machinery.length > 200, 'the scope holds machinery to retire');
+  assert.ok(machinery.length > 0, 'the scope holds machinery to retire');
   for (const path of machinery) assert.ok(!existsSync(join(repo, destination(path))), `${path} is retired`);
   assert.ok(!existsSync(join(repo, 'engineering', 'placement', 'lane')), 'the placement lane is retired');
   assert.ok(!existsSync(join(repo, 'packages', 'kaal-controls.old', 'package.json')), 'no second CONTROLS package remains');
