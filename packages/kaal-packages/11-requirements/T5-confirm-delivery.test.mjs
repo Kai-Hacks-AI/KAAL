@@ -8,6 +8,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { approve } from './fixtures/destination.mjs';
+import { reportOf } from './fixtures/shares.mjs';
 import { output, setup } from './fixtures/pick-pack.mjs';
 
 test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and names a missing version, a wrong integrity and a wrong channel', context => {
@@ -33,11 +34,11 @@ test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and
 
   const confirmed = confirm('next');
   assert.equal(confirmed.status, 0, confirmed.stderr);
-  assert.match(confirmed.stdout, /^confirmed/im);
+  assert.match(reportOf(confirmed), /^confirmed/im);
 
   const wrongChannel = confirm('latest');
   assert.notEqual(wrongChannel.status, 0);
-  assert.match(wrongChannel.stdout, /dist-tag/i);
+  assert.match(reportOf(wrongChannel), /dist-tag/i);
 
   const [artifact] = readdirSync(destination).filter(name => name.endsWith('.tgz'));
   const original = readFileSync(join(destination, artifact));
@@ -46,11 +47,11 @@ test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and
   writeFileSync(join(destination, artifact), changed);
   const wrongIntegrity = confirm('next');
   assert.notEqual(wrongIntegrity.status, 0);
-  assert.match(wrongIntegrity.stdout, /integrity/i);
+  assert.match(reportOf(wrongIntegrity), /integrity/i);
 
   writeFileSync(join(destination, artifact), original);
   rmSync(join(destination, artifact));
   const missing = confirm('next');
   assert.notEqual(missing.status, 0);
-  assert.match(missing.stdout, /version/i);
+  assert.match(reportOf(missing), /version/i);
 });
