@@ -39,8 +39,8 @@ C5 and its RED Cases stay outside the rc.0 promotion. The PR is held, not merged
 
 ## Blocks
 
-- [blocks/](blocks/): BLK1 package identity supplied, a dumb need (id, guid, need, role) with its change-only Case TC8 beside it. TC8 verifies the block and reads the supplier Case's Observer report (`kaal-tests/observer@1`) that the consumer passes in. The block is met only when that report shows GREEN, succeeded and complete. A confirmed guid alone is not evidence, and a missing identity or report is UNKNOWN, never GREEN. It stays RED until then; its metadata contract is the CTO's decision.
+- [blocks/](blocks/): BLK1 package identity supplied, a dumb need (id, guid, need, role) with its change-only Case TC8 beside it. TC8 verifies the block and reads the supplier Case's Observer report (`kaal-tests/observer@1`) that the consumer passes in. The block is met only when that report shows GREEN, succeeded and complete. A confirmed guid alone is not evidence. Missing, incomplete or failed-execution evidence is UNKNOWN (a skipped Case), never GREEN, and RED is only an observed verification failure. It is not GREEN until then; its metadata contract is the CTO's decision.
 
 ## Status: BLOCKED
 
-The DO does not start while TC8 is RED. The block holds no status: it is open while its Case (`verifies: [block guid]`) is RED, derived from the Case's outcome. No solution and no owner is named. TC5's provisional `kaalIdentity.digest` fixture changes when the contract is decided.
+The DO does not start until TC8 is GREEN, which UNKNOWN and RED both prevent. The block holds no status: it is open until its Case (`verifies: [block guid]`) is GREEN, derived from the Case's outcome. No solution and no owner is named. TC5's provisional `kaalIdentity.digest` fixture changes when the contract is decided.
