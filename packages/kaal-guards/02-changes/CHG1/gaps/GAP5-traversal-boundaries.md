@@ -1,10 +1,10 @@
 ---
-id: G5
+id: GAP5
 guid: e32d8e9d-560d-4fa4-a70c-c6d71f74ff65
 targets: [78b5b230-6097-406c-8f63-4e0573dbf23a]
 ---
 
-# G5 - traversal excludes dependencies and generated artifacts
+# GAP5 - traversal excludes dependencies and generated artifacts
 
 **Targets:** REQ5
 

@@ -1,10 +1,10 @@
 ---
-id: G1
+id: GAP1
 guid: e038a7b1-1929-4fc9-88c7-56aa001ea183
 targets: [9c801e33-1d2e-4f5a-9885-544cbbf7d50d]
 ---
 
-# G1 - declared guards run where declared
+# GAP1 - declared guards run where declared
 
 **Targets:** REQ1
 

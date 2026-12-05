@@ -1,10 +1,10 @@
 ---
-id: G4
+id: GAP4
 guid: 0babe194-46f9-40e0-8c3a-f45909aecc39
 targets: [739f3c9e-5b9e-48da-85df-cf9c6225789f]
 ---
 
-# G4 - missing evidence is unknown
+# GAP4 - missing evidence is unknown
 
 **Targets:** REQ4
 

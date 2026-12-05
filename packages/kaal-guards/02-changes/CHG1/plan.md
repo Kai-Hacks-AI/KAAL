@@ -14,7 +14,7 @@ Current: no `kaal-guards` package exists. The legacy `kaal-guard` reads `.kaal/c
 
 - [10-intent](10-intent/intent.md)
 - [11-requirements](11-requirements/requirements.md): REQ1 to REQ6 and NFR1 to NFR2, one file each with `id` and `guid`
-- [gaps/](gaps/): G1 to G6, one per requirement: current (main) against target. A gap is dumb and holds no status.
+- [gaps/](gaps/): GAP1 to GAP6, one per requirement: current (main) against target. A gap is dumb and holds no status.
 
 ## Verification
 
@@ -24,7 +24,7 @@ The Cases cover: declared guards run from their own folder (REQ1), exit codes an
 
 ## Name in GitHub
 
-When wired, the check appears in GitHub as `KAAL guards`. This Change only records the name.
+When wired, the check appears in GitHub with `KAAL guards` as the prefix of its check name, followed by a more specific name (for example `KAAL guards / run`). This Change only records the prefix; the exact name is chosen at WIRE.
 
 ## Release readiness
 

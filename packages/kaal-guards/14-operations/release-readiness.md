@@ -12,7 +12,7 @@ Nothing delivered yet. Target: `kaal-guards run [<folder>]` finds `guards.json` 
 
 ## Deferred
 
-CI and Git hook wiring (a WIRE, needs Kai's go; appears in GitHub as `KAAL guards`), migration of the legacy Guard.
+CI and Git hook wiring (a WIRE, needs Kai's go; appears in GitHub under the check-name prefix `KAAL guards`), migration of the legacy Guard.
 
 ## Dependencies
 
