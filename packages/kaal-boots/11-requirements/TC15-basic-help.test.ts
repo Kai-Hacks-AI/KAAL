@@ -18,13 +18,15 @@ test('TC15 verifies REQ8: kaal help names the commands BOOTS provides and an unk
   const bin = join(bootRoot, JSON.parse(readFileSync(join(bootRoot, 'package.json'), 'utf8')).bin.kaal);
   const kaal = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { cwd: consumer, encoding: 'utf8' });
 
+  // Every help invocation prints the usage of both commands and exits 0, and all print the same help.
   const help = kaal('help');
-  assert.equal(help.status, 0);
-  assert.match(help.stdout, /\bkaal init\b/);
-  assert.match(help.stdout, /\bkaal install\b/);
-  assert.equal(kaal('--help').stdout, help.stdout);
-  assert.equal(kaal().stdout, help.stdout);
-  assert.equal(kaal().status, 0);
+  for (const args of [['help'], ['--help'], ['-h'], []]) {
+    const result = kaal(...args);
+    assert.equal(result.status, 0, `kaal ${args.join(' ')} exits 0`);
+    assert.match(result.stdout, /\bkaal init\b/, `kaal ${args.join(' ')} shows init usage`);
+    assert.match(result.stdout, /\bkaal install\b/, `kaal ${args.join(' ')} shows install usage`);
+    assert.equal(result.stdout, help.stdout, `kaal ${args.join(' ')} prints the same help`);
+  }
 
   const unknown = kaal('bogus');
   assert.notEqual(unknown.status, 0);

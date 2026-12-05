@@ -6,11 +6,11 @@ Every KAAL capability provides `help`. The Owner decided that BOOTS meets this i
 
 ## Current and target
 
-Today `kaal` prints a usage error for anything but `init` and `install`, and has no help command. Target: `kaal help`, `kaal --help` and `kaal` with no arguments print a basic help to standard output and exit 0, naming `init` and `install` with their usage. An unknown command prints a short error pointing to `kaal help` and exits non-zero. The help is BOOTS' own and does not depend on any registered package.
+Today `kaal` prints a usage error for anything but `init` and `install`, and has no help command. Target: `kaal help`, `kaal --help`, `kaal -h` and `kaal` with no arguments print a basic help to standard output and exit 0, naming `init` and `install` with their usage. An unknown command prints a short error pointing to `kaal help` and exits non-zero. The help is BOOTS' own and does not depend on any registered package.
 
 ## Test Case
 
-RED Case TC15 (REQ8) goes through the packaged BOOTS only: the three help invocations are equal and exit 0 and name both commands, and an unknown command writes nothing to standard output, points to `kaal help` on standard error and exits non-zero.
+RED Case TC15 (REQ8) goes through the packaged BOOTS only: each of the four help invocations exits 0, prints the same help, and shows the usage of both commands, and an unknown command writes nothing to standard output, points to `kaal help` on standard error and exits non-zero.
 
 ## Scope
 
