@@ -11,7 +11,7 @@ import { run, declare, exit, codes } from './support.ts';
 
 test('missing evidence is UNKNOWN', async () => {
   const { UNKNOWN } = await codes();
-  const unknownOf = (r: any) => r.result?.outcome === 'UNKNOWN' && r.result.execution === 'completed' && r.result.diagnostics.length > 0;
+  const unknownOf = (r: any) => r.result?.outcome === 'UNKNOWN' && r.result.execution === 'COMPLETED' && r.result.diagnostics.length > 0;
   const empty = run({ 'README.md': 'nothing declared' });
   assert.ok(empty.report, 'a report is printed');
   assert.ok(unknownOf(empty), 'a tree without declarations is UNKNOWN with a diagnostic');

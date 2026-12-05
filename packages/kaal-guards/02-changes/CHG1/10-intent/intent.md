@@ -15,4 +15,4 @@ Common command semantics (the `kaal-shares/result@1` result and its exit codes) 
 
 Out of scope for this Change: any WIRE, activation, ruleset or publication, and migration of the legacy Guard. When wired, the check appears in GitHub under the check-name prefix `KAAL guards`.
 
-**Verified by:** a clean consumer's agent runs `kaal-guards protect <subject>` on a fixture workspace and reports which safeguards ran, which failed and what could not be run, without calling UNKNOWN or an incomplete run a pass.
+**Verified by:** a clean consumer's agent runs `kaal-guards protect <subject>` on a fixture workspace and reports which safeguards ran, which are FAIL and which ended in ERROR or UNKNOWN, without calling UNKNOWN or an incomplete run a pass.

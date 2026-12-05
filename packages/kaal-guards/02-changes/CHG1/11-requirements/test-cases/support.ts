@@ -43,9 +43,9 @@ export function run(files: Record<string, string>, subject = 'promotion', env: R
 export const exit = (code: number) => `node -e "process.exit(${code})"`;
 
 // The SHARES contract is consumed, never copied: the exit codes come from its library.
-export async function codes(): Promise<{ PASS: number; FAIL: number; UNKNOWN: number; FAILED: number }> {
+export async function codes(): Promise<{ PASS: number; FAIL: number; UNKNOWN: number; ERROR: number }> {
   const shares: any = await import('@kaihacksai/kaal-shares');
   const code = (outcome?: string) =>
-    shares.exitCodeOf(shares.createResult({ tool: 't', kind: 'deterministic', execution: outcome ? 'completed' : 'failed', outcome, evidence: { valid: true, complete: true } }));
-  return { PASS: code('PASS'), FAIL: code('FAIL'), UNKNOWN: code('UNKNOWN'), FAILED: code() };
+    shares.exitCodeOf(shares.createResult({ tool: 't', kind: 'deterministic', execution: outcome ? 'COMPLETED' : 'ERROR', outcome, evidence: { valid: true, complete: true } }));
+  return { PASS: code('PASS'), FAIL: code('FAIL'), UNKNOWN: code('UNKNOWN'), ERROR: code() };
 }

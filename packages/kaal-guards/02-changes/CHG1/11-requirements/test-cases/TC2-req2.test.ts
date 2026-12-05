@@ -3,7 +3,7 @@ id: TC2
 guid: 70f4c7c2-674a-4662-9506-ed68d2987fad
 verifies: [50a5b436-219f-4d81-8a61-219ebe339a91]
 ---*/
-// Pass criterion: A completed judgement is judged and never PASS, a declaration without a kind is UNKNOWN; the result is one kaal-shares/result@1 line; the failing safeguard's exit code and output appear unchanged in detail, JSON output is carried as found, and the exit code is the SHARES code for FAIL; UNKNOWN and an undefined exit code give the SHARES UNKNOWN, never FAIL or PASS; a failed execution gives the SHARES execution-failed code.
+// Pass criterion: A completed judgement is judged and never PASS, a declaration without a kind is UNKNOWN; the result is one kaal-shares/result@1 line; the failing safeguard's exit code and output appear unchanged in detail, JSON output is carried as found, and the exit code is the SHARES code for FAIL; UNKNOWN and an undefined exit code give the SHARES UNKNOWN, never FAIL or PASS; an execution ERROR gives the SHARES ERROR code.
 // Target Case: it lives in the solution, verifies targets only and outlives the Change. Written first and RED: nothing implements it yet.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -45,12 +45,12 @@ test('an exit code the contract does not define is never a PASS or FAIL', async 
   assert.equal(odd.status, UNKNOWN);
 });
 
-test('the SHARES envelope is the last stdout line and a failed execution exits as the contract says', async () => {
-  const { FAILED } = await codes();
+test('the SHARES envelope is the last stdout line and an execution ERROR exits as the contract says', async () => {
+  const { ERROR } = await codes();
   const gone = run({}, 'promotion', {}, '/nonexistent/kaal-guards-root');
   assert.ok(gone.result, 'a result is printed');
-  assert.equal(gone.result.execution, 'failed');
-  assert.equal(gone.status, FAILED);
+  assert.equal(gone.result.execution, 'ERROR');
+  assert.equal(gone.status, ERROR);
 });
 
 test('a completed judgement is never a PASS and a missing kind is invalid', async () => {
