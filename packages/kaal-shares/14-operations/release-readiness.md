@@ -8,7 +8,7 @@ A living record, not a PLAN and not a backlog. Shared gates are referenced, not 
 
 ## Delivered scope (on main)
 
-Nothing yet.
+Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, all target and gap Cases GREEN, and a packed local tarball installed in a fresh consumer and used (library import, `help`, `check`). SHARES is usable from that verified local artifact before any npmjs publication.
 
 ## Planned rc.0 scope
 
