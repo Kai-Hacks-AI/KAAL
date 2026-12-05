@@ -1,0 +1,72 @@
+/*---
+id: TC23
+guid: 2befc176-4203-414b-bdf9-6279ed2bcf42
+verifies: [a32fc0b2-d585-4155-9628-a8ea5f0b44f2]
+---*/
+import assert from 'node:assert/strict';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+
+// Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
+function delivered(context, folder) {
+  const { work, toolTarball, command, pick } = setup(context);
+  const picked = pick(folder);
+  const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
+  const receiptFile = join(work, `${folder}-pack.json`);
+  writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
+  const destination = join(work, `${folder}-destination`);
+  mkdirSync(destination);
+  const authorization = join(work, 'authorization.json');
+  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination }));
+  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization);
+  assert.equal(shipped.status, 0, shipped.stderr);
+  rmSync(receipt.tarball);
+  const confirm = (where = destination) => command('confirm', receiptFile, '--destination', where, '--dist-tag', 'next');
+  const [artifact] = readdirSync(destination).filter(name => name.endsWith('.tgz'));
+  return { work, receipt, destination, artifact, confirm };
+}
+
+test('TC23 verifies CHG8/GAP2: Confirm observes the delivery on its own, with no local artifact', context => {
+  const { confirm } = delivered(context, 'confirm-delivered');
+  const confirmed = confirm();
+  assert.equal(confirmed.status, 0, confirmed.stderr);
+  assert.match(confirmed.stdout, /^confirmed/im);
+});
+
+test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity and a wrong dist-tag separately', context => {
+  const { destination, artifact, confirm } = delivered(context, 'confirm-discrepancies');
+  const path = join(destination, artifact);
+  const original = readFileSync(path);
+
+  const bytes = Buffer.from(original);
+  bytes[bytes.length - 1] ^= 1;
+  writeFileSync(path, bytes);
+  const integrity = confirm();
+  assert.notEqual(integrity.status, 0);
+  assert.match(integrity.stdout + integrity.stderr, /integrity/i);
+  assert.doesNotMatch(integrity.stdout + integrity.stderr, /dist-tag|version/i, 'only the integrity differs');
+  writeFileSync(path, original);
+
+  const tags = join(destination, 'dist-tags.json');
+  writeFileSync(tags, JSON.stringify({ next: '9.9.9' }));
+  const tag = confirm();
+  assert.notEqual(tag.status, 0);
+  assert.match(tag.stdout + tag.stderr, /dist-tag/i);
+  assert.doesNotMatch(tag.stdout + tag.stderr, /integrity/i, 'only the dist-tag differs');
+
+  renameSync(path, join(destination, 'another-package-9.9.9.tgz'));
+  const version = confirm();
+  assert.notEqual(version.status, 0);
+  assert.match(version.stdout + version.stderr, /version/i);
+  assert.doesNotMatch(version.stdout + version.stderr, /integrity/i, 'the version is absent, not altered');
+});
+
+test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never confirmed', context => {
+  const { work, confirm } = delivered(context, 'confirm-unreachable');
+  const unknown = confirm(join(work, 'no-such-destination'));
+  assert.notEqual(unknown.status, 0);
+  assert.match(unknown.stdout + unknown.stderr, /\bUNKNOWN\b/);
+  assert.doesNotMatch(unknown.stdout, /^confirmed/im);
+});
