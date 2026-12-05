@@ -72,28 +72,30 @@ test('TC23 verifies CHG8/GAP2: Confirm names a wrong version, a wrong integrity 
   assert.doesNotMatch(version.stdout + version.stderr, /integrity/i, 'the version is absent, not altered');
 });
 
-test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never confirmed', context => {
-  const { work, confirm } = delivered(context, 'confirm-unreachable');
-  const unknown = confirm(join(work, 'no-such-destination'));
-  assert.notEqual(unknown.status, 0);
-  assert.match(unknown.stdout + unknown.stderr, /\bUNKNOWN\b/);
-  assert.doesNotMatch(unknown.stdout, /^confirmed/im);
-});
-
-test('TC23 verifies CHG8/GAP2: a package still in staging is UNKNOWN when publication is expected, confirmed when staging is expected, and Confirm gives no approval', async context => {
+test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never confirmed', async context => {
   const unknown = await exitOf('UNKNOWN');
   if (unknown === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
-  const { destination, confirm } = delivered(context, 'confirm-awaiting', false);
-  const waiting = confirm();
-  assert.equal(waiting.status, unknown, 'the status of UNKNOWN is the one the SHARES contract defines');
-  assert.match(waiting.stdout, /\bUNKNOWN\b.*approval/i);
-  assert.doesNotMatch(waiting.stdout, /^confirmed/im);
-  assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
+  const { work, confirm } = delivered(context, 'confirm-unreachable');
+  const unreachable = confirm(join(work, 'no-such-destination'));
+  assert.equal(unreachable.status, unknown, 'unobservable state has the status of UNKNOWN in the SHARES contract');
+  assert.match(unreachable.stdout + unreachable.stderr, /\bUNKNOWN\b/);
+  assert.doesNotMatch(unreachable.stdout, /^confirmed/im);
+});
+
+test('TC23 verifies CHG8/GAP2: a package still in staging is a publication discrepancy when publication is expected and confirmed when staging is expected', async context => {
+  const fail = await exitOf('FAIL');
+  if (fail === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { destination, confirm } = delivered(context, 'confirm-staged', false);
   const staged = confirm(destination, '--expect', 'staged');
   assert.equal(staged.status, 0, staged.stderr);
-  assert.match(staged.stdout, /^confirmed.*staged/im);
+  assert.match(staged.stdout, /^confirmed.*staged/im, 'staging is confirmed without publication');
+  const early = confirm();
+  assert.equal(early.status, fail, 'a known staged state when publication is expected is a finding, not unobservable state');
+  assert.match(early.stdout, /publication/i);
+  assert.doesNotMatch(early.stdout, /\bUNKNOWN\b|^confirmed/im);
+  assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
   approve(destination);
-  const confirmed = confirm();
-  assert.equal(confirmed.status, 0, confirmed.stderr);
-  assert.match(confirmed.stdout, /^confirmed/im);
+  const published = confirm();
+  assert.equal(published.status, 0, published.stderr);
+  assert.match(published.stdout, /^confirmed/im);
 });

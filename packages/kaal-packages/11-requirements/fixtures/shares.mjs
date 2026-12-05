@@ -3,7 +3,7 @@
 export async function exitOf(outcome) {
   try {
     const shares = await import('@kaihacksai/kaal-shares');
-    return shares.exitCodeOf(shares.createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'completed', outcome }));
+    return shares.exitCodeOf(shares.createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'COMPLETED', outcome }));
   } catch {
     return undefined;
   }
