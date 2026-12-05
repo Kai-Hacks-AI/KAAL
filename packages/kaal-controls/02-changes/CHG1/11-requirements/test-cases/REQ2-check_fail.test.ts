@@ -1,0 +1,19 @@
+/*---
+id: TC102
+guid: 52e6d42d-2faa-47c5-a81e-b43e4211003c
+verifies: [8894c12d-45c2-436e-9137-44280afca2df]
+---*/
+// Target Case, RED until the DO delivers `kaal-controls check`. Id is provisional: Core assigns ids.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { file, report, rule, run, shipped, tmp } from './support.ts';
+
+test('REQ2: a RED observed Case', () => {
+  const red = run(['check', rule(['g1']), report({ cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true })]);
+  assert.equal(red.status, 1);
+  assert.equal(red.result.verdict, 'FAIL');
+  const crashed = run(['check', rule(['g1']), report({ cases: { g1: 'RED' }, execution: { g1: 'failed' }, complete: false })]);
+  assert.equal(crashed.status, 2);
+  assert.equal(crashed.result.verdict, 'UNKNOWN');
+});

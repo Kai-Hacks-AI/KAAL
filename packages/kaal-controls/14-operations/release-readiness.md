@@ -12,19 +12,19 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 
 ## Planned rc.0 scope
 
-- CHG1: one `kaal-controls check` command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as a structured JSON result plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`.
+- CHG1: one `kaal-controls check` command. It reads one `kaal-tests/observer@1` report and one consumer-owned rule, and prints `PASS`, `FAIL` or `UNKNOWN` as a structured JSON result plus an exit code. It reads JSON only and imports nothing from TESTS or any other KAAL package. Missing, unreadable, foreign or incomplete evidence is `UNKNOWN`, never `PASS`. PLAN: `02-changes/CHG1/plan.md`, with requirements REQ1 to REQ6, gaps G1 to G6 and RED Cases (all RED today).
 - The Skill that guides the judgment and a Case set that exercises PASS, FAIL and UNKNOWN through the packaged command only.
 
 ## Outstanding Changes (not part of rc.0)
 
 - Replace Engineering's interim judge (`packages/kaal-engineering/13-source/controls/judge-run.mjs`) by the packaged command: an Engineering Change after CHG1 is delivered, not part of this package.
-- Verdict contract with GUARDS (exit codes 0 PASS, 1 FAIL, 2 UNKNOWN, 3 tool failure plus a structured JSON result, accepted by the CPO; GUARDS #3983 follows it).
+- SHARES: common command semantics (exit codes, result envelope) are owned there; CONTROLS follows them when delivered. Verdict contract with GUARDS (exit codes 0 PASS, 1 FAIL, 2 UNKNOWN, 3 tool failure plus a structured JSON result, accepted by the CPO; GUARDS #3983 follows it).
 - Strategies beyond the single detective control (ratchet, drift, routing, actors): deferred. rc.0 does not wait for them.
-- Clean refactor or retirement of the legacy content in this package: a separate Change, decision pending.
+- Clean refactor or retirement of the legacy content in this package: a separate Change (CHG2) that first records the exact recoverable snapshot and a verified recovery procedure, and preserves enforcement until replaced.
 
 ## Dependencies
 
-- Runtime: none. CONTROLS reads report JSON and imports no KAAL package.
+- Runtime: no capability package. CONTROLS reads report JSON; foundational packages (Foundation, Hosting, SHARES) are permitted.
 - Input contract: the `kaal-tests/observer@1` report from TESTS (on `kaal/engineering/kaal-tests`); TESTS stays unaware of CONTROLS.
 - Build and publication: PACKAGES (Pick and Pack, Ship and Confirm).
 
