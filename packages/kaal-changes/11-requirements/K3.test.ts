@@ -11,6 +11,6 @@ import { test } from 'node:test';
 import { k3, standard, target } from './conformance.ts';
 
 test('K3: every element has id and guid, and guids are unique', () => {
-  assert.ok(existsSync(standard), 'the container standard exists: 13-source/skill/references/change.md');
+  assert.ok(existsSync(standard), 'the container standard exists: skills/kaal-changes/references/change.md');
   assert.deepEqual(k3(), [], `${target} conforms`);
 });
