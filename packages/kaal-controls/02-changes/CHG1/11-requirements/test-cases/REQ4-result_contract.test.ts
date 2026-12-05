@@ -15,6 +15,10 @@ test('REQ4: the result contract', () => {
   const unreadable = run(['check', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]);
   assert.equal(unreadable.status, 3);
   const ok = run(['check', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]);
-  assert.equal(typeof ok.result.schema, 'string');
-  assert.ok(ok.result.cases && 'g1' in ok.result.cases);
+  assert.equal(ok.result.schema, 'kaal-shares/result@1');
+  assert.equal(ok.result.tool, 'kaal-controls');
+  assert.equal(ok.result.kind, 'deterministic');
+  assert.equal(ok.result.execution, 'completed');
+  assert.ok(ok.result.detail?.cases && 'g1' in ok.result.detail.cases);
+  assert.equal(bad.result.execution, 'failed');
 });

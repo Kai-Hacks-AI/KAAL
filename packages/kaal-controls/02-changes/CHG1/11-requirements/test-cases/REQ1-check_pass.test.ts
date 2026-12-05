@@ -12,5 +12,5 @@ import { file, report, rule, run, shipped, tmp } from './support.ts';
 test('REQ1: a complete GREEN report', () => {
   const r = run(['check', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]);
   assert.equal(r.status, 0);
-  assert.equal(r.result.verdict, 'PASS');
+  assert.equal(r.result.outcome, 'PASS');
 });

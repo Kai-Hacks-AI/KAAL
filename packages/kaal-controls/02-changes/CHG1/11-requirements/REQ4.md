@@ -3,6 +3,6 @@ id: REQ4
 guid: fa9ef9b3-ff0c-476a-9868-9956ab2a5946
 ---
 
-The result has a structured JSON object on stdout (schema, verdict, and for each required Case what was found) and an exit code: 0 PASS, 1 FAIL, 2 UNKNOWN, 3 tool failure. Tool failure is a wrong command or an unreadable rule, never a verdict. The common command semantics (exit-code and result envelope) belong to SHARES; CONTROLS defines only its verdict values.
+The result is the SHARES result `kaal-shares/result@1`: `tool` is `kaal-controls`, `kind` is `deterministic`, `execution` is `completed` or `failed`, `outcome` is `PASS`, `FAIL` or `UNKNOWN`, and `diagnostics` explains an inconclusive outcome. What was found for each required Case travels unchanged in the opaque `detail` object (`detail.cases`), which SHARES never reads. The command builds the result with the SHARES library and takes the exit code from it (0 PASS, 1 FAIL, 2 UNKNOWN, 3 execution failed). CONTROLS implements no result envelope or exit-code mapping of its own. A wrong command or an unreadable rule is a failed execution (exit 3), never an outcome.
 
-**Verified by:** the result contract, through the packaged `kaal-controls check` only (`test-cases/REQ4-result_contract.test.ts`).
+**Verified by:** the result and exit code of the packaged `kaal-controls check` (`test-cases/REQ4-result_contract.test.ts`).

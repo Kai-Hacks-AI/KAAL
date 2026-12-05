@@ -13,7 +13,7 @@ test('REQ6: the same inputs in two places', () => {
   const input = report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true });
   const a = run(['check', rule(['g1']), input], { cwd: tmp() });
   const b = run(['check', rule(['g1']), input], { cwd: tmp(), env: { GITHUB_HEAD_REF: 'x', GITHUB_EVENT_NAME: 'pull_request' } });
-  assert.equal(a.result.verdict, 'PASS');
+  assert.equal(a.result.outcome, 'PASS');
   assert.deepEqual(a.result, b.result);
   assert.equal(a.status, b.status);
 });

@@ -22,6 +22,6 @@ test('REQ3: each kind of unusable evidence', () => {
   for (const [name, evidence] of cases) {
     const r = run(['check', rule(['g1']), evidence]);
     assert.equal(r.status, 2, name);
-    assert.equal(r.result.verdict, 'UNKNOWN', name);
+    assert.equal(r.result.outcome, 'UNKNOWN', name);
   }
 });

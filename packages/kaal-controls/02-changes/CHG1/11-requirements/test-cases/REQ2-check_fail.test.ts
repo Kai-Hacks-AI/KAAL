@@ -12,8 +12,8 @@ import { file, report, rule, run, shipped, tmp } from './support.ts';
 test('REQ2: a RED observed Case', () => {
   const red = run(['check', rule(['g1']), report({ cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true })]);
   assert.equal(red.status, 1);
-  assert.equal(red.result.verdict, 'FAIL');
+  assert.equal(red.result.outcome, 'FAIL');
   const crashed = run(['check', rule(['g1']), report({ cases: { g1: 'RED' }, execution: { g1: 'failed' }, complete: false })]);
   assert.equal(crashed.status, 2);
-  assert.equal(crashed.result.verdict, 'UNKNOWN');
+  assert.equal(crashed.result.outcome, 'UNKNOWN');
 });
