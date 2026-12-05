@@ -41,19 +41,43 @@ function checkContents(manifest, files, findings) {
 }
 
 const IDENTITY = 'identity.json';
-const SEMVER = '(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?)';
+const NUMBER = '(?:0|[1-9]\\d*)';
+const IDENTIFIER = '(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)';
+const SEMVER = `(${NUMBER}\\.${NUMBER}\\.${NUMBER}(?:-${IDENTIFIER}(?:\\.${IDENTIFIER})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?)`;
+const isSemver = value => typeof value === 'string' && new RegExp(`^${SEMVER}$`).test(value);
 
-// The SemVer of a package without a version: the relevant Git SemVer tag on HEAD, else 0.0.0.
+// SemVer precedence (build metadata ignored): negative when a precedes b.
+function compareSemver(a, b) {
+  const [coreA, preA] = a.split('+')[0].split(/-(.*)/s);
+  const [coreB, preB] = b.split('+')[0].split(/-(.*)/s);
+  const numbers = coreA.split('.').map(Number).map((part, i) => part - Number(coreB.split('.')[i]));
+  const diff = numbers.find(part => part !== 0);
+  if (diff) return diff;
+  if (preA === undefined || preB === undefined) return preA === preB ? 0 : preA === undefined ? 1 : -1;
+  const left = preA.split('.');
+  const right = preB.split('.');
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    if (left[i] === right[i]) continue;
+    const numericL = /^\d+$/.test(left[i]);
+    const numericR = /^\d+$/.test(right[i]);
+    if (numericL && numericR) return Number(left[i]) - Number(right[i]);
+    if (numericL !== numericR) return numericL ? -1 : 1;
+    return left[i] < right[i] ? -1 : 1;
+  }
+  return left.length - right.length;
+}
+
+// The SemVer of a package without a version: the Git tag on HEAD of this package (<name>@<semver>), else a
+// generic tag (v<semver> or <semver>), the highest valid SemVer among them, else 0.0.0.
 function resolveVersion(manifest, directory) {
-  if (typeof manifest.version === 'string' && manifest.version.trim()) return manifest.version;
+  if (manifest.version !== undefined) return manifest.version;
   const listed = spawnSync('git', ['tag', '--points-at', 'HEAD'], { cwd: directory, encoding: 'utf8' });
-  const versions = listed.error || listed.status !== 0 ? [] : listed.stdout.split('\n').flatMap(tag => {
-    const match = tag.trim().match(new RegExp(`^(?:${manifest.name?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}@|v)?${SEMVER}$`));
-    return match ? [match[1]] : [];
-  });
-  const rank = version => version.split(/[-+]/)[0].split('.').map(Number);
-  versions.sort((a, b) => rank(b).reduce((diff, part, i) => diff || part - rank(a)[i], 0));
-  return versions[0] ?? '0.0.0';
+  const tags = listed.error || listed.status !== 0 ? [] : listed.stdout.split('\n').map(tag => tag.trim()).filter(Boolean);
+  const prefix = `${manifest.name}@`;
+  const own = tags.filter(tag => tag.startsWith(prefix)).map(tag => tag.slice(prefix.length)).filter(isSemver);
+  const generic = tags.map(tag => tag.replace(/^v/, '')).filter(tag => !tag.includes('@') && isSemver(tag));
+  const candidates = own.length ? own : generic;
+  return candidates.sort(compareSemver).at(-1) ?? '0.0.0';
 }
 
 async function saveSelection(directory, manifestBytes, paths, result) {
@@ -90,8 +114,8 @@ async function pick(candidate, toolchain) {
   for (const field of ['name', 'license']) {
     if (typeof manifest[field] !== 'string' || !manifest[field].trim()) findings.push(`Missing manifest ${field}`);
   }
-  if (manifest.version !== undefined && (typeof manifest.version !== 'string' || !manifest.version.trim())) {
-    findings.push('Manifest version must be a SemVer string');
+  if (manifest.version !== undefined && !isSemver(manifest.version)) {
+    findings.push('Manifest version must be a valid SemVer');
   }
   if (manifest.private !== undefined && typeof manifest.private !== 'boolean') findings.push('Manifest private must be a boolean');
   if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.some(entry => typeof entry !== 'string' || !entry.trim())) {
