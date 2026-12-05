@@ -10,4 +10,4 @@ from: Command contract supplier
 
 **Why:** A consumer composes capabilities by their commands and JSON. `validate` must follow one contract shared by all capabilities, not a private one.
 
-A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner. The supplier is expected to be SHARES, which does not exist yet; until its Case guid is confirmed the need is UNKNOWN.
+A block only declares the need: no status, no evidence, and it names no Case. It executes nothing. kaal-reviews names no solution and no owner. The supplier is SHARES. Its Cases are RED until the SHARES DO.
