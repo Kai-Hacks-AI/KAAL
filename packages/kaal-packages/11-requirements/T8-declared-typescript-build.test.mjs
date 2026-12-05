@@ -1,5 +1,5 @@
 /*---
-id: T8
+id: TC8
 guid: 6613a3c0-5e43-45cd-bcc3-b84180b6dac5
 verifies: [c25fb1fd-2820-479b-b5b7-3064fa24d034]
 ---*/
@@ -11,7 +11,7 @@ import { install, json, toolchain, npmRun, output, setup, target } from './fixtu
 
 const compiler = { name: 'typescript', version: '5.9.3' };
 
-test('T8 verifies REQ7: Pick executes the declared build and emits repeatable runnable JavaScript', context => {
+test('TC8 verifies REQ7: Pick executes the declared build and emits repeatable runnable JavaScript', context => {
   const { work, command, toolTarball } = setup(context);
   const picked = [];
   for (const name of ['first', 'second']) {
@@ -37,7 +37,7 @@ test('T8 verifies REQ7: Pick executes the declared build and emits repeatable ru
   assert.equal(run.stdout.trim(), 'compiled fixture');
 });
 
-test('T8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a failed build', context => {
+test('TC8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a failed build', context => {
   const { work, command } = setup(context);
   const targetRoot = target(work, 'valid');
   const invalid = target(work, 'invalid', 'const result: string = 42;\n');

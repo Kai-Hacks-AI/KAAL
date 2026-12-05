@@ -1,4 +1,10 @@
-# T4 - Ship requires verified prerequisites
+---
+id: TC4
+guid: 39050b32-9d99-4e04-b070-dd3b922acbcb
+verifies: [9011d41c-5e54-441a-b9e1-373efdb0f5ac]
+---
+
+# TC4 - Ship requires verified prerequisites
 
 Use a fresh local directory as the trial destination and the Pack record for expected artifact identity. Supply three fixture records:
 

@@ -1,3 +1,4 @@
+// Not a Case: this unit test of the published `./publishing-config` export verifies no requirement, gap or block of PACKAGES. It declares no `verifies`.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
