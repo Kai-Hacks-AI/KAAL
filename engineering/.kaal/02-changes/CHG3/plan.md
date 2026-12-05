@@ -17,7 +17,7 @@ No workflow runs `kaal-tests` on a package. The only Case job is the legacy `run
 
 A workflow named with the prefix **KAAL tests** (workflow name and every job name, so the GitHub UI shows `KAAL tests: <capability>`), on `pull_request`, that:
 
-- derives the capabilities a pull request touches from its changed paths under `packages/<cap>`, with no Case discovery of its own;
+- selects the affected packages with one small script, `engineering/.kaal/ci/affected-packages.mjs <changed-paths-file> <root>`: from the pull request's changed paths it prints, once each and sorted, the name of every `packages/<name>` whose folder exists in the merge result under `<root>`. A path outside `packages/<name>/`, a file directly in `packages/`, and a package that the pull request deleted select nothing. It has no Case discovery of its own;
 - runs `kaal-tests verify <package-dir>` of each, on the merge result, with `contents: read` and no secret, and keeps the observer@1 report as an artifact;
 - gates on the reports with one small script, `engineering/.kaal/ci/tests-gate.mjs`, which reads the affected package list and one report per package and exits 0 only when every affected package has a report that is non-empty and complete, whose every `execution` is `succeeded` and whose every outcome is `GREEN`. A missing report, an empty `cases`, `complete: false`, a failed or not-run execution, a RED or UNKNOWN outcome, or an affected package with no report each give a non-zero exit and say which. The gate holds no verdict of its own about Cases beyond that rule.
 
@@ -29,7 +29,7 @@ Check names use exactly the four families `KAAL Engineering`, `KAAL tests`, `KAA
 
 ## Case
 
-[TC4](gaps/GAP1-ci-has-no-package-verification.case.test.ts) and [TC6](gaps/GAP1-gate-behaviour.case.test.ts) verify [GAP1](gaps/GAP1-ci-has-no-package-verification.md). TC4 reads the repository's workflows and expects one that runs `kaal-tests verify` on `pull_request`, whose workflow name and job names all start with `KAAL tests`. TC6 tests the gate's behaviour, not the workflow text: it runs `tests-gate.mjs` on fixtures and expects exit 0 for a complete, non-empty, all-GREEN, all-succeeded report for every affected package, and a non-zero exit for a RED outcome, an UNKNOWN outcome, an empty report, an incomplete report, a failed execution, and an affected package with no report. Both are RED today: no workflow runs `verify` and the gate does not exist.
+[TC4](gaps/GAP1-ci-has-no-package-verification.case.test.ts), [TC6](gaps/GAP1-gate-behaviour.case.test.ts) and [TC7](gaps/GAP1-affected-selection.case.test.ts) verify [GAP1](gaps/GAP1-ci-has-no-package-verification.md). TC4 reads the repository's workflows and expects one that runs `kaal-tests verify` on `pull_request`, whose workflow name and job names all start with `KAAL tests`. TC6 tests the gate's behaviour, not the workflow text: it runs `tests-gate.mjs` on fixtures and expects exit 0 for a complete, non-empty, all-GREEN, all-succeeded report for every affected package, and a non-zero exit for a RED outcome, an UNKNOWN outcome, an empty report, an incomplete report, a failed execution, and an affected package with no report. TC7 tests the selection: it runs `affected-packages.mjs` on a fixture of changed paths and a fixture root, and expects exactly the existing packages the paths touch, once each, and nothing for paths outside a package, a file in `packages/` itself or a deleted package. All three are RED today: no workflow runs `verify` and neither script exists.
 
 ## Out of scope
 
