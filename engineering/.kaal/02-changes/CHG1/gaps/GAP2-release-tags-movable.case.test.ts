@@ -12,7 +12,7 @@ import { test } from 'node:test';
 
 type Ruleset = { target?: string; enforcement?: string; conditions?: { ref_name?: { include?: string[]; exclude?: string[] } }; bypass_actors?: unknown[]; rules?: { type: string }[] };
 
-const toRegExp = (glob: string) => new RegExp('^' + glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$');
+const toRegExp = (glob: string) => new RegExp('^' + glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
 const matches = (patterns: string[] | undefined, ref: string) => (patterns ?? []).some((p) => toRegExp(p).test(ref));
 
 test('GAP2: no actor can update, delete or force-move a release tag', (t) => {
@@ -41,6 +41,14 @@ test('GAP2: no actor can update, delete or force-move a release tag', (t) => {
         if (matches([pattern], tag)) tags.add(tag);
       } catch { /* a folder without a readable package.json has no release tag */ }
     }
+  }
+  // The pattern itself, not only its samples: a ruleset covers the whole release namespace when one of its includes is `~ALL`, the pattern itself or a glob
+  // that subsumes it (the pattern read as literal text, each `*` of it absorbed by a `*` of the include), and it has no exclusion at all and no bypass actor.
+  const subsumes = (inc: string) => inc === '~ALL' || inc === pattern || toRegExp(inc).test(pattern as string);
+  for (const type of ['update', 'deletion', 'non_fast_forward']) {
+    const whole = rulesets.filter((r) => r.target === 'tag' && r.enforcement === 'active' && (r.rules ?? []).some((x) => x.type === type)
+      && (r.conditions?.ref_name?.include ?? []).some(subsumes) && (r.conditions?.ref_name?.exclude ?? []).length === 0 && (r.bypass_actors ?? []).length === 0);
+    assert.ok(whole.length > 0, `no active ruleset refuses ${type} of the whole pattern ${pattern} without exclusion or bypass`);
   }
   for (const tag of tags) {
     const covering = rulesets.filter((r) => r.target === 'tag' && r.enforcement === 'active'
