@@ -1,6 +1,6 @@
 {
-  "app": "shared-app-id",
-  "name": "Shared-App-Id",
+  "app": "first",
+  "name": "First",
   "purpose": "fixture",
   "appId": 101,
   "abilities": [

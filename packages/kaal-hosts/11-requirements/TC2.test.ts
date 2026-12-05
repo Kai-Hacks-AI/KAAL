@@ -10,8 +10,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.url));
-const fixtures = fileURLToPath(new URL('./fixtures-github-apps/', import.meta.url));
-const check = (name: string) => spawnSync(process.execPath, [command, 'github-app', 'check', name, '--declarations', fixtures], { encoding: 'utf8' });
+const folder = (name: string) => fileURLToPath(new URL(`./fixtures-github-apps/${name}/`, import.meta.url));
+const check = (name: string, dir = 'valid') => spawnSync(process.execPath, [command, 'github-app', 'check', name, '--declarations', folder(dir)], { encoding: 'utf8' });
 
 test('TC2 verifies REQ2: a sound declaration is verified', () => {
   const r = check('sound');
@@ -19,10 +19,16 @@ test('TC2 verifies REQ2: a sound declaration is verified', () => {
   assert.match(r.stdout, /verified/);
 });
 
-for (const [name, why] of [['unknown-ability', 'an ability outside the vocabulary'], ['shared-app-id', 'an App id shared with another declaration'], ['logo-not-square', 'a logo that is not square'], ['github-words', 'a GitHub permission word']] as const) {
+for (const [name, why] of [['unknown-ability', 'an ability outside the vocabulary'],  ['logo-not-square', 'a logo that is not square'], ['github-words', 'a GitHub permission word']] as const) {
   test(`TC2 verifies REQ2: ${why} fails`, () => {
     const r = check(name);
     assert.notEqual(r.status, 0);
     assert.match(r.stdout + r.stderr, /failed/);
   });
 }
+
+test('TC2 verifies REQ2: an App id shared with another declaration fails, in its own scenario', () => {
+  const r = check('second', 'duplicate');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stdout + r.stderr, /failed/);
+});
