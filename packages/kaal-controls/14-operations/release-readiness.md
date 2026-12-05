@@ -22,7 +22,7 @@ Nothing of the new CONTROLS is on main yet. The legacy Controls content in this 
 - Strategies beyond the single detective control (ratchet, drift, routing, actors): deferred. rc.0 does not wait for them.
 - Clean refactor or retirement of the legacy content in this package: a separate Change (CHG2) that first records the exact recoverable snapshot and a verified recovery procedure, and preserves enforcement until replaced.
 
-- BOOTS registration of `kaal-controls help` equivalent to the bin's: verified when BOOTS registration is delivered.
+- BOOTS registration of `kaal-controls help` equivalent to the bin's: verified when BOOTS registration is delivered (BOOTS C6 PLAN #3996, REQ7 Case TC9 `9a347d4c-38dc-4c25-bf5f-d240b2308208`, RED until the C6 DO; not pinned here until it is on main).
 
 ## Dependencies
 
