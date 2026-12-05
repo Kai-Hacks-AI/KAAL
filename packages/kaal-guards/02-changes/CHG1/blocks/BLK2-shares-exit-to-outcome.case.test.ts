@@ -3,6 +3,7 @@ id: TC22
 guid: 0e628c60-1cf3-4beb-b14e-98c01c5f150b
 verifies: [a9279d08-8d0a-4e42-8373-d423103b5f11]
 ---*/
+// The supplier names the function; the names below are placeholders until the supplier confirms them.
 // Change Case: it lives in the Change, checks exactly the need of BLK2 and dies with this Change. RED until the supplier delivers.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
