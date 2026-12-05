@@ -11,11 +11,11 @@ import { file, library, run, shipped } from './support.ts';
 test('REQ2: result envelope', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const r = s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome: 'PASS', diagnostics: [{ code: 'D1', message: 'm' }] });
+  const r = s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [{ code: 'D1', message: 'm' }] });
   assert.equal(r.schema, 'kaal-shares/result@1');
-  assert.deepEqual([r.tool, r.kind, r.execution, r.outcome], ['t', 'deterministic', 'completed', 'PASS']);
+  assert.deepEqual([r.tool, r.kind, r.execution, r.outcome], ['t', 'deterministic', 'COMPLETED', 'PASS']);
   assert.deepEqual(r.diagnostics, [{ code: 'D1', message: 'm' }]);
-  const kept = s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome: 'PASS', detail: { schema: 'kaal-tests/observer@1', cases: { g1: 'GREEN' } } });
+  const kept = s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', detail: { schema: 'kaal-tests/observer@1', cases: { g1: 'GREEN' } } });
   assert.deepEqual(kept.detail, { schema: 'kaal-tests/observer@1', cases: { g1: 'GREEN' } });
   const line = s.serialize(r);
   assert.equal(line.includes('\n'), false);

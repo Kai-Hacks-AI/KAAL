@@ -11,5 +11,5 @@ import { library, ok, run } from './delta.ts';
 test('GAP5: the delta exists', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  assert.equal('outcome' in s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion: 'c' }), false);
+  assert.equal('outcome' in s.createResult({ tool: 't', kind: 'judgement', execution: 'COMPLETED', conclusion: 'c' }), false);
 });

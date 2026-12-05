@@ -11,18 +11,19 @@ import { file, library, run, shipped } from './support.ts';
 test('REQ1: exit codes', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const code = (outcome: string) => s.exitCodeOf(s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome }));
+  const code = (outcome: string) => s.exitCodeOf(s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome }));
   assert.deepEqual([code('PASS'), code('FAIL'), code('UNKNOWN')], [0, 1, 2]);
-  assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'deterministic', execution: 'failed' })), 3);
+  assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'deterministic', execution: 'ERROR' })), 3);
   assert.equal(s.exitCodeOf({ schema: 'kaal-shares/result@1', status: 'SURPRISE' }), 3);
-  assert.deepEqual([0, 1, 2, 3, 4, -1, 255].map((c) => s.outcomeOfExit(c, 'deterministic')), ['PASS', 'FAIL', 'UNKNOWN', 'FAILED', 'FAILED', 'FAILED', 'FAILED']);
-  assert.deepEqual([0, 1, 2, 3].map((c) => s.outcomeOfExit(c, 'judgement')), ['COMPLETED', 'FAILED', 'FAILED', 'FAILED']);
+  assert.deepEqual([0, 1, 2, 3, 4, -1, 255].map((c) => s.outcomeOfExit(c, 'deterministic')), ['PASS', 'FAIL', 'UNKNOWN', 'ERROR', 'ERROR', 'ERROR', 'ERROR']);
+  assert.deepEqual([0, 1, 2, 3].map((c) => s.outcomeOfExit(c, 'judgement')), ['COMPLETED', 'ERROR', 'ERROR', 'ERROR']);
   // negative: the code alone never says PASS, and malformed results never succeed
-  for (const c of [0, 1, 2]) assert.equal(s.outcomeOfExit(c), 'FAILED');
-  assert.equal(s.outcomeOfExit(0, 'surprise'), 'FAILED');
-  const base = { schema: 'kaal-shares/result@1', tool: 't', execution: 'completed', diagnostics: [] };
+  for (const c of [0, 1, 2]) assert.equal(s.outcomeOfExit(c), 'ERROR');
+  assert.equal(s.outcomeOfExit(0, 'surprise'), 'ERROR');
+  const base = { schema: 'kaal-shares/result@1', tool: 't', execution: 'COMPLETED', diagnostics: [] };
   assert.equal(s.exitCodeOf({ ...base, kind: 'judgement' }), 3, 'a completed judgement without a conclusion');
   assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', outcome: 'PASS', tool: '' }), 3, 'a result without a tool');
   assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', outcome: 'PASS', diagnostics: 'x' }), 3, 'malformed diagnostics');
-  assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', execution: 'failed', outcome: 'PASS' }), 3, 'a failed execution that carries an outcome');
+  assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', execution: 'completed', outcome: 'PASS' }), 3, 'the retired lowercase vocabulary');
+  assert.equal(s.exitCodeOf({ ...base, kind: 'deterministic', execution: 'ERROR', outcome: 'PASS' }), 3, 'an ERROR execution that carries an outcome');
 });

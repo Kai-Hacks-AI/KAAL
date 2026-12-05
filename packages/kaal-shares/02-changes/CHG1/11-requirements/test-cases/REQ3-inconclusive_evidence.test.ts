@@ -11,7 +11,7 @@ import { file, library, run, shipped } from './support.ts';
 test('REQ3: invalid or incomplete evidence is never conclusive', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const make = (outcome: string, evidence: object) => s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome, evidence });
+  const make = (outcome: string, evidence: object) => s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome, evidence });
   for (const outcome of ['PASS', 'FAIL']) {
     for (const evidence of [{ valid: false, complete: true }, { valid: true, complete: false }]) {
       const r = make(outcome, evidence);
@@ -22,5 +22,5 @@ test('REQ3: invalid or incomplete evidence is never conclusive', async () => {
   assert.equal(make('PASS', { valid: true, complete: true }).outcome, 'PASS');
   assert.equal(make('FAIL', { valid: true, complete: true }).outcome, 'FAIL');
   assert.equal(make('UNKNOWN', { valid: true, complete: true }).outcome, 'UNKNOWN');
-  assert.equal('outcome' in s.createResult({ tool: 't', kind: 'deterministic', execution: 'failed' }), false);
+  assert.equal('outcome' in s.createResult({ tool: 't', kind: 'deterministic', execution: 'ERROR' }), false);
 });

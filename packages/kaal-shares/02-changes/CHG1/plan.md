@@ -8,8 +8,8 @@ CPO reviews of GUARDS #3983 and CONTROLS #3988 found that each PLAN defines exit
 
 The contract and a tiny library, nothing else.
 
-- **Exit codes** ([REQ1](11-requirements/REQ1.md)): 0 PASS, 1 FAIL, 2 UNKNOWN, 3 execution failed.
-- **Result envelope** ([REQ2](11-requirements/REQ2.md)): one JSON object `kaal-shares/result@1` as the last stdout line, with three kinds of statement kept apart: `execution` (completed or failed), `outcome` (evidence outcome of a deterministic tool) and `conclusion` (judgement, for REVIEWS), plus `diagnostics` for people.
+- **Exit codes** ([REQ1](11-requirements/REQ1.md)): 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR.
+- **Result envelope** ([REQ2](11-requirements/REQ2.md)): one JSON object `kaal-shares/result@1` as the last stdout line, with three kinds of statement kept apart: `execution` (`COMPLETED` or `ERROR`), `outcome` (evidence outcome of a deterministic tool) and `conclusion` (judgement, for REVIEWS), plus `diagnostics` for people.
 - **Inconclusive evidence** ([REQ3](11-requirements/REQ3.md)): the producing capability declares whether its evidence is valid and complete (SHARES does not judge domain evidence); evidence declared invalid or incomplete is never `PASS` or `FAIL`, it is `UNKNOWN` with a named reason.
 - **Conformance check** ([REQ4](11-requirements/REQ4.md)): `kaal-shares check <result.json> [--exit <code>]`, itself a SHARES result, so a consumer's Case can verify that its command speaks the contract.
 - **Judgement without authority** ([REQ5](11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; a completed judgement exits 0 but is never a PASS (`kind` tells them apart); the consumer decides what it means.

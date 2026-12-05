@@ -12,5 +12,5 @@ test('GAP1: the delta exists', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
   assert.equal(s.exitCodeOf(s.createResult({ ...ok, outcome: 'UNKNOWN' })), 2);
-  assert.equal(s.outcomeOfExit(0), 'FAILED');
+  assert.equal(s.outcomeOfExit(0), 'ERROR');
 });
