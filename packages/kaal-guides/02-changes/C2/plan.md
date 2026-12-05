@@ -39,7 +39,7 @@ Differences to settle in the DO, none of them gaps today: the official guide rec
 - **PACKAGES C7 ([#3925](https://github.com/Kai-Hacks-AI/KAAL/pull/3925)).** `dist/skills/<name>/` as the tarball root path matches the contract. C7 compiles "the folder's TypeScript scripts". LASER puts TypeScript in `libs/` too, so the wording should read "TypeScript in the folder". C7's Cases check the receipt, but none runs a built Skill after placement. A C7 amendment should add that Case, because PACKAGES owns the build.
 - **BOOTS C5 ([#3926](https://github.com/Kai-Hacks-AI/KAAL/pull/3926)).** It already installs and places the whole folder and never inspects the layout. Its TC6 runs the placed Skill with its `libs/` and `assets/`. No change is needed. It stays outside the rc.0 promotion.
 
-GUIDES does not duplicate those Cases. It owns the criterion in REQ2 and T2.
+GUIDES does not duplicate those Cases. It owns the criterion in REQ2, TC2 and TC3.
 
 ## Test Case
 
