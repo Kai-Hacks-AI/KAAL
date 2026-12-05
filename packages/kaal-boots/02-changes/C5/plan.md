@@ -18,11 +18,13 @@ BOOTS does not restructure a Skill. It installs and places the whole Skill folde
 
 RED Cases TC5, TC6 and TC7 go through the public interface only: the packaged BOOTS, fixture packages whose tarballs carry `skills/greeter/` at the root, `kaal init <package>`, `kaal place` and `kaal list --json`, in a consumer that is not a Git repository.
 
-- TC5 (REQ5): `kaal list --json` is empty at first. After `kaal init <package>` it reports the package, its version and its Skill as installed. After the package leaves `node_modules`, the report is unchanged and the Skill still runs from `.kaal/`. A repeat of `init` leaves the report and every byte under `.kaal/` identical.
+- TC5 (REQ5): `kaal list --json` is empty at first. After `kaal init <package>` it reports the package, its SemVer, a content digest and its Skill as installed. The Skill has no version of its own, because the package owns version identity (Owner decision) and the Skill inherits it. After the package leaves `node_modules`, the report is unchanged and the Skill still runs from `.kaal/`. A repeat of `init` leaves the report and every byte under `.kaal/` identical.
 - TC6 (REQ6): `kaal list --json` reports `absent` for both locations, then `same` after `kaal place --to agents`, and the same for `claude`. The placed Skill equals the installed one byte for byte and still runs from `.agents/skills/` with its libs and assets. A local edit in one location reports `differs`, and `place` does not overwrite it. Placing again over the local edit is refused and leaves the edit untouched. A removed location reports `absent` again.
 - TC7 (REQ6): two fixture packages supply a Skill with the same name. A bare `kaal place <skill>` is ambiguous, places nothing and names both packages. `--from <package>` selects one, and the other package's Skill never replaces what the first placed.
 
 Skill identity is the package plus the name, so the same name from two packages can coexist in `.kaal/` and is never resolved silently.
+
+Package identity is SemVer plus content digest, owned by PACKAGES. BOOTS preserves both through installation and registration as delivered, and never derives or alters them. The registry is shaped for all CASE elements, which a package may deliver, but only Skills are installed and placed now. No independent element versioning and no new install mechanisms.
 
 ## Scope
 

@@ -19,6 +19,9 @@ test('TC5 verifies REQ5: kaal init <package> installs into .kaal and the registr
   const [entry] = consumer.list().entries;
   assert.equal(entry.package, '@boots-fixture/greeter');
   assert.equal(entry.version, '2.1.0');
+  // Package identity is preserved as delivered: SemVer plus a content digest. Skills carry no version of their own.
+  assert.match(entry.digest, /^[0-9a-f]{16,}$/);
+  assert.equal(entry.skills[0].version, undefined);
   assert.deepEqual(entry.skills.map((skill: { name: string }) => skill.name), ['greeter']);
   assert.equal(entry.skills[0].installed, true);
 
