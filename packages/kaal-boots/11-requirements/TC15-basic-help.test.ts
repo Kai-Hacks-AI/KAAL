@@ -29,7 +29,9 @@ test('TC15 verifies REQ8: kaal help names the commands BOOTS provides and an unk
   }
 
   const unknown = kaal('bogus');
-  assert.notEqual(unknown.status, 0);
-  assert.equal(unknown.stdout, '');
+  // An unknown command is misuse: the SHARES ERROR result (REQ9, exit 3) points to `kaal help`, and so does standard error.
+  assert.equal(unknown.status, 3);
+  assert.match(unknown.stdout, /kaal help/);
+  assert.equal(JSON.parse(unknown.stdout).execution, 'ERROR');
   assert.match(unknown.stderr, /kaal help/);
 });
