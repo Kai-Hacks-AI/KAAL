@@ -6,9 +6,9 @@ import { parseArgs } from 'node:util';
 const packageName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function workspacePath(workspace, value) {
+function workspacePath(workspace: string, value: string | undefined): string {
   const parts = value?.split('/') ?? [];
-  if (!parts.length || parts.some(part => !part || ['.', '..', 'node_modules', '.git'].includes(part) || /[<>:\\%#?\u0000-\u001f]/.test(part))) {
+  if (!parts.length || parts.some((part: string) => !part || ['.', '..', 'node_modules', '.git'].includes(part) || /[<>:\\%#?\u0000-\u001f]/.test(part))) {
     throw new Error('Choose a workspace-relative deployment directory and instructions file.');
   }
   let path = workspace;
@@ -21,7 +21,7 @@ function workspacePath(workspace, value) {
   return path;
 }
 
-function sameTree(source, target) {
+function sameTree(source: string, target: string): boolean {
   const sourceStat = lstatSync(source);
   const targetStat = lstatSync(target, { throwIfNoEntry: false });
   if (sourceStat.isFile() && targetStat?.isFile()) {
@@ -29,17 +29,17 @@ function sameTree(source, target) {
   }
   if (!sourceStat.isDirectory() || !targetStat?.isDirectory()) return false;
   const entries = readdirSync(source);
-  return entries.length === readdirSync(target).length && entries.every(entry => sameTree(join(source, entry), join(target, entry)));
+  return entries.length === readdirSync(target).length && entries.every((entry: string) => sameTree(join(source, entry), join(target, entry)));
 }
 
-function deploy(source, target) {
+function deploy(source: string, target: string): void {
   mkdirSync(dirname(target), { recursive: true });
   const temporary = mkdtempSync(join(dirname(target), '.kaal-install-'));
   const staged = join(temporary, 'skill');
   try {
     cpSync(source, staged, {
       recursive: true,
-      filter(path) {
+      filter(path: string) {
         const stat = lstatSync(path);
         if (!stat.isFile() && !stat.isDirectory()) throw new Error(`Unsupported Skill entry: ${path}`);
         return true;
@@ -51,7 +51,7 @@ function deploy(source, target) {
   }
 }
 
-function register(instructions, current, entry) {
+function register(instructions: string, current: string, entry: string): void {
   if (current.split(/\r?\n/).includes(entry)) return;
   const eol = current.includes('\r\n') ? '\r\n' : '\n';
   const separator = current && !current.endsWith(eol + eol) ? (current.endsWith(eol) ? eol : eol + eol) : '';
@@ -67,8 +67,8 @@ function register(instructions, current, entry) {
   }
 }
 
-function install(workspace, name, skill, values) {
-  if (!packageName.test(name ?? '') || !skillName.test(skill ?? '') || skill.length > 64) {
+function install(workspace: string, name: string | undefined, skill: string | undefined, values: Record<string, string | undefined>): void {
+  if (!name || !skill || !packageName.test(name) || !skillName.test(skill) || skill.length > 64) {
     throw new Error('Provide an installed npm package name and an Agent Skill name.');
   }
   const target = workspacePath(workspace, `${values['skills-dir'] ?? ''}/${skill}`);
@@ -109,6 +109,6 @@ try {
   }
   install(realpathSync(process.cwd()), name, skill, values);
 } catch (error) {
-  console.error(error.message);
+  console.error((error as Error).message);
   process.exitCode = 1;
 }
