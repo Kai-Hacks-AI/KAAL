@@ -8,6 +8,6 @@ targets: [7acd1da9-b3e2-4356-9cec-96f612f45f30]
 
 **Current:** HOSTS declares the Publisher and reports its identity, but nothing authenticates as that App.
 
-**Target:** HOSTS authenticates as the declared App and obtains an installation token narrowed to one repository and the one permission, as REQ4 states.
+**Target:** HOSTS authenticates as a declared App and obtains an installation token narrowed to one repository and the one permission, as REQ4 states.
 
 A declaration only: no status and no Case pointer.

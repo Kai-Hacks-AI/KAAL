@@ -1,4 +1,4 @@
-// Runs `kaal-hosts publisher create-tag` against the fake GitHub, through the public command only.
+// Runs `kaal-hosts github-app create-tag` against the fake GitHub, through the public command only.
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -10,14 +10,21 @@ export const pattern = 'refs/tags/@kaihacksai/kaal-*@*';
 export const tag = '@kaihacksai/kaal-boots@0.0.1-rc.0';
 export const sha = '0123456789abcdef0123456789abcdef01234567';
 
-export function createTag(origin: string, args: { tag?: string; key?: string | null; pattern?: string } = {}): Promise<{ status: number | null; stdout: string; stderr: string }> {
-  const env = { ...process.env, KAAL_PUBLISHER_KEY: args.key === null ? '' : (args.key ?? pem) };
-  const argv = [command, 'publisher', 'create-tag', args.tag ?? tag, '--sha', sha, '--repo', 'o/r', '--pattern', args.pattern ?? pattern, '--declarations', declared, '--api', origin];
+export type Run = { status: number | null; stdout: string; stderr: string; result: any };
+
+export function run(argv: string[], env: Record<string, string> = {}): Promise<Run> {
   return new Promise((ok) => {
-    const child = spawn(process.execPath, argv, { env });
+    const child = spawn(process.execPath, [command, ...argv], { env: { ...process.env, ...env } });
     let stdout = '', stderr = '';
     child.stdout.on('data', (c) => (stdout += c));
     child.stderr.on('data', (c) => (stderr += c));
-    child.on('close', (status) => ok({ status, stdout, stderr }));
+    child.on('close', (status) => { let result: any; try { result = JSON.parse(stdout); } catch { /* help text or nothing */ } ok({ status, stdout, stderr, result }); });
   });
+}
+
+export const codes = (r: Run): string[] => (r.result?.diagnostics ?? []).map((d: { code: string }) => d.code);
+
+export function createTag(origin: string, args: { tag?: string; app?: string; key?: string | null; pattern?: string } = {}): Promise<Run> {
+  const argv = ['github-app', 'create-tag', args.tag ?? tag, '--app', args.app ?? 'publisher', '--sha', sha, '--repo', 'o/r', '--pattern', args.pattern ?? pattern, '--declarations', declared, '--api', origin];
+  return run(argv, { KAAL_APP_KEY: args.key === null ? '' : (args.key ?? pem) });
 }
