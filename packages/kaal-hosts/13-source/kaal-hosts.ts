@@ -3,14 +3,16 @@
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize, type Diagnostic } from '@kaihacksai/kaal-shares';
 import { defaultDeclarations, problems, read, type Declaration } from './declarations.ts';
 import { createReleaseTag } from './github-app.ts';
+import { hostFacts } from './host.ts';
 import { InvalidInvocation, runCommand } from './run-command.ts';
 
 const TOOL = 'kaal-hosts';
 const helps = {
-  top: { command: TOOL, purpose: 'GitHub Apps, the Publisher and command lines, the same on every OS', usage: `${TOOL} github-app check <app> | github-app create-tag <tag> ... | publisher identity | run --cwd <folder> -- <command line>` },
+  top: { command: TOOL, purpose: 'GitHub Apps, the Publisher and command lines, the same on every OS', usage: `${TOOL} github-app check <app> | github-app create-tag <tag> ... | publisher identity | host | run --cwd <folder> -- <command line>` },
   check: { command: `${TOOL} github-app check`, purpose: 'verify the declaration of a GitHub App', usage: `${TOOL} github-app check <app> [--declarations <dir>]` },
   create: { command: `${TOOL} github-app create-tag`, purpose: 'create a release tag as a declared App that may', usage: `${TOOL} github-app create-tag <tag> --app <app> --sha <commit> --repo <owner/name> --pattern <refs/tags/...> [--declarations <dir>]`, examples: [`${TOOL} github-app create-tag @kaihacksai/kaal-boots@0.0.1-rc.0 --app publisher --sha <commit> --repo Kai-Hacks-AI/KAAL --pattern 'refs/tags/@kaihacksai/kaal-*@*'`] },
   identity: { command: `${TOOL} publisher identity`, purpose: 'report the identity of the Publisher, the one App that may create release tags', usage: `${TOOL} publisher identity [--declarations <dir>]` },
+  host: { command: `${TOOL} host`, purpose: 'report what holds on this host, each fact established by trying it', usage: `${TOOL} host` },
   run: { command: `${TOOL} run`, purpose: 'run a command line in a folder, the same on every OS', usage: `${TOOL} run --cwd <folder> -- <command line>`, examples: [`${TOOL} run --cwd . -- node --version`] },
 };
 
@@ -24,7 +26,7 @@ async function main() {
   // `help` is a help request first or last, after any command.
   const own = args.includes('--') ? args.slice(0, args.indexOf('--')) : args; // what follows `--` is a command line, never HOSTS' own words
   if (isHelpRequest(own) || isHelpRequest(own.slice(-1))) {
-    const kind = args.includes('create-tag') ? helps.create : args.includes('identity') ? helps.identity : args.includes('check') ? helps.check : group === 'run' ? helps.run : helps.top;
+    const kind = args.includes('create-tag') ? helps.create : args.includes('identity') ? helps.identity : args.includes('check') ? helps.check : group === 'run' ? helps.run : group === 'host' ? helps.host : helps.top;
     process.stdout.write(helpText(kind));
     return undefined;
   }
@@ -56,6 +58,8 @@ async function main() {
     const done = await createReleaseTag({ app, tag, sha, repo, pattern, declarations: dir, api: option('--api') });
     return completed(helps.create.command, done.outcome, done.diagnostics, done.detail);
   }
+
+  if (group === 'host') return completed(helps.host.command, 'PASS', [], { facts: await hostFacts() });
 
   if (group === 'run') {
     const all = [verb, ...rest].filter((a): a is string => a !== undefined);

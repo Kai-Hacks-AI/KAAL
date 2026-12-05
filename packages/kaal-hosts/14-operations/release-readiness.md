@@ -19,7 +19,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 - CHG2 declaration: GitHub App declaration and check, Publisher identity report and logo. Delivered (#3980). TC3 is UNKNOWN until the Owner records the App id.
 - CHG4 `runCommand` and `kaal-hosts run` (GUARDS BLK3): DO delivered in the collector (#4038). Three-operating-system evidence is outstanding and mandatory before promotion (needs N1 of CHG2 and N3 of CHG5). `package.json` and the declared build exist; SHARES is a bundled dependency until it is on npmjs.
 - CHG3 authentication and tag creation: PLAN and the identity amendment (#4040) are in; the DO follows.
-- CHG5 PLAN: host facts (REQ8), OS-specific Cases and the retirement of the legacy hosting setup. Needs N2 (TESTS) and N3 (Engineering).
+- CHG5: PLAN approved. DO in review: `kaal-hosts host` (REQ8, host facts holds / does-not-hold / unknown). OS-specific Cases and the retirement of the legacy hosting setup follow, each retirement step needing Kai's separate go. Needs N2 (TESTS) and N3 (Engineering).
 
 ## Outstanding Changes
 
