@@ -29,6 +29,10 @@ Cases verify through the public command only, on fixture workspaces. Each observ
 4. Unreadable or invalid `guards.json`, a missing command, and a tree with no declaration each give UNKNOWN with a reason, never a pass.
 5. The report is deterministic across two runs on the same tree.
 
+## Name in GitHub
+
+When step two wires the command into CI, it appears in GitHub as one check named `KAAL guards`. This Change only records the name; creating the check is the WIRE.
+
 ## Scope
 
 PLAN only. Out of scope: wiring into CI, a Git hook or a ruleset (a WIRE needing Kai's go), activation, the judging of any result (CONTROLS), observing tests (TESTS), publication to npmjs, migration of the legacy Guard. The exact `guards.json` field names are a DO decision inside the behavior above.
