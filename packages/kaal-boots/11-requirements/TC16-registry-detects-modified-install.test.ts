@@ -4,7 +4,7 @@ guid: 5fd8acb5-b20b-4798-990e-b5f71e63797c
 verifies: [2c739f4c-d912-437b-a28d-6262c10b9bcc]
 ---*/
 import assert from 'node:assert/strict';
-import { appendFileSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { digest, registryConsumer } from './fixtures/registry.ts';
@@ -34,5 +34,15 @@ test('TC16 verifies REQ5: repeating init reports installed Skill content that is
   const missing = consumer.attempt('init', '@boots-fixture/greeter');
   assert.notEqual(missing.status, 0);
   assert.match(missing.stderr, /@boots-fixture\/greeter/);
+  assert.equal(digest(installed), before);
+
+  // The whole installed package directory is gone while the registry still lists it: refuse, report and do not reinstall.
+  rmSync(join(installed, 'packages'), { recursive: true });
+  before = digest(installed);
+  const gone = consumer.attempt('init', '@boots-fixture/greeter');
+  assert.notEqual(gone.status, 0);
+  assert.match(gone.stderr, /@boots-fixture\/greeter/);
+  assert.match(gone.stderr, /missing/);
+  assert.equal(existsSync(join(installed, 'packages')), false);
   assert.equal(digest(installed), before);
 });

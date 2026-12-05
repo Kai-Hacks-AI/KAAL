@@ -165,6 +165,9 @@ function registerPackage(workspace: string, name: string | undefined, values: Re
     if (known && (known.version !== identity.version || known.digest !== identity.digest)) {
       throw new Error(`${name} ${known.version} is already installed; updating is not supported here.`);
     }
+    if (known && !lstatSync(target, { throwIfNoEntry: false })) {
+      throw new Error(`${name}@${identity.version} is registered, but its installed package directory ${relative(workspace, target)} is missing. Repair is not supported here.`);
+    }
     if (lstatSync(target, { throwIfNoEntry: false })) {
       if (!known) throw new Error(`An unregistered package already exists at ${relative(workspace, target)}.`);
       // Same identity again: the installed content must still be what the package delivers. Report, never repair.
