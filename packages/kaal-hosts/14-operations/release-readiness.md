@@ -22,10 +22,10 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 
 - Reusable authentication (minting, grants).
 - Release tag creation by the Publisher, the GitHub call. This is on the critical path of gate T: the declaration and ruleset alone are not enough.
-- More Publisher GitHub abilities, and the AID and PUSH migration.
+- More Publisher GitHub abilities, and the AID and PUSH migration. Reassessed against the minimum rc.0 scope: **deferred**. rc.0 needs only the declaration, authentication and tag creation (CHG2 and CHG3). Nothing in the first governed publication needs AID or PUSH to move.
 - `package.json` and the declared build, when HOSTS is to be published.
 
 ## Dependencies
 
-- Engineering: gate T (ruleset with one bypass actor, compared with the Publisher identity report), and CI evidence for the Cases through KAAL guards (need N1).
+- Engineering: gate T (ruleset with one bypass actor, compared with the Publisher identity report), and CI evidence for the Cases, by Engineering's choice of wiring (need N1).
 - Owner: creating and installing the Publisher App and recording its App id (a WIRE, separate go).
