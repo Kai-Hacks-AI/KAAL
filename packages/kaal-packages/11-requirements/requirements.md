@@ -11,3 +11,4 @@
 | [REQ6](req6.md) | Legacy Pick receipts | [T7](test-cases/T7-legacy-receipt.test.mjs) |
 | [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.mjs) |
 | [REQ10](req10.md) | Declared build carries a Skill | |
+| [REQ11](req11.md) | A package has one version identity | |
