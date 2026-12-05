@@ -89,6 +89,18 @@ export async function pack(handoff, toolTarball) {
   if (!legacy && !toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
   const selected = join(directory, legacy ? 'content' : 'dist');
   if (!legacy) checkDist(selected, selection.files);
+  if (identified) {
+    let shippedIdentity;
+    try {
+      shippedIdentity = JSON.parse(readFileSync(join(selected, 'identity.json'), 'utf8'));
+    } catch {
+      throw new Error('The shipped identity.json is missing or unreadable');
+    }
+    if (Object.keys(shippedIdentity ?? {}).sort().join() !== 'digest,version' ||
+        shippedIdentity.version !== selection.identity.version || shippedIdentity.digest !== selection.identity.digest) {
+      throw new Error('The shipped identity.json differs from the identity of the Pick handoff');
+    }
+  }
 
   const tool = toolTarball ? await identifyTool(toolTarball) : undefined;
   const temporary = mkdtempSync(join(directory, 'pack-'));
