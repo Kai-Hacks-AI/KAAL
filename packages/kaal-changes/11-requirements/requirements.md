@@ -12,7 +12,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ3](REQ3.md) target Cases stay with the solution, change-only Cases with the Change.
 - [REQ4](REQ4.md) every element has id and guid; links use guids.
 - [REQ5](REQ5.md) the minimal change-container reference exists and declares it.
-- [REQ7](REQ7.md) gaps are `GAP<n>` and blocks are `BLK<n>`.
+- [REQ7](REQ7.md) Changes are `CHG<n>`, gaps `GAP<n>` and blocks `BLK<n>`.
 - [NFR1](NFR1.md) declare the container only.
 
 The conformance Cases K1 to K4 are in [test-cases/](test-cases/).

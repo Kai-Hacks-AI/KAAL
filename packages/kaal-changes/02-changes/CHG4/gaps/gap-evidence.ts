@@ -1,4 +1,4 @@
-// Fixture beside the change Cases of C4's gap; it dies with the Change.
+// Fixture beside the change Cases of CHG4's gap; it dies with the Change.
 // It executes no Case: it reads the Observer's report (`kaal-tests/observer@1`, the path in KAAL_OBSERVER_REPORT) for the target Cases of a gap's targets.
 // Outcomes are never defaulted. GREEN: every target has a Case and the report is complete and shows each GREEN and executed. RED: a target has no Case, or the report
 // shows a target Case RED. UNKNOWN: no report, an incomplete report, or a target Case that is UNKNOWN, missing from the report, or did not execute successfully.
