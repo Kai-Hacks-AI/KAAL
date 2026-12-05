@@ -15,6 +15,8 @@ test('REQ2: result envelope', async () => {
   assert.equal(r.schema, 'kaal-shares/result@1');
   assert.deepEqual([r.tool, r.kind, r.execution, r.outcome], ['t', 'deterministic', 'completed', 'PASS']);
   assert.deepEqual(r.diagnostics, [{ code: 'D1', message: 'm' }]);
+  const kept = s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome: 'PASS', detail: { schema: 'kaal-tests/observer@1', cases: { g1: 'GREEN' } } });
+  assert.deepEqual(kept.detail, { schema: 'kaal-tests/observer@1', cases: { g1: 'GREEN' } });
   const line = s.serialize(r);
   assert.equal(line.includes('\n'), false);
   assert.deepEqual(JSON.parse(line), r);

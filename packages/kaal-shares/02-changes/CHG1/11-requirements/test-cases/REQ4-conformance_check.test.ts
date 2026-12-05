@@ -15,6 +15,8 @@ test('REQ4: the conformance check', async () => {
   const ok = run(['check', good, '--exit', '1']);
   assert.equal(ok.status, 0);
   assert.equal(ok.result.outcome, 'PASS');
+  const extra = file(s.serialize({ ...s.createResult({ tool: 't', kind: 'deterministic', execution: 'completed', outcome: 'PASS' }), vendorField: 1 }));
+  assert.equal(run(['check', extra, '--exit', '0']).status, 0);
   const wrong = run(['check', good, '--exit', '0']);
   assert.equal(wrong.status, 1);
   assert.equal(wrong.result.outcome, 'FAIL');

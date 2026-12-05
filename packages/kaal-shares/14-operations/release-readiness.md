@@ -16,8 +16,8 @@ Nothing yet.
 
 ## Outstanding (not part of rc.0)
 
-- Skill for consumers' agents; further shared conventions (for example diagnostics codes) only when two capabilities need them.
-- Adoption by CONTROLS (#3988), GUARDS (#3983), TESTS (`verify`) and REVIEWS: their own Changes.
+- A portable Skill beside the library (future increment, not required for rc.0); further shared conventions (for example diagnostics codes) only when two capabilities need them.
+- Adoption by CONTROLS (#3988), GUARDS (#3983), TESTS (`verify`) and REVIEWS: their own Changes, after the SHARES DO; CONTROLS and GUARDS carry no local copy of the exit codes.
 
 ## Dependencies
 

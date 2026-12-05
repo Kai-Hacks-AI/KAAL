@@ -10,9 +10,9 @@ The contract and a tiny library, nothing else.
 
 - **Exit codes** ([REQ1](11-requirements/REQ1.md)): 0 PASS, 1 FAIL, 2 UNKNOWN, 3 execution failed.
 - **Result envelope** ([REQ2](11-requirements/REQ2.md)): one JSON object `kaal-shares/result@1` as the last stdout line, with three kinds of statement kept apart: `execution` (completed or failed), `outcome` (evidence outcome of a deterministic tool) and `conclusion` (judgement, for REVIEWS), plus `diagnostics` for people.
-- **Inconclusive evidence** ([REQ3](11-requirements/REQ3.md)): invalid or incomplete evidence is never `PASS` or `FAIL`; it is `UNKNOWN` with a named reason.
+- **Inconclusive evidence** ([REQ3](11-requirements/REQ3.md)): the producing capability declares whether its evidence is valid and complete (SHARES does not judge domain evidence); evidence declared invalid or incomplete is never `PASS` or `FAIL`, it is `UNKNOWN` with a named reason.
 - **Conformance check** ([REQ4](11-requirements/REQ4.md)): `kaal-shares check <result.json> [--exit <code>]`, itself a SHARES result, so a consumer's Case can verify that its command speaks the contract.
-- **Judgement without authority** ([REQ5](11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; the consumer decides what it means.
+- **Judgement without authority** ([REQ5](11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; a completed judgement exits 0 but is never a PASS (`kind` tells them apart); the consumer decides what it means.
 - **Independence and determinism** ([REQ6](11-requirements/REQ6.md), [NFR1](11-requirements/NFR1.md)).
 
 Library surface: `createResult(input)`, `exitCodeOf(result)`, `serialize(result)`. A consumer holding both a functional package and SHARES composes them; SHARES never coordinates capabilities.
@@ -39,7 +39,7 @@ CI checks this package contributes are named `KAAL shares - <specific name>`.
 
 ## Transition for consumers
 
-Consumers adopt SHARES in their own Changes, by need. Until SHARES is delivered, CONTROLS and GUARDS may carry the same four codes locally and replace them by the SHARES reference without changing the result (both PLANs say so). TESTS keeps `observe` as an alias when it renames to `verify`; its report (`kaal-tests/observer@1`) is an evidence format owned by TESTS and stays as it is. SHARES migrates nothing in other packages.
+SHARES is delivered first (this Change's DO). CONTROLS #3988 and GUARDS #3983 then consume the SHARES contract and carry no duplicated exit-code or envelope implementation of their own; their PLANs are amended to say so, and their DOs follow the SHARES DO. TESTS keeps `observe` as an alias when it renames to `verify`; its report (`kaal-tests/observer@1`) stays as it is and can ride in `detail`, so pipelines do not break. SHARES owns the common result semantics and never judges the validity of a capability's domain evidence: the producing capability owns that. SHARES migrates nothing in other packages.
 
 ## Out of scope
 

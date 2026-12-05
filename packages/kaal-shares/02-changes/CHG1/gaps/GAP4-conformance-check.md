@@ -10,4 +10,4 @@ targets: [35b84582-1272-4c62-a66e-80bfd5cb39c8]
 
 **Current (main):** The package does not exist. KAAL has no shared result contract: CONTROLS (#3988) and GUARDS (#3983) would each define exit codes and result shapes, and TESTS `observe` has its own.
 
-**Target:** `kaal-shares check <result.json> [--exit <code>]` checks that a result conforms to the envelope and, when `--exit` is given, that the exit code a command returned is the one the result requires. It is itself a SHARES result: `PASS` when conforming, `FAIL` when readable but not conforming or the code differs, `UNKNOWN` when the file is missing or unreadable, execution failed (3) on wrong usage.
+**Target:** `kaal-shares check <result.json> [--exit <code>]` checks that a result conforms to the envelope and, when `--exit` is given, that the exit code a command returned is the one the result requires. It is itself a SHARES result: `PASS` when conforming, `FAIL` when readable but not conforming or the code differs, `UNKNOWN` when the file is missing or unreadable, execution failed (3) on wrong usage. Unknown extra fields are ignored.

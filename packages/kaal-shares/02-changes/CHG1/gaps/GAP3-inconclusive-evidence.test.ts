@@ -5,6 +5,11 @@ verifies: [3fdfa8a8-fcfd-471a-9d98-9a0902f90088]
 ---*/
 // Change Case: it lives in the Change, verifies the gap and dies with CHG1.
 import { test } from 'node:test';
-import { assertGapClosed } from './support.ts';
+import assert from 'node:assert/strict';
+import { library, ok, run } from './delta.ts';
 
-test('GAP3 is closed', () => assertGapClosed('GAP3-inconclusive-evidence.md'));
+test('GAP3: the delta exists', async () => {
+  const s = await library();
+  assert.ok(s, 'the library entry exists');
+  assert.equal(s.createResult({ ...ok, outcome: 'PASS', evidence: { valid: true, complete: false } }).outcome, 'UNKNOWN');
+});

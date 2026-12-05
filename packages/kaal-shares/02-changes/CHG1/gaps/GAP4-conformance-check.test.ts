@@ -5,6 +5,9 @@ verifies: [63bb4e6a-42e0-4b3d-9742-1c64a5b05a64]
 ---*/
 // Change Case: it lives in the Change, verifies the gap and dies with CHG1.
 import { test } from 'node:test';
-import { assertGapClosed } from './support.ts';
+import assert from 'node:assert/strict';
+import { library, ok, run } from './delta.ts';
 
-test('GAP4 is closed', () => assertGapClosed('GAP4-conformance-check.md'));
+test('GAP4: the delta exists', async () => {
+  assert.equal(run(['check']).status, 3);
+});

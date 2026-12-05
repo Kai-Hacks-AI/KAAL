@@ -15,6 +15,8 @@ test('REQ5: judgement carries no authority', async () => {
   assert.equal(done.conclusion, 'the intent is met');
   assert.equal('outcome' in done, false);
   assert.equal(s.exitCodeOf(done), 0);
+  assert.equal(done.kind, 'judgement');
+  assert.notEqual(done.outcome, 'PASS');
   const withOutcome = s.createResult({ tool: 't', kind: 'judgement', execution: 'completed', conclusion: 'x', outcome: 'FAIL' });
   assert.equal('outcome' in withOutcome, false);
   assert.equal(s.exitCodeOf(s.createResult({ tool: 't', kind: 'judgement', execution: 'failed' })), 3);
