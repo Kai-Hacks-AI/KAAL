@@ -126,3 +126,31 @@ export function toolchain(work, name, edit) {
   edit?.(root);
   return root;
 }
+
+// The Skill declaration is made here only, so a change of its shape touches this one helper.
+export function skillTarget(work, name, { skill = 'demo', source = '13-source/skill' } = {}) {
+  const root = nodeTarget(work, name);
+  const manifestPath = join(root, 'package.json');
+  const manifest = json(manifestPath);
+  writeFileSync(manifestPath, JSON.stringify({ ...manifest, files: ['runtime/', 'skills/'], kaalBuild: { ...manifest.kaalBuild, skill: { name: skill, source } } }));
+  const base = join(root, '13-source', 'skill');
+  for (const folder of ['references', 'scripts', 'libs', 'assets', 'evals/files']) mkdirSync(join(base, folder), { recursive: true });
+  writeFileSync(join(base, 'SKILL.md'), '---\nname: demo\ndescription: A demo Skill.\n---\n\n# Demo\n');
+  writeFileSync(join(base, 'references', 'reference.md'), '# Reference\n');
+  writeFileSync(join(base, 'assets', 'template.txt'), 'hello from the asset\n');
+  writeFileSync(join(base, 'evals', 'evals.json'), '{"skill_name":"demo","evals":[]}\n');
+  writeFileSync(join(base, 'evals', 'files', 'input.txt'), 'eval input\n');
+  writeFileSync(join(base, 'libs', 'greet.ts'), 'export const greet = (text: string): string => `skill says: ${text.trim()}`;\n');
+  writeFileSync(join(base, 'scripts', 'run.ts'), 'import { readFileSync } from "node:fs";\nimport { greet } from "../libs/greet.ts";\nconsole.log(greet(readFileSync(new URL("../assets/template.txt", import.meta.url), "utf8")));\n');
+  return root;
+}
+
+export const skillFiles = [
+  'skills/demo/SKILL.md',
+  'skills/demo/references/reference.md',
+  'skills/demo/assets/template.txt',
+  'skills/demo/evals/evals.json',
+  'skills/demo/evals/files/input.txt',
+  'skills/demo/libs/greet.js',
+  'skills/demo/scripts/run.js',
+];
