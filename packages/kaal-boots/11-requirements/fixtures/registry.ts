@@ -7,12 +7,14 @@ import { buildBoots, install, pack, run } from './boots-build.ts';
 
 const fixture = fileURLToPath(new URL('./skill-tarball-package/', import.meta.url));
 const alternative = fileURLToPath(new URL('./skill-tarball-package-alt/', import.meta.url));
+const conflictFixture = fileURLToPath(new URL('./command-package-alt/', import.meta.url));
+const commandFixture = fileURLToPath(new URL('./command-package/', import.meta.url));
 
 // A clean consumer that is not a Git repository, with BOOTS and the fixture package as npm transport.
-export function registryConsumer(context: { after: (fn: () => void) => void }, options: { alternative?: boolean } = {}) {
+export function registryConsumer(context: { after: (fn: () => void) => void }, options: { alternative?: boolean; commands?: boolean; conflict?: boolean } = {}) {
   const { work, tarball } = buildBoots(context);
   const consumer = join(work, 'consumer');
-  install(consumer, work, [tarball, pack(fixture, work), ...(options.alternative ? [pack(alternative, work)] : [])]);
+  install(consumer, work, [tarball, pack(fixture, work), ...(options.alternative ? [pack(alternative, work)] : []), ...(options.commands ? [pack(commandFixture, work)] : []), ...(options.conflict ? [pack(conflictFixture, work)] : [])]);
   const bootRoot = join(consumer, 'node_modules', '@kaihacksai', 'kaal-boots');
   const bin = join(bootRoot, JSON.parse(readFileSync(join(bootRoot, 'package.json'), 'utf8')).bin.kaal);
   const kaal = (...args: string[]) => run(process.execPath, [bin, ...args], consumer);
