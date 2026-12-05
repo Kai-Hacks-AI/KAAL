@@ -1,0 +1,44 @@
+name: KAAL tests
+# engineering/CHG3: a detective check on pull_request. It runs `kaal-tests verify` on every package the pull request touches and gates on the observer reports.
+# No token beyond contents: read, no secret, no pull_request_target. Non-required: making it required is a ruleset change that needs the Owner's go.
+on:
+  pull_request:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  verify-packages:
+    name: KAAL tests - verify packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Select the affected packages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports"
+          git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/changed.txt"
+          node engineering/.kaal/ci/affected-packages.mjs "$RUNNER_TEMP/changed.txt" . > "$RUNNER_TEMP/affected.txt"
+          echo "Affected packages:"; cat "$RUNNER_TEMP/affected.txt"
+      - name: Verify each affected package
+        run: |
+          while read -r pkg; do
+            [ -n "$pkg" ] || continue
+            node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify "packages/$pkg" > "$RUNNER_TEMP/reports/$pkg.json" || true
+          done < "$RUNNER_TEMP/affected.txt"
+      - name: Keep the observer reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-tests-observer-reports
+          path: ${{ runner.temp }}/reports
+          if-no-files-found: ignore
+      - name: Gate on the reports
+        run: node engineering/.kaal/ci/tests-gate.mjs "$RUNNER_TEMP/affected.txt" "$RUNNER_TEMP/reports"
