@@ -13,6 +13,7 @@ The eval ran outside the thread that built the package: another agent, pointed b
 - Because an installed SHARES tarball carries `skills/kaal-shares/evals/` with the assertions, isolation of the agents from the scoring material must delete that copy from every agent workspace; the CPO amendment made that explicit.
 - The repository `.gitignore` excludes `*.tgz`, so pinned tarballs staged for a run silently stayed out of the commit. Run one found them missing and recorded UNKNOWN; the tarballs were force-added for run two. A run PR needs a check that every pinned file is tracked.
 - PACKAGES `pick` failed on main because its toolchain check compares the declared `file:` dependency string with the installed version. The run used a copy of PACKAGES with only that comparison changed (`RH2/pack-record/`). That is accepted for exploratory evaluation only, not as publication readiness.
+- Definition gap found by CHANGES: the `references-not-restates` check came out FAIL for a package that ships no command, while its other four checks were correctly UNKNOWN for that reason. The check should read UNKNOWN or not-applicable when the subject has no command to judge by, not FAIL, so a package without a CLI is not marked non-conforming for lacking one. The definition is not changed in this ACT; it is for a later SHARES Change.
 - A PR to a collector must target the collector and bring main in only through a SYNC; merging main into a Change branch fails Branching, and a SYNC description needs a Reason chapter.
 
 ## Lacked
@@ -33,8 +34,8 @@ Findings of run `261205-02`, recorded in `packages/kaal-shares/20-learnings/rehe
 - PACKAGES: reconcile with C12 and CHG13. `pick`, `pack` and `help` do not conform and exit 2; the bundled SHARES copy is stale (before CHG2); the `ship` usage omits a required flag; `pick` crashes on npm 12; the `pick` toolchain check on `file:` dependencies.
 - TESTS: reassess against the approved CHG7 DO. Exit codes 2 and 3 are inverted against SHARES; output is not one result line; `help` exits 2.
 - GUIDES: result and help conformance. `verify` prints no result line, exits 2 on misuse and on a missing upstream binary (a broken setup should be ERROR), and `help` exits 2; its rehearsal layout differs from the one on main.
-- CHANGES: assess the reference finding (the package neither references SHARES nor declares a bin). A CLI must not be introduced merely to satisfy the evaluation.
-- SHARES: the `helpText` guidance gap above and this learning.
+- CHANGES: assess the reference finding (the package neither references SHARES nor declares a bin). A CLI must not be introduced merely to satisfy the evaluation. CHANGES also pointed out that the check should read UNKNOWN or not-applicable for a package without a command; that correction belongs to the SHARES definition (above).
+- SHARES: the `helpText` guidance gap and the `references-not-restates` definition correction above, and this learning.
 
 ## Closed
 
