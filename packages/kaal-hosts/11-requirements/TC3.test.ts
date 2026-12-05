@@ -1,5 +1,5 @@
 /*---
-id: T3
+id: TC3
 guid: 25d17dd1-4185-4634-94f6-06be29a4a415
 verifies: [5eafbc2b-53b2-49c0-8659-a9e2a34be1f4]
 ---*/
@@ -9,9 +9,9 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const command = fileURLToPath(new URL('../../13-source/kaal-hosts.ts', import.meta.url));
+const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.url));
 
-test('T3 verifies REQ3: the Publisher is the one identity that may create release tags', (t) => {
+test('TC3 verifies REQ3: the Publisher is the one identity that may create release tags', (t) => {
   const r = spawnSync(process.execPath, [command, 'publisher', 'identity'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr || r.stdout);
   const report = JSON.parse(r.stdout);

@@ -17,26 +17,34 @@ The earlier attempts (the GitHub App adapter in `kaal-hosting`, App and actor co
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-no-github-app-abstraction.md) | HOSTS declares no GitHub App. | One declaration per App and `kaal-hosts github-app check <app>` ([REQ2](../../11-requirements/req2.md)). |
-| [GAP2](gaps/GAP2-no-authorized-publisher.md) | No authorized Publisher identity exists. | The Publisher is declared with the one ability `create-release-tag` and its own logo, and `kaal-hosts publisher identity` reports it ([REQ3](../../11-requirements/req3.md)). |
+| [GAP1](gaps/GAP1-no-github-app-abstraction.md) | HOSTS declares no GitHub App. | One declaration per App and `kaal-hosts github-app check <app>` (REQ2). |
+| [GAP2](gaps/GAP2-no-authorized-publisher.md) | No authorized Publisher identity exists. | The Publisher is declared with the one ability `create-release-tag` and its own logo, and `kaal-hosts publisher identity` reports it (REQ3). |
 
-## The need Engineering reads
+## Increments
 
-The enduring Case [T3](../../11-requirements/test-cases/T3.test.ts), guid `25d17dd1-4185-4634-94f6-06be29a4a415`, identifies the authorized Publisher. Engineering's consumer step runs `kaal-tests observe` on it and compares the report's `bypassActor` with the creation ruleset's one bypass actor. Neither package imports the other, and HOSTS reads and changes no ruleset. A missing App id is UNKNOWN, never GREEN.
+The common abstraction is delivered in increments, and **this Change delivers the declaration only**. It does not deliver the abstraction and does not claim to.
+
+1. **Declaration (this Change):** the App declaration, its check, the Publisher identity report and the logo.
+2. **Reusable authentication (later Change):** minting, grants and refusing a token used outside what it was minted for.
+3. **Release tag creation (later Change):** the Publisher's first GitHub call, through that authentication.
+4. Further Publisher GitHub abilities, and the AID and PUSH migration, each their own Change.
+
+## What Engineering reads
+
+Two things, kept apart. The **identity report** (`kaal-hosts publisher identity`) is the fact Engineering's consumer step compares with the creation ruleset's one bypass actor. The **verification evidence** is the Observer report of TC3 (guid `25d17dd1-4185-4634-94f6-06be29a4a415`), which says whether HOSTS's own Publisher declaration is sound. Neither package imports the other, and HOSTS reads and changes no ruleset. A missing App id is UNKNOWN, never GREEN.
 
 ## Verification
 
-REQ Cases T2 and T3 stay through the public commands only. The change Cases T4 and T5 sit beside the gaps and test the delta. All are RED today (the command does not exist) and no file stores a status. Only the Owner can record the App id, so T3 stays UNKNOWN after DO until then.
+REQ Cases TC2 and TC3 sit beside their requirements and use the public commands only. The change Cases TC4 and TC5 sit beside the gaps and test the delta. All are RED today (the command does not exist) and no file stores a status. After DO, TC3 stays UNKNOWN until the Owner records the App id.
 
 ## Logo
 
 The Publisher declares a logo of its own, a PNG that is square and at least 200 by 200 pixels, so it is recognizable in GitHub. DO delivers the asset. HOSTS uploads nothing: the Owner sets it in the App's GitHub settings.
 
-## Status: BLOCKED on the Owner for one fact
+## Not a blocker for DO
 
-- The **App id** exists only after Kai creates the Publisher App. He records it in a reviewed change. That creation, its installation and any permission are a WIRE and need Kai's separate go after DO.
-- Proof that the App can create a tag and nothing else is a later controlled trial on a disposable tag. It is evidence, not a Case.
+DO needs no App. The App id exists only after Kai creates the Publisher App, and he records it in a reviewed change. Creating and installing the App and any permission are a later WIRE with Kai's separate go, not a condition of this declaration DO. Proof that the App can create a tag and nothing else is a later controlled trial on a disposable tag: evidence, not a Case.
 
 ## Scope
 
-PLAN only: no DO, no App, no installation, no ruleset, no tag. Not in this Change, each its own later Change: the tag-creation operation itself (Publisher's first responsibility, as a HOSTS GitHub call), token minting and grants, further Publisher responsibilities, and the AID and PUSH migration. Ids follow Core's assignment at DO.
+PLAN only: no DO, no App, no installation, no ruleset, no tag. Not in this Change, each its own later Change: the increments 2 to 4 above. Ids follow Core's assignment at DO.
