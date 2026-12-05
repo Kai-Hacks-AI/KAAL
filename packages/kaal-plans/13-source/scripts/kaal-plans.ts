@@ -35,7 +35,7 @@ function walk(dir: string): string[] {
 
 function read(root: string, path: string): Element | undefined {
   const rel = path.slice(root.length + 1).split('\\').join('/');
-  const isCase = rel.endsWith('.test.ts');
+  const isCase = /\.test\.(ts|mjs|js)$/.test(rel);
   if (!isCase && !rel.endsWith('.md')) return undefined;
   const text = readFileSync(path, 'utf8');
   const front = (isCase ? /^\/\*---\r?\n([\s\S]*?)\r?\n---\*\/\r?\n?([\s\S]*)$/ : /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/).exec(text);
@@ -53,7 +53,7 @@ function judge(changeDir: string, report: Record<string, unknown>): Report {
   const guids = new Set(elements.map((e) => String(e.meta.guid ?? '')).filter(Boolean));
   const gaps = elements.filter((e) => inside(e) && /(^|\/)gaps\/[^/]+\.md$/.test(e.rel));
   const blocks = elements.filter((e) => inside(e) && /(^|\/)blocks\/[^/]+\.md$/.test(e.rel));
-  const cases = elements.filter((e) => e.rel.endsWith('.test.ts'));
+  const cases = elements.filter((e) => /\.test\.(ts|mjs|js)$/.test(e.rel));
   const findings: string[] = [];
 
   for (const gap of gaps) {
@@ -79,9 +79,8 @@ function judge(changeDir: string, report: Record<string, unknown>): Report {
     const seen = verifying.map((c): Outcome => {
       const guid = String(c.meta.guid ?? '');
       const outcome = results[guid];
-      if (outcome === 'RED') return 'RED';
-      // GREEN only as the Observer reported it whole: the Case executed successfully and the report is complete.
-      return outcome === 'GREEN' && execution[guid] === 'succeeded' && whole ? 'GREEN' : 'UNKNOWN';
+      // GREEN or RED only as the Observer reported it whole: the Case executed successfully and the report is complete.
+      return (outcome === 'GREEN' || outcome === 'RED') && execution[guid] === 'succeeded' && whole ? outcome : 'UNKNOWN';
     });
     const outcome: Outcome = !seen.length || seen.includes('UNKNOWN') && !seen.includes('RED') ? 'UNKNOWN' : seen.includes('RED') ? 'RED' : 'GREEN';
     return { id: String(block.meta.id ?? basename(block.rel, '.md')), role: from ? from[1].trim() : '', outcome };

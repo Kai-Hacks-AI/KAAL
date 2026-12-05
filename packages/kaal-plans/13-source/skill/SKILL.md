@@ -19,4 +19,4 @@ To judge a plan, have the consumer's Observer run the Cases and write its report
 kaal-plans ready <change-dir> --results <results.json> [--json]
 ```
 
-A GREEN counts only with execution `succeeded` and `complete: true`; a missing or failed fact is UNKNOWN. Exit 0 is ready, 1 is not ready (a RED or UNKNOWN block, a malformed plan, or a plan with nothing to judge), 2 the tool failed. Report the verdict and its reasons as shown. The command writes no status.
+A GREEN or RED counts only with execution `succeeded` and `complete: true`; a missing or failed fact is UNKNOWN. Cases are found as `.test.ts`, `.test.mjs` or `.test.js`. Exit 0 is ready, 1 is not ready (a RED or UNKNOWN block, a malformed plan, or a plan with nothing to judge), 2 the tool failed. Report the verdict and its reasons as shown. The command writes no status.
