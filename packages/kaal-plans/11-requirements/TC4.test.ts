@@ -16,7 +16,7 @@ const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 
 for (const name of ['failedexec', 'incomplete', 'noexecution', 'nocomplete']) {
-  test(`TC4: ${name} report is is not a whole report`, () => {
+  test(`TC4: ${name} is not a whole report`, () => {
     assert.ok(existsSync(script), 'the script exists');
     const dir = join(fixtures, name);
     const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json'), '--json'], { encoding: 'utf8' });
