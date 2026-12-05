@@ -21,25 +21,25 @@ Gate T of the first governed BOOTS 0.0.1-rc.0 publication needs operational tag 
 
 - Two reusable operations and one write (the creation of a tag reference). No update, no delete, no force, no annotated tag, no release object, no other ability. Least privilege: contents write and metadata read, narrowed to one repository, for one operation.
 - Tags are immutable: HOSTS never moves or deletes one, and an existing tag is refused.
-- The key comes from the environment only (`KAAL_APP_KEY`) and the token lives in memory only. HOSTS stores no secret and reads no key file.
-- The API origin cannot be chosen freely: only `https://api.github.com` or a loopback origin for tests. No credential can reach an untrusted destination through a configurable endpoint.
+- The key comes from the environment only and the token lives in memory only. The production key (`KAAL_APP_KEY`) goes only to `https://api.github.com`; a loopback test origin takes only a separate test key (`KAAL_APP_KEY_TEST`), so a production credential can never reach a test endpoint. HOSTS stores no secret and reads no key file.
+- The API origin cannot be chosen freely: only `https://api.github.com` or a loopback origin for tests, and redirects are never followed. No credential can reach an untrusted destination through a configurable endpoint.
 - The tag-name pattern is the consumer's policy, passed as `--pattern` (Ship passes Engineering's `releaseTagPattern`). HOSTS does not read Engineering's files.
 - Command semantics come from SHARES (one result, exit codes 0 PASS, 1 FAIL, 2 UNKNOWN, 3 could not run, and help). HOSTS consumes the SHARES library and duplicates none of it, not even temporarily. SHARES depends on nothing, so there is no cycle. The CHG2 commands move to it in this DO.
 - The common abstraction grows only by what these requirements need. Grants for other abilities and the AID and PUSH migration stay later Changes.
 
 ## Verification
 
-REQ Cases TC7, TC8 and TC11 use the public command only, against a local fake GitHub that records every request (fixtures beside the Cases). The change Cases TC9, TC10 and TC12 sit beside the gaps and test the delta. All are RED today. Each negative scenario (wrong App id, wider installation, no key, untrusted origin, outside the pattern, no pattern, an App that may not, existing tag) asserts a named diagnostic, the exit code and that nothing is written, so a missing command cannot satisfy it. No file stores a status.
+REQ Cases TC7, TC8 and TC11 use the public command only, against a local fake GitHub that records every request (fixtures beside the Cases). The change Cases TC9, TC10 and TC12 sit beside the gaps and test the delta. All are RED today. Each negative scenario (wrong App id, wider installation, no key, production key on a test origin, a redirect, untrusted origin, outside the pattern, no pattern, an App that may not, existing tag) asserts a named diagnostic, the exit code and that nothing is written, so a missing command cannot satisfy it. No file stores a status.
 
 The fake proves the command's behavior, not GitHub's. That the real App can create a tag, and that a writer without bypass cannot, is the later controlled trial on a disposable tag: evidence, not a Case, and part of the WIRE.
 
 ## Block on SHARES
 
-[BLK1](blocks/BLK1-shares-command-contract.md) is the need for the SHARES command contract. HOSTS reads the supplier's evidence only through the Observer report of the SHARES Cases for exit codes (TC301, `d1bc0005-e98c-4c74-9c0c-e89f28c4cc50`), the result envelope (TC302, `2380de1b-e90c-4dbf-bbf2-f761082c26be`) and help (TC308, `1ee08847-558a-4328-ad90-83e79bc1dc1e`). HOSTS imports no SHARES Case and verifies none of them. The block Case reads the report passed to it: a missing report is UNKNOWN. The Change is BLOCKED as a whole while it is RED or UNKNOWN, so the DO starts only after the SHARES contract is on main. No partial DO.
+[BLK1](blocks/BLK1-shares-command-contract.md) is the need for the SHARES command contract. HOSTS reads the supplier's evidence only through the Observer report of the SHARES Cases for exit codes (TC301, `d1bc0005-e98c-4c74-9c0c-e89f28c4cc50`), the result envelope (TC302, `2380de1b-e90c-4dbf-bbf2-f761082c26be`) and help (TC308, `1ee08847-558a-4328-ad90-83e79bc1dc1e`). HOSTS imports no SHARES Case and verifies none of them. The block Case reads the report passed to it and requires a complete report and a successful execution of every supplier Case. A missing or incomplete report, a Case that did not execute successfully, and an absent or UNKNOWN Case give UNKNOWN before any RED or GREEN is read. The Change is BLOCKED as a whole while it is RED or UNKNOWN, so the DO starts only after the SHARES contract is on main. No partial DO.
 
 ## The App is not a blocker for DO, and the WIRE
 
-DO needs no App. After DO, Kai creates the Publisher App with Contents write and Metadata read only, installs it on this repository, records the App id in a reviewed change, and puts the private key in the Ship environment's secret (`KAAL_APP_KEY`). Engineering's creation ruleset names the App as its one bypass actor. Each of these is a WIRE and needs Kai's separate go. Until the App id is recorded, TC3 stays UNKNOWN and the command refuses.
+DO needs no App. After DO, Kai creates the Publisher App with Contents write and Metadata read only, installs it on this repository, records the App id in a reviewed change, and puts the private key in the Ship environment's secret (`KAAL_APP_KEY`, production only). Engineering's creation ruleset names the App as its one bypass actor. Each of these is a WIRE and needs Kai's separate go. Until the App id is recorded, TC3 stays UNKNOWN and the command refuses.
 
 ## CI evidence
 

@@ -52,6 +52,28 @@ test('TC7 verifies REQ4: no key is UNKNOWN, nothing is sent and the key never ap
   } finally { await gh.close(); }
 });
 
+test('TC7 verifies REQ4: the production key is never sent to a test origin', async () => {
+  const gh = await fakeGitHub({ appId: 4242 });
+  try {
+    const r = await createTag(gh.origin, { key: null, productionKey: pem });
+    assert.equal(r.status, 1);
+    assert.ok(codes(r).includes('production-key-on-test-origin'));
+    assert.equal(gh.seen.length, 0);
+    assert.doesNotMatch(r.stdout + r.stderr, /BEGIN/);
+  } finally { await gh.close(); }
+});
+
+test('TC7 verifies REQ4: a redirect is refused and never followed, so no credential leaves for another origin', async () => {
+  const elsewhere = await fakeGitHub({ appId: 4242 });
+  const gh = await fakeGitHub({ appId: 4242, redirectTo: elsewhere.origin });
+  try {
+    const r = await createTag(gh.origin);
+    assert.equal(r.status, 1);
+    assert.ok(codes(r).includes('redirect-refused'));
+    assert.equal(elsewhere.seen.length, 0, 'the redirect target received nothing');
+  } finally { await gh.close(); await elsewhere.close(); }
+});
+
 test('TC7 verifies REQ4: an origin that is not GitHub or loopback is refused before anything is signed', async () => {
   const r = await createTag('https://evil.example');
   assert.equal(r.status, 1);

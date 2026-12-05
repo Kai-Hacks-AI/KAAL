@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 export type Seen = { method: string; path: string; auth: string | undefined; body: any };
 export type Fake = { origin: string; seen: Seen[]; close: () => Promise<void> };
 
-export async function fakeGitHub(options: { appId: number; reportedAppId?: number; existingTags?: string[]; installationPermissions?: Record<string, string> }): Promise<Fake> {
+export async function fakeGitHub(options: { appId: number; reportedAppId?: number; existingTags?: string[]; installationPermissions?: Record<string, string>; redirectTo?: string }): Promise<Fake> {
   const seen: Seen[] = [];
   const server: Server = createServer((req, res) => {
     let raw = '';
@@ -13,6 +13,7 @@ export async function fakeGitHub(options: { appId: number; reportedAppId?: numbe
       const body = raw ? JSON.parse(raw) : undefined;
       const path = req.url ?? '';
       seen.push({ method: req.method ?? '', path, auth: req.headers.authorization, body });
+      if (options.redirectTo) { res.writeHead(307, { location: options.redirectTo + path }); return res.end(); }
       const send = (status: number, json: unknown) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(json)); };
       if (req.method === 'GET' && path === '/app') return send(200, { id: options.reportedAppId ?? options.appId });
       if (req.method === 'GET' && path === '/repos/o/r/installation') return send(200, { id: 7, app_id: options.appId, permissions: options.installationPermissions ?? { contents: 'write', metadata: 'read' } });

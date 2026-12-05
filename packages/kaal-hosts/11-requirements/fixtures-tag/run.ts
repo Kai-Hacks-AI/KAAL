@@ -24,7 +24,8 @@ export function run(argv: string[], env: Record<string, string> = {}): Promise<R
 
 export const codes = (r: Run): string[] => (r.result?.diagnostics ?? []).map((d: { code: string }) => d.code);
 
-export function createTag(origin: string, args: { tag?: string; app?: string; key?: string | null; pattern?: string } = {}): Promise<Run> {
+export function createTag(origin: string, args: { tag?: string; app?: string; key?: string | null; productionKey?: string; pattern?: string } = {}): Promise<Run> {
   const argv = ['github-app', 'create-tag', args.tag ?? tag, '--app', args.app ?? 'publisher', '--sha', sha, '--repo', 'o/r', '--pattern', args.pattern ?? pattern, '--declarations', declared, '--api', origin];
-  return run(argv, { KAAL_APP_KEY: args.key === null ? '' : (args.key ?? pem) });
+  // A test origin gets the test-only key (KAAL_APP_KEY_TEST). The production key (KAAL_APP_KEY) is set only when a Case sets it on purpose.
+  return run(argv, { KAAL_APP_KEY_TEST: args.key === null ? '' : (args.key ?? pem), KAAL_APP_KEY: args.productionKey ?? '' });
 }
