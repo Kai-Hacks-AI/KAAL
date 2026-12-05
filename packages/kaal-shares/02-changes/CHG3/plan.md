@@ -24,6 +24,10 @@ Two new requirements, both without new runtime capability or dependency. REQ1 to
 
 All Cases are RED today. They read the built Skill's `evals/` and the repository's run spec only (observation, never wording) and reach no other package. SHARES verifies nothing of its consumers: the conformance check is the eval's job, run externally.
 
+## Running it (for the external agent)
+
+The DO PR carries everything an external agent needs: the definition (`evals/` of the Skill), the run spec with written `instructions`, and the allow-list. The agent works only from the PR: (1) fetch each allow-listed tarball and verify its SHA-256 against the spec, UNKNOWN if absent or mismatched; (2) install only those into a fresh empty consumer, no repository scan; (3) run the arms P, A, B on the four evals against the SHARES tarball; (4) for each other allow-listed package, discover commands through `bin` and help, apply the five checks with the Skill, and write one finding per package; (5) record `runs/<YYMMDD-NN>/run.json` with the digests; list anything seen outside the allow-list as reported, not run. Findings are for Kai to work afterwards.
+
 ## Where
 
 `packages/kaal-shares`. The DO adds the definition file to `13-source/skills/kaal-shares/evals/` (marked `external`, beside `evals.json`) and the run spec and `RH<n>.md` under `20-learnings/rehearsals/`, and updates `14-operations/release-readiness.md`. It does not run the eval: runs are commissioned externally, by another agent pointed at the DO PR, and their results come back as `run.json` records.

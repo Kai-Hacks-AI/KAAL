@@ -20,6 +20,7 @@ test('REQ11: the run spec carries an explicit allow-list and scope rules', () =>
     assert.ok(typeof e.version === 'string' && e.version.length > 0, 'an exact version');
     assert.ok(e.digest === null || /^[0-9a-f]{64}$/.test(e.digest), 'a SHA-256 digest, or null which runs as UNKNOWN (not pinned)');
   }
+  assert.ok(typeof spec.instructions === 'string' && spec.instructions.length > 0, 'standalone written instructions for an external agent');
   assert.equal(spec.scope?.discovery, 'none', 'no repository discovery');
   assert.equal(spec.scope?.outsideAllowList, 'report', 'anything outside the list is reported, never run');
   assert.equal(spec.scope?.unpackable, 'UNKNOWN', 'a package not packed is UNKNOWN');
