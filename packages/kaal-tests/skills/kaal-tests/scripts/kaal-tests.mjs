@@ -233,6 +233,42 @@ function observe(args) {
   return undefined;
 }
 
+// ---- verify <package-dir>: every Case of a package, one Observer report ----
+
+function verifyPackage(dir) {
+  const root = resolve(dir);
+  const byGuid = new Map();
+  const noGuid = [];
+  for (const file of walk(root)) {
+    if (!CODE.includes(extname(file))) continue;
+    const front = caseFrontmatter(readFileSync(file, 'utf8'));
+    if (!front || front.meta.verifies === undefined) continue;
+    if (!front.meta.guid) noGuid.push(file);
+    else byGuid.set(front.meta.guid, [...(byGuid.get(front.meta.guid) ?? []), file]);
+  }
+  const cases = {};
+  const execution = {};
+  let complete = byGuid.size + noGuid.length > 0;
+  for (const file of noGuid) {
+    cases[file] = 'UNKNOWN';
+    execution[file] = 'not-run';
+    complete = false;
+  }
+  for (const [guid, files] of byGuid) {
+    if (files.length > 1) {
+      cases[guid] = 'UNKNOWN';
+      execution[guid] = 'not-run';
+      complete = false;
+      continue;
+    }
+    const one = observeCase(root, guid);
+    cases[guid] = one.cases[guid];
+    execution[guid] = one.execution[guid];
+    if (one.cases[guid] === 'UNKNOWN' || !one.complete) complete = false;
+  }
+  return { schema: 'kaal-tests/observer@1', cases, execution, complete };
+}
+
 function main(args) {
   const [command, testFile] = args;
   if (command === 'init' && args.length === 1) {
@@ -259,6 +295,10 @@ function main(args) {
     console.log(JSON.stringify(checkTestCases(dir), null, 2));
     return 0;
   }
+  if (command === 'verify' && args.length === 2 && testFile && existsSync(testFile) && statSync(testFile).isDirectory()) {
+    console.log(JSON.stringify(verifyPackage(testFile), null, 2));
+    return 0;
+  }
   if (command === 'observe') {
     const report = observe(args.slice(1));
     if (report) {
@@ -266,7 +306,7 @@ function main(args) {
       return 0;
     }
   }
-  console.error('Usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir> | kaal-tests observe <guid> [<package-dir>] | kaal-tests observe --record <file>');
+  console.error('Usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir> | kaal-tests verify <package-dir> | kaal-tests observe <guid> [<package-dir>] | kaal-tests observe --record <file>');
   return 2;
 }
 
