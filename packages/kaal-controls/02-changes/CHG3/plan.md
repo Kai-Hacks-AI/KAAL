@@ -29,7 +29,7 @@ Only the planned kind is wanted. Accepted, known and regression lists are out of
 
 ## Prior art
 
-Ported where it fits: the judgement order of `judgeRedRatchet` (complete run first, UNKNOWN Cases and absent listed Cases make UNKNOWN, FAIL only on valid evidence). Not ported: the hand-kept red list (`red-list.md`, `red-list.mjs`), and the phase lifecycle judge of `kaal-change/lib/planned-red.mjs`, which exists only because that list is hand-kept.
+Ported where it fits: from `judgeRedRatchet`, the reading of the Observer states (RED, GREEN, UNKNOWN) and the rule that UNKNOWN is never PASS; an absent listed Case and an incomplete run stay UNKNOWN. Changed on purpose: the legacy judge answered UNKNOWN first, so any incomplete run or UNKNOWN Case hid a RED. Here an established unplanned RED (a Case reported RED and executed) is FAIL whatever else is UNKNOWN, and UNKNOWN is kept for what cannot be judged. Not ported: the hand-kept red list (`red-list.md`, `red-list.mjs`), and the list-lifecycle diffing of `kaal-change/lib/planned-red.mjs`, which exists only because that list is hand-kept; its notion of a phase survives as the rule's `phase` (`plan` or `do`).
 
 ## Blocks
 
