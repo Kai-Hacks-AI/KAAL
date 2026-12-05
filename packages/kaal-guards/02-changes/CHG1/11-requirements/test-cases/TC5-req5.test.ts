@@ -17,7 +17,7 @@ test('traversal excludes installed and generated folders', () => {
     'dist/guards.json': declare('built', exit(1)),
   });
   assert.ok(report, 'a report is printed');
-  assert.deepEqual(report.guards.map((x: any) => x.name), ['own']);
+  assert.deepEqual(report.safeguards.map((x: any) => x.name), ['own']);
   for (const folder of ['node_modules', '.git', 'dist']) {
     assert.ok(report.skipped.some((s: string) => s.includes(folder)), `${folder} is listed as skipped`);
   }

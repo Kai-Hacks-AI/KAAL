@@ -10,4 +10,4 @@ targets: [933bd209-8214-4007-9cf5-9c04b762c35e]
 
 **Current (main):** No `kaal-guards` package exists. The legacy `kaal-guard` reads `.kaal/config/guard/<name>.md`, not `guards.json`.
 
-**Target:** A failure upstream in a pipeline cannot be masked: a pipeline guard fails when any stage fails, whatever the last stage returns.
+**Target:** A failure upstream in a pipeline cannot be masked: a safeguard that is a pipeline fails when any stage fails, whatever the last stage returns.

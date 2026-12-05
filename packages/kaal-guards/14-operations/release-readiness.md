@@ -4,11 +4,11 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 
 ## Delivered scope
 
-Nothing delivered yet. Target: `kaal-guards run [<folder>]` finds `guards.json` declarations, runs what they declare, reports what ran and passes exit codes through. Missing evidence is UNKNOWN. No judging, no wiring.
+Nothing delivered yet. Target: `kaal-guards protect <subject>` exercises the safeguards that `guards.json` declarations assign to a subject, reports what ran and captures their results uninterpreted. Missing evidence is UNKNOWN. No judging, no wiring.
 
 ## Outstanding Changes
 
-- [CHG1](../02-changes/CHG1/plan.md): the run command (PLAN open in #3983, DO next).
+- [CHG1](../02-changes/CHG1/plan.md): the protect command (PLAN open in #3983, DO next).
 
 ## Deferred
 

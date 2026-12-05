@@ -16,6 +16,6 @@ test('the report is deterministic', () => {
   const one = run(files);
   const two = run(files);
   assert.ok(one.report && two.report, 'a report is printed');
-  assert.deepEqual(strip(one.report).guards.map((x: any) => x.name), ['a', 'z']);
-  assert.deepEqual(strip(one.report).guards.map((x: any) => x.name), strip(two.report).guards.map((x: any) => x.name));
+  assert.deepEqual(strip(one.report).safeguards.map((x: any) => x.name), ['a', 'z']);
+  assert.deepEqual(strip(one.report).safeguards.map((x: any) => x.name), strip(two.report).safeguards.map((x: any) => x.name));
 });

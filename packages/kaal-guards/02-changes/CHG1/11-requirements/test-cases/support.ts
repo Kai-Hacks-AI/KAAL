@@ -14,14 +14,16 @@ export function bin(): string | undefined {
 }
 
 // Placeholder shape, fixed by the DO inside the behavior the requirements state:
-// guards.json = { "guards": [ { "name", "command" } ] };
-// report = { schema: 'kaal-guards/run@1', guards: [ { folder, name, command, ran, exitCode, stdout, stderr, unknown? } ],
+// guards.json = { "safeguards": [ { "subject", "name", "command" } ] };
+// report = { schema: 'kaal-guards/protect@1', subject, subjects: [ subject ],
+//            safeguards: [ { folder, name, command, ran, exitCode, stdout, stderr, output? } ],
 //            skipped: [ folder ], unknown?: reason }
-export function declare(name: string, command: string) {
-  return JSON.stringify({ guards: [{ name, command }] });
+// Exit: 0 all safeguards exited 0, 1 a safeguard exited non-zero, 2 UNKNOWN, 3 tool failure.
+export function declare(name: string, command: string, subject = 'promotion') {
+  return JSON.stringify({ safeguards: [{ subject, name, command }] });
 }
 
-export function run(files: Record<string, string>): { status: number | null; report: any } {
+export function run(files: Record<string, string>, subject = 'promotion', env: Record<string, string> = {}): { status: number | null; report: any } {
   const dir = mkdtempSync(join(tmpdir(), 'kaal-guards-'));
   for (const [rel, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
@@ -29,9 +31,9 @@ export function run(files: Record<string, string>): { status: number | null; rep
   }
   const entry = bin();
   if (!entry || !existsSync(entry)) return { status: null, report: undefined };
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [entry, 'run', dir], { encoding: 'utf8', env });
+  const full = { ...process.env, ...env };
+  delete full.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [entry, 'protect', subject, dir], { encoding: 'utf8', env: full });
   let report: any;
   try { report = JSON.parse(r.stdout); } catch { report = undefined; }
   return { status: r.status, report };
