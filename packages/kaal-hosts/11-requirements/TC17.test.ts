@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.url));
-const host = () => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8' }); return { status: r.status, result: JSON.parse(r.stdout.trim().split('\n').pop() ?? '') }; };
+const host = (env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8', env: { ...process.env, ...env } }); return { status: r.status, result: JSON.parse(r.stdout.trim().split('\n').pop() ?? '') }; };
 
 test('TC17 verifies REQ8: every fact is reported as holding, not holding or unknown, with how it was established', () => {
   const { result } = host();
@@ -45,7 +45,7 @@ async function trySocket(dir: string): Promise<Trial> {
   const { createServer } = await import('node:net');
   return new Promise((ok) => {
     const s = createServer();
-    s.on('error', (e: NodeJS.ErrnoException) => ok(['EADDRINUSE', 'ENAMETOOLONG', 'EMFILE', 'ENOSPC', 'ENOMEM'].includes(e.code ?? '') ? 'inconclusive' : 'does-not-hold'));
+    s.on('error', (e: NodeJS.ErrnoException) => ok(['EOPNOTSUPP', 'ENOTSUP', 'EAFNOSUPPORT', 'EPROTONOSUPPORT', 'ENOSYS', 'EPERM'].includes(e.code ?? '') ? 'does-not-hold' : 'inconclusive'));
     s.listen(join(dir, 's.sock'), () => s.close(() => ok('holds')));
   });
 }
@@ -53,7 +53,7 @@ function tryFifo(dir: string): Trial {
   const r = spawnSync('mkfifo', [join(dir, 'f')], { encoding: 'utf8' });
   if (r.error) return 'inconclusive';
   if (r.status === 0) return statSync(join(dir, 'f')).isFIFO() ? 'holds' : 'inconclusive';
-  return r.stderr ? 'does-not-hold' : 'inconclusive';
+  return /not supported|not implemented|operation not permitted/i.test(r.stderr) ? 'does-not-hold' : 'inconclusive';
 }
 
 test('TC17 verifies REQ8: each part of special-entries agrees with trying it here, and an inconclusive trial is UNKNOWN, never a pass', async (t) => {
@@ -67,4 +67,32 @@ test('TC17 verifies REQ8: each part of special-entries agrees with trying it her
     }
     if (trials.some(([, trial]) => trial === 'inconclusive')) t.skip('UNKNOWN: a trial of this Case was inconclusive on this host');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('TC17 verifies REQ8: the result follows the evidence, UNKNOWN when any fact is unknown and a pass only when every fact is established', () => {
+  const r = host();
+  const incomplete = r.result.detail.facts.some((f: { state: string }) => f.state === 'unknown');
+  assert.equal(r.result.outcome, incomplete ? 'UNKNOWN' : 'PASS');
+  assert.equal(r.status, incomplete ? 2 : 0);
+});
+
+test('TC17 verifies REQ8: without mkfifo the FIFO is unknown, never absent, and the result is UNKNOWN', () => {
+  // An empty PATH makes mkfifo unrunnable on every OS. That is not evidence of a host without FIFOs.
+  const r = host({ PATH: '', Path: '' });
+  const fact = r.result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+  assert.equal(fact.fifo.state, 'unknown');
+  assert.equal(fact.state, 'unknown', 'a half-established fact is unknown');
+  assert.equal(r.result.outcome, 'UNKNOWN');
+  assert.equal(r.status, 2);
+});
+
+test('TC17 verifies REQ8: with no usable temporary folder every trial is unknown and the result is UNKNOWN', () => {
+  const nowhere = join(tmpdir(), 'tc17-no-such-folder', 'deeper');
+  const r = host({ TMPDIR: nowhere, TMP: nowhere, TEMP: nowhere });
+  const fact = r.result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+  assert.equal(fact.fifo.state, 'unknown');
+  assert.equal(fact.socket.state, 'unknown');
+  assert.equal(fact.state, 'unknown');
+  assert.equal(r.result.outcome, 'UNKNOWN');
+  assert.equal(r.status, 2);
 });
