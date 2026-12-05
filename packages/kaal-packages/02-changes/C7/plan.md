@@ -31,7 +31,7 @@ The first draft of REQ10 also refused a second Skill of the same name. That clau
 
 ## Scope
 
-PLAN only. The proposed path `skills/<name>/` is the one open choice for the Owner. It sits in REQ10 and TC11 only, so changing it is a one-line amendment. This PLAN adds no npm publication and no Ship or Confirm work.
+PLAN only. The path `skills/<name>/` is settled: the Owner chose `dist` as the tarball root. It sits in REQ10 and TC11. This PLAN adds no npm publication and no Ship or Confirm work.
 
 ## Package version identity (ownership only)
 
