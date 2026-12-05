@@ -24,7 +24,7 @@ One new requirement, REQ13, in the enduring solution (`11-requirements/`), with 
 
 ## What this Change contains
 
-- REQ13 and its target Case TC47. TC47 scans good and bad fixture packages and expects exactly the bad ones flagged. A Case that verifies a requirement and a gap together is good.
+- REQ13 and its target Case TC47. TC47 scans good and bad fixture packages and expects exactly the bad ones flagged. A Case that verifies a requirement and a gap together is bad: it spans two contexts (`case-not-beside-target`), so the requirement and the gap are verified by separate Cases.
 - [G1](gaps/G1-the-case-standard.md) (target REQ13) and its change Case TC48. It is RED today, and the target Case is RED because no scan exists.
 
 ## Out of scope
