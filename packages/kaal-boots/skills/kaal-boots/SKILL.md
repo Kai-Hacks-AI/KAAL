@@ -5,7 +5,7 @@ description: Install an Agent Skill shipped by an independently installed npm pa
 
 # Bootstrap a consumer
 
-To give a consumer the KAAL CASE standard, run from the consumer workspace `node node_modules/@kaihacksai/kaal-boots/dist/kaal.js init [--dir .kaal] [--instructions AGENTS.md]`. It writes the Capability, Agent, Skill and Exchange definitions under `.kaal/case/` and registers one link to `CASE.md` in the agent instructions. Repeating it changes nothing.
+To give a consumer the KAAL CASE standard, run from the consumer workspace `node node_modules/@kaihacksai/kaal-boots/dist/kaal.js init [--dir .kaal] [--instructions AGENTS.md]`. It writes the Capability, Agent, Skill and Exchange definitions under `.kaal/case/` and registers one link to `CASE.md` in the agent instructions. Repeating it changes nothing. If `.kaal/case/` already holds a different standard it refuses and changes nothing; there is no upgrade command yet, so tell the consumer instead of deleting their files.
 
 # Install a Skill
 

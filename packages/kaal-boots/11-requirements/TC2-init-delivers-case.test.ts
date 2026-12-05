@@ -1,5 +1,5 @@
 /*---
-id: T2
+id: TC2
 guid: bb90399e-38b8-42ce-b55c-4c36a497a0c9
 verifies: [d60bdbdb-7415-4b81-a9a8-1d5e2e19c63a]
 ---*/
@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { concepts, initConsumer } from './fixtures/init.ts';
 
-test('T2 verifies REQ2: kaal init delivers the four CASE definitions and registers them once', context => {
+test('TC2 verifies REQ2: kaal init delivers the four CASE definitions and registers them once', context => {
   const consumer = initConsumer(context);
   consumer.init();
   const { definitions } = consumer.discover();

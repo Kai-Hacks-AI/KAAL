@@ -1,5 +1,5 @@
 /*---
-id: T1
+id: TC1
 guid: 8e7f1e64-f4cd-4466-a794-1a83a5138a52
 verifies: [c5a4808e-baf6-47ce-91ee-791f5d191749]
 ---*/
@@ -12,7 +12,7 @@ import { buildBoots, install, pack, run } from './fixtures/boots-build.ts';
 
 const fixture = fileURLToPath(new URL('./fixtures/skill-package/', import.meta.url));
 
-test('T1 verifies REQ1: an offline-installed BOOTS deploys a Skill and registers discovery once', context => {
+test('TC1 verifies REQ1: an offline-installed BOOTS deploys a Skill and registers discovery once', context => {
   const { work, tarball } = buildBoots(context);
   const consumer = join(work, 'consumer');
   install(consumer, work, [tarball, pack(fixture, work)]);

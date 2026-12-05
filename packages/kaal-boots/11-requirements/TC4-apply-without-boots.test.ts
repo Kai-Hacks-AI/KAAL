@@ -1,5 +1,5 @@
 /*---
-id: T4
+id: TC4
 guid: 0aa522de-13a3-4ffc-92bb-eae7c7a26c5a
 verifies: [da784817-9714-4fdb-a61e-ac2c9c4acf09]
 ---*/
@@ -13,7 +13,7 @@ import { initConsumer } from './fixtures/init.ts';
 
 const capability = fileURLToPath(new URL('./fixtures/capability-package/', import.meta.url));
 
-test('T4 verifies REQ4: the standard applies without BOOTS, and a conforming capability lists no BOOTS dependency', context => {
+test('TC4 verifies REQ4: the standard applies without BOOTS, and a conforming capability lists no BOOTS dependency', context => {
   const consumer = initConsumer(context);
   consumer.init();
   const { entry } = consumer.discover();

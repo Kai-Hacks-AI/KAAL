@@ -16,6 +16,8 @@ kaal init [--dir .kaal] [--instructions AGENTS.md]
 
 BOOTS owns the standard. A capability applies it without depending on BOOTS.
 
+`kaal init` writes the standard once. Repeating it with the same standard changes nothing. If the destination already holds a different standard, `kaal init` refuses and changes nothing. An explicit upgrade is outside this release (BOOTS C4); until it exists, the consumer removes the old `.kaal/case/` itself or chooses another `--dir`.
+
 In a workspace with another `kaal` on its path, invoke BOOTS by its installed entry point.
 
 ```sh
@@ -25,5 +27,5 @@ node node_modules/@kaihacksai/kaal-boots/dist/kaal.js install <package> <skill> 
 Run the supplier Case with Node 24 and npm.
 
 ```sh
-node --test packages/kaal-boots/11-requirements/T1-install-and-discover.test.ts packages/kaal-boots/11-requirements/T2-init-delivers-case.test.ts packages/kaal-boots/11-requirements/T3-concepts-independent.test.ts packages/kaal-boots/11-requirements/T4-apply-without-boots.test.ts
+node --test packages/kaal-boots/11-requirements/TC1-install-and-discover.test.ts packages/kaal-boots/11-requirements/TC2-init-delivers-case.test.ts packages/kaal-boots/11-requirements/TC3-concepts-independent.test.ts packages/kaal-boots/11-requirements/TC4-apply-without-boots.test.ts
 ```
