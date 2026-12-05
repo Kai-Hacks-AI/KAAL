@@ -75,8 +75,13 @@ export async function pack(handoff, toolTarball) {
   const directory = dirname(receipt);
   const selection = JSON.parse(readFileSync(receipt, 'utf8'));
   assertSelection(selection);
-  if (await contentDigest(selection.files) !== selection.contentIntegrity) {
+  const identified = selection.identity !== undefined;
+  const shipped = identified ? selection.files.filter(file => file.path !== 'identity.json') : selection.files;
+  if (await contentDigest(shipped) !== selection.contentIntegrity) {
     throw new Error('Pick handoff content digest does not match the inventory');
+  }
+  if (identified && (selection.identity.version !== selection.version || selection.identity.digest !== selection.contentIntegrity)) {
+    throw new Error('Pick handoff identity does not match the selected package');
   }
 
   const legacy = selection.layout === undefined;
@@ -84,6 +89,18 @@ export async function pack(handoff, toolTarball) {
   if (!legacy && !toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
   const selected = join(directory, legacy ? 'content' : 'dist');
   if (!legacy) checkDist(selected, selection.files);
+  if (identified) {
+    let shippedIdentity;
+    try {
+      shippedIdentity = JSON.parse(readFileSync(join(selected, 'identity.json'), 'utf8'));
+    } catch {
+      throw new Error('The shipped identity.json is missing or unreadable');
+    }
+    if (Object.keys(shippedIdentity ?? {}).sort().join() !== 'digest,version' ||
+        shippedIdentity.version !== selection.identity.version || shippedIdentity.digest !== selection.identity.digest) {
+      throw new Error('The shipped identity.json differs from the identity of the Pick handoff');
+    }
+  }
 
   const tool = toolTarball ? await identifyTool(toolTarball) : undefined;
   const temporary = mkdtempSync(join(directory, 'pack-'));
@@ -115,6 +132,7 @@ export async function pack(handoff, toolTarball) {
     return {
       name: packed.name,
       version: packed.version,
+      ...(identified && { identity: selection.identity }),
       contentIntegrity: selection.contentIntegrity,
       tarball,
       tarballIntegrity,
