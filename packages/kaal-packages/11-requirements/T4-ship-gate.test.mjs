@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { probeNoOverwrite } from './fixtures/destination.mjs';
 import { output, setup } from './fixtures/pick-pack.mjs';
 
-// A trial delivery to a local directory. The consumer policy, the authorization and the protection result are fixture
-// evidence for the trial: the protection result records a probe of a second write to an existing version.
+// A trial delivery to a local directory. The consumer policy and the authorization are fixture evidence for the trial.
+// The protection result is established by probing a disposable copy of the destination boundary with a second write to an
+// existing version, and recording whether the existing bytes stayed intact.
 test('TC4 verifies REQ4: Ship delivers the exact Pack bytes only when every prerequisite is present and satisfied', context => {
   const { work, toolTarball, command, pick } = setup(context);
   const picked = pick('ship-gate');
@@ -29,7 +31,7 @@ test('TC4 verifies REQ4: Ship delivers the exact Pack bytes only when every prer
     const records = {
       authorization: { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', ...changes.authorization },
       policy: { destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'], ...changes.policy },
-      protection: { destination, protection: 'no-overwrite', verified: true, ...changes.protection },
+      protection: { ...probeNoOverwrite(destination, changes.probe), ...changes.protection },
     };
     const args = Object.entries(records).filter(([name]) => name !== missing).flatMap(([name, content]) => [`--${name}`, record(name, content)]);
     return { destination, result: command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', ...args) };
@@ -51,6 +53,7 @@ test('TC4 verifies REQ4: Ship delivers the exact Pack bytes only when every prer
     ['protection', { protection: { verified: false } }],
     ['protection', { protection: { destination: join(work, 'another-destination') } }],
     ['authorization', { authorization: { integrity: 'sha512-AAAA' } }],
+    ['protection', { probe: { protectedDestination: false } }],
   ]) {
     const refused = attempt(undefined, changes);
     assert.notEqual(refused.result.status, 0, `a failed or out-of-scope ${what} is refused`);

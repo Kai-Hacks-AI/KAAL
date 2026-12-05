@@ -14,11 +14,22 @@ function options(args) {
   return found;
 }
 
-function readJson(path, what) {
+// A refusal is a finding about the delivery, not a failure of the command. SHARES gives the statuses: an established
+// negative (a missing or mismatched authorization, a failed protection) is FAIL, evidence that cannot be obtained is
+// UNKNOWN, and anything that stops the command from judging at all (usage, consumer configuration) is ERROR.
+class Refusal extends Error {
+  constructor(message, outcome) {
+    super(message);
+    this.outcome = outcome;
+  }
+}
+
+function readJson(path, what, outcome) {
   try {
     return JSON.parse(readFileSync(path, 'utf8'));
   } catch {
-    throw new Error(`The ${what} is missing or unreadable`);
+    const message = `The ${what} is missing or unreadable`;
+    throw outcome ? new Refusal(message, outcome) : new Error(message);
   }
 }
 
@@ -41,7 +52,9 @@ async function run(fn) {
     result = createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'COMPLETED', outcome, detail });
   } catch (error) {
     console.error(`KAAL PACKAGES: ${error.message}`);
-    result = createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'REFUSED', message: error.message }] });
+    result = error instanceof Refusal
+      ? createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'COMPLETED', outcome: error.outcome, detail: { refused: error.message } })
+      : createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'COMMAND_ERROR', message: error.message }] });
   }
   console.log(serialize(result));
   return exitCodeOf(result);
@@ -55,8 +68,8 @@ async function deliver(receiptPath, args) {
   const { destination, 'dist-tag': distTag, authorization: authorizationPath } = given;
   if (!destination || !distTag) throw new Error('Ship requires --destination and --dist-tag');
   const receipt = readReceipt(receiptPath);
-  if (!authorizationPath) throw new Error('Ship requires an authorization binding the package, destination and dist-tag');
-  const authorization = readJson(resolve(authorizationPath), 'authorization');
+  if (!authorizationPath) throw new Refusal('Ship requires an authorization binding the package, destination and dist-tag', 'FAIL');
+  const authorization = readJson(resolve(authorizationPath), 'authorization', 'FAIL');
   const expected = {
     name: receipt.name,
     version: receipt.version,
@@ -67,34 +80,34 @@ async function deliver(receiptPath, args) {
   const mismatched = ['name', 'version', 'integrity', 'destination', 'distTag'].filter(field =>
     (field === 'destination' && typeof authorization[field] === 'string' ? resolve(authorization[field]) : authorization[field]) !== expected[field]);
   if (mismatched.length) {
-    throw new Error(`The authorization does not match the Pack receipt and the requested delivery: ${mismatched.map(field => (field === 'distTag' ? 'dist-tag' : field)).join(', ')}`);
+    throw new Refusal(`The authorization does not match the Pack receipt and the requested delivery: ${mismatched.map(field => (field === 'distTag' ? 'dist-tag' : field)).join(', ')}`, 'FAIL');
   }
   // The consumer policy names where, how and under which protections the delivery happens. The protection evidence shows
   // the destination meets each of them. Ship checks both and produces neither.
   if (!given.policy) throw new Error('Ship requires the consumer policy of the delivery');
   const policy = readJson(resolve(given.policy), 'policy');
   if (typeof policy.destination !== 'string' || resolve(policy.destination) !== expected.destination) {
-    throw new Error('The policy does not name the requested destination');
+    throw new Refusal('The policy does not name the requested destination', 'FAIL');
   }
   if (policy.mechanism !== 'local') throw new Error(`The delivery mechanism ${JSON.stringify(policy.mechanism)} of the policy is not supported here: this Ship delivers locally`);
   if (!['staged', 'immediate'].includes(policy.release)) throw new Error('The policy does not say whether the destination releases staged or immediate: the consumer decides');
   const required = Array.isArray(policy.protections) ? policy.protections : [];
   if (!required.length) throw new Error('The policy names no required protection');
-  if (!given.protection) throw new Error('Ship requires the evidence of the protections the policy names');
-  const evidence = readJson(resolve(given.protection), 'protection evidence');
+  if (!given.protection) throw new Refusal('Ship requires the evidence of the protections the policy names', 'UNKNOWN');
+  const evidence = readJson(resolve(given.protection), 'protection evidence', 'UNKNOWN');
   const protectedHere = typeof evidence.destination === 'string' && resolve(evidence.destination) === expected.destination &&
     evidence.verified === true && required.every(protection => protection === evidence.protection);
-  if (!protectedHere) throw new Error('The protection evidence does not show the required protection verified for this destination');
-  if (!existsSync(receipt.tarball)) throw new Error('The Pack artifact named by the receipt is missing: integrity cannot be verified');
+  if (!protectedHere) throw new Refusal('The protection evidence does not show the required protection verified for this destination', 'FAIL');
+  if (!existsSync(receipt.tarball)) throw new Refusal('The Pack artifact named by the receipt is missing: integrity cannot be verified', 'UNKNOWN');
   const bytes = readFileSync(receipt.tarball);
-  if (await digest(bytes) !== receipt.tarballIntegrity) throw new Error('The Pack artifact differs from the receipt: integrity does not match');
+  if (await digest(bytes) !== receipt.tarballIntegrity) throw new Refusal('The Pack artifact differs from the receipt: integrity does not match', 'FAIL');
   if (!existsSync(destination) || !statSync(destination).isDirectory()) throw new Error('The destination is not a directory');
   // Ship delivers. Whether the destination holds the package in staging or makes it available at once is the consumer's
   // decision, declared in its policy. The destination governs any approval; no command here gives one.
   const artifact = join(destination, basename(receipt.tarball));
   const staging = join(destination, 'staging');
   const staged = join(staging, basename(receipt.tarball));
-  if (existsSync(artifact) || existsSync(staged)) throw new Error(`The destination already has ${basename(receipt.tarball)}: a delivered or staged version is never overwritten`);
+  if (existsSync(artifact) || existsSync(staged)) throw new Refusal(`The destination already has ${basename(receipt.tarball)}: a delivered or staged version is never overwritten`, 'FAIL');
   const target = policy.release === 'staged' ? staging : destination;
   mkdirSync(target, { recursive: true });
   const partial = join(target, `.${basename(receipt.tarball)}.partial`);
@@ -122,13 +135,25 @@ async function verify(receiptPath, args) {
   const artifact = join(destination, basename(receipt.tarball));
   const stagedArtifact = join(destination, 'staging', basename(receipt.tarball));
   if (expect === 'staged') {
+    // The staged record belongs to the destination. Confirm reads what it holds and never echoes the requested channel.
     if (!existsSync(stagedArtifact)) {
       return unconfirmed([`version: the destination does not hold ${receipt.name}@${receipt.version} in staging`]);
     }
     if (await digest(readFileSync(stagedArtifact)) !== receipt.tarballIntegrity) {
       return unconfirmed(['integrity: the staged artifact differs from the Pack receipt']);
     }
-    return confirmed(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) staged for ${distTag}`);
+    let record;
+    try {
+      record = JSON.parse(readFileSync(join(destination, 'staging', 'staged.json'), 'utf8'));
+    } catch {
+      return { outcome: 'UNKNOWN', detail: { report: 'UNKNOWN: the staged record of the destination cannot be read' } };
+    }
+    const staged = [];
+    if (record.name !== receipt.name || record.version !== receipt.version) staged.push(`version: the staged record names ${record.name}@${record.version}, the receipt says ${receipt.name}@${receipt.version}`);
+    if (record.integrity !== receipt.tarballIntegrity) staged.push('integrity: the staged record differs from the Pack receipt');
+    if (record.distTag !== distTag) staged.push(`dist-tag: staged for ${record.distTag === undefined ? 'no dist-tag' : record.distTag}, the receipt delivery says ${distTag}`);
+    if (staged.length) return unconfirmed(staged);
+    return confirmed(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) staged for ${record.distTag}`);
   }
   if (!existsSync(artifact) && existsSync(stagedArtifact)) {
     // A known staged state when publication is expected is a finding about the destination, not unobservable state.

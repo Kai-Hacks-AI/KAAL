@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { approve } from './fixtures/destination.mjs';
+import { approve, probeNoOverwrite } from './fixtures/destination.mjs';
 import { reportOf } from './fixtures/shares.mjs';
 import { output, setup } from './fixtures/pick-pack.mjs';
 
@@ -27,7 +27,7 @@ test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and
   const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next',
     '--authorization', record('authorization', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }),
     '--policy', record('policy', { destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'] }),
-    '--protection', record('protection', { destination, protection: 'no-overwrite', verified: true }));
+    '--protection', record('protection', probeNoOverwrite(destination)));
   assert.equal(shipped.status, 0, shipped.stderr);
   approve(destination);
   const confirm = tag => command('confirm', receiptFile, '--destination', destination, '--dist-tag', tag);

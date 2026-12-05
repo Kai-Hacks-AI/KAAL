@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { approve } from '../../../11-requirements/fixtures/destination.mjs';
+import { approve, probeNoOverwrite } from '../../../11-requirements/fixtures/destination.mjs';
 import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
@@ -25,7 +25,7 @@ function delivered(context, folder, approved = true) {
   const policy = join(work, 'policy.json');
   writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'] }));
   const protection = join(work, 'protection.json');
-  writeFileSync(protection, JSON.stringify({ destination, protection: 'no-overwrite', verified: true }));
+  writeFileSync(protection, JSON.stringify(probeNoOverwrite(destination)));
   const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
   assert.equal(shipped.status, 0, shipped.stderr);
   if (approved) approve(destination);
@@ -98,4 +98,32 @@ test('TC23 verifies CHG8/GAP2: a package still in staging is a publication discr
   const published = confirm();
   assert.equal(published.status, 0, published.stderr);
   assert.match(reportOf(published), /^confirmed/im);
+});
+
+test('TC23 verifies CHG8/GAP2: staged Confirm reads the staged record of the destination and names a dist-tag or integrity it does not match', async context => {
+  const fail = await exitOf('FAIL');
+  if (fail === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { destination, confirm } = delivered(context, 'confirm-staged-record', false);
+  const record = join(destination, 'staging', 'staged.json');
+  const staged = readFileSync(record, 'utf8');
+  const other = confirm(destination, '--expect', 'staged').status;
+  assert.equal(other, 0, 'the staged record matches the delivery');
+
+  writeFileSync(record, JSON.stringify({ ...JSON.parse(staged), distTag: 'latest' }));
+  const tag = confirm(destination, '--expect', 'staged');
+  assert.equal(tag.status, fail, 'a destination that staged the package for another dist-tag is a finding');
+  assert.match(reportOf(tag), /dist-tag/i);
+  assert.doesNotMatch(reportOf(tag), /integrity/i, 'only the dist-tag differs');
+
+  writeFileSync(record, JSON.stringify({ ...JSON.parse(staged), integrity: 'sha512-AAAA' }));
+  const integrity = confirm(destination, '--expect', 'staged');
+  assert.equal(integrity.status, fail);
+  assert.match(reportOf(integrity), /integrity/i);
+  assert.doesNotMatch(reportOf(integrity), /dist-tag/i, 'only the integrity differs');
+
+  writeFileSync(record, staged);
+  rmSync(record);
+  const unreadable = confirm(destination, '--expect', 'staged');
+  assert.notEqual(unreadable.status, 0, 'a staged record that cannot be read is never confirmed');
+  assert.match(reportOf(unreadable), /\bUNKNOWN\b/);
 });
