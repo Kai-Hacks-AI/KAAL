@@ -30,7 +30,7 @@ function run(command: string, guid: string) {
   return { out: r.stdout, code: r.status };
 }
 
-test('verify gives the same report and exit code as observe, and observe remains', () => {
+test('verify gives the same report as observe and exits through the SHARES mapping, and observe remains', () => {
   for (const guid of [PASS, FAIL, 'ffffffff-0000-4000-8000-0000000000ff']) {
     const v = run('verify', guid);
     const o = run('observe', guid);
@@ -44,7 +44,7 @@ test('verify gives the same report and exit code as observe, and observe remains
   }
 });
 
-test('verify --record gives the same report and exit code as observe --record', () => {
+test('verify --record gives the same report as observe --record and exits through the SHARES mapping', () => {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   mkdirSync(join(dir, 'arm'), { recursive: true });
