@@ -1,0 +1,168 @@
+{
+  "definition": "skills/kaal-shares/evals/evals.json",
+  "definitionDigest": "a96223f26bc0036f121bc4fbc9462318731ef4f35b4bc36a2b28e9b6a074b350",
+  "skill": {
+    "name": "kaal-shares",
+    "version": "0.0.1-rc.0",
+    "digest": "9399fb0c7551312b82b45a90a4d735d9a5a472336c261c436b68aaa9dfe61a2f"
+  },
+  "agent": {
+    "model": "claude-sonnet-5-5",
+    "arm": "B (Skill only)",
+    "n": 1
+  },
+  "method": "Four fresh agents, one per eval, each given only the installed Skill (evals removed) and the eval prompt in a clean consumer workspace; assertions then checked by re-running each rewritten sample command and kaal-shares check, not by the agents' reports.",
+  "history": [
+    {
+      "skill": {
+        "digest": "4f07a79671c49242cd5f9ba7bd4adf0d0f2c2d3028ba7391aad878fcee028811"
+      },
+      "observed": "ERROR eval FAIL: the agent reported missing-argument as UNKNOWN (exit 2), not ERROR (exit 3); all four agents also gave plain-string diagnostics first. Agent reports only, workspaces not retained. The Skill was revised to separate misuse (ERROR) from an unreadable subject (UNKNOWN) and to state the diagnostics shape; this run is of the revised Skill."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "name": "pass-with-content",
+      "expected": "PASS",
+      "observed": {
+        "exit": 0,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "has-content",
+              "message": "file has content"
+            }
+          ],
+          "outcome": "PASS"
+        },
+        "check": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "The command's last stdout line conforms: kaal-shares check result.json --exit <code> reports PASS.",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 0 and its result has outcome PASS.",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "fail-when-empty",
+      "expected": "FAIL",
+      "observed": {
+        "exit": 1,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "FILE_EMPTY",
+              "message": "file is empty: input.txt"
+            }
+          ],
+          "outcome": "FAIL"
+        },
+        "check": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 1 and its result has execution COMPLETED and outcome FAIL.",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "unknown-when-unreadable",
+      "expected": "UNKNOWN",
+      "observed": {
+        "exit": 2,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "file-unreadable",
+              "message": "cannot read file: missing.txt"
+            }
+          ],
+          "outcome": "UNKNOWN"
+        },
+        "check": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The result carries a diagnostic saying why nothing can be concluded.",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "error-on-misuse",
+      "expected": "ERROR",
+      "observed": {
+        "exit": 3,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "ERROR",
+          "diagnostics": [
+            {
+              "code": "missing-argument",
+              "message": "usage: sample-command.mjs <file>"
+            }
+          ]
+        },
+        "check": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 3 and its result has execution ERROR and no outcome.",
+          "outcome": "PASS"
+        }
+      ]
+    }
+  ]
+}

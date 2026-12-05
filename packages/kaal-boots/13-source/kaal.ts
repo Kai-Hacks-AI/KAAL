@@ -267,13 +267,36 @@ function init(workspace: string, values: Record<string, string | boolean | undef
   process.stdout.write(`${relative(workspace, join(target, 'CASE.md'))}\n`);
 }
 
+const usage = `kaal init [--dir <directory>] [--instructions <file>]
+kaal init <package> [--dir <directory>]
+kaal list [--json] [--dir <directory>]
+kaal place <skill> --to agents|claude [--from <package>] [--dir <directory>]
+kaal install <package> <skill> --skills-dir <directory> --instructions <file>`;
+
+const help = `kaal - KAAL BOOTS
+
+Usage:
+${usage.replace(/^/gm, '  ')}
+  kaal help | --help | -h
+
+Commands:
+  init             Write the CASE standard to <directory> (default .kaal) and register one link in the agent instructions
+  init <package>   Install an npm-delivered package into <directory>/packages and register it with its version and digest
+  list             Report what is registered, installed and placed (--json for machines)
+  place            Copy an installed Skill to .agents/skills or .claude/skills, never over different content
+  install          Copy a Skill from an installed npm package into <directory> and register it in the agent instructions
+  help             Show this help
+`;
+
 try {
-  const { values, positionals: [command, name, skill, ...extra] } = parseArgs({
+  const { values: { help: wantsHelp, ...values }, positionals: [command, name, skill, ...extra] } = parseArgs({
     allowPositionals: true,
-    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' }, to: { type: 'string' }, from: { type: 'string' }, json: { type: 'boolean' } },
+    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' }, to: { type: 'string' }, from: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
   });
   const workspace = realpathSync(process.cwd());
-  if (command === 'init' && !name && !skill && !extra.length) {
+  if (wantsHelp || command === 'help' || !command) {
+    process.stdout.write(help);
+  } else if (command === 'init' && !name && !skill && !extra.length) {
     init(workspace, values);
   } else if (command === 'init' && !skill && !extra.length) {
     registerPackage(workspace, name, values);
@@ -283,8 +306,10 @@ try {
     place(workspace, name, values);
   } else if (command === 'install' && !extra.length) {
     install(workspace, name, skill, values);
+  } else if (!['init', 'install', 'list', 'place'].includes(command)) {
+    throw new Error(`kaal: unknown command '${command}'. Run 'kaal help' for usage.`);
   } else {
-    throw new Error('Usage: kaal init [--dir <directory>] [--instructions <file>]\n       kaal init <package> [--dir <directory>]\n       kaal list [--json] [--dir <directory>]\n       kaal place <skill> --to agents|claude [--from <package>] [--dir <directory>]\n       kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
+    throw new Error(`Usage:\n${usage.replace(/^/gm, '  ')}\nRun 'kaal help' for more.`);
   }
 } catch (error) {
   console.error((error as Error).message);

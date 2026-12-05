@@ -1,6 +1,6 @@
 ---
 name: kaal-tests
-description: Run one consumer-provided Node test and report its result.
+description: Run one consumer-provided Node test and report GREEN, RED or UNKNOWN, and whether the run is complete.
 ---
 
 # KAAL TESTS
@@ -11,4 +11,50 @@ From the consumer root, run:
 node .kaal/kaal-tests/scripts/kaal-tests.mjs run <test-file>
 ```
 
-Use the test file the consumer gives you. Report the test result shown by the command.
+Use the test file the consumer gives you. Observe and report; do not judge or fix.
+
+## Reading the outcome
+
+- **GREEN**: the test ran and every assertion held.
+- **RED**: an assertion failed, and nothing else. A failure seen before a crash stays RED.
+- **UNKNOWN**: nothing reliable was observed. A thrown error (not a failed assertion), a skipped or todo test, a file that did not load and a file with nothing executable are UNKNOWN, never RED and never GREEN.
+
+## Is the run complete?
+
+A run is **not complete** when the file failed to load, the process exited early or crashed before the tests finished, or the file held no test. Say so next to the outcome. UNKNOWN or an incomplete run never counts as passing, so a suite is passing only when every file is GREEN and complete.
+
+## Exit codes
+
+- `0` every test passed.
+- `1` a test failed (RED).
+- `2` the tool itself failed.
+- `3` UNKNOWN: the file holds nothing executable. The command prints `UNKNOWN: <file> has nothing executable`.
+
+## Observing one Case or one run record
+
+```sh
+node .kaal/kaal-tests/scripts/kaal-tests.mjs observe <guid> [<package-dir>]
+node .kaal/kaal-tests/scripts/kaal-tests.mjs observe --record <run-record.json>
+```
+
+print the versioned report `kaal-tests/observer@1`: facts only, no verdict. `cases` (GREEN, RED, UNKNOWN), `execution` (succeeded, failed, not-run) and `complete` are three separate facts: an assertion failure alone is RED with execution succeeded; a thrown error or a crash is a failed execution; a pass beside a skipped or todo test is UNKNOWN. A record's `runs` section copies what the record states and reads the outcomes from each arm's own report; absent evidence is `evidence: absent`, never a result. Pass the report on as it is. Do not turn UNKNOWN into GREEN.
+
+## Verifying a whole package
+
+```sh
+node .kaal/kaal-tests/scripts/kaal-tests.mjs verify <package-dir>
+```
+
+finds every Case of the package (a test file whose frontmatter declares `verifies`), observes each one as `observe <guid>` does, and prints one `kaal-tests/observer@1` report. A package with no Case gives an empty `cases` and `complete: false`. A Case file without a `guid` is reported by its path as UNKNOWN and not-run. Two Case files with one `guid` are refused: that guid is UNKNOWN and not-run, and neither file is run. A RED Case that ran completely does not make the report incomplete; an UNKNOWN or not-run Case does. The report holds no verdict: pass it on as it is.
+
+## Writing a Test Case
+
+A Test Case defines verification. It exercises the capability it verifies, and it does not execute or read another Case: the Runner executes Cases and the Observer reports them. It starts with a frontmatter comment (`id`, `guid`, `verifies: [guid]`) and sits in the same folder as every target it verifies, in its own package. Do not store a link from a target back to its Case, and do not run or read another Case. A requirement Case tests only through the package's public interface (CLI or exported API), never through internals, paths or layout, so it stays stable while the architecture changes.
+
+```sh
+node .kaal/kaal-tests/scripts/kaal-tests.mjs check-test-cases <package-dir>
+```
+
+prints `{ "schema": "kaal-tests/check-test-cases@1", "violations": [ { "file", "rule" } ] }`: facts only, no verdict. Rules: `runs-another-case`, `reads-case-output`, `stored-reverse-link`, `case-not-beside-target`, `case-without-verifies`, `unresolved-verifies`, `target-without-id-or-guid`, `unverified-target`, `case-id-invalid` (a Case id must be `TC<n>`). Exit `0` whenever the scan ran.
+
+Report only what the command showed. Never invent a result.

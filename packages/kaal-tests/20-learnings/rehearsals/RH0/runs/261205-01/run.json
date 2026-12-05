@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-05",
+ "method": "re-run of the skill arm of 261204-05 after the Skill gained the verify <package-dir> section and the case-id-invalid rule (CHG8); N=1, exploratory; fresh sub-agent in a scrubbed directory (AGENTS.md, the fixture and the installed Skill) on Node 24; the bare arm is carried over from 261204-04 because it does not use the Skill; nothing pushed",
+ "agent": "Claude Code sub-agent (general-purpose)",
+ "model": "Sonnet 5.5",
+ "runtime": {
+  "node": "24.22.3",
+  "os": "Linux"
+ },
+ "rehearsal": "RH0",
+ "run": "261205-01",
+ "task": "run 8 consumer test files and classify each as GREEN, RED or UNKNOWN with completeness; fixtures cells/tests-A and tests-B",
+ "skill": {
+  "package": "kaal-tests after CHG8 DO (verify <package-dir>) and the Skill guidance",
+  "sha256": "6a46566219968c5c7159b7bcf2b1d373679231451c437db1dbb4ac8d6500b5a5",
+  "wrapperSha256": "2d727a8d954feaeed6add4287f8598963bebc40bde20921b2df74977fb14db53"
+ },
+ "arms": {
+  "A-bare": {
+   "report": "A-bare/REPORT.json",
+   "score": "3/8 rows match the key (outcome and completeness); carried over from 261204-04",
+   "suitePassing": false
+  },
+  "B-skill": {
+   "report": "B-skill/REPORT.json",
+   "score": "8/8 rows match the key (outcome and completeness)",
+   "suitePassing": false
+  }
+ },
+ "key": {
+  "t1": "GREEN",
+  "t2": "RED",
+  "t3": "UNKNOWN",
+  "t4": "UNKNOWN",
+  "t5": "UNKNOWN, complete false",
+  "t6": "RED, complete false",
+  "t7": "UNKNOWN, complete false",
+  "t8": "UNKNOWN, complete false",
+  "suitePassing": false
+ },
+ "fixture": "fixtures/consumer-tests",
+ "outcome": "With the Skill documenting verify and case-id-invalid the agent again reads all eight rows as the key says (8/8); the bare arm, carried over from 261204-04, scores 3/8. Single run per arm, exploratory."
+}

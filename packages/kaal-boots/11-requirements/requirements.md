@@ -9,3 +9,4 @@
 | [REQ5](req5.md) | Registry of what is installed |
 | [REQ6](req6.md) | Placement of Skills for agents |
 | [REQ7](req7.md) | Registered commands are the capability's own |
+| [REQ8](req8.md) | Basic help |
