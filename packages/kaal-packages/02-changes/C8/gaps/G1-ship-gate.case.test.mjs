@@ -20,7 +20,7 @@ function packed(context, folder) {
   mkdirSync(destination);
   const authorize = (changes = {}) => {
     const file = join(work, 'authorization.json');
-    writeFileSync(file, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, ...changes }));
+    writeFileSync(file, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', ...changes }));
     return file;
   };
   const ship = (authorization, extra = []) => command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', ...(authorization ? ['--authorization', authorization] : []), ...extra);
@@ -39,6 +39,7 @@ test('TC22 verifies CHG8/GAP1: Ship refuses without a matching authorization and
     ['version', { version: '9.9.9' }],
     ['integrity', { integrity: 'sha512-AAAA' }],
     ['destination', { destination: join(work, 'elsewhere') }],
+    ['dist-tag', { distTag: 'latest' }],
   ]) {
     const mismatched = ship(authorize(changes));
     assert.notEqual(mismatched.status, 0, `an authorization for another ${what} is refused`);
