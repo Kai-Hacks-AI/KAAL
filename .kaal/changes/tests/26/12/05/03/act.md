@@ -14,7 +14,7 @@ The supplier block resolved cleanly: SHARES' three Cases read GREEN once its pac
 
 ## Lacked
 
-The tarball in `vendor/` was built from main's SHARES source with `tsc` and `npm pack` here, not with Pick and Pack, so it is not the PACKAGES-verified artifact yet; replace it with the verified tarball (then with the npmjs dependency). A copy of the script installed by `init` has no SHARES, so `help` and `verify` need the package install, while `run` works anywhere. `test/consumer.test.mjs` already failed on the collector base and still does. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the `observe` alias is the guarantee.
+The tarball in `vendor/` is the same verified SHARES tarball PACKAGES vendored (same file, same integrity), so one SHARES artifact serves every consumer; it is replaced by the npmjs dependency when that lands. A copy of the script installed by `init` has no SHARES, so `help` and `verify` need the package install, while `run` works anywhere. `test/consumer.test.mjs` already failed on the collector base and still does. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the `observe` alias is the guarantee.
 
 ## Longed For
 

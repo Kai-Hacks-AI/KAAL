@@ -19,7 +19,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 
 ## Dependencies
 
-- Needs from SHARES (BLK1 in CHG7): the command contract (exit codes, structured output, diagnostics) and help (`isHelpRequest`, `helpText`). SHARES CHG1 is on main and its Cases are GREEN once built. TESTS consumes SHARES as a bundled dependency (`vendor/`, PACKAGES pattern); replace the locally built tarball with the verified one, then with the npmjs dependency.
+- Needs from SHARES (BLK1 in CHG7): the command contract (exit codes, structured output, diagnostics) and help (`isHelpRequest`, `helpText`). SHARES CHG1 is on main and its Cases are GREEN once built. TESTS consumes SHARES as a bundled dependency (`vendor/`, PACKAGES pattern); the tarball is the verified one PACKAGES vendored (same integrity), replaced by the npmjs dependency when that lands.
 - No implementation dependency on another functional capability. HOSTS owns OS, Git and GitHub; TESTS has none of those.
 
 ## Publication status
