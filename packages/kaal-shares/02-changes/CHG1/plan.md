@@ -13,9 +13,10 @@ The contract and a tiny library, nothing else.
 - **Inconclusive evidence** ([REQ3](11-requirements/REQ3.md)): the producing capability declares whether its evidence is valid and complete (SHARES does not judge domain evidence); evidence declared invalid or incomplete is never `PASS` or `FAIL`, it is `UNKNOWN` with a named reason.
 - **Conformance check** ([REQ4](11-requirements/REQ4.md)): `kaal-shares check <result.json> [--exit <code>]`, itself a SHARES result, so a consumer's Case can verify that its command speaks the contract.
 - **Judgement without authority** ([REQ5](11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; a completed judgement exits 0 but is never a PASS (`kind` tells them apart); the consumer decides what it means.
+- **Common help** ([REQ7](11-requirements/REQ7.md)): every KAAL command answers `help`, `--help` and `-h` with plain text and exit 0; SHARES supplies `isHelpRequest` and `helpText` so all capabilities' help has one shape.
 - **Independence and determinism** ([REQ6](11-requirements/REQ6.md), [NFR1](11-requirements/NFR1.md)).
 
-Library surface: `createResult(input)`, `exitCodeOf(result)`, `outcomeOfExit(code)`, `serialize(result)`. A consumer holding both a functional package and SHARES composes them; SHARES never coordinates capabilities.
+Library surface: `createResult(input)`, `exitCodeOf(result)`, `outcomeOfExit(code)`, `serialize(result)`, `isHelpRequest(args)`, `helpText(spec)`. A consumer holding both a functional package and SHARES composes them; SHARES never coordinates capabilities.
 
 ## Where
 
@@ -33,6 +34,7 @@ Library surface: `createResult(input)`, `exitCodeOf(result)`, `outcomeOfExit(cod
 | REQ4 | GAP4 | TC304 |
 | REQ5 | GAP5 | TC305 |
 | REQ6 | GAP6 | TC306 |
+| REQ7 | GAP8 | TC308 |
 | NFR1 | GAP7 | TC307 |
 
 CI checks this package contributes are named `KAAL shares - <specific name>`.

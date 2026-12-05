@@ -12,7 +12,7 @@ Nothing yet.
 
 ## Planned rc.0 scope
 
-- CHG1: the result contract (exit codes, envelope, inconclusive evidence, judgement without authority), a tiny library and `kaal-shares check`. PLAN: `02-changes/CHG1/plan.md`, requirements REQ1 to REQ6 and NFR1, gaps GAP1 to GAP7, RED Cases (all RED today).
+- CHG1: the result contract (exit codes, envelope, inconclusive evidence, judgement without authority), a common help facility, a tiny library and `kaal-shares check`. PLAN: `02-changes/CHG1/plan.md`, requirements REQ1 to REQ7 and NFR1, gaps GAP1 to GAP8, RED Cases (all RED today).
 
 ## Outstanding (not part of rc.0)
 

@@ -7,3 +7,4 @@
 - [REQ5](REQ5.md) - judgement without authority
 - [REQ6](REQ6.md) - independence
 - [NFR1](NFR1.md) - deterministic output
+- [REQ7](REQ7.md) - common help
