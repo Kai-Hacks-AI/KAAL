@@ -8,6 +8,6 @@ from: BOOTS
 
 **Need:** The registry of what is installed lists kaal-tests' commands, so that the help is equivalent through BOOTS registration.
 
-**The need, stated precisely:** The supplier package `kaal-boots` exists and can register the commands of an installed package.
+**The need, stated precisely:** The BOOTS registry can list the commands of an installed package, so kaal-tests' commands appear in it.
 
 A block only declares the need. It carries no status and no evidence: a Case that `verifies` this guid provides the evidence (found by the reverse lookup, never named here), and whether the need is open is derived from that Case's outcome. kaal-tests names no solution and no owner.
