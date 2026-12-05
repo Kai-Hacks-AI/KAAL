@@ -8,6 +8,6 @@ targets: [0a79075c-58bd-4d89-a13b-a80cbc8a1533]
 
 **Current (main):** Changes, gaps and blocks are `C<n>`, `G<n>` and `B<n>`; nothing checks the form.
 
-**Target:** Changes are `CHG<n>`, gaps `GAP<n>`, blocks `BLK<n>`, and K8 flags any other id.
+**Target:** Changes are `CHG<n>`, gaps `GAP<n>`, blocks `BLK<n>`, and the reference states these forms.
 
 **Blocked by:** nothing

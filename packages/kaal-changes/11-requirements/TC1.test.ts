@@ -1,5 +1,5 @@
 /*---
-id: K8
+id: TC1
 guid: 3160b5f0-7416-4bd6-bc05-7432b567073f
 verifies: [0a79075c-58bd-4d89-a13b-a80cbc8a1533]
 ---*/
@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import * as conformance from './conformance.ts';
+import * as conformance from './test-cases/conformance.ts';
 
 const md = (id: string) => `---\nid: ${id}\nguid: ${randomUUID()}\n---\n`;
 function pkg(files: Record<string, string>): string {
@@ -22,11 +22,11 @@ function pkg(files: Record<string, string>): string {
 const check = (conformance as unknown as { k8?: (p: string) => string[] }).k8;
 const k8 = (p: string): string[] => { assert.equal(typeof check, 'function', 'conformance.ts exports k8'); return check!(p); };
 
-test('K8: CHG<n>, GAP<n> and BLK<n> ids are not flagged', () => {
+test('TC1: CHG<n>, GAP<n> and BLK<n> ids are not flagged', () => {
   assert.deepEqual(k8(pkg({ '02-changes/CHG1/plan.md': 'CHG1', '02-changes/CHG1/gaps/GAP1-a.md': 'GAP1', '02-changes/CHG1/blocks/BLK1-b.md': 'BLK1' })), []);
 });
 
-test('K8: the old ids and a file name that does not start with the id are flagged', () => {
+test('TC1: the old ids and a file name that does not start with the id are flagged', () => {
   assert.equal(k8(pkg({ '02-changes/C1/plan.md': 'C1' })).length, 1, 'a Change with the old id C1 and folder C1 is flagged');
   assert.equal(k8(pkg({ '02-changes/CHG1/gaps/G1-a.md': 'G1' })).length, 1, 'G1 is flagged');
   assert.equal(k8(pkg({ '02-changes/CHG1/blocks/B1-b.md': 'B1' })).length, 1, 'B1 is flagged');
