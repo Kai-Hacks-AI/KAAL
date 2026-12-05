@@ -3,7 +3,7 @@ id: TC55
 guid: fdab75f4-8ef6-4c4a-b36e-83f893d049d0
 verifies: [ed968060-cf19-46c2-a2da-b32d039791f1]
 ---*/
-// Pass criterion: for a passing, a failing and an unknown guid, and for a run record (`--record`), `verify` prints the same report and gives the same exit code as `observe`, and `observe` still works. `help` lists verify, run, check-test-cases and observe.
+// Pass criterion: for a passing, a failing and an unknown guid, and for a run record (`--record`), `verify` prints the same report as `observe` and exits through the SHARES mapping (PASS 0, FAIL 1, UNKNOWN 2), and `observe` still works with its former exit status 0. `help` lists verify, run, check-test-cases and observe.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: `verify` does not exist yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -39,7 +39,8 @@ test('verify gives the same report and exit code as observe, and observe remains
     assert.ok(report, `verify prints a report for ${guid}`);
     assert.equal(report.schema, 'kaal-tests/observer@1');
     assert.equal(v.out, o.out, 'the same output as observe');
-    assert.equal(v.code, o.code, 'the same exit code as observe');
+    assert.equal(o.code, 0, 'observe keeps its former exit status');
+    assert.equal(v.code, report.complete !== true || report.cases[guid] === 'UNKNOWN' ? 2 : report.cases[guid] === 'RED' ? 1 : 0, 'verify exits through the SHARES mapping');
   }
 });
 
@@ -57,7 +58,8 @@ test('verify --record gives the same report and exit code as observe --record', 
   assert.ok(report, 'verify --record prints a report');
   assert.equal(report.schema, 'kaal-tests/observer@1');
   assert.equal(v.stdout, o.stdout, 'the same output as observe --record');
-  assert.equal(v.status, o.status, 'the same exit code');
+  assert.equal(o.status, 0, 'observe keeps its former exit status');
+  assert.equal(v.status, report.complete === true ? 0 : 2, 'verify exits through the SHARES mapping');
 });
 
 test('help lists the commands', () => {
