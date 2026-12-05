@@ -14,7 +14,7 @@ Learnings are produced by several capabilities and have no owner. Layout line 11
 Current truth: nothing (kaal-learns does not exist on main). Intended truth: [10-intent](../../10-intent/intent.md), [11-requirements](../../11-requirements/requirements.md) with Cases L1 to L4 beside them, [12-architecture](../../12-architecture/architecture.md), and in DO `13-source/skill` (SKILL.md, `references/learnings.md`, `scripts/kaal-learns.ts`). This folder holds only the delta:
 
 - [gaps/GAP1](gaps/GAP1-no-learnings-standard.md): no learnings standard and no check; targets REQ1 to REQ4. Its change Case is RED while any target Case is RED.
-- [blocks/](blocks/): BLK1 a Packer that keeps the whole `20-learnings` out of the tarball (today it excludes the misspelled `20-learning/rehearsal/`), BLK2 an Evaluator whose rehearsal definition a run can point at, BLK3 a Builder to dist. Each is a dumb need with its change Case beside it, checked on the supplier's own fixture by the supplier's confirmed Case guid. No guid is confirmed yet, so every block reads RED, the true state.
+- [blocks/](blocks/): BLK1 repo-only learnings never ship (the tarball holds only what a package declares, so `20-learnings` stays out without a filename list; PACKAGES C7 #3937 drops its blacklist), BLK2 an Evaluator whose rehearsal definition a run can point at, BLK3 a Builder to dist. Each is a dumb need with its change Case beside it, checked on the supplier's own fixture by the supplier's confirmed Case guid. No guid is confirmed yet, so every block reads RED, the true state.
 
 L1 to L4 are RED at this PLAN: the check does not exist.
 
