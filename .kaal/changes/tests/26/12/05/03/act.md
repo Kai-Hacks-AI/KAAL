@@ -1,0 +1,25 @@
+# ACT - kaal-tests CHG7: verify is the public command
+
+This retrospective covers [CHG7](../../../../../../../packages/kaal-tests/02-changes/CHG7/plan.md).
+
+## Liked
+
+The supplier block resolved cleanly: SHARES' three Cases read GREEN once its package is built, and the frozen `observer@1` reports made equality with `observe` checkable.
+
+## Learned
+
+- A supplier's Cases can read RED on a fresh checkout only because its `dist` is not built; the observation needs the build first.
+- The alias keeps consumers GREEN without any edit to them.
+- A bundled dependency must load lazily: an eager import broke `run` in the installed copy and the eval caught it (5/8).
+
+## Lacked
+
+The tarball in `vendor/` is the same verified SHARES tarball PACKAGES vendored (same file, same integrity), so one SHARES artifact serves every consumer; it is replaced by the npmjs dependency when that lands. `kaal-tests init` now installs the bundled SHARES beside the deployed script (`.kaal/kaal-tests/node_modules`), so the invocation the Skill recommends, `help` and `verify` from the installed script, works; `npm test` packs, installs, runs `init` and then `run`, `help` and `verify` through the installed script. `test/consumer.test.mjs` fails when run with `node --test` directly because it needs `npm_execpath`; `npm test` is the supported way. The actual consumer Cases (CHANGES, PACKAGES) were not found in this checkout to run; the `observe` alias is the guarantee.
+
+## Longed For
+
+The CHG7 promotion, then removal of `observe` before stable `0.0.1`.
+
+## Closed
+
+CHG7 is closed on its collector. No npmjs publication, ruleset, WIRE or migration was done or implied.
