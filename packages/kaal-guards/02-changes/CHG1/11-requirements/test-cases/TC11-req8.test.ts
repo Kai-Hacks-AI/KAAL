@@ -19,25 +19,25 @@ test('mixed outcomes are aggregated without losing UNKNOWN or ERROR executions',
 
   const all = run(safeguards([pass, fail, unknown, errored]));
   assert.ok(all.result, 'a result is printed');
-  assert.equal(all.result.outcome, 'FAIL');
+  assert.equal(all.result.outcome, c.word.FAIL);
   assert.equal(all.status, c.FAIL);
   const status = (n: string) => all.report.safeguards.find((s: any) => s.name === n).status;
-  assert.deepEqual([status('p'), status('f'), status('u'), status('x')], ['PASS', 'FAIL', 'UNKNOWN', 'ERROR']);
-  assert.deepEqual(all.report.counts, { PASS: 1, FAIL: 1, UNKNOWN: 1, ERROR: 1 });
+  assert.deepEqual([status('p'), status('f'), status('u'), status('x')], [c.word.PASS, c.word.FAIL, c.word.UNKNOWN, c.word.ERROR]);
+  assert.deepEqual(all.report.counts, { [c.word.PASS]: 1, [c.word.FAIL]: 1, [c.word.UNKNOWN]: 1, [c.word.ERROR]: 1 });
   const named = JSON.stringify(all.result.diagnostics);
   assert.ok(named.includes('u') && named.includes('x'), 'the UNKNOWN and the safeguard in ERROR are named although the outcome is FAIL');
 
   const noFail = run(safeguards([pass, unknown, errored]));
-  assert.equal(noFail.result.outcome, 'UNKNOWN');
+  assert.equal(noFail.result.outcome, c.word.UNKNOWN);
   assert.equal(noFail.status, c.UNKNOWN);
 
   const withJudgement = run({ ...safeguards([pass]), 'j/guards.json': declare('j', exit(c.PASS), 'promotion', 'judgement') });
-  assert.equal(withJudgement.result.outcome, 'PASS');
-  assert.equal(withJudgement.report.counts.judged, 1);
-  assert.equal(withJudgement.report.safeguards.find((s: any) => s.name === 'j').status, 'judged');
+  assert.equal(withJudgement.result.outcome, c.word.PASS);
+  assert.equal(withJudgement.report.counts[c.word.COMPLETED], 1);
+  assert.equal(withJudgement.report.safeguards.find((s: any) => s.name === 'j').status, c.word.COMPLETED);
 
   const onlyErrored = run(safeguards([pass, errored]));
-  assert.equal(onlyErrored.result.outcome, 'UNKNOWN');
+  assert.equal(onlyErrored.result.outcome, c.word.UNKNOWN);
   assert.notEqual(onlyErrored.status, c.PASS);
   assert.notEqual(onlyErrored.status, c.FAIL);
 });

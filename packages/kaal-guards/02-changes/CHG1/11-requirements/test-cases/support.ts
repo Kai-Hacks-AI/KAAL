@@ -42,10 +42,12 @@ export function run(files: Record<string, string>, subject = 'promotion', env: R
 
 export const exit = (code: number) => `node -e "process.exit(${code})"`;
 
-// The SHARES contract is consumed, never copied: the exit codes come from its library.
-export async function codes(): Promise<{ PASS: number; FAIL: number; UNKNOWN: number; ERROR: number }> {
+// The SHARES contract is consumed, never copied: every word and exit code comes from its library.
+export async function codes() {
   const shares: any = await import('@kaihacksai/kaal-shares');
-  const code = (outcome?: string) =>
-    shares.exitCodeOf(shares.createResult({ tool: 't', kind: 'deterministic', execution: outcome ? 'COMPLETED' : 'ERROR', outcome, evidence: { valid: true, complete: true } }));
-  return { PASS: code('PASS'), FAIL: code('FAIL'), UNKNOWN: code('UNKNOWN'), ERROR: code() };
+  const det = (code: number) => shares.outcomeOfExit(code, 'deterministic');
+  const word = { PASS: det(0), FAIL: det(1), UNKNOWN: det(2), ERROR: det(3 + 1000), COMPLETED: shares.outcomeOfExit(0, 'judgement') };
+  const exit = (outcome: string) => shares.exitCodeOf(shares.createResult({ tool: 't', kind: 'deterministic', execution: word.COMPLETED, outcome, evidence: { valid: true, complete: true } }));
+  const error = shares.exitCodeOf(shares.createResult({ tool: 't', kind: 'deterministic', execution: word.ERROR }));
+  return { PASS: exit(word.PASS), FAIL: exit(word.FAIL), UNKNOWN: exit(word.UNKNOWN), ERROR: error, word };
 }

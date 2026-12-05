@@ -10,8 +10,8 @@ import { test } from 'node:test';
 import { run, declare, exit, codes } from './support.ts';
 
 test('missing evidence is UNKNOWN', async () => {
-  const { UNKNOWN } = await codes();
-  const unknownOf = (r: any) => r.result?.outcome === 'UNKNOWN' && r.result.execution === 'COMPLETED' && r.result.diagnostics.length > 0;
+  const { UNKNOWN, word } = await codes();
+  const unknownOf = (r: any) => r.result?.outcome === word.UNKNOWN && r.result.execution === word.COMPLETED && r.result.diagnostics.length > 0;
   const empty = run({ 'README.md': 'nothing declared' });
   assert.ok(empty.report, 'a report is printed');
   assert.ok(unknownOf(empty), 'a tree without declarations is UNKNOWN with a diagnostic');
@@ -32,7 +32,7 @@ test('missing evidence is UNKNOWN', async () => {
 test('a folder without a declaration is not UNKNOWN', async () => {
   const { status, result, report } = run({ 'a/guards.json': declare('a', exit(0)), 'b/readme.md': 'declares nothing' });
   assert.ok(report, 'a report is printed');
-  assert.equal(result.outcome, 'PASS');
+  assert.equal(result.outcome, (await codes()).word.PASS);
   assert.equal(report.safeguards.length, 1);
   assert.equal(status, (await codes()).PASS);
 });
