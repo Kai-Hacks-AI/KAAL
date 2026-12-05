@@ -48,3 +48,38 @@ test('verify of a package with no Cases is incomplete and never a pass', () => {
   assert.deepEqual(report.cases, {});
   assert.equal(report.complete, false);
 });
+
+test('a Case without a guid is reported by path as UNKNOWN and not-run', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-noguid-'));
+  writeFileSync(join(dir, 'noguid.test.mjs'), `/*---\nid: TC9\nverifies: [${REQ}]\n---*/\nimport {test} from 'node:test';test('ok',()=>{});\n`);
+  const report = verify(dir);
+  assert.ok(report, 'a report is printed');
+  const keys = Object.keys(report.cases);
+  assert.equal(keys.length, 1);
+  assert.match(keys[0], /noguid\.test\.mjs$/);
+  assert.equal(report.cases[keys[0]], 'UNKNOWN');
+  assert.equal(report.execution[keys[0]], 'not-run');
+  assert.equal(report.complete, false);
+});
+
+test('two Case files with one guid are refused: UNKNOWN and not-run, neither overwrites the other', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-dup-'));
+  writeFileSync(join(dir, 'a.test.mjs'), head(1) + "test('ok',()=>{});\n");
+  writeFileSync(join(dir, 'b.test.mjs'), head(1) + "test('bad',()=>{a.equal(1,2);});\n");
+  const report = verify(dir);
+  assert.ok(report, 'a report is printed');
+  assert.deepEqual(report.cases, { [G(1)]: 'UNKNOWN' }, 'neither GREEN nor RED survives');
+  assert.equal(report.execution[G(1)], 'not-run');
+  assert.equal(report.complete, false);
+});
+
+test('negative evidence is not incomplete evidence: GREEN and RED, both executed, is complete', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-neg-'));
+  writeFileSync(join(dir, 'pass.test.mjs'), head(1) + "test('ok',()=>{});\n");
+  writeFileSync(join(dir, 'fail.test.mjs'), head(2) + "test('bad',()=>{a.equal(1,2);});\n");
+  const report = verify(dir);
+  assert.ok(report, 'a report is printed');
+  assert.deepEqual(report.cases, { [G(1)]: 'GREEN', [G(2)]: 'RED' });
+  assert.deepEqual(report.execution, { [G(1)]: 'succeeded', [G(2)]: 'succeeded' });
+  assert.equal(report.complete, true);
+});
