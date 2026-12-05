@@ -8,6 +8,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { approve } from '../../../11-requirements/fixtures/destination.mjs';
+import { exitOf } from '../../../11-requirements/fixtures/shares.mjs';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 
 // Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
@@ -79,11 +80,12 @@ test('TC23 verifies CHG8/GAP2: an unreachable destination is UNKNOWN, never conf
   assert.doesNotMatch(unknown.stdout, /^confirmed/im);
 });
 
-test('TC23 verifies CHG8/GAP2: a package still in staging is UNKNOWN when publication is expected, confirmed when staging is expected, and Confirm gives no approval', context => {
+test('TC23 verifies CHG8/GAP2: a package still in staging is UNKNOWN when publication is expected, confirmed when staging is expected, and Confirm gives no approval', async context => {
+  const unknown = await exitOf('UNKNOWN');
+  if (unknown === undefined) return context.skip('the SHARES library is unavailable: UNKNOWN');
   const { destination, confirm } = delivered(context, 'confirm-awaiting', false);
   const waiting = confirm();
-  assert.notEqual(waiting.status, 0);
-  assert.equal(waiting.status, 2, 'UNKNOWN is exit 2 of the common contract, it is not a tool failure (3) or a discrepancy (1)');
+  assert.equal(waiting.status, unknown, 'the status of UNKNOWN is the one the SHARES contract defines');
   assert.match(waiting.stdout, /\bUNKNOWN\b.*approval/i);
   assert.doesNotMatch(waiting.stdout, /^confirmed/im);
   assert.deepEqual(readdirSync(destination), ['staging'], 'Confirm publishes and approves nothing');
