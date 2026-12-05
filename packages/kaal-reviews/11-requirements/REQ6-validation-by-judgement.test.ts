@@ -23,7 +23,7 @@ test('REQ6: a review is validated by reasoned judgement without a decision', () 
   const dir = work({ 'd.json': JSON.stringify(definition), 'f.json': JSON.stringify(findings) });
   const result = cli(['validate', 'd.json', '--findings', 'f.json'], dir);
   assert.equal(result?.version, 'kaal-reviews/validation@1');
-  assert.equal(result.execution, 'completed', 'execution is reported apart from the conclusions');
+  assert.equal(result.execution, 'COMPLETED', 'execution is reported apart from the conclusions');
   assert.ok(Array.isArray(result.evidence ?? []), 'evidence is kept apart');
   const c = Object.fromEntries((result.conclusions ?? []).map((x: any) => [x.criterion, x]));
   assert.equal(c.a.conclusion, 'met');
