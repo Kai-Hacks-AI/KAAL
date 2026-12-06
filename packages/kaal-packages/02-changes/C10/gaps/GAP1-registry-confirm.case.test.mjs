@@ -35,8 +35,15 @@ async function observed(context, folder) {
     writeFileSync(file, typeof changes === 'string' ? changes : JSON.stringify(observationOf(receipt, changes)));
     return file;
   };
-  const confirm = (...files) => command('confirm', receiptFile, ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
-  return { receipt, observation, confirm };
+  // The consumer policy states which destinations the delivery was meant to reach. Confirm takes them from there.
+  const policy = (destinations = ['registry-one']) => {
+    const file = join(work, `policy-${written++}.json`);
+    writeFileSync(file, JSON.stringify({ destinations }));
+    return file;
+  };
+  const confirm = (...files) => command('confirm', receiptFile, '--policy', policy(), ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
+  const confirmFor = (destinations, ...files) => command('confirm', receiptFile, '--policy', policy(destinations), ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
+  return { receipt, observation, confirm, confirmFor };
 }
 
 test('TC28 verifies CHG10/GAP1: Confirm confirms what a destination observation states and contacts no destination', async context => {
@@ -97,7 +104,9 @@ test('TC28 verifies CHG10/GAP1: a missing, unreadable, malformed or unknowing ob
 test('TC28 verifies CHG10/GAP1: with several destinations every one is verified on its own and the worst result counts', async context => {
   const [pass, fail, unknown] = await Promise.all([exitOf('PASS'), exitOf('FAIL'), exitOf('UNKNOWN')]);
   if ([pass, fail, unknown].includes(undefined)) return context.skip('the SHARES library is unavailable: UNKNOWN');
-  const { observation, confirm } = await observed(context, 'observation-several');
+  const { observation, confirmFor } = await observed(context, 'observation-several');
+  const expected = ['registry-one', 'registry-two'];
+  const confirm = (...files) => confirmFor(expected, ...files);
 
   const both = confirm(observation({ destination: 'registry-one' }), observation({ destination: 'registry-two' }));
   assert.equal(both.status, pass, both.stderr);
@@ -111,4 +120,23 @@ test('TC28 verifies CHG10/GAP1: with several destinations every one is verified 
 
   const unreadOne = confirm(observation({ destination: 'registry-one' }), observation('not json'));
   assert.equal(unreadOne.status, unknown, 'one destination without evidence leaves the confirmation UNKNOWN');
+});
+
+test('TC28 verifies CHG10/GAP1: an expected destination without an observation is UNKNOWN and the expectation never comes from the observations', async context => {
+  const [pass, unknown] = await Promise.all([exitOf('PASS'), exitOf('UNKNOWN')]);
+  if ([pass, unknown].includes(undefined)) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { observation, confirmFor } = await observed(context, 'observation-omitted');
+  const expected = ['registry-one', 'registry-two'];
+
+  const omitted = confirmFor(expected, observation({ destination: 'registry-one' }));
+  assert.equal(omitted.status, unknown, 'omitting an expected destination cannot turn the confirmation green');
+  assert.match(reportOf(omitted), /registry-two/, 'the destination without evidence is named');
+  assert.notEqual(omitted.status, pass);
+
+  const stranger = confirmFor(expected, observation({ destination: 'registry-one' }), observation({ destination: 'registry-three' }));
+  assert.equal(stranger.status, unknown, 'an observation of a destination the policy does not list does not stand in for an expected one');
+
+  const nothing = confirmFor([], observation({ destination: 'registry-one' }));
+  assert.equal(nothing.status, unknown, 'a policy that names no destination establishes nothing to confirm');
+  assert.doesNotMatch(reportOf(nothing), /^confirmed/im);
 });
