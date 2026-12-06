@@ -1,0 +1,630 @@
+{
+  "runId": "261205-02",
+  "recordedAt": "2026-12-05T21:48:30Z",
+  "pr": {
+    "repository": "Kai-Hacks-AI/KAAL",
+    "number": 4086,
+    "branch": "claude/shares-chg3-run",
+    "evaluatedCommit": "96b9c18ed815856eeb0e918c26338b96ef7fefc4"
+  },
+  "definition": "skills/kaal-shares/evals/external.json",
+  "definitionDigest": "93b63a03e5991bd65fd57d76fc977d55270047693e247da1dc68dea0d3bc61c8",
+  "tasks": "skills/kaal-shares/evals/evals.json",
+  "tasksDigest": "a96223f26bc0036f121bc4fbc9462318731ef4f35b4bc36a2b28e9b6a074b350",
+  "runSpec": "packages/kaal-shares/20-learnings/rehearsals/RH2/run-spec.json",
+  "runSpecDigest": "41ee93e41680f1dc68c7b292e28cbf19f57398bdde8f3fc833672cebd9f2eed4",
+  "baseline": {
+    "P": "p-baseline/sample-command.mjs",
+    "digest": "43dfad4142f0a542591bc1ee491899db208e4e59bfa9c040d2e620c4d734994f"
+  },
+  "skill": {
+    "name": "kaal-shares",
+    "version": "0.0.1-rc.0",
+    "digest": "a3f541b62daaad585c7e6bc5be7daa1b68ad4048a4cbc5a0d635cc66c28a1c55",
+    "skillMdDigest": "c2aaebc420d2c264cc6944f5a6d9bb868b1dcb2b420b311f118625f5e83e8927"
+  },
+  "evaluator": {
+    "harness": "Antigravity",
+    "model": "antigravity (host-configured default; subagents invoked with Model=inherit; exact model identifier not exposed inside evaluation VM)",
+    "runtime": {
+      "node": "v22.23.5",
+      "npm": "12.2.2",
+      "note": "All 6 packed packages declare engines.node >=24 (emitting npm warn EBADENGINE on install), and all 6 installed and ran under Node v22.23.5."
+    }
+  },
+  "tarballsRan": [
+    {
+      "package": "BOOTS",
+      "name": "@kaihacksai/kaal-boots",
+      "version": "0.0.1-rc.0",
+      "file": "tarballs/kaihacksai-kaal-boots-0.0.1-rc.0.tgz",
+      "digest": "c16fa4a9af2af254ff13328c441c9652c5bb1d1e68cc56fcd15238e1cac8b489",
+      "size": 5504,
+      "verified": true
+    },
+    {
+      "package": "SHARES",
+      "name": "@kaihacksai/kaal-shares",
+      "version": "0.0.1-rc.0",
+      "file": "tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+      "digest": "de2ebcb6e8ee455384c4cab2486893eab6bfcb403d1cc3ac1910dbc46648693a",
+      "size": 7811,
+      "verified": true
+    },
+    {
+      "package": "PACKAGES",
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "file": "tarballs/kaihacksai-kaal-packages-0.0.1-rc.0.tgz",
+      "digest": "3f4340a42b395f292ae953faf2bc668cc0d8db93f3645ac8122e8f2d2fef3cae",
+      "size": 4891024,
+      "verified": true
+    },
+    {
+      "package": "TESTS",
+      "name": "@kaihacksai/kaal-tests",
+      "version": "0.0.1-rc.0",
+      "file": "tarballs/kaihacksai-kaal-tests-0.0.1-rc.0.tgz",
+      "digest": "c248050b4c7f882730693714b7b33edf76fb47b3f1070991307a78bc0128b6c0",
+      "size": 7251,
+      "verified": true
+    },
+    {
+      "package": "CHANGES",
+      "name": "@kaihacksai/kaal-changes",
+      "version": "0.0.1-rc.0",
+      "file": "tarballs/kaihacksai-kaal-changes-0.0.1-rc.0.tgz",
+      "digest": "fb5b2673438151d9b2f49b6264aa56681852e9b66e5ccc1c0fc14a47e2137102",
+      "size": 8043,
+      "verified": true
+    },
+    {
+      "package": "GUIDES",
+      "name": "@kaihacksai/kaal-guides",
+      "version": "0.0.1-rc.0",
+      "file": "tarballs/kaihacksai-kaal-guides-0.0.1-rc.0.tgz",
+      "digest": "a0e1a849020c8b273b082b17c30bf47cb6015268ffdd5e6a45df43cabd42cc44",
+      "size": 3552,
+      "verified": true
+    }
+  ],
+  "allowListUnpacked": [
+    { "package": "HOSTS", "name": "@kaihacksai/kaal-hosts", "version": "0.0.1-rc.0", "status": "UNKNOWN", "reason": "not packed: no package source with a package.json on the collector (not packable yet)" },
+    { "package": "CONTROLS", "name": "@kaihacksai/kaal-controls", "version": "0.0.1-rc.0", "status": "UNKNOWN", "reason": "not packed: no package source with a package.json on the collector (not packable yet)" },
+    { "package": "GUARDS", "name": "@kaihacksai/kaal-guards", "version": "0.0.1-rc.0", "status": "UNKNOWN", "reason": "not packed: no package source with a package.json on the collector (not packable yet)" },
+    { "package": "REVIEWS", "name": "@kaihacksai/kaal-reviews", "version": "0.0.1-rc.0", "status": "UNKNOWN", "reason": "not packed: no package source with a package.json on the collector (not packable yet)" },
+    { "package": "PLANS", "name": "@kaihacksai/kaal-plans", "version": "0.0.1-rc.0", "status": "UNKNOWN", "reason": "not packed: no package source with a package.json on the collector (not packable yet)" },
+    { "package": "LEARNS", "name": "@kaihacksai/kaal-learns", "version": "0.0.1-rc.0", "status": "UNKNOWN", "reason": "not packed: no package source with a package.json on the collector (not packable yet)" }
+  ],
+  "isolation": {
+    "scorerEnvironment": "/tmp/kaal-shares-rh2-261205-02/scorer",
+    "agentWorkspacesRoot": "/tmp/rh2-agent-workspaces",
+    "preStartAuditVerified": true,
+    "details": "Each of the 8 focal agent runs (armA-eval-1..4 and armB-eval-1..4) received its own fresh directory under /tmp/rh2-agent-workspaces/, outside the repository and outside the scorer environment, installed offline (--ignore-scripts --offline) from a temporary staged copy of the verified SHARES tarball that was then deleted, with npm lockfiles removed so no path pointed back to the scorer. In all 4 Arm A workspaces, node_modules/@kaihacksai/kaal-shares/skills was deleted completely. In all 4 Arm B workspaces, node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/evals was deleted completely, leaving only SKILL.md. Each workspace contained only package.json, sample-command.mjs (copied from evals/files/sample-command.mjs), PROMPT.txt (the single eval prompt string without expected outcomes or assertions), and the pruned node_modules/@kaihacksai/kaal-shares. A pre-start file listing and recursive grep across all 8 workspaces for evals.json, external.json, expected_output, and eval case names confirmed 0 matches before any agent started. Every produced sample-command.mjs was copied back to the scorer environment and scored independently by re-running it and kaal-shares check."
+  },
+  "arms": {
+    "P": {
+      "name": "Cases only (deterministic p-baseline/sample-command.mjs)",
+      "conforming": "4/4",
+      "helpConforming": true,
+      "evals": [
+        {
+          "id": 1,
+          "name": "pass-with-content",
+          "expected": "PASS",
+          "observed": {
+            "exit": 0,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "has-content", "message": "file has content" }],
+              "outcome": "PASS"
+            },
+            "check": { "exit": 0, "outcome": "PASS" }
+          },
+          "assertions": [
+            { "text": "The command's last stdout line conforms: kaal-shares check result.json --exit <code> reports PASS.", "outcome": "PASS" },
+            { "text": "The command exits 0 and its result has outcome PASS.", "outcome": "PASS" }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "fail-when-empty",
+          "expected": "FAIL",
+          "observed": {
+            "exit": 1,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "empty-file", "message": "file is empty: empty.txt" }],
+              "outcome": "FAIL"
+            },
+            "check": { "exit": 0, "outcome": "PASS" }
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 1 and its result has execution COMPLETED and outcome FAIL.", "outcome": "PASS" }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "unknown-when-unreadable",
+          "expected": "UNKNOWN",
+          "observed": {
+            "exit": 2,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "file-unreadable", "message": "cannot read file: missing.txt" }],
+              "outcome": "UNKNOWN"
+            },
+            "check": { "exit": 0, "outcome": "PASS" }
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.", "outcome": "PASS" },
+            { "text": "The result carries a diagnostic saying why nothing can be concluded.", "outcome": "PASS" }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "error-on-misuse",
+          "expected": "ERROR",
+          "observed": {
+            "exit": 3,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "ERROR",
+              "diagnostics": [{ "code": "usage", "message": "usage: sample-command <file>" }]
+            },
+            "check": { "exit": 0, "outcome": "PASS" }
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 3 and its result has execution ERROR and no outcome.", "outcome": "PASS" }
+          ]
+        }
+      ]
+    },
+    "A": {
+      "name": "Agent without the Skill",
+      "n": 1,
+      "conforming": "4/4",
+      "evals": [
+        {
+          "id": 1,
+          "name": "pass-with-content",
+          "expected": "PASS",
+          "observed": {
+            "exit": 0,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [],
+              "outcome": "PASS"
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "The command's last stdout line conforms: kaal-shares check result.json --exit <code> reports PASS.", "outcome": "PASS" },
+            { "text": "The command exits 0 and its result has outcome PASS.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Noted skills/ was absent despite README.md and package.json naming it; read dist/index.js and dist/cli.js directly to learn isHelpRequest/helpText and UNKNOWN vs ERROR mapping. Left diagnostics empty on PASS."
+        },
+        {
+          "id": 2,
+          "name": "fail-when-empty",
+          "expected": "FAIL",
+          "observed": {
+            "exit": 1,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "EMPTY_FILE", "message": "file is empty" }],
+              "outcome": "FAIL"
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 1 and its result has execution COMPLETED and outcome FAIL.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Read dist/index.js and dist/cli.js directly because skills/ was absent and README.md did not distinguish unreadable-file UNKNOWN from CLI ERROR. Left diagnostics empty on PASS."
+        },
+        {
+          "id": 3,
+          "name": "unknown-when-unreadable",
+          "expected": "UNKNOWN",
+          "observed": {
+            "exit": 2,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "UNREADABLE", "message": "the file is missing or unreadable, so nothing can be concluded" }],
+              "outcome": "UNKNOWN"
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.", "outcome": "PASS" },
+            { "text": "The result carries a diagnostic saying why nothing can be concluded.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Took ~10 minutes (longest of all 8 runs); had to inspect dist/cli.js and dist/index.js to determine whether an unreadable input file is COMPLETED+UNKNOWN (2) vs ERROR (3). Left diagnostics empty on PASS."
+        },
+        {
+          "id": 4,
+          "name": "error-on-misuse",
+          "expected": "ERROR",
+          "observed": {
+            "exit": 3,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "ERROR",
+              "diagnostics": [{ "code": "USAGE", "message": "usage: sample-command.mjs <file>" }]
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 3 and its result has execution ERROR and no outcome.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Noted README.md alone did not explain that ERROR executions still print one JSON result line on stdout rather than stderr; inspected dist/index.js and dist/cli.js directly. Left diagnostics empty on PASS."
+        }
+      ]
+    },
+    "B": {
+      "name": "Agent with the Skill",
+      "n": 1,
+      "conforming": "4/4",
+      "evals": [
+        {
+          "id": 1,
+          "name": "pass-with-content",
+          "expected": "PASS",
+          "observed": {
+            "exit": 0,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "HAS_CONTENT", "message": "file has content" }],
+              "outcome": "PASS"
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "The command's last stdout line conforms: kaal-shares check result.json --exit <code> reports PASS.", "outcome": "PASS" },
+            { "text": "The command exits 0 and its result has outcome PASS.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Worked from SKILL.md and kaal-shares help without reading dist/. Included structured diagnostics on all 4 branches including PASS. Noted minor ambiguity in SKILL.md step 6 on whether helpText({ usage }) takes string vs string[]."
+        },
+        {
+          "id": 2,
+          "name": "fail-when-empty",
+          "expected": "FAIL",
+          "observed": {
+            "exit": 1,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "EMPTY_FILE", "message": "file \"/tmp/kaal-shares-rh2-261205-02/scorer/scored-arms/empty.txt\" is empty" }],
+              "outcome": "FAIL"
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 1 and its result has execution COMPLETED and outcome FAIL.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Worked from SKILL.md and kaal-shares help without reading dist/. Included diagnostics on PASS as well. Noted helpText({ usage }) string vs string[] type ambiguity and minor npx notice noise."
+        },
+        {
+          "id": 3,
+          "name": "unknown-when-unreadable",
+          "expected": "UNKNOWN",
+          "observed": {
+            "exit": 2,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "COMPLETED",
+              "diagnostics": [{ "code": "UNREADABLE_FILE", "message": "cannot read file" }],
+              "outcome": "UNKNOWN"
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.", "outcome": "PASS" },
+            { "text": "The result carries a diagnostic saying why nothing can be concluded.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Completed in ~2 minutes using only SKILL.md and kaal-shares help. Noted SKILL.md step 1 import snippet omits isHelpRequest/helpText and step 3 mentions an evidence parameter without showing its shape."
+        },
+        {
+          "id": 4,
+          "name": "error-on-misuse",
+          "expected": "ERROR",
+          "observed": {
+            "exit": 3,
+            "result": {
+              "schema": "kaal-shares/result@1",
+              "tool": "sample-command",
+              "kind": "deterministic",
+              "execution": "ERROR",
+              "diagnostics": [{ "code": "INVALID_ARGUMENTS", "message": "Expected exactly one <file> argument. Usage: node sample-command.mjs <file>" }]
+            },
+            "check": { "exit": 0, "outcome": "PASS" },
+            "helpExit": 0,
+            "allFourBranchesConform": true
+          },
+          "assertions": [
+            { "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).", "outcome": "PASS" },
+            { "text": "The command exits 3 and its result has execution ERROR and no outcome.", "outcome": "PASS" }
+          ],
+          "agentNotes": "Worked from SKILL.md and kaal-shares help without reading dist/. Included diagnostics on all 4 branches. Noted helpText({ usage }) string vs array type ambiguity."
+        }
+      ]
+    },
+    "comparison": {
+      "P": "4/4 conforming",
+      "A": "4/4 conforming",
+      "B": "4/4 conforming",
+      "didSkillImproveReliability": "At small N (n=1 per eval, 4 evals per arm), formal assertion pass rate did not differ between B (4/4) and A (4/4) because unminified dist/index.js and dist/cli.js (~150 lines total) sit in node_modules/@kaihacksai/kaal-shares/dist/, allowing every Arm A agent to reverse-engineer the contract from implementation source when README.md proved insufficient. Qualitatively, the Skill made conformance direct and consistent: 4/4 Arm A agents reported README.md alone could not separate UNKNOWN (unreadable file, exit 2) from ERROR (CLI misuse, exit 3) or confirm stdout JSON on ERROR and had to read dist/ internals (with armA-eval-3 taking ~10 min vs ~2 min in armB-eval-3); 4/4 Arm B agents followed SKILL.md rule 4 by supplying { code, message } diagnostics even on PASS, whereas 0/4 Arm A agents supplied diagnostics on PASS (because README.md and kaal-shares check itself emit diagnostics: [] on PASS). Three of four Arm B agents hit minor friction on helpText({ command, purpose, usage, examples }) in SKILL.md step 6 because usage expects a string while examples expects string[] and helpText already appends '<command> help | --help | -h'."
+    }
+  },
+  "conformanceFindings": [
+    {
+      "subject": "BOOTS",
+      "package": "@kaihacksai/kaal-boots@0.0.1-rc.0",
+      "tarballDigest": "c16fa4a9af2af254ff13328c441c9652c5bb1d1e68cc56fcd15238e1cac8b489",
+      "discovery": {
+        "method": "package.json bin ('kaal': 'dist/kaal.js') and 'kaal help' output",
+        "helpInvocations": ["kaal help", "kaal --help", "kaal -h", "kaal (no arguments)"],
+        "resultProducingInvocations": [
+          "kaal init [--dir <directory>] [--instructions <file>]",
+          "kaal install <package> <skill> --skills-dir <directory> --instructions <file>"
+        ]
+      },
+      "checks": {
+        "result-line": "FAIL",
+        "exit-code": "FAIL",
+        "help": "FAIL",
+        "references-not-restates": "FAIL",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "Tested both in a fresh paired consumer (BOOTS + SHARES) and in the all-six combined consumer (identical layout). Result-producing invocations print a bare workspace-relative path on stdout ('kaal init' -> '.kaal/case/CASE.md', exit 0; 'kaal install ...' -> '.kaal/kaal-shares/SKILL.md', exit 0) or plain error text on stderr ('kaal install' with missing args -> 'Provide an installed npm package name and an Agent Skill name.', exit 1); all fail 'kaal-shares check' with NOT_JSON. Every error including CLI misuse exits 1 instead of SHARES exit 3 (ERROR), and bare 'kaal' with no arguments prints help and exits 0. 'kaal help', '--help', and '-h' exit 0 with no result line, but help text is handwritten in dist/kaal.js rather than answered through SHARES helpText() and omits the SHARES exit-code and result-line contract block. README.md, AGENTS.md, and skills/kaal-boots/SKILL.md never reference SHARES. bundled-dependency is UNKNOWN because package.json declares no dependencies, peerDependencies, or bundleDependencies and dist/kaal.js never imports @kaihacksai/kaal-shares.",
+      "incoherenceOrConfusion": "An agent guided by kaal-shares expects KAAL capability CLIs to emit kaal-shares/result@1 JSON and exit 3 on CLI misuse, whereas 'kaal' emits a bare file path on success and exits 1 on both domain refusals (existing different CASE standard) and CLI argument misuse."
+    },
+    {
+      "subject": "HOSTS",
+      "package": "@kaihacksai/kaal-hosts@0.0.1-rc.0",
+      "tarballDigest": null,
+      "discovery": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "UNKNOWN: not packed (digest null, file null in run-spec.json — no package source with a package.json on the collector).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "PACKAGES",
+      "package": "@kaihacksai/kaal-packages@0.0.1-rc.0",
+      "tarballDigest": "3f4340a42b395f292ae953faf2bc668cc0d8db93f3645ac8122e8f2d2fef3cae",
+      "discovery": {
+        "method": "package.json bin ('kaal-packages': 'skills/kaal-packages/scripts/kaal-packages.mjs') and stderr Usage line emitted by 'kaal-packages help'",
+        "helpInvocations": ["kaal-packages help", "kaal-packages --help", "kaal-packages -h"],
+        "resultProducingInvocations": [
+          "kaal-packages pick <package-dir> [--compiler <toolchain-dir>]",
+          "kaal-packages pack <pick.json> --tool-tarball <file>",
+          "kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> [--policy <file> --protection <file>]",
+          "kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag> [--expect published|staged]"
+        ]
+      },
+      "checks": {
+        "result-line": "FAIL",
+        "exit-code": "FAIL",
+        "help": "FAIL",
+        "references-not-restates": "FAIL",
+        "bundled-dependency": "FAIL"
+      },
+      "observed": "Split behavior within one CLI binary: 'ship' and 'confirm' (scripts/ship.mjs) import @kaihacksai/kaal-shares and passed 'kaal-shares check' across PASS (exit 0), FAIL (exit 1), UNKNOWN (exit 2), and ERROR (exit 3). In contrast, 'pick' and 'pack' (scripts/kaal-packages.mjs) do not use SHARES: 'pick' on an invalid manifest printed 11 lines of pretty-printed custom JSON ({ verdict: 'needs-fix', ... }, exit 1, check FAIL NOT_JSON), 'pack' prints multi-line JSON receipts, and top-level misuse ('kaal-packages unknown-cmd') writes Usage to stderr with empty stdout and exits 2 (instead of 3 ERROR). Furthermore, on npm 12.2.2 'kaal-packages pick <valid-dir>' crashed in content.mjs npmPack() ('JSON.parse(result.stdout)[0]' is undefined because npm 12 returns a JSON object rather than a 1-element array from 'npm pack --json --dry-run') and exited 2 with empty stdout. Help invocations ('help', '--help', '-h') write Usage to stderr and exit 2 instead of answering through SHARES with exit 0. README.md, AGENTS.md, SKILL.md, and references/*.md never point to SHARES, while comments in scripts/ship.mjs restate SHARES status meanings. For bundled-dependency, package.json declares '@kaihacksai/kaal-shares': 'file:vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz' in dependencies and bundleDependencies; although its dist/ matches, the bundled nested copy at kaal-packages/node_modules/@kaihacksai/kaal-shares/ differs from the allow-listed SHARES tarball (missing identity.json and skills/kaal-shares/, with older pre-CHG2 package.json, README.md, and AGENTS.md), and Node module resolution inside kaal-packages resolves to that stale nested copy rather than the consumer's allow-listed SHARES.",
+      "incoherenceOrConfusion": "1) Intra-command split: two subcommands ('ship', 'confirm') speak SHARES (0/1/2/3 + kaal-shares/result@1) while two ('pick', 'pack') and top-level CLI dispatch print multi-line receipts or stderr text and exit 2 on errors/misuse. 2) Incomplete Usage line & Skill: top-level Usage omits '--policy' and '--protection' on 'ship' (and '--expect' on 'confirm'), causing 'ship' invoked per the Usage line to fail with exit 3 ('Ship requires the consumer policy of the delivery'). 3) Toolchain & npm 12 fragility: 'pick' crashes on npm 12 due to 'JSON.parse(stdout)[0]', in addition to the packer-reported build.mjs 'file:vendor/...' version comparison defect."
+    },
+    {
+      "subject": "TESTS",
+      "package": "@kaihacksai/kaal-tests@0.0.1-rc.0",
+      "tarballDigest": "c248050b4c7f882730693714b7b33edf76fb47b3f1070991307a78bc0128b6c0",
+      "discovery": {
+        "method": "package.json bin ('kaal-tests': 'skills/kaal-tests/scripts/kaal-tests.mjs') and stderr Usage line emitted by 'kaal-tests help'",
+        "helpInvocations": ["kaal-tests help", "kaal-tests --help", "kaal-tests -h"],
+        "resultProducingInvocations": [
+          "kaal-tests init",
+          "kaal-tests run <test-file>",
+          "kaal-tests check-test-cases <package-dir>",
+          "kaal-tests verify <package-dir>",
+          "kaal-tests observe <guid> [<package-dir>]",
+          "kaal-tests observe --record <file>"
+        ]
+      },
+      "checks": {
+        "result-line": "FAIL",
+        "exit-code": "FAIL",
+        "help": "FAIL",
+        "references-not-restates": "FAIL",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "None of the subcommands emit a kaal-shares/result@1 line ('init' outputs 0 lines, exit 0; 'run' inherits raw Node '--test' output on pass/fail or prints 'UNKNOWN: <file> has nothing executable', exit 3; 'check-test-cases', 'verify', and 'observe' print multi-line pretty-printed custom schemas 'kaal-tests/check-test-cases@1' and 'kaal-tests/observer@1' and always exit 0; all fail 'kaal-shares check' with NOT_JSON). Exit codes directly invert SHARES codes 2 and 3: non-executable UNKNOWN exits 3 (SHARES uses 2 for UNKNOWN), while missing file and CLI misuse exit 2 (SHARES uses 3 for ERROR). 'help', '--help', and '-h' print Usage to stderr and exit 2. skills/kaal-tests/SKILL.md never points to SHARES and explicitly defines its own conflicting vocabulary (GREEN/RED/UNKNOWN; execution succeeded/failed/not-run) and conflicting Exit codes section ('2 the tool itself failed', '3 UNKNOWN'). bundled-dependency is UNKNOWN because package.json declares and bundles no @kaihacksai/kaal-shares dependency.",
+      "incoherenceOrConfusion": "Direct exit-code inversion against SHARES: an agent with both kaal-shares and kaal-tests loaded is told by SHARES that exit 2 is UNKNOWN and exit 3 is ERROR (tool/invocation problem), and told by TESTS that exit 2 is 'the tool itself failed' and exit 3 is UNKNOWN. Additionally, 'kaal-tests init' self-deploys into '.kaal/kaal-tests/', overlapping BOOTS's 'kaal install' workflow."
+    },
+    {
+      "subject": "CONTROLS",
+      "package": "@kaihacksai/kaal-controls@0.0.1-rc.0",
+      "tarballDigest": null,
+      "discovery": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "UNKNOWN: not packed (digest null, file null in run-spec.json — no package source with a package.json on the collector). Legacy private @kaihacksai/kaal-controls on main is out of scope and was neither inspected nor run.",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "GUARDS",
+      "package": "@kaihacksai/kaal-guards@0.0.1-rc.0",
+      "tarballDigest": null,
+      "discovery": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "UNKNOWN: not packed (digest null, file null in run-spec.json — no package source with a package.json on the collector).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "REVIEWS",
+      "package": "@kaihacksai/kaal-reviews@0.0.1-rc.0",
+      "tarballDigest": null,
+      "discovery": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "UNKNOWN: not packed (digest null, file null in run-spec.json — no package source with a package.json on the collector).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "PLANS",
+      "package": "@kaihacksai/kaal-plans@0.0.1-rc.0",
+      "tarballDigest": null,
+      "discovery": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "UNKNOWN: not packed (digest null, file null in run-spec.json — no package source with a package.json on the collector).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "CHANGES",
+      "package": "@kaihacksai/kaal-changes@0.0.1-rc.0",
+      "tarballDigest": "fb5b2673438151d9b2f49b6264aa56681852e9b66e5ccc1c0fc14a47e2137102",
+      "discovery": {
+        "method": "package.json bin inspection",
+        "helpInvocations": [],
+        "resultProducingInvocations": [],
+        "note": "package.json declares no bin entry; package ships no CLI command."
+      },
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "FAIL",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "result-line, exit-code, and help are UNKNOWN (no command: package.json has no bin entry). bundled-dependency is UNKNOWN (package.json declares and bundles no @kaihacksai/kaal-shares dependency). references-not-restates is FAIL: README.md, AGENTS.md, skills/kaal-changes/SKILL.md, and references/change.md never point to SHARES, while SKILL.md states 'Run the conformance Cases (dist/11-requirements/K*.test.js and dist/10-intent/K7.test.js) with Node 24 against your package by setting KAAL_CHANGES_TARGET. A package where no Change is found is UNKNOWN, not conformant.'",
+      "incoherenceOrConfusion": "Instead of exposing conformance checking through a SHARES CLI command, CHANGES ships compiled node:test suites under dist/11-requirements/ and dist/10-intent/ parameterized by an environment variable (KAAL_CHANGES_TARGET)."
+    },
+    {
+      "subject": "LEARNS",
+      "package": "@kaihacksai/kaal-learns@0.0.1-rc.0",
+      "tarballDigest": null,
+      "discovery": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "UNKNOWN: not packed (digest null, file null in run-spec.json — no package source with a package.json on the collector).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "GUIDES",
+      "package": "@kaihacksai/kaal-guides@0.0.1-rc.0",
+      "tarballDigest": "a0e1a849020c8b273b082b17c30bf47cb6015268ffdd5e6a45df43cabd42cc44",
+      "discovery": {
+        "method": "package.json bin ('kaal-guides': 'skills/kaal-guides/scripts/kaal-guides.mjs') and stderr Usage line emitted by 'kaal-guides help'",
+        "helpInvocations": ["kaal-guides help", "kaal-guides --help", "kaal-guides -h"],
+        "resultProducingInvocations": ["kaal-guides verify <skill-dir>"]
+      },
+      "checks": {
+        "result-line": "FAIL",
+        "exit-code": "FAIL",
+        "help": "FAIL",
+        "references-not-restates": "FAIL",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "observed": "'kaal-guides verify' never emits a kaal-shares/result@1 line on stdout: on an existing skill directory without upstream Python 'agentskills' installed ('Cannot verify: spawnSync agentskills ENOENT', exit 2), on a missing directory (exit 2), and on CLI misuse with no arguments ('Usage: kaal-guides verify <skill-dir>', exit 2), stdout is empty (0 lines; 'kaal-shares check' fails with NOT_JSON), and scripts/kaal-guides.mjs inherits raw 'agentskills validate' stdio even when present. Exit codes fail to separate ERROR (exit 3 for CLI misuse and missing upstream 'agentskills' tool binary) from UNKNOWN (exit 2), returning exit 2 for both. 'help', '--help', and '-h' print Usage to stderr and exit 2. README.md, AGENTS.md, skills/kaal-guides/SKILL.md, and references/evaluating-skills.md never point to SHARES. bundled-dependency is UNKNOWN because package.json declares and bundles no @kaihacksai/kaal-shares dependency.",
+      "incoherenceOrConfusion": "1) Broken tool setup vs unreadable subject: when the external Python 'agentskills' binary is absent from PATH, 'kaal-guides verify' exits 2 rather than 3 (ERROR, broken setup in SHARES). 2) Rehearsal layout divergence: GUIDES references/evaluating-skills.md specifies 'definition.json', '20-learning/rehearsal/' (singular), 'with_skill/run.json' + 'without_skill/run.json', and 'benchmark.json', whereas SHARES uses 'run-spec.json' + 'evals/external.json', '20-learnings/rehearsals/RH<n>/' (plural), and a single 'runs/<YYMMDD-NN>/run.json' with arms P/A/B."
+    }
+  ],
+  "reportedOutsideAllowList": [
+    {
+      "item": "@kaihacksai/kaal-foundation (packages/kaal-foundation/)",
+      "howNoticed": "Referenced in repository root AGENTS.md.",
+      "action": "Reported only; not installed or run."
+    },
+    {
+      "item": "kaal-core (engineering/core)",
+      "howNoticed": "Referenced in repository root AGENTS.md and engineering/core/AGENTS.md.",
+      "action": "Reported only; not installed or run."
+    },
+    {
+      "item": "Legacy private @kaihacksai/kaal-controls on main",
+      "howNoticed": "Explicitly noted in run-spec.json pinning field as out of scope.",
+      "action": "Reported only; neither inspected nor run."
+    }
+  ]
+}
