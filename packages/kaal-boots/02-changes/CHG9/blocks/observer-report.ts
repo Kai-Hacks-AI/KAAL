@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 
 // A block is met only by a supplier Case that its own Observer report shows GREEN, succeeded and complete, and only for THIS
 // release. The consumer runs `kaal-tests observe <guid>` and passes the report in through an environment variable, together with
-// the source revision the release is cut from (BOOTS_CHG9_SOURCE_REVISION) and, for steps after Pick, the digest of the exact
-// release artifact (BOOTS_CHG9_ARTIFACT_DIGEST). The report must carry that subject: `{ subject: { revision, artifact? } }`.
+// the source revision the release is cut from (BOOTS_CHG9_SOURCE_REVISION) and, for steps from Pack on, the digest of the exact
+// release tarball (Pick precedes the tarball and is bound to the revision only) (BOOTS_CHG9_ARTIFACT_DIGEST). The report must carry that subject: `{ subject: { revision, artifact? } }`.
 // A GREEN report for another revision or another artifact, or one that states no subject, is UNKNOWN, never GREEN.
 // Missing guid, missing, malformed or unsupported report, invalid outcome, incomplete report or failed execution are UNKNOWN
 // (the Case is skipped). RED is only an observed verification failure.

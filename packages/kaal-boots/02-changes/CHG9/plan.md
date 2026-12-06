@@ -40,13 +40,13 @@ Each finding is for the owner of the step to resolve with its own small Change; 
 ## Semantics (settled here before other capabilities copy the form)
 
 - **UNKNOWN is open.** A block is met only when its Case is GREEN. UNKNOWN and RED both leave it open. A block already GREEN on main, such as a delivered supplier Case, is legitimate: it is a met need, and must not be confused with the planned-RED development Cases of a Change (RED by design until its DO). The planned-RED check belongs to development Cases, not to release blocks.
-- **Evidence is bound to this release.** A report counts only if it states the source revision the release is cut from (`subject.revision`, compared with `BOOTS_CHG9_SOURCE_REVISION`) and, for every step from Pick on, the digest of the exact release artifact (`subject.artifact`, compared with `BOOTS_CHG9_ARTIFACT_DIGEST`). A GREEN report of another revision or another artifact, or one that states no subject, is UNKNOWN, so an arbitrary historical GREEN cannot satisfy a block.
+- **Evidence is bound to this release.** A report counts only if it states the source revision the release is cut from (`subject.revision`, compared with `BOOTS_CHG9_SOURCE_REVISION`) and, for every step from Pack on, the digest of the exact release tarball (`subject.artifact`, compared with `BOOTS_CHG9_ARTIFACT_DIGEST`). Pick precedes the tarball and so has no tarball digest to state: its report is bound to the source revision only, and the Pick receipt it produces is what Pack then consumes. The tarball digest first exists with Pack (BLK7). A GREEN report of another revision or another artifact, or one that states no subject, is UNKNOWN, so an arbitrary historical GREEN cannot satisfy a block.
 - **Product blocks and release blocks are different.** BLK1 to BLK5 are `product` blocks: needs of the BOOTS source before any Pick, observed at the source revision. BLK6 to BLK13 are `release` blocks: observations of this release's own run, from Pick to Confirm. The dependency runs one way: product blocks, then Pick, Pack, evaluation, authorization, tag, bind, publication, Confirm. A release block never gates a product block, so the plan cannot wait on itself.
 - **Closing needs every block.** The ACT closes this PLAN only when all thirteen blocks are GREEN, not BLK13 alone.
 
 ## Rules
 
-Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES. The consumer, Engineering, runs `kaal-tests observe` and passes the report in through `BOOTS_CHG9_BLK<n>_REPORT`; several reports are merged by the consumer. The BLK Cases are never GREEN by themselves: they are UNKNOWN on every checkout without reports, and the planned-RED check covers any that report RED.
+Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES. The consumer, Engineering, runs `kaal-tests observe` and passes the report in through `BOOTS_CHG9_BLK<n>_REPORT`; several reports are merged by the consumer. The BLK Cases are never GREEN by themselves: they are UNKNOWN on every checkout without reports, and a Case that reports RED is an observed failure that leaves its block open.
 
 ## Scope
 
