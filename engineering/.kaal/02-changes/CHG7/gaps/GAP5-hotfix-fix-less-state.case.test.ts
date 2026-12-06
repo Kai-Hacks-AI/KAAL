@@ -61,3 +61,32 @@ test('GAP5: a verifying Case that the fix itself changes (outside the Defect fol
     assert.match(r.stdout, /case-guid/, 'it names the Case it could not keep identical');
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+test('GAP5: a previously closed Defect that the pull request does not touch is not the current Defect', () => {
+  const d = mkdtempSync(join(tmpdir(), 'kaal-fixless-closed-'));
+  const g = (...a: string[]) => execFileSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { encoding: 'utf8' });
+  const rec = (n: number, guid: string) => `---\nid: BUG${n}\nguid: ${guid}\n---\n`;
+  const kase = (guid: string, defect: string) => `/*---\nid: TC${guid}\nguid: ${guid}\nverifies: [${defect}]\n---*/\n`;
+  try {
+    g('init', '-q', '-b', 'main');
+    mkdirSync(join(d, 'engineering/.kaal/15-defects/BUG9'), { recursive: true });
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG9/BUG9-old.md'), rec(9, 'old-defect'));
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG9/BUG9-old.case.test.ts'), kase('old-case', 'old-defect'));
+    writeFileSync(join(d, 'lock.json'), 'old');
+    g('add', '.'); g('commit', '-qm', 'base with a closed Defect');
+    const base = g('rev-parse', 'HEAD').trim();
+    mkdirSync(join(d, 'engineering/.kaal/15-defects/BUG0'), { recursive: true });
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG0/BUG0-x.md'), rec(0, 'defect-guid'));
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG0/BUG0-x.case.test.ts'), kase('case-guid', 'defect-guid'));
+    writeFileSync(join(d, 'lock.json'), 'fixed');
+    g('add', '.'); g('commit', '-qm', 'record and fix');
+    const r = spawnSync(process.execPath, [cmd.pathname, d, base], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.deepEqual(out.defects, ['engineering/.kaal/15-defects/BUG0'], 'only the Defect this pull request brings is selected');
+    assert.deepEqual(out.cases.map((c: { guid: string }) => c.guid), ['case-guid'], 'the closed Defect\'s Case is not observed or judged');
+    const sel = spawnSync(process.execPath, [new URL('../../../ci/hotfix-select.mjs', import.meta.url).pathname, d, base], { encoding: 'utf8' });
+    assert.equal(sel.status, 0, sel.stderr);
+    assert.equal(sel.stdout.trim(), 'engineering/.kaal/15-defects/BUG0');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
