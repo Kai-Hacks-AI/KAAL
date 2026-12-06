@@ -13,7 +13,6 @@ import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.mjs';
 // A destination observation, as whoever can read the destination states it. Confirm reads the Pack receipt and the
 // observations only: it opens no connection to any destination.
 const observationOf = (receipt, changes = {}) => ({
-  schema: 'kaal-packages/destination-observation@1',
   destination: 'registry-one',
   name: receipt.name,
   version: receipt.version,
