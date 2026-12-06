@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const bin = here('../../../dist/cli.js');
 
-function order(dir: string) {
+function order(dir: string, ...extra: string[]) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [bin, 'order', here(dir)], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [bin, 'order', here(dir), ...extra], { encoding: 'utf8', env });
   const last = r.stdout.trim().split('\n').pop() ?? '';
   let result: any = null;
   try { result = JSON.parse(last); } catch { /* no result line */ }
@@ -25,9 +25,13 @@ function order(dir: string) {
 
 test('REQ2: an undeclared candidate is UNKNOWN and never ranked', () => {
   assert.ok(existsSync(bin), 'the built kaal-prioritises command exists');
-  const r = order('./fixtures/incomplete');
+  const r = order('./fixtures/incomplete', '--method', 'value-cost');
   assert.equal(r.status, 2);
   assert.deepEqual(r.result?.detail?.unknown, ['B']);
   assert.equal(r.result?.detail?.order, undefined, 'no order is stated');
-  assert.equal(order('./fixtures/missing').status, 3, 'an unreadable directory is an ERROR');
+  const none = order('./fixtures/ordered');
+  assert.equal(none.status, 2, 'no method selected is UNKNOWN, there is no default');
+  assert.equal(none.result?.detail?.order, undefined);
+  assert.equal(order('./fixtures/ordered', '--method', 'nope').status, 3, 'an unsupported method is an ERROR');
+  assert.equal(order('./fixtures/missing', '--method', 'value-cost').status, 3, 'an unreadable directory is an ERROR');
 });

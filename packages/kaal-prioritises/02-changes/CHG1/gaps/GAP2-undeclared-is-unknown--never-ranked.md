@@ -8,4 +8,4 @@ targets: [b4efdb8b-27dc-4647-82fe-490679736a0f]
 
 **Current (main):** The package does not exist. A missing declaration is silently skipped or defaulted in hand-kept orders.
 
-**Target:** `order` reports an incomplete candidate as UNKNOWN and states no order.
+**Target:** `order` reports a missing required input of the selected method, or a missing method, as UNKNOWN and states no order.

@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const bin = here('../../../dist/cli.js');
 
-function order(dir: string) {
+function order(dir: string, ...extra: string[]) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [bin, 'order', here(dir)], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [bin, 'order', here(dir), ...extra], { encoding: 'utf8', env });
   const last = r.stdout.trim().split('\n').pop() ?? '';
   let result: any = null;
   try { result = JSON.parse(last); } catch { /* no result line */ }
@@ -25,7 +25,7 @@ function order(dir: string) {
 
 test('REQ1: candidates are ordered deterministically by value over cost', () => {
   assert.ok(existsSync(bin), 'the built kaal-prioritises command exists');
-  const r = order('./fixtures/ordered');
+  const r = order('./fixtures/ordered', '--method', 'value-cost');
   assert.equal(r.status, 0);
   assert.deepEqual(r.result?.detail?.order, ['A', 'C', 'B']);
 });

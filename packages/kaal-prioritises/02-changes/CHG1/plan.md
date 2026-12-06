@@ -8,8 +8,8 @@ Competing investments (Products, Releases, Changes, ideas) are ordered today by 
 
 A minimal capability, two requirements. The examples below are suggestions, not mandated design.
 
-- [REQ1](11-requirements/REQ1.md): `kaal-prioritises order <candidates-dir>` ranks candidate files by their declared `value / cost`, highest first, ties by `id`, deterministically.
-- [REQ2](11-requirements/REQ2.md): a candidate without a usable `value` or `cost` is UNKNOWN: never ranked, never defaulted, no order stated.
+- [REQ1](11-requirements/REQ1.md): `kaal-prioritises order <candidates-dir> --method <name>` orders candidates by a method the **consumer selects**; there is no default. The first supported method is `value-cost` (rank by declared `value / cost`, highest first, ties by `id`), deterministic. It is a valid first method, not the universal definition of prioritisation, and no other method is implemented now.
+- [REQ2](11-requirements/REQ2.md): a missing required input of the selected method (for `value-cost`, a usable `value` or `cost`), or no method selected, is UNKNOWN: never ranked, never defaulted, no order stated.
 
 Input is plain Markdown files with front matter; output follows the SHARES contract (exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR) with the ranking in `detail`. No dependency on PLANS, CHANGES, RELEASES or any other KAAL capability.
 
@@ -32,4 +32,4 @@ Both Cases are RED today because the package and `order` do not exist. A gap is 
 
 ## Out of scope
 
-Weighting schemes beyond `value / cost`, negotiation and commitment mechanics, any reference resolution or plan semantics (PLANS), a Skill, the consumer composition, migration of the #4152 page, promotion, WIRE and publication. This PLAN authorizes no DO; the DO needs the PLAN merged and its blocks GREEN.
+Methods other than `value-cost` (consumers may add them later as separate Changes), method and criteria policy (consumer), negotiation and commitment mechanics, any reference resolution or plan semantics (PLANS), a Skill, the consumer composition, migration of the #4152 page, promotion, WIRE and publication. This PLAN authorizes no DO; the DO needs the PLAN merged and its blocks GREEN.
