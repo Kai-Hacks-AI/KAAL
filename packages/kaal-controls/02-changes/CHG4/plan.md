@@ -13,7 +13,7 @@ One more rule kind for `kaal-controls check <rule> <report>` (CHG1):
 { "schema": "kaal-controls/hotfix@1", "stage": "exit", "cases": ["<guid>"] }
 ```
 
-The report is the TESTS Observer report (`kaal-tests/observer@1`). `cases` are the guids of the Cases that verify the Defect. The consumer identifies them (Engineering discovers them through `verifies`, #4176) and names the same Cases at both stages. CONTROLS reads no Defect record and no known-red file: it judges the named Cases against the consumer-defined stage criteria (D6). Whether a record's list is empty or full on a given head is the consumer's business, not the check's. The report is built by the consumer for the state of its stage.
+The report is the TESTS Observer report (`kaal-tests/observer@1`). `cases` are the guids of the Cases that verify the Defect. The consumer identifies them (Engineering discovers them through `verifies`, #4176) and names the same Cases at both stages. CONTROLS reads no Defect record and no list file: it judges the named Cases against the consumer-defined stage criteria (D6). Whether a record's list is empty or full on a given head is the consumer's business, not the check's. The report is built by the consumer for the state of its stage.
 
 1. **Admission.** The report covers the fix-less state of the hotfix pull request (Engineering builds it from content, `hotfix-fixless.mjs`, see #4176). PASS: valid, complete report, the rule names at least one Case, every named Case is RED and executed. FAIL: a named Case that is GREEN (`not-red`): no Defect is shown.
 2. **Exit.** The report covers the head. PASS: valid, complete report, every named Case is GREEN and executed. FAIL: a named Case that is RED (`still-red`).
@@ -24,7 +24,7 @@ The check judges one Defect from the files it is given. It does not tell a flow-
 
 ## Where
 
-`packages/kaal-controls`, in the sources CHG1 delivers. No TESTS or DETECTS import, no Git, no GitHub, no OS command. The CI name is `KAAL controls - hotfix`, wired by Engineering (a WIRE needing Kai's go).
+`packages/kaal-controls`, in the sources CHG1 delivers. No TESTS or DETECTS import, no Git, no GitHub, no OS command. The CI job is `check hotfix` in the workflow `KAAL controls` (consistent with Engineering CHG9), wired by Engineering (a WIRE needing Kai's go).
 
 ## Constraint (Kai, D2 on #4152)
 
@@ -36,7 +36,7 @@ Ported: the Observer states and "UNKNOWN is never PASS" from `judgeRedRatchet`; 
 
 ## Blocks
 
-BLK1 SHARES result contract, the only block. CONTROLS judges supplied evidence against documented contracts (the Observer report `kaal-tests/observer@1` and the rule's named Cases) independently of who produces it: no need on TESTS, DETECTS or Engineering is declared. Engineering owns the composition (the reports per stage, the base list, the flow-down detection, the CI name `KAAL controls - hotfix`) and its own integration dependencies. The Change is blocked as a whole while the BLK1 Case is not GREEN.
+BLK1 SHARES result contract, the only block. CONTROLS judges supplied evidence against documented contracts (the Observer report `kaal-tests/observer@1` and the rule's named Cases) independently of who produces it: no need on TESTS, DETECTS or Engineering is declared. Engineering owns the composition (the Cases it selects, the report per stage, the flow-down detection, the CI job `check hotfix` in the workflow `KAAL controls`) and its own integration dependencies. The Change is blocked as a whole while the BLK1 Case is not GREEN.
 
 ## Requirements and Cases
 
