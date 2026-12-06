@@ -16,7 +16,7 @@ kaal init [--dir .kaal] [--instructions AGENTS.md]
 
 Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h` and `kaal` without arguments).
 
-Every command answers with the common command contract of [`@kaihacksai/kaal-shares`](https://www.npmjs.com/package/@kaihacksai/kaal-shares), which BOOTS bundles: one `kaal-shares/result@1` line on stdout and the exit status that contract defines. The contract itself, including its exit statuses and `help` convention, is documented by SHARES; check a result with `kaal-shares check <result.json>`.
+Every command except `help` answers with the common command contract of [`@kaihacksai/kaal-shares`](https://www.npmjs.com/package/@kaihacksai/kaal-shares), which BOOTS bundles: one `kaal-shares/result@1` line on stdout and the exit status that contract defines. The contract itself, including its exit statuses and `help` convention, is documented by SHARES; check a result with `kaal-shares check <result.json>`. `help` is the exception: it prints usage text, not a structured result, as the SHARES help convention defines.
 
 BOOTS owns the standard. A capability applies it without depending on BOOTS.
 

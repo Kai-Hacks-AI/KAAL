@@ -5,7 +5,7 @@ description: Install an Agent Skill shipped by an independently installed npm pa
 
 # Reading results
 
-Every BOOTS command prints one `kaal-shares/result@1` line and exits with the status the common contract of `@kaihacksai/kaal-shares` defines. Read that contract in the SHARES Skill, or use `kaal-shares check <result.json>` to judge a result; do not guess meanings from the exit status alone. A refused command changes nothing and says why in `diagnostics`.
+Every BOOTS command except `help` prints one `kaal-shares/result@1` line and exits with the status the common contract of `@kaihacksai/kaal-shares` defines. Read that contract in the SHARES Skill, or use `kaal-shares check <result.json>` to judge a result; do not guess meanings from the exit status alone. `help` is the exception: it prints usage text for people and agents, not a result line, and exits as the contract's help convention says. A refused command changes nothing and says why in `diagnostics`.
 
 # Bootstrap a consumer
 
