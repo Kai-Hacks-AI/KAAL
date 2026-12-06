@@ -1,8 +1,8 @@
 ---
 id: REQ2
-guid: d6c495e9-2fde-4dcd-a5e0-638a404e0f5b
+guid: b4efdb8b-27dc-4647-82fe-490679736a0f
 ---
 
-A higher-plan block states its own `intent`, what is wanted at its level, in addition to the guid it points at. A block that points correctly but states no intent of its own is merely derived from the plan below and FAILs: `kaal-prioritises check <plan-dir> --plans <plans-dir>` exits 1 for it. Intent flows down and is stated at each level; readiness is never taken from the lower plan alone (a higher block is met by a Case of its own at its level, which may read lower evidence as input; that Case belongs to later Changes).
+A candidate that does not declare a usable `value` or `cost` is never ranked and never given a default. `order` exits 2 (UNKNOWN), names the candidate in `detail.unknown`, and states no order in `detail.order`. A directory that cannot be read exits 3 (ERROR). An absent declaration is never a silent zero or a silent last place.
 
-**Verified by:** the built `kaal-prioritises check` on a pointing fixture that states an intent and one that does not (`TC591`).
+**Verified by:** the built `kaal-prioritises order` on a fixture with one incomplete candidate and on a missing directory (`TC591`).

@@ -1,8 +1,8 @@
 ---
 id: REQ1
-guid: 99547215-8bcf-486f-89a0-8b6717f9604b
+guid: d7901959-b5d5-4368-9818-e963429de30b
 ---
 
-A higher-plan block names the guid of a block or Case of a package's Release Plan, that guid must resolve to an existing release block or Case (containing a GUID is not enough), and the block states no need text of its own about it. `kaal-prioritises check <plan-dir> --plans <plans-dir>` reads the plan's block files and resolves each reference against the Release Plans in `<plans-dir>`. It exits 0 (PASS) when every block points at a resolving target, 1 (FAIL) when a reference is dangling or a block carries a `need` that copies the text of the block it points at, and 3 (ERROR) when a directory cannot be read. A higher-plan block holds no status.
+`kaal-prioritises order <candidates-dir>` reads candidate files (Markdown with front matter `id`, `value` and `cost`, numbers greater than 0) and ranks them by `value / cost`, highest first, ties by `id` ascending. The same candidates give the same order whatever the file names or read order. It exits 0 (PASS) and its result carries the ranked ids in `detail.order`. It needs no other KAAL capability and no repository.
 
-**Verified by:** the built `kaal-prioritises check` on a pointing, a copying and a dangling fixture (`TC590`).
+**Verified by:** the built `kaal-prioritises order` on a fixture of three candidates (`TC590`).

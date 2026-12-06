@@ -1,1 +1,1 @@
-Fixtures for TC590 and TC591. `derived` points correctly but states no intent of its own. `plans` holds the release block that `pointer` and `copy` resolve against; `dangling` points at a guid that exists nowhere. `pointer` points at a release block by guid. `copy` additionally restates that block's need as its own `need`. `missing` is deliberately absent.
+Fixtures for TC590 and TC591. `ordered` expects A (4), C (3), B (2), whatever the file names. `incomplete` has candidate B without a cost. `missing` is deliberately absent.

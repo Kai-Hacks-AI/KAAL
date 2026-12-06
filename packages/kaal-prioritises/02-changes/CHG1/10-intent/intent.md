@@ -3,10 +3,10 @@ id: INT1
 guid: a4e416c9-fc3a-4ce4-af62-353b76863208
 ---
 
-# PRIORITISES allocates and orders across Releases and Products without owning their content
+# PRIORITISES orders competing investments, on its own
 
-Part of the agreed planning hierarchy: **Product Portfolio Plan, Product Plans, Release Plans, Change Plans**. Each level has its own intent, its own GAPs, BLKs and verifying Cases. Intent flows down; evidence flows up. A higher plan never merely derives its intent or its readiness from the plans below it: it states what it wants at its own level and is met by its own Case, which may read lower evidence as input. Knowledge is stated once; a higher plan points at a lower plan and never copies it.
+Many candidates compete for limited capacity: Products, Releases, Changes, ideas. PRIORITISES answers one question on its own: in which order should they be taken, given what each declares about its value and cost. It needs no other KAAL capability; its input is plain candidate files and its output is a deterministic order. What a candidate is, and who may decide, stay with the consumer: product priorities belong to the Owner/CPO and technical design to the CTO, and PRIORITISES only orders what they declare.
 
-PRIORITISES owns the generic semantics of ordering and allocating (what comes first, which Release carries which Change, which Products align) and its Skill, composed with the PLANS artifact. It is distinct from STRATEGISES (strategic direction), CURATES (backlog ideas) and PLANS (the common artifact). Product priorities stay with the Owner/CPO and technical design with the CTO; a plan records their decisions as Owner blocks. The application to KAAL's portfolio belongs to Engineering as consumer (`engineering/prioritises/`, provisional, unnumbered).
+Distinct from STRATEGISES (strategic direction), CURATES (backlog ideas) and PLANS (the common planning artifact). The agreed planning hierarchy (Product Portfolio Plan, Product Plans, Release Plans, Change Plans) is **consumer context**: a consumer such as Engineering composes PRIORITISES with the plan capabilities to order the candidates of any level (provisionally under `engineering/prioritises/`, unnumbered). PRIORITISES takes no dependency on them, and knowing that hierarchy is not part of its job.
 
-**Verified by:** review of the first Product Portfolio Plan (KAAL) against the Release Plans it points at.
+**Verified by:** running the built `kaal-prioritises order` on a set of candidates that has no KAAL context at all, then composing it with a consumer's plans (Engineering, later).
