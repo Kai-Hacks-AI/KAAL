@@ -1,4 +1,4 @@
-# Proposal: one planning form at three levels
+# Proposal: one planning form at three levels (PLANS+CHANGES, PLANS+RELEASES, PLANS+ROADMAPS)
 
 Temporary, for discussion with the Owner and CPO. Not for merge. Nothing here commissions implementation or changes a package's responsibility.
 
@@ -8,9 +8,9 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 
 | Level | Plan | Today | Question it answers |
 | --- | --- | --- | --- |
-| 1 Change | PLAN + Change | `02-changes/CHGn`, gaps and blocks, change Cases, DO starts when ready | May this Change start? |
-| 2 Release | PLAN + Release | BOOTS CHG9, PLANS CHG4: thirteen to seventeen blocks, each read from an Observer report | Is this package's release ready, and where do we stand? |
-| 3 Portfolio | PLAN + Product Portfolio | the temporary Release PR (prose, hand kept) | In which order do packages release, what blocks what, what does the Owner still decide? |
+| 1 Change | PLANS+CHANGES | `02-changes/CHGn`, gaps and blocks, change Cases, DO starts when ready | May this Change start? |
+| 2 Release | PLANS+RELEASES | BOOTS CHG9, PLANS CHG4: thirteen to seventeen blocks, each read from an Observer report | Is this package's release ready, and where do we stand? |
+| 3 Roadmap | PLANS+ROADMAPS | the temporary Release PR (prose, hand kept) | In which order do packages release, what blocks what, what does the Owner still decide? |
 
 ## What is common (the form, owned by PLANS)
 
@@ -23,7 +23,7 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 
 ## What differs by level
 
-| | Change | Release | Portfolio |
+| | Change | Release | Roadmap |
 | --- | --- | --- | --- |
 | Subject | a delta current to intended | one package's next version | all packages together |
 | Gap | yes, the delta | no (the target is the release) | no |
@@ -35,10 +35,14 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 ## How the levels relate without duplication
 
 - A **Release block may be met by a Change**: its Case observes that the Change is on main (for example PLANS CHG4 BLK14 observes the Case of C1). The Change plan stays the source for what the Change needs.
-- A **Portfolio block points at a package's release plan**: its need is "package X release plan is met" and its Case reads the Observer report of that package's release Cases. It copies none of the package's blocks.
+- A **Roadmap block points at a package's release plan**: its need is "package X release plan is met" and its Case reads the Observer report of that package's release Cases. It copies none of the package's blocks.
 - Shared gates (Ship and Confirm, tag creation, CI evidence, the publish go) are blocks of the owning capability and are referenced by every release plan, never restated.
-- Dependencies between packages are Portfolio blocks of the form "package A release GREEN before package B", read from A's report.
+- Dependencies between packages are Roadmap blocks of the form "package A release GREEN before package B", read from A's report.
 - Findings stay with the owner of the step, at the level where they arise.
+
+## Folder order (Owner comment, for discussion only)
+
+Reserve `02` for releases and move `02-changes` to `03-changes`: `00-strategy`, `01-backlog`, `02-releases`, `03-changes`. Releases and Changes stay distinct contexts that both use the PLANS artifact. Where roadmaps live is open (question 2); they span packages, so a package folder may not be their home. No rename or migration is authorized or proposed here. Effects to weigh before any decision: the layout in kaal-engineering, PACKAGES Pick (conformance of layout), every `02-changes` reference in plans, Cases and scripts (`kaal-plans ready` derives the package root from the change path), and open Changes that would switch folders when next touched.
 
 ## Proposed semantics
 
@@ -49,14 +53,14 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 
 ## What the temporary Release PR teaches
 
-- Hand-kept status in prose drifts; the BOOTS pattern replaces it with derived status. The portfolio view should be derived the same way, from the packages' release plans.
-- The portfolio needs its own subject (a release set), not a package. Open question below.
+- Hand-kept status in prose drifts; the BOOTS pattern replaces it with derived status. The roadmap view should be derived the same way, from the packages' release plans.
+- The roadmap needs its own subject (a release set), not a package. Open question below.
 - Order and dependency are the new element at level 3; nothing at levels 1 and 2 expresses them.
 
 ## Open questions for the Owner and CPO
 
-1. Who owns a Portfolio plan: a capability (PLANS, RELEASE) or the Owner directly?
-2. Does a Portfolio plan live in the repository root or in a package folder?
+1. Who owns a Roadmap plan: a capability (PLANS, RELEASE) or the Owner directly?
+2. Does a Roadmap plan live in the repository root or in a package folder?
 3. Does `kaal-plans ready` read all three levels, or only Change plans, with release levels read through `kaal-tests verify`?
 4. Is "release set" (which packages are in this release) a block, or an input to the plan?
 
