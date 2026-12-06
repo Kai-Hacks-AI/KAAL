@@ -20,7 +20,7 @@ Paths are relative to the rule file. `known-red.json` is `{ "defect": "<guid>", 
 3. **UNKNOWN**, never PASS: an incomplete or foreign report, a listed Case missing or UNKNOWN, an unreadable list, no base list at exit, a base list of another Defect, an unknown stage. A failure established by itself (a Case reported RED or GREEN-but-listed, and executed) is FAIL whatever else is UNKNOWN.
 4. **Result.** SHARES `kaal-shares/result@1`, restated nowhere; stage, Cases and findings in the opaque `detail`.
 
-The check judges one Defect from the files it is given. It does not tell a flow-down of main from a hotfix: the consumer does that before it runs the check (Engineering merges the per-Case reports and keeps flow-down detection). Scope judgement of the diff stays with GUARDS and Engineering.
+The check judges one Defect from the files it is given. It does not tell a flow-down of main from a hotfix: the consumer does that before it runs the check (the consumer merges the per-Case reports and keeps flow-down detection). Scope judgement of the diff stays with GUARDS and Engineering.
 
 ## Where
 
@@ -36,7 +36,7 @@ Ported: the Observer states and "UNKNOWN is never PASS" from `judgeRedRatchet`; 
 
 ## Blocks
 
-BLK1 SHARES result contract; BLK2 TESTS Observer report; BLK3 DETECTS known-red list; BLK4 Engineering supplies the reports, the base list and the flow-down detection. BLK3 and BLK4 name no supplier Case yet, so they are UNKNOWN until the suppliers confirm one. The Change is blocked as a whole while a block Case is not GREEN.
+BLK1 SHARES result contract, the only block. CONTROLS judges supplied evidence against documented contracts (the Observer report `kaal-tests/observer@1` and the known-red file `{defect, cases}`) independently of who produces it: no need on TESTS, DETECTS or Engineering is declared. Engineering owns the composition (the reports per stage, the base list, the flow-down detection, the CI name `KAAL controls - hotfix`) and its own integration dependencies. The Change is blocked as a whole while the BLK1 Case is not GREEN.
 
 ## Requirements and Cases
 
