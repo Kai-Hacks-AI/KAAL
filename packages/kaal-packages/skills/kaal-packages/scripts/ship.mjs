@@ -128,7 +128,13 @@ async function deliver(receiptPath, args) {
 }
 
 async function verify(receiptPath, args) {
-  if (options(args).observation !== undefined) return verifyObservations(readReceipt(receiptPath), options(args));
+  // The observation options select the verification of destination observations, even with no observation at all: the
+  // result is then UNKNOWN for every expected destination and never the local verification of a destination directory.
+  const given = options(args);
+  if (['observation', 'policy', 'channel'].some(name => given[name] !== undefined)) {
+    if (['destination', 'dist-tag'].some(name => given[name] !== undefined)) throw new Error('Confirm verifies either a local destination (--destination, --dist-tag) or observations (--policy, --observation, --channel), not both');
+    return verifyObservations(readReceipt(receiptPath), { ...given, observation: given.observation ?? [] });
+  }
   const { destination, 'dist-tag': distTag, expect = 'published' } = options(args);
   if (!['published', 'staged'].includes(expect)) throw new Error('--expect is published or staged');
   if (!destination || !distTag) throw new Error('Confirm requires --destination and --dist-tag');
