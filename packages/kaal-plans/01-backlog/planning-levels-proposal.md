@@ -12,6 +12,22 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 | 2 Release | PLANS+RELEASES | BOOTS CHG9, PLANS CHG4: thirteen to seventeen blocks, each read from an Observer report | Is this package's release ready, and where do we stand? |
 | 3 Roadmap | PLANS+ROADMAPS | the temporary Release PR (prose, hand kept) | In which order do packages release, what blocks what, what does the Owner still decide? |
 
+## Three capabilities, one artifact (Owner/CPO clarification)
+
+The levels are not only aggregation levels. They are distinct capabilities with distinct Skills, composed with the common PLANS artifact. PLANS supplies the artifact; each Skill expresses its own domain responsibility.
+
+| Capability | Owns | Negotiates |
+| --- | --- | --- |
+| CHANGES | the scope and delivery of an individual Change | with RELEASES, about what the Change delivers and when it is ready |
+| RELEASES | and defends the scope of a finite, versioned Release in a consumer | downwards with the Changes it needs, upwards with the package roadmap |
+| ROADMAPS | the allocation and reallocation of backlog items and Changes across successive Releases within a package; at portfolio level it aligns package roadmaps and negotiates cross-package dependencies and priorities | with the Releases of each package, and across packages |
+
+A roadmap is evolving. It is not closed because a selected set of Releases is completed; allocation continues across successive Releases.
+
+Left open on purpose: when allocation becomes a commitment, and the mechanics of negotiation (who proposes, who may refuse, how a refusal is recorded). The form below does not decide them.
+
+What this means for the rest of this proposal: "level" is shorthand. Where it says a level observes another's verdict, it is the capability that owns that artifact that does so. Each Skill carries only its own domain rules; the shared rules (needs, `verifies`, Observer evidence, UNKNOWN is open) stay in PLANS and are never restated by a Skill.
+
 ## What is common (the form, owned by PLANS)
 
 1. **Needs, not solutions.** A block states a need with a role. No status, no owner, no solution.
@@ -54,7 +70,7 @@ Reserve `02` for releases and move `02-changes` to `03-changes`: `00-strategy`, 
 
 ## Proposed semantics
 
-1. One form, three scopes. The word PLAN means the same at each level; the scope names the level.
+1. One form, three capabilities. The word PLAN means the same in each; the capability decides the domain.
 2. The scope decides the subject and what binds the evidence. The rules of the form do not change.
 3. A level never contains another's blocks. It only observes the other's verdict.
 4. Owner decisions are blocks with role Owner, so "what still needs the Owner" is derived, not kept in prose.
