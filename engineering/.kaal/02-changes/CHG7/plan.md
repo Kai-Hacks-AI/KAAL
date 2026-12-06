@@ -29,13 +29,23 @@ The workflow source travels as a solution outside `.github`. Installing it (a `.
 2. **Behavior, not only structure.** TC13 and TC14 establish the ruleset's structure and the workflow triggers; they do not show that the isolated verification works. A command `engineering/.kaal/ci/hotfix-verify.mjs <known-red.json> <reports-dir>` judges the Defect's Cases from Observer reports: PASS only when every one is GREEN and succeeded and the report is complete; RED, failed, incomplete or missing is FAIL or UNKNOWN; an unrelated RED Case elsewhere does not matter. [TC16](gaps/GAP4-isolated-hotfix-verification-has-no-behavior.case.test.ts) verifies [GAP4](gaps/GAP4-isolated-hotfix-verification-has-no-behavior.md). The workflow `KAAL tests - hotfix` runs this command.
 3. **Evidence before activation.** The ruleset is not uploaded until the DO shows the behavior on a real pull request: a dry run of `KAAL tests - hotfix` on the BUG2 record PR (Defect Case RED, so the check must fail) and on its fix (GREEN, so it must pass), recorded in the DO. No WIRE is authorized by this amendment.
 
-## Because
+
+## Amendment 2 (Owner, 12-06 14:08): the Defect, its Case and the fix travel in one pull request
+
+The Defect and its Test Case(s) travel in the development pull request into `hotfixing`, together with the fix, limited to hotfix work only, the smallest path to close. The pull request carries two commits (Owner, 12-06 14:09): the first establishes the fact (the Defect record and its Case, RED), the second solves it (the fix, GREEN). The check does not read the commits, because nothing is judged from Git facts: it builds the fix-less state from content, which equals the first commit when the two-commit shape is kept and also catches extras that the first commit sneaked in. The hotfix admission is therefore judged on that one pull request:
+
+1. the Defect record and its Case are new in it, and the Case is GREEN on the head (TC16, as before);
+2. the Case is RED on the fix-less state, the head with every element outside the Defect record restored to the base, so a Case that never failed does not pass ([TC18](gaps/GAP5-hotfix-does-not-prove-its-case-red-without-the-fix.case.test.ts), [TC19](gaps/GAP5-hotfix-fix-less-state.case.test.ts) verify [GAP5](gaps/GAP5-hotfix-does-not-prove-its-case-red-without-the-fix.md));
+3. only the elements the Defect declares differ: the scope judgement stays `KAAL controls - hotfix`, later, and the pull request review until then.
+
+Two commands: `ci/hotfix-fixless.mjs <repo> <base-sha>` builds the fix-less state from content, and `ci/hotfix-verify.mjs <known-red.json> <reports-dir> --expect red` judges that the Cases are RED and executed. The workflow runs both: observe on the fix-less state (must be RED), then on the head (must be GREEN). The Defect's Cases are read from the known-red list in the head (the base list is added when there is one). Main flowing down stays the second entry kind and needs no Defect. TC18 and TC19 are RED today. No WIRE is authorized by this amendment.
+\n## Because
 
 A required check that cannot report in the queue would hold the first entry forever; a ruleset naming a context nobody produces is the same fault. A hotfix has to be fast, so it is tested on itself and its boundary, not on every touched package. Engineering owns the ruleset specifics and their wiring; the concept and the entry guard itself (`KAAL controls - hotfix`: one Defect, its Case RED to GREEN, only declared elements differ) is a later Change, and until it exists the pull request review is the guard.
 
 ## Cases
 
-[TC13](gaps/GAP1-no-hotfixing-ruleset-source.case.test.ts) verifies [GAP1](gaps/GAP1-no-hotfixing-ruleset-source.md); [TC14](gaps/GAP2-required-check-cannot-report-in-the-queue.case.test.ts) verifies [GAP2](gaps/GAP2-required-check-cannot-report-in-the-queue.md). TC13 to TC16 are RED today.
+[TC13](gaps/GAP1-no-hotfixing-ruleset-source.case.test.ts) verifies [GAP1](gaps/GAP1-no-hotfixing-ruleset-source.md); [TC14](gaps/GAP2-required-check-cannot-report-in-the-queue.case.test.ts) verifies [GAP2](gaps/GAP2-required-check-cannot-report-in-the-queue.md). TC13 to TC16, TC18 and TC19 are RED today.
 
 ## Out of scope
 
