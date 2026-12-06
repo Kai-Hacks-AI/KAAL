@@ -13,7 +13,7 @@ Nothing delivered yet. Target: `kaal-guards register` and `kaal-guards trace <ch
 
 ## Deferred
 
-CI and Git hook wiring (a WIRE, needs Kai's go; appears in GitHub with the check-name prefix `KAAL guards`), reading live platform state through HOSTS, migration of the legacy Guard.
+CI and Git hook wiring (a WIRE, needs Kai's go; appears in GitHub as workflow `KAAL guards` with jobs named `protect <name>`), reading live platform state through HOSTS, migration of the legacy Guard.
 
 ## Dependencies
 
