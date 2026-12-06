@@ -1,0 +1,25 @@
+{
+  "rehearsal": "RH0",
+  "run": "261204-01",
+  "date": "2026-12-04",
+  "method": "informal, before the GUIDES eval method; nothing written to the repository, nothing pushed",
+  "agent": "Claude Code",
+  "model": "Sonnet 5.5, sub-agents of the same model",
+  "runtime": { "node": "24.23.0", "npm": "11.x", "os": "Linux" },
+  "skill": {
+    "package": "kaal-tests 0.0.1-rc.0",
+    "commit": "3e98f6a",
+    "digest": { "SKILL.md": "sha256 928fc306...1aa", "scripts/kaal-tests.mjs": "sha256 b7daa4cf...18f" }
+  },
+  "target": "kaal/engineering/kaal-packages at 357e143 (#3819 build)",
+  "task": "what does each Case verify, and what is untested",
+  "arms": {
+    "with-skill": { "toolCalls": 5, "seconds": 138, "tokens": 58000, "result": "8 of 8 pass, through 7 loops of kaal-tests run, one file per call" },
+    "without-skill": { "toolCalls": 7, "seconds": 84, "tokens": 61000, "result": "8 of 8 pass, through one node --test over globs" }
+  },
+  "outcome": "the skill added nothing over a plain agent: both arms reached the same Case table and the same untested list",
+  "notes": [
+    "The with-skill agent's own note: the skill is a wrapper over node --test, takes one file per call, discovers no Cases and has no notion of .md Cases.",
+    "The PACKAGES direction of the same trial: pick and pack of kaal-tests as it is are reproducible; with a declared build, init fails because it copies SKILL.md relative to the script."
+  ]
+}

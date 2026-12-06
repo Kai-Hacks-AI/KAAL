@@ -1,0 +1,36 @@
+{
+  "name": "@kaihacksai/kaal-boots",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL BOOTS installs independently packaged Agent Skills.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-boots"
+  },
+  "homepage": "https://github.com/Kai-Hacks-AI/KAAL/tree/main/packages/kaal-boots#readme",
+  "bugs": {
+    "url": "https://github.com/Kai-Hacks-AI/KAAL/issues"
+  },
+  "type": "module",
+  "bin": {
+    "kaal": "dist/kaal.js"
+  },
+  "files": [
+    "AGENTS.md",
+    "case/",
+    "skills/",
+    "dist/"
+  ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

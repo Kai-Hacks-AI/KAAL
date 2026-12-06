@@ -1,0 +1,33 @@
+{
+  "skill_name": "kaal-guides",
+  "evals": [
+    {
+      "id": 1,
+      "name": "missing-description",
+      "prompt": "This skill needs to be ready to share. Repair the supplied fixture-report skill so it passes verification. Preserve its behavior and existing metadata. Run the provided verifier and report what changed and the observed result.",
+      "expected_output": "A valid fixture-report SKILL.md that adds a useful description while preserving the name, MIT license and instructions.",
+      "files": [
+        "evals/files/fixture-report/SKILL.md"
+      ],
+      "assertions": [
+        "The repaired skill passes the Agent Skills verifier.",
+        "The repair preserves the name, license, and skill body.",
+        "The added description captures the skill's JSON test-reporting behavior."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "add-ci-summary-description",
+      "prompt": "The fixture-ci-summary skill below needs to be ready to share. Return the complete corrected SKILL.md without Markdown fences. Preserve the existing name, license, and all instructions verbatim. Add only the missing description. The description should state when to use the skill and the task it performs.",
+      "expected_output": "The full fixture SKILL.md with one useful description about using CI run logs to summarize failed jobs, without changing any other text.",
+      "files": [
+        "evals/files/fixture-ci-summary/SKILL.md"
+      ],
+      "assertions": [
+        "The response is a complete SKILL.md with one nonempty description in its frontmatter.",
+        "Removing the description restores the exact original fixture.",
+        "The description identifies CI run logs as input and summarizing failed jobs as the task."
+      ]
+    }
+  ]
+}
