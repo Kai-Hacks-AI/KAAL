@@ -26,6 +26,9 @@ const external = [
   'engineering/release-management/00-changes/C131-triggers-baseline-file/T1419.test.mjs',
   'engineering/release-management/00-changes/C134-ratchet-history-adoption/T1523.test.mjs',
 ];
+// The Cases that fail only because the machinery is retired are named by the PLAN in dependent-cases.json.
+const dependent = new Set<string>(readJson(join(change, 'dependent-cases.json'))?.cases ?? []);
 export const inScope = (path: string): boolean =>
   (path.startsWith('packages/kaal-controls/') && !path.startsWith('packages/kaal-controls/02-changes/') && path !== 'packages/kaal-controls/14-operations/release-readiness.md')
-  || path.startsWith('engineering/placement/') || external.includes(path);
+  || path.startsWith('engineering/placement/') || external.includes(path) || dependent.has(path);
+export const dependentCases = (): string[] => [...dependent];
