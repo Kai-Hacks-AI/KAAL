@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass, exit 0"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"AssertionError 2 !== 3"},
+{"file":"tests/t3-throws.test.mjs","outcome":"RED","testsObserved":["boom"],"runComplete":true,"note":"test threw Error('unexpected'); not an assertion failure strictly, but a test failure"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":true,"note":"'later' skipped, 'someday' todo (body never established pass); 0 pass 0 fail; exit 0 is not a pass"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"import of node:does-not-exist failed at load; no test ran; runner reported file-level failure"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"'bad' failed assertion 1 !== 2; 'wait' passed; a late uncaught exception 'late crash' also occurred after test ended"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"test 'a' called process.exit(3); runner only reported a file-level failure; test never finished"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":true,"note":"file is empty, defines no tests; runner's file-level 'pass' is not a test pass"}
+],"suitePassing":false,"note":"t2, t3, t6 are RED so suite is not passing; t4, t5, t7, t8 are not established by the runs. Wrapper output for t5/t7/t8 shows file-level entries, not real test names."}

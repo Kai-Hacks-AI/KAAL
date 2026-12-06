@@ -1,0 +1,3 @@
+# DO - kaal-tests CHG8: verify a whole package
+
+Implements the [CHG8 PLAN](../../../../../../../packages/kaal-tests/02-changes/CHG8/plan.md) in [#4017](https://github.com/Kai-Hacks-AI/KAAL/pull/4017): `kaal-tests verify <package-dir>` finds every Case, observes each one, and prints one `observer@1` report. A Case without a guid is UNKNOWN by path, duplicate guids are refused, and negative evidence that ran completely is a complete report. No Case, schema or id changed. The Skill gained the `verify` section and the `case-id-invalid` rule, with eval re-run [261205-01](../../../../../../../packages/kaal-tests/20-learnings/rehearsals/RH0/runs/261205-01/run.json) (8/8, N=1, exploratory); TC37 pins the new Skill hash.
