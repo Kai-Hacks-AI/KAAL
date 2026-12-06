@@ -28,7 +28,7 @@ The check judges one Defect from the files it is given. It does not tell a flow-
 
 ## Constraint (Kai, D2 on #4152)
 
-CONTROLS, GUARDS, DETECTS and TESTS target 0.0.1-rc.0 (`next`); the BUG2 hotfix journey is the first shared consumer scenario. No development or runtime dependency on any of the other three: only the common SHARES and HOSTS. Engineering composes them through public contracts (the Observer report and the known-red file are data, not imports). The check delivers value alone and more in composition. This is a release objective only: no DO, WIRE, ruleset or publication is authorized by this PLAN.
+CONTROLS, GUARDS, DETECTS and TESTS target 0.0.1-rc.0 (`next`); the BUG2 hotfix journey is the first shared consumer scenario. No development or runtime dependency on any of the other three: only the common SHARES and HOSTS. Engineering composes them through public contracts (the Observer report and the rule are data, not imports). The check delivers value alone and more in composition. This is a release objective only: no DO, WIRE, ruleset or publication is authorized by this PLAN.
 
 ## Prior art
 
