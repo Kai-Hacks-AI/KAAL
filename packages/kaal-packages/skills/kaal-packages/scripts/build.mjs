@@ -89,9 +89,17 @@ function assembleSkill(staged, declaration, tool, config, temporary) {
 
 // The compiler finds the source dependencies through links. A dependency the package bundles is shipped, so it is copied
 // into the staged package as regular files: a link would put its files outside the package, where Pick refuses them.
+// The copy keeps the boundary of every other build input: a name that leaves node_modules, a bundled dependency that is a
+// link and a link inside it are refused, so nothing from outside the package can enter through a bundled library.
+const NPM_NAME = /^(@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
+
 function bundledNames(source) {
   const bundled = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')).bundleDependencies;
-  return Array.isArray(bundled) ? bundled.filter(name => typeof name === 'string') : [];
+  if (bundled === undefined) return [];
+  if (!Array.isArray(bundled) || bundled.some(name => typeof name !== 'string' || !NPM_NAME.test(name))) {
+    throw new Error('Declare bundleDependencies as package names');
+  }
+  return bundled;
 }
 
 function stageDependencies(from, to, bundled) {
@@ -102,8 +110,13 @@ function stageDependencies(from, to, bundled) {
     const members = scoped ? readdirSync(join(from, entry)).map(member => `${entry}/${member}`) : [entry];
     if (scoped) mkdirSync(join(to, entry));
     for (const name of members) {
-      if (bundled.includes(name)) cpSync(join(from, name), join(to, name), { recursive: true, dereference: true });
-      else symlinkSync(join(from, name), join(to, name), 'junction');
+      if (!bundled.includes(name)) { symlinkSync(join(from, name), join(to, name), 'junction'); continue; }
+      const copy = (path) => {
+        if (lstatSync(path).isSymbolicLink()) throw new Error(`A bundled dependency must be regular files or directories: ${name}`);
+        return true;
+      };
+      copy(join(from, name));
+      cpSync(join(from, name), join(to, name), { recursive: true, filter: copy });
     }
   }
 }

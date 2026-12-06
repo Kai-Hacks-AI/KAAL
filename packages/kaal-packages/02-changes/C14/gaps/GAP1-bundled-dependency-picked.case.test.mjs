@@ -4,7 +4,7 @@ guid: 3c9d71a4-6f0e-4c52-b8a3-9e41d27c5a60
 verifies: [5b0f2f83-2c9f-4d8a-9ac6-1d0e7a3b9f41]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { install, json, npmRun, output, setup, target } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -42,4 +42,38 @@ test('TC31 verifies CHG14/GAP1: Pick carries the dependency a declared-build pac
   const run = npmRun(['exec', '--offline', '--', 'declared-build-fixture'], consumer);
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout.trim(), 'from the bundled library');
+});
+
+// The boundary is unchanged: the bundled library is copied as regular files, so nothing outside the package can enter
+// the build through it, whatever the library's own links point to.
+test('TC31 verifies CHG14/GAP1: Pick still refuses links and names that would carry content from outside the package', context => {
+  const { work, command } = setup(context);
+  const outside = join(work, 'outside-secret.txt');
+  writeFileSync(outside, 'content that does not belong to the package\n');
+  const rejected = (source, reason) => {
+    const result = command('pick', source);
+    assert.notEqual(result.status, 0, 'Pick refuses');
+    assert.match(result.stderr, reason);
+    assert.doesNotMatch(result.stdout, /"handoff"/, 'no handoff is produced');
+  };
+
+  const linkedFile = bundling(work, 'linked-file');
+  symlinkSync(outside, join(linkedFile, 'node_modules', '@kaihacksai', 'bundled-fixture', 'secret.txt'));
+  rejected(linkedFile, /regular files or directories|not a regular file/i);
+
+  const linkedLibrary = bundling(work, 'linked-library');
+  const real = join(work, 'real-library');
+  rmSync(join(linkedLibrary, 'node_modules', '@kaihacksai', 'bundled-fixture'), { recursive: true });
+  mkdirSync(real);
+  writeFileSync(join(real, 'package.json'), JSON.stringify({ name: '@kaihacksai/bundled-fixture', version: '1.0.0', license: 'MIT', type: 'module', main: 'index.js' }));
+  writeFileSync(join(real, 'index.js'), 'export default "outside";\n');
+  symlinkSync(real, join(linkedLibrary, 'node_modules', '@kaihacksai', 'bundled-fixture'));
+  rejected(linkedLibrary, /regular files or directories|not a regular file|bundled/i);
+
+  for (const name of ['../../outside', '/etc', '@kaihacksai/../../outside']) {
+    const traversal = bundling(work, `traversal-${name.replace(/[^a-z]/g, '')}`);
+    const manifestPath = join(traversal, 'package.json');
+    writeFileSync(manifestPath, JSON.stringify({ ...json(manifestPath), bundleDependencies: [name] }));
+    rejected(traversal, /bundled|invalid|package name/i);
+  }
 });
