@@ -49,4 +49,11 @@ test('Engineering can install, discover and run one consumer test', (context) =>
   assert.ok(scriptPath, 'The deployed skill names the test command');
   const result = command(join(consumer, scriptPath), ['run', 'fixture.test.mjs'], consumer);
   assert.match(result, /Engineering fixture/);
+  // The installed script is what the Skill recommends, so help and verify work from it with SHARES installed beside it.
+  assert.match(command(join(consumer, scriptPath), ['help'], consumer), /kaal-tests verify/);
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const verified = spawnSync(process.execPath, [join(consumer, scriptPath), 'verify', '--record', join(consumer, 'missing-record.json')], { cwd: consumer, env, encoding: 'utf8' });
+  assert.equal(JSON.parse(verified.stdout).schema, 'kaal-tests/observer@1');
+  assert.equal(verified.status, 2, 'a record that cannot be read is UNKNOWN');
 });
