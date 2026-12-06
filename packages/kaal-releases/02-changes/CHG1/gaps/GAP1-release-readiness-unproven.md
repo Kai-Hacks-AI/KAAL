@@ -8,6 +8,6 @@ targets: [14b9cae2-f49e-4687-b164-2aab92626f94]
 
 **Current (main):** each release PLAN states the closing rule in prose; no command applies it. Readiness is not closure or publication.
 
-**Target:** REQ1: `kaal-releases verdict` reports a Release ready only when every block is GREEN.
+**Target:** REQ1: `kaal-releases verdict` reports a Release ready only when every applicable gap is closed and every block is satisfied, each by its own Case GREEN; no blocks is valid.
 
 **Blocked by:** nothing

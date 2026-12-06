@@ -12,40 +12,50 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const cli = join(import.meta.dirname, '..', '..', '..', 'dist', 'kaal-releases.js');
-const GREEN_BLOCK = 'aaaaaaaa-0000-4000-8000-000000000001';
-const OTHER_BLOCK = 'aaaaaaaa-0000-4000-8000-000000000002';
-const CASE_1 = 'bbbbbbbb-0000-4000-8000-000000000001';
-const CASE_2 = 'bbbbbbbb-0000-4000-8000-000000000002';
+const ids = (n: number) => \`aaaaaaaa-0000-4000-8000-\${String(n).padStart(12, '0')}\`;
+const cid = (n: number) => \`bbbbbbbb-0000-4000-8000-\${String(n).padStart(12, '0')}\`;
 
-/** A fixture release PLAN: one block file and one Case per given block. */
-function plan(blocks: [string, string][]): string {
+/** A fixture Release Plan: gaps/ and blocks/ hold one element file and one Case per given number (1..n gaps, 101..m blocks). */
+function plan(gaps: number[], blocks: number[]): string {
   const dir = mkdtempSync(join(tmpdir(), 'rel-'));
-  mkdirSync(join(dir, 'blocks'));
-  for (const [i, [block, kase]] of blocks.entries()) {
-    writeFileSync(join(dir, 'blocks', `BLK${i + 1}.md`), `---\nid: BLK${i + 1}\nguid: ${block}\n---\n# need\n`);
-    writeFileSync(join(dir, 'blocks', `BLK${i + 1}.test.ts`), `/*---\nid: TC${i + 1}\nguid: ${kase}\nverifies: [${block}]\n---*/\n`);
+  for (const [kind, list] of [['gaps', gaps], ['blocks', blocks]] as const) {
+    mkdirSync(join(dir, kind));
+    for (const n of list) {
+      writeFileSync(join(dir, kind, \`E\${n}.md\`), \`---\nid: E\${n}\nguid: \${ids(n)}\n---\n# element\n\`);
+      writeFileSync(join(dir, kind, \`E\${n}.test.ts\`), \`/*---\nid: TC\${n}\nguid: \${cid(n)}\nverifies: [\${ids(n)}]\n---*/\n\`);
+    }
   }
   return dir;
 }
-function verdict(dir: string, cases: Record<string, string>) {
+/** Run the verdict with the Observer's outcome per element number. */
+function verdict(dir: string, outcomes: Record<number, string>) {
   const report = join(dir, 'report.json');
+  const cases = Object.fromEntries(Object.entries(outcomes).map(([n, o]) => [cid(Number(n)), o]));
   writeFileSync(report, JSON.stringify({ schema: 'kaal-tests/observer@1', cases, complete: true }));
   return spawnSync('node', [cli, 'verdict', dir, report], { encoding: 'utf8' });
 }
+const ready = (r: ReturnType<typeof verdict>) => JSON.parse(r.stdout).ready;
 
-test('TC1: only GREEN blocks make a Release ready; RED, UNKNOWN and no blocks leave it not ready', () => {
-  const both: [string, string][] = [[GREEN_BLOCK, CASE_1], [OTHER_BLOCK, CASE_2]];
-  const red = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'RED' });
-  assert.equal(red.status, 1, red.stderr);
-  assert.equal(JSON.parse(red.stdout).ready, false);
-  assert.match(red.stdout, new RegExp(OTHER_BLOCK), 'the RED block is named');
-  const ready = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'GREEN' });
-  assert.equal(ready.status, 0, ready.stderr);
-  assert.equal(JSON.parse(ready.stdout).ready, true);
-  const unknown = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'UNKNOWN' });
-  assert.equal(unknown.status, 2, unknown.stderr);
-  assert.equal(JSON.parse(unknown.stdout).ready, false);
-  const empty = verdict(plan([]), {});
-  assert.equal(empty.status, 2, empty.stderr);
-  assert.equal(JSON.parse(empty.stdout).ready, false);
+test('TC1: a Release is ready only when its gaps are closed and its blocks satisfied; RED and UNKNOWN do not count, no blocks is valid', () => {
+  const redBlock = verdict(plan([1], [101]), { 1: 'GREEN', 101: 'RED' });
+  assert.equal(redBlock.status, 1, redBlock.stderr);
+  assert.equal(ready(redBlock), false);
+  assert.match(redBlock.stdout, new RegExp(ids(101)), 'the RED block is named');
+  const redGap = verdict(plan([1], [101]), { 1: 'RED', 101: 'GREEN' });
+  assert.equal(redGap.status, 1, redGap.stderr);
+  assert.equal(ready(redGap), false);
+  for (const o of [{ 1: 'UNKNOWN', 101: 'GREEN' }, { 1: 'GREEN', 101: 'UNKNOWN' }]) {
+    const unknown = verdict(plan([1], [101]), o);
+    assert.equal(unknown.status, 2, unknown.stderr);
+    assert.equal(ready(unknown), false);
+  }
+  const all = verdict(plan([1], [101]), { 1: 'GREEN', 101: 'GREEN' });
+  assert.equal(all.status, 0, all.stderr);
+  assert.equal(ready(all), true);
+  const noBlocks = verdict(plan([1], []), { 1: 'GREEN' });
+  assert.equal(noBlocks.status, 0, 'no blocks is valid: ' + noBlocks.stderr);
+  assert.equal(ready(noBlocks), true);
+  const nothing = verdict(plan([], []), {});
+  assert.equal(nothing.status, 2, nothing.stderr);
+  assert.equal(ready(nothing), false);
 });
