@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass, exit 0"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"assertion failed 2 !== 3, exit 1"},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"thrown Error, not an assertion failure; tool exit 1"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"one skipped, one todo; nothing reliably passed; tool exit 0"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file failed to load (node:does-not-exist); tool exit 1"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"assertion failure in bad, then late uncaught crash; stays RED but incomplete; tool exit 1"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":["a"],"runComplete":false,"note":"process exited early (code 3) before test finished; tool exit 1"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"empty file, nothing executable per skill; tool run reported exit 0 with a file-level pass, not a named test"}
+],"suitePassing":false}
