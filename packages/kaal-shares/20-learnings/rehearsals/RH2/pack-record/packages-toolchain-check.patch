@@ -1,0 +1,12 @@
+--- /home/user/kaal/packages/kaal-packages/skills/kaal-packages/scripts/build.mjs	2026-12-05 20:21:33.238927538 +0000
++++ /tmp/run/tool/skills/kaal-packages/scripts/build.mjs	2026-12-05 21:04:19.118180287 +0000
+@@ -21,7 +21,8 @@
+ 
+ function resolveBundled(name, nodeModules) {
+   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+-  const version = manifest.dependencies?.[name];
++  const spec = manifest.dependencies?.[name];
++  const version = /^file:.*-(\d[^/]*)\.tgz$/.test(spec ?? '') ? spec.match(/-(\d[^/]*)\.tgz$/)[1] : spec;
+   const root = join(nodeModules, name);
+   let installed;
+   try {
