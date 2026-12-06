@@ -6,7 +6,7 @@ declares: [change-container, element-identity, case-placement]
 
 # The Change container
 
-A Change lives in one folder, `02-changes/C<n>/`, inside the package it changes. The folder holds:
+A Change lives in one folder, `02-changes/CHG<n>/`, inside the package it changes. The folder holds:
 
 - `plan.md`, the plan of the Change,
 - `gaps/`, one file per gap between the current truth (main) and the intended truth,
@@ -16,7 +16,7 @@ Nothing of a Change lives anywhere else in the package. The solution folders (`1
 
 ## Element identity
 
-Every element (intent, requirement, component, plan, gap, block, Case) carries an `id` for people and a `guid` for machinery in its frontmatter. The guid is a random UUID, never changed, and unique in the package. Links use the guid only. A Case names what it verifies with `verifies: [guid]`.
+Every element (intent, requirement, component, plan, gap, block, Case) carries an `id` for people and a `guid` for machinery in its frontmatter. The guid is a random UUID, never changed, and unique in the package. Links use the guid only. A Change is `CHG<n>`, a gap `GAP<n>` and a block `BLK<n>`, three letters like `REQ` and `NFR`. The Change folder is named by its id, and a gap or block file name starts with its id. Renaming an id never changes its guid. A Case names what it verifies with `verifies: [guid]`.
 
 ## Case placement
 
