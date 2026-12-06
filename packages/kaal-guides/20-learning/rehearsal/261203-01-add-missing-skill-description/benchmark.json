@@ -1,0 +1,15 @@
+{
+  "skill_name": "kaal-guides",
+  "tested_revision": "9ecd4cf915ba333ad4e8e860c37bf35f98d80255",
+  "eval_case": "eval-missing-description",
+  "run_summary": {
+    "with_skill": { "runs": 1, "passed": 1, "pass_rate": { "mean": 1 } },
+    "without_skill": { "runs": 1, "passed": 1, "pass_rate": { "mean": 1 } },
+    "delta": { "pass_rate": 0 }
+  },
+  "observations": [
+    "Both fresh sessions used identical fixtures and the same installed verifier.",
+    "Both repairs passed all three assertions. The run with GUIDES added an explicit phrase explaining when to use the skill.",
+    "One run per arm showed no difference in task success. Timing and token counts were unavailable."
+  ]
+}
