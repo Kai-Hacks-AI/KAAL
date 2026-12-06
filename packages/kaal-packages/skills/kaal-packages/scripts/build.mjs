@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +87,27 @@ function assembleSkill(staged, declaration, tool, config, temporary) {
   ], staged);
 }
 
+// The compiler finds the source dependencies through links. A dependency the package bundles is shipped, so it is copied
+// into the staged package as regular files: a link would put its files outside the package, where Pick refuses them.
+function bundledNames(source) {
+  const bundled = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')).bundleDependencies;
+  return Array.isArray(bundled) ? bundled.filter(name => typeof name === 'string') : [];
+}
+
+function stageDependencies(from, to, bundled) {
+  if (bundled.length === 0) return symlinkSync(from, to, 'junction');
+  mkdirSync(to);
+  for (const entry of readdirSync(from)) {
+    const scoped = entry.startsWith('@');
+    const members = scoped ? readdirSync(join(from, entry)).map(member => `${entry}/${member}`) : [entry];
+    if (scoped) mkdirSync(join(to, entry));
+    for (const name of members) {
+      if (bundled.includes(name)) cpSync(join(from, name), join(to, name), { recursive: true, dereference: true });
+      else symlinkSync(join(from, name), join(to, name), 'junction');
+    }
+  }
+}
+
 export function prepareBuild(directory, declaration, toolchain) {
   const source = realpathSync(directory);
   const { language, project, output } = declaration ?? {};
@@ -114,7 +135,7 @@ export function prepareBuild(directory, declaration, toolchain) {
       },
     });
     const dependencies = join(source, 'node_modules');
-    if (existsSync(dependencies)) symlinkSync(dependencies, join(staged, 'node_modules'), 'junction');
+    if (existsSync(dependencies)) stageDependencies(dependencies, join(staged, 'node_modules'), bundledNames(source));
     const config = pathIn(staged, project);
     const emitted = join(temporary, 'emitted');
     if (runCompiler(tool.executable, ['--version'], staged) !== `Version ${tool.version}`) {
