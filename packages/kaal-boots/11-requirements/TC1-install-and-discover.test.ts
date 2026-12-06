@@ -30,9 +30,11 @@ test('TC1 verifies REQ1: an offline-installed BOOTS deploys a Skill and register
   for (const absent of ['13-source', '11-requirements', 'node_modules/typescript']) assert.equal(existsSync(join(bootRoot, absent)), false);
   const command = [join(bootRoot, bootManifest.bin.kaal), 'install', installedManifest.name, 'workspace-greeting',
     '--skills-dir', '.agent skills', '--instructions', 'agent config/AGENTS.md'];
-  assert.equal(run(process.execPath, command, consumer), join('.agent skills', 'workspace-greeting', 'SKILL.md'));
+  // The result is the SHARES result line (REQ9); the written path is carried in its detail.
+  const installedPath = () => JSON.parse(run(process.execPath, command, consumer)).detail.path;
+  assert.equal(installedPath(), join('.agent skills', 'workspace-greeting', 'SKILL.md'));
   const registered = readFileSync(instructions, 'utf8');
-  assert.equal(run(process.execPath, command, consumer), join('.agent skills', 'workspace-greeting', 'SKILL.md'));
+  assert.equal(installedPath(), join('.agent skills', 'workspace-greeting', 'SKILL.md'));
   assert.equal(readFileSync(instructions, 'utf8'), registered);
   assert.ok(registered.startsWith(original));
 
