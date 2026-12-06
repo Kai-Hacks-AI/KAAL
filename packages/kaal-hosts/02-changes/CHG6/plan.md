@@ -20,7 +20,7 @@ Kai (D4 on #4152): HOSTS realizes the technical interactions with distribution d
 - A generic destination command with an adapter chosen by the destination's mechanism, and an npmjs adapter. Read only: nothing is staged, released, tagged or changed.
 - The observation shape belongs to PACKAGES. HOSTS fills it and leaves a field null where the destination does not expose it. Retrieval reports the integrity computed on the retrieved bytes.
 - UNKNOWN on missing or unclassifiable evidence, ERROR when the destination cannot be reached, never `absent` by default. A destination answer is verified like the tag answers of REQ5: only an answer that names the requested name and version counts.
-- Cases run against a local fake destination only. No Case, and no DO, contacts npmjs.
+- Cases run against a local fake registry only. No Case, and no DO, contacts npmjs. The npmjs adapter never reports `staged` (the public registry does not show it) and sends no credential.
 
 ## Out of scope
 
@@ -28,4 +28,4 @@ Staging and release (a later Change when Ship needs them), other adapters, crede
 
 ## Verification
 
-REQ Cases for REQ9 are added with the DO against the fake destination (present, absent, unreadable, mismatching answer, retrieved bytes with a different integrity than claimed). The change Case TC19 sits beside the gap and is RED today.
+The requirement Cases are part of this PLAN, RED today, so the DO has a target. TC20 verifies REQ9 through the public command only, against a fake registry (`11-requirements/fixtures-destination`), and covers: a published version reported with integrity, channels and availability from a single GET; absent name and absent version (not unknown); a field the registry does not list reported null; a server failure and an answer for another package are UNKNOWN, never absent; an untrusted endpoint is FAIL with no request and an unreachable one is an execution ERROR; retrieve writes the held bytes and reports the integrity computed on them, not the claimed one; retrieve of a version not held is FAIL and writes nothing; help. The change Case TC19 sits beside the gap and tests the delta: HOSTS reads what a destination holds and retrieves its bytes. All fail today because the command does not exist. No Case contacts npmjs.
