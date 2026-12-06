@@ -1,0 +1,25 @@
+---
+id: INT1
+guid: 5e27a1b8-4cf2-4bcc-b901-6464aa25676c
+---
+
+# RELEASES = Release Expectations Leave Each Agent Sure Of Scope
+
+- **Release**: a named set of delivered packages at one version, for example the KAAL packages at 0.0.1-rc.0.
+- **Scope**: which packages the Release contains, at which version. RELEASES owns and defends that scope: it negotiates it down with the Changes that deliver the parts and up with the portfolio that prioritises the Releases.
+- **Sure**: an agent can tell from main what a Release contains and whether the scope holds, without a prose status.
+
+## Who owns what (Owner/CPO, 12-06)
+
+Each capability owns its own mechanics and works independently; together they are more valuable through composition by the consumer.
+
+- **PLANS** owns planning mechanics: gaps, blocks, evidence relationships and the generic readiness semantics (all gaps closed, all blocks satisfied, UNKNOWN stays open).
+- **CHANGES** owns change mechanics: the Change container and its delivery.
+- **RELEASES** owns release mechanics: what a Release is, its identity, its scope and its version.
+- **PRIORITISES** owns portfolio mechanics: the order of Releases (the capability earlier called ROADMAPS).
+
+RELEASES does not implement generic plan readiness and depends on no peer. A consumer that wants "is this Release ready" composes the PLANS verdict on the Release Plan with the RELEASES scope check; readiness, closure (the ACT) and publication stay separate acts, each with its own authority.
+
+RELEASES is embryonic. First consumer: KAAL's own package release planning (BOOTS CHG9, PLANS CHG4).
+
+**Verified by:** the target Case of REQ1 once delivered.
