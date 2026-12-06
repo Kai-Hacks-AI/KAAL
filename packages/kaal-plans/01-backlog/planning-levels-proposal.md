@@ -41,7 +41,7 @@ One form at every level:
 - The outcome of a higher level is verified by a Case of that level. Lower-level GREEN is evidence, not the outcome.
 
 Worked examples already on the repository, for alignment:
-- PLANS CHG4 (the PLANS release PLAN) is a Release Plan: thirteen release and product blocks, each with a Case reading an Observer report.
+- PLANS CHG4 (the PLANS release PLAN) is a Release Plan: seventeen blocks (nine product, eight release), each with a Case reading an Observer report.
 - The PRIORITISES CHG1 PLAN (#4161) states the ordering across the hierarchy and pointing-not-copying (REQ1).
 - The RELEASES CHG1 PLAN (#4162): a Release is ready only when all blocks are GREEN.
 - The cross-package Release page (#4152, under `engineering/roadmaps/`) is the practical learning case for level 1.
