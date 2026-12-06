@@ -4,7 +4,7 @@
     {
       "kind": "hotfix-admission",
       "needsDefect": true,
-      "contentTest": "A Defect exists on the target; its known-red Cases are the ones that go GREEN; only the elements the Defect declares differ. The concept is DETECTS'."
+      "contentTest": "The pull request brings a Defect record (selected by content against the base); the Cases that verify it (`verifies: [<Defect guid>]`) are RED without the fix and GREEN with it, the same Case in both; only the elements the Defect declares differ. The concept is DETECTS'."
     },
     {
       "kind": "flow-down",

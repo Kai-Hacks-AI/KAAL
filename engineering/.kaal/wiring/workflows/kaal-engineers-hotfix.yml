@@ -50,13 +50,14 @@ jobs:
           [ -n "$id" ] && gh run download "$id" --repo "$GITHUB_REPOSITORY" --name hotfix-reports --dir "$RUNNER_TEMP/reports" || { echo "no Observer reports for $sha (UNKNOWN)"; exit 2; }
       - name: Judge the Defect's Cases, RED without the fix and GREEN with it
         if: steps.entry.outputs.kind != 'flow-down'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          fail=0; seen=0
-          for f in engineering/.kaal/15-defects/*/; do
-            [ -n "$(ls "$f"*.md 2>/dev/null)" ] || continue
-            seen=$((seen+1))
+          # Only the Defect this pull request brings (selected by content against the base, CHG7 amendment 3); a closed Defect on the branch is not judged.
+          folders=$(node engineering/.kaal/ci/hotfix-select.mjs . "$BASE_SHA") || exit $?
+          fail=0
+          for f in $folders; do
             node engineering/.kaal/ci/hotfix-verify.mjs "$f" "$RUNNER_TEMP/reports/fixless" --expect red || fail=1
             node engineering/.kaal/ci/hotfix-verify.mjs "$f" "$RUNNER_TEMP/reports/head" || fail=1
           done
-          [ "$seen" -gt 0 ] || { echo "a hotfix admission without a Defect record (UNKNOWN)"; exit 2; }
           exit $fail

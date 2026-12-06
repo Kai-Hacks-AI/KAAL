@@ -34,3 +34,11 @@ export const casesVerifying = (files, defectGuids) => files.filter((f) => f.ends
   const fm = frontmatter(text);
   return fm?.guid && (fm.verifies ?? []).some((g) => defectGuids.includes(g)) ? [{ guid: fm.guid, path, text }] : [];
 });
+
+// The Defect folders this pull request brings (CHG7 amendment 3): a folder under 15-defects/ that holds a Defect record and has any file differing between <base> and the head.
+// Told by content only. `repo` is the working tree of the head; `git` is used to list the differing paths.
+export const selectedDefectFolders = (repo, base, git) => {
+  const root = 'engineering/.kaal/15-defects/';
+  const dirs = new Set(git('diff', '--name-only', '--no-renames', base, 'HEAD', '--', root).split('\n').filter(Boolean).map((p) => p.slice(0, p.indexOf('/', root.length))).filter((d) => d.length > root.length));
+  return [...dirs].filter((d) => { try { return defectsIn(join(repo, d)).length > 0; } catch { return false; } }).sort();
+};
