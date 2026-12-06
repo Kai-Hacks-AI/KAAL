@@ -3,6 +3,10 @@ name: kaal-boots
 description: Install an Agent Skill shipped by an independently installed npm package and register it in the consumer's agent instructions.
 ---
 
+# Reading results
+
+Every BOOTS command prints one `kaal-shares/result@1` line and exits with the status the common contract of `@kaihacksai/kaal-shares` defines. Read that contract in the SHARES Skill, or use `kaal-shares check <result.json>` to judge a result; do not guess meanings from the exit status alone. A refused command changes nothing and says why in `diagnostics`.
+
 # Bootstrap a consumer
 
 To see the commands and their usage, run `node node_modules/@kaihacksai/kaal-boots/dist/kaal.js help` (also `--help`, `-h`, or no arguments); it exits 0 and writes nothing to the workspace.
