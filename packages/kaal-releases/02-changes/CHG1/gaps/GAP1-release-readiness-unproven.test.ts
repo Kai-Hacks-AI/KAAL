@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const cli = join(import.meta.dirname, '..', '..', '..', 'dist', 'kaal-releases.js');
-const ids = (n: number) => \`aaaaaaaa-0000-4000-8000-\${String(n).padStart(12, '0')}\`;
-const cid = (n: number) => \`bbbbbbbb-0000-4000-8000-\${String(n).padStart(12, '0')}\`;
+const ids = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const cid = (n: number) => `bbbbbbbb-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 /** A fixture Release Plan: gaps/ and blocks/ hold one element file and one Case per given number (1..n gaps, 101..m blocks). */
 function plan(gaps: number[], blocks: number[]): string {
@@ -21,8 +21,8 @@ function plan(gaps: number[], blocks: number[]): string {
   for (const [kind, list] of [['gaps', gaps], ['blocks', blocks]] as const) {
     mkdirSync(join(dir, kind));
     for (const n of list) {
-      writeFileSync(join(dir, kind, \`E\${n}.md\`), \`---\nid: E\${n}\nguid: \${ids(n)}\n---\n# element\n\`);
-      writeFileSync(join(dir, kind, \`E\${n}.test.ts\`), \`/*---\nid: TC\${n}\nguid: \${cid(n)}\nverifies: [\${ids(n)}]\n---*/\n\`);
+      writeFileSync(join(dir, kind, `E${n}.md`), `---\nid: E${n}\nguid: ${ids(n)}\n---\n# element\n`);
+      writeFileSync(join(dir, kind, `E${n}.test.ts`), `/*---\nid: TC${n}\nguid: ${cid(n)}\nverifies: [${ids(n)}]\n---*/\n`);
     }
   }
   return dir;
