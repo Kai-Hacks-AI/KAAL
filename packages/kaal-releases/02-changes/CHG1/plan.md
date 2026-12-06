@@ -7,7 +7,7 @@ guid: 8eb6fc0c-4869-4ae5-a318-f39e0a466d77
 
 ## Why
 
-A Release is today only prose in release PLANs and readiness records. What it contains and at which versions is nowhere declared in one place, so a doubled or unversioned deliverable goes unseen. RELEASES owns release mechanics: what a Release is, its declared identity, version and composition. It does not own the versions of the components or how they are packaged: a Release may contain independently versioned deliverables and non-JavaScript artifacts, and a synchronized version across packages is a consumer policy that KAAL Engineering may choose on top. The first increment is the smallest of those, the declared composition and a check that the declaration is well formed. It stands alone and reads nothing but `release.md`.
+A Release is today only prose in release PLANs and readiness records. What it contains and at which versions is nowhere declared in one place, so a doubled or unversioned deliverable goes unseen. RELEASES owns release mechanics: what a Release is, its declared identity, version and composition. It does not own the versions of the components or how they are packaged: a Release may contain independently versioned deliverables and non-JavaScript artifacts, and a synchronized version across packages is a consumer policy that KAAL Engineering may choose on top. The first increment is the smallest of those, the declared composition and a check that the declaration is well formed. It stands alone, reads nothing but `release.md`, and follows the SHARES command contract from the outset.
 
 ## Who owns what
 
@@ -21,7 +21,7 @@ Current truth: no kaal-releases on main. Intended truth: [10-intent](../../10-in
 
 ## Cases
 
-- **TC1** (permanent requirement Case, in the PLAN because it stays after the Change): runs the public command `kaal-releases composition <release-dir>` on fixture Releases and checks the What: a composition of independently versioned deliverables, including a non-JavaScript one, is well formed (exit 0); a doubled deliverable and a deliverable without a version break it (exit 1, the deliverable named); an unreadable Release, one without a version or one without deliverables is UNKNOWN (exit 2). It imports nothing from other capabilities. It is RED because the command does not exist.
+- **TC1** (permanent requirement Case, in the PLAN because it stays after the Change): runs the public command `kaal-releases composition <release-dir>` on fixture Releases and checks the What: a composition of independently versioned deliverables, including a non-JavaScript one, is well formed (PASS); a doubled deliverable and a deliverable without a version break it (FAIL, the deliverable named in the detail); an unreadable Release, one without a version or one without deliverables is UNKNOWN. It checks the result against the common SHARES contract (`kaal-shares/result@1`, exit 0 PASS, 1 FAIL, 2 UNKNOWN, help), with the composition evidence in `detail`, and defines no envelope or exit-code mapping of its own. SHARES is the one allowed common dependency, for the contract only; the Case itself imports nothing. It is RED because the command does not exist.
 - **TC2** (change Case of GAP1, dies with the Change): reads the Observer's report for TC1; GREEN closes the gap, RED keeps it open, no report is UNKNOWN (skipped), per the Change Case standard.
 
 ## Status
