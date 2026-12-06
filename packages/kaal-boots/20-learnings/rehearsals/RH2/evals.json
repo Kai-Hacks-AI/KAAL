@@ -9,7 +9,7 @@
     "A": "A fresh agent whose workspace holds only the installed tarball and an AGENTS.md that names BOOTS. It is not pointed at the Skill.",
     "B": "As A, with the AGENTS.md of the package, which points to the installed Skill."
   },
-  "model": "claude-sonnet-5-5",
+  "model": "not named: the eval names no model. The runner records the model it actually used in agent.json, as a fact.",
   "n": 1,
   "scrubbed_environment": "Start each agent session through scripts/scrubbed-env.mjs: empty HOME, no token or credential. Fresh session, own work area, no shared memory.",
   "unknown": "A cell without evidence (no report.json, session not run, row without a task) is recorded UNKNOWN. UNKNOWN is never GREEN or RED.",

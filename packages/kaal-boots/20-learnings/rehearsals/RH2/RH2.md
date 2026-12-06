@@ -4,9 +4,9 @@ One eval definition ([evals.json](evals.json), agentskills.io form) and its runs
 
 **Question.** Does a fresh agent use the exact BOOTS `0.0.1-rc.0` tarball correctly in an empty consumer, with and without the shipped Skill, on BOOTS' own targets (REQ1 to REQ4 and REQ8 to REQ11)?
 
-**Arms.** P: BOOTS' own Case per row, no agent. A: fresh agent, `AGENTS.md` that only names BOOTS. B: fresh agent, `AGENTS.md` that also points to the installed Skill. Sonnet (`claude-sonnet-5-5`), N=1 per cell, scrubbed environment, UNKNOWN recorded as UNKNOWN. No expectation: the observed difference between A and B is the result, including none.
+**Arms.** P: BOOTS' own Case per row, no agent. A: fresh agent, `AGENTS.md` that only names BOOTS. B: fresh agent, `AGENTS.md` that also points to the installed Skill. The eval names no model: the runner records the model it actually used in `agent.json` as a fact, and a different model is not a deviation. N=1 per cell, scrubbed environment, UNKNOWN recorded as UNKNOWN. No expectation: the observed difference between A and B is the result, including none.
 
-## Run it (needs Node >=24, npm, a runtime that can start fresh Sonnet sessions)
+## Run it (needs Node >=24, npm, a runtime that can start fresh agent sessions)
 
 ```sh
 cd packages/kaal-boots/20-learnings/rehearsals/RH2
@@ -15,7 +15,7 @@ node scripts/pack.mjs $RUN                      # 1. Pick and Pack the tarball w
 node scripts/arm-p.mjs $RUN                     # 2. arm P: observe BOOTS' own Case for every row
 for arm in A B; do for task in help init install refuse misuse concepts; do
   node scripts/cell.mjs prepare $RUN $arm $task  # 3a. fresh empty consumer + prompt.md (prints both paths)
-  # 3b. start ONE fresh Sonnet session with the consumer as working directory, through
+  # 3b. start ONE fresh agent session with the consumer as working directory, through
   #     node scripts/scrubbed-env.mjs <consumer> -- <your agent command>
   #     give it the text of prompt.md and nothing else; save its full transcript to
   #     runs/$RUN/cells/$arm-$task/transcript.md
@@ -25,7 +25,7 @@ done; done
 node scripts/matrix.mjs $RUN                    # 5. matrix.json, run.json, report.md
 ```
 
-`agent.json`: `{ "model": "claude-sonnet-5-5", "runtime": "<name and version>", "settings": { ... }, "tools": [ ... ], "sessions": "one fresh session per cell", "scrubbed": true }`. Do not edit a score by hand. A cell that was not run stays UNKNOWN.
+`agent.json`: `{ "model": "<the model actually used, as the runtime reports it>", "runtime": "<name and version>", "settings": { ... }, "tools": [ ... ], "sessions": "one fresh session per cell", "scrubbed": true }`. Do not edit a score by hand. A cell that was not run stays UNKNOWN.
 
 ## Files the run writes (commit `runs/<runId>/` to the PR branch)
 
@@ -35,3 +35,5 @@ node scripts/matrix.mjs $RUN                    # 5. matrix.json, run.json, repo
 - `agent.json`, `run.json`, `matrix.json`, `report.md`: the run record, the matrix (rows by arms) and the readable report.
 
 Tarballs stay in the work folder (`$RH2_WORK`, default `/tmp/rh2-<runId>`) and are never committed.
+
+Run 261206-01 predates the ruling that evals name no model. Its record keeps the field `requested_model_in_eval` as history; read it as a note, not as a requirement.
