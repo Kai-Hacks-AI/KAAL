@@ -28,7 +28,7 @@ No peer dependency (Kai, D2 on #4152): GUARDS has no development or runtime depe
 
 ## Name in GitHub
 
-When wired, the check appears in GitHub with `KAAL guards` as the prefix of its check name, followed by a more specific name. This Change only records the prefix; the exact name is chosen at WIRE.
+When wired, the workflow is named exactly `KAAL guards` and each job has an explicit, unique name of the form `protect <name>` (Engineering's CI naming policy, CHG9): the job name carries no `KAAL` and no ` - `, and rulesets require job names only. This Change only records the policy; the exact `<name>` is chosen at WIRE, and the workflow carries the `KAAL guards` name only when the actual runner is `kaal-guards`.
 
 ## Relation to earlier GUARDS work
 
