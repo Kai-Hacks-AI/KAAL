@@ -4,6 +4,8 @@ Temporary coordination surface between the Owner/CPO and the Promoting worker. I
 
 Rules carried from the Owner: BOOTS is the first npmjs publication (`0.0.1-rc.0`, dist-tag `next`, first publish manual by the Owner). UNKNOWN is never GREEN. Only a GREEN observation closes a block. Evidence must relate to the relevant source revision and the exact release artifact. No WIRE, ruleset, permission, publication or enforcement change without an explicit Owner go.
 
+Owner clarification (PR #4113): this page is a practical experiment for ROADMAPS (planning across the product portfolio: release sequencing, priorities, dependencies). PLANS owns the generic PLAN artifact; CHANGES, RELEASES and ROADMAPS own their domain semantics and compose with it. This page introduces no parallel plan format and implements nothing in PLANS.
+
 Last updated: 2026-12-06, main `bc4e7225`.
 
 ## 1. Delivery path (BOOTS first)
@@ -61,3 +63,4 @@ Promoted this session: TESTS CHG7 (#4114), SHARES CHG3 (#4121), PACKAGES CHG13 (
 ## 6. Change log of this page
 
 - 2026-12-06: created at the Owner's request (comment on #4113).
+- 2026-12-06: labelled as the ROADMAPS experiment per the Owner's clarification.
