@@ -4,20 +4,26 @@
   "skill": {
     "name": "kaal-shares",
     "version": "0.0.1-rc.0",
-    "digest": "9399fb0c7551312b82b45a90a4d735d9a5a472336c261c436b68aaa9dfe61a2f"
+    "digest": "a3f541b62daaad585c7e6bc5be7daa1b68ad4048a4cbc5a0d635cc66c28a1c55"
   },
   "agent": {
     "model": "claude-sonnet-5-5",
     "arm": "B (Skill only)",
     "n": 1
   },
-  "method": "Four fresh agents, one per eval, each given only the installed Skill (evals removed) and the eval prompt in a clean consumer workspace; assertions then checked by re-running each rewritten sample command and kaal-shares check, not by the agents' reports.",
+  "method": "Four fresh agents, one per eval, each given only the installed Skill (evals removed) and the eval prompt in a clean consumer workspace; assertions then checked by re-running each rewritten sample command and kaal-shares check, not by the agents' reports. Re-recorded for CHG3, after the Skill gained evals/external.json: the same four evals, fresh agents, and each produced command and kaal-shares check re-run by the recorder (not taken from agent reports), on the installed copy with evals removed.",
   "history": [
     {
       "skill": {
         "digest": "4f07a79671c49242cd5f9ba7bd4adf0d0f2c2d3028ba7391aad878fcee028811"
       },
       "observed": "ERROR eval FAIL: the agent reported missing-argument as UNKNOWN (exit 2), not ERROR (exit 3); all four agents also gave plain-string diagnostics first. Agent reports only, workspaces not retained. The Skill was revised to separate misuse (ERROR) from an unreadable subject (UNKNOWN) and to state the diagnostics shape; this run is of the revised Skill."
+    },
+    {
+      "skill": {
+        "digest": "9399fb0c7551312b82b45a90a4d735d9a5a472336c261c436b68aaa9dfe61a2f"
+      },
+      "observed": "Recorded as run 261205-01 (Skill before evals/external.json). Replaced by this run because the shipped Skill digest changed; the recorded outcomes were the same: PASS, FAIL, UNKNOWN, ERROR all observed."
     }
   ],
   "evals": [
@@ -69,8 +75,8 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "FILE_EMPTY",
-              "message": "file is empty: input.txt"
+              "code": "empty-file",
+              "message": "file is empty: e.txt"
             }
           ],
           "outcome": "FAIL"
@@ -105,7 +111,7 @@
           "diagnostics": [
             {
               "code": "file-unreadable",
-              "message": "cannot read file: missing.txt"
+              "message": "cannot read file: nope.txt"
             }
           ],
           "outcome": "UNKNOWN"
