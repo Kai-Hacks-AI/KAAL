@@ -6,7 +6,7 @@ PLANS owns one planning form, CHANGES gives it Change semantics, RELEASES gives 
 
 ## What
 
-Embryonic, one requirement. [REQ1](11-requirements/REQ1.md): a roadmap is a PLANS plan whose blocks **point** at a package's release plan by guid and never copy its needs; status is derived from those plans, never written down. A roadmap stays open as Releases complete (allocation continues).
+Embryonic, one requirement. [REQ1](11-requirements/REQ1.md): a roadmap is a PLANS plan whose blocks **point** at an existing block or Case of a package's release plan by guid (a reference must resolve, not merely contain a GUID) and never copy its needs; status is derived from those plans, never written down. A roadmap stays open as Releases complete (allocation continues).
 
 ROADMAPS owns the generic roadmap semantics and its Skill, composed with the PLANS artifact. It owns no package content and takes no product priorities (Owner/CPO) or technical design (CTO): a roadmap records those decisions as Owner blocks. Left open on purpose, as in #4151: when allocation becomes a commitment, and the mechanics of negotiation.
 
@@ -20,7 +20,7 @@ ROADMAPS owns the generic roadmap semantics and its Skill, composed with the PLA
 |---|---|---|
 | REQ1 | GAP1 | TC590 |
 
-TC590 is RED today because the package and its `check` command do not exist. GAP1 is open while TC590 is RED. The command name `kaal-roadmaps check` is provisional and follows the family naming (tests verify, controls check); it follows the SHARES contract (exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR) without restating it.
+TC590 is RED today because the package and its `check` command do not exist. GAP1 is open while TC590 is RED. The command name `kaal-roadmaps check <roadmap-dir> --plans <plans-dir>` is provisional and follows the family naming (tests verify, controls check); it follows the SHARES contract (exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR) without restating it.
 
 ## Out of scope
 

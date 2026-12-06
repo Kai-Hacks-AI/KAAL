@@ -13,15 +13,16 @@ import { fileURLToPath } from 'node:url';
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const bin = here('../../../dist/cli.js');
 
-function check(dir: string) {
+function check(dir: string, plans = './fixtures/plans') {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  return spawnSync(process.execPath, [bin, 'check', here(dir)], { encoding: 'utf8', env });
+  return spawnSync(process.execPath, [bin, 'check', here(dir), '--plans', here(plans)], { encoding: 'utf8', env });
 }
 
 test('REQ1: roadmap blocks point at release plans and never copy them', () => {
   assert.ok(existsSync(bin), 'the built kaal-roadmaps command exists');
   assert.equal(check('./fixtures/pointer').status, 0, 'a pointing roadmap passes');
   assert.equal(check('./fixtures/copy').status, 1, 'a copying roadmap fails');
+  assert.equal(check('./fixtures/dangling').status, 1, 'a reference that resolves to no release block or Case fails, it is never a PASS');
   assert.equal(check('./fixtures/missing').status, 3, 'an unreadable directory is an ERROR');
 });

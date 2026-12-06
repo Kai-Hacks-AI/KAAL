@@ -10,4 +10,4 @@ targets: [99547215-8bcf-486f-89a0-8b6717f9604b]
 
 **Current (main):** The package does not exist. Roadmap content lives in a hand-kept page (#4152) that restates package status in prose.
 
-**Target:** `kaal-roadmaps check` tells a roadmap whose blocks point at release plans by guid from one that copies their needs, so the roadmap view can be derived and cannot drift.
+**Target:** `kaal-roadmaps check` tells a roadmap whose blocks point at existing release blocks or Cases by guid from one that copies their needs or points at nothing, so the roadmap view can be derived and cannot drift.

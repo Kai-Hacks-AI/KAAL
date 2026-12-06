@@ -1,1 +1,1 @@
-Fixtures for TC590. `pointer` points at a release block by guid. `copy` additionally restates that block's need as its own `need`. `missing` is deliberately absent.
+Fixtures for TC590. `plans` holds the release block that `pointer` and `copy` resolve against; `dangling` points at a guid that exists nowhere. `pointer` points at a release block by guid. `copy` additionally restates that block's need as its own `need`. `missing` is deliberately absent.
