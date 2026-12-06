@@ -2,16 +2,19 @@
 // Every command prints one result as the SHARES contract defines and answers help. Erasable TypeScript syntax, Node 24 or later.
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize, type Diagnostic } from '@kaihacksai/kaal-shares';
 import { defaultDeclarations, problems, read, type Declaration } from './declarations.ts';
+import { readDestination, retrieveDestination } from './destination.ts';
 import { createReleaseTag } from './github-app.ts';
 import { hostFacts } from './host.ts';
 import { InvalidInvocation, runCommand } from './run-command.ts';
 
 const TOOL = 'kaal-hosts';
 const helps = {
-  top: { command: TOOL, purpose: 'GitHub Apps, the Publisher and command lines, the same on every OS', usage: `${TOOL} github-app check <app> | github-app create-tag <tag> ... | publisher identity | host | run --cwd <folder> -- <command line>` },
+  top: { command: TOOL, purpose: 'GitHub Apps, the Publisher and command lines, the same on every OS', usage: `${TOOL} github-app check <app> | github-app create-tag <tag> ... | publisher identity | destination read|retrieve <id> <name> <version> | host | run --cwd <folder> -- <command line>` },
   check: { command: `${TOOL} github-app check`, purpose: 'verify the declaration of a GitHub App', usage: `${TOOL} github-app check <app> [--declarations <dir>]` },
   create: { command: `${TOOL} github-app create-tag`, purpose: 'create a release tag as a declared App that may', usage: `${TOOL} github-app create-tag <tag> --app <app> --sha <commit> --repo <owner/name> --pattern <refs/tags/...> [--declarations <dir>]`, examples: [`${TOOL} github-app create-tag @kaihacksai/kaal-boots@0.0.1-rc.0 --app publisher --sha <commit> --repo Kai-Hacks-AI/KAAL --pattern 'refs/tags/@kaihacksai/kaal-*@*'`] },
   identity: { command: `${TOOL} publisher identity`, purpose: 'report the identity of the Publisher, the one App that may create release tags', usage: `${TOOL} publisher identity [--declarations <dir>]` },
+  read: { command: `${TOOL} destination read`, purpose: 'observe what a distribution destination holds for a name and version (read only)', usage: `${TOOL} destination read <destination> <name> <version> [--registry <url>]`, examples: [`${TOOL} destination read npmjs @kaihacksai/kaal-boots 0.0.1-rc.0`] },
+  retrieve: { command: `${TOOL} destination retrieve`, purpose: 'fetch the bytes a distribution destination holds and report the integrity computed on them (read only)', usage: `${TOOL} destination retrieve <destination> <name> <version> --out <folder> [--registry <url>]` },
   host: { command: `${TOOL} host`, purpose: 'report what holds on this host, each fact established by trying it', usage: `${TOOL} host` },
   run: { command: `${TOOL} run`, purpose: 'run a command line in a folder, the same on every OS', usage: `${TOOL} run --cwd <folder> -- <command line>`, examples: [`${TOOL} run --cwd . -- node --version`] },
 };
@@ -26,7 +29,7 @@ async function main() {
   // `help` is a help request first or last, after any command.
   const own = args.includes('--') ? args.slice(0, args.indexOf('--')) : args; // what follows `--` is a command line, never HOSTS' own words
   if (isHelpRequest(own) || isHelpRequest(own.slice(-1))) {
-    const kind = args.includes('create-tag') ? helps.create : args.includes('identity') ? helps.identity : args.includes('check') ? helps.check : group === 'run' ? helps.run : group === 'host' ? helps.host : helps.top;
+    const kind = group === 'destination' ? (verb === 'retrieve' ? helps.retrieve : helps.read) : args.includes('create-tag') ? helps.create : args.includes('identity') ? helps.identity : args.includes('check') ? helps.check : group === 'run' ? helps.run : group === 'host' ? helps.host : helps.top;
     process.stdout.write(helpText(kind));
     return undefined;
   }
@@ -57,6 +60,15 @@ async function main() {
     if (!tag || tag.startsWith('--') || !app || !sha || !repo || pattern === undefined) return usageError(`usage: ${helps.create.usage}`, helps.create.command);
     const done = await createReleaseTag({ app, tag, sha, repo, pattern, declarations: dir, api: option('--api') });
     return completed(helps.create.command, done.outcome, done.diagnostics, done.detail);
+  }
+
+  if (group === 'destination' && (verb === 'read' || verb === 'retrieve')) {
+    const h = verb === 'read' ? helps.read : helps.retrieve;
+    const [destination, name, version] = rest;
+    const out = option('--out');
+    if (!destination || !name || !version || [destination, name, version].some((a) => a.startsWith('--')) || (verb === 'retrieve' && !out)) return usageError(`usage: ${h.usage}`, h.command);
+    const done = verb === 'read' ? await readDestination({ destination, name, version, registry: option('--registry') }) : await retrieveDestination({ destination, name, version, registry: option('--registry'), out: out! });
+    return completed(h.command, done.outcome, done.diagnostics, done.detail);
   }
 
   if (group === 'host') {
