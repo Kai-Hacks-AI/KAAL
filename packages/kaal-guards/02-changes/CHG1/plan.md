@@ -24,6 +24,8 @@ Target Cases TC1 to TC9 in [test-cases](11-requirements/test-cases/) verify the 
 
 SHARES (on main) owns the common result and exit codes; HOSTS owns OS-specific execution, Git and GitHub. GUARDS may depend on those two only, as a bundled dependency from the verified local tarball until npmjs, and implements none of their work. The live state of a ruleset or workflow on the platform is not read by this Change; it would come through HOSTS and is reported UNKNOWN until then. No new blocks are declared.
 
+No peer dependency (Kai, D2 on #4152): GUARDS has no development or runtime dependency on CONTROLS, DETECTS or TESTS, and none of them depends on GUARDS; only SHARES and HOSTS are common. Check references in the register stay opaque, so a CONTROLS check, a TESTS verification and a DETECTS detection are all addressable without importing any of them. Engineering composes the capabilities through their public contracts, and GUARDS delivers value on its own and more in composition. The BUG2 hotfix journey is the first shared consumer scenario, alongside TESTS. This is a release objective for 0.0.1-rc.0 (next) only: no DO, WIRE, ruleset or publication is authorized. `protect <subject>` remains a later CHG2.
+
 ## Name in GitHub
 
 When wired, the check appears in GitHub with `KAAL guards` as the prefix of its check name, followed by a more specific name. This Change only records the prefix; the exact name is chosen at WIRE.
