@@ -23,12 +23,17 @@
   },
   "files": [
     "AGENTS.md",
+    "skills/",
     "dist/"
   ],
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-shares",
+      "source": "13-source/skills/kaal-shares"
+    }
   },
   "engines": {
     "node": ">=24"

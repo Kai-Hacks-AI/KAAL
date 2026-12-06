@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,9 +19,18 @@ const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 const label = name => (name === 'typescript' ? 'compiler' : name === '@types/node' ? 'typings' : 'toolchain package');
 
+// A dependency pinned to a local tarball (`file:vendor/<scope>-<name>-<version>.tgz`, how a library such as SHARES is
+// bundled before it is on npmjs) carries its pin in the tarball name. Every other pin is the version itself.
+function pinnedVersion(name, spec) {
+  if (typeof spec !== 'string' || !spec.startsWith('file:')) return spec;
+  const prefix = `${name.replace(/^@/, '').replace('/', '-')}-`;
+  const file = spec.slice(spec.lastIndexOf('/') + 1);
+  return file.startsWith(prefix) && file.endsWith('.tgz') ? file.slice(prefix.length, -'.tgz'.length) : spec;
+}
+
 function resolveBundled(name, nodeModules) {
   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
-  const version = manifest.dependencies?.[name];
+  const version = pinnedVersion(name, manifest.dependencies?.[name]);
   const root = join(nodeModules, name);
   let installed;
   try {
@@ -78,6 +87,47 @@ function assembleSkill(staged, declaration, tool, config, temporary) {
   ], staged);
 }
 
+// The compiler finds the source dependencies through links. A dependency the package bundles is shipped, so it is copied
+// into the staged package as regular files: a link would put its files outside the package, where Pick refuses them.
+// The copy keeps the boundary of every other build input: a name that leaves node_modules, a bundled dependency that is a
+// link and a link inside it are refused, so nothing from outside the package can enter through a bundled library.
+const NPM_NAME = /^(@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
+
+function bundledNames(source) {
+  const bundled = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')).bundleDependencies;
+  if (bundled === undefined) return [];
+  if (!Array.isArray(bundled) || bundled.some(name => typeof name !== 'string' || !NPM_NAME.test(name))) {
+    throw new Error('Declare bundleDependencies as package names');
+  }
+  return bundled;
+}
+
+function stageDependencies(from, to, bundled) {
+  if (bundled.length === 0) return symlinkSync(from, to, 'junction');
+  // Where something is bundled, the directories that lead to it are checked like the bundled files: a link in the path
+  // would put the library, and whatever the link points to, outside the package.
+  const regularDirectory = (path, what) => {
+    if (!lstatSync(path).isDirectory()) throw new Error(`A bundled dependency must be reached through regular directories: ${what}`);
+  };
+  regularDirectory(from, 'node_modules');
+  mkdirSync(to);
+  for (const entry of readdirSync(from)) {
+    const scoped = entry.startsWith('@');
+    if (scoped && bundled.some(name => name.startsWith(`${entry}/`))) regularDirectory(join(from, entry), entry);
+    const members = scoped ? readdirSync(join(from, entry)).map(member => `${entry}/${member}`) : [entry];
+    if (scoped) mkdirSync(join(to, entry));
+    for (const name of members) {
+      if (!bundled.includes(name)) { symlinkSync(join(from, name), join(to, name), 'junction'); continue; }
+      const copy = (path) => {
+        if (lstatSync(path).isSymbolicLink()) throw new Error(`A bundled dependency must be regular files or directories: ${name}`);
+        return true;
+      };
+      copy(join(from, name));
+      cpSync(join(from, name), join(to, name), { recursive: true, filter: copy });
+    }
+  }
+}
+
 export function prepareBuild(directory, declaration, toolchain) {
   const source = realpathSync(directory);
   const { language, project, output } = declaration ?? {};
@@ -105,7 +155,7 @@ export function prepareBuild(directory, declaration, toolchain) {
       },
     });
     const dependencies = join(source, 'node_modules');
-    if (existsSync(dependencies)) symlinkSync(dependencies, join(staged, 'node_modules'), 'junction');
+    if (existsSync(dependencies)) stageDependencies(dependencies, join(staged, 'node_modules'), bundledNames(source));
     const config = pathIn(staged, project);
     const emitted = join(temporary, 'emitted');
     if (runCompiler(tool.executable, ['--version'], staged) !== `Version ${tool.version}`) {
