@@ -3,7 +3,7 @@
 // In the working tree of <repo> (the head), every element outside engineering/.kaal/15-defects/ that differs from <base-sha> is restored to its base version (an element the base lacks is removed);
 // the Defect folders stay as they are on the head. Only the Defect(s) this pull request brings count (CHG7 amendment 3: a Defect folder with a record and a file that differs from the base); a previously closed Defect is ignored.
 // Prints {defects: [<folder>], cases: [{guid, path, sha256}]}: the selected Defect folders and their verifying Cases (`verifies: [<Defect guid>]`, anywhere in the tree) before and after the restore.
-// Exit 0 only if every Case is present and byte-identical in both states; otherwise 1 (a Case that differs between the two observations proves nothing); 3 error. Nothing is read from Git history: only contents.
+// Exit 0 only if every Case sits directly in a selected Defect folder (the one place hotfix-verify judges) and is present and byte-identical in both states; otherwise 1 (a Case that differs between the two observations proves nothing); 3 error. Nothing is read from Git history: only contents.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,6 +32,8 @@ try {
   }
   const after = snapshot(defects);
   const bad = [];
+  // One discovery boundary (CHG7 amendment 4): hotfix-verify judges only the Case files directly in a selected Defect folder, so a verifying Case anywhere else would be observed but never judged.
+  for (const c of before.values()) if (!defects.includes(dirname(c.path))) bad.push(`${c.guid}: ${c.path} verifies the Defect but is not directly in its Defect folder, so it would be observed and never judged`);
   for (const [g, c] of before) if (after.get(g)?.sha256 !== c.sha256) bad.push(`${g}: ${c.path} differs between the fix-less state and the head, or is missing`);
   console.log(JSON.stringify({ defects, cases: [...before.values()] }));
   for (const m of bad) console.error(m);
