@@ -8,6 +8,6 @@ targets: [7b3dfec1-4e9a-4db1-b0d8-07dc09d3e3e3]
 
 **Targets:** REQ1
 
-**Current (main):** CONTROLS has no hotfix admission or exit check; Engineering's interim `hotfix-verify.mjs` judges the exit only, and not that the head list dropped the Case.
+**Current (main):** CONTROLS has no hotfix admission or exit check; Engineering's interim `hotfix-verify.mjs` judges the exit only,.
 
-**Target:** Admission, PASS: the report is valid and complete, the known-red list at the head names at least one Case, and every listed Case is RED and executed. The Defect is shown, so a hotfix may enter.
+**Target:** Admission, PASS: the report is valid and complete, the rule names at least one Case, and every Case the rule names is RED and executed. The Defect is shown, so a hotfix may enter.

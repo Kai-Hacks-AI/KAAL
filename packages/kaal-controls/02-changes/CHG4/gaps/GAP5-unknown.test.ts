@@ -14,13 +14,13 @@ test('GAP5 is closed', async () => {
     ['admission: Case missing', world({ stage: 'admission', defectCase: null })],
     ['admission: Case UNKNOWN', world({ stage: 'admission', defectCase: 'UNKNOWN' })],
     ['admission: foreign report', world({ stage: 'admission', schema: 'x/y@1' })],
-    ['admission: unreadable list', world({ stage: 'admission', headList: 'unreadable' })],
+    ['admission: invalid case list', world({ stage: 'admission', headList: 'unreadable' })],
     ['exit: incomplete run', world({ stage: 'exit', complete: false })],
     ['exit: Case missing', world({ stage: 'exit', defectCase: null })],
     ['exit: Case UNKNOWN', world({ stage: 'exit', defectCase: 'UNKNOWN' })],
-    ['admission: no Defect (empty list)', world({ stage: 'admission', headList: 'empty' })],
-    ['exit: no Defect (empty list)', world({ stage: 'exit', headList: 'empty' })],
-    ['exit: unreadable head list', world({ stage: 'exit', headList: 'unreadable' })],
+    ['admission: no Case named (empty list)', world({ stage: 'admission', headList: 'empty' })],
+    ['exit: no Case named (empty list)', world({ stage: 'exit', headList: 'empty' })],
+    ['exit: invalid case list', world({ stage: 'exit', headList: 'unreadable' })],
     ['a stage the check does not know', world({ stage: 'later' })],
   ];
   for (const [name, w] of cases) {

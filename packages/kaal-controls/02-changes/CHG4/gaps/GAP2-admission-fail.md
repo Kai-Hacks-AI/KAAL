@@ -8,6 +8,6 @@ targets: [150317e1-e3dd-4f3b-af2d-d635ce8e2838]
 
 **Targets:** REQ2
 
-**Current (main):** CONTROLS has no hotfix admission or exit check; Engineering's interim `hotfix-verify.mjs` judges the exit only, and not that the head list dropped the Case.
+**Current (main):** CONTROLS has no hotfix admission or exit check; Engineering's interim `hotfix-verify.mjs` judges the exit only,.
 
-**Target:** Admission, FAIL: a listed Case that is GREEN and executed fails (finding `not-red`: no Defect is shown). A failure established by itself is not masked by an unrelated UNKNOWN Case or an incomplete run.
+**Target:** Admission, FAIL: a Case the rule names that is GREEN and executed fails (finding `not-red`: no Defect is shown). A failure established by itself is not masked by an unrelated UNKNOWN Case or an incomplete run.

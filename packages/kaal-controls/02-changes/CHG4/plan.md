@@ -2,22 +2,22 @@
 
 ## Why
 
-A hotfix closes one Defect on main and travels alone. Two moments need a judgement: admission (the Defect is really shown) and exit (the Defect is really closed). Engineering's interim `hotfix-verify.mjs` judges the exit only and does not check that the Case left the known-red list. TESTS observes, DETECTS records the Defect and its known-red list, CONTROLS checks. Priority from the hotfix journey (coordinator relay, 6 Dec).
+A hotfix closes one Defect on main and travels alone. Two moments need a judgement: admission (the Defect is really shown) and exit (the Defect is really closed). Engineering's interim `hotfix-verify.mjs` judges the exit only and does not check that the Case left the known-red list. TESTS observes, CONTROLS checks; the consumer names the Defect's verifying Cases. Priority from the hotfix journey (coordinator relay, 6 Dec).
 
 ## What
 
 One more rule kind for `kaal-controls check <rule> <report>` (CHG1):
 
 ```json
-{ "schema": "kaal-controls/hotfix@1", "stage": "admission", "knownRed": "known-red.json" }
-{ "schema": "kaal-controls/hotfix@1", "stage": "exit", "knownRed": "known-red.json" }
+{ "schema": "kaal-controls/hotfix@1", "stage": "admission", "cases": ["<guid>"] }
+{ "schema": "kaal-controls/hotfix@1", "stage": "exit", "cases": ["<guid>"] }
 ```
 
-Paths are relative to the rule file. `known-red.json` is `{ "defect": "<guid>", "cases": ["<guid>"] }` (the Defect record). Defect, Case and fix travel in one pull request (#4176), so the record is in the head and in the fix-less state alike: the check assumes no list at the original base and needs no base list. The report is the TESTS Observer report (`kaal-tests/observer@1`).
+The report is the TESTS Observer report (`kaal-tests/observer@1`). `cases` are the guids of the Cases that verify the Defect. The consumer identifies them (Engineering discovers them through `verifies`, #4176) and names the same Cases at both stages. CONTROLS reads no Defect record and no known-red file: it judges the named Cases against the consumer-defined stage criteria (D6). Whether a record's list is empty or full on a given head is the consumer's business, not the check's. The report is built by the consumer for the state of its stage.
 
-1. **Admission.** The report covers the fix-less state of the hotfix pull request (Engineering builds it from content, `hotfix-fixless.mjs`, see #4176). PASS: valid, complete report, the list names at least one Case, every listed Case is RED and executed. FAIL: a listed Case that is GREEN (`not-red`): no Defect is shown.
-2. **Exit.** The report covers the head. PASS: valid, complete report, every listed Case is GREEN and executed. FAIL: a listed Case that is RED (`still-red`).
-3. **UNKNOWN**, never PASS: an incomplete or foreign report, a listed Case missing or UNKNOWN, an unreadable list, an empty list (no Defect: a flow-down or an unrelated change is not judged here), an unknown stage. A failure established by itself (a Case reported RED or GREEN against the stage, and executed) is FAIL whatever else is UNKNOWN.
+1. **Admission.** The report covers the fix-less state of the hotfix pull request (Engineering builds it from content, `hotfix-fixless.mjs`, see #4176). PASS: valid, complete report, the rule names at least one Case, every named Case is RED and executed. FAIL: a named Case that is GREEN (`not-red`): no Defect is shown.
+2. **Exit.** The report covers the head. PASS: valid, complete report, every named Case is GREEN and executed. FAIL: a named Case that is RED (`still-red`).
+3. **UNKNOWN**, never PASS: an incomplete or foreign report, a named Case missing or UNKNOWN, a rule whose `cases` is no list, an empty list (no Case named: a flow-down or an unrelated change is not judged here), an unknown stage. A failure established by itself (a Case reported RED or GREEN against the stage, and executed) is FAIL whatever else is UNKNOWN.
 4. **Result.** SHARES `kaal-shares/result@1`, restated nowhere; stage, Cases and findings in the opaque `detail`.
 
 The check judges one Defect from the files it is given. It does not tell a flow-down of main from a hotfix: the consumer does that before it runs the check. Scope judgement (the diff against the declared set) belongs to CONTROLS, GUARDS protects and Engineering composes; it is a later increment of this capability and not part of CHG4.
@@ -44,4 +44,4 @@ BLK1 SHARES result contract, the only block. CONTROLS judges supplied evidence a
 
 ## Out of scope
 
-Implementation, the CI wiring, scope judgement of the diff (a later increment), the Defect record format, and any change in other packages' folders.
+Implementation, the CI wiring, scope judgement of the diff (a later increment), the format of any Defect record, and any change in other packages' folders.
