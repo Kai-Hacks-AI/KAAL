@@ -1,5 +1,5 @@
 {
-  "name": "publishing: immutability",
+  "name": "50 - publishing",
   "target": "tag",
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["refs/tags/@kaihacksai/kaal-*@*"], "exclude": [] } },
