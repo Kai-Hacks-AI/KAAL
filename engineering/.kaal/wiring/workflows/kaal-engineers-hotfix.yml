@@ -1,0 +1,62 @@
+name: KAAL engineers
+# engineering/CHG7: the interim judgement of a hotfix, executed by Engineering's own scripts, so named for Engineering (`compose hotfix`). It judges the Observer reports that `verify hotfix`
+# (workflow `KAAL tests`, kaal-tests-hotfix.yml) publishes for the same commit: the Defect's Cases RED on the fix-less state and GREEN on the head, the same Case in both (hotfix-fixless.mjs).
+# A flow-down of main names no Defect and passes (hotfix-entry.mjs, by content). A missing observation, a missing artifact or a timeout is UNKNOWN and fails: never skipped-green.
+# It waits for the observing run of the same head, because required checks of one commit run side by side. CONTROLS' `check hotfix` replaces this job later, by an amendment.
+# No token beyond contents and actions: read, no secret, no pull_request_target. Required only by the `00 - hotfixing` ruleset, once that is uploaded (Owner's go).
+on:
+  pull_request:
+    branches: [hotfixing]
+  merge_group:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compose-hotfix:
+    name: compose hotfix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Tell the entry kind by content
+        id: entry
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          code=0
+          node engineering/.kaal/ci/hotfix-entry.mjs . "$BASE_SHA" origin/main > "$RUNNER_TEMP/entry.json" || code=$?
+          cat "$RUNNER_TEMP/entry.json"
+          [ "$code" -le 2 ] || exit "$code"
+          echo "kind=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).kind)' "$RUNNER_TEMP/entry.json")" >> "$GITHUB_OUTPUT"
+      - name: Fetch the Observer reports of this head
+        if: steps.entry.outputs.kind != 'flow-down'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for i in $(seq 1 60); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&per_page=100" --jq '[.workflow_runs[] | select(.path==".github/workflows/kaal-tests-hotfix.yml")] | sort_by(.created_at) | last | select(. != null) | "\(.id) \(.status) \(.conclusion)"' || true)
+            echo "attempt $i: ${run:-no observing run yet}"
+            case "$run" in *" completed "*) break;; esac
+            sleep 30
+          done
+          id=${run%% *}
+          [ -n "$id" ] && gh run download "$id" --repo "$GITHUB_REPOSITORY" --name hotfix-reports --dir "$RUNNER_TEMP/reports" || { echo "no Observer reports for $sha (UNKNOWN)"; exit 2; }
+      - name: Judge the Defect's Cases, RED without the fix and GREEN with it
+        if: steps.entry.outputs.kind != 'flow-down'
+        run: |
+          fail=0; seen=0
+          for f in engineering/.kaal/15-defects/*/; do
+            [ -n "$(ls "$f"*.md 2>/dev/null)" ] || continue
+            seen=$((seen+1))
+            node engineering/.kaal/ci/hotfix-verify.mjs "$f" "$RUNNER_TEMP/reports/fixless" --expect red || fail=1
+            node engineering/.kaal/ci/hotfix-verify.mjs "$f" "$RUNNER_TEMP/reports/head" || fail=1
+          done
+          [ "$seen" -gt 0 ] || { echo "a hotfix admission without a Defect record (UNKNOWN)"; exit 2; }
+          exit $fail
