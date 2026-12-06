@@ -19,8 +19,17 @@ test("GAP1: workflow names are 'KAAL <family>', job names start with the family'
     const wf = /^name:\s*(.+?)\s*$/m.exec(text)?.[1] ?? '';
     const m = /^KAAL (tests|controls|guards|engineers|reviews)$/.exec(wf);
     assert.ok(m, `${f}: workflow name "${wf}" is not one of KAAL tests, controls, guards, engineers, reviews`);
-    const names = [...text.matchAll(/^ {4}name:\s*(.+?)\s*$/gm)].map((x) => x[1]);
-    assert.ok(names.length > 0, `${f}: no job has an explicit name`);
+    // Every job under `jobs:` (a key at two spaces) must carry its own explicit `name:` at four spaces; a workflow with named and unnamed jobs fails.
+    const after = text.split(/^jobs:\s*$/m)[1] ?? '';
+    const blocks = after.split(/^ {2}(?=[A-Za-z0-9_-]+:\s*$)/m).slice(1);
+    assert.ok(blocks.length > 0, `${f}: no job found under jobs:`);
+    const names: string[] = [];
+    for (const b of blocks) {
+      const key = /^([A-Za-z0-9_-]+):/.exec(b)?.[1] ?? '?';
+      const n = /^ {4}name:\s*(.+?)\s*$/m.exec(b)?.[1];
+      assert.ok(n, `${f}: job "${key}" has no explicit name`);
+      names.push(n);
+    }
     for (const n of names) {
       assert.match(n, new RegExp(`^${verb[m[1]]} \\S`), `${f}: job "${n}" does not start with "${verb[m[1]]} <name>"`);
       assert.ok(!/KAAL| - /.test(n), `${f}: job "${n}" carries KAAL or " - "`);
