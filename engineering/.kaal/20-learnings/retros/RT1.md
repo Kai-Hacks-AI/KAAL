@@ -9,6 +9,8 @@ guid: c956686e-0dff-43be-94fe-19157ca515bc
 
 **Where it is caught (lane, family).** Station **10 integrating**, family **KAAL tests**: the PR check installs each package's own locked dependencies, and a package whose install failed is UNKNOWN. The judging step (`tests-gate.mjs`, family **KAAL controls**) fails UNKNOWN and ignores any report beside an install failure. The same rule holds at **20 testing** (all packages) when that check exists.
 
+**Owner.** Engineering owns verification prerequisites and orchestration (install, ordering, what a failed prerequisite means for the verdict); the package owns what its Cases say. Continue CHG5.
+
 **Cases.** TC10 (installs before verify), TC12 (negative: failed install is UNKNOWN, other packages stay judged).
 
 **Open.** Cases that stay UNKNOWN because a supplier's Observer report is not passed in (PACKAGES TC18, TC26) are a composition gap, not an install gap; its own Change.

@@ -9,6 +9,6 @@ guid: e57aacd6-227e-4873-8e3c-bff67a0789c2
 
 **Why it repeats.** The Cases used a library of plain files. A build that follows a link can pull content from outside the package into a tarball.
 
-**Where it is caught (lane, family).**
-- Station **10 integrating**, family **KAAL tests**: a negative Case (owner PACKAGES) with a bundled-library fixture that holds a link: nothing from outside the package root reaches the staged output, and an escaping link is refused, never followed.
-- Station **20 testing**, family **KAAL controls**: judge the packed file list of every package for entries that come neither from the package nor from its declared bundled dependencies.
+**Owner.** PACKAGES owns its generic package boundary and the Cases that prove it (negative Case: a link in a bundled library never reaches outside the package root; an escaping link is refused). Continue CHG14.
+
+**Where it is caught (lane, family).** Station **10 integrating** and, for every package, station **20 testing**, family **KAAL tests**: Engineering applies the package's own Cases through \`kaal-tests verify\`. Engineering adds no second boundary check of its own.
