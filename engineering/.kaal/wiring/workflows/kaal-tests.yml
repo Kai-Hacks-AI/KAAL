@@ -33,7 +33,11 @@ jobs:
             [ -n "$pkg" ] || continue
             # engineering/CHG5: a package is verified with its own locked dependencies; a failed install is the runner's, not the package's verdict.
             if [ -f "packages/$pkg/package-lock.json" ]; then
-              npm ci --ignore-scripts --prefix "packages/$pkg" || echo "::error::npm ci failed for packages/$pkg: dependency installation, not a product verification"
+              if ! npm ci --ignore-scripts --prefix "packages/$pkg"; then
+                echo "::error::npm ci failed for packages/$pkg: the package stays UNKNOWN, no verdict is drawn from a failed installation"
+                echo "npm ci failed" > "$RUNNER_TEMP/reports/$pkg.install-failed"
+                continue
+              fi
             fi
             node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify "packages/$pkg" > "$RUNNER_TEMP/reports/$pkg.json" || true
           done < "$RUNNER_TEMP/affected.txt"
