@@ -16,6 +16,8 @@ Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, a
 
 - CHG2: the `kaal-shares` Agent Skill beside the library, with its eval definition and one recorded agent rehearsal (`20-learnings/rehearsals/RH1`), all four outcomes observed on the revised Skill.
 
+- CHG3: the external eval of SHARES and of how other packages use it: definition `evals/external.json` in the Skill, run spec `20-learnings/rehearsals/RH2/run-spec.json` with an allow-list of packed tarballs, commissioned externally. Findings are a signal, not a gate. RH1 re-recorded (261205-02) for the changed Skill digest.
+
 ## Outstanding (not part of rc.0)
 
 - Further shared conventions (for example diagnostics codes) only when two capabilities need them.
