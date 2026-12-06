@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+The REVIEWS collector `kaal/engineering/kaal-reviews-rc0` (held draft promotion #3844, released by the Owner) is behind main (bc4e7225) after the PACKAGES CHG14 promotion #4143. This replaces the unapproved SYNC #4142, which was closed unmerged because main moved while it was waiting (no duplicate). Pure merge of main into the collector tip (e6a73839); conflict-free, first parent is the collector tip, no hand resolution. The diff against main is confined to `packages/kaal-reviews` and has no `.github`. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

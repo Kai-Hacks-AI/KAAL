@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+The PACKAGES CHG14 collector `kaal/engineering/kaal-packages-chg14` is behind main (267e82ba) after the CHG13 promotion #4136. The collector tip moved to f47cd259 (DO #4127) while my first SYNC #4138 was open, so #4138 was closed unmerged and replaced by this one on the new tip. Pure merge of main into the collector tip; conflict-free, first parent is the collector tip, no hand resolution. The diff against main is confined to CHG14 (PLAN, GAP1 Case, build script) and has no `.github`. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

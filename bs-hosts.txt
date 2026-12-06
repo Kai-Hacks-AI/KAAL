@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+The HOSTS collector `kaal/hosts/github-app` (head d1857ed1) is behind main (94a931b8, SHARES CHG1 promoted). HOSTS CHG4 DO #4038 cannot resolve `kaal-shares` in CI until main is in the collector. This is a freshness SYNC to a collector, not a promotion. Pure merge of main into the collector tip; conflict-free, first parent is the collector tip, no hand resolution. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

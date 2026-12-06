@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+SYNC needed to promote the CHANGES collector (`kaal/engineering/kaal-changes-rc0`, promotion #3823). The collector is 2 commits behind main and does not contain main's tip (1b83c731), so the freshness check (CTL37) and Promotion Source head evidence fail on #3823. Merge of main into the collector is textually clean and the head is a pure merge. Land it with a merge commit.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg
