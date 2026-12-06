@@ -11,7 +11,7 @@ import { fixture, library, run, shipped } from './support.ts';
 test('REQ4: declared elements', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const rec = (d: string) => '---\nid: BUG1\nguid: 6c1f6f0e-1111-4111-8111-111111111111\ndeclares: [' + d + ']\n---\n';
-  assert.ok(s.readDefect(rec('packages/kaal-hosting/package.json, package-lock.json, packages/kaal-hosting/t/T174.test.mjs')));
+  const rec = (d: string) => '---\nid: BUG1\nguid: 6c1f6f0e-1111-4111-8111-111111111111\ndeclares: [' + d + ']\nside: content\n---\n';
+  assert.ok(s.readDefect(rec('packages/kaal-hosting/package.json#dependencies.cross-spawn, package-lock.json, packages/kaal-hosting/t/T174.test.mjs')));
   for (const bad of ['packages/*/package.json', '/etc/passwd', '../outside.json']) assert.equal(s.readDefect(rec(bad)), undefined, bad);
 });

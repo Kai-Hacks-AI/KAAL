@@ -11,8 +11,11 @@ import { fixture, library, run, shipped } from './support.ts';
 test('REQ1: record format', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
-  const text = '---\nid: BUG1\nguid: 6c1f6f0e-1111-4111-8111-111111111111\ndeclares: [package-lock.json]\n---\n# x\n';
+  const text = '---\nid: BUG1\nguid: 6c1f6f0e-1111-4111-8111-111111111111\ndeclares: [package-lock.json]\nside: content\n---\n# x\n';
   assert.deepEqual(s.readDefect(text)?.declares, ['package-lock.json']);
+  assert.equal(s.readDefect(text)?.side, 'content');
   assert.equal(s.readDefect(text.replace('BUG1', 'X1')), undefined);
+  assert.equal(s.readDefect(text.replace('side: content', 'side: both')), undefined);
+  assert.equal(s.readDefect(text.replace('side: content\n', '')), undefined);
   assert.equal(s.readDefect(text.replace('declares: [package-lock.json]', 'status: open')), undefined);
 });

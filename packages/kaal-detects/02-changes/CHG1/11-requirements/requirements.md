@@ -7,4 +7,5 @@
 - [REQ5](REQ5.md) - list command
 - [REQ6](REQ6.md) - hotfix concept
 - [REQ7](REQ7.md) - independence
+- [REQ8](REQ8.md) - Skill
 - [NFR1](NFR1.md) - deterministic output
