@@ -2,6 +2,7 @@
 //   node tests-gate.mjs <affected-file> <reports-dir>
 // <affected-file>: one package name per line. <reports-dir>: <package>.json, a kaal-tests/observer@1 report each.
 // Exit 0 only when every affected package has a report that is complete and non-empty, with every execution `succeeded` and every outcome GREEN.
+// A package whose dependency installation failed has a `<package>.install-failed` marker: UNKNOWN, any report beside it is ignored (engineering/CHG5 GAP2).
 // Anything else (RED, UNKNOWN, empty, incomplete, failed, missing or unreadable report) exits 1 with the reasons. UNKNOWN is never a pass.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,6 +12,7 @@ if (!affectedFile || !dir) { console.error('usage: tests-gate.mjs <affected-file
 const affected = readFileSync(affectedFile, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);
 const problems = [];
 for (const pkg of affected) {
+  if (existsSync(join(dir, `${pkg}.install-failed`))) { problems.push(`${pkg}: dependency installation failed, no verdict (UNKNOWN)`); continue; }
   const p = join(dir, `${pkg}.json`);
   if (!existsSync(p)) { problems.push(`${pkg}: no report (UNKNOWN)`); continue; }
   let r;
