@@ -1,5 +1,6 @@
 name: KAAL tests - hotfix
 # engineering/CHG7: the isolated test of a hotfix. It observes only the Defect's own Cases (its known-red list) by guid through TESTS and judges them with hotfix-verify.mjs.
+# A flow-down of main (every differing element equals main's version, told by content in hotfix-entry.mjs) names no Defect and passes; any other entry is a hotfix admission and needs its Defect's Cases GREEN.
 # The scope judgement (only declared elements differ) is not here: it is KAAL controls - hotfix, which CONTROLS supplies later; until then the pull request review holds it.
 # No token beyond contents: read, no secret, no pull_request_target. Required only by the `00 - hotfixing` ruleset, once that is uploaded (Owner's go).
 on:
@@ -21,15 +22,27 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - name: Tell the entry kind by content
+        id: entry
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          code=0
+          node engineering/.kaal/ci/hotfix-entry.mjs . "$BASE_SHA" origin/main > "$RUNNER_TEMP/entry.json" || code=$?
+          cat "$RUNNER_TEMP/entry.json"
+          [ "$code" -le 2 ] || exit "$code"
+          echo "kind=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).kind)' "$RUNNER_TEMP/entry.json")" >> "$GITHUB_OUTPUT"
       - name: Observe the Defect's Cases
+        if: steps.entry.outputs.kind != 'flow-down'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           mkdir -p "$RUNNER_TEMP/reports"
-          # No Defect gives an empty list, which is UNKNOWN: a flow-down of main is admitted by the later entry guard, not by this check.
           node engineering/.kaal/ci/hotfix-cases.mjs . "$BASE_SHA" > "$RUNNER_TEMP/known-red.json"
           for guid in $(node -e 'for (const g of JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).cases) console.log(g)' "$RUNNER_TEMP/known-red.json"); do
             node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs observe "$guid" > "$RUNNER_TEMP/reports/$guid.json" || true
           done
       - name: Gate on the reports
+        if: steps.entry.outputs.kind != 'flow-down'
         run: node engineering/.kaal/ci/hotfix-verify.mjs "$RUNNER_TEMP/known-red.json" "$RUNNER_TEMP/reports"

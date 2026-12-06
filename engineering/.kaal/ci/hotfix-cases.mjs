@@ -2,7 +2,7 @@
 //   node hotfix-cases.mjs <repo> [<base-sha>]
 // Prints {defect, cases} for the union of every 15-defects/*/known-red.json in the head state and, when <base-sha> is given, in the base state.
 // The base list matters: a fix removes its known-red entry, and its Cases must then be observed GREEN on the head. No Defect anywhere gives an empty list, which hotfix-verify.mjs
-// reads as UNKNOWN: a flow-down of main is told apart by its content by the later entry guard, not here.
+// reads as UNKNOWN; a flow-down of main, which names no Defect, is told apart earlier by hotfix-entry.mjs.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
