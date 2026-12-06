@@ -33,15 +33,19 @@ function verdict(dir: string, cases: Record<string, string>) {
   return spawnSync('node', [cli, 'verdict', dir, report], { encoding: 'utf8' });
 }
 
-test('TC1: only GREEN blocks close a Release; UNKNOWN and no blocks leave it open', () => {
+test('TC1: only GREEN blocks make a Release ready; RED, UNKNOWN and no blocks leave it not ready', () => {
   const both: [string, string][] = [[GREEN_BLOCK, CASE_1], [OTHER_BLOCK, CASE_2]];
-  const closed = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'GREEN' });
-  assert.equal(closed.status, 0, closed.stderr);
-  assert.equal(JSON.parse(closed.stdout).closed, true);
-  const open = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'UNKNOWN' });
-  assert.equal(open.status, 2, open.stderr);
-  assert.equal(JSON.parse(open.stdout).closed, false);
+  const red = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'RED' });
+  assert.equal(red.status, 1, red.stderr);
+  assert.equal(JSON.parse(red.stdout).ready, false);
+  assert.match(red.stdout, new RegExp(OTHER_BLOCK), 'the RED block is named');
+  const ready = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'GREEN' });
+  assert.equal(ready.status, 0, ready.stderr);
+  assert.equal(JSON.parse(ready.stdout).ready, true);
+  const unknown = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'UNKNOWN' });
+  assert.equal(unknown.status, 2, unknown.stderr);
+  assert.equal(JSON.parse(unknown.stdout).ready, false);
   const empty = verdict(plan([]), {});
   assert.equal(empty.status, 2, empty.stderr);
-  assert.equal(JSON.parse(empty.stdout).closed, false);
+  assert.equal(JSON.parse(empty.stdout).ready, false);
 });
