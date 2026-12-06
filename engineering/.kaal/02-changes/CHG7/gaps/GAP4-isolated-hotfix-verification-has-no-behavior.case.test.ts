@@ -4,7 +4,7 @@ guid: cfb76dd1-aac9-44e5-9f3b-cc38b3d10b88
 verifies: [76e071d5-d5a9-4885-a4c8-8e0bbf86965c]
 ---*/
 // Change Case of CHG7: it dies with the Change. It runs the verification's public command on its own fixtures and reads exit code and output only.
-// The command: node hotfix-verify.mjs <known-red.json> <reports-dir>. known-red.json is {defect, cases: [guid]}; reports-dir holds <guid>.json, a kaal-tests/observer@1 report per Case.
+// The command: node hotfix-verify.mjs <defect-folder> <reports-dir>. The Defect's Cases are found as DETECTS defines them: `verifies: [<Defect guid>]` in the Case files of the folder; the known-red list (empty on the head) is not read. reports-dir holds <guid>.json, a kaal-tests/observer@1 report per Case.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,9 +18,11 @@ const rep = (guid: string, state: string, exec = 'succeeded', complete = true) =
 function run(cases: string[], reports: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), 'kaal-hotfix-'));
   try {
-    writeFileSync(join(dir, 'known-red.json'), JSON.stringify({ defect: 'BUG0', cases }));
+    writeFileSync(join(dir, 'known-red.json'), JSON.stringify({ defect: 'BUG0', cases: [] }));
+    writeFileSync(join(dir, 'BUG0-x.md'), '---\nid: BUG0\nguid: defect-guid\n---\n');
+    for (const c of cases) writeFileSync(join(dir, `BUG0-${c}.case.test.ts`), `/*---\nid: TC0\nguid: ${c}\nverifies: [defect-guid]\n---*/\n`);
     for (const [g, body] of Object.entries(reports)) writeFileSync(join(dir, `${g}.json`), body);
-    return spawnSync(process.execPath, [cmd.pathname, join(dir, 'known-red.json'), dir], { encoding: 'utf8' });
+    return spawnSync(process.execPath, [cmd.pathname, dir, dir], { encoding: 'utf8' });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
