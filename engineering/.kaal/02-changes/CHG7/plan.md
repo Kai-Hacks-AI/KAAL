@@ -53,13 +53,17 @@ The fix-less step and the judgement look at the Defect(s) that this pull request
 
 The residual wording in `config/hotfixing-entries.json` that named the known-red list as the selector is corrected in the DO: the Defect's Cases are found by `verifies`, and the known-red list is empty on the head. Live cross-workflow evidence of the hand-off between `verify hotfix` and `compose hotfix` remains owed before the ruleset is activated. No WIRE is authorized by this amendment.
 
+## Amendment 4 (CPO, on #4157): one discovery boundary for observation and judgement
+
+The Cases that are observed are exactly the Cases that are judged. The verifying Cases of the current Defect sit directly in its Defect folder (`15-defects/BUG<n>/`), beside the record, as Amendment 2 says; `hotfix-verify.mjs` judges the Case files directly in that folder. `hotfix-fixless.mjs` finds verifying Cases anywhere in the tree (so that a Case outside the folder is seen, not missed); a Case that verifies the current Defect but sits anywhere other than directly in its Defect folder fails the fix-less step (exit 1, naming the Case), whether or not the fix changed it, so no observed Case can escape judgement. [TC19](gaps/GAP5-hotfix-fix-less-state.case.test.ts) gains a regression for it: a Case outside the folder that verifies the Defect and is identical in both states still fails. No WIRE is authorized by this amendment.
+
 ## Because
 
 A required check that cannot report in the queue would hold the first entry forever; a ruleset naming a context nobody produces is the same fault. A hotfix has to be fast, so it is tested on itself and its boundary, not on every touched package. Engineering owns the ruleset specifics and their wiring; the concept and the entry guard itself (`check hotfix` (workflow `KAAL controls`): one Defect, its Case RED to GREEN, only declared elements differ) is a later Change, and until it exists the pull request review is the guard.
 
 ## Cases
 
-[TC13](gaps/GAP1-no-hotfixing-ruleset-source.case.test.ts) verifies [GAP1](gaps/GAP1-no-hotfixing-ruleset-source.md); [TC14](gaps/GAP2-required-check-cannot-report-in-the-queue.case.test.ts) verifies [GAP2](gaps/GAP2-required-check-cannot-report-in-the-queue.md). TC13 to TC16, TC18 and TC19 are RED today (TC19 also covers amendment 3).
+[TC13](gaps/GAP1-no-hotfixing-ruleset-source.case.test.ts) verifies [GAP1](gaps/GAP1-no-hotfixing-ruleset-source.md); [TC14](gaps/GAP2-required-check-cannot-report-in-the-queue.case.test.ts) verifies [GAP2](gaps/GAP2-required-check-cannot-report-in-the-queue.md). TC13 to TC16, TC18 and TC19 are RED today (TC19 also covers amendments 3 and 4).
 
 ## Out of scope
 
