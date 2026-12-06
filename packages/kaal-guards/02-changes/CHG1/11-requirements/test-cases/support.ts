@@ -16,9 +16,9 @@ export function bin(): string | undefined {
 
 // Placeholder shape, fixed by the DO inside the behavior the requirements state:
 // guards.json = { "points": [ { "id", "subject", "at", "active": true|false,
-//                 "checks": [ { "id", "kind": "tests" | "controls" | "custom", "ref" } ], "wiring": [ "<path>" ] } ] }
+//                 "checks": [ { "id", "kind": "tests" | "controls" | "custom", "ref" } ], "wiring": [ "<path>" ], "activation": [ "<path>" ], "demonstration": [ "<path>" ] } ] }
 // Every command prints one SHARES result as the last stdout line; its facts are in result.detail.
-export type Point = { id: string; subject: string; at: string; active?: boolean; checks?: { id: string; kind: string; ref: string }[]; wiring?: string[] };
+export type Point = { id: string; subject: string; at: string; active?: boolean; checks?: { id: string; kind: string; ref: string }[]; wiring?: string[]; activation?: string[]; demonstration?: string[] };
 export const point = (id: string, subject: string, at: string, checks: string[] = [], extra: Partial<Point> = {}): Point =>
   ({ id, subject, at, active: true, checks: checks.map((c) => ({ id: c, kind: 'custom', ref: `run-${c}` })), ...extra });
 export const declare = (...points: Point[]) => JSON.stringify({ points });

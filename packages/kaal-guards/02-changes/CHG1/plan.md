@@ -2,7 +2,7 @@
 
 ## Intent
 
-GUARDS makes protection discoverable: where a protection applies, what it protects, which checks it uses (tests, controls or custom checks) and whether it is active, and for any check, which protection points use it, answered from files without opening every workflow. See [INT1](10-intent/intent.md). GUARDS stands alone and reports facts; it never judges, never classifies controls (preventive, detective, corrective, directive belong to controls, not to GUARDS) and is never a mandatory intermediary. This is the GUARDS part of the first integrated assurance demonstration, the narrow BUG2 hotfix journey with Engineering as consumer (see #4152, section H).
+GUARDS makes protection discoverable: where a protection applies, what it protects, which checks it uses (tests, controls or custom checks) and whether it is declared, wired, active and demonstrated (four separate facts; active and demonstrated stay UNKNOWN without evidence), and for any check, which protection points use it, answered from files without opening every workflow. See [INT1](10-intent/intent.md). GUARDS stands alone and reports facts; it never judges, never classifies controls (preventive, detective, corrective, directive belong to controls, not to GUARDS) and is never a mandatory intermediary. This is the GUARDS part of the first integrated assurance demonstration, the narrow BUG2 hotfix journey with Engineering as consumer (see #4152, section H).
 
 ## Roles
 

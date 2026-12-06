@@ -1,8 +1,7 @@
----
-id: REQ4
+---id: REQ4
 guid: 1fd37fa5-176c-4b66-90b9-29829b6aa616
 ---
 
-Active is never established from a declaration alone. The register reports the declared state and, separately, the wiring references found in the files the consumer names (workflow or ruleset sources) for each point. A point is reported as active only when it is declared active and a wiring reference to it is found; declared active without a reference, a reference to an undeclared point, and wiring files that could not be read are each reported as facts, and what cannot be established from files, such as the live state on the platform, is UNKNOWN.
+Declared, wired, active and demonstrated are four separate facts per protection point, and none implies the next. **Declared**: the point is in `guards.json` and says whether it is meant to be active. **Wired**: a reference to the point is found in the wiring files the consumer names (workflow or ruleset sources); a declaration plus a source wiring reference establishes only this, never operational activation. **Active**: UNKNOWN unless the consumer names activation evidence for the point (a recorded platform state, for example) and that evidence is found and mentions the point. **Demonstrated**: UNKNOWN unless the consumer names demonstration evidence (a recorded run in which the protection took effect) and that evidence is found and mentions the point. The register reports the states as facts, never as a verdict, and never turns a missing or unreadable file into a positive state: declared without a wiring reference, a reference to an undeclared point and wiring or evidence files that could not be read are each reported as such, and the live state on the platform is UNKNOWN.
 
-**Verified by:** A fixture with declared and referenced, declared only, referenced only and an unreadable wiring file: each case is reported distinctly and only the first is active.
+**Verified by:** A fixture with declared and wired, declared only, wired only, an unreadable wiring file and a point with activation and demonstration evidence: the four states are reported separately, wired alone never yields active or demonstrated (both stay UNKNOWN), and only a point with found evidence reports active or demonstrated.
