@@ -2,7 +2,7 @@
 
 ## Why
 
-A hotfix closes one Defect on main and travels alone. Two moments need a judgement: admission (the Defect is really shown) and exit (the Defect is really closed). Engineering's interim `hotfix-verify.mjs` judges the exit only and does not check that the Case left the known-red list. TESTS observes, CONTROLS checks; the consumer names the Defect's verifying Cases. Priority from the hotfix journey (coordinator relay, 6 Dec).
+A hotfix closes one Defect on main and travels alone. Two moments need a judgement: admission (the Defect is really shown) and exit (the Defect is really closed). Engineering's interim `hotfix-verify.mjs` judges the exit only. TESTS observes, CONTROLS checks; the consumer names the Defect's verifying Cases. Priority from the hotfix journey (coordinator relay, 6 Dec).
 
 ## What
 
@@ -36,7 +36,7 @@ Ported: the Observer states and "UNKNOWN is never PASS" from `judgeRedRatchet`; 
 
 ## Blocks
 
-BLK1 SHARES result contract, the only block. CONTROLS judges supplied evidence against documented contracts (the Observer report `kaal-tests/observer@1` and the known-red file `{defect, cases}`) independently of who produces it: no need on TESTS, DETECTS or Engineering is declared. Engineering owns the composition (the reports per stage, the base list, the flow-down detection, the CI name `KAAL controls - hotfix`) and its own integration dependencies. The Change is blocked as a whole while the BLK1 Case is not GREEN.
+BLK1 SHARES result contract, the only block. CONTROLS judges supplied evidence against documented contracts (the Observer report `kaal-tests/observer@1` and the rule's named Cases) independently of who produces it: no need on TESTS, DETECTS or Engineering is declared. Engineering owns the composition (the reports per stage, the base list, the flow-down detection, the CI name `KAAL controls - hotfix`) and its own integration dependencies. The Change is blocked as a whole while the BLK1 Case is not GREEN.
 
 ## Requirements and Cases
 
