@@ -104,9 +104,16 @@ function bundledNames(source) {
 
 function stageDependencies(from, to, bundled) {
   if (bundled.length === 0) return symlinkSync(from, to, 'junction');
+  // Where something is bundled, the directories that lead to it are checked like the bundled files: a link in the path
+  // would put the library, and whatever the link points to, outside the package.
+  const regularDirectory = (path, what) => {
+    if (!lstatSync(path).isDirectory()) throw new Error(`A bundled dependency must be reached through regular directories: ${what}`);
+  };
+  regularDirectory(from, 'node_modules');
   mkdirSync(to);
   for (const entry of readdirSync(from)) {
     const scoped = entry.startsWith('@');
+    if (scoped && bundled.some(name => name.startsWith(`${entry}/`))) regularDirectory(join(from, entry), entry);
     const members = scoped ? readdirSync(join(from, entry)).map(member => `${entry}/${member}`) : [entry];
     if (scoped) mkdirSync(join(to, entry));
     for (const name of members) {

@@ -4,7 +4,7 @@ guid: 3c9d71a4-6f0e-4c52-b8a3-9e41d27c5a60
 verifies: [5b0f2f83-2c9f-4d8a-9ac6-1d0e7a3b9f41]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { install, json, npmRun, output, setup, target } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -69,6 +69,20 @@ test('TC31 verifies CHG14/GAP1: Pick still refuses links and names that would ca
   writeFileSync(join(real, 'index.js'), 'export default "outside";\n');
   symlinkSync(real, join(linkedLibrary, 'node_modules', '@kaihacksai', 'bundled-fixture'));
   rejected(linkedLibrary, /regular files or directories|not a regular file|bundled/i);
+
+  // A link above the library is as much a way out as one in it: the directories that lead to it must be regular too.
+  const linkedModules = bundling(work, 'linked-modules');
+  const moved = join(work, 'moved-modules');
+  renameSync(join(linkedModules, 'node_modules'), moved);
+  symlinkSync(moved, join(linkedModules, 'node_modules'));
+  rejected(linkedModules, /regular directories|regular files or directories|bundled/i);
+
+  const linkedScope = bundling(work, 'linked-scope');
+  const scope = join(linkedScope, 'node_modules', '@kaihacksai');
+  const movedScope = join(work, 'moved-scope');
+  renameSync(scope, movedScope);
+  symlinkSync(movedScope, scope);
+  rejected(linkedScope, /regular directories|regular files or directories|bundled/i);
 
   for (const name of ['../../outside', '/etc', '@kaihacksai/../../outside']) {
     const traversal = bundling(work, `traversal-${name.replace(/[^a-z]/g, '')}`);
