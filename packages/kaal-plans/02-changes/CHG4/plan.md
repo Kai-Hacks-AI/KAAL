@@ -19,6 +19,8 @@ Product blocks (needs of the PLANS source, observed at the source revision):
 - BLK4 Ship and Confirm work on main (TC11).
 - BLK5 Release tags are immutable (TC12).
 
+Package-specific product blocks, so generic release blocks cannot bypass them: BLK14 Skill built into the shipped result (TC21, observes the C1 Case TC6), BLK15 Skill deployed by the registry (TC22, observes C1 TC7), BLK16 Skill rehearsal recorded (TC23, no Case yet), BLK17 SHARES adoption by `kaal-plans ready` (TC24, no Case yet).
+
 Release blocks (this release's own run, from Pick to Confirm): BLK6 Pick (TC13), BLK7 Pack (TC14), BLK8 independent evaluation (TC15), BLK9 Owner authorization (TC16), BLK10 tag (TC17), BLK11 bind (TC18), BLK12 publication (TC19), BLK13 Confirm (TC20).
 
 ## Delivered scope and open Changes
@@ -35,4 +37,4 @@ The steps with no observable evidence (BLK6 to BLK13, and the unpinned supplier 
 
 ## Status
 
-Every block is open. The ACT closes this PLAN only when all thirteen blocks are GREEN, bound to this release's source revision and exact artifact.
+Every block is open. The ACT closes this PLAN only when all seventeen blocks are GREEN, bound to this release's source revision and exact artifact.
