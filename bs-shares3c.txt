@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+Main moved to 54027fb1 (the WIRE #4115, which retires the legacy three-OS Hosting, Acceptance and Guard jobs) while promotion #4121 (SHARES CHG3) was waiting, so the collector `kaal/engineering/kaal-shares-chg3` is behind again (CTL37). Pure merge of main into the collector tip; conflict-free, first parent is the collector tip, no hand resolution. The only net change is main's own `.github/workflows/ci.yml` from #4115, so the workflow blob is identical to main. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

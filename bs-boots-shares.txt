@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+The BOOTS CHG8 collector `kaal/engineering/kaal-boots-shares` (SHARES adoption, PLAN #4099) is behind main (3ecf708f). It predates the PACKAGES C12 Pick fix and the TESTS CHG7 promotion, so the BOOTS Cases cannot build there. Requested by the BOOTS thread. Pure merge of main into the collector tip; conflict-free, first parent is the collector tip, no `.github` in the diff, no hand resolution. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

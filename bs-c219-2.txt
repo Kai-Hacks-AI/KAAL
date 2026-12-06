@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+Final SYNC for the Hosting C219 promotion (`kaal/hosting/capability-type`, #3391). C304 (#3733) has merged and handover 7 names C219 as the next candidate. The collector now includes the approved DO amendment #3737 (f6a548e6, OS-need header), so the T1923 Engineering failure of the earlier SYNC #3734 is addressed. Merge of main was textually clean. Supersedes #3734.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

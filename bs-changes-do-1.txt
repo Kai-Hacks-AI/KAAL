@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+The CHANGES C1 DO base `kaal/engineering/kaal-changes-c1-do` (head 7f88ece5, carrying DO #3883) is 4 commits behind main (5ec6f20e, BOOTS promoted). The DO needs the PACKAGES C6 typings that reached main after the collector was cut. Pure merge of main into the collector tip; conflict-free, first parent is the collector tip, no hand resolution. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

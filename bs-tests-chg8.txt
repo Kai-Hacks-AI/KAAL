@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+The TESTS CHG8 collector `kaal/engineering/kaal-tests-chg8` (head ea83a44a, after the CHG8 ACT #4018) is behind main (9207bb41, PACKAGES C9 promoted). The freshness check (CTL37) requires the collector to contain main's tip before promotion. Pure merge of main into the collector tip; conflict-free, first parent is the collector tip, no hand resolution. Merge commit only, no squash.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg

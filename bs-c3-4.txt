@@ -1,0 +1,10 @@
+<!-- claude-projects-attribution: {"github_login":"ChBrain"} -->
+_Requested by **Kai** · [project thread](https://claude.ai/code/project/chan_01Rm7j7LZSnurdg3KFfnH5cz?thread=cmsg_01Rm7j7LZSnurdg3KFfnH5cz5hwhgGd44r8CChtkCxBYCD)_
+
+## Reason
+
+SYNC needed to promote Defect C3 (`kaal/defect/no-tests-list`). The previous promotion, C303 (#3779), has merged and the lane is free. The collector holds the whole Change (PLAN #3499, DO #3509, retro #3680), and its checks are green. It does not contain main's tip (9d26e716), so the required freshness check (CTL37) would fail the promotion. Merge of main into the collector is textually clean and the head is a pure merge. Supersedes the stale drafts #3743 and #3670.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_014Mhkke5ZU71FiknDdFyayg
