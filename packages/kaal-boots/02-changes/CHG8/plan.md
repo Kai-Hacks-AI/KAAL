@@ -39,6 +39,10 @@ PLAN only. Not here: the registry commands (C5), dispatch (CHG6), a changed rc.0
 
 Beyond the blocks, every BOOTS Case builds BOOTS through PACKAGES, and Pick of PACKAGES currently fails on main with a kaal-shares `file:` spec mismatch (reported to the PACKAGES thread). The DO cannot show GREEN before that is fixed.
 
-## Status: BLOCKED
+## Status: CLOSED
+
+CHG8 is closed (DO #4149, ACT #4179). Its change-only block Cases (TC21, TC22) and the block files BLK1 and BLK2 were retired with it, because a change Case dies with its Change. The supplier Cases it read stay in SHARES (TC301, TC302, TC308). The record below is how the Change was planned.
+
+## Status when planned: BLOCKED
 
 The DO does not start until TC21 and TC22 are GREEN against SHARES on main, which UNKNOWN and RED both prevent.
