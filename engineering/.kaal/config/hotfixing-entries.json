@@ -1,0 +1,15 @@
+{
+  "branch": "hotfixing",
+  "kinds": [
+    {
+      "kind": "hotfix-admission",
+      "needsDefect": true,
+      "contentTest": "A Defect exists on the target; its known-red Cases are the ones that go GREEN; only the elements the Defect declares differ. The concept is DETECTS'."
+    },
+    {
+      "kind": "flow-down",
+      "needsDefect": false,
+      "contentTest": "Main flowing down into hotfixing: every element that differs from hotfixing equals main (the version on main)."
+    }
+  ]
+}
