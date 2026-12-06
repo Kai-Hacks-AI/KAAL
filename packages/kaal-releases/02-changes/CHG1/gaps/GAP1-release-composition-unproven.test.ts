@@ -15,7 +15,7 @@ const report = file ? (JSON.parse(readFileSync(file, 'utf8')) as { complete?: bo
 const seen = report?.cases?.[TARGET_CASE];
 const unknown = !report || report.complete !== true || (seen !== 'GREEN' && seen !== 'RED');
 
-test('GAP1: the scope check exists and holds (target Case TC1 is GREEN)', { skip: unknown ? 'UNKNOWN: no complete Observer report with TC1 (KAAL_OBSERVER_REPORT)' : false }, () => {
+test('GAP1: the composition check exists and holds (target Case TC1 is GREEN)', { skip: unknown ? 'UNKNOWN: no complete Observer report with TC1 (KAAL_OBSERVER_REPORT)' : false }, () => {
   assert.equal(seen, 'GREEN', 'TC1 is not GREEN');
   assert.equal(report?.execution?.[TARGET_CASE], 'succeeded');
 });

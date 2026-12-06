@@ -3,11 +3,11 @@ id: CHG1
 guid: 8eb6fc0c-4869-4ae5-a318-f39e0a466d77
 ---
 
-# PLAN CHG1 - kaal-releases rc.0: a Release declares its scope and the scope is checked
+# PLAN CHG1 - kaal-releases rc.0: a Release declares its composition and the declaration is checked
 
 ## Why
 
-A Release is today only prose in release PLANs and readiness records. Which packages it contains and at which version is nowhere declared, so drift goes unseen. RELEASES owns release mechanics: what a Release is, its identity, its scope and its version. The first increment is the smallest of those, the declared scope and a check that it holds.
+A Release is today only prose in release PLANs and readiness records. What it contains and at which versions is nowhere declared in one place, so a doubled or unversioned deliverable goes unseen. RELEASES owns release mechanics: what a Release is, its declared identity, version and composition. It does not own the versions of the components or how they are packaged: a Release may contain independently versioned deliverables and non-JavaScript artifacts, and a synchronized version across packages is a consumer policy that KAAL Engineering may choose on top. The first increment is the smallest of those, the declared composition and a check that the declaration is well formed. It stands alone and reads nothing but `release.md`.
 
 ## Who owns what
 
@@ -17,11 +17,11 @@ PLANS owns planning mechanics: gaps, blocks, evidence relationships and the gene
 
 Current truth: no kaal-releases on main. Intended truth: [10-intent](../../10-intent/intent.md) and [11-requirements](../../11-requirements/REQ1.md) with its permanent Case [TC1](../../11-requirements/REQ1.test.ts). This folder holds the delta:
 
-- [gaps/GAP1](gaps/GAP1-release-scope-unproven.md): nothing checks that a Release scope holds. Target: REQ1.
+- [gaps/GAP1](gaps/GAP1-release-composition-unproven.md): a Release composition is not declared or checked. Target: REQ1.
 
 ## Cases
 
-- **TC1** (permanent requirement Case, in the PLAN because it stays after the Change): runs the public command `kaal-releases scope <release-dir> <packages-dir>` on fixture Releases and checks the What: scope holds (exit 0); a package at another version, a missing package and a doubled package break it (exit 1, the package named); an unreadable Release or one without packages is UNKNOWN (exit 2). It imports nothing from other capabilities. It is RED because the command does not exist.
+- **TC1** (permanent requirement Case, in the PLAN because it stays after the Change): runs the public command `kaal-releases composition <release-dir>` on fixture Releases and checks the What: a composition of independently versioned deliverables, including a non-JavaScript one, is well formed (exit 0); a doubled deliverable and a deliverable without a version break it (exit 1, the deliverable named); an unreadable Release, one without a version or one without deliverables is UNKNOWN (exit 2). It imports nothing from other capabilities. It is RED because the command does not exist.
 - **TC2** (change Case of GAP1, dies with the Change): reads the Observer's report for TC1; GREEN closes the gap, RED keeps it open, no report is UNKNOWN (skipped), per the Change Case standard.
 
 ## Status
