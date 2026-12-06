@@ -43,7 +43,7 @@ async function observed(context, folder) {
   };
   const confirm = (...files) => command('confirm', receiptFile, '--policy', policy(), ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
   const confirmFor = (destinations, ...files) => command('confirm', receiptFile, '--policy', policy(destinations), ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
-  return { receipt, observation, confirm, confirmFor };
+  return { work, receipt, observation, confirm, confirmFor };
 }
 
 test('TC28 verifies CHG10/GAP1: Confirm confirms what a destination observation states and contacts no destination', async context => {
