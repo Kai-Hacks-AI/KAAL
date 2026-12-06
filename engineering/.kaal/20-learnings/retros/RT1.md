@@ -1,17 +1,14 @@
 ---
 id: RT1
-guid: bfc6fc12-4dac-41a6-9112-ca356c8979b8
+guid: c956686e-0dff-43be-94fe-19157ca515bc
 ---
 
-# RT1 - A ratchet baseline cannot shrink in the WIRE that deletes the file it allows (12-06)
+# RT1 - CI judged a package on what the runner lacked, and on a failed install (CHG5, 12-06)
 
-**What happened.** WIRE #4134 deletes `ci.yml`. `verify Workflow names` (CTL36, a ratchet) failed with `stale-allowance`: its baseline still lists `ci.yml:generic-name`, and the judge wants the allowance gone in the same change. A WIRE travels alone (CTL42), and the baseline is not in `.github`, so no single change can be both correct and green.
+**What happened.** `KAAL tests - verify packages` installed only the root. `packages/kaal-packages` and `kaal-tests` bundle dependencies, so PACKAGES TC22 came out RED and TC23, TC18, TC26 UNKNOWN for the runner's gap, not the package's (GAP1, CHG5 #4129). Review then showed the same flaw one level down: when `npm ci` fails, the old step only logged it and still ran verify, so a failed install would again read as product evidence (GAP2, amendment #4132).
 
-**Why it repeats.** Every retirement of a baselined workflow (14 are queued) meets the same deadlock. We saw it only after raising the WIRE.
+**Where it is caught (lane, family).** Station **10 integrating**, family **KAAL tests**: the PR check installs each package's own locked dependencies, and a package whose install failed is UNKNOWN. The judging step (`tests-gate.mjs`, family **KAAL controls**) fails UNKNOWN and ignores any report beside an install failure. The same rule holds at **20 testing** (all packages) when that check exists.
 
-**Remedy.**
-- **Tests** (owner CONTROLS): a Case that a change deleting a baselined subject, and nothing else, is not a stale allowance; the allowance is spent by the deletion.
-- **Controls** (owner CONTROLS, judge; Engineering owns the baseline): the ratchet judge treats an allowance whose subject no longer exists as spent, and reports it as a fact for the next change to clean, instead of FAIL.
-- **Guards / wiring** (owner Engineering): the retirement steps in the WIRE sources name the baseline entry to drop next; until the judge changes, the check stays non-required (it is).
+**Cases.** TC10 (installs before verify), TC12 (negative: failed install is UNKNOWN, other packages stay judged).
 
-**Open question for Kai.** Is a stale allowance after a deletion a failure, or a fact for the next change?
+**Open.** Cases that stay UNKNOWN because a supplier's Observer report is not passed in (PACKAGES TC18, TC26) are a composition gap, not an install gap; its own Change.
