@@ -1,0 +1,25 @@
+{
+  "assertion_results": [
+    {
+      "text": "The repaired skill passes the Agent Skills verifier.",
+      "passed": true,
+      "evidence": "The verifier returned exit 0 and reported a valid skill."
+    },
+    {
+      "text": "The repair preserves the name, license, and skill body.",
+      "passed": true,
+      "evidence": "Removing the added description reproduces the original fixture byte for byte."
+    },
+    {
+      "text": "The added description captures the skill's JSON test-reporting behavior.",
+      "passed": true,
+      "evidence": "The description names the JSON results, failing tests with recorded errors, and the pass count."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  }
+}

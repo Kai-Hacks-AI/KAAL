@@ -1,0 +1,5 @@
+{
+  "name": "@boots-fixture/workspace-greeting",
+  "version": "1.0.0",
+  "files": ["skills/"]
+}

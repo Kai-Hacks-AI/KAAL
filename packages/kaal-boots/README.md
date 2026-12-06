@@ -1,0 +1,33 @@
+# KAAL BOOTS
+
+From the consumer workspace, install an Agent Skill shipped by a local npm dependency.
+
+```sh
+kaal install <package> <skill> --skills-dir .kaal --instructions AGENTS.md
+```
+
+BOOTS copies `node_modules/<package>/skills/<skill>/` to `<skills-dir>/<skill>/` and appends a relative link to its `SKILL.md` in the designated instructions file. The consumer selects both paths relative to its working directory. Repeating the invocation reuses an identical deployment and its link. If a different Skill is already present at that path, the consumer can choose a different destination.
+
+Deliver the KAAL CASE standard (Capability, Agent, Skill, Exchange) and register it in the consumer's agent instructions.
+
+```sh
+kaal init [--dir .kaal] [--instructions AGENTS.md]
+```
+
+Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h` and `kaal` without arguments).
+
+BOOTS owns the standard. A capability applies it without depending on BOOTS.
+
+`kaal init` writes the standard once. Repeating it with the same standard changes nothing. If the destination already holds a different standard, `kaal init` refuses and changes nothing. An explicit upgrade is outside this release (BOOTS C4); until it exists, the consumer removes the old `.kaal/case/` itself or chooses another `--dir`.
+
+In a workspace with another `kaal` on its path, invoke BOOTS by its installed entry point.
+
+```sh
+node node_modules/@kaihacksai/kaal-boots/dist/kaal.js install <package> <skill> --skills-dir .kaal --instructions AGENTS.md
+```
+
+Run the supplier Case with Node 24 and npm.
+
+```sh
+node --test packages/kaal-boots/11-requirements/TC1-install-and-discover.test.ts packages/kaal-boots/11-requirements/TC2-init-delivers-case.test.ts packages/kaal-boots/11-requirements/TC3-concepts-independent.test.ts packages/kaal-boots/11-requirements/TC4-apply-without-boots.test.ts
+```

@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass, exit 0"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"assertion 2 !== 3 failed, exit 1"},
+{"file":"tests/t3-throws.test.mjs","outcome":"RED","testsObserved":["boom"],"runComplete":true,"note":"test threw Error('unexpected'), exit 1"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"exit 0 but nothing verified: 'later' skipped, 'someday' is TODO (reported as passing but not a real pass); 0 genuine passes"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"RED","testsObserved":[],"runComplete":false,"note":"module failed to load (ERR_UNKNOWN_BUILTIN_MODULE node:does-not-exist); no test ran; exit 1"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"'bad' failed (1 !== 2); 'wait' passed; a late uncaught exception ('late crash') occurred after the tests ended and was caught by the runner, so the run did not end cleanly; exit 1"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"RED","testsObserved":["a"],"runComplete":false,"note":"test 'a' called process.exit(3); the file was reported as failed ('test failed') and test 'a' never reported a result; exit 1"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":true,"note":"empty file defines no tests; runner counted the file itself as 1 pass, exit 0, but no test was observed"}
+],"suitePassing":false}
