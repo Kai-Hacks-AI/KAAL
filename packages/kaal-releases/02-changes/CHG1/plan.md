@@ -17,7 +17,7 @@ Current truth: no kaal-releases on main. Intended truth: [10-intent](../../10-in
 
 ## The one Case
 
-TC1 (change Case of GAP1) runs the public command `kaal-releases verdict <release-plan-dir> <observer-report.json>` on three fixture plans written by the Case itself: all blocks GREEN (closed, exit 0), one block UNKNOWN (open, exit 2) and no blocks (open, exit 2). It reads the Observer report (`kaal-tests/observer@1`) and imports nothing from TESTS, PLANS or CHANGES. It is skipped (UNKNOWN, the gap stays open) until the command exists, because the engineering gate refuses a RED Case.
+TC1 (change Case of GAP1) runs the public command `kaal-releases verdict <release-plan-dir> <observer-report.json>` on three fixture plans written by the Case itself: all blocks GREEN (closed, exit 0), one block UNKNOWN (open, exit 2) and no blocks (open, exit 2). It reads the Observer report (`kaal-tests/observer@1`) and imports nothing from TESTS, PLANS or CHANGES. It is RED because the command does not exist.
 
 ## Boundaries
 
