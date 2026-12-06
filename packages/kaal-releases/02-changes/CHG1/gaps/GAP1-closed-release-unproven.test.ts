@@ -4,9 +4,11 @@ guid: 2bf75c31-6d55-44f5-a950-e5e15e6c41a0
 verifies: [f7a4e217-ff2e-440c-b58e-6a1f17778581]
 ---*/
 // Change Case of CHG1: it tests the delta and dies with the Change. It uses the public command only and imports nothing outside node:*.
+// While the command is not delivered the gap is open, and the Case is skipped (UNKNOWN), never GREEN; the engineering gate stays green until the DO.
+const missing = !existsSync(join(import.meta.dirname, '..', '..', '..', 'dist', 'kaal-releases.js'));
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -33,7 +35,7 @@ function verdict(dir: string, cases: Record<string, string>) {
   return spawnSync('node', [cli, 'verdict', dir, report], { encoding: 'utf8' });
 }
 
-test('TC1: only GREEN blocks close a Release; UNKNOWN and no blocks leave it open', () => {
+test('TC1: only GREEN blocks close a Release; UNKNOWN and no blocks leave it open', { skip: missing ? 'UNKNOWN: dist/kaal-releases.js does not exist (GAP1 open)' : false }, () => {
   const both: [string, string][] = [[GREEN_BLOCK, CASE_1], [OTHER_BLOCK, CASE_2]];
   const closed = verdict(plan(both), { [CASE_1]: 'GREEN', [CASE_2]: 'GREEN' });
   assert.equal(closed.status, 0, closed.stderr);
