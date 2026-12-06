@@ -23,6 +23,10 @@ The workflow still travels as a source outside `.github`; a separate WIRE instal
 
 Install is a CI concern, so Engineering owns it, and a package's verdict must come from its own declared dependencies and not from what the root happens to hold. The failure is then the package's, visible and honest.
 
+## Amendment: a failed installation is UNKNOWN (CPO, on the DO)
+
+A failed install must not produce misleading product evidence. When `npm ci` fails for a package, the workflow writes `<package>.install-failed` into the reports directory and does not run `kaal-tests verify` on that package. `tests-gate.mjs` treats that marker as UNKNOWN for the package: it fails the check, names the installation, and ignores any report beside it. The reports of the other packages stay and are judged as before. [TC12](gaps/GAP2-failed-install-yields-a-verdict.case.test.ts) verifies [GAP2](gaps/GAP2-failed-install-yields-a-verdict.md) and is RED today because the gate does not know the marker. No WIRE is part of this amendment.
+
 ## Case
 
 [TC10](gaps/GAP1-ci-does-not-install-package-dependencies.case.test.ts) verifies [GAP1](gaps/GAP1-ci-does-not-install-package-dependencies.md). It reads the workflow sources and expects every one that runs `kaal-tests verify` to run `npm ci --ignore-scripts --prefix` for the package, guarded by its lockfile, before the verify command. It is RED today for `kaal-tests.yml`.
