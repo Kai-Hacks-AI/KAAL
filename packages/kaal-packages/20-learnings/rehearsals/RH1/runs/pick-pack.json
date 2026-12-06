@@ -1,0 +1,35 @@
+{
+  "purpose": "Peer challenge for the conditional Pick build",
+  "runtime": {
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "tool": {
+    "version": "0.0.1-rc.0",
+    "integrity": "sha512-3fHYO/oSe5b3wtg5V/zVxynBJvMp7vFT56Veu5P5l+G13YIbO8Hk4QOU3iFs+XVjARob3KpfkxV3tylU+7RFDQ=="
+  },
+  "targets": [
+    {
+      "package": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "declaredBuild": false,
+      "contentIntegrity": "sha512-30AvPU5Qc15puZCGedBfGTns4b2dfiNyiDL7++iIN99PddAMqJmL3Cy2It+VWwPRtxJ9tXQaRQyLWzex3566Ag==",
+      "tarballIntegrity": "sha512-3fHYO/oSe5b3wtg5V/zVxynBJvMp7vFT56Veu5P5l+G13YIbO8Hk4QOU3iFs+XVjARob3KpfkxV3tylU+7RFDQ==",
+      "files": 14,
+      "source": "9b44a5a1c2e35e03ad6c579634feb01570204e18",
+      "observation": "Pick and Pack completed successfully"
+    },
+    {
+      "package": "@kaihacksai/kaal-tests",
+      "version": "0.0.1-rc.0",
+      "declaredBuild": false,
+      "contentIntegrity": "sha512-ffRWbO/udomNdqViz+rYVXyBwNMrk0bavO9PKcWa4ZbPdF+feHJ+TbefZ22/hVpqTUvzkt9GLpVXesRftta0JQ==",
+      "tarballIntegrity": "sha512-yN2jxkd6BvOqM1sfS6t9+2JSDGh7b8RM3AoagwylfQDo/sxeMGOBYegEFccsqAnMuXts6VlZnVW7pfLA4GA5ow==",
+      "files": 5,
+      "source": "3e98f6aa07e0e528c2210dcd6ba6bfa80b051bda",
+      "observation": "Pick and Pack completed successfully"
+    }
+  ],
+  "learning": "Both real inputs use npm-ready source. The build fixture exercises TypeScript emission; this challenge confirms the no-build path and a byte-identical TESTS archive.",
+  "followUp": "Challenge the real TESTS build once its source declares it."
+}
