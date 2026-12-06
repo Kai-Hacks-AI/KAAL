@@ -30,7 +30,7 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 | Block | a prerequisite of the DO | a product need or one delivery step | one package's release readiness, or a cross-package dependency |
 | Evidence bound to | the Change's own Cases | source revision and artifact digest | the packages' release plans |
 | Done means | ACT | all blocks GREEN for this release | every selected package released and confirmed |
-| Owner of the plan | the capability | the capability | no capability; needs an owner (open question) |
+| Owner of the plan | the capability | the capability | the roadmap semantics belong to ROADMAPS; the application to KAAL belongs to Engineering as consumer |
 
 ## How the levels relate without duplication
 
@@ -43,6 +43,14 @@ PLANS owns the form of a plan: Gap, Block, Case, and the readiness verdict. Toda
 ## Folder order (Owner comment, for discussion only)
 
 Reserve `02` for releases and move `02-changes` to `03-changes`: `00-strategy`, `01-backlog`, `02-releases`, `03-changes`. Releases and Changes stay distinct contexts that both use the PLANS artifact. Where roadmaps live is open (question 2); they span packages, so a package folder may not be their home. No rename or migration is authorized or proposed here. Effects to weigh before any decision: the layout in kaal-engineering, PACKAGES Pick (conformance of layout), every `02-changes` reference in plans, Cases and scripts (`kaal-plans ready` derives the package root from the change path), and open Changes that would switch folders when next touched.
+
+## Ownership and place of roadmaps (Owner comment, design direction)
+
+- Cross-package roadmap artifacts live provisionally under `engineering/roadmaps/` (unnumbered), since Engineering is a consumer of the packages. This resolves open question 2 provisionally and 1 in part.
+- A ROADMAPS capability owns the generic roadmap semantics and its Skill, composed with the PLANS artifact (the form PLANS owns). Engineering owns applying them to KAAL's own portfolio.
+- Product priorities stay with the Owner/CPO, technical design with the CTO. A roadmap records their decisions as Owner blocks; it does not make them.
+- The package-level target stays `00-strategy`, `01-backlog`, `02-releases`, `03-changes`.
+- No migration or WIRE. Promoting has moved its Release page (#4152) to `engineering/roadmaps/`; that page is the first practical roadmap and the test of this proposal.
 
 ## Proposed semantics
 
@@ -59,8 +67,8 @@ Reserve `02` for releases and move `02-changes` to `03-changes`: `00-strategy`, 
 
 ## Open questions for the Owner and CPO
 
-1. Who owns a Roadmap plan: a capability (PLANS, RELEASE) or the Owner directly?
-2. Does a Roadmap plan live in the repository root or in a package folder?
+1. Who owns a Roadmap plan: settled in part (ROADMAPS owns semantics and Skill, Engineering owns the KAAL application); is ROADMAPS a new package or part of PLANS?
+2. `engineering/roadmaps/` is provisional: is that its home once ROADMAPS exists?
 3. Does `kaal-plans ready` read all three levels, or only Change plans, with release levels read through `kaal-tests verify`?
 4. Is "release set" (which packages are in this release) a block, or an input to the plan?
 
