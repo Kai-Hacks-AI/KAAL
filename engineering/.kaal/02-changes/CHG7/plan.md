@@ -13,18 +13,19 @@ Kai 12-06: development (any branch) enters one stable branch, `hotfixing`, throu
 
 ## From
 
-No ruleset source for `hotfixing`. `KAAL tests - verify packages` reports only on `pull_request`, so a merge queue could never see it.
+No ruleset source for `hotfixing`. No `KAAL tests` check reports on `merge_group`, so a merge queue could never see one, and `verify packages` is the wrong test for a hotfix anyway.
 
 ## To
 
-1. A ruleset source `engineering/.kaal/config/rulesets/hotfixing.json` named `00 - hotfixing`: target exactly `refs/heads/hotfixing`; deletion, non_fast_forward, pull_request (1 approval), merge_queue (one entry at a time); no bypass; required checks only from the four `KAAL` prefixes. It starts from the hotfix thread's prepared draft.
-2. The source of `kaal-tests.yml` also triggers on `merge_group` and uses the merge group's base when it runs there, so the queue can require it.
+1. A ruleset source `engineering/.kaal/config/rulesets/hotfixing.json` named `00 - hotfixing`: target exactly `refs/heads/hotfixing`; deletion, non_fast_forward, pull_request (1 approval), merge_queue; no bypass. Development from any branch is allowed in, by pull request through the queue; the branch is protected, and what may enter is guarded by the DETECTS concept (a later guard), not by a branch name. Main may move while a hotfix is worked: `hotfixing` takes main in by a flow-down pull request through the same queue, with the merge method MERGE so hotfix commits and flow-downs keep their identity.
+2. Isolated testing, the smallest possible: `KAAL tests - verify packages` is not required on `hotfixing`. A new workflow source `kaal-tests-hotfix.yml`, job `KAAL tests - hotfix`, runs on `pull_request` into `hotfixing` and on `merge_group`, and observes only the hotfix's own Cases (the Cases listed in the Defect's `known-red.json`) and their boundary (the Cases that verify the same targets), by guid through TESTS. The exact boundary rule is settled in the DO with Kai; it is Engineering's composition of TESTS, nothing generic.
+3. Main may be changed too, to succeed and learn (Kai 12-06 10:30): the `40 - promoting` rules can be adapted in the same sequence. Its specifics are not decided here; a later amendment states them once Kai has chosen main's required list.
 
-Both travel as solutions. Installing the workflow (a `.github` WIRE that travels alone), cutting the `hotfixing` branch and uploading the ruleset (Kai's own go) are separate WIRE steps, in that order: workflow, branch, ruleset.
+The workflow source travels as a solution outside `.github`. Installing it (a `.github` WIRE that travels alone), cutting the `hotfixing` branch and uploading the ruleset (Kai's own go) are separate WIRE steps, in that order: workflow, branch, ruleset. Stray branches of the hotfix thread are deleted by Kai's agent in the same go.
 
 ## Because
 
-A required check that cannot report in the queue would hold the first entry forever; a ruleset naming a context nobody produces is the same fault. Engineering owns the ruleset specifics and their wiring; the concept and the entry guard itself (`KAAL controls - hotfix`: one Defect, its Case RED to GREEN, only declared elements differ) is a later Change, and until it exists the pull request review is the guard.
+A required check that cannot report in the queue would hold the first entry forever; a ruleset naming a context nobody produces is the same fault. A hotfix has to be fast, so it is tested on itself and its boundary, not on every touched package. Engineering owns the ruleset specifics and their wiring; the concept and the entry guard itself (`KAAL controls - hotfix`: one Defect, its Case RED to GREEN, only declared elements differ) is a later Change, and until it exists the pull request review is the guard.
 
 ## Cases
 

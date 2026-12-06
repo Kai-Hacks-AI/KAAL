@@ -19,5 +19,7 @@ test('GAP1: the hotfixing ruleset source targets only refs/heads/hotfixing, queu
   assert.deepEqual(r.rules.map((x: { type: string }) => x.type).sort(), ['deletion', 'merge_queue', 'non_fast_forward', 'pull_request', 'required_status_checks']);
   assert.deepEqual(r.bypass_actors, []);
   const checks = r.rules.find((x: { type: string }) => x.type === 'required_status_checks').parameters.required_status_checks;
+  assert.ok(!checks.some((c: { context: string }) => c.context === 'KAAL tests - verify packages'), 'hotfixing is tested on the hotfix and its boundary, not on verify packages');
+  assert.ok(checks.some((c: { context: string }) => c.context === 'KAAL tests - hotfix'), 'the isolated hotfix test is required');
   for (const c of checks) assert.match(c.context, /^KAAL (Engineering|tests|controls|guards) - /, `${c.context} is not a KAAL check name`);
 });
