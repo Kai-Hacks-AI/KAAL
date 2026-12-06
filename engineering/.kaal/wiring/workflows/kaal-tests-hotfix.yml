@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      # engineering/CHG8: the runner's own locked dependencies (its bundled SHARES), whatever the pull request touches.
+      - run: npm ci --ignore-scripts --prefix packages/kaal-tests
       - name: Tell the entry kind by content
         id: entry
         env:
