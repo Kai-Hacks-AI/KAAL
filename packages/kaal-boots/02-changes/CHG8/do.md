@@ -9,13 +9,13 @@
 
 ## Evidence
 
-Observer report of `kaal-tests verify packages/kaal-boots` on this branch after SYNC #4150 (collector and main's PACKAGES CHG14 as merged, no copied or substituted PACKAGES, Node 24, `npm ci` in kaal-tests): `kaal-tests/observer@1`, 10 Cases GREEN (TC1 to TC4, TC15, TC17 to TC20, TC23), 2 UNKNOWN (TC21 and TC22, the supplier blocks, which read Observer reports of the SHARES Cases that nobody supplied; UNKNOWN is kept), report incomplete, exit 2. The report is attached to the PR thread.
+1. Supplier evidence. `kaal-tests verify packages/kaal-shares` on main b6916c9d (SHARES built, Node 24) gives an Observer report in which SHARES TC301 `d1bc0005-e98c-4c74-9c0c-e89f28c4cc50`, TC302 `2380de1b-e90c-4dbf-bbf2-f761082c26be` and TC308 `1ee08847-558a-4328-ad90-83e79bc1dc1e` are GREEN and succeeded (the report holds 7 other RED SHARES Cases of unrelated Changes and is complete).
+2. Integrated BOOTS evidence. `kaal-tests verify packages/kaal-boots` on this branch, with the collector's own content after SYNC #4169 (no copied or substituted PACKAGES) and the report above passed in through `BOOTS_CHG8_BLK1_REPORT` and `BOOTS_CHG8_BLK2_REPORT`: `kaal-tests/observer@1`, complete, 12 of 12 Cases GREEN (TC1 to TC4, TC15, TC17 to TC20, TC21, TC22, TC23), exit 0. Without the supplier reports, TC21 and TC22 are UNKNOWN and the report is incomplete (exit 2); that is what the CI job shows, because nothing passes the reports in there.
+3. CI. After WIRE #4160 the job "KAAL tests - verify packages" installs BOOTS' dependencies and draws no verdict from a failed install; its remaining UNKNOWN on this PR is only TC21 and TC22, which need the supplier reports. It also prints `Cannot find package '@kaihacksai/kaal-shares'` from `kaal-tests.mjs`, a TESTS-side dependency problem outside this Change.
+4. Rehearsal RH1 run 261206-02 (Sonnet, N=1, Skill only) against the digest of the shipped Skill, with the tarball packed by the collector's own PACKAGES. The agent read all four statuses correctly and ran `kaal-shares check` on the unknown-command result and on the install FAIL (both PASS), as the SHARES Skill describes. It named `help` as the exception to structured output. I also re-ran the FAIL (exit 1) and ERROR (exit 3) results myself.
 
-The CI job "KAAL tests - verify packages" still shows these Cases as RED/UNKNOWN: its `kaal-tests` fails with "Cannot find package '@kaihacksai/kaal-shares'" before running any Case (the job does not install the TESTS dependencies), so the failure is the job's, not a verdict on BOOTS. The same crash applies to any package the job verifies.
-
-The Skill rehearsal (RH1 run 261206-02) was made with the BOOTS tarball packed by the synchronized collector's own PACKAGES.
+The reports are in `/mnt/project-files/boots/chg8/`.
 
 ## Open
 
-- The CI verify job needs the TESTS dependencies installed (Engineering's wiring, a WIRE needing Kai's go) before it can show these Cases.
-- The rehearsal agent did not run `kaal-shares check` on the lines; a possible Skill refinement, not a requirement.
+- CI will show TC21 and TC22 UNKNOWN until Engineering passes the supplier reports into the job; UNKNOWN is not GREEN.
