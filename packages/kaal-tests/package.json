@@ -12,7 +12,9 @@
   "bin": {
     "kaal-tests": "skills/kaal-tests/scripts/kaal-tests.mjs"
   },
-  "files": ["skills/"],
+  "files": [
+    "skills/"
+  ],
   "scripts": {
     "test": "node --test test/consumer.test.mjs"
   },
@@ -22,5 +24,11 @@
   "publishConfig": {
     "access": "public",
     "tag": "next"
-  }
+  },
+  "dependencies": {
+    "@kaihacksai/kaal-shares": "0.0.1-rc.0"
+  },
+  "bundleDependencies": [
+    "@kaihacksai/kaal-shares"
+  ]
 }

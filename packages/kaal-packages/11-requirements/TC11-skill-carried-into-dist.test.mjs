@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { output, run, setup, skillFiles, skillTarget } from './test-cases/fixtures/pick-pack.mjs';
+import { output, run, setup, skillFiles, skillTarget } from './fixtures/pick-pack.mjs';
 
 test('TC11 verifies REQ10: a declared build carries a Skill into dist and the tarball', context => {
   const { work, command, toolTarball } = setup(context);
