@@ -1,0 +1,7 @@
+{
+  ".agents/skills/workspace-greeting/SKILL.md": "c0ca623fe475b8f106425d4e6f5cdabdc0d2a384740911ed944d924a4b6eb306",
+  ".agents/skills/workspace-greeting/references/greeting.txt": "1ea9a8e4f845fa67819ecc3b65f95d4f41685aa9946a8faca4d8cbfafec999c2",
+  ".agents/skills/workspace-greeting/scripts/greet.mjs": "3b3078ce3e3f6f2d8ab408985ab0a6666d50038ae8c6af68f6f7874750cb3bb4",
+  "AGENTS.md": "4d67c637869c0419627a6325d5589980fc07746e6edd9b68b24470a486e9ae2f",
+  "package.json": "437596825bbf290bff116d53d9f83a3959bc73edc3b6d485ec83ed0942069e79"
+}
