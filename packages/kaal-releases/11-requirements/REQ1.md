@@ -3,15 +3,8 @@ id: REQ1
 guid: 14b9cae2-f49e-4687-b164-2aab92626f94
 ---
 
-A Release has two dimensions of readiness, both verified by the Release Plan's own Cases:
+A Release declares its identity and scope in `release.md`: a `version` and the `packages` it contains (package directory names). The scope holds only when every listed package exists, is listed once, and carries exactly the Release version as the `version` of its `package.json`. `kaal-releases scope <release-dir> <packages-dir>` reports the scope as JSON (`holds`, and each package that breaks it with the reason) and exits 0 when it holds, 1 when a package breaks it, 2 when the Release cannot be read (no `release.md`, no version, no packages), which is UNKNOWN, never a pass.
 
-- **Gaps** establish the delta towards the intended Release outcomes.
-- **Blocks** establish supplier and dependency readiness.
+The command reads only the Release and the `package.json` files. It does not judge readiness, closure or publication, and it imports no other KAAL capability.
 
-A Release is **ready** only when every applicable gap is closed and every block is satisfied, each with evidence: the Observer's report shows the Case of that gap or block GREEN. RED is an observed failure and UNKNOWN is missing evidence; either leaves the Release not ready, as does a gap or block without a Case or without an entry in the report. **No blocks is valid** (a Release may depend on no supplier) and does not by itself prevent readiness. A Release with neither gaps nor blocks has nothing to check and is not ready.
-
-The Change Plans that deliver the parts answer the Release Plan, but do not replace its Cases: the Release Plan verifies its own gaps and blocks.
-
-Readiness is not closure and not publication. Closing the release PLAN (its ACT) and publishing are separate acts, each with its own authority (for publication the Owner's go). A ready verdict authorizes neither.
-
-**Verified by:** the target Case of REQ1 once delivered (CHG1 DO).
+**Verified by:** TC1.

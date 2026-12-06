@@ -3,26 +3,27 @@ id: CHG1
 guid: 8eb6fc0c-4869-4ae5-a318-f39e0a466d77
 ---
 
-# PLAN CHG1 - kaal-releases rc.0: a Release is ready only when its gaps are closed and its blocks satisfied
+# PLAN CHG1 - kaal-releases rc.0: a Release declares its scope and the scope is checked
 
 ## Why
 
-KAAL's package release PLANs (BOOTS CHG9 #4111, PLANS CHG4 #4128) each carry a rule for when the Release is ready: UNKNOWN stays open, only GREEN counts, all blocks count; the gaps towards the intended outcome are not covered. Each PLAN states it in prose and every new release PLAN would copy it. RELEASES owns that rule once, so release readiness, with two dimensions, gaps (the delta towards the intended Release outcomes) and blocks (supplier and dependency readiness), is judged the same way for every package. Readiness is only a verdict: closing the release PLAN (ACT) and publishing are separate acts with their own authority, and a ready verdict authorizes neither.
+A Release is today only prose in release PLANs and readiness records. Which packages it contains and at which version is nowhere declared, so drift goes unseen. RELEASES owns release mechanics: what a Release is, its identity, its scope and its version. The first increment is the smallest of those, the declared scope and a check that it holds.
+
+## Who owns what
+
+PLANS owns planning mechanics: gaps, blocks, evidence relationships and the generic readiness semantics. CHANGES owns change mechanics. RELEASES owns release mechanics. PRIORITISES (earlier ROADMAPS) owns portfolio mechanics. Each works independently and no peer is a dependency; a consumer composes them, for example the PLANS readiness verdict on a Release Plan together with the RELEASES scope check. This PLAN deliberately does **not** implement generic plan readiness (an earlier draft of this PR did; that belongs to PLANS). Readiness, closure (ACT) and publication remain separate acts with their own authority.
 
 ## The move
 
-Current truth: no kaal-releases on main. Intended truth: [10-intent](../../10-intent/intent.md) and [11-requirements](../../11-requirements/REQ1.md). This folder holds the delta:
+Current truth: no kaal-releases on main. Intended truth: [10-intent](../../10-intent/intent.md) and [11-requirements](../../11-requirements/REQ1.md) with its permanent Case [TC1](../../11-requirements/REQ1.test.ts). This folder holds the delta:
 
-- [gaps/GAP1](gaps/GAP1-release-readiness-unproven.md): nothing derives whether a Release is ready. Target: REQ1.
+- [gaps/GAP1](gaps/GAP1-release-scope-unproven.md): nothing checks that a Release scope holds. Target: REQ1.
 
-## The one Case
+## Cases
 
-TC1 (change Case of GAP1) runs the public command `kaal-releases verdict <release-plan-dir> <observer-report.json>` on fixture Release Plans written by the Case itself, each gap and block with its own Case, and reads the Observer report (`kaal-tests/observer@1`). It checks, RED first: a RED block (not ready, exit 1, the failure named), a RED gap (not ready, exit 1), an UNKNOWN gap or block (not ready, exit 2), gaps closed and blocks satisfied (ready, exit 0), **gaps closed and no blocks (ready, exit 0: no blocks is valid)**, and a plan with neither gaps nor blocks (not ready, exit 2). A Change Plan's own Cases are not consulted: the Release Plan verifies its own gaps and blocks. The Case imports nothing from TESTS, PLANS or CHANGES. It is RED because the command does not exist.
-
-## Boundaries
-
-PLANS owns the PLAN artifact form; RELEASES adds only the readiness rule and, later, scope negotiation. CHANGES owns the Change container and its delivery. ROADMAPS prioritises Releases (its own embryonic PLAN). Needs on others are stated as needs, not solutions.
+- **TC1** (permanent requirement Case, in the PLAN because it stays after the Change): runs the public command `kaal-releases scope <release-dir> <packages-dir>` on fixture Releases and checks the What: scope holds (exit 0); a package at another version, a missing package and a doubled package break it (exit 1, the package named); an unreadable Release or one without packages is UNKNOWN (exit 2). It imports nothing from other capabilities. It is RED because the command does not exist.
+- **TC2** (change Case of GAP1, dies with the Change): reads the Observer's report for TC1; GREEN closes the gap, RED keeps it open, no report is UNKNOWN (skipped), per the Change Case standard.
 
 ## Status
 
-PLAN only. This Release Plan has no block of its own: the Case needs nothing from a supplier (no blocks is valid). DO needs this PLAN merged on main. Not here: scope negotiation, the roadmap link, the Skill, packaging, any promotion, WIRE or publication (each needs Kai's go).
+PLAN only; no block, because the Case needs nothing from a supplier. DO needs this PLAN merged on main. Not here: scope negotiation, the Skill, packaging, any promotion, WIRE or publication (each needs Kai's go).
