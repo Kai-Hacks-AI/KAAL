@@ -27,28 +27,20 @@ interface Options {
   stage?: string;               // 'admission' (default) or 'exit'
   defectCase?: State | null;    // the Defect's Case in the report; null = absent from the report
   otherCase?: State | null;     // an unrelated Case in the report; null = absent
-  listed?: boolean;             // admission: the head list names the Case (default true); exit: the head list still names it (default false)
-  base?: boolean;               // exit: a base list exists and names the Case (default true)
   headList?: 'ok' | 'empty' | 'unreadable';
   complete?: boolean;
   schema?: string;
-  defectMismatch?: boolean;     // exit: the base list names another Defect
 }
 
-/** A fixture: the known-red list at the head (and at the base for the exit stage), an Observer report and the rule that names them. */
+/** A fixture: the known-red list of the Defect record (it stays in the pull request, so one list serves both stages), an Observer report and the rule that names them. */
 export function world(o: Options = {}) {
   const dir = tmp();
   const ids = { defect: randomUUID(), defectCase: randomUUID(), otherCase: randomUUID() };
   const stage = o.stage ?? 'admission';
-  const named = o.listed ?? (stage === 'admission');
   const headFile = join(dir, 'known-red.json');
   if (o.headList === 'unreadable') writeFileSync(headFile, '{ not json');
-  else writeFileSync(headFile, JSON.stringify({ defect: ids.defect, cases: o.headList === 'empty' || !named ? [] : [ids.defectCase] }));
+  else writeFileSync(headFile, JSON.stringify({ defect: ids.defect, cases: o.headList === 'empty' ? [] : [ids.defectCase] }));
   const rule: Record<string, unknown> = { schema: 'kaal-controls/hotfix@1', stage, knownRed: 'known-red.json' };
-  if (stage === 'exit' && o.base !== false) {
-    writeFileSync(join(dir, 'base-known-red.json'), JSON.stringify({ defect: o.defectMismatch ? randomUUID() : ids.defect, cases: [ids.defectCase] }));
-    rule.base = 'base-known-red.json';
-  }
   const cases: Record<string, string> = {};
   const execution: Record<string, string> = {};
   for (const [guid, st] of [[ids.defectCase, o.defectCase === undefined ? (stage === 'admission' ? 'RED' : 'GREEN') : o.defectCase], [ids.otherCase, o.otherCase === undefined ? 'GREEN' : o.otherCase]] as const) {

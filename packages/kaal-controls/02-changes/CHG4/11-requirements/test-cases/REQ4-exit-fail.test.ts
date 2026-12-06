@@ -14,9 +14,6 @@ test('REQ4: exit-fail', async () => {
   assert.equal(rr.result.outcome, 'FAIL');
   assert.equal(rr.status, await exitCodeOf(rr.result));
   assert.deepEqual(rr.result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['still-red', red.ids.defectCase]]);
-  const kept = world({ stage: 'exit', listed: true });
-  assert.deepEqual(check(kept).result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['still-listed', kept.ids.defectCase]]);
-  assert.equal(check(kept).result.outcome, 'FAIL');
   for (const extra of [{ otherCase: 'UNKNOWN' as const }, { complete: false }]) {
     const m = world({ stage: 'exit', defectCase: 'RED', ...extra });
     assert.equal(check(m).result.outcome, 'FAIL', `a RED Defect Case is not masked by ${Object.keys(extra)[0]}`);

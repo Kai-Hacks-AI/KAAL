@@ -18,8 +18,8 @@ test('REQ5: unknown', async () => {
     ['exit: incomplete run', world({ stage: 'exit', complete: false })],
     ['exit: Case missing', world({ stage: 'exit', defectCase: null })],
     ['exit: Case UNKNOWN', world({ stage: 'exit', defectCase: 'UNKNOWN' })],
-    ['exit: no base list', world({ stage: 'exit', base: false })],
-    ['exit: base list of another Defect', world({ stage: 'exit', defectMismatch: true })],
+    ['admission: no Defect (empty list)', world({ stage: 'admission', headList: 'empty' })],
+    ['exit: no Defect (empty list)', world({ stage: 'exit', headList: 'empty' })],
     ['exit: unreadable head list', world({ stage: 'exit', headList: 'unreadable' })],
     ['a stage the check does not know', world({ stage: 'later' })],
   ];

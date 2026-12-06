@@ -14,9 +14,6 @@ test('REQ2: admission-fail', async () => {
   assert.equal(gr.result.outcome, 'FAIL');
   assert.equal(gr.status, await exitCodeOf(gr.result));
   assert.deepEqual(gr.result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['not-red', g.ids.defectCase]]);
-  const e = world({ stage: 'admission', headList: 'empty' });
-  assert.deepEqual(check(e).result.detail?.findings?.map((f: any) => f.kind), ['no-red-case']);
-  assert.equal(check(e).result.outcome, 'FAIL');
   for (const extra of [{ otherCase: 'UNKNOWN' as const }, { complete: false }]) {
     const m = world({ stage: 'admission', defectCase: 'GREEN', ...extra });
     assert.equal(check(m).result.outcome, 'FAIL', `a GREEN Defect Case is not masked by ${Object.keys(extra)[0]}`);
