@@ -12,7 +12,7 @@ Target, as SHARES defines it. `init` and `install` print exactly one `kaal-share
 
 ## Reconciliation with existing Changes
 
-- CHG7 (help, on main): REQ8 and TC15 stay, with one amendment here. An unknown command now reports through the SHARES result (ERROR, exit 3) and still points to `kaal help`. This was the "SHARES alignment later" that CHG7 named.
+- CHG7 (help, on main): REQ8 and TC15 stay, with two amendments here. REQ8 no longer calls the help "BOOTS' own" as a whole: BOOTS owns its command descriptions and SHARES owns the common convention, which REQ10 states (Owner verdict on the promotion, 6 Dec). Second, an unknown command now reports through the SHARES result (ERROR, exit 3) and still points to `kaal help`. This was the "SHARES alignment later" that CHG7 named.
 - C5 (registry, on collector `kaal/engineering/kaal-boots-registry`, outside rc.0): `kaal list --json` is a query, and `init <package>`, `place` and the registry commands adopt the contract in a follow-up once the registry and this Change are both on main. C5 stays as it is.
 - CHG6 (dispatch): its BLK2 (SHARES contract) is the same supplier need. CHG6 stays blocked and is not changed here.
 
