@@ -21,6 +21,6 @@ test('GAP1: the hotfixing ruleset source targets only refs/heads/hotfixing, queu
   const checks = r.rules.find((x: { type: string }) => x.type === 'required_status_checks').parameters.required_status_checks;
   assert.ok(!checks.some((c: { context: string }) => c.context === 'verify packages'), 'hotfixing is tested on the hotfix and its boundary, not on verify packages');
   assert.ok(checks.some((c: { context: string }) => c.context === 'verify hotfix'), 'the isolated observation (kaal-tests executes) is required');
-  assert.ok(checks.some((c: { context: string }) => c.context === 'compose hotfix'), 'the interim judgement (Engineering executes) is required, until KAAL controls - hotfix replaces it');
+  assert.ok(checks.some((c: { context: string }) => c.context === 'compose hotfix'), 'the interim judgement (Engineering executes) is required, until the CONTROLS check `check hotfix` replaces it');
   for (const c of checks) assert.match(c.context, /^(verify|check|protect|compose|validate) \S/, `${c.context} is not a job name starting with a family verb`);
 });
