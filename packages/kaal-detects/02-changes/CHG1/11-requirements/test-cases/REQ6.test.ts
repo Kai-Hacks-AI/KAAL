@@ -12,6 +12,6 @@ test('REQ6: hotfix concept', async () => {
   const r = run(['help']);
   assert.equal(r.status, 0);
   const text = r.text.toLowerCase();
-  for (const need of ['exists on', 'declared elements', 'travels alone', 'green', 'side']) assert.ok(text.includes(need), 'help states: ' + need);
+  for (const need of ['recorded', 'declared elements', 'travels alone', 'red', 'green', 'side']) assert.ok(text.includes(need), 'help states: ' + need);
   for (const forbidden of ['ruleset', 'merge queue', 'hotfixing', 'required check']) assert.ok(!text.includes(forbidden), 'help names no consumer specific: ' + forbidden);
 });
