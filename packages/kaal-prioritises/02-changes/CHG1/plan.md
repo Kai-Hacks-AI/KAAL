@@ -11,7 +11,7 @@ A minimal capability, two requirements. The examples below are suggestions, not 
 - [REQ1](11-requirements/REQ1.md): `kaal-prioritises order <candidates-dir> --method <name>` orders candidates by a method the **consumer selects**; there is no default. The first supported method is `value-cost` (rank by declared `value / cost`, highest first, ties by `id`), deterministic. It is a valid first method, not the universal definition of prioritisation, and no other method is implemented now.
 - [REQ2](11-requirements/REQ2.md): a missing required input of the selected method (for `value-cost`, a usable `value` or `cost`), or no method selected, is UNKNOWN: never ranked, never defaulted, no order stated.
 
-Input is plain Markdown files with front matter; output follows the SHARES contract (exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR) with the ranking in `detail`. No dependency on PLANS, CHANGES, RELEASES or any other KAAL capability.
+Input is plain Markdown files with front matter; output follows the SHARES contract (exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR) with the ranking in `detail`. The one KAAL dependency is **SHARES** (foundational, like HOSTS): PRIORITISES consumes it for the result envelope, exit codes and help and never reimplements that contract. It has no dependency on PLANS, CHANGES, RELEASES or any other peer capability.
 
 ## Consumer context, not a dependency
 
