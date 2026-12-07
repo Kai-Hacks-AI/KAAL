@@ -58,7 +58,7 @@ HOSTS, with SHARES, is a foundation (Kai, 2026-12-07: both should reach npmjs be
 
 ## Differences from BOOTS CHG9
 
-- HOSTS depends on SHARES as a **normal npm dependency**, not bundled (BLK3 waits for SHARES rc.0 to be published; CHG10 GAP3 removes the interim bundling).
+- HOSTS depends on SHARES as a **normal npm dependency**, not bundled (BLK3 waits for SHARES rc.0 to be published; CHG10 GAP3 removes the interim bundling). Kai (2026-12-07): HOSTS depends on no KAAL package; [CHG12](../CHG12/plan.md) removes this dependency and, when it lands, BLK2 and BLK3 are withdrawn by amendment.
 - HOSTS **is** the operating system boundary: its product evidence is three Observer reports, one per operating system (BLK1).
 - The first publication stays **manual**, by Kai: tag and publish by hand. The Publisher is parked (CHG8).
 
