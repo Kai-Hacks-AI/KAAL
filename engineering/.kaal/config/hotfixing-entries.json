@@ -1,0 +1,15 @@
+{
+  "branch": "hotfixing",
+  "kinds": [
+    {
+      "kind": "hotfix-admission",
+      "needsDefect": true,
+      "contentTest": "The pull request brings a Defect record (selected by content against the base); the Cases that verify it (`verifies: [<Defect guid>]`) are RED without the fix and GREEN with it, the same Case in both; only the elements the Defect declares differ. The concept is DETECTS'."
+    },
+    {
+      "kind": "flow-down",
+      "needsDefect": false,
+      "contentTest": "Main flowing down into hotfixing: every element that differs from hotfixing equals main (the version on main)."
+    }
+  ]
+}
