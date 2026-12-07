@@ -12,7 +12,7 @@
 | [REQ8](req8.md) | Case standard |
 | [REQ9](req9.md) | Node declarations for declared builds |
 | [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.mjs) |
-| [REQ10](req10.md) | Declared build carries a Skill | |
+| [REQ10](req10.md) | Declared build carries a Skill | [T13](T13-skill-only-build.test.mjs) |
 | [REQ11](req11.md) | A package has one version identity | |
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |

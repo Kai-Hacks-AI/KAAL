@@ -1,0 +1,11 @@
+// SHARES ships its library as JavaScript without type declarations, so GUARDS declares only the calls it uses.
+// The contract itself (statuses, exit codes, envelope, help text) stays in SHARES and is not restated here.
+declare module '@kaihacksai/kaal-shares' {
+  export type Diagnostic = { code: string; message: string };
+  export type Result = { schema: string; tool: string; kind: string; execution: string; outcome?: string; diagnostics: Diagnostic[]; detail?: unknown };
+  export function createResult(input: { tool: string; kind: 'deterministic' | 'judgement'; execution: 'COMPLETED' | 'ERROR'; outcome?: string; evidence?: { valid?: boolean; complete?: boolean }; diagnostics?: Diagnostic[]; detail?: unknown }): Result;
+  export function exitCodeOf(result: unknown): number;
+  export function helpText(spec: { command: string; purpose: string; usage: string; examples?: string[] }): string;
+  export function isHelpRequest(args: readonly string[]): boolean;
+  export function serialize(result: Result): string;
+}
