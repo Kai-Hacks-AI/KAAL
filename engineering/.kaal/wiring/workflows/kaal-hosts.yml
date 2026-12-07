@@ -1,0 +1,61 @@
+name: KAAL hosts
+# engineering/CHG12: the domain of HOSTS, the interface to the operating system. The Cases of kaal-hosts run through `kaal-tests verify` once on each operating system, one check each.
+# Independent: it is called by no workflow, it waits for no workflow and it has no queue trigger. Non-required: making it required is a ruleset change that needs the Owner's go.
+# No token beyond contents: read, no secret, no privileged trigger. The job exits with the result of `kaal-tests verify` and judges nothing itself.
+on:
+  pull_request:
+    branches: ['**']
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  verify-os:
+    name: verify OS (${{ matrix.host }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: Linux
+            os: ubuntu-latest
+          - host: Windows
+            os: windows-latest
+          - host: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Select whether this pull request touches kaal-hosts
+        id: select
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p kaal-reports
+          git diff --name-only "$BASE_SHA"...HEAD > kaal-changed.txt
+          node engineering/.kaal/ci/affected-packages.mjs kaal-changed.txt . > kaal-affected-all.txt
+          if grep -qx kaal-hosts kaal-affected-all.txt; then echo "touched=true" >> "$GITHUB_OUTPUT"; else echo "touched=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the runner's own locked dependencies
+        if: steps.select.outputs.touched == 'true'
+        run: npm ci --ignore-scripts --prefix packages/kaal-tests
+      - name: Install the package's own locked dependencies
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          # engineering/CHG5: a failed installation is the runner's, not the package's verdict: the job fails, the package stays UNKNOWN.
+          if [ -f packages/kaal-hosts/package-lock.json ]; then npm ci --ignore-scripts --prefix packages/kaal-hosts; fi
+      - name: Verify the Test Cases of kaal-hosts on this operating system
+        if: steps.select.outputs.touched == 'true'
+        run: node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-hosts > kaal-reports/kaal-hosts.json
+      - name: Keep the observer report
+        if: always() && steps.select.outputs.touched == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-hosts-observer-report-${{ matrix.host }}
+          path: kaal-reports
+          if-no-files-found: ignore
