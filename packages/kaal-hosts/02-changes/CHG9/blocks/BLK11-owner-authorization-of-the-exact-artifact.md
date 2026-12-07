@@ -5,9 +5,9 @@ guid: 468cdb6a-e6ef-49d5-963c-25437e561dcd
 
 # BLK11 - Owner authorization of the exact artifact
 
-**Need:** Kai's explicit publication authorization, bound to the digest of the exact artifact, is recorded.
+**Need:** Kai's explicit publication authorization, bound to the digest of the exact artifact, is recorded, and it carries the Owner's explicit disposition of every release-blocking finding of BLK10 before publication.
 
-**Why:** No publication without the Owner's go for the exact artifact.
+**Why:** No publication without the Owner's go for the exact artifact, and none with a release-blocking finding left undisposed. Debt markers do not waive release blocks.
 
 **Role:** Owner
 

@@ -5,9 +5,9 @@ guid: 24fc7e92-4497-496d-be4f-6b0af30c1d7b
 
 # BLK10 - Independent evaluation of the exact artifact
 
-**Need:** An independent evaluation ran against the exact release tarball, identified by its digest, and its findings are recorded.
+**Need:** A complete independent evaluation ran against the exact release tarball, identified by its digest, and every finding is recorded and classified, so release-blocking findings are known.
 
-**Why:** The Owner authorizes an artifact that has been looked at independently.
+**Why:** The Owner authorizes an artifact that has been looked at independently, with its findings classified (as approved for the SHARES release).
 
 **Role:** Evaluation (SHARES learnings, GUIDES definitions)
 
