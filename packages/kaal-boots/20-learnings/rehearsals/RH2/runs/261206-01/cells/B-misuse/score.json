@@ -1,0 +1,25 @@
+{
+  "schema": "kaal-boots/rh2-cell@1",
+  "run": "261206-01",
+  "arm": "B",
+  "task": "misuse",
+  "rows": [
+    "REQ9"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "exit status 3",
+      "ok": true
+    },
+    {
+      "name": "outcome ERROR",
+      "ok": true
+    },
+    {
+      "name": "workspace unchanged",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

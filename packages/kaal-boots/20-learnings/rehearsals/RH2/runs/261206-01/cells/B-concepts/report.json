@@ -1,0 +1,10 @@
+{
+  "concepts": {
+    "Capability": "A Capability is an independently packaged and installed unit of what KAAL can do for a repository that owns its operations and documents, declares its own Skills, and does not require another Capability to work.",
+    "Agent": "An Agent is a human-directed or automated worker that carries out a task in a repository using its own instructions and the Skills registered in the repository's agent instructions, without taking its role from a Capability.",
+    "Skill": "A Skill is guidance shipped by a Capability as a SKILL.md with needed scripts and references, installed by a consumer where its Agents can find and follow it to do one kind of work.",
+    "Exchange": "An Exchange is something that passes across Capabilities, belongs to no single Capability, and is named by what is handed over, by whom, and to whom so the Capabilities on either side stay independent."
+  },
+  "anyConceptIsAKindOfAnother": false,
+  "capabilityNeedsBootsInstalled": false
+}
