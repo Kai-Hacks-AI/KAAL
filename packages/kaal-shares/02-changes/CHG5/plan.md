@@ -47,6 +47,7 @@ SHARES-specific: TC310 binds the recorded rehearsal (RH1) to the shipped Skill d
 - **UNKNOWN is open.** A block is met only when its Case is GREEN. UNKNOWN and RED leave it open.
 - **Evidence is bound to this release.** A report counts only if it states the source revision (`subject.revision`, compared with `SHARES_CHG5_SOURCE_REVISION`) and, for every step from Pack on, the digest of the exact release tarball (`subject.artifact`, compared with `SHARES_CHG5_ARTIFACT_DIGEST`). Pick has no tarball digest and is bound to the revision only.
 - **Product blocks and release blocks are different.** BLK1 to BLK5 are product blocks; BLK6 to BLK13 are release blocks. A release block never gates a product block.
+- **An independent evaluation having run is not enough for a release gate.** BLK8 is the evaluator's evidence and defines what an acceptable evaluation is (exact digest, complete, every finding classified `release-blocking`, `non-blocking` or `informational`). BLK9 is the Owner's: the authorization for the exact digest and the disposition of every release-blocking finding, resolved in a new artifact or explicitly accepted by the Owner. The two stay distinct: the evaluator never accepts, the Owner never rewrites findings. Missing or unclassified evidence is UNKNOWN.
 - **Closing needs every block.** The ACT closes this PLAN only when all thirteen blocks are GREEN.
 
 ## Rules
