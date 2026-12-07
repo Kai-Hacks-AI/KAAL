@@ -14,4 +14,6 @@ The change Case [TC32](gaps/GAP1-help-and-misuse.case.test.mjs) tests the delta 
 
 ## Scope
 
-PLAN only. Not in this Change, and left to a decision by the CPO: Pick and Pack print their own report as bare JSON on stdout, and many Cases and consumers read that shape. Wrapping those reports in the SHARES result changes what they read, so it is a separate Change with its own PLAN once decided. Nothing about what Pick, Pack, Ship or Confirm judge changes. No publication, WIRE, permission or ruleset change.
+PLAN only. The target is the whole of REQ14: every command, Pick and Pack included, reports through the common result with its domain evidence preserved in `detail`. This Change takes the first step, help and misuse, which changes no success output.
+
+**Tracked follow-up (not an exception).** Pick and Pack print their own report as bare JSON on stdout, and many Cases and consumers read that shape. Their migration is a separate Change, raised after this DO lands: it keeps the existing report unchanged in `detail`, lists every consumer of the bare shape (the shared Case helper `output()`, the Cases that read `handoff` and `tarball`, and the Ship and Confirm receipts) and adapts each, and ends with a target Case that no PACKAGES command prints a report outside the result. It is recorded in project memory so it is not lost. Nothing about what Pick, Pack, Ship or Confirm judge changes. No publication, WIRE, permission or ruleset change.
