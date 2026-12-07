@@ -15,6 +15,6 @@ guid: 877cdd63-43e6-4dd0-bd62-e2d2f97c7fac
 
 **Blocks:** CHG5
 
-**Evidence today:** SHARES TC313 (REQ12, `bd6e3e24-653b-4eb6-a901-d37b927bd145`) TC314 (REQ13, `91f8662f-d4f7-4189-a669-b788faed2102`) and TC315 (REQ14, `fc441452-2c78-4da4-a607-fe46bc9dfa8a`) exist on the CHG4 collector and are RED; they count once CHG4 is on main.
+**Evidence today:** SHARES TC313 (REQ12, `bd6e3e24-653b-4eb6-a901-d37b927bd145`), TC314 (REQ13, `91f8662f-d4f7-4189-a669-b788faed2102`) and TC315 (REQ14, `fc441452-2c78-4da4-a607-fe46bc9dfa8a`) exist on the CHG4 collector and are RED; they count once CHG4 is on main.
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.
