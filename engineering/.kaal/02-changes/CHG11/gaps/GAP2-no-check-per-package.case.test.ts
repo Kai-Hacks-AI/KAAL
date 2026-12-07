@@ -16,7 +16,7 @@ test('GAP2: workflows by governed domain, jobs named for what they verify or che
   assert.match(t, /name:\s*verify Case standard\b/);
   assert.match(t, /check-test-cases/, 'TESTS verifies its own standard with its own command');
   assert.doesNotMatch(t, /kaal-tests\.mjs['"]?\s+verify/, 'KAAL tests does not run every package Case');
-  assert.match(c, /name:\s*check planned debt\b/);
+  assert.match(c, /name:\s*check undeclared debt\b/);
   assert.match(c, /debt-check\.mjs/, 'the judgement is CONTROLS\', composed, not duplicated');
   assert.doesNotMatch(t, /debt-check|check debt/, 'TESTS judges nothing');
   for (const f of readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
