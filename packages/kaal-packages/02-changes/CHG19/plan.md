@@ -15,13 +15,15 @@ The change Cases [TC39](gaps/GAP1-single-skill-distribution.case.test.mjs) and [
 
 GAP2 answers a need from GUARDS (CHG2, BLK2, #4259): the CPO wants a Skill that runs when copied alone, so bundled dependencies such as SHARES travel inside the Skill. npm's own bundling places dependencies only at the package level, so the DO must make Pick assemble them inside the Skill and Pack carry them. How is the DO's decision. The Case is the PACKAGES side that GUARDS reads.
 
-## Scope and open points for the CPO
+## Scope and decisions
 
-PLAN only. A single Skill is a `skills/<name>/` folder with a `SKILL.md` in the selection. Outside the Skill, a file is essential when it is `package.json`, the identity PACKAGES writes, or a README or licence file. Anything else outside is reported, including a dependency the package bundles, which belongs inside the Skill (GAP2). The DO decides the report's shape.
+PLAN only. A single Skill is a `skills/<name>/` folder with a `SKILL.md` in the selection. Outside the Skill, a file is essential when it is `package.json`, the identity PACKAGES writes, a README or licence file, or the package-root `AGENTS.md`. Anything else outside is reported, including a dependency the package bundles, which belongs inside the Skill (GAP2). The DO decides the report's shape.
 
-1. **Report first, enforce later (recommended).** The finding is reported in the Pick report and does not change the verdict, so no package is turned back today. Making it a gate is a separate decision. The reason is that SHARES, BOOTS, TESTS, CHANGES and others keep a package-level `dist/` command today and would read needs-fix at once, and BOOTS rc.0 is on the critical path. The Case encodes this. If the CPO wants enforcement from the start, the Case amends to expect needs-fix.
-2. **Package guidance files.** Whether `AGENTS.md` at the package root counts as essential metadata is for the CPO to say. This PLAN reports it as outside.
-3. **Several Skills.** The standard allows shared resources outside the Skills where justified, but how that is justified (a declaration, probably in the `kaal` manifest object) is not decided here. Pick says nothing about such packages until it is.
-4. **Controls.** The Pick report is the evidence, as a common result. A Control that directs, prevents, detects or corrects belongs to CONTROLS machinery and is added once its first public Control exists. No TESTS or CONTROLS Change is opened.
+Owner decisions (12-07 review) folded in:
+
+1. **Detect first, prevent later.** The finding is reported in the Pick report and does not change the verdict. Making it a gate is a later decision. PACKAGES owns the standard and defines its Cases and Controls, TESTS and CONTROLS provide the machinery, Engineering wires. The Case encodes the report-only behaviour.
+2. **`AGENTS.md`.** A package-root `AGENTS.md` is explicitly desired distribution metadata, so it is essential and not reported. TC39 now includes it in the fixture. How GUIDES addresses the nearest `AGENTS.md`, and any Cases CORE defines for its own requirements, are not part of this Change.
+3. **Several Skills.** A multi-Skill package must have a reason to coexist, and genuinely shared assets may sit alongside its Skills. This Change prescribes no shared folder layout and no declaration mechanism before a real example exists. Pick says nothing about such packages.
+4. **Controls.** The Pick report is the evidence. No TESTS or CONTROLS Change is opened.
 
 No publication, WIRE, permission or ruleset change.

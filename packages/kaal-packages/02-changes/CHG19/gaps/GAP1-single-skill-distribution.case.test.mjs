@@ -25,9 +25,10 @@ function fixture(work, name, { skills, outside, bin = 'skills/one/scripts/cli.js
     version: '1.0.0',
     license: 'MIT',
     bin: { 'distribution-fixture': bin },
-    files: ['skills/', ...(outside ? [outside] : [])],
+    files: ['skills/', 'AGENTS.md', ...(outside ? [outside] : [])],
   }));
   writeFileSync(join(root, 'README.md'), '# Distribution fixture\n');
+  writeFileSync(join(root, 'AGENTS.md'), '# Guidance for agents\n');
   writeFileSync(join(root, 'LICENSE'), 'MIT fixture\n');
   return root;
 }
@@ -50,7 +51,7 @@ test('TC39 verifies CHG19/GAP1: Pick names the content a single-Skill package ke
 test('TC39 verifies CHG19/GAP1: a single-Skill package that keeps everything in its Skill lists nothing outside, and a package with two Skills is not judged', context => {
   const { work, command } = setup(context);
   const inside = pick(command, context, fixture(work, 'inside', { skills: ['one'] }));
-  assert.deepEqual(inside.distribution?.outside, [], 'nothing lies outside the Skill');
+  assert.deepEqual(inside.distribution?.outside, [], 'nothing lies outside the Skill, and the package-root AGENTS.md is essential metadata');
   const several = pick(command, context, fixture(work, 'several', { skills: ['one', 'two'], outside: 'shared.js' }));
   assert.equal(several.distribution, undefined, 'a package with several Skills is not judged');
 });
