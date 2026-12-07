@@ -11,7 +11,13 @@ Kai (12-07): all four packages (SHARES, HOSTS, BOOTS, PACKAGES) follow one packa
 | [GAP1](gaps/GAP1-standard-report.md) | Pick does not report the package standard. | The Pick report lists `standard`, one PASS or FAIL per rule: `skill-holds-scripts`, `no-dist-shipped`, `kaal-declared`, `dependencies-ordinary`, `no-file-or-os-handling`, `evals-kept`, and `guides`, which is the GUIDES verdict handed in as a SHARES result (UNKNOWN without usable evidence). The verdict does not change. |
 | [GAP2](gaps/GAP2-missing-install-unknown.md) | A declared bundled dependency that is not installed reads `needs-fix`. | It reads `unknown` (exit 2) and is named. An established fault still wins with `needs-fix`. |
 
-The change Cases [TC42](gaps/GAP1-standard-report.case.test.mjs) and [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) test the delta on small fixtures, one violation per rule. They are executable and RED until the DO. REQ18 and REQ19 are new and have no target Case yet: the DO promotes one, `T15`, for REQ18 and one for REQ19.
+| [GAP3](gaps/GAP3-total-tarball.md) | Pack verifies the tarball equals Pick's selection and judges nothing more. | The Pack report lists `total`: `tarball-matches-dist` and `tarball-standard` (the standard rules evaluated again on the extracted tarball). |
+
+The change Cases [TC42](gaps/GAP1-standard-report.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-total-tarball.case.test.mjs) test the delta on small fixtures, one violation per rule. They are executable and RED until the DO. REQ18 and REQ19 are new and have no target Case yet: the DO promotes one, `T15`, for REQ18 and one for REQ19.
+
+## Two dimensions (Kai 12-07)
+
+A package is valid when both hold. **Dist**: the content Pick prepares (GAP1, the rules on the Pick receipt). **Total**: the packed tarball as shipped and as installed. GAP3 judges the tarball in the Pack report. The target Case T15 then installs the tarball in a clean consumer, runs the installed command with `help`, and runs the Skill copied alone. Order: GUIDES validates the Skill first (its LASER verify PLAN), then PACKAGES validates the package, so this PLAN's DO follows the GUIDES PLAN and consumes its report.
 
 ## How PACKAGES and GUIDES play together (Kai 12-07)
 
