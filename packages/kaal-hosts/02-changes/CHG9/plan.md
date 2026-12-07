@@ -58,7 +58,7 @@ HOSTS, with SHARES, is a foundation (Kai, 2026-12-07: both should reach npmjs be
 
 ## Blocks
 
-Product blocks (the source, before any Pick): BLK1 HOSTS Cases GREEN on three operating systems (TC23), BLK4 Pick and Pack (TC26), BLK5 Ship and Confirm (TC27), BLK6 release tags immutable (TC28), BLK7 the HOSTS package is complete (TC29, CHG10).
+Product blocks (the source, before any Pick): BLK1 HOSTS Cases GREEN on three operating systems (TC23), BLK4 Pick and Pack (TC26), BLK5 Ship and Confirm (TC27), BLK6 release tags immutable (TC28), BLK7 the HOSTS package is complete (TC29, CHG10, CHG11 and CHG12; rc.0 is not released before CHG12 is complete and TC45 is GREEN).
 
 Release blocks (this release's own run): BLK8 Pick (TC30), BLK9 Pack (TC31), BLK10 independent evaluation (TC32), BLK11 Owner authorization (TC33), BLK12 release tag at the source commit (TC34), BLK13 bind (TC35), BLK14 publication (TC36), BLK15 Confirm through `destination read` (TC37).
 
@@ -74,7 +74,7 @@ Release blocks (this release's own run): BLK8 Pick (TC30), BLK9 Pack (TC31), BLK
 
 ## Semantics (as in BOOTS CHG9)
 
-UNKNOWN is open. Evidence is bound to this release: a report counts only if it states the source revision (`HOSTS_CHG9_SOURCE_REVISION`) and, from Pack on, the digest of the exact tarball (`HOSTS_CHG9_ARTIFACT_DIGEST`). Product blocks never wait on release blocks. The ACT closes this PLAN only when all fifteen blocks are GREEN.
+UNKNOWN is open. Evidence is bound to this release: a report counts only if it states the source revision (`HOSTS_CHG9_SOURCE_REVISION`) and, from Pack on, the digest of the exact tarball (`HOSTS_CHG9_ARTIFACT_DIGEST`). Product blocks never wait on release blocks. The ACT closes this PLAN only when all thirteen remaining blocks are GREEN (BLK2 and BLK3 are withdrawn).
 
 ## Rules
 
