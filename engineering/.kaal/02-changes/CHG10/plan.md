@@ -29,7 +29,7 @@ A required check has to tell a Change that is on its way from a regression, or i
 
 ## Cases
 
-[TC23](gaps/GAP1-gate-fails-on-a-changes-own-red-cases.case.test.ts) verifies [GAP1](gaps/GAP1-gate-fails-on-a-changes-own-red-cases.md) (composition and exit passthrough only; judgement Cases are CONTROLS'); [TC24](gaps/GAP2-no-planned-list-is-assembled.case.test.ts) verifies [GAP2](gaps/GAP2-no-planned-list-is-assembled.md). Both are RED today.
+[TC23](gaps/GAP1-gate-fails-on-a-changes-own-red-cases.case.test.ts) verifies [GAP1](gaps/GAP1-gate-fails-on-a-changes-own-red-cases.md) (composition and exit passthrough only; judgement Cases are CONTROLS'); [TC24](gaps/GAP2-no-planned-list-is-assembled.case.test.ts) verifies [GAP2](gaps/GAP2-no-planned-list-is-assembled.md). Both are RED today. Amendment (before the DO): the title of one TC23 test had an unescaped apostrophe that made the file unparseable, so it could not run at all; the title now reads "the semantics of CONTROLS". No assertion changed.
 
 ## Out of scope
 
