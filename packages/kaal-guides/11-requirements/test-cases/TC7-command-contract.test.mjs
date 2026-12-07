@@ -5,25 +5,38 @@ verifies: [2fcb22bd-fdcc-4a6c-871e-438fc318a4d5]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run, skillDir, lastResult } from '../../02-changes/CHG3/support.mjs';
+import { run, skillDir, lastResult, conformance } from './fixtures/command.mjs';
 
-const EXIT = { PASS: 0, FAIL: 1, UNKNOWN: 2, ERROR: 3 };
+// GUIDES expects: a conforming Skill completes with PASS, a non-conforming one completes with FAIL,
+// misuse or an unavailable validator is an ERROR execution (no outcome). SHARES judges conformance and exit codes.
+const EXPECT = [
+  ['valid Skill', ['verify', () => skillDir('valid')], 'COMPLETED', 'PASS', 0],
+  ['invalid Skill', ['verify', () => skillDir('invalid')], 'COMPLETED', 'FAIL', 1],
+];
 
-test('REQ3: verify ends with a conforming result line', () => {
-  for (const [kind, outcome] of [['valid', 'PASS'], ['invalid', 'FAIL']]) {
-    const r = run(['verify', skillDir(kind)]);
+test('REQ3: verify completes with a result SHARES accepts', (context) => {
+  for (const [label, [verb, dir], execution, outcome, exit] of EXPECT) {
+    const r = run([verb, dir()]);
     const result = lastResult(r.stdout);
-    assert.equal(result?.schema, 'kaal-shares/result@1', kind + ': last stdout line is a result');
-    assert.equal(result.outcome, outcome);
-    assert.equal(r.status, EXIT[outcome]);
+    assert.equal(result?.execution, execution, label);
+    assert.equal(result?.outcome, outcome, label);
+    assert.equal(r.status, exit, label);
+    const c = conformance(r);
+    if (!c) return context.todo('UNKNOWN: kaal-shares check is not available');
+    assert.equal(c.result?.outcome, 'PASS', label + ': ' + JSON.stringify(c.result?.diagnostics));
   }
 });
 
-test('REQ3: misuse and an unavailable validator are errors', () => {
-  for (const r of [run(['verify']), run(['nonsense']), run(['verify', skillDir('missing')]), run(['verify', skillDir('valid')], { PATH: '/nonexistent' })]) {
+test('REQ3: misuse and an unavailable validator are ERROR executions', (context) => {
+  const cases = [run(['verify']), run(['nonsense']), run(['verify', skillDir('missing')]), run(['verify', skillDir('valid')], { PATH: '/nonexistent' })];
+  for (const r of cases) {
+    const result = lastResult(r.stdout);
+    assert.equal(result?.execution, 'ERROR');
     assert.equal(r.status, 3);
-    assert.equal(lastResult(r.stdout)?.outcome, 'ERROR');
   }
+  const bin = conformance(cases[0]);
+  if (!bin) return context.todo('UNKNOWN: kaal-shares check is not available');
+  for (const r of cases) assert.equal(conformance(r)?.result?.outcome, 'PASS');
 });
 
 test('REQ3: help on stdout, exit 0', () => {

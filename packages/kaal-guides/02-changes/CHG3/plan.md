@@ -19,6 +19,10 @@ Current: `verify` wraps `agentskills validate`, prints no result line, exits 2 f
 
 Target Case TC7 verifies REQ3 through the public command. All are RED today. TC11 reads a supplied Observer report and is UNKNOWN without one. Status: BLOCKED until an Observer report shows BLK1 GREEN.
 
+## Evidence
+
+SHARES judges conformance: the Cases pass the command's last line and exit code to `kaal-shares check <result.json> --exit <code>` (found via `KAAL_SHARES_BIN` or PATH; unavailable means UNKNOWN, never GREEN) and do not duplicate exit-code or envelope mappings. GUIDES keeps its own expectations: a conforming Skill completes with PASS, a non-conforming one with FAIL, misuse or an unavailable validator is an ERROR execution (no outcome). The command driver lives with the permanent requirement Cases (`11-requirements/test-cases/fixtures/command.mjs`), so TC7 survives this Change's closure; the gap and block Cases die with it.
+
 ## DO
 
 Bundle SHARES as decided, route `verify` and `help` through its library, add the pointers (README, AGENTS.md, SKILL.md, `references/evaluating-skills.md`). Confirm the exit-code and help behaviour on supported Node 24 (this PLAN's Cases ran on the local Node only). Independent of C2: the rehearsal layout and Skill digest stay there. No WIRE, no publication.

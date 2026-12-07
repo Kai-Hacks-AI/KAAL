@@ -5,10 +5,15 @@ verifies: [e5885418-5f78-4208-b87d-fcf326463e9d]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run, skillDir, lastResult } from '../support.mjs';
+import { run, skillDir, lastResult, conformance } from '../../../11-requirements/test-cases/fixtures/command.mjs';
 
-test('GAP1: result line and exit 3 for errors', () => {
+test('GAP1: a result line SHARES accepts, ERROR for misuse', (context) => {
   const ok = run(['verify', skillDir('valid')]);
   assert.equal(lastResult(ok.stdout)?.schema, 'kaal-shares/result@1');
-  assert.equal(run(['verify']).status, 3);
+  const misuse = run(['verify']);
+  assert.equal(misuse.status, 3);
+  assert.equal(lastResult(misuse.stdout)?.execution, 'ERROR');
+  const c = conformance(misuse);
+  if (!c) return context.todo('UNKNOWN: kaal-shares check is not available');
+  assert.equal(c.result?.outcome, 'PASS');
 });
