@@ -1,0 +1,13 @@
+---
+id: GAP1
+guid: b26f4ac1-1dd6-4e50-92fe-fcf18a833ef6
+targets: [0adf0dd6-3ebd-432e-81a1-7cc6f1501811]
+---
+
+# GAP1 - HOSTS depends on SHARES
+
+**Current:** `package.json` lists and bundles `@kaihacksai/kaal-shares`; the commands use its library for the result, the exit code and the help.
+
+**Target:** HOSTS depends on no KAAL package (REQ6 as amended).
+
+A declaration only: no status and no Case pointer.
