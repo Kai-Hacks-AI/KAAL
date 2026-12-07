@@ -7,6 +7,7 @@ import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
 import { pack } from './pack.mjs';
 import { prepareBuild } from './build.mjs';
 import { confirm, ship } from './ship.mjs';
+import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
 function checkContents(manifest, files, findings) {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -166,7 +167,44 @@ async function pick(candidate, toolchain) {
   }
 }
 
+// Help and misuse follow the common command contract; its library says how (SHARES). Everything a command judges, and its own
+// reports, are unchanged.
+const COMMANDS = {
+  pick: { purpose: 'select what a package ships and qualify it', usage: 'kaal-packages pick <package-dir> [--compiler <toolchain-dir>]' },
+  pack: { purpose: 'pack a selection into a verified tarball', usage: 'kaal-packages pack <pick.json> --tool-tarball <file>' },
+  ship: { purpose: 'deliver a packed tarball to a destination', usage: 'kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file>' },
+  confirm: { purpose: 'verify that a delivery is what was packed', usage: 'kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag>' },
+};
+const USAGE = Object.values(COMMANDS).map(command => command.usage).join(' | ');
+const isHelpWord = word => word === 'help' || word === '--help' || word === '-h';
+
+function help(args) {
+  const named = COMMANDS[args[0]];
+  const command = named ? `kaal-packages ${args[0]}` : 'kaal-packages';
+  process.stdout.write(helpText({
+    command,
+    purpose: named ? named.purpose : 'Pick, Pack, Ship and Confirm a package',
+    usage: named ? named.usage : USAGE,
+  }));
+  return 0;
+}
+
+function misuse(args) {
+  const message = args.length ? `The command was not understood: ${args.join(' ')}` : 'No command was given';
+  console.error(`KAAL PACKAGES: ${message}`);
+  const result = createResult({
+    tool: 'kaal-packages',
+    kind: 'deterministic',
+    execution: 'ERROR',
+    diagnostics: [{ code: 'USAGE', message: `${message}. Usage: ${USAGE}` }],
+  });
+  console.log(serialize(result));
+  return exitCodeOf(result);
+}
+
 async function main(args) {
+  if (COMMANDS[args[0]] && args[1]?.startsWith('-') && !isHelpWord(args[1])) return misuse(args);
+  if (isHelpRequest(args) || (COMMANDS[args[0]] && args.length === 2 && isHelpWord(args[1]))) return help(args);
   const [command, target, option, toolTarball] = args;
   if (command === 'pick' && target && args.length === 2) return pick(target);
   if (command === 'pick' && target && args.length === 4 && option === '--compiler' && toolTarball) return pick(target, toolTarball);
@@ -178,8 +216,7 @@ async function main(args) {
   if ((command === 'ship' || command === 'confirm') && target) {
     return (command === 'ship' ? ship : confirm)(target, args.slice(2));
   }
-  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> | kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag>');
-  return 2;
+  return misuse(args);
 }
 
 try {
