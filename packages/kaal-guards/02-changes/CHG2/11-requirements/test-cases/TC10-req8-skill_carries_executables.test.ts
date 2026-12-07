@@ -19,10 +19,10 @@ test('REQ8: the Skill carries the command and the library', async () => {
   assert.ok(root, 'the built package holds the command');
   assert.ok(!topLevel(root).includes('dist'), 'the built package has no dist folder');
   assert.ok(topLevel(root).every((f) => !/\.(js|mjs)$/.test(f)), 'no runtime file sits outside skills/');
-  // the Skill folder, the manifest and the bundled dependency alone are enough
+  // the Skill folder alone is enough: no manifest and no dependency beside it
   const alone = skillOnly(root);
   const help = run(alone, ['help']);
-  assert.equal(help.status, 0, 'help works from the Skill alone');
+  assert.equal(help.status, 0, 'help works from the Skill folder alone');
   assert.ok(help.stdout.includes('register'), 'and names the commands');
   const lib = await library(alone);
   assert.ok(lib, 'the library loads from the Skill alone');

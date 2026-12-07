@@ -19,13 +19,15 @@ One new requirement, no new capability and no new dependency. REQ1 to REQ7, NFR1
 | Block | Need | Case |
 |---|---|---|
 | [BLK1](blocks/BLK1-skill-only-build.md) | A declared build whose TypeScript lives only in the declared Skill folder yields a receipt and a built package with the compiled Skill. | TC12 |
+| [BLK2](blocks/BLK2-skill-carries-bundled-dependency.md) | A bundled dependency of a single-Skill package travels inside the Skill. | TC13 |
 
-All Cases are RED today. They observe the built package through its manifest and the files it lists, and never reach another package. TC12 reads what the declared build produced and stays UNKNOWN or RED until PACKAGES CHG18 is on main and the build is exercised.
+All Cases are RED today. They observe the built package through its manifest and the files it lists, and never reach another package. TC12 and TC13 read what the declared build produced and stay UNKNOWN or RED until PACKAGES delivers them (CHG18 for BLK1) and the build is exercised.
 
 ## The move (DO)
 
 - Source: `13-source/index.ts` goes to `13-source/skills/kaal-guards/libs/index.ts` and `13-source/cli.ts` to `13-source/skills/kaal-guards/scripts/cli.ts` (imports `../libs/index.ts`, rewritten by the build). The compiled JavaScript lands beside them (PACKAGES REQ10). `shares.d.ts` moves with them.
-- `package.json`: `bin` `skills/kaal-guards/scripts/cli.js`, `exports` `./skills/kaal-guards/libs/index.js`, `files` loses `dist/`. `npx kaal-guards help`, `register`, `trace` and `import ... from '@kaihacksai/kaal-guards'` stay valid and unchanged. The bundled SHARES dependency stays a bundled dependency at the package level; the Skill runs with it beside the manifest, as an installed package does.
+- Skill portability, with no GUARDS-specific exception: the PACKAGES distribution standard says a package delivering a single Skill contains all its distributed capability-specific content within that Skill. The Skill therefore carries the bundled SHARES dependency inside itself (BLK2) and TC10 copies the Skill folder alone, with no manifest and no dependency beside it. Package portability (the whole tarball runs) is a different, weaker claim and is not what REQ8 states. Only the manifest, the licence and the Agent guidance stay outside.
+- `package.json`: `bin` `skills/kaal-guards/scripts/cli.js`, `exports` `./skills/kaal-guards/libs/index.js`, `files` loses `dist/`. `npx kaal-guards help`, `register`, `trace` and `import ... from '@kaihacksai/kaal-guards'` stay valid and unchanged. The SHARES dependency stays a declared bundled dependency of the package, and the build places it inside the Skill.
 - CHG1 Cases keep verifying the same requirements. Only their locating helper (`support.ts`: `bin()` and the Skill folder TC9 inspects) follows the manifest to the built location, which is a locating detail and not a requirement change.
 - AGENTS.md, README and the release readiness record are updated in the DO.
 
@@ -35,7 +37,7 @@ No other package consumes GUARDS yet. SHARES stays a bundled dependency from the
 
 ## Risk
 
-PACKAGES' declared build compiles the whole project first and refuses a build with no emitted JavaScript, and refuses a Skill folder that already exists in the output. With all TypeScript inside the Skill, both fail. That is BLK1, a need for PACKAGES (CHG18, #4257), not something GUARDS works around. The DO starts once BLK1 is green on main. If PACKAGES prefers another route, a narrow amendment restates the block.
+PACKAGES' declared build compiles the whole project first and refuses a build with no emitted JavaScript, and refuses a Skill folder that already exists in the output. With all TypeScript inside the Skill, both fail. That is BLK1, a need for PACKAGES (CHG18, #4257), not something GUARDS works around. Placing the bundled dependency inside the Skill is BLK2, also a need for PACKAGES; it is stated as a need only and may be met by CHG18 or a later PACKAGES Change. The DO starts once BLK1 and BLK2 are green on main. If PACKAGES prefers another route, a narrow amendment restates the block.
 
 ## Scope
 

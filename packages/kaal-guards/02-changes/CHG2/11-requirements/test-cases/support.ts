@@ -38,14 +38,10 @@ export async function library(root: string): Promise<any> {
   const path = rel && join(root, rel);
   return path && existsSync(path) ? import(pathToFileURL(path).href) : undefined;
 }
-/** A copy of the Skill folder, the manifest and the bundled SHARES dependency alone: nothing else of the built package. */
+/** A copy of the Skill folder alone: no manifest, no root node_modules, nothing else of the built package. */
 export function skillOnly(root: string): string {
   const out = mkdtempSync(join(tmpdir(), 'kaal-guards-skill-'));
-  cpSync(join(root, 'package.json'), join(out, 'package.json'));
   cpSync(join(root, 'skills'), join(out, 'skills'), { recursive: true });
-  const shares = ['@kaihacksai', 'kaal-shares'];
-  const from = [root, pkg].map((r) => join(r, 'node_modules', ...shares)).find((d) => existsSync(d));
-  if (from) cpSync(from, join(out, 'node_modules', ...shares), { recursive: true });
   return out;
 }
 export function topLevel(root: string): string[] {
