@@ -17,10 +17,10 @@ The workflow installs only the runner's dependencies and then verifies kaal-host
 
 In `kaal-hosts.yml`, before `kaal-tests verify`, for a pull request that touches kaal-hosts, on each operating system:
 
-1. **Provide SHARES.** Install the SHARES tarball bundled with the checkout (`packages/kaal-tests/vendor`) into kaal-hosts with scripts off, which also links the `kaal-shares` command the Cases call. This is the interim form of the consumption decision "bundled dependency from verified local tarball"; it ends when HOSTS carries its own vendored tarball and lock, and then the CHG5 step takes over.
-2. **Compile kaal-hosts.** Install the locked dependencies of PACKAGES (`npm ci --prefix packages/kaal-packages`) and compile kaal-hosts with that pinned TypeScript from its own `kaalBuild` project into `dist`. No compiler version is chosen in CI. A failed install or compile fails the job and leaves the package UNKNOWN.
+1. **Provide SHARES, with its types.** Compile SHARES from this checkout with the toolchain PACKAGES pins (declaration output switched on from the command line, no config change) and install that folder into kaal-hosts as a copy, scripts off, which also links the `kaal-shares` command the Cases call. The bundled tarball in `packages/kaal-tests/vendor` cannot serve: it ships no declarations, so kaal-hosts' strict compile reports TS7016. This is the interim form of the consumption decision "bundled dependency from verified local tarball"; it ends when SHARES ships its types and HOSTS carries its own vendored tarball and lock, and then the CHG5 step takes over.
+2. **Compile kaal-hosts.** Install the locked dependencies of PACKAGES (`npm ci --prefix packages/kaal-packages`) and compile kaal-hosts with that pinned TypeScript from its own `kaalBuild` project into `dist`. No compiler version is chosen in CI and no type check is switched off. A failed install or compile fails the job and leaves the package UNKNOWN.
 3. **Observe SHARES.** Run `kaal-tests verify packages/kaal-shares` and keep its Observer report; hand its path to the kaal-hosts run as `KAAL_SHARES_REPORT`. The report is the consumer's supply the block Cases ask for. Failures of kaal-shares' own planned-debt Cases are its own business and do not stop the step; only a missing or unreadable report does, and then the block stays UNKNOWN.
-4. Both Observer reports are uploaded. Nothing is skipped, `continue-on-error` and `|| true` are not used, no Case is edited or excluded, and the job still exits with TESTS' own SHARES result.
+4. The kaal-hosts run has the package's own `node_modules/.bin` on its PATH, because TC11 calls `kaal-shares` from there and the runner starts from the repository root. Both Observer reports are uploaded. Nothing is skipped, `continue-on-error` and `|| true` are not used, no Case is edited or excluded, and the job still exits with TESTS' own SHARES result.
 
 Wiring is one `.github` WIRE with Kai's own go, no auto-merge.
 
@@ -34,7 +34,7 @@ Valid evidence is the same Cases run with what they declare they need. Anything 
 
 ## Cases
 
-[TC31](gaps/GAP1-hosts-run-lacks-what-its-cases-need.case.test.ts) verifies [GAP1](gaps/GAP1-hosts-run-lacks-what-its-cases-need.md). RED today: the workflow installs no SHARES into kaal-hosts, compiles nothing and supplies no report.
+[TC31](gaps/GAP1-hosts-run-lacks-what-its-cases-need.case.test.ts) verifies [GAP1](gaps/GAP1-hosts-run-lacks-what-its-cases-need.md). RED today: the workflow installs no SHARES into kaal-hosts, compiles nothing and supplies no report. Amended before the DO: the install is the compiled checkout copy, not the tarball.
 
 ## Out of scope
 
