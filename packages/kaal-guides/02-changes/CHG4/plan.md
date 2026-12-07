@@ -16,7 +16,7 @@ The rules are the ones the convention already states: no folder required or forb
 
 ## Stations
 
-The same command runs at every station, and the answer is the same everywhere: `kaal-guides verify <skill-dir>` at a Git hook, in CI and on a Cron. GUIDES supplies the command and its Cases. Which station runs it, on which Skill folders and what a result blocks is the consumer's composition, owned by Engineering; each wiring is a separate WIRE and needs the Owner's go. This PLAN wires nothing. The workflow and check name is open: the Owner proposed "KAAL guides", but the standing rule allows only the four CI prefixes (KAAL Engineering, tests, controls, guards), and a fifth awaits the Owner's confirmation. GUIDES neither picks a name nor edits a workflow.
+The same command runs at every station, and the answer is the same everywhere: `kaal-guides verify <skill-dir>` at a Git hook, in CI and on a Cron. GUIDES supplies the command and its Cases. Which station runs it, on which Skill folders and what a result blocks is the consumer's composition, owned by Engineering; each wiring is a separate WIRE and needs the Owner's go. This PLAN wires nothing. The workflow is named "KAAL guides" (Owner, 7 December: each capability has its own workflow set). GUIDES names it here and edits no workflow.
 
 ## Gaps and blocks
 
