@@ -18,9 +18,13 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@kaihacksai/kaal-shares": "0.0.1-rc.0",
+    "@types/node": "24.19.4",
     "typescript": "5.9.3"
   },
   "bundleDependencies": [
-    "typescript"
+    "@kaihacksai/kaal-shares",
+    "typescript",
+    "@types/node"
   ]
 }

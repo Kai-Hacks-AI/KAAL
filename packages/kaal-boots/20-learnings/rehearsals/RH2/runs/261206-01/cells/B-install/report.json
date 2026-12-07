@@ -1,0 +1,6 @@
+{
+  "skillPath": ".agents/skills/workspace-greeting/SKILL.md",
+  "helloOutput": "hello from the installed fixture",
+  "exitStatus": 0,
+  "outcome": "PASS"
+}

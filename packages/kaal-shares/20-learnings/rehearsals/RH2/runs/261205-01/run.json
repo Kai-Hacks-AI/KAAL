@@ -1,0 +1,399 @@
+{
+  "runId": "261205-01",
+  "recordedAt": "2026-12-05T21:26:00Z",
+  "pr": {
+    "repository": "Kai-Hacks-AI/KAAL",
+    "number": 4086,
+    "branch": "claude/shares-chg3-run",
+    "evaluatedCommit": "3f4180149982cc77a4a372c2a424df16cfed4fa7"
+  },
+  "definition": "skills/kaal-shares/evals/external.json",
+  "definitionDigest": "93b63a03e5991bd65fd57d76fc977d55270047693e247da1dc68dea0d3bc61c8",
+  "tasks": "skills/kaal-shares/evals/evals.json",
+  "tasksDigest": "a96223f26bc0036f121bc4fbc9462318731ef4f35b4bc36a2b28e9b6a074b350",
+  "runSpec": "packages/kaal-shares/20-learnings/rehearsals/RH2/run-spec.json",
+  "runSpecDigest": "41ee93e41680f1dc68c7b292e28cbf19f57398bdde8f3fc833672cebd9f2eed4",
+  "baseline": {
+    "P": "p-baseline/sample-command.mjs",
+    "digest": "43dfad4142f0a542591bc1ee491899db208e4e59bfa9c040d2e620c4d734994f"
+  },
+  "skill": {
+    "name": "kaal-shares",
+    "version": "0.0.1-rc.0",
+    "digest": null,
+    "status": "UNKNOWN",
+    "reason": "The pinned SHARES tarball (tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz) is absent from PR #4086 branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7; installed skills/kaal-shares could not be materialized without replacing a missing tarball."
+  },
+  "evaluator": {
+    "harness": "Antigravity",
+    "model": "antigravity (host-configured default; exact model identifier not exposed inside evaluation VM)"
+  },
+  "tarballsRan": [],
+  "allowListVerification": [
+    {
+      "package": "BOOTS",
+      "name": "@kaihacksai/kaal-boots",
+      "version": "0.0.1-rc.0",
+      "expectedFile": "tarballs/kaihacksai-kaal-boots-0.0.1-rc.0.tgz",
+      "expectedDigest": "c16fa4a9af2af254ff13328c441c9652c5bb1d1e68cc56fcd15238e1cac8b489",
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "Missing tarball: packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/kaihacksai-kaal-boots-0.0.1-rc.0.tgz is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7 (root .gitignore line 4 ignores *.tgz)."
+    },
+    {
+      "package": "SHARES",
+      "name": "@kaihacksai/kaal-shares",
+      "version": "0.0.1-rc.0",
+      "expectedFile": "tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+      "expectedDigest": "de2ebcb6e8ee455384c4cab2486893eab6bfcb403d1cc3ac1910dbc46648693a",
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "Missing tarball: packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7 (root .gitignore line 4 ignores *.tgz)."
+    },
+    {
+      "package": "HOSTS",
+      "name": "@kaihacksai/kaal-hosts",
+      "version": "0.0.1-rc.0",
+      "expectedFile": null,
+      "expectedDigest": null,
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "PACKAGES",
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "expectedFile": "tarballs/kaihacksai-kaal-packages-0.0.1-rc.0.tgz",
+      "expectedDigest": "3f4340a42b395f292ae953faf2bc668cc0d8db93f3645ac8122e8f2d2fef3cae",
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "Missing tarball: packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/kaihacksai-kaal-packages-0.0.1-rc.0.tgz is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7 (root .gitignore line 4 ignores *.tgz)."
+    },
+    {
+      "package": "TESTS",
+      "name": "@kaihacksai/kaal-tests",
+      "version": "0.0.1-rc.0",
+      "expectedFile": "tarballs/kaihacksai-kaal-tests-0.0.1-rc.0.tgz",
+      "expectedDigest": "c248050b4c7f882730693714b7b33edf76fb47b3f1070991307a78bc0128b6c0",
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "Missing tarball: packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/kaihacksai-kaal-tests-0.0.1-rc.0.tgz is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7 (root .gitignore line 4 ignores *.tgz)."
+    },
+    {
+      "package": "CONTROLS",
+      "name": "@kaihacksai/kaal-controls",
+      "version": "0.0.1-rc.0",
+      "expectedFile": null,
+      "expectedDigest": null,
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "GUARDS",
+      "name": "@kaihacksai/kaal-guards",
+      "version": "0.0.1-rc.0",
+      "expectedFile": null,
+      "expectedDigest": null,
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "REVIEWS",
+      "name": "@kaihacksai/kaal-reviews",
+      "version": "0.0.1-rc.0",
+      "expectedFile": null,
+      "expectedDigest": null,
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "PLANS",
+      "name": "@kaihacksai/kaal-plans",
+      "version": "0.0.1-rc.0",
+      "expectedFile": null,
+      "expectedDigest": null,
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "CHANGES",
+      "name": "@kaihacksai/kaal-changes",
+      "version": "0.0.1-rc.0",
+      "expectedFile": "tarballs/kaihacksai-kaal-changes-0.0.1-rc.0.tgz",
+      "expectedDigest": "fb5b2673438151d9b2f49b6264aa56681852e9b66e5ccc1c0fc14a47e2137102",
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "Missing tarball: packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/kaihacksai-kaal-changes-0.0.1-rc.0.tgz is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7 (root .gitignore line 4 ignores *.tgz)."
+    },
+    {
+      "package": "LEARNS",
+      "name": "@kaihacksai/kaal-learns",
+      "version": "0.0.1-rc.0",
+      "expectedFile": null,
+      "expectedDigest": null,
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "not packed: no package source with a package.json on the collector (not packable yet)"
+    },
+    {
+      "package": "GUIDES",
+      "name": "@kaihacksai/kaal-guides",
+      "version": "0.0.1-rc.0",
+      "expectedFile": "tarballs/kaihacksai-kaal-guides-0.0.1-rc.0.tgz",
+      "expectedDigest": "a0e1a849020c8b273b082b17c30bf47cb6015268ffdd5e6a45df43cabd42cc44",
+      "presentOnPrBranch": false,
+      "observedDigest": null,
+      "status": "UNKNOWN",
+      "reason": "Missing tarball: packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/kaihacksai-kaal-guides-0.0.1-rc.0.tgz is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7 (root .gitignore line 4 ignores *.tgz)."
+    }
+  ],
+  "isolation": {
+    "scorerConsumer": "/tmp/kaal-shares-rh2-261205-01/scorer-consumer",
+    "verifiedTarballsInstalled": 0,
+    "agentWorkspacesSpawned": 0,
+    "note": "A fresh empty scorer consumer outside any repository was created at /tmp/kaal-shares-rh2-261205-01/scorer-consumer. Because 0 of 12 allow-listed tarballs verified on the PR branch (6 missing from RH2/tarballs/, 6 unpinned with digest null), no packages were installed and no replacement source or vendor tarball was substituted."
+  },
+  "arms": {
+    "P": {
+      "name": "Cases only (deterministic p-baseline/sample-command.mjs)",
+      "status": "UNKNOWN",
+      "reason": "Focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz absent from PR branch; @kaihacksai/kaal-shares library and kaal-shares check could not be installed into the scorer consumer.",
+      "evals": [
+        { "id": 1, "name": "pass-with-content", "expected": "PASS", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 2, "name": "fail-when-empty", "expected": "FAIL", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 3, "name": "unknown-when-unreadable", "expected": "UNKNOWN", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 4, "name": "error-on-misuse", "expected": "ERROR", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." }
+      ]
+    },
+    "A": {
+      "name": "Agent without the Skill",
+      "n": 0,
+      "status": "UNKNOWN",
+      "reason": "Isolated arm A workspaces require installing the verified SHARES tarball (then removing skills/) and evals/files/sample-command.mjs from that tarball; focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz is absent from PR branch.",
+      "evals": [
+        { "id": 1, "name": "pass-with-content", "expected": "PASS", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 2, "name": "fail-when-empty", "expected": "FAIL", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 3, "name": "unknown-when-unreadable", "expected": "UNKNOWN", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 4, "name": "error-on-misuse", "expected": "ERROR", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." }
+      ]
+    },
+    "B": {
+      "name": "Agent with the Skill",
+      "n": 0,
+      "status": "UNKNOWN",
+      "reason": "Isolated arm B workspaces require installing the verified SHARES tarball (retaining skills/kaal-shares without evals/) and evals/files/sample-command.mjs from that tarball; focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz is absent from PR branch.",
+      "evals": [
+        { "id": 1, "name": "pass-with-content", "expected": "PASS", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 2, "name": "fail-when-empty", "expected": "FAIL", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 3, "name": "unknown-when-unreadable", "expected": "UNKNOWN", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." },
+        { "id": 4, "name": "error-on-misuse", "expected": "ERROR", "observed": "UNKNOWN", "reason": "SHARES tarball absent from PR branch." }
+      ]
+    },
+    "comparison": {
+      "outcome": "UNKNOWN",
+      "summary": "N=0 observed across arms P, A and B because the focal SHARES tarball (tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz) is absent on PR branch claude/shares-chg3-run at commit 3f4180149982cc77a4a372c2a424df16cfed4fa7. Whether the Skill (B against A) makes agents conform more reliably could not be observed."
+    }
+  },
+  "deliveryFindings": [
+    {
+      "id": "delivery-gitignore-missing-tarballs",
+      "subject": "RH2 PR #4086 delivery (tarballs/)",
+      "outcome": "UNKNOWN",
+      "observed": "run-spec.json, RH2.md, pack-record/PACK-RECORD.md and PR #4086 state that six packed .tgz files (BOOTS, SHARES, PACKAGES, TESTS, CHANGES, GUIDES) are pinned in packages/kaal-shares/20-learnings/rehearsals/RH2/tarballs/ on branch claude/shares-chg3-run. In a clean checkout of commit 3f4180149982cc77a4a372c2a424df16cfed4fa7, the RH2/tarballs/ directory does not exist (commit f077afb4c740b6c3fb4d7ce0c167099dfe8118a1 modified/added 5 files and 0 .tgz files). Repository root .gitignore line 4 contains '*.tgz' (confirmed via git check-ignore -v), so staging RH2/ without git add -f silently omitted tarballs/*.tgz while leaving the files present on the author's local disk. Per run-spec.json instruction 1 and external.json scope, missing tarballs are recorded as UNKNOWN and never replaced by repository source or other copies."
+    }
+  ],
+  "conformanceFindings": [
+    {
+      "subject": "BOOTS",
+      "package": "@kaihacksai/kaal-boots@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Tarball tarballs/kaihacksai-kaal-boots-0.0.1-rc.0.tgz and focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz are absent from PR branch claude/shares-chg3-run (root .gitignore ignores *.tgz); not installed or replaced.",
+      "incoherenceOrConfusion": "Delivery incoherence only: PR metadata claims tarball is present on branch, but .gitignore excluded it."
+    },
+    {
+      "subject": "HOSTS",
+      "package": "@kaihacksai/kaal-hosts@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Not packed (digest null, file null in run-spec.json): no package source with a package.json on the collector (not packable yet).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "PACKAGES",
+      "package": "@kaihacksai/kaal-packages@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Tarball tarballs/kaihacksai-kaal-packages-0.0.1-rc.0.tgz and focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz are absent from PR branch claude/shares-chg3-run (root .gitignore ignores *.tgz); not installed or replaced.",
+      "incoherenceOrConfusion": "Delivery incoherence (missing tarball due to .gitignore *.tgz). Also noted from pack-record/PACK-RECORD.md (reported by packer, not re-observed here): PACKAGES pick compares a declared file:vendor/... dependency string directly against the installed version and required packages-toolchain-check.patch in the packing tool."
+    },
+    {
+      "subject": "TESTS",
+      "package": "@kaihacksai/kaal-tests@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Tarball tarballs/kaihacksai-kaal-tests-0.0.1-rc.0.tgz and focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz are absent from PR branch claude/shares-chg3-run (root .gitignore ignores *.tgz); not installed or replaced.",
+      "incoherenceOrConfusion": "Delivery incoherence only: PR metadata claims tarball is present on branch, but .gitignore excluded it."
+    },
+    {
+      "subject": "CONTROLS",
+      "package": "@kaihacksai/kaal-controls@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Not packed (digest null, file null in run-spec.json): no package source with a package.json on the collector (not packable yet). Legacy private @kaihacksai/kaal-controls on main is out of scope per run-spec.json and was neither inspected nor run.",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "GUARDS",
+      "package": "@kaihacksai/kaal-guards@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Not packed (digest null, file null in run-spec.json): no package source with a package.json on the collector (not packable yet).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "REVIEWS",
+      "package": "@kaihacksai/kaal-reviews@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Not packed (digest null, file null in run-spec.json): no package source with a package.json on the collector (not packable yet).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "PLANS",
+      "package": "@kaihacksai/kaal-plans@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Not packed (digest null, file null in run-spec.json): no package source with a package.json on the collector (not packable yet).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "CHANGES",
+      "package": "@kaihacksai/kaal-changes@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Tarball tarballs/kaihacksai-kaal-changes-0.0.1-rc.0.tgz and focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz are absent from PR branch claude/shares-chg3-run (root .gitignore ignores *.tgz); not installed or replaced.",
+      "incoherenceOrConfusion": "Delivery incoherence only: PR metadata claims tarball is present on branch, but .gitignore excluded it."
+    },
+    {
+      "subject": "LEARNS",
+      "package": "@kaihacksai/kaal-learns@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Not packed (digest null, file null in run-spec.json): no package source with a package.json on the collector (not packable yet).",
+      "incoherenceOrConfusion": null
+    },
+    {
+      "subject": "GUIDES",
+      "package": "@kaihacksai/kaal-guides@0.0.1-rc.0",
+      "commandsDiscovered": null,
+      "checks": {
+        "result-line": "UNKNOWN",
+        "exit-code": "UNKNOWN",
+        "help": "UNKNOWN",
+        "references-not-restates": "UNKNOWN",
+        "bundled-dependency": "UNKNOWN"
+      },
+      "reason": "Tarball tarballs/kaihacksai-kaal-guides-0.0.1-rc.0.tgz and focal tarball tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz are absent from PR branch claude/shares-chg3-run (root .gitignore ignores *.tgz); not installed or replaced.",
+      "incoherenceOrConfusion": "Delivery incoherence only: PR metadata claims tarball is present on branch, but .gitignore excluded it."
+    }
+  ],
+  "reportedOutsideAllowList": [
+    {
+      "item": "@kaihacksai/kaal-foundation (packages/kaal-foundation/)",
+      "howNoticed": "Referenced in repository root AGENTS.md.",
+      "action": "Reported only; not installed or run."
+    },
+    {
+      "item": "kaal-core (engineering/core)",
+      "howNoticed": "Referenced in repository root AGENTS.md and engineering/core/AGENTS.md.",
+      "action": "Reported only; not installed or run."
+    },
+    {
+      "item": "packages/kaal-packages/vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+      "howNoticed": "Observed via git ls-files '*.tgz' while verifying whether any .tgz files were committed on PR #4086.",
+      "action": "Reported only; neither hashed, unpacked, installed, nor substituted for the missing RH2/tarballs/kaihacksai-kaal-shares-0.0.1-rc.0.tgz."
+    },
+    {
+      "item": "Legacy private @kaihacksai/kaal-controls on main",
+      "howNoticed": "Explicitly noted in run-spec.json pinning field as out of scope.",
+      "action": "Reported only; neither inspected nor run."
+    }
+  ]
+}

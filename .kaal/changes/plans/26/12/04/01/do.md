@@ -1,0 +1,3 @@
+# DO - kaal-plans C2: reference and sharper conformance checks
+
+Implements the [C2 PLAN](../../../../../../../packages/kaal-plans/02-changes/C2/plan.md) in [#3865](https://github.com/Kai-Hacks-AI/KAAL/pull/3865). The planning reference now exists at [13-source/skill/references/plan.md](../../../../../../../packages/kaal-plans/13-source/skill/references/plan.md) and declares `planning-content`, `gap: [targets]` and `block: [Need, From]`. The conformance checks flag `status`, `owner`, `solution`, `evidence` and `verifiedBy` in a block's frontmatter, and P1 to P3 score the package they are pointed at. The enduring Cases P1 to P3 were amended in the PLAN ([#3857](https://github.com/Kai-Hacks-AI/KAAL/pull/3857)), not in the DO.
