@@ -26,15 +26,15 @@ function fixture(work, name, { files = ['skills/'], bin = 'skills/demo/scripts/c
   return root;
 }
 
-function standard(context, command, root) {
-  const run = command('pick', root);
+function standard(context, command, root, ...options) {
+  const run = command('pick', root, ...options);
   const report = JSON.parse(run.stdout);
   if (report.dist) context.after(() => rmSync(dirname(report.dist), { recursive: true, force: true }));
   assert.equal(report.verdict, 'ready-to-pack', 'reporting the standard does not change the verdict');
   return Object.fromEntries(report.standard.map(({ rule, status }) => [rule, status]));
 }
 
-const RULES = ['skill-holds-scripts', 'no-dist-shipped', 'kaal-declared', 'dependencies-ordinary', 'no-file-or-os-handling'];
+const RULES = ['evals-kept', 'skill-holds-scripts', 'no-dist-shipped', 'kaal-declared', 'dependencies-ordinary', 'no-file-or-os-handling'];
 
 test('TC42 verifies CHG20/GAP1: a package that follows the standard passes every rule', context => {
   const { work, command } = setup(context);
@@ -54,6 +54,10 @@ test('TC42 verifies CHG20/GAP1: each rule fails on its own violation and the oth
   for (const specifier of ['node:fs', 'fs', 'node:path', 'node:os', 'node:child_process']) {
     cases[`no-file-or-os-handling ${specifier}`] = fixture(work, `imports-${specifier.replace(':', '-')}`, { script: `import * as handled from '${specifier}';\nconsole.log(Object.keys(handled).length);\n` });
   }
+  const evals = fixture(work, 'drops-evals', { files: ['skills/demo/SKILL.md', 'skills/demo/scripts/'] });
+  mkdirSync(join(evals, 'skills', 'demo', 'evals'));
+  writeFileSync(join(evals, 'skills', 'demo', 'evals', 'evals.json'), '{}\n');
+  cases['evals-kept'] = evals;
   for (const [label, root] of Object.entries(cases)) {
     const rule = label.split(' ')[0];
     const result = standard(context, command, root);
@@ -68,4 +72,15 @@ test('TC42 verifies CHG20/GAP1: the HOSTS package may handle files and the opera
   const { work, command } = setup(context);
   const result = standard(context, command, fixture(work, 'hosts', { script: "import { readFileSync } from 'node:fs';\nconsole.log(process.platform, typeof readFileSync);\n", packageName: '@kaihacksai/kaal-hosts' }));
   assert.equal(result['no-file-or-os-handling'], 'PASS');
+});
+
+test('TC42 verifies CHG20/GAP1: the LASER verdict comes from the GUIDES report, and is UNKNOWN without one', context => {
+  const { work, command } = setup(context);
+  const root = fixture(work, 'laser');
+  assert.equal(standard(context, command, root).laser, 'UNKNOWN', 'no report, no verdict');
+  for (const outcome of ['PASS', 'FAIL', 'UNKNOWN']) {
+    const report = join(work, `laser-${outcome}.json`);
+    writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', outcome }));
+    assert.equal(standard(context, command, root, '--laser-report', report).laser, outcome);
+  }
 });
