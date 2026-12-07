@@ -14,9 +14,9 @@ test('REQ4: planned-green', async () => {
   const r = run(['check', 'debt', w.rule, w.report]);
   assert.equal(r.result.outcome, 'FAIL');
   assert.equal(r.status, await exitCodeOf(r.result));
-  assert.deepEqual(r.result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['planned-green', w.ids.gapCase]]);
+  assert.deepEqual(r.result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['stale', w.ids.gapCase]]);
   const t = world({ targetCase: 'GREEN', targeted: true });
-  assert.deepEqual(run(['check', 'debt', t.rule, t.report]).result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['planned-green', t.ids.targetCase]], 'a GREEN Case of a target a gap names is the same finding');
+  assert.deepEqual(run(['check', 'debt', t.rule, t.report]).result.detail?.findings?.map((f: any) => [f.kind, f.case]), [['stale', t.ids.targetCase]], 'a GREEN Case of a target a gap names is the same finding');
   // During the DO the same GREEN is progress.
   const d = world({ gapCase: 'GREEN', phase: 'do' });
   assert.equal(run(['check', 'debt', d.rule, d.report]).result.outcome, 'PASS');
