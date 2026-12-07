@@ -10,3 +10,5 @@
 | [REQ9](req9.md) | BOOTS commands speak the SHARES command contract |
 | [REQ10](req10.md) | BOOTS help is answered through SHARES |
 | [REQ11](req11.md) | The amended BOOTS Skill is rehearsed |
+| [REQ12](req12.md) | The BOOTS command is a script of its Skill |
+| [REQ13](req13.md) | The Skill installs BOOTS so that it persists |
