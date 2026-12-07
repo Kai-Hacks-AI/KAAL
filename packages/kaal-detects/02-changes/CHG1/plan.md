@@ -2,7 +2,7 @@
 
 ## Why
 
-Two real Defects, BUG1 (cross-spawn, draft PR #4145) and BUG2 (minimatch, draft PR #4144), exist as plain files in `engineering/.kaal/15-defects/` in an interim format. They show what a Defect needs: a record with id and guid, a known-red list, declared elements that may name Cases and root files, and a Case that verifies the Defect guid. The hotfix lane (`hotfixing`) needs to know what may enter it, and that knowledge must not live in a ruleset or in Engineering alone ("works for any customer: package"). It mirrors publishing: PACKAGES owns the concept of a release tag and Engineering holds the ruleset specifics. Here DETECTS owns the Defect and hotfix concept; Engineering holds the specifics of the `00 - hotfixing` ruleset.
+Two real Defects, BUG1 (cross-spawn, draft PR #4145) and BUG2 (minimatch, draft PR #4144), exist as plain files in `engineering/.kaal/15-defects/` in an interim format. They show what a Defect needs: a record with id and guid, a known-red list, declared elements that may name Cases and root files, and a Case that verifies the Defect guid. A consumer that corrects a Defect needs to know what the Defect's scope is and what counts as evidence that it exists and is resolved, and that knowledge must not live in a ruleset or in Engineering alone ("works for any customer: package"). DETECTS owns the Defect declaration, scope and evidence; CHANGES owns emergency Change mechanics; the consumer owns its own policy and wiring.
 
 ## What
 
@@ -21,7 +21,7 @@ Learned from BUG1 and BUG2: the range check (`inRange` over `>= a, < b`) is dupl
 
 ## Where
 
-`packages/kaal-detects`: `02-changes/CHG1` holds the intent, requirements, gaps, block and Cases. The DO adds `13-source`, `package.json` (`@kaihacksai/kaal-detects`, `0.0.1-rc.0`, tag `next`, `kaalBuild`, `kaal-detects` bin), the Skill (BASS order: AGENTS.md, then the Skill, then scripts) and release readiness. The only dependency is SHARES, bundled until published.
+`packages/kaal-detects`: `02-changes/CHG1` holds the intent, requirements, gaps, block and Cases. The DO adds `13-source`, `package.json` (`@kaihacksai/kaal-detects`, `0.0.1-rc.0`, tag `next`, `kaal-detects` bin), the Skill (BASS order: AGENTS.md, then the Skill, then scripts) and release readiness. The only dependency is SHARES, bundled until published.
 
 ## Requirements, gaps and Cases
 
@@ -45,9 +45,9 @@ Block: [BLK1](blocks/BLK1-shares-on-main.md), SHARES on main (GREEN; TC810). Cas
 
 ## Needs of other owners (needs only)
 
-- **Engineering (consumer, ruleset `00 - hotfixing`, CHG7 #4146):** the consumer's ruleset enforces its own admission policy; DETECTS only states scope and evidence (REQ6). It needs a required check that carries the entry guard; the check name follows its function owner (CONTROLS judges scope and ratchet: `KAAL controls - hotfix`), wired by Engineering, existing only once CONTROLS supplies the judgement. DETECTS supplies only the reading (`list`). Engineering keeps instances under `engineering/.kaal/15-defects/` and the hotfix rule file, and converts BUG1 and BUG2 to this format at DO.
-- **CONTROLS:** judge ratchet (known-red only shrinks) and scope (changed paths inside `declares`) from DETECTS's list and the change.
-- **TESTS:** observe the verifying Cases. **PACKAGES:** the `15-defects` folder and the declared build. **SHARES:** the result contract.
+- **Engineering (consumer):** keeps the Defect instances under `engineering/.kaal/15-defects/`, converts BUG1 and BUG2 to this format at DO, and decides its own admission policy and wiring from DETECTS's statement of scope and evidence (REQ6). DETECTS supplies only the reading (`list`) and names no check, ruleset or workflow.
+- **CONTROLS:** reusable control machinery to judge scope (changed paths inside `declares`) and the evidence of resolution from DETECTS's list and the change.
+- **TESTS:** observe the verifying Cases. **PACKAGES:** the `15-defects` folder. **CHANGES:** emergency Change admission, permitted scope and isolation. **SHARES:** the result contract.
 
 ## Out of scope
 
