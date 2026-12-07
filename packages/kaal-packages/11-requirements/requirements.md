@@ -16,3 +16,4 @@
 | [REQ11](req11.md) | A package has one version identity | |
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
+| [REQ22](req22.md) | The PACKAGES suite is cheap to run and says which Cases are fast | [T19](T19-suite-speed.test.mjs) |
