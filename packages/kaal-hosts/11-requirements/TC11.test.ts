@@ -10,7 +10,7 @@ import { exitCodeOf, isHelpRequest } from '@kaihacksai/kaal-shares';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { declared, run } from './fixtures-tag/run.ts';
 
 for (const args of [['help'], ['--help'], ['-h'], ['github-app', 'check', '--help'], ['publisher', 'identity', 'help'], ['github-app', 'create-tag', '--help']]) {
@@ -28,7 +28,7 @@ function conforms(r: { status: number | null; stdout: string }): { status: numbe
   const dir = mkdtempSync(join(tmpdir(), 'tc11-'));
   const file = join(dir, 'result.json');
   writeFileSync(file, r.stdout.trim().split('\n').pop() ?? '');
-  const out = spawnSync('kaal-shares', ['check', file, '--exit', String(r.status)], { encoding: 'utf8', env: { ...process.env, PATH: `${join(process.cwd(), 'node_modules', '.bin')}:${process.env.PATH}` } });
+  const out = spawnSync('kaal-shares', ['check', file, '--exit', String(r.status)], { encoding: 'utf8', env: { ...process.env, PATH: `${join(process.cwd(), 'node_modules', '.bin')}${delimiter}${process.env.PATH}` }, shell: process.platform === 'win32' });
   rmSync(dir, { recursive: true, force: true });
   let result: any; try { result = JSON.parse(out.stdout.trim().split('\n').pop() ?? ''); } catch { /* unreadable */ }
   return { status: out.status, result };
