@@ -21,11 +21,12 @@ Two requirements (REQ13 added by amendment), no new capability and no new depend
 | [GAP16](gaps/GAP16-external-eval-in-evals.md) | `evals/external.json` sits beside `evals.json`; GUIDES flags it (EVALS_LAYOUT). | The definition ships as `references/external-eval.json`; `evals/` holds only `evals.json` and `files/` (REQ15). | TC431 (change), TC316 (target) |
 | [GAP17](gaps/GAP17-self-check-interface-unstated.md) | Nothing states how a capability's self-check is invoked or what its outcomes mean. | `kaal-<x> verify self` and the outcome semantics are in the shared help and `selfCheckHelp()` (REQ16). | TC432 (change), TC317 (target) |
 | [GAP18](gaps/GAP18-failed-invocation-indistinct.md) | A consumer cannot tell a failed invocation from a reported FAIL. | `interpretRun` separates them; a failed invocation is `ERROR` (REQ17). | TC433 (change), TC318 (target) |
+| [GAP19](gaps/GAP19-no-verify-self.md) | Nothing tells whether the deployed SHARES is operational. | `kaal-shares verify self` runs the shipped self-check Cases and reports one result (REQ18). | TC435 (change), TC319 (target) |
+| [GAP20](gaps/GAP20-check-verb.md) | The testing command is `check`. | It is `verify result`, no alias (REQ19). | TC436 (change), TC320 (target) |
 
 | Block | Need | Case |
 |---|---|---|
 | [BLK1](blocks/BLK1-skill-only-build.md) | A declared build whose TypeScript lives only in the declared Skill folder yields a receipt and a built package with the compiled Skill. | TC415 |
-| [BLK2](blocks/BLK2-self-check-runner.md) | TESTS and PACKAGES answer how a deployed capability runs its self-check Cases from its folder alone. | TC434 (UNKNOWN until a supplier Case exists) |
 
 All Cases are RED today. They observe the built package through its manifest and the files it lists, and never reach another package.
 
@@ -59,3 +60,7 @@ SHARES does no file handling; that belongs to HOSTS alone, and SHARES keeps no r
 ## Amendment note (Kai: the self-check interface in rc.0)
 
 Kai accepted the SHARES proposal (`/mnt/project-files/shares/proposal-uniform-self-check-and-target-check.md`): SHARES owns only the common interface of `kaal-<x> verify self`, never which capabilities implement it. REQ16 states the invocation and the outcome semantics in `help` and `selfCheckHelp()`; a missing bundled dependency that is established missing is FAIL, UNKNOWN only when the fact cannot be established. REQ17 answers the CPO concern: a capability that cannot start produces no result, so the contract promises none. `interpretRun` lets a consumer tell a failed invocation (no or invalid result line, exit outside 0 to 3 or differing from the result) from a reported FAIL; a failed invocation is `ERROR`. Whether a deployed capability runs its self-check Cases itself or the consumer composes `kaal-tests` is TESTS' and PACKAGES' decision, stated as BLK2 and not guessed. A `kaal-shares verify self` command for SHARES' own Skill waits for BLK2; if it is answered in time, a further narrow amendment adds it. TC317 and TC318 (target) and TC432 and TC433 (change) are RED today; TC434 is UNKNOWN.
+
+## Amendment note (Kai's answers: runner, `verify self` in rc.0, verb)
+
+Kai decided the runner question: `verify self` always runs its Cases with Node's test runner (BLK2 is answered by that decision and removed; a block is a need and this need is met). `kaal-shares verify self` is in rc.0 (REQ18), not after. Kai's rule, a command that tests uses `verify`, makes `kaal-shares check` become `kaal-shares verify result` (REQ19), no alias; consumers migrate once, together with the standard-input change (REQ14). Kai's direction on the Observer question: kaal-tests is a contract and a guide, not a dependency. `verify self` follows the kaal-tests concepts (Cases that verify a guid, GREEN, RED or UNKNOWN, an Observer-shaped report in `detail`) and imports nothing from TESTS and never calls it; a consumer that has `kaal-tests` may observe the same Cases with it. Node's `run` from `node:test` is used, so SHARES still imports no file-system, path, OS or process-spawning module. TC319 and TC320 (target) and TC435 and TC436 (change) are RED today.
