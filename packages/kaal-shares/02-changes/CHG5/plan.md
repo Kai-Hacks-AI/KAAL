@@ -17,7 +17,7 @@ rc.0 is cut after CHG4 is on main: the command and library inside the Skill (`sk
 Product blocks, needs of the SHARES source before any Pick, observed at the source revision:
 
 - BLK1 SHARES Cases GREEN on main (TC417): the twelve target Cases TC301 to TC312.
-- BLK2 CHG4 delivered (TC418): TC313 (executables in the Skill), TC314 (type declarations, proven by a strict TypeScript consumer against the installed package), TC315 (no file handling: `check` reads standard input) and TC316 (LASER evals layout: the external eval definition ships in `references/`). Needs PACKAGES CHG18.
+- BLK2 CHG4 delivered (TC418): TC313 (executables in the Skill), TC314 (type declarations, proven by a strict TypeScript consumer against the installed package), TC315 (no file handling: `check` reads standard input) TC316 (LASER evals layout: the external eval definition ships in `references/`), TC317 (the shared self-check interface and outcome semantics in help) and TC318 (`interpretRun` tells a failed invocation from a reported result). A SHARES `verify self` command is not in this block: it waits for CHG4's BLK2 (how a deployed capability runs its self-check Cases, a need for TESTS and PACKAGES). Needs PACKAGES CHG18.
 - BLK3 Pick and Pack work on main (TC419): PACKAGES TC8, TC2, TC20.
 - BLK4 Ship and Confirm work on main (TC420): PACKAGES TC4, TC5, TC22, TC23.
 - BLK5 Release tags are immutable (TC421): Engineering TC8 `e23d07a0-94f4-4c91-87ab-a164231e3a0f`.
