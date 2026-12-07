@@ -11,14 +11,16 @@ import { test } from 'node:test';
 const y = readFileSync(new URL('../../../wiring/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
 const at = (re: RegExp) => { const i = y.search(re); assert.ok(i >= 0, String(re) + ' is in the workflow'); return i; };
 
-test('GAP1: SHARES is installed, kaal-hosts compiled and kaal-shares observed before kaal-hosts is verified', () => {
-  const install = at(/kaihacksai-kaal-shares[^\n]*\.tgz|packages\/kaal-tests\/vendor/);
-  const compile = at(/kaal-packages[\s\S]{0,200}?(tsc|node_modules\/\.bin)/);
+test('GAP1: SHARES is compiled and installed, kaal-hosts compiled and kaal-shares observed before kaal-hosts is verified', () => {
+  const sharesBuild = at(/cd packages\/kaal-shares[^\n]*kaal-packages\/node_modules\/typescript\/bin\/tsc[^\n]*--declaration/);
+  const install = at(/npm install[^\n]*--install-links[^\n]*\.\.\/kaal-shares/);
+  const hostsBuild = at(/cd packages\/kaal-hosts[^\n]*kaal-packages\/node_modules\/typescript\/bin\/tsc/);
   const shares = at(/verify packages\/kaal-shares/);
   const hosts = at(/verify packages\/kaal-hosts/);
-  assert.ok(install < compile, 'SHARES is installed before the compile');
-  assert.ok(compile < hosts && shares < hosts, 'compile and observation come before verification');
+  assert.ok(sharesBuild < install && install < hostsBuild, 'SHARES is built and installed before kaal-hosts is compiled');
+  assert.ok(hostsBuild < hosts && shares < hosts, 'compile and observation come before verification');
   assert.match(y, /KAAL_SHARES_REPORT/, 'the report path is handed to the run');
+  assert.match(y, /packages\/kaal-hosts\/node_modules\/\.bin/, 'the package commands are on the PATH of the run');
   assert.match(y, /kaal-shares-observer-report/, 'both reports are kept');
 });
 
