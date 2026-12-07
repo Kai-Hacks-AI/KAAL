@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
 import { pack } from './pack.mjs';
 import { prepareBuild } from './build.mjs';
@@ -40,6 +40,42 @@ function checkContents(manifest, files, findings) {
   for (const file of files) {
     if (/^(test|15-test)\//.test(file)) findings.push(`Source verification is included in the tarball: ${file}`);
   }
+}
+
+// REQ17: a package that delivers a single Skill carries everything its Skill needs inside that Skill.
+const ESSENTIAL = /^(package\.json|identity\.json|AGENTS\.md|README(\..*)?|LICEN[CS]E(\..*)?)$/i;
+
+function singleSkill(paths) {
+  const skills = new Set([...paths].filter(path => /^skills\/[^/]+\/SKILL\.md$/.test(path)).map(path => path.split('/')[1]));
+  return skills.size === 1 ? [...skills][0] : undefined;
+}
+
+function bundledNames(manifest) {
+  const bundle = manifest.bundleDependencies ?? manifest.bundledDependencies;
+  return bundle === true ? Object.keys(manifest.dependencies ?? {}) : Array.isArray(bundle) ? bundle : [];
+}
+
+// Moves each bundled dependency present at the package level into the one Skill the staged package holds.
+// Returns the moved names and the Skill, or nothing when the package is not a single-Skill package.
+function bundleIntoSkill(root, manifest) {
+  const names = bundledNames(manifest);
+  const skills = existsSync(join(root, 'skills'))
+    ? readdirSync(join(root, 'skills'), { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && existsSync(join(root, 'skills', entry.name, 'SKILL.md'))).map(entry => entry.name)
+    : [];
+  if (!names.length || skills.length !== 1) return undefined;
+  const moved = [];
+  for (const name of names) {
+    const from = join(root, 'node_modules', name);
+    if (!existsSync(from)) continue;
+    if (lstatSync(from).isSymbolicLink()) throw new Error(`A bundled dependency must be regular files or directories: ${name}`);
+    const to = join(root, 'skills', skills[0], 'node_modules', name);
+    mkdirSync(dirname(to), { recursive: true });
+    renameSync(from, to);
+    moved.push(name);
+  }
+  if (moved.length) rmSync(join(root, 'node_modules'), { recursive: true, force: true });
+  return moved.length ? { skill: skills[0], moved } : undefined;
 }
 
 const IDENTITY = 'identity.json';
@@ -130,6 +166,8 @@ async function pick(candidate, toolchain) {
   try {
     let packageRoot = build?.directory ?? directory;
     let stampedBytes = manifestBytes;
+    let declared = manifest;
+    let relocated;
     const version = findings.length ? manifest.version ?? null : resolveVersion(manifest, directory);
     if (!findings.length) {
       if (!build) {
@@ -140,23 +178,44 @@ async function pick(candidate, toolchain) {
       if (manifest.files.some(entry => entry.replace(/^\.\//, '') === IDENTITY)) {
         findings.push(`The package must not declare ${IDENTITY}: PACKAGES writes it`);
       }
-      stampedBytes = Buffer.from(JSON.stringify({ ...manifest, version, files: [...manifest.files, IDENTITY] }, null, 2) + '\n');
+      const inSkill = bundleIntoSkill(packageRoot, manifest);
+      const stamped = { ...manifest, version, files: [...manifest.files, ...(inSkill ? [`skills/${inSkill.skill}/node_modules/`] : []), IDENTITY] };
+      if (inSkill) {
+        const left = bundledNames(manifest).filter(name => !inSkill.moved.includes(name));
+        delete stamped.bundledDependencies;
+        // The Skill carries these libraries itself, so the package no longer asks npm to install them.
+        if (stamped.dependencies) {
+          stamped.dependencies = Object.fromEntries(Object.entries(stamped.dependencies).filter(([name]) => !inSkill.moved.includes(name)));
+          if (!Object.keys(stamped.dependencies).length) delete stamped.dependencies;
+        }
+        if (left.length) stamped.bundleDependencies = left; else delete stamped.bundleDependencies;
+      }
+      stampedBytes = Buffer.from(JSON.stringify(stamped, null, 2) + '\n');
+      declared = inSkill ? { ...manifest, bundleDependencies: stamped.bundleDependencies, bundledDependencies: undefined } : manifest;
+      relocated = inSkill;
       writeFileSync(join(packageRoot, 'package.json'), stampedBytes);
     }
     const paths = findings.length ? undefined : new Set(npmPack(packageRoot, ['--dry-run']).files.map(({ path }) => path));
     if (paths) {
-      checkContents(manifest, paths, findings);
+      checkContents(declared, paths, findings);
+      for (const name of relocated?.moved ?? []) {
+        if (!paths.has(`skills/${relocated.skill}/node_modules/${name}/package.json`)) {
+          findings.push(`Declared bundled dependency is missing from the tarball: ${name}`);
+        }
+      }
       if (paths.has(IDENTITY)) findings.push(`The package already contains ${IDENTITY}`);
     }
     if (build && [...paths].some(path => /(?<!\.d)\.[cm]?ts$/.test(path))) {
       findings.push('The declared build includes TypeScript runtime sources in the release');
     }
+    const skill = paths ? singleSkill(paths) : undefined;
     const result = {
       verdict: findings.length ? 'needs-fix' : 'ready-to-pack',
       name: manifest.name ?? null,
       version,
       visibility: manifest.private === true ? 'private' : 'public',
       findings,
+      ...(skill !== undefined && { distribution: { skill, outside: [...paths].filter(path => !path.startsWith(`skills/${skill}/`) && !ESSENTIAL.test(path)).sort() } }),
       ...(build && { build: { compiler: build.compiler, typings: build.typings } }),
     };
     console.log(JSON.stringify(findings.length ? result : await saveSelection(packageRoot, stampedBytes, paths, result), null, 2));
