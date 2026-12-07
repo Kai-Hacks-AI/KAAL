@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { contentDigest, copyFile, digest, npmPack } from './content.mjs';
 import { pack } from './pack.mjs';
 import { prepareBuild } from './build.mjs';
+import { bind } from './bind.mjs';
 import { confirm, ship } from './ship.mjs';
 
 function checkContents(manifest, files, findings) {
@@ -175,10 +176,10 @@ async function main(args) {
     console.log(JSON.stringify(await pack(target, toolTarball), null, 2));
     return 0;
   }
-  if ((command === 'ship' || command === 'confirm') && target) {
-    return (command === 'ship' ? ship : confirm)(target, args.slice(2));
+  if ((command === 'ship' || command === 'confirm' || command === 'bind') && target) {
+    return ({ ship, confirm, bind })[command](target, args.slice(2));
   }
-  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> | kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag>');
+  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
   return 2;
 }
 
