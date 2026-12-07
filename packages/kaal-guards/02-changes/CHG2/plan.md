@@ -37,7 +37,7 @@ No other package consumes GUARDS yet. SHARES stays a bundled dependency from the
 
 ## Risk
 
-PACKAGES' declared build compiles the whole project first and refuses a build with no emitted JavaScript, and refuses a Skill folder that already exists in the output. With all TypeScript inside the Skill, both fail. That is BLK1, a need for PACKAGES (CHG18, #4257), not something GUARDS works around. Placing the bundled dependency inside the Skill is BLK2, also a need for PACKAGES; it is stated as a need only and may be met by CHG18 or a later PACKAGES Change. The DO starts once BLK1 and BLK2 are green on main. If PACKAGES prefers another route, a narrow amendment restates the block.
+PACKAGES' declared build compiles the whole project first and refuses a build with no emitted JavaScript, and refuses a Skill folder that already exists in the output. With all TypeScript inside the Skill, both fail. That is BLK1, a need for PACKAGES (CHG18, #4257), not something GUARDS works around. Placing the bundled dependency inside the Skill is BLK2, also a need for PACKAGES; it is stated as a need only and is covered by the PACKAGES distribution standard (CHG19, #4261, REQ17 and its GAP2: the dependency is placed at `skills/<name>/node_modules/`), the same rule for every single-Skill package. The DO starts once BLK1 and BLK2 are green on main. If PACKAGES prefers another route, a narrow amendment restates the block.
 
 ## Scope
 
