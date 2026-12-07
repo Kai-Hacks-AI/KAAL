@@ -1,0 +1,11 @@
+{
+  "schema": "kaal-engineering/rehearsal-coverage@1",
+  "purpose": "What the portfolio rehearsals have seen of how each package meets every other package, accumulated across RH1 and the targeted rehearsals.",
+  "directed": true,
+  "selfPairs": "excluded",
+  "default": "untested",
+  "states": ["untested", "not-applicable", "observed"],
+  "dimensions": ["discoverability", "composability", "interoperability"],
+  "cell": "'<challenger>-><challenged>' with the package names of a snapshot; A->B and B->A are separate cells. An absent cell is untested. not-applicable needs a rationale. observed lists the runs as {rehearsal, version, run, dimension}. The matrix lists no packages: they are those discovered in the snapshot of a run, so the expected cells are derived per snapshot.",
+  "cells": {}
+}
