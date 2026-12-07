@@ -50,8 +50,8 @@ async function main() {
     const d = read(dir, 'publisher') as Declaration;
     const report = { schema: 'kaal-hosts/publisher-identity@1', app: d.app, name: d.name, appId: d.appId, abilities: d.abilities,
       bypassActor: d.appId === null ? null : { actor_id: d.appId, actor_type: 'Integration', bypass_mode: 'always' } };
-    // An unrecorded App id is evidence that is not complete, so the outcome is UNKNOWN and never a pass.
-    return completed(helps.identity.command, 'PASS', d.appId === null ? [{ code: 'app-id-not-recorded', message: 'the Owner has not recorded the Publisher App id' }] : [], report, { complete: d.appId !== null });
+    // The report states the declaration, so it is complete: an unrecorded App id is reported as null with a diagnostic, and the command passes (REQ3). An operation that needs the id (create-tag) answers UNKNOWN on its own.
+    return completed(helps.identity.command, 'PASS', d.appId === null ? [{ code: 'app-id-not-recorded', message: 'the Owner has not recorded the Publisher App id' }] : [], report);
   }
 
   if (group === 'github-app' && verb === 'create-tag') {
