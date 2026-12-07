@@ -1,6 +1,11 @@
 ---
 id: CHG12
 guid: d43be601-b3cd-40df-affa-78700796e6da
+# INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
+debt:
+  - guid: bb793178-1c71-4a6a-b437-06b0ea37b410
+    kind: planned
+    reason: GAP1 - HOSTS depends on SHARES; RED until the CHG12 series removes the dependency
 ---
 
 # PLAN - HOSTS depends on no KAAL package
