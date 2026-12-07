@@ -14,21 +14,31 @@ import { test } from 'node:test';
 const pkg = join(import.meta.dirname, '..', '..', '..');
 const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
 
+// A Case that records its start and end in the folder named by the environment, so no path is ever built into code.
+const slow = (n: number) => [
+  '/*---',
+  'id: TC' + n,
+  'guid: ffffffff-0000-4000-8000-00000000030' + n,
+  'verifies: [aaaaaaaa-0000-4000-8000-0000000000c2]',
+  '---*/',
+  "import {test} from 'node:test';import {writeFileSync} from 'node:fs';",
+  "test('slow',async()=>{const d=process.env.KAAL_STAMPS;writeFileSync(d+'/" + n + ".start',String(Date.now()));await new Promise((r)=>setTimeout(r,1500));writeFileSync(d+'/" + n + ".end',String(Date.now()));});",
+  '',
+].join('\n');
+
 test('GAP1: at least two Cases of a folder are running at the same moment', () => {
   const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-gap1t-'));
   const scope = join(dir, 'scope');
   const stamps = join(dir, 'stamps');
   mkdirSync(scope);
   mkdirSync(stamps);
-  // Each Case records when it started and ended; no threshold on absolute time, so a slow runner cannot fail it.
-  for (let n = 1; n <= 4; n++) {
-    writeFileSync(join(scope, `slow${n}.test.mjs`), `/*---\nid: TC${n}\nguid: ffffffff-0000-4000-8000-00000000030${n}\nverifies: [aaaaaaaa-0000-4000-8000-0000000000c2]\n---*/\nimport {test} from 'node:test';import {writeFileSync} from 'node:fs';\ntest('slow',async()=>{writeFileSync(${JSON.stringify(join(stamps, `${n}.start`))}, String(Date.now()));await new Promise((r)=>setTimeout(r,1500));writeFileSync(${JSON.stringify(join(stamps, `${n}.end`))}, String(Date.now()));});\n`);
-  }
-  const env = { ...process.env };
+  // No threshold on absolute time, so a slow runner cannot fail this Case.
+  for (let n = 1; n <= 4; n++) writeFileSync(join(scope, 'slow' + n + '.test.mjs'), slow(n));
+  const env = { ...process.env, KAAL_STAMPS: stamps };
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, [bin(), 'verify', scope], { encoding: 'utf8', env });
   assert.equal(Object.keys(JSON.parse(r.stdout).cases).length, 4);
-  const span = (n: number) => ({ start: Number(readFileSync(join(stamps, `${n}.start`), 'utf8')), end: Number(readFileSync(join(stamps, `${n}.end`), 'utf8')) });
+  const span = (n: number) => ({ start: Number(readFileSync(join(stamps, n + '.start'), 'utf8')), end: Number(readFileSync(join(stamps, n + '.end'), 'utf8')) });
   const spans = [1, 2, 3, 4].map(span);
   const overlap = spans.some((a, i) => spans.some((b, j) => i !== j && a.start < b.end && b.start < a.end));
   assert.ok(overlap, 'two Cases were running at once');

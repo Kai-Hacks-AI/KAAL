@@ -22,13 +22,13 @@ const root = mkdtempSync(join(tmpdir(), 'kaal-tests-target-'));
 const solution = join(root, '11-requirements');
 const change = join(root, '02-changes', 'CHG1');
 for (const d of [solution, change]) mkdirSync(d, { recursive: true });
-const meet = (n: number, marks: string, mine: string, other: string) => head(n) + `test('meets', async () => { writeFileSync(${JSON.stringify(join(marks, mine))}, ''); const end = Date.now() + 10000; while (!existsSync(${JSON.stringify(join(marks, other))}) && Date.now() < end) await new Promise((r) => setTimeout(r, 25)); a.ok(existsSync(${JSON.stringify(join(marks, other))}), 'the other Case ran at the same time'); });\n`;
+const meet = (n: number, mine: string, other: string) => head(n) + "test('meets', async () => { const d = process.env.KAAL_MARKS; writeFileSync(d + '/" + mine + "', ''); const end = Date.now() + 10000; while (!existsSync(d + '/" + other + "') && Date.now() < end) await new Promise((r) => setTimeout(r, 25)); a.ok(existsSync(d + '/" + other + "'), 'the other Case ran at the same time'); });\n";
 writeFileSync(join(solution, 'a-first.test.mjs'), head(1) + "test('ok',()=>{});\n");
 writeFileSync(join(solution, 'b-second.test.mjs'), head(2) + "test('ok',()=>{});\n");
 writeFileSync(join(change, 'c-change.test.mjs'), head(3) + "test('bad',()=>{a.equal(1,2);});\n");
 
-function verify(dir: string) {
-  const env = { ...process.env };
+function verify(dir: string, extra: Record<string, string> = {}) {
+  const env = { ...process.env, ...extra };
   delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(process.execPath, [bin(), 'verify', dir], { encoding: 'utf8', env });
   let report: any;
@@ -48,9 +48,9 @@ test('Cases that wait for each other (up to 10 s) both finish, because they run 
   const pair = mkdtempSync(join(tmpdir(), 'kaal-tests-pair-'));
   const marks = join(pair, 'marks');
   mkdirSync(marks);
-  writeFileSync(join(pair, 'a-first.test.mjs'), meet(4, marks, 'one', 'two'));
-  writeFileSync(join(pair, 'b-second.test.mjs'), meet(5, marks, 'two', 'one'));
-  const { report } = verify(pair);
+  writeFileSync(join(pair, 'a-first.test.mjs'), meet(4, 'one', 'two'));
+  writeFileSync(join(pair, 'b-second.test.mjs'), meet(5, 'two', 'one'));
+  const { report } = verify(pair, { KAAL_MARKS: marks });
   assert.deepEqual(report.cases, { [G(4)]: 'GREEN', [G(5)]: 'GREEN' });
   assert.equal(report.complete, true);
 });
