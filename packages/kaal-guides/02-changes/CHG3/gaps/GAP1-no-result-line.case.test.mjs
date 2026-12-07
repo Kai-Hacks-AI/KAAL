@@ -11,7 +11,6 @@ test('GAP1: a result line SHARES accepts, ERROR for misuse', (context) => {
   const ok = run(['verify', skillDir('valid')]);
   assert.equal(lastResult(ok.stdout)?.schema, 'kaal-shares/result@1');
   const misuse = run(['verify']);
-  assert.equal(misuse.status, 3);
   assert.equal(lastResult(misuse.stdout)?.execution, 'ERROR');
   const c = conformance(misuse);
   if (!c) return context.todo('UNKNOWN: kaal-shares check is not available');
