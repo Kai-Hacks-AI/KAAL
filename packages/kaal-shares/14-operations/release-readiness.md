@@ -1,42 +1,19 @@
 # Release readiness - SHARES 0.0.1-rc.0
 
-A living record, not a PLAN and not a backlog. Shared gates are referenced, not copied. Deferred requirements do not block rc.0 when the delivered scope is coherent, verified and useful.
+A pointer, not a record. The answer to "what does SHARES expect for rc.0, and where do we stand?" is derived from [CHG5](../02-changes/CHG5/plan.md): thirteen blocks, each with a Case that reads an Observer report. Run `kaal-tests verify` on a block Case for its state.
 
 ## Next npmjs version
 
-`0.0.1-rc.0` on dist-tag `next`. The first publish is Kai's manual go.
+`0.0.1-rc.0` on dist-tag `next`. The first publish is Kai's manual go. No authorization exists yet.
 
 ## Delivered scope (on main)
 
-Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, all target and gap Cases GREEN, and a packed local tarball installed in a fresh consumer and used (library import, `help`, `check`). SHARES is usable from that verified local artifact before any npmjs publication.
-
-## Planned rc.0 scope
-
-- CHG1: the result contract (exit codes, envelope, inconclusive evidence, judgement without authority), a common help facility, a tiny library and `kaal-shares check`. PLAN: `02-changes/CHG1/plan.md`, requirements REQ1 to REQ7 and NFR1, gaps GAP1 to GAP8, RED Cases (all RED today).
-
-- CHG2: the `kaal-shares` Agent Skill beside the library, with its eval definition and one recorded agent rehearsal (`20-learnings/rehearsals/RH1`), all four outcomes observed on the revised Skill.
-
-- CHG3: the external eval of SHARES and of how other packages use it: definition `evals/external.json` in the Skill, run spec `20-learnings/rehearsals/RH2/run-spec.json` with an allow-list of packed tarballs, commissioned externally. Findings are a signal, not a gate. RH1 re-recorded (261205-02) for the changed Skill digest.
+CHG1 to CHG3: the result contract, the `kaal-shares` command with `check` and `help`, the Skill with its eval and rehearsal, and the external eval definition. The executables still ship as `dist/cli.js` and `dist/index.js`, with no type declarations; CHG4 (executables in the Skill, type declarations) is planned on its own collector.
 
 ## Outstanding (not part of rc.0)
 
-- Further shared conventions (for example diagnostics codes) only when two capabilities need them.
-- Adoption by CONTROLS (#3988), GUARDS (#3983), TESTS (`verify`) and REVIEWS: their own Changes, after the SHARES DO; CONTROLS and GUARDS carry no local copy of the exit codes.
+Further shared conventions (for example diagnostics codes) only when two capabilities need them. Adoption by other capabilities is their own Changes.
 
 ## Dependencies
 
-- Runtime: none. SHARES is foundational and consumer-agnostic.
-- Build and publication: PACKAGES (Pick and Pack, Ship and Confirm).
-
-## Shared gates (see the owning capability)
-
-| Gate | Owner | State for SHARES |
-| --- | --- | --- |
-| S Ship and Confirm | PACKAGES | pending |
-| T tag protection and operational tag creation | Engineering (Publisher declaration, ruleset, tag creation) | pending |
-| G CI evidence | Engineering | to be referenced from Engineering's record |
-| Publish go | Kai | pending |
-
-## Publication status
-
-Not published. Nothing is published until Kai's explicit go.
+Runtime: none. Build and publication: PACKAGES (Pick, Pack, Ship, Confirm), Engineering (tag protection, CI evidence).
