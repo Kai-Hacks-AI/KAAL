@@ -12,8 +12,8 @@ const dir = new URL('../../../wiring/workflows/', import.meta.url);
 const src = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 
 test('GAP1: the package list is read from declarations and no package is named', () => {
-  const y = src('kaal-tests.yml');
-  assert.match(y, /name:\s*list packages/);
+  const y = src('kaal-engineers.yml');
+  assert.match(y, /name:\s*compose packages/);
   assert.match(y, /kaal-packages[^\n]*\blist\b/);
   assert.doesNotMatch(y, /packages\/kaal-(boots|changes|packages|plans|reviews|shares|tests|detects|controls|guards)\b(?!\/skills)/, 'no package is named in the workflow');
 });
