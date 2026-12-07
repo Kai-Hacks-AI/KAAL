@@ -15,6 +15,6 @@ guid: 0f09d5cc-8b07-4966-be2a-7eddc8cd539d
 
 **Blocks:** CHG9
 
-**Evidence today:** The change Cases of CHG10 (TC38 to TC41) and CHG11, which delivers the file-system and path functions BOOTS needs (TC43).
+**Evidence today:** The change Cases of CHG10 (TC39 to TC41, GAP1 withdrawn) and CHG11, which delivers the file-system and path functions BOOTS needs (TC43).
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.

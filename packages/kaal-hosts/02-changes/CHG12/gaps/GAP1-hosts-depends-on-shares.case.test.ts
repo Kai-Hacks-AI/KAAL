@@ -9,7 +9,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../../../package.json', import.meta.url)), 'utf8'));
-test('TC44 verifies GAP1: HOSTS names no KAAL package in any dependency field', () => {
+test('TC44 verifies GAP1: HOSTS has no bin and names no KAAL package in any dependency field', () => {
+  assert.equal(pkg.bin, undefined);
   const named = ['dependencies', 'peerDependencies', 'optionalDependencies'].flatMap((field) => Object.keys(pkg[field] ?? {})).concat(pkg.bundleDependencies ?? [], pkg.bundledDependencies ?? []);
   assert.deepEqual(named.filter((n) => n.startsWith('@kaihacksai/')), []);
 });

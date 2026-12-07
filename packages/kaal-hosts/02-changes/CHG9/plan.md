@@ -6,12 +6,6 @@ debt:
   - guid: 3cf57a2d-34ce-4f59-92da-8e6d20a37f84
     kind: planned
     reason: BLK1 - HOSTS Cases GREEN on all three operating systems; UNKNOWN until its Observer report exists
-  - guid: b15c006c-9e48-42ea-af8c-a09ef266920f
-    kind: planned
-    reason: BLK2 - SHARES command contract delivered; UNKNOWN until its Observer report exists
-  - guid: 40f4231b-9806-433d-9d7f-1f58e8097051
-    kind: planned
-    reason: BLK3 - SHARES 0.0.1-rc.0 is published on npmjs; UNKNOWN until its Observer report exists
   - guid: da02134c-c1a2-4bd4-978f-f825f1ad7f84
     kind: planned
     reason: BLK4 - Pick and Pack work on main; UNKNOWN until its Observer report exists
@@ -58,13 +52,13 @@ HOSTS, with SHARES, is a foundation (Kai, 2026-12-07: both should reach npmjs be
 
 ## Differences from BOOTS CHG9
 
-- HOSTS depends on SHARES as a **normal npm dependency**, not bundled (BLK3 waits for SHARES rc.0 to be published; CHG10 GAP3 removes the interim bundling). Kai (2026-12-07): HOSTS depends on no KAAL package; [CHG12](../CHG12/plan.md) removes this dependency and, when it lands, BLK2 and BLK3 are withdrawn by amendment.
+- HOSTS is a library and depends on no KAAL package (Kai, 2026-12-07; [CHG12](../CHG12/plan.md)). It does not wait for SHARES on npmjs. The earlier blocks BLK2 (SHARES contract) and BLK3 (SHARES rc.0 published) are withdrawn, and their numbers are not reused.
 - HOSTS **is** the operating system boundary: its product evidence is three Observer reports, one per operating system (BLK1).
 - The first publication stays **manual**, by Kai: tag and publish by hand. The Publisher is parked (CHG8).
 
 ## Blocks
 
-Product blocks (the source, before any Pick): BLK1 HOSTS Cases GREEN on three operating systems (TC23), BLK2 SHARES contract (TC24), BLK3 SHARES rc.0 published (TC25), BLK4 Pick and Pack (TC26), BLK5 Ship and Confirm (TC27), BLK6 release tags immutable (TC28), BLK7 the HOSTS package is complete (TC29, CHG10).
+Product blocks (the source, before any Pick): BLK1 HOSTS Cases GREEN on three operating systems (TC23), BLK4 Pick and Pack (TC26), BLK5 Ship and Confirm (TC27), BLK6 release tags immutable (TC28), BLK7 the HOSTS package is complete (TC29, CHG10).
 
 Release blocks (this release's own run): BLK8 Pick (TC30), BLK9 Pack (TC31), BLK10 independent evaluation (TC32), BLK11 Owner authorization (TC33), BLK12 release tag at the source commit (TC34), BLK13 bind (TC35), BLK14 publication (TC36), BLK15 Confirm through `destination read` (TC37).
 
