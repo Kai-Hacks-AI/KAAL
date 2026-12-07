@@ -7,10 +7,10 @@ import { join } from 'node:path';
 
 const bin = new URL('../../../skills/kaal-guides/scripts/kaal-guides.mjs', import.meta.url).pathname;
 
-export function run(args, env = {}, cwd = undefined) {
+export function run(args, env = {}) {
   const e = { ...process.env, ...env };
   delete e.NODE_TEST_CONTEXT;
-  return spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: e, cwd });
+  return spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: e });
 }
 
 export function skillDir(kind) {
