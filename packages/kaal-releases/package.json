@@ -1,0 +1,28 @@
+{
+  "name": "@kaihacksai/kaal-releases",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL RELEASES declares a Release: its identity, version and composition.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaal-releases": "dist/kaal-releases.js"
+  },
+  "files": [
+    "AGENTS.md",
+    "dist/"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  },
+  "dependencies": {
+    "@kaihacksai/kaal-shares": "file:vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz"
+  },
+  "bundleDependencies": [
+    "@kaihacksai/kaal-shares"
+  ]
+}
