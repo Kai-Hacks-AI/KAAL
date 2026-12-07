@@ -1,0 +1,76 @@
+name: KAAL guides
+# engineering/CHG15: the package kaal-guides. Its own Cases run through `kaal-tests` once, with what they declare they need: the upstream Agent Skills validator and the Observer reports of the SHARES Cases.
+# Independent: it is called by no workflow, it waits for no workflow and it has no queue trigger. Non-required: making it required is a ruleset change that needs the Owner's go.
+# No token beyond contents: read, no secret, no privileged trigger. The job exits with the result of `kaal-tests` and judges nothing itself. The Skill standard check is a separate job of a separate Change.
+on:
+  pull_request:
+    branches: ['**']
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  verify-package:
+    name: verify kaal-guides
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Select whether this pull request touches kaal-guides
+        id: select
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p kaal-reports kaal-reports-shares
+          git diff --name-only "$BASE_SHA"...HEAD > kaal-changed.txt
+          node engineering/.kaal/ci/affected-packages.mjs kaal-changed.txt . > kaal-affected-all.txt
+          if grep -qx kaal-guides kaal-affected-all.txt; then echo "touched=true" >> "$GITHUB_OUTPUT"; else echo "touched=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the runner's and the package's own locked dependencies
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          # engineering/CHG5: a failed installation is the runner's, not the package's verdict: the job fails, the package stays UNKNOWN.
+          npm ci --ignore-scripts --prefix packages/kaal-tests
+          if [ -f packages/kaal-guides/package-lock.json ]; then npm ci --ignore-scripts --prefix packages/kaal-guides; fi
+      - name: Install the pinned upstream validator
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/agentskills"
+          "$RUNNER_TEMP/agentskills/bin/python" -m pip install --require-hashes --no-deps -r engineering/.kaal/ci/agentskills-requirements.txt
+          echo "$RUNNER_TEMP/agentskills/bin" >> "$GITHUB_PATH"
+      - name: Compile kaal-shares, whose Cases need its library entry
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          # The SHARES Cases read dist/: compile it with the toolchain PACKAGES pins, no compiler version is chosen here. A failed install or compile fails the job and leaves the block UNKNOWN.
+          npm ci --ignore-scripts --prefix packages/kaal-packages
+          (cd packages/kaal-shares && node ../kaal-packages/node_modules/typescript/bin/tsc -p tsconfig.json --outDir dist --declaration --typeRoots ../kaal-packages/node_modules/@types)
+      - name: Observe the Test Cases of kaal-shares, which a block of kaal-guides reads
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          # The planned debt of kaal-shares is its own business: the report is what the block reads, and a report that is missing or unreadable leaves the block UNKNOWN.
+          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-shares > kaal-reports-shares/kaal-shares.json; then echo "kaal-shares verification did not pass; its report is kept"; fi
+          node -e "JSON.parse(require('fs').readFileSync('kaal-reports-shares/kaal-shares.json','utf8'))"
+      - name: Run the Test Cases of kaal-guides
+        if: steps.select.outputs.touched == 'true'
+        env:
+          KAAL_OBSERVER_REPORT: ${{ github.workspace }}/kaal-reports-shares/kaal-shares.json
+        run: node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-guides > kaal-reports/kaal-guides.json
+      - name: Keep the observer report of kaal-guides
+        if: always() && steps.select.outputs.touched == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-guides-observer-report
+          path: kaal-reports
+          if-no-files-found: ignore
+      - name: Keep the observer report of kaal-shares
+        if: always() && steps.select.outputs.touched == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-shares-observer-report
+          path: kaal-reports-shares
+          if-no-files-found: ignore
