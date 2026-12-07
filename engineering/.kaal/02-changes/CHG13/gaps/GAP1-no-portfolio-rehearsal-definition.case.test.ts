@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const home = new URL('../../../20-learnings/rehearsals/RH1/', import.meta.url);
+const home = new URL('../../../../20-learnings/rehearsals/RH1/', import.meta.url);
 const evals = () => JSON.parse(readFileSync(new URL('evals.json', home), 'utf8'));
 
 test('GAP1: RH1 defines tasks, arms, pinning, identities, retention, measurements and coverage', () => {

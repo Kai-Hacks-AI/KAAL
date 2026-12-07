@@ -7,7 +7,7 @@ guid: 7f173262-a1e2-446f-bfe1-dec7e073a142
 
 ## Why
 
-A fresh agent's use of the whole portfolio is evidence nothing else gives: whether a package, with or without its Skill, lets an unfamiliar agent do the work it exists for. The dry run 261207-01 (Antigravity, independent) showed that the design is worth repeating and where it is weak: Arm B removed the Skills together with the executables that live inside them (a design artifact, not a finding about the packages), nothing pinned the snapshot, the artifact or the agent tightly enough to compare two runs, and the coverage of packages that are not yet on main was implicit. The Owner agrees provisionally to place portfolio evaluations under `engineering/20-learnings/rehearsals/` (CPO → CTO handover 12-07); Engineering content lives under `engineering/.kaal/`, so the home is `engineering/.kaal/20-learnings/rehearsals/RH1/` unless the Owner wants the shorter path.
+A fresh agent's use of the whole portfolio is evidence nothing else gives: whether a package, with or without its Skill, lets an unfamiliar agent do the work it exists for. The dry run 261207-01 (Antigravity, independent) showed that the design is worth repeating and where it is weak: Arm B removed the Skills together with the executables that live inside them (a design artifact, not a finding about the packages), nothing pinned the snapshot, the artifact or the agent tightly enough to compare two runs, and the coverage of packages that are not yet on main was implicit. The Owner agrees provisionally to place portfolio evaluations under `engineering/20-learnings/rehearsals/` (CPO → CTO handover 12-07); the Owner keeps that placement (CPO handover 12-07), so the home is `engineering/20-learnings/rehearsals/RH1/`.
 
 ## From
 
@@ -15,7 +15,7 @@ No portfolio rehearsal is defined. Only package-level rehearsals exist (`package
 
 ## To
 
-The DO of this Change adds **RH1**, the definition only: `engineering/.kaal/20-learnings/rehearsals/RH1/RH1.md` and `evals.json` in the agentskills.io form of the package rehearsals (LEARNS owns the RH kind, GUIDES the eval-definition standard; Engineering is the consumer and writes into no other capability's folder). It defines:
+The DO of this Change adds **RH1**, the definition only: `engineering/20-learnings/rehearsals/RH1/RH1.md` and `evals.json` in the agentskills.io form of the package rehearsals (LEARNS owns the RH kind, GUIDES the eval-definition standard; Engineering is the consumer and writes into no other capability's folder). It defines:
 
 1. **Tasks.** Six stable tasks T1 to T6, each a prompt, the capability and the REQ guids it exercises, and deterministic grading criteria (checks on the workspace and on the agent's report, with the points per check and the maximum per task): T1 command contract (SHARES), T2 set up an empty consumer (BOOTS), T3 classify Cases (TESTS), T4 lay out a Change (CHANGES), T5 find the licence policy (GUIDES), T6 follow the ship checklist (PACKAGES). A task is changed only by a new definition version; scores of different versions are not compared.
 2. **Arms.** A: the plain workspace, no KAAL. B: the packages installed, **every executable at its package path and working**, with the guidance withheld (no `SKILL.md`, no `references/`, no `AGENTS.md` pointer). C: as B with the Skills and the pointing `AGENTS.md`. Arm B withholds guidance, never capability: a run whose arm B cannot execute a package's command is invalid for that cell and is recorded UNKNOWN, not scored against the package.
