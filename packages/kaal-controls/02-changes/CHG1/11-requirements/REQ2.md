@@ -3,6 +3,6 @@ id: REQ2
 guid: 8894c12d-45c2-436e-9137-44280afca2df
 ---
 
-FAIL requires valid, complete evidence and a successful observation: a required Case that is RED, with execution succeeded and the run complete, gives FAIL. A RED beside a failed execution or an incomplete run is UNKNOWN, and so is a RED beside a required Case with missing evidence: one conclusive RED never outweighs unusable evidence for another required Case.
+FAIL: a required Case reported RED and executed (execution succeeded) is an established failure and gives FAIL, whatever else is unusable: unrelated missing or UNKNOWN evidence for another required Case and an incomplete run do not mask it (the same precedence as the `debt` strategy). A RED beside a failed execution of that same Case is not established and is UNKNOWN.
 
 **Verified by:** a RED observed Case, through the packaged `kaal-controls check` only (`test-cases/REQ2-check_fail.test.ts`).
