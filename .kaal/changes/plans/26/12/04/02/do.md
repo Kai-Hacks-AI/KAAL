@@ -1,0 +1,3 @@
+# DO - kaal-plans C3: context check, Cases beside their targets, public-interface guidance
+
+Implements the [C3 PLAN](../../../../../../../packages/kaal-plans/02-changes/C3/plan.md) in [#3899](https://github.com/Kai-Hacks-AI/KAAL/pull/3899). The conformance fixture gains `p9`, which flags a Case that verifies targets of more than one context or a guid outside its own package. The requirement Cases and their fixtures moved from `11-requirements/test-cases/` to sit beside the requirements, ids and guids unchanged. The [planning reference](../../../../../../../packages/kaal-plans/13-source/skill/references/plan.md) states the context, placement and public-interface rules. No Case text was changed in the DO.
