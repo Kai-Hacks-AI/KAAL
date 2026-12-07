@@ -6,7 +6,6 @@ verifies: [c51ce66a-ec63-4d5c-ab50-4d9cdcf609b7]
 // Change Case: it lives in the Change, verifies the gap on its own fixtures and dies with CHG3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
 import { world, run, shipped, exitCodeOf } from './support.ts';
 
 test('GAP5 is closed', async () => {
@@ -16,12 +15,12 @@ test('GAP5 is closed', async () => {
     ['a Case that is UNKNOWN', world({ gapCase: 'UNKNOWN' })],
     ['foreign report', world({ schema: 'x/y@1' })],
     ['a phase the check does not know', world({ phase: 'later' })],
+    ['a kind the check does not know', world({ kind: 'later' })],
+    ['a planned that is no list', world({ planned: 'x' })],
+    ['a planned list with a guid that is no string', world({ planned: [1] })],
   ];
-  const gone = world({ targetCase: 'RED' });
-  rmSync(gone.dir + '/packages/x/02-changes', { recursive: true });
-  cases.push(['unreadable Change folder, so the RED cannot be judged', gone]);
   for (const [name, w] of cases) {
-    const r = run(['check', w.rule, w.report]);
+    const r = run(['check', 'debt', w.rule, w.report]);
     assert.equal(r.result.outcome, 'UNKNOWN', name);
     assert.notEqual(r.status, 0, `${name} is never exit 0`);
     assert.equal(r.status, await exitCodeOf(r.result), name);

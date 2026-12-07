@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -19,26 +19,14 @@ function binPath(): string | undefined {
 export type State = 'GREEN' | 'RED' | 'UNKNOWN';
 let box: string | undefined;
 export function tmp(): string {
-  box ??= mkdtempSync(join(tmpdir(), 'kaal-controls-planned-'));
+  box ??= mkdtempSync(join(tmpdir(), 'kaal-controls-debt-'));
   return mkdtempSync(join(box, 'd-'));
 }
 
-const frontmatter = (fields: Record<string, string>) => `/*---\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---*/\n`;
-
-/** A fixture repository: one open Change with a gap and a block, each with its own Case, plus a target Case outside the Change. The gap names that target (`targets`) only when `targeted` is set. */
-export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean; phase?: string } = {}) {
+/** A fixture: the Observer report of three Cases, and the rule that the consumer assembles. `planned` is the plain list of Case guids whose RED is allowed (the gap Case and the block Case; the target Case only when `targeted` is set). CONTROLS reads no Change, PLANS or TESTS layout. */
+export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean; phase?: string; kind?: string; planned?: unknown } = {}) {
   const dir = tmp();
-  const ids = { gap: randomUUID(), block: randomUUID(), gapCase: randomUUID(), blockCase: randomUUID(), req: randomUUID(), targetCase: randomUUID() };
-  const change = join(dir, 'packages', 'x', '02-changes', 'CHG9');
-  mkdirSync(join(change, 'gaps'), { recursive: true });
-  mkdirSync(join(change, 'blocks'), { recursive: true });
-  mkdirSync(join(dir, 'packages', 'x', '11-requirements'), { recursive: true });
-  writeFileSync(join(change, 'plan.md'), '# plan\n');
-  writeFileSync(join(change, 'gaps', 'GAP1.md'), `---\nid: GAP1\nguid: ${ids.gap}\n${states.targeted ? `targets: [${ids.req}]\n` : ''}---\n`);
-  writeFileSync(join(change, 'gaps', 'GAP1.test.ts'), frontmatter({ id: 'TC9', guid: ids.gapCase, verifies: `[${ids.gap}]` }));
-  writeFileSync(join(change, 'blocks', 'BLK1.md'), `---\nid: BLK1\nguid: ${ids.block}\n---\n`);
-  writeFileSync(join(change, 'blocks', 'BLK1.test.ts'), frontmatter({ id: 'TC10', guid: ids.blockCase, verifies: `[${ids.block}]` }));
-  writeFileSync(join(dir, 'packages', 'x', '11-requirements', 'REQ1.test.ts'), frontmatter({ id: 'TC11', guid: ids.targetCase, verifies: `[${ids.req}]` }));
+  const ids = { gapCase: randomUUID(), blockCase: randomUUID(), targetCase: randomUUID() };
   const states_: Record<string, string> = {};
   const execution: Record<string, string> = {};
   for (const [key, guid] of [['gapCase', ids.gapCase], ['blockCase', ids.blockCase], ['targetCase', ids.targetCase]] as const) {
@@ -47,11 +35,12 @@ export function world(states: { gapCase?: State | null; blockCase?: State | null
     states_[guid] = st;
     execution[guid] = st === 'UNKNOWN' ? 'failed' : 'succeeded';
   }
+  const planned = 'planned' in states ? states.planned : [ids.gapCase, ids.blockCase, ...(states.targeted ? [ids.targetCase] : [])];
   const rule = join(dir, 'rule.json');
-  writeFileSync(rule, JSON.stringify({ schema: 'kaal-controls/planned-red@1', phase: states.phase ?? 'plan', changes: ['packages/x/02-changes'] }));
+  writeFileSync(rule, JSON.stringify({ schema: 'kaal-controls/debt@1', kind: states.kind ?? 'planned', phase: states.phase ?? 'plan', planned }));
   const report = join(dir, 'report.json');
   writeFileSync(report, JSON.stringify({ schema: states.schema ?? 'kaal-tests/observer@1', cases: states_, execution, complete: states.complete ?? true }));
-  return { dir, rule, report, change, ids };
+  return { dir, rule, report, ids };
 }
 
 export function run(args: string[], options: { cwd?: string } = {}) {
