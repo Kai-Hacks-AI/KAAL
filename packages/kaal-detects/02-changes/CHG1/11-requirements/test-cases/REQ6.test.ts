@@ -8,10 +8,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture, library, run, shipped } from './support.ts';
 
-test('REQ6: hotfix concept', async () => {
+test('REQ6: Defect scope and evidence', async () => {
   const r = run(['help']);
   assert.equal(r.status, 0);
   const text = r.text.toLowerCase();
-  for (const need of ['recorded', 'declared elements', 'travels alone', 'red', 'green', 'side']) assert.ok(text.includes(need), 'help states: ' + need);
-  for (const forbidden of ['ruleset', 'merge queue', 'hotfixing', 'required check']) assert.ok(!text.includes(forbidden), 'help names no consumer specific: ' + forbidden);
+  for (const need of ['recorded', 'declared elements', 'red', 'green', 'side', 'regardless', 'changes']) assert.ok(text.includes(need), 'help states: ' + need);
+  for (const forbidden of ['ruleset', 'merge queue', 'hotfixing', 'required check', 'travels alone']) assert.ok(!text.includes(forbidden), 'help names no consumer specific: ' + forbidden);
 });
