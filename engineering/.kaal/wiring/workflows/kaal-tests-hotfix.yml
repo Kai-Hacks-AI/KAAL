@@ -1,0 +1,68 @@
+name: KAAL tests
+# engineering/CHG7: the isolated observation of a hotfix. Job `verify hotfix` executes kaal-tests: it observes the Defect's own Cases (found by `verifies: [<Defect guid>]` in the Defect folder, never through the
+# known-red list) by guid, once on the fix-less state (the head with every element outside the Defect record restored to the base) and once on the head, and publishes the Observer reports as the artifact
+# `hotfix-reports`. It judges nothing: the judgement is `compose hotfix` (workflow `KAAL engineers`, kaal-engineers-hotfix.yml), later `check hotfix` (CONTROLS).
+# A flow-down of main (every differing element equals main's version, told by content in hotfix-entry.mjs) names no Defect and has nothing to observe.
+# Preparation that fails (no verifying Case, a Case that differs between the two states) fails this job: an observation that could not be made is never skipped-green.
+# No token beyond contents: read, no secret, no pull_request_target. Required only by the `00 - hotfixing` ruleset, once that is uploaded (Owner's go).
+on:
+  pull_request:
+    branches: [hotfixing]
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  verify-hotfix:
+    name: verify hotfix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Tell the entry kind by content
+        id: entry
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          code=0
+          node engineering/.kaal/ci/hotfix-entry.mjs . "$BASE_SHA" origin/main > "$RUNNER_TEMP/entry.json" || code=$?
+          cat "$RUNNER_TEMP/entry.json"
+          [ "$code" -le 2 ] || exit "$code"
+          echo "kind=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).kind)' "$RUNNER_TEMP/entry.json")" >> "$GITHUB_OUTPUT"
+      - name: Build the fix-less state
+        if: steps.entry.outputs.kind != 'flow-down'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/fixless" HEAD
+          node engineering/.kaal/ci/hotfix-fixless.mjs "$RUNNER_TEMP/fixless" "$BASE_SHA" > "$RUNNER_TEMP/cases.json"
+      - name: Install the runner's dependencies in both states
+        if: steps.entry.outputs.kind != 'flow-down'
+        run: |
+          # engineering/CHG8: the runner's own locked dependencies, in each state, whatever the pull request touches.
+          for d in . "$RUNNER_TEMP/fixless"; do
+            npm ci --ignore-scripts --prefix "$d"
+            npm ci --ignore-scripts --prefix "$d/packages/kaal-tests"
+          done
+      - name: Observe the Defect's Cases on the fix-less state and on the head
+        if: steps.entry.outputs.kind != 'flow-down'
+        run: |
+          for state in fixless head; do
+            mkdir -p "$RUNNER_TEMP/reports/$state"
+            root=$GITHUB_WORKSPACE; [ "$state" = fixless ] && root=$RUNNER_TEMP/fixless
+            for guid in $(node -e 'for (const c of JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).cases) console.log(c.guid)' "$RUNNER_TEMP/cases.json"); do
+              (cd "$root" && node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs observe "$guid") > "$RUNNER_TEMP/reports/$state/$guid.json" || true
+            done
+          done
+      - name: Publish the Observer reports
+        if: steps.entry.outputs.kind != 'flow-down'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hotfix-reports
+          path: ${{ runner.temp }}/reports
+          if-no-files-found: error
