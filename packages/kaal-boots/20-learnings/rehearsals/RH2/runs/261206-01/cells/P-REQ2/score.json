@@ -1,0 +1,20 @@
+{
+  "schema": "kaal-boots/rh2-cell@1",
+  "run": "261206-01",
+  "arm": "P",
+  "task": "REQ2",
+  "rows": [
+    "REQ2"
+  ],
+  "outcome": "GREEN",
+  "cases": [
+    {
+      "case": "TC2",
+      "guid": "bb90399e-38b8-42ce-b55c-4c36a497a0c9",
+      "outcome": "GREEN",
+      "execution": "succeeded",
+      "complete": true
+    }
+  ],
+  "reasons": []
+}

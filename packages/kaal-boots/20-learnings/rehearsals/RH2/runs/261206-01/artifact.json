@@ -1,0 +1,28 @@
+{
+  "schema": "kaal-boots/rh2-artifact@1",
+  "package": "@kaihacksai/kaal-boots",
+  "version": "0.0.1-rc.0",
+  "source": {
+    "commit": "5e50cbb8891697d8513c7e1d6d5a2f0594eefae5",
+    "packagesCommit": "5e50cbb8891697d8513c7e1d6d5a2f0594eefae5"
+  },
+  "tarball": {
+    "file": "kaal-boots.tgz",
+    "sha256": "475a4f086ab812ff8f184a782cf3675ce9549f72bd743a3530f58400aefe780b",
+    "integrity": null
+  },
+  "skill": {
+    "name": "kaal-boots",
+    "digest": "sha256:4ab0a166015efb3a8fa6ae62f3bf5ba275e8cb6895b566160319a4894e227a27"
+  },
+  "tool": {
+    "file": "kaihacksai-kaal-packages-0.0.1-rc.0.tgz",
+    "sha256": "84dc630e8db235ba7e14961551e2aab6c735aa860805cf6d7ac70826c8d9c174"
+  },
+  "fixture": {
+    "file": "fixture-skill-package.tgz",
+    "sha256": "422bb21d2acf64ee7472d078753ec94223f12020492dc4d087a18c95a7c03d74"
+  },
+  "node": "v24.23.0",
+  "work": "/tmp/rh2-261206-01"
+}

@@ -1,0 +1,40 @@
+{
+  "definition": "evals.json",
+  "run": "261206-01",
+  "artifact": {
+    "version": "0.0.1-rc.0",
+    "tarballSha256": "475a4f086ab812ff8f184a782cf3675ce9549f72bd743a3530f58400aefe780b",
+    "source": {
+      "commit": "5e50cbb8891697d8513c7e1d6d5a2f0594eefae5",
+      "packagesCommit": "5e50cbb8891697d8513c7e1d6d5a2f0594eefae5"
+    }
+  },
+  "skill": {
+    "name": "kaal-boots",
+    "version": "0.0.1-rc.0",
+    "digest": "sha256:4ab0a166015efb3a8fa6ae62f3bf5ba275e8cb6895b566160319a4894e227a27"
+  },
+  "agent": {
+    "model": "antigravity-inherited",
+    "requested_model_in_eval": "claude-sonnet-5-5",
+    "runtime": "Antigravity remote agent (subagent type rh2-cell-agent via invoke_subagent)",
+    "settings": {
+      "subagent_model": "inherit",
+      "enable_write_tools": true,
+      "enable_mcp_tools": false,
+      "enable_subagent_tools": false,
+      "node": "v24.23.0"
+    },
+    "tools": [
+      "view_file",
+      "write_to_file",
+      "replace_file_content",
+      "run_command"
+    ],
+    "sessions": "one fresh subagent session per cell",
+    "scrubbed": false,
+    "scrubbed_note": "Subagent harness itself is Antigravity (not launched via scripts/scrubbed-env.mjs); all shell commands inside each subagent were run with env -i PATH=\"$PATH\" HOME=\"$(mktemp -d)\" LANG=C.UTF-8 TERM=dumb inside its isolated consumer directory."
+  },
+  "n": 1,
+  "finding": "see report.md; the observed difference between A and B is the result, including no difference"
+}
