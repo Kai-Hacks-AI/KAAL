@@ -9,6 +9,18 @@ Use the [Agent Skills specification](https://agentskills.io/specification) as th
 
 When developing a KAAL skill, propose the default in the [KAAL license policy](references/license-policy.json) and ask the Owner to confirm the license before setting it.
 
-Run `npm exec --offline -- kaal-guides verify <skill-dir>` from the installed consumer with the upstream `agentskills` executable on PATH. The command ends with a `kaal-shares/result@1` line and exits by the SHARES contract (`kaal-shares help` describes it). Report the format verdict and any separate warning about a declared license that differs from the KAAL default. To repair a format finding, make the smallest change that preserves the skill's purpose and rerun verification.
-
 To evaluate guidance quality, follow the [skill evaluation guide](references/evaluating-skills.md).
+
+## Done
+
+A skill is done only when verification passes. Build it first (the Pick step), then verify the skill that is actually prepared, the assembled one in `dist`, never the source folder:
+
+`npm exec --offline -- kaal-guides verify skill <location>`
+
+Run it from the installed consumer with the upstream `agentskills` executable on PATH. The command ends with a `kaal-shares/result@1` line and exits by the SHARES contract (`kaal-shares help` describes it).
+
+- PASS: done.
+- FAIL: not done. Fix each reported finding with the smallest change that preserves the skill's purpose, build again, and verify again.
+- UNKNOWN or ERROR (for example the validator is missing or the location does not exist): not done. Never treat it as a pass.
+
+Also report any separate warning about a declared license that differs from the KAAL default. The same check runs in CI through `kaal-packages verify dist`. The rules it applies are in [skill validity](references/skill-validity.md).
