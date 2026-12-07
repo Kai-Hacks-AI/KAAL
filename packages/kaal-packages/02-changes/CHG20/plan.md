@@ -13,7 +13,7 @@ Kai (12-07): all four packages (SHARES, HOSTS, BOOTS, PACKAGES) follow one packa
 
 | [GAP3](gaps/GAP3-total-tarball.md) | Pack verifies the tarball equals Pick's selection and judges nothing more. | `detail.total` lists `tarball-matches-dist`, `tarball-standard`, `installs` and `self-test` (the installed command runs the self-test the manifest declares, and it completes with exit 0). |
 
-The change Cases [TC42](gaps/GAP1-standard-report.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-total-tarball.case.test.mjs) test the delta on small fixtures, one violation per rule. They are executable and RED until the DO. REQ18 and REQ19 are new and have no target Case yet: the DO promotes one, `T15`, for REQ18 and one for REQ19.
+The change Cases [TC42](gaps/GAP1-standard-report.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-total-tarball.case.test.mjs) test the delta on small fixtures, one violation per rule. They are executable and RED until the DO. The permanent target Cases are part of this PLAN and RED until the DO, like the change Cases: [T15](../../11-requirements/T15-package-standard.test.mjs) (TC45) verifies REQ18, and [T16](../../11-requirements/T16-missing-install-unknown.test.mjs) (TC46) verifies REQ19. T15 takes the package directory to challenge from `KAAL_PACKAGE_DIR` (and the GUIDES result from `KAAL_GUIDES_REPORT`), and checks a package of its own without them.
 
 ## One command, two dimensions (Kai 12-07)
 
@@ -25,8 +25,8 @@ GUIDES owns the LASER convention, on top of agentskills.io, adding the KAAL rule
 
 ## The overarching plan
 
-1. **This PLAN** (PACKAGES). It states the rules and the Cases. It needs CHG15 (help), CHG17 (`kaal` declaration), CHG18 and CHG19 (Skill layout and distribution) on main before its Cases can be GREEN for PACKAGES itself.
-2. **DO** after those are promoted. `verify` joins the commands. Target Case T15 takes the package directory from `KAAL_PACKAGE_DIR`: it runs `verify` on that directory, reads `detail.dist` and `detail.total`, and runs the installed command with `help` (plain text, exit 0). Without the variable it checks its own fixtures, so PACKAGES' suite stays self-contained. UNKNOWN when the directory cannot be judged, never silently PASS.
+1. **This PLAN** (PACKAGES). It states the rules and the Cases. It needs GUIDES CHG4 (the verify result that names each Skill with its digest), CHG15 (help), CHG17 (`kaal` declaration), CHG18 and CHG19 (Skill layout and distribution) on main before its Cases can be GREEN for PACKAGES itself.
+2. **DO** after those are promoted. `verify` joins the commands. Target Case T15 (already in this PLAN) takes the package directory from `KAAL_PACKAGE_DIR`: it runs `verify` on that directory, reads `detail.dist` and `detail.total`, and runs the installed command with `help` (plain text, exit 0). Without the variable it checks its own fixtures, so PACKAGES' suite stays self-contained. UNKNOWN when the directory cannot be judged, never silently PASS.
 3. **Challenge the four** (read only, no Change): run T15 with `KAAL_PACKAGE_DIR` set to each of SHARES, HOSTS, BOOTS and PACKAGES, and publish the conformance table. Expect RED today: the `bin` not yet in the Skill (SHARES, BOOTS, GUARDS follow CHG18), bundled SHARES until SHARES is published, and file and OS imports in every package except HOSTS.
 4. **Each package fixes its own gaps** in its own Change, against that table. File and OS handling moves behind HOSTS.
 5. **Wiring is Engineering's**: one T15 run per package directory in CI. That is a WIRE and needs Kai's go. TESTS and CONTROLS supply the machinery and no Change is opened for them.
@@ -41,3 +41,10 @@ PLAN only, with the executable change Cases. No Pick code. Detect first, prevent
 4. **Not in this Change:** that a declared npm dependency is already published (needs registry evidence, UNKNOWN without it), and the publish order of the four. Both are a next small PLAN if Kai wants them.
 
 No publication, WIRE, permission or ruleset change.
+
+## Answers to the CPO review
+
+1. **Self-test applicability.** `help` and `self-test` apply to a package that declares a `bin`. A library-only or guidance-only package has no command: both read PASS with `applicable: false` and a reason, and it declares no `selfTest`. TC44 covers it.
+2. **GUIDES evidence bound to the packaged content.** The GUIDES result names each Skill with its content digest. `verify` compares it with the digest of the Skill in `dist`. Stale, unrelated, ERROR or absent evidence is UNKNOWN, and with several Skills every Skill must be named and PASS. The new need on GUIDES is that its result names each Skill with a digest; PACKAGES computes its own and does not trust the name alone. TC42 covers it.
+3. **Permanent target Cases** T15 (REQ18) and T16 (REQ19) are in this PLAN.
+4. **Dependencies.** The DO depends on GUIDES CHG4 and the preceding PACKAGES Changes. Whether existing violations block rc.0 stays an Owner decision.

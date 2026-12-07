@@ -75,15 +75,40 @@ test('TC42 verifies CHG20/GAP1: the HOSTS package may handle files and the opera
   assert.equal(result['no-file-or-os-handling'], 'PASS');
 });
 
-test('TC42 verifies CHG20/GAP1: the GUIDES verdict comes from the report handed in, and is UNKNOWN without usable evidence', context => {
+function guidesOf(environment, root, report) {
+  const run = environment.command('verify', root, '--tool-tarball', environment.toolTarball, ...(report ? ['--guides-report', report] : []));
+  return resultOf(run).detail.dist.find(({ rule }) => rule === 'guides');
+}
+
+function judged(work, name, skills, { execution = 'COMPLETED', outcome = 'PASS' } = {}) {
+  const report = join(work, `${name}.json`);
+  writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', execution, outcome, detail: { skills } }));
+  return report;
+}
+
+test('TC42 verifies CHG20/GAP1: the GUIDES verdict counts only for the Skill content packaged, and is UNKNOWN without usable evidence', context => {
   const environment = setup(context);
   const { work } = environment;
   const root = fixture(work, 'guides');
-  assert.equal(standard(environment, root).guides, 'UNKNOWN', 'no report, no verdict');
-  const results = { PASS: { execution: 'COMPLETED', outcome: 'PASS' }, FAIL: { execution: 'COMPLETED', outcome: 'FAIL' }, UNKNOWN: { execution: 'ERROR' } };
-  for (const [expected, result] of Object.entries(results)) {
-    const report = join(work, `guides-${expected}.json`);
-    writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', ...result }));
-    assert.equal(standard(environment, root, '--guides-report', report).guides, expected, `${JSON.stringify(result)}`);
-  }
+  const bare = guidesOf(environment, root);
+  assert.equal(bare.status, 'UNKNOWN', 'no report, no verdict');
+  const [{ name, digest }] = bare.skills;
+  assert.equal(guidesOf(environment, root, judged(work, 'pass', [{ name, digest, outcome: 'PASS' }])).status, 'PASS');
+  assert.equal(guidesOf(environment, root, judged(work, 'fail', [{ name, digest, outcome: 'FAIL' }])).status, 'FAIL');
+  assert.equal(guidesOf(environment, root, judged(work, 'stale', [{ name, digest: 'sha512-stale', outcome: 'PASS' }])).status, 'UNKNOWN', 'a PASS about other content is no evidence');
+  assert.equal(guidesOf(environment, root, judged(work, 'unrelated', [{ name: 'other', digest, outcome: 'PASS' }])).status, 'UNKNOWN', 'a PASS about another Skill is no evidence');
+  assert.equal(guidesOf(environment, root, judged(work, 'error', [{ name, digest, outcome: 'PASS' }], { execution: 'ERROR', outcome: undefined })).status, 'UNKNOWN', 'an ERROR result is no usable evidence');
+});
+
+test('TC42 verifies CHG20/GAP1: with several Skills every one must be named and PASS', context => {
+  const environment = setup(context);
+  const { work } = environment;
+  const root = fixture(work, 'two-skills');
+  mkdirSync(join(root, 'skills', 'second'), { recursive: true });
+  writeFileSync(join(root, 'skills', 'second', 'SKILL.md'), '---\nname: second\ndescription: A second Skill.\n---\n\n# Second\n');
+  const skills = guidesOf(environment, root).skills.map(({ name, digest }) => ({ name, digest, outcome: 'PASS' }));
+  assert.equal(skills.length, 2);
+  assert.equal(guidesOf(environment, root, judged(work, 'both', skills)).status, 'PASS');
+  assert.equal(guidesOf(environment, root, judged(work, 'one', skills.slice(0, 1))).status, 'UNKNOWN', 'a Skill the report does not name');
+  assert.equal(guidesOf(environment, root, judged(work, 'one-fails', [{ ...skills[0], outcome: 'FAIL' }, skills[1]])).status, 'FAIL');
 });
