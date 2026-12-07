@@ -13,20 +13,18 @@ const evals = () => JSON.parse(readFileSync(new URL('evals.json', home), 'utf8')
 
 const matrix = () => JSON.parse(readFileSync(new URL('../coverage.json', home), 'utf8'));
 
-test('GAP1: RH1 is the flagship scenario, versioned, with all packages in play and their interactions, arms, pinning, identities, retention and measurements', () => {
+test('GAP1: RH1 is a versioned discovery rehearsal with no package inventory, interactions or staged prompts in its definition', () => {
   assert.ok(existsSync(new URL('RH1.md', home)), 'RH1.md exists');
   const e = evals();
   assert.equal(e.id, 'RH1');
-  assert.ok(Number.isInteger(e.version), 'the scenario is versioned');
-  const m = matrix();
-  assert.ok(e.packages.length >= 2, 'a portfolio rehearsal involves at least two packages');
-  assert.deepEqual([...e.packages].sort(), [...m.packages].sort(), 'all packages are in play in the flagship');
-  assert.ok(Array.isArray(e.interactions) && e.interactions.length > 0, 'the interactions it exercises are listed');
-  assert.ok(Array.isArray(e.stages) && e.stages.length > 0, 'the work has stages');
-  for (const s of e.stages) {
-    assert.ok(s.prompt && Array.isArray(s.targets) && s.targets.length > 0, 'a stage names prompt and targets');
-    assert.ok(Array.isArray(s.grading) && s.grading.length > 0 && s.grading.every((g: any) => typeof g.points === 'number'), 'grading is deterministic points');
-  }
+  assert.ok(Number.isInteger(e.version), 'the rehearsal is versioned');
+  assert.equal(e.kind, 'discovery');
+  assert.ok(e.objective && e.discovery, 'the objective and the discovery of packages from the snapshot are defined');
+  for (const k of ['packages', 'interactions', 'stages', 'tasks', 'scenarios']) assert.ok(!(k in e), `the definition holds no ${k}: the agent discovers them`);
+  assert.deepEqual([...e.dimensions].sort(), ['composability', 'discoverability', 'interoperability']);
+  assert.equal(e.challenge.pair, 'directed', 'each package challenges every other package');
+  assert.equal(e.challenge.selfPairs, 'excluded');
+  assert.ok(Array.isArray(e.grading) && e.grading.length > 0 && e.grading.every((g: any) => typeof g.points === 'number'), 'grading is deterministic points over the agent output');
   assert.deepEqual(Object.keys(e.arms).sort(), ['A', 'B', 'C']);
   assert.match(e.arms.B, /every executable/i, 'arm B keeps executables');
   assert.match(e.arms.B, /guidance/i, 'arm B withholds guidance');
@@ -34,18 +32,20 @@ test('GAP1: RH1 is the flagship scenario, versioned, with all packages in play a
   assert.equal(e.model ? /not named/i.test(e.model) : true, true, 'the eval names no model');
 });
 
-test('GAP1: the shared coverage matrix distinguishes untested, not applicable with a rationale, and observed', () => {
+test('GAP1: the shared coverage matrix is directional, has no inventory and no self-pairs, and distinguishes untested, not applicable and observed', () => {
   assert.ok(existsSync(new URL('../coverage.json', home)), 'coverage.json exists beside the rehearsals');
   const m = matrix();
   assert.deepEqual([...m.states].sort(), ['not-applicable', 'observed', 'untested']);
-  assert.ok(Array.isArray(m.packages) && m.packages.length > 1, 'packages are listed');
-  assert.equal(Object.keys(m.single).length, m.packages.length, 'every package is a cell');
-  const n = m.packages.length;
-  assert.equal(Object.keys(m.pairs).length, n * (n - 1) / 2, 'every pair of packages is a cell');
-  for (const c of [...Object.values<any>(m.single), ...Object.values<any>(m.pairs)]) {
+  assert.equal(m.directed, true);
+  assert.equal(m.selfPairs, 'excluded');
+  assert.ok(!('packages' in m), 'the packages are discovered per snapshot, not listed');
+  assert.equal(m.default, 'untested', 'an absent cell is untested');
+  for (const [key, c] of Object.entries<any>(m.cells)) {
+    const [from, to, ...rest] = key.split('->');
+    assert.ok(from && to && rest.length === 0 && from !== to, 'a cell is an ordered pair of two different packages: ' + key);
     assert.ok(m.states.includes(c.state), 'a cell has one of the three states');
     if (c.state === 'not-applicable') assert.ok(c.rationale, 'not applicable carries a rationale');
-    if (c.state === 'observed') assert.ok(Array.isArray(c.runs) && c.runs.length > 0, 'observed names rehearsal, scenario version and run');
+    if (c.state === 'observed') assert.ok(Array.isArray(c.runs) && c.runs.length > 0, 'observed names rehearsal, scenario version, run and dimension');
   }
 });
 
