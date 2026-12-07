@@ -21,6 +21,6 @@ Run it from the installed consumer with the upstream `agentskills` executable on
 
 - PASS: done.
 - FAIL: not done. Fix each reported finding with the smallest change that preserves the skill's purpose, build again, and verify again.
-- UNKNOWN or ERROR (for example the validator is missing or the location does not exist): not done. Never treat it as a pass.
+- ERROR (exit 3), for example the validator is missing or the location does not exist: not done. `kaal-guides` itself reports these as ERROR. UNKNOWN (exit 2) is what a consumer such as CI reports when it has no evidence: also not done. Never treat either as a pass.
 
 Also report any separate warning about a declared license that differs from the KAAL default. The same check runs in CI through `kaal-packages verify dist`. The rules it applies are in [skill validity](references/skill-validity.md).

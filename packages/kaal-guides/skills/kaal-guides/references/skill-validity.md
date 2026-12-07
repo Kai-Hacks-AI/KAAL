@@ -5,7 +5,7 @@
 | Rule | Code |
 |---|---|
 | The agentskills.io format holds (upstream validator) | `NOT_CONFORMING` |
-| `evals/` holds only `evals.json` and `files/`: definitions ship, results do not | `EVALS_LAYOUT` |
+| `evals/` holds only `evals.json` and `files/`: eval definitions ship with the Skill when it has them, results never do | `EVALS_LAYOUT` |
 | `evals/evals.json` is JSON with a non-empty `evals` array, each with a `prompt` | `EVALS_INVALID` |
 | Every file an eval names exists | `EVAL_FILE_MISSING` |
 | Relative links in `SKILL.md` exist | `LINK_BROKEN` |

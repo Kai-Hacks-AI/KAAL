@@ -31,15 +31,14 @@ const links = () => [...skillBody().matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*"
 test('NOT_CONFORMING', () => {
   const run = spawnSync('agentskills', ['validate', root], { encoding: 'utf8' });
   if (run.status !== 0 && run.status !== 1) throw new Error(`the upstream validator did not return a conformance result${run.error ? ': ' + run.error.message : ''}`);
-  if (run.stdout) process.stderr.write(run.stdout);
-  if (run.stderr) process.stderr.write(run.stderr);
+  if (run.status === 1) process.stderr.write(run.stdout + run.stderr); // the upstream findings, only when it found something
   assert.ok(run.status === 0, 'the upstream validator found the skill non-conforming');
 });
 
 test('EVALS_LAYOUT', () => {
   if (!isDir(evalsDir)) return;
   const extra = readdirSync(evalsDir).filter((name) => name !== 'evals.json' && name !== 'files');
-  assert.ok(extra.length === 0, 'evals/ holds only evals.json and files/ (definitions ship, results do not); found: ' + extra.join(', '));
+  assert.ok(extra.length === 0, 'evals/ holds only evals.json and files/ (definitions ship when present, results do not); found: ' + extra.join(', '));
 });
 
 test('EVALS_INVALID', () => {
