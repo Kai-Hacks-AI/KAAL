@@ -1,6 +1,6 @@
 # ACT - DETECTS owns the concept of a Defect (CHG1 PLAN and DO)
 
-This retrospective covers the PLAN [#4147](https://github.com/Kai-Hacks-AI/KAAL/pull/4147) and the DO [#4212](https://github.com/Kai-Hacks-AI/KAAL/pull/4212) on the collector `kaal/engineering/kaal-detects-chg1`. It is DO authorization only: nothing was published, and no WIRE, permission or ruleset changed.
+This retrospective covers the PLAN [#4147](https://github.com/Kai-Hacks-AI/KAAL/pull/4147), the DO [#4212](https://github.com/Kai-Hacks-AI/KAAL/pull/4212), the PLAN amendment [#4237](https://github.com/Kai-Hacks-AI/KAAL/pull/4237) and the aligning DO [#4243](https://github.com/Kai-Hacks-AI/KAAL/pull/4243) on the collector `kaal/engineering/kaal-detects-chg1`. It is DO authorization only: nothing was published, and no WIRE, permission or ruleset changed.
 
 ## Liked
 
@@ -9,6 +9,7 @@ The package stayed a small form with a read-only listing. A Defect is one record
 ## Learned
 
 - Review moved the concept three times toward neutrality: what DETECTS says about a hotfix is limited to the Defect (record, RED demonstrated before the fix, closure on GREEN evidence) and is independent of branch names and of where the record is stored (RED must be demonstrated before the fix, the delivery sequence is consumer policy), closure needs GREEN evidence and not only removed known-red entries, and the Skill must carry the concept (CPO, #4147).
+- Ownership: DETECTS owns the Defect declaration, scope and evidence of existence (RED before correction) and resolution (GREEN after, known-red entries removed), regardless of Change strategy; emergency Change admission, permitted scope and isolation belong to CHANGES and reusable machinery to CONTROLS. REQ6 was split that way (#4237) and the built help, Skill, eval definition, README and AGENTS.md were aligned in #4243, with ids and guids unchanged.
 - Open or closed is derived from evidence; the record has no status field and `readDefect` refuses one (Kai 12-07).
 - A Defect states its `side` at triage (content, what is moved, or machinery, what is moving), and a declared side that does not match where the differing elements are is not a PASS.
 - A shared Case fixture written before a PLAN amendment can go stale: the fixture lacked `side` after REQ1 changed, and the DO fixed it without changing a criterion (disclosed in #4212).
