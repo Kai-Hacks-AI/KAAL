@@ -13,5 +13,5 @@ const supplierCaseGuids: string[] = ['857d4115-86f7-4798-b695-bb98efea6b7a'];
 
 test('BLK2: The shipped Cases run in a consumer', (t) => {
   if (supplierCaseGuids.length === 0) return t.skip('UNKNOWN: no observable Case exists yet for this step');
-  for (const guid of supplierCaseGuids) observedGreen(t, guid, 'CHANGES_CHG5_BLK2_REPORT');
+  for (const guid of supplierCaseGuids) observedGreen(t, guid, 'CHANGES_CHG5_BLK2_REPORT', { artifact: true });
 });

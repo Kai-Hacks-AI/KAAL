@@ -13,5 +13,5 @@ const supplierCaseGuids: string[] = ['770aa8a3-b673-4f80-8df6-0bfe1ac955e8'];
 
 test('BLK3: The Skill is evaluated with graded observed evidence', (t) => {
   if (supplierCaseGuids.length === 0) return t.skip('UNKNOWN: no observable Case exists yet for this step');
-  for (const guid of supplierCaseGuids) observedGreen(t, guid, 'CHANGES_CHG5_BLK3_REPORT');
+  for (const guid of supplierCaseGuids) observedGreen(t, guid, 'CHANGES_CHG5_BLK3_REPORT', { artifact: true });
 });

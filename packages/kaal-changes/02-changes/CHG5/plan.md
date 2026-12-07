@@ -19,6 +19,8 @@ Today the readiness answer is prose, which is not evidence. Target: CHANGES offe
 - BLK2 The shipped Cases run in a consumer (TC5): the container-standard gap Case for shipped Cases.
 - BLK3 The Skill is evaluated with graded observed evidence (TC6): the container-standard gap Case for the Skill evaluation.
 
+BLK2 and BLK3 require exact artifact evidence: their Cases enforce the digest (`CHANGES_CHG5_ARTIFACT_DIGEST`) as well as the revision, and TC7 verifies that a wrong, missing or unsupplied digest, a wrong revision or no subject cannot pass.
+
 ## Parameters CHANGES supplies to the consumer-owned Release PLAN
 
 Package `@kaihacksai/kaal-changes`, version 0.0.1-rc.0, dist-tag `next`; the block guids above; the supplier Case guids each block reads. Nothing else is stated here.
