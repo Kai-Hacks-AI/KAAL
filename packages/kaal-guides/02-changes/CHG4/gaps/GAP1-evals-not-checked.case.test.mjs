@@ -11,7 +11,7 @@ import { laserSkill, validEvals } from '../../../11-requirements/test-cases/fixt
 test('GAP1: a malformed or dangling eval definition fails', (context) => {
   if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
   const bad = laserSkill({ 'evals/evals.json': '{not json' });
-  assert.equal(lastResult(run(['verify', bad]).stdout)?.outcome, 'FAIL');
+  assert.equal(lastResult(run(['verify', 'skill', bad]).stdout)?.outcome, 'FAIL');
   const dangling = laserSkill({ 'evals/evals.json': validEvals['evals/evals.json'] });
-  assert.equal(lastResult(run(['verify', dangling]).stdout)?.outcome, 'FAIL');
+  assert.equal(lastResult(run(['verify', 'skill', dangling]).stdout)?.outcome, 'FAIL');
 });

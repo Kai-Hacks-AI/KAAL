@@ -12,6 +12,6 @@ test('GAP3: a broken or escaping relative link fails', (context) => {
   if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
   for (const link of ['references/missing.md', '../outside.md']) {
     const dir = laserSkill({}, `# Demo\n\nSee [it](${link}).\n`);
-    assert.equal(lastResult(run(['verify', dir]).stdout)?.outcome, 'FAIL', link);
+    assert.equal(lastResult(run(['verify', 'skill', dir]).stdout)?.outcome, 'FAIL', link);
   }
 });

@@ -11,5 +11,5 @@ import { laserSkill, validEvals } from '../../../11-requirements/test-cases/fixt
 test('GAP2: anything besides evals.json and files/ inside evals/ fails', (context) => {
   if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
   const dir = laserSkill({ ...validEvals, 'evals/runs/1/run.json': '{}' });
-  assert.equal(lastResult(run(['verify', dir]).stdout)?.outcome, 'FAIL');
+  assert.equal(lastResult(run(['verify', 'skill', dir]).stdout)?.outcome, 'FAIL');
 });
