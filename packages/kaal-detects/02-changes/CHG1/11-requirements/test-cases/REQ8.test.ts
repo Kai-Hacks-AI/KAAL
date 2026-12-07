@@ -14,8 +14,8 @@ const skill = join(import.meta.dirname, '..', '..', '..', '..', 'skills', 'kaal-
 test('REQ8: the Skill conveys the hotfix concept and ships an eval', () => {
   assert.ok(existsSync(join(skill, 'SKILL.md')), 'the built Skill exists');
   const text = readFileSync(join(skill, 'SKILL.md'), 'utf8').toLowerCase();
-  for (const need of ['declared elements', 'travels alone', 'green', 'side']) assert.ok(text.includes(need), 'Skill states: ' + need);
-  assert.ok(!/ruleset|merge queue|hotfixing/.test(text), 'the Skill names no consumer specific');
+  for (const need of ['declared elements', 'green', 'side', 'regardless']) assert.ok(text.includes(need), 'Skill states: ' + need);
+  assert.ok(!/ruleset|merge queue|hotfixing|travels alone/.test(text), 'the Skill names no consumer specific');
   const evals = JSON.parse(readFileSync(join(skill, 'evals', 'evals.json'), 'utf8'));
   assert.ok(JSON.stringify(evals).toLowerCase().includes('hotfix'), 'an eval prompt covers hotfix work');
 });
