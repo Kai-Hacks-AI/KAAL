@@ -67,7 +67,8 @@ Kai decided the runner question: `verify self` always runs its Cases with Node's
 
 ## Amendment note (Case alignment found while starting the DO)
 
-Three CHG4 Cases were written before the amendments that followed them and contradict the requirements as they now stand. No requirement text changes and no Case is weakened; each Case verifies the same guid.
+Three CHG4 Cases (and one CHG2 Case, below) were written before the amendments that followed them and contradict the requirements as they now stand. No requirement text changes and no Case is weakened; each Case verifies the same guid.
 
 - TC313 (REQ12) and TC315 (REQ14), and the change Case TC430 (GAP15), call `kaal-shares check`. REQ19 retired that verb (wrong usage, no alias) and REQ14 removed the file argument. They now call `kaal-shares verify result` and pass the result on standard input. TC313 still proves that the command works from the Skill folder alone.
+- The CHG2 Case for the Skill (REQ8) looks for the verbs the Skill points at, `check` and `help`. The Skill is among the consumers REQ19 says follow in the DO, so it now looks for `verify result` and `help` and calls `verify result --help`.
 - TC315 scanned every JavaScript file under `skills/` for file, path, OS and spawn imports. REQ14 says the library and the command import none, but the Skill's evals ship a sample command (`evals/files/sample-command.mjs`) that reads a file on purpose, as the subject of the eval. TC315 now scans `libs/` and `scripts/` of the Skill, which is what REQ14 states. The sample command is unchanged, so the eval behaves as before (Kai: preserve its evaluation behaviour).
