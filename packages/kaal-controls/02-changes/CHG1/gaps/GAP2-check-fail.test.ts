@@ -12,7 +12,9 @@ test('GAP2 is closed', async () => {
   const r = check(['g1'], { cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true });
   assert.equal(r.result.outcome, 'FAIL');
   assert.equal(r.status, await exitCodeOf(r.result));
+  // An established RED (a required Case reported RED, executed) is FAIL beside unusable evidence for another Case or an incomplete run.
   const mixed = check(['g1', 'g2'], { cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: true });
-  assert.equal(mixed.result.outcome, 'UNKNOWN');
+  assert.equal(mixed.result.outcome, 'FAIL');
+  assert.equal(check(['g1'], { cases: { g1: 'RED' }, execution: { g1: 'succeeded' }, complete: false }).result.outcome, 'FAIL');
   assert.equal(mixed.status, await exitCodeOf(mixed.result));
 });
