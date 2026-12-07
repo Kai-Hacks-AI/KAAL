@@ -49,13 +49,40 @@ jobs:
         run: |
           # engineering/CHG5: a failed installation is the runner's, not the package's verdict: the job fails, the package stays UNKNOWN.
           if [ -f packages/kaal-hosts/package-lock.json ]; then npm ci --ignore-scripts --prefix packages/kaal-hosts; fi
+      - name: Provide SHARES and compile kaal-hosts
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          # engineering/CHG14: the Cases of kaal-hosts need its SHARES dependency installed, the package compiled and the SHARES Observer report supplied.
+          # Interim, until HOSTS carries its own vendored tarball and lock: SHARES is compiled from this checkout with the toolchain PACKAGES pins, and installed as a copy.
+          npm ci --ignore-scripts --prefix packages/kaal-packages
+          (cd packages/kaal-shares && node ../kaal-packages/node_modules/typescript/bin/tsc -p tsconfig.json --outDir dist --declaration --typeRoots ../kaal-packages/node_modules/@types)
+          (cd packages/kaal-hosts && npm install --no-save --no-package-lock --ignore-scripts --install-links ../kaal-shares)
+          (cd packages/kaal-hosts && node ../kaal-packages/node_modules/typescript/bin/tsc -p tsconfig.json --outDir dist --typeRoots ../kaal-packages/node_modules/@types)
+      - name: Observe the Test Cases of kaal-shares for the blocks that read them
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          mkdir -p kaal-reports-shares
+          # The planned debt of kaal-shares is its own business: the report is what the blocks read, and a report that is missing or unreadable leaves the blocks UNKNOWN.
+          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-shares > kaal-reports-shares/kaal-shares.json; then echo "kaal-shares verification did not pass; its report is kept"; fi
+          node -e "JSON.parse(require('fs').readFileSync('kaal-reports-shares/kaal-shares.json','utf8'))"
       - name: Verify the Test Cases of kaal-hosts on this operating system
         if: steps.select.outputs.touched == 'true'
-        run: node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-hosts > kaal-reports/kaal-hosts.json
-      - name: Keep the observer report
+        env:
+          KAAL_SHARES_REPORT: ${{ github.workspace }}/kaal-reports-shares/kaal-shares.json
+        run: |
+          export PATH="$PWD/packages/kaal-hosts/node_modules/.bin:$PATH"
+          node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-hosts > kaal-reports/kaal-hosts.json
+      - name: Keep the observer reports
         if: always() && steps.select.outputs.touched == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kaal-hosts-observer-report-${{ matrix.host }}
           path: kaal-reports
+          if-no-files-found: ignore
+      - name: Keep the observer report of kaal-shares
+        if: always() && steps.select.outputs.touched == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-shares-observer-report-${{ matrix.host }}
+          path: kaal-reports-shares
           if-no-files-found: ignore
