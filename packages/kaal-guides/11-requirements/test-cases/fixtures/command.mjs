@@ -28,9 +28,10 @@ export function lastResult(stdout) {
   try { return JSON.parse(line); } catch { return undefined; }
 }
 
-// The authoritative checker: KAAL_SHARES_BIN, else `kaal-shares` on PATH. undefined when unavailable (the Case is then UNKNOWN).
+// The authoritative checker: KAAL_SHARES_BIN, else the bundled SHARES of this package, else `kaal-shares` on PATH. undefined when unavailable (the Case is then UNKNOWN).
 export function checker() {
-  const candidates = [process.env.KAAL_SHARES_BIN, ...(process.env.PATH ?? '').split(':').map((d) => d && join(d, 'kaal-shares'))];
+  const bundled = new URL('../../../node_modules/.bin/kaal-shares', import.meta.url).pathname;
+  const candidates = [process.env.KAAL_SHARES_BIN, bundled, ...(process.env.PATH ?? '').split(':').map((d) => d && join(d, 'kaal-shares'))];
   for (const c of candidates) {
     if (!c) continue;
     try { accessSync(c, constants.X_OK); return c; } catch { /* next */ }
