@@ -203,7 +203,7 @@ function misuse(args) {
 }
 
 async function main(args) {
-  if (['pick', 'pack'].includes(args[0]) && args[1]?.startsWith('-') && args[1] !== '--help' && args[1] !== '-h') return misuse(args);
+  if (COMMANDS[args[0]] && args[1]?.startsWith('-') && !isHelpWord(args[1])) return misuse(args);
   if (isHelpRequest(args) || (COMMANDS[args[0]] && args.length === 2 && isHelpWord(args[1]))) return help(args);
   const [command, target, option, toolTarball] = args;
   if (command === 'pick' && target && args.length === 2) return pick(target);

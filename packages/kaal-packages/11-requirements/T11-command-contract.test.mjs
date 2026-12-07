@@ -39,12 +39,13 @@ test('TC35 verifies REQ14: help is answered with plain help, exit 0 and no resul
 
 test('TC35 verifies REQ14: a wrong invocation is a conforming ERROR result, not a usage line', { skip: !shares }, context => {
   const { command } = setup(context);
-  for (const args of [[], ['bogus'], ['pick'], ['pack'], ['ship'], ['confirm'], ['pick', '--unknown']]) {
+  for (const args of [[], ['bogus'], ['pick'], ['pack'], ['ship'], ['confirm'], ['pick', '--unknown'], ['pack', '--unknown'], ['ship', '--unknown'], ['confirm', '--unknown']]) {
     const run = command(...args);
     const result = JSON.parse(lastLine(run.stdout));
     assert.deepEqual(shares.problemsOf(result), [], `${args.join(' ') || '(no arguments)'} prints a conforming result`);
     assert.equal(result.execution, 'ERROR', 'a misuse is ERROR');
     assert.ok(result.diagnostics.length > 0, 'the diagnostics say why');
+    assert.equal(result.diagnostics[0].code, 'USAGE', 'it is reported as a misuse of the command, not as a failure of the subject');
     assert.equal(run.status, shares.exitCodeOf(result), 'the exit code is the one the library gives the result');
     assert.notEqual(run.status, 0);
   }
