@@ -3,13 +3,16 @@ import { basename, join, resolve } from 'node:path';
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest } from './content.mjs';
 
-const OPTIONS = ['--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect'];
+const OPTIONS = ['--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation'];
+const REPEATED = ['observation'];
 
 function options(args) {
   const found = {};
   for (let i = 0; i < args.length; i += 2) {
     if (!OPTIONS.includes(args[i]) || args[i + 1] === undefined) throw new Error(`Unrecognized argument: ${args[i]}`);
-    found[args[i].slice(2)] = args[i + 1];
+    const name = args[i].slice(2);
+    if (REPEATED.includes(name)) (found[name] ??= []).push(args[i + 1]);
+    else found[name] = args[i + 1];
   }
   return found;
 }
@@ -62,6 +65,7 @@ async function run(fn) {
 
 export const ship = (receiptPath, args) => run(() => deliver(receiptPath, args));
 export const confirm = (receiptPath, args) => run(() => verify(receiptPath, args));
+export { run, Refusal, readReceipt, readJson };
 
 async function deliver(receiptPath, args) {
   const given = options(args);
@@ -124,6 +128,13 @@ async function deliver(receiptPath, args) {
 }
 
 async function verify(receiptPath, args) {
+  // The observation options select the verification of destination observations, even with no observation at all: the
+  // result is then UNKNOWN for every expected destination and never the local verification of a destination directory.
+  const given = options(args);
+  if (['observation', 'policy', 'channel'].some(name => given[name] !== undefined)) {
+    if (['destination', 'dist-tag'].some(name => given[name] !== undefined)) throw new Error('Confirm verifies either a local destination (--destination, --dist-tag) or observations (--policy, --observation, --channel), not both');
+    return verifyObservations(readReceipt(receiptPath), { ...given, observation: given.observation ?? [] });
+  }
   const { destination, 'dist-tag': distTag, expect = 'published' } = options(args);
   if (!['published', 'staged'].includes(expect)) throw new Error('--expect is published or staged');
   if (!destination || !distTag) throw new Error('Confirm requires --destination and --dist-tag');
@@ -188,3 +199,103 @@ async function verify(receiptPath, args) {
 
 const confirmed = report => ({ outcome: 'PASS', detail: { report } });
 const unconfirmed = discrepancies => ({ outcome: 'FAIL', detail: { report: `unconfirmed\n${discrepancies.join('\n')}`, discrepancies } });
+
+// Confirm compares the Pack receipt with what each destination holds, as the destination observations state it. It opens
+// no connection: whoever can read a destination produces the observation. The destinations that must be covered come
+// from the consumer policy and never from the observations, so an omitted destination cannot turn the result green.
+const STATES = ['absent', 'staged', 'published'];
+const nullable = (value, type) => value === null || typeof value === type;
+
+function malformed(observation) {
+  if (!observation || typeof observation !== 'object' || Array.isArray(observation)) return 'is not an observation';
+  for (const field of ['destination', 'name', 'version']) {
+    if (typeof observation[field] !== 'string' || !observation[field]) return `has no ${field}`;
+  }
+  if (!STATES.includes(observation.state)) return 'has no recognized state';
+  if (!nullable(observation.integrity, 'string')) return 'has an integrity that is neither text nor null';
+  if (!observation.channels || typeof observation.channels !== 'object' || Array.isArray(observation.channels)) return 'has no channels';
+  if (!nullable(observation.available, 'boolean')) return 'has an availability that is neither true, false nor null';
+  return undefined;
+}
+
+function destinationsOf(policyPath) {
+  const policy = readJson(resolve(policyPath), 'policy');
+  const named = policy.destinations;
+  if (!Array.isArray(named) || named.some(id => typeof id !== 'string' || !id)) throw new Error('The policy destinations must be a list of destination ids');
+  return named;
+}
+
+function judge(receipt, observation, channel, expect) {
+  const label = observation.destination;
+  const found = [];
+  const unknown = [];
+  if (observation.name !== receipt.name) return { label, unknown: [`the observation names ${observation.name}, the receipt says ${receipt.name}`] };
+  if (observation.state === 'absent') return { label, found: [`version: the destination does not hold ${receipt.name}@${receipt.version}`] };
+  if (observation.version !== receipt.version) return { label, found: [`version: the destination holds ${observation.version}, the receipt says ${receipt.version}`] };
+  if (observation.state !== expect) {
+    found.push(observation.state === 'staged' ? 'publication: the destination holds it staged and not published' : 'publication: the destination holds it published, not staged');
+  }
+  if (observation.integrity === null) unknown.push('the destination cannot state the bytes it holds');
+  else if (observation.integrity !== receipt.tarballIntegrity) found.push('integrity: the destination holds other bytes than the Pack receipt');
+  if (observation.channels[channel] !== receipt.version) {
+    found.push(`channel: ${channel} ${observation.channels[channel] === undefined ? 'is not set' : `points at ${observation.channels[channel]}`}, the receipt says ${receipt.version}`);
+  }
+  if (observation.available === null) unknown.push('the destination cannot state whether it is available');
+  else if (observation.available === false && observation.state === expect) found.push('availability: the destination states it is not available');
+  return { label, found, unknown };
+}
+
+function verifyObservations(receipt, given) {
+  const { policy: policyPath, channel, expect = 'published' } = given;
+  if (!['published', 'staged'].includes(expect)) throw new Error('--expect is published or staged');
+  if (!policyPath || !channel) throw new Error('Confirm with observations requires --policy and --channel');
+  const expected = destinationsOf(policyPath);
+  const problems = [];
+  const observed = new Map();
+  for (const file of given.observation) {
+    let observation;
+    try {
+      observation = JSON.parse(readFileSync(resolve(file), 'utf8'));
+    } catch {
+      problems.push(`an observation cannot be read: ${basename(file)}`);
+      continue;
+    }
+    const reason = malformed(observation);
+    if (reason) {
+      problems.push(`the observation ${basename(file)} ${reason}`);
+      continue;
+    }
+    if (observed.has(observation.destination)) problems.push(`${observation.destination}: observed twice, the evidence conflicts`);
+    else observed.set(observation.destination, observation);
+  }
+  const lines = [];
+  let failed = false;
+  let unavailable = problems.length > 0;
+  if (!expected.length) {
+    unavailable = true;
+    problems.push('the policy names no destination: there is nothing to confirm');
+  }
+  for (const id of expected) {
+    const observation = observed.get(id);
+    if (!observation) {
+      unavailable = true;
+      lines.push(`${id}: UNKNOWN, no observation of this destination`);
+      continue;
+    }
+    const verdict = judge(receipt, observation, channel, expect);
+    if (verdict.found?.length) {
+      failed = true;
+      lines.push(...verdict.found.map(finding => `${id}: ${finding}`));
+    } else if (verdict.unknown?.length) {
+      unavailable = true;
+      lines.push(...verdict.unknown.map(reason => `${id}: UNKNOWN, ${reason}`));
+    } else {
+      lines.push(`${id}: confirmed ${receipt.name}@${receipt.version} at ${channel}`);
+    }
+  }
+  for (const id of observed.keys()) if (!expected.includes(id)) lines.push(`${id}: not an expected destination, ignored`);
+  lines.push(...problems.map(problem => `UNKNOWN: ${problem}`));
+  if (failed) return { outcome: 'FAIL', detail: { report: `unconfirmed\n${lines.join('\n')}`, discrepancies: lines } };
+  if (unavailable) return { outcome: 'UNKNOWN', detail: { report: `UNKNOWN\n${lines.join('\n')}` } };
+  return { outcome: 'PASS', detail: { report: `confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) at ${channel} on ${expected.length} destination${expected.length === 1 ? '' : 's'}\n${lines.join('\n')}` } };
+}
