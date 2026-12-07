@@ -90,3 +90,24 @@ test('GAP5: a previously closed Defect that the pull request does not touch is n
     assert.equal(sel.stdout.trim(), 'engineering/.kaal/15-defects/BUG0');
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+test('GAP5: a verifying Case outside the Defect folder fails the fix-less step even if it is identical in both states (observed means judged)', () => {
+  const d = mkdtempSync(join(tmpdir(), 'kaal-fixless-escape-'));
+  const g = (...a: string[]) => execFileSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { encoding: 'utf8' });
+  try {
+    g('init', '-q', '-b', 'main');
+    mkdirSync(join(d, 'cases'), { recursive: true });
+    writeFileSync(join(d, 'cases/c.case.test.ts'), '/*---\nid: TC0\nguid: escape-guid\nverifies: [defect-guid]\n---*/\n');
+    g('add', '.'); g('commit', '-qm', 'base with a Case that already names the Defect');
+    const base = g('rev-parse', 'HEAD').trim();
+    mkdirSync(join(d, 'engineering/.kaal/15-defects/BUG0/sub'), { recursive: true });
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG0/BUG0-x.md'), '---\nid: BUG0\nguid: defect-guid\n---\n');
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG0/BUG0-x.case.test.ts'), '/*---\nid: TC1\nguid: case-guid\nverifies: [defect-guid]\n---*/\n');
+    writeFileSync(join(d, 'engineering/.kaal/15-defects/BUG0/sub/deep.case.test.ts'), '/*---\nid: TC2\nguid: deep-guid\nverifies: [defect-guid]\n---*/\n');
+    g('add', '.'); g('commit', '-qm', 'record');
+    const r = spawnSync(process.execPath, [cmd.pathname, d, base], { encoding: 'utf8' });
+    assert.notEqual(r.status, 0, 'an observed Case that verify would not judge must fail the step');
+    assert.match(r.stderr, /escape-guid/, 'it names the Case outside the Defect folder');
+    assert.match(r.stderr, /deep-guid/, 'a Case below the Defect folder is outside it too: verify reads only the folder itself');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
