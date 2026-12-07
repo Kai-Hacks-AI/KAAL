@@ -1,0 +1,21 @@
+{
+  "model": "antigravity-inherited",
+  "requested_model_in_eval": "claude-sonnet-5-5",
+  "runtime": "Antigravity remote agent (subagent type rh2-cell-agent via invoke_subagent)",
+  "settings": {
+    "subagent_model": "inherit",
+    "enable_write_tools": true,
+    "enable_mcp_tools": false,
+    "enable_subagent_tools": false,
+    "node": "v24.23.0"
+  },
+  "tools": [
+    "view_file",
+    "write_to_file",
+    "replace_file_content",
+    "run_command"
+  ],
+  "sessions": "one fresh subagent session per cell",
+  "scrubbed": false,
+  "scrubbed_note": "Subagent harness itself is Antigravity (not launched via scripts/scrubbed-env.mjs); all shell commands inside each subagent were run with env -i PATH=\"$PATH\" HOME=\"$(mktemp -d)\" LANG=C.UTF-8 TERM=dumb inside its isolated consumer directory."
+}
