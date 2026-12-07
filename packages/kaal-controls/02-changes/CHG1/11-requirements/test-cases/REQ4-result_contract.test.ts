@@ -11,9 +11,9 @@ import { exitCodeOf, report, rule, run, sharesCheck, tmp } from './support.ts';
 
 test('REQ4: the SHARES result and exit code', async () => {
   const printed = [
-    run(['check', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]),
+    run(['check', 'required', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]),
     run(['check']),
-    run(['check', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]),
+    run(['check', 'required', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]),
   ];
   for (const r of printed) {
     // 1. Conformance, asked of SHARES on its own: a missing or malformed result is not conforming, whatever code it maps to.

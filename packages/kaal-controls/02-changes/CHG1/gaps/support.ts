@@ -40,7 +40,7 @@ export function check(required: string[], report: object, env: NodeJS.ProcessEnv
   const evidence = join(dir, 'report.json');
   writeFileSync(rule, JSON.stringify({ schema: 'kaal-tests/observer@1', require: required }));
   writeFileSync(evidence, JSON.stringify({ schema: 'kaal-tests/observer@1', ...report }));
-  const r = spawn(['check', rule, evidence], env);
+  const r = spawn(['check', 'required', rule, evidence], env);
   let last: any = {};
   try { last = JSON.parse(r.stdout.trim().split('\n').pop() ?? ''); } catch { /* no result */ }
   return { status: r.status, last, result: last };

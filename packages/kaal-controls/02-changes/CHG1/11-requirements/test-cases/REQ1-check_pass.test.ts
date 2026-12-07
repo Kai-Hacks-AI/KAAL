@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { file, report, rule, run, shipped, tmp, exitCodeOf } from './support.ts';
 
 test('REQ1: a complete GREEN report', async () => {
-  const r = run(['check', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]);
+  const r = run(['check', 'required', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]);
   assert.equal(r.status, await exitCodeOf(r.result));
   assert.equal(r.result.outcome, 'PASS');
 });

@@ -20,7 +20,7 @@ test('REQ3: each kind of unusable evidence', async () => {
     ['incomplete', report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: false })],
   ];
   for (const [name, evidence] of cases) {
-    const r = run(['check', rule(['g1']), evidence]);
+    const r = run(['check', 'required', rule(['g1']), evidence]);
     assert.equal(r.status, await exitCodeOf(r.result), name);
     assert.equal(r.result.outcome, 'UNKNOWN', name);
   }

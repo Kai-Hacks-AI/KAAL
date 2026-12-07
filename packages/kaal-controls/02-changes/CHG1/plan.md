@@ -9,7 +9,13 @@ Engineering judges TESTS results with an interim judge that lives in Engineering
 One command and one Skill, in the package-standard layout:
 
 ```sh
-kaal-controls check <rule.json> <report.json>
+kaal-controls check <name> <rule.json> <report.json>
+```
+
+CONTROLS supplies the strategies and each consumer supplies its own rule files (Kai, 7 Dec: `check <name>`; ratchet, drift, soak and debt keep their names). This Change delivers the command and its first strategy, `required`: the Case guids that must be `GREEN`. Further strategies are their own Changes (CHG3 debt, CHG4 hotfix), and the command shape is the same for all.
+
+```sh
+kaal-controls check required <rule.json> <report.json>
 ```
 
 - **Rule** (consumer-owned JSON): the accepted report schema (`kaal-tests/observer@1`) and the Case guids that must be `GREEN`.
