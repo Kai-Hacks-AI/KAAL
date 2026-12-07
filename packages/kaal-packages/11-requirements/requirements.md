@@ -16,4 +16,4 @@
 | [REQ11](req11.md) | A package has one version identity | |
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
-| [REQ14](req14.md) | Commands follow the common command contract | |
+| [REQ14](req14.md) | Commands follow the common command contract | [T11](T11-command-contract.test.mjs) |
