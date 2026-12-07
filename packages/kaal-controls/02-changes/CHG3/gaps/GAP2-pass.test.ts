@@ -10,14 +10,14 @@ import { world, run, exitCodeOf } from './support.ts';
 
 test('GAP2 is closed', async () => {
   const w = world();
-  const r = run(['check', 'debt', w.rule, w.report]);
+  const r = run(['detect', 'debt', w.rule, w.report]);
   assert.equal(r.result.outcome, 'PASS');
   assert.equal(r.result.execution, 'COMPLETED');
   assert.equal(r.status, await exitCodeOf(r.result));
   assert.deepEqual([...(r.result.detail?.planned ?? [])].sort(), [w.ids.blockCase, w.ids.gapCase].sort(), 'the planned Cases are reported');
   // During the DO a planned Case that turned GREEN is progress, not a finding.
   const d = world({ gapCase: 'GREEN', phase: 'do' });
-  const dr = run(['check', 'debt', d.rule, d.report]);
+  const dr = run(['detect', 'debt', d.rule, d.report]);
   assert.equal(dr.result.outcome, 'PASS', 'planned RED turning GREEN during the DO is progress');
   assert.deepEqual(dr.result.detail?.findings, []);
 });

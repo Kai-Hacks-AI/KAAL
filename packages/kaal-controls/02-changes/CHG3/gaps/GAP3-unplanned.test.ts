@@ -10,7 +10,7 @@ import { world, run, exitCodeOf } from './support.ts';
 
 test('GAP3 is closed', async () => {
   const w = world({ targetCase: 'RED' });
-  const r = run(['check', 'debt', w.rule, w.report]);
+  const r = run(['detect', 'debt', w.rule, w.report]);
   assert.equal(r.result.outcome, 'FAIL');
   assert.equal(r.result.execution, 'COMPLETED');
   assert.equal(r.status, await exitCodeOf(r.result));
@@ -18,7 +18,7 @@ test('GAP3 is closed', async () => {
   // A failure that is established by itself is not masked by an unrelated UNKNOWN or an incomplete run.
   for (const extra of [{ blockCase: 'UNKNOWN' as const }, { complete: false }]) {
     const m = world({ targetCase: 'RED', ...extra });
-    const mr = run(['check', 'debt', m.rule, m.report]);
+    const mr = run(['detect', 'debt', m.rule, m.report]);
     assert.equal(mr.result.outcome, 'FAIL', `an unplanned RED is not masked by ${Object.keys(extra)[0]}`);
     assert.deepEqual(mr.result.detail?.findings?.map((f: any) => f.kind), ['unrecorded-red']);
   }

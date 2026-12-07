@@ -23,21 +23,21 @@ export function tmp(): string {
   return mkdtempSync(join(box, 'd-'));
 }
 
-/** A fixture: the Observer report of three Cases, and the rule that the consumer assembles. `planned` is the plain list of Case guids whose RED is allowed (the gap Case and the block Case; the target Case only when `targeted` is set). CONTROLS reads no Change, PLANS or TESTS layout. */
-export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean; phase?: string; kind?: string; planned?: unknown } = {}) {
+/** A fixture: the Observer report of up to four Cases (the gap, block and target Cases, and a fourth `debtCase` that a rule declares as known, accepted or regression debt through `extra`), and the rule that the consumer assembles. `planned` is the plain list of Case guids whose RED is allowed (the gap Case and the block Case; the target Case only when `targeted` is set). CONTROLS reads no Change, PLANS or TESTS layout. */
+export function world(states: { gapCase?: State | null; blockCase?: State | null; targetCase?: State | null; complete?: boolean; schema?: string; targeted?: boolean; phase?: string; planned?: unknown; debtCase?: State | null; extra?: (ids: Record<string, string>) => object } = {}) {
   const dir = tmp();
-  const ids = { gapCase: randomUUID(), blockCase: randomUUID(), targetCase: randomUUID() };
+  const ids = { gapCase: randomUUID(), blockCase: randomUUID(), targetCase: randomUUID(), debtCase: randomUUID() };
   const states_: Record<string, string> = {};
   const execution: Record<string, string> = {};
-  for (const [key, guid] of [['gapCase', ids.gapCase], ['blockCase', ids.blockCase], ['targetCase', ids.targetCase]] as const) {
-    const st = key in states ? (states as any)[key] : (key === 'targetCase' ? 'GREEN' : 'RED');
+  for (const [key, guid] of [['gapCase', ids.gapCase], ['blockCase', ids.blockCase], ['targetCase', ids.targetCase], ['debtCase', ids.debtCase]] as const) {
+    const st = key in states ? (states as any)[key] : (key === 'targetCase' ? 'GREEN' : key === 'debtCase' ? null : 'RED');
     if (st === null) continue;
     states_[guid] = st;
     execution[guid] = st === 'UNKNOWN' ? 'failed' : 'succeeded';
   }
   const planned = 'planned' in states ? states.planned : [ids.gapCase, ids.blockCase, ...(states.targeted ? [ids.targetCase] : [])];
   const rule = join(dir, 'rule.json');
-  writeFileSync(rule, JSON.stringify({ schema: 'kaal-controls/debt@1', kind: states.kind ?? 'planned', phase: states.phase ?? 'plan', planned }));
+  writeFileSync(rule, JSON.stringify({ schema: 'kaal-controls/debt@1', phase: states.phase ?? 'plan', planned, ...(states.extra?.(ids) ?? {}) }));
   const report = join(dir, 'report.json');
   writeFileSync(report, JSON.stringify({ schema: states.schema ?? 'kaal-tests/observer@1', cases: states_, execution, complete: states.complete ?? true }));
   return { dir, rule, report, ids };

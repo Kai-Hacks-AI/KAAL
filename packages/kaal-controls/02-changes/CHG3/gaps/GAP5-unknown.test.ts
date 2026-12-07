@@ -15,12 +15,15 @@ test('GAP5 is closed', async () => {
     ['a Case that is UNKNOWN', world({ gapCase: 'UNKNOWN' })],
     ['foreign report', world({ schema: 'x/y@1' })],
     ['a phase the check does not know', world({ phase: 'later' })],
-    ['a kind the check does not know', world({ kind: 'later' })],
+    ['a debt kind the engine does not know', world({ extra: () => ({ later: [] }) })],
+    ['a known entry without its Defect', world({ debtCase: 'RED', extra: (i) => ({ known: [{ case: i.debtCase }] }) })],
+    ['an accepted entry without its owner or exit', world({ debtCase: 'RED', extra: (i) => ({ accepted: [{ case: i.debtCase, owner: 'Owner' }] }) })],
+    ['a regression entry without its release', world({ debtCase: 'RED', extra: (i) => ({ regression: [{ case: i.debtCase }] }) })],
     ['a planned that is no list', world({ planned: 'x' })],
     ['a planned list with a guid that is no string', world({ planned: [1] })],
   ];
   for (const [name, w] of cases) {
-    const r = run(['check', 'debt', w.rule, w.report]);
+    const r = run(['detect', 'debt', w.rule, w.report]);
     assert.equal(r.result.outcome, 'UNKNOWN', name);
     assert.notEqual(r.status, 0, `${name} is never exit 0`);
     assert.equal(r.status, await exitCodeOf(r.result), name);

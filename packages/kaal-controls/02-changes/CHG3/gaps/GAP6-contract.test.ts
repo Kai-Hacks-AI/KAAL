@@ -10,11 +10,11 @@ import { world, run, shipped } from './support.ts';
 
 test('GAP6 is closed', async () => {
   const w = world();
-  const r = run(['check', 'debt', w.rule, w.report]);
+  const r = run(['detect', 'debt', w.rule, w.report]);
   assert.equal(r.result.schema, 'kaal-shares/result@1');
   assert.equal(r.result.tool, 'kaal-controls');
-  assert.ok(Array.isArray(r.result.detail?.planned) && Array.isArray(r.result.detail?.findings), 'evidence is in detail');
-  assert.equal(r.result.detail?.kind, 'planned');
+  assert.ok(Array.isArray(r.result.detail?.kinds?.planned) && Array.isArray(r.result.detail?.findings), 'evidence is in detail');
+  assert.deepEqual(Object.keys(r.result.detail?.kinds ?? {}).sort(), ['accepted', 'known', 'planned', 'regression'], 'one engine, four kinds in the evidence');
   const sources = shipped();
   assert.ok(sources.length > 0, 'the command ships built sources');
   for (const text of sources) {
