@@ -38,3 +38,7 @@ TESTS, PACKAGES, DETECTS, BOOTS and GUIDES bundle SHARES as a vendored tarball (
 ## Risk
 
 PACKAGES' declared build compiles the whole project first and refuses a build with no emitted JavaScript, and then refuses a Skill folder that already exists in the output. With all TypeScript inside the Skill, both fail. That is BLK1, a need for PACKAGES, not something SHARES works around. The DO starts once BLK1 is green on main. If PACKAGES prefers another route, a narrow amendment restates the block.
+
+## Amendment note (CPO on #4255)
+
+The Skill must be portable on its own, not only as part of the package with its root manifest. REQ12 and TC313 now copy the Skill folder alone, with no root `package.json`, and run it. How the Skill carries what its compiled JavaScript needs (for example module type) is the DO's choice and stays inside the Skill folder.

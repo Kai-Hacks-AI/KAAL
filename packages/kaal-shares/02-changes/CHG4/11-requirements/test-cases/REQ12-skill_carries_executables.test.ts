@@ -6,7 +6,7 @@ verifies: [14c08572-4262-4c6e-96a3-ec30aa651408]
 // Target Case, RED until the DO moves the command and the library into the Skill. It observes the built package through its manifest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { existsSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { binRel, builtRoot, library, libRel, manifest, run, skillOnly, topLevel } from './support.ts';
@@ -22,8 +22,9 @@ test('REQ12: the Skill carries the command and the library', async () => {
   assert.ok(root, 'the built package holds the command');
   assert.ok(!topLevel(root).includes('dist'), 'the built package has no dist folder');
   assert.ok(topLevel(root).every((f) => !/\.(js|mjs)$/.test(f)), 'no runtime file sits outside skills/');
-  // the Skill folder and the manifest alone are enough
+  // the Skill folder alone is enough: no root manifest, nothing else of the package
   const alone = skillOnly(root);
+  assert.ok(!existsSync(join(alone, 'package.json')), 'the copy holds no root manifest');
   const help = run(alone, ['help']);
   assert.equal(help.status, 0, 'help works from the Skill alone');
   const s = await library(alone);
