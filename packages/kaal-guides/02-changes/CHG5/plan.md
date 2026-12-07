@@ -24,7 +24,7 @@ Target ([REQ6](../../11-requirements/req6.md)):
 | GAP3 | the package has no compiled form (no tsconfig, `bin` names source) | TC22 |
 | BLK1 | CHG4 is on main | TC23 |
 
-Target Case TC19 verifies REQ6 by reading the package: the build and Skill are declared, the Skill source and scripts are TypeScript, no hand-written JavaScript code remains (eval fixtures and vendored files are data and are left out), and `bin` names the built script. All are RED today. TC23 reads a supplied Observer report for CHG4's command Case (TC12) and is UNKNOWN without one. Behaviour is not retested here: the existing Cases (TC7, TC12 to TC18 and the rest) must stay GREEN through the move, run against the built package. Status: BLOCKED until BLK1 is GREEN.
+Target Case TC19 verifies REQ6 by reading the package: the build and Skill are declared, the Skill source and scripts are TypeScript, no hand-written JavaScript code remains (eval fixtures and vendored files are data and are left out), and `bin` names the built script. All are RED today. TC23 reads a supplied Observer report for CHG4's command Case (TC12) and is GREEN only when that report is complete, shows TC12 GREEN with a succeeded execution, and is bound to a commit (supplied as `KAAL_OBSERVED_COMMIT`) that is on main and holds the CHG4 command Case. A green report alone proves nothing, because `kaal-tests/observer@1` carries no commit. A missing, incomplete or unbound report is UNKNOWN; a bound commit that is not on main, or has no CHG4 command Case, is RED. Behaviour is not retested here: the existing behavioural Cases (TC7, TC12 to TC18 and the rest) are preserved and must stay GREEN through the move, run against the built package, not the source. Status: BLOCKED until BLK1 is GREEN.
 
 ## DO
 
