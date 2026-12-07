@@ -11,20 +11,41 @@ import { test } from 'node:test';
 const home = new URL('../../../../20-learnings/rehearsals/RH1/', import.meta.url);
 const evals = () => JSON.parse(readFileSync(new URL('evals.json', home), 'utf8'));
 
-test('GAP1: RH1 defines tasks, arms, pinning, identities, retention, measurements and coverage', () => {
+test('GAP1: RH1 defines versioned scenarios over packages and interactions, arms, pinning, identities, retention and measurements', () => {
   assert.ok(existsSync(new URL('RH1.md', home)), 'RH1.md exists');
   const e = evals();
   assert.equal(e.id, 'RH1');
-  assert.equal(Object.keys(e.tasks).length, 6, 'six stable tasks');
-  for (const t of Object.values<any>(e.tasks)) {
-    assert.ok(t.prompt && t.capability && Array.isArray(t.targets) && t.targets.length > 0, 'a task names prompt, capability and targets');
-    assert.ok(Array.isArray(t.grading) && t.grading.length > 0 && t.grading.every((g: any) => typeof g.points === 'number'), 'grading is deterministic points');
+  const scenarios = Object.values<any>(e.scenarios);
+  assert.ok(scenarios.length > 0, 'a seed of scenarios exists, no fixed count is required');
+  for (const s of scenarios) {
+    assert.ok(s.id && Number.isInteger(s.version), 'a scenario is versioned');
+    assert.ok(Array.isArray(s.packages) && s.packages.length > 0, 'a scenario names the packages it exercises');
+    assert.ok(Array.isArray(s.interactions), 'a scenario lists the interactions it exercises, possibly none');
+    assert.ok(s.prompt && Array.isArray(s.targets) && s.targets.length > 0, 'a scenario names prompt and targets');
+    assert.ok(Array.isArray(s.grading) && s.grading.length > 0 && s.grading.every((g: any) => typeof g.points === 'number'), 'grading is deterministic points');
   }
+  assert.ok(scenarios.some((s) => s.packages.length >= 2 && s.interactions.length > 0), 'at least one scenario exercises a combination');
   assert.deepEqual(Object.keys(e.arms).sort(), ['A', 'B', 'C']);
   assert.match(e.arms.B, /every executable/i, 'arm B keeps executables');
   assert.match(e.arms.B, /guidance/i, 'arm B withholds guidance');
-  for (const k of ['snapshot', 'artifact', 'agent', 'evidence', 'measurements', 'coverage', 'independence']) assert.ok(e[k], k + ' is defined');
+  for (const k of ['snapshot', 'artifact', 'agent', 'evidence', 'measurements', 'portfolio', 'independence']) assert.ok(e[k], k + ' is defined');
   assert.equal(e.model ? /not named/i.test(e.model) : true, true, 'the eval names no model');
+});
+
+test('GAP1: the coverage matrix distinguishes untested, not applicable with a rationale, and observed', () => {
+  assert.ok(existsSync(new URL('coverage.json', home)), 'coverage.json exists');
+  const m = JSON.parse(readFileSync(new URL('coverage.json', home), 'utf8'));
+  assert.deepEqual([...m.states].sort(), ['not-applicable', 'observed', 'untested']);
+  assert.ok(Array.isArray(m.packages) && m.packages.length > 1, 'packages are listed');
+  const cells = [...Object.values<any>(m.single), ...Object.values<any>(m.pairs)];
+  assert.ok(cells.length >= m.packages.length, 'every package has a cell');
+  for (const c of cells) {
+    assert.ok(m.states.includes(c.state), 'a cell has one of the three states');
+    if (c.state === 'not-applicable') assert.ok(c.rationale, 'not applicable carries a rationale');
+    if (c.state === 'observed') assert.ok(Array.isArray(c.runs) && c.runs.length > 0, 'observed names the scenario version and run');
+  }
+  const n = m.packages.length;
+  assert.equal(Object.keys(m.pairs).length, n * (n - 1) / 2, 'every pair of packages is a cell');
 });
 
 test('GAP1: nothing of the dry run is imported', () => {
