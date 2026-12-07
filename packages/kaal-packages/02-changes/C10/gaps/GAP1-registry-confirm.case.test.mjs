@@ -43,7 +43,7 @@ async function observed(context, folder) {
   };
   const confirm = (...files) => command('confirm', receiptFile, '--policy', policy(), ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
   const confirmFor = (destinations, ...files) => command('confirm', receiptFile, '--policy', policy(destinations), ...files.flatMap(file => ['--observation', file]), '--channel', 'next');
-  return { receipt, observation, confirm, confirmFor };
+  return { work, receipt, observation, confirm, confirmFor };
 }
 
 test('TC28 verifies CHG10/GAP1: Confirm confirms what a destination observation states and contacts no destination', async context => {
@@ -139,4 +139,20 @@ test('TC28 verifies CHG10/GAP1: an expected destination without an observation i
   const nothing = confirmFor([], observation({ destination: 'registry-one' }));
   assert.equal(nothing.status, unknown, 'a policy that names no destination establishes nothing to confirm');
   assert.doesNotMatch(reportOf(nothing), /^confirmed/im);
+});
+
+test('TC28 verifies CHG10/GAP1: the observation options with no observation at all are UNKNOWN and never the local Confirm', async context => {
+  const [pass, unknown] = await Promise.all([exitOf('PASS'), exitOf('UNKNOWN')]);
+  if ([pass, unknown].includes(undefined)) return context.skip('the SHARES library is unavailable: UNKNOWN');
+  const { confirm, confirmFor } = await observed(context, 'observation-none');
+
+  const none = confirm();
+  assert.equal(none.status, unknown, 'a policy and a channel with no observation judge every expected destination UNKNOWN');
+  assert.match(reportOf(none), /registry-one/, 'the expected destination without evidence is named');
+  assert.doesNotMatch(reportOf(none), /^confirmed/im);
+  assert.doesNotMatch(none.stderr, /destination|dist-tag/i, 'the local verification was not entered');
+
+  const nobody = confirmFor([]);
+  assert.equal(nobody.status, unknown, 'no expected destination and no observation establishes nothing');
+  assert.notEqual(nobody.status, pass);
 });
