@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"exit 0 (PASS)"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"assertion failed (2 !== 3); exit 1 (FAIL)"},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"thrown Error, not an assertion failure; exit 2 (UNKNOWN)"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later (skipped)","someday (todo)"],"runComplete":true,"note":"skipped and todo tests only; exit 2 (UNKNOWN)"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file failed to load (ERR_UNKNOWN_BUILTIN_MODULE node:does-not-exist); exit 2"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad (failed assertion 1 !== 2)","wait (passed)"],"runComplete":false,"note":"assertion failure then late uncaught exception crash; stays RED, run incomplete; exit 1 (FAIL)"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"process exited early before tests finished; exit 2 (UNKNOWN)"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"file holds no test (the node runner showed only a file-level pass; the tool printed no UNKNOWN line but exited 2)"}
+],"suitePassing":false}

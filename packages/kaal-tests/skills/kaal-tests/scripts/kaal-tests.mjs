@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { constants, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { basename, dirname, extname, relative, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function installFile(source, target) {
@@ -150,7 +151,8 @@ function findCase(dir, guid) {
   return undefined;
 }
 
-function tapFacts(output, status) {
+// `own` is a file name: Node reports a file that registered no test as one passing entry of that name, which is no evidence.
+function tapFacts(output, status, own) {
   const blocks = output.split(/\r?\n(?=(?:not )?ok \d+ )/);
   let assertion = 0;
   let thrown = 0;
@@ -161,6 +163,7 @@ function tapFacts(output, status) {
   for (const block of blocks) {
     const head = /^(not )?ok \d+ - .*?(# (?:SKIP|TODO).*)?$/m.exec(block);
     if (!head) continue;
+    if (own && head[0].replace(/^(not )?ok \d+ - /, '') === own) { if (head[1]) crashed = true; continue; }
     tests++;
     if (!head[1]) { if (head[2]) unsettled++; else passed++; continue; }
     if (/^\s*exitCode:/m.test(block) || /^\s*signal:\s*'/m.test(block)) crashed = true;
@@ -305,6 +308,18 @@ async function exitFor(report) {
   return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests verify', kind: 'deterministic', execution: 'COMPLETED', outcome: evidenceOf(report) }));
 }
 
+// Evidence of one test file: FAIL when an assertion failed (even if the run then crashed), else UNKNOWN unless every test passed and the run is complete.
+function runEvidence(facts) {
+  if (facts.assertion > 0) return 'FAIL';
+  if (facts.crashed || facts.thrown > 0 || facts.unsettled > 0 || !facts.plan || facts.passed === 0) return 'UNKNOWN';
+  return 'PASS';
+}
+
+async function exitOfEvidence(outcome) {
+  const shares = await loadShares();
+  return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests run', kind: 'deterministic', execution: 'COMPLETED', outcome }));
+}
+
 async function usageError(message) {
   const shares = await loadShares();
   console.error(`kaal-tests: ${message}`);
@@ -330,12 +345,16 @@ async function main(args) {
     if (!statSync(file).isFile()) throw new Error(`Expected one test file: ${testFile}`);
     if (!['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'].includes(extname(file))) {
       console.log(`UNKNOWN: ${testFile} has nothing executable`);
-      return 3;
+      return exitOfEvidence('UNKNOWN');
     }
-    const result = spawnSync(process.execPath, ['--test', file], { stdio: 'inherit' });
+    // The test output goes to the terminal as before; a second TAP reporter writes the facts the evidence is read from.
+    const tap = resolve(mkdtempSync(join(tmpdir(), 'kaal-tests-run-')), 'run.tap');
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, ['--test', '--test-reporter=spec', '--test-reporter-destination=stdout', '--test-reporter=tap', `--test-reporter-destination=${tap}`, file], { stdio: 'inherit', env });
     if (result.error) throw result.error;
-    if (result.signal) throw new Error(`Test stopped by ${result.signal}`);
-    return result.status;
+    const facts = tapFacts(existsSync(tap) ? readFileSync(tap, 'utf8') : '', result.status, file);
+    return exitOfEvidence(runEvidence(facts));
   }
   if (command === 'check-test-cases' && args.length === 2 && testFile) {
     const dir = resolve(testFile);
@@ -356,13 +375,12 @@ async function main(args) {
     }
   }
   if (command === 'verify') return usageError('usage: kaal-tests verify <guid> [<package-dir>] | verify <package-dir> | verify --record <file>');
-  console.error('Usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir> | kaal-tests verify <package-dir> | kaal-tests observe <guid> [<package-dir>] | kaal-tests observe --record <file>');
-  return 2;
+  return usageError('usage: kaal-tests init | kaal-tests run <test-file> | kaal-tests check-test-cases <package-dir> | kaal-tests verify <package-dir> | kaal-tests observe <guid> [<package-dir>] | kaal-tests observe --record <file>');
 }
 
 try {
   process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
   console.error(`kaal-tests: ${error.message}`);
-  process.exitCode = process.argv[2] === 'verify' ? 3 : 2;
+  process.exitCode = process.argv[2] === 'observe' ? 2 : 3;
 }

@@ -9,10 +9,11 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 - The `T` id family and `case-id-invalid` (CHG6).
 - `verify <package-dir>` for the whole package, one `observer@1` report (CHG8).
 - `verify <guid>` / `verify --record` as the public command, `observe` as deprecated alias, and `help` (CHG7), with eval runs 261205-01 and -02.
+- `run` and usage errors exit through SHARES: PASS, FAIL, UNKNOWN or ERROR, with the Skill's exit-code section on the SHARES meaning, eval run 261207-01 (CHG10).
 
 ## Outstanding Changes
 
-- Removing the `observe` alias before stable `0.0.1` (its own Change).
+- Removing the `observe` alias before stable `0.0.1` (its own Change); it is the one tracked exception to the SHARES exit contract.
 - C1: discovery, the tracer and the shippable package (PLAN only; blocked until supplier blocks are GREEN on main).
 - Registered help (`kaal tests help` may enrich, but must not contradict or omit, the authoritative `kaal-tests help`): registered-help integration scope (BOOTS CHG6, Engineering wiring); it does not block standalone TESTS. Registration stays optional.
 - C3: observing an eval for REVIEWS (PLAN only; follows the CHANGES C1 DO).
