@@ -10,7 +10,7 @@ Both suites use the standard Node test machinery that GUIDES uses for its Skill 
 
 1. PACKAGES owns the single canonical source structure declaration, [package-structure.json](../../11-requirements/package-structure.json). Engineering consumes it and keeps no competing definition.
 2. Known conformance violations block rc.0, with no implicit exemption. The one exemption (HOSTS may handle files and the operating system) is written in the declaration. A capability that is explicitly deferred is distinct from a failure of delivered intent.
-3. Every package, libraries without a CLI included, ships an executable, consumer-invoked self-check made of existing Test Cases that demonstrate its delivered intent on main (REQ21, GAP4).
+3. Every package, libraries without a CLI included, carries the mechanism for an executable, consumer-invoked self-check made of existing Test Cases that demonstrate its delivered intent on main (REQ21, GAP4). Kai (12-07) set the three layers: (1) a package tests its own scope (the package requirement, PACKAGES), (2) it tests what it ships, independent of the machinery that built it (the self-check), and (3) it has Cases that test what it produces in its target context (the target check). Layers 2 and 3 are Skill requirements owned by GUIDES (LASER); PACKAGES references them and defines neither. PACKAGES ships what the manifest selects and checks that it ships.
 4. UNKNOWN is never a passing conformance verdict. A verdict is PASS only when every rule is PASS or not applicable, FAIL when any rule is FAIL, and UNKNOWN otherwise. T15 and T17 assert PASS, not only the absence of FAIL.
 5. GUIDES verification stays direct and location-based, with no digest.
 
@@ -78,3 +78,7 @@ A package has zero, one or several Skills. The rules that depend on Skills apply
 6. **Not in this Change:** that a declared npm dependency is already published (needs registry evidence), and the publish order of the four.
 
 No DO, WIRE or publication is authorized by this PLAN. No permission or ruleset change.
+
+## Amendment 1 (Kai, 12-07): the self-check is a Skill requirement
+
+The self-check and the target check are Skill requirements, so GUIDES owns what they are and PACKAGES owns only the mechanism that carries them. This amendment changes no Case and no gap target: REQ21 is reworded (mechanism, with GUIDES' requirement named as an open dependency), GAP4 also ships the files a selected Case reads beside it and keeps each Case's `verifies` metadata, so the Skill's `verify self` can run the shipped Cases with `node --test` and no bundled runner. T18 and TC49 still hold: the shipped Cases are the selected ones and nothing else. A `kaal.targetCheck` selection is not added: it waits for GUIDES to state the requirement, and PACKAGES develops towards all three layers once it does. Open question to GUIDES: the exact wording of the Skill requirement for layers 2 and 3.
