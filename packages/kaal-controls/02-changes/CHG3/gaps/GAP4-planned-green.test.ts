@@ -6,7 +6,7 @@ verifies: [c3ae3505-01b2-4bf4-8593-daf07c63f9ea]
 // Change Case: it lives in the Change, verifies the gap on its own fixtures and dies with CHG3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('GAP4 is closed', async () => {
   // At PLAN validation a named gap whose verifying Case is GREEN means the gap is invalid or the Case inadequate: refine before the DO.

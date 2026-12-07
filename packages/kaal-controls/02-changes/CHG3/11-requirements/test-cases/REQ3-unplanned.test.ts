@@ -6,7 +6,7 @@ verifies: [5251a14c-8814-411f-8d91-1650cf8c791d]
 // Target Case, RED until the DO delivers the planned-RED check. Public interface only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('REQ3: unplanned', async () => {
   const w = world({ targetCase: 'RED' });

@@ -6,7 +6,7 @@ verifies: [e05bfd50-6dcf-4f5c-ae4f-11c5a869da6d]
 // Change Case: it lives in the Change, verifies the gap on its own fixtures and dies with CHG3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('GAP3 is closed', async () => {
   const w = world({ targetCase: 'RED' });

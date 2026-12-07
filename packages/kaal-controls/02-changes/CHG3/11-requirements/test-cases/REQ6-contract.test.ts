@@ -6,7 +6,7 @@ verifies: [1c72c775-983f-4a9c-9f90-9751596b96e0]
 // Target Case, RED until the DO delivers the planned-RED check. Public interface only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, shipped } from './support.ts';
 
 test('REQ6: contract', async () => {
   const w = world();

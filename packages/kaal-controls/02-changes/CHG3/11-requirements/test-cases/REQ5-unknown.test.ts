@@ -6,7 +6,7 @@ verifies: [d5fc417f-8465-443e-9403-ca079ab7532e]
 // Target Case, RED until the DO delivers the planned-RED check. Public interface only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('REQ5: unknown', async () => {
   const cases: Array<[string, ReturnType<typeof world>]> = [

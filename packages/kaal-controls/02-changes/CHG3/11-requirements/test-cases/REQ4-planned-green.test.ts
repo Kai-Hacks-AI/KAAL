@@ -6,7 +6,7 @@ verifies: [631d1a17-b168-4980-805c-89476ff5437f]
 // Target Case, RED until the DO delivers the planned-RED check. Public interface only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('REQ4: planned-green', async () => {
   // At PLAN validation a named gap whose verifying Case is GREEN means the gap is invalid or the Case inadequate: refine before the DO.

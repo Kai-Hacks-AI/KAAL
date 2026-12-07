@@ -6,7 +6,7 @@ verifies: [15200602-2f7b-4681-9260-93739aeff53c]
 // Change Case: it lives in the Change, verifies the gap on its own fixtures and dies with CHG3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('GAP2 is closed', async () => {
   const w = world();

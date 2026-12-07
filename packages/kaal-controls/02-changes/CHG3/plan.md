@@ -14,6 +14,8 @@ The planned kind of the `check debt` strategy of `kaal-controls check <name> <ru
 
 The report is the TESTS Observer report (`kaal-tests/observer@1`). `planned` is a plain list of the guids of the Cases whose RED is allowed (Kai, 7 Dec: the plain list). CONTROLS reads no CHANGES, PLANS or TESTS layout: the consumer (Engineering) assembles the list from the open Changes' gaps, blocks and targets. A PLAN adds Cases for its blocks, gaps, intent, requirements (functional and non-functional) and architecture, so all of them can be planned RED.
 
+**Consumer obligation.** The consumer derives `planned` from the open Changes' gaps, blocks and targets, never from an arbitrary exception list, and removes a Case from the list when its Change closes (the Change leaves at its ACT). CONTROLS cannot judge this, because it reads no layout; the obligation is documented in the command's help and Skill, and Engineering's integration of `check debt` is where it is met and where it is traced.
+
 Every debt has an owner and an exit. For the planned kind the owner is the open Change and the exit is its DO: the Change leaves at its ACT and its Cases leave the list the consumer assembles.
 
 1. **Judge.** The rule names the phase, `plan` or `do`. Against the report:

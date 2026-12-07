@@ -6,7 +6,7 @@ verifies: [6493a5c6-e3ce-4485-91ff-4d5da901e632]
 // Target Case, RED until the DO delivers the planned-RED check. Public interface only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('REQ2: pass', async () => {
   const w = world();
