@@ -18,7 +18,7 @@ Needs from suppliers and mechanisms, each pointing at existing Cases instead of 
 - BLK4 Ship and Confirm work on main (TC27): PACKAGES TC4, TC5, TC22, TC23.
 - BLK5 Release tags are immutable (TC28): Engineering TC8 `e23d07a0-94f4-4c91-87ab-a164231e3a0f`.
 - BLK14 SHARES rc.0 is on npmjs (TC39): BOOTS depends on the published `@kaihacksai/kaal-shares@0.0.1-rc.0` as an ordinary dependency, not on a bundle. No supplier Case exists yet.
-- BLK15 HOSTS rc.0 is on npmjs (TC40): BOOTS depends on `@kaihacksai/kaal-hosts@0.0.1-rc.0` for its operating-system handling. No supplier Case exists yet.
+- BLK15 HOSTS rc.0 is on npmjs with the operating-system functions BOOTS needs (TC40): BOOTS keeps no operating-system handling of its own and consumes `@kaihacksai/kaal-hosts@0.0.1-rc.0` as an ordinary dependency, like SHARES. The ten functions are named in the block. No supplier Case exists yet.
 
 One block per delivery step of this release (Pick, Pack, independent eval, Owner authorization, Tag, Bind, Publish, Confirm):
 
@@ -35,7 +35,7 @@ The guid lists are in the Case files; a list that is empty is a finding, not an 
 - F5 Bind and registry Confirm are planned in PACKAGES CHG10 (TC28, TC29) but are not on main, so their guids cannot be pinned.
 - F6 The manual publication has no Case of its own; Confirm is its evidence.
 
-- F8 BOOTS rc.0 depends on SHARES and HOSTS as ordinary npm dependencies (Owner, 7 Dec). Today SHARES is bundled from a vendored tarball (CHG8) and BOOTS has no HOSTS dependency, although it handles files, paths, symlinks, rename and locks itself. Both need their rc.0 published first (BLK14, BLK15), and the HOSTS adoption is a separate BOOTS Change that needs the Owner's go. HOSTS has no package or file-handling API on main yet.
+- F8 BOOTS rc.0 depends on SHARES and HOSTS as ordinary npm dependencies, and keeps no operating-system handling of its own (Owner, 7 Dec). Today SHARES is bundled from a vendored tarball (CHG8) and BOOTS has no HOSTS dependency, although `13-source/kaal.ts` handles files, paths, symbolic links, staging, rename and locks itself. Both need their rc.0 published first (BLK14, BLK15). HOSTS has no package or file-handling API on main yet, so HOSTS must plan the ten functions that BLK15 names. Moving BOOTS onto them is a separate BOOTS Change that needs the Owner's go.
 - F7 The Observer report schema `kaal-tests/observer@1` has no `subject` (revision and artifact digest). Until TESTS adds one, no report can be bound to a release and every block stays UNKNOWN; this is the first thing the TESTS thread should settle.
 
 Each finding is for the owner of the step to resolve with its own small Change; this PLAN only makes the gap visible.

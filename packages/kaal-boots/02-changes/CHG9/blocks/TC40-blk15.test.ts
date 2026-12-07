@@ -11,7 +11,7 @@ import { observedGreen } from './observer-report.ts';
 
 const supplierCaseGuids: string[] = [];
 
-test('BLK15: HOSTS rc.0 is on npmjs', (t) => {
+test('BLK15: HOSTS rc.0 on npmjs with the operating-system functions BOOTS needs', (t) => {
   if (supplierCaseGuids.length === 0) return t.skip('UNKNOWN: no observable Case exists yet for this step');
   for (const guid of supplierCaseGuids) observedGreen(t, guid, 'BOOTS_CHG9_BLK15_REPORT');
 });
