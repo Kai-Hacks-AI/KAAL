@@ -16,3 +16,4 @@
 | [REQ11](req11.md) | A package has one version identity | |
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
+| [REQ16](req16.md) | A package declares itself a KAAL package | |
