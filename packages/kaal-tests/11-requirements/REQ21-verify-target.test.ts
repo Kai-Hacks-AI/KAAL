@@ -3,7 +3,7 @@ id: TC65
 guid: 22664665-b3e7-4170-be02-f246bee016ec
 verifies: [311c123c-c212-4a8e-9add-be7cd36ddab7]
 ---*/
-// Pass criterion: `verify <folder>` holds only the Cases under that folder (the solution folder, one Change folder and the whole package differ as their folders do); two Cases that each wait for the other both finish, which only happens when they run concurrently; the report is in path order and gives each Case the outcome it has alone; an empty folder is an incomplete report.
+// Pass criterion: each Case in the report has the outcome and execution fact it gets alone from `verify <guid>`; `verify <folder>` holds only the Cases under that folder (the solution folder, one Change folder and the whole package differ as their folders do); two Cases that each wait for the other both finish, which only happens when they run concurrently; the report is in path order; an empty folder is an incomplete report.
 // Target Case: it lives in the enduring solution, outlives the Change. Written first and RED: the Cases still run one after the other.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -67,4 +67,21 @@ test('an empty folder is incomplete, never a pass', () => {
   assert.deepEqual(report.cases, {});
   assert.equal(report.complete, false);
   assert.notEqual(status, 0);
+});
+
+test('each Case has the outcome and execution fact it gets alone from verify <guid>', () => {
+  const mixed = mkdtempSync(join(tmpdir(), 'kaal-tests-alone-'));
+  writeFileSync(join(mixed, 'pass.test.mjs'), head(6) + "test('ok',()=>{});\n");
+  writeFileSync(join(mixed, 'fail.test.mjs'), head(7) + "test('bad',()=>{a.equal(1,2);});\n");
+  writeFileSync(join(mixed, 'throw.test.mjs'), head(8) + "test('boom',()=>{throw new Error('x');});\n");
+  writeFileSync(join(mixed, 'skip.test.mjs'), head(9) + "test.skip('later',()=>{});test('ok',()=>{});\n");
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const whole = verify(mixed).report;
+  assert.deepEqual(Object.keys(whole.cases).sort(), [6, 7, 8, 9].map(G).sort());
+  for (const n of [6, 7, 8, 9]) {
+    const alone = JSON.parse(spawnSync(process.execPath, [bin(), 'verify', G(n), mixed], { encoding: 'utf8', env }).stdout);
+    assert.equal(whole.cases[G(n)], alone.cases[G(n)], `TC${n} outcome`);
+    assert.equal(whole.execution[G(n)], alone.execution[G(n)], `TC${n} execution`);
+  }
 });

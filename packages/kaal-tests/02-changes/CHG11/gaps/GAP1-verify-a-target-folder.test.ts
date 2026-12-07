@@ -14,17 +14,22 @@ import { test } from 'node:test';
 const pkg = join(import.meta.dirname, '..', '..', '..');
 const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
 
-test('GAP1: four independent Cases take about as long as the slowest, not the sum', () => {
+test('GAP1: at least two Cases of a folder are running at the same moment', () => {
   const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-gap1t-'));
-  mkdirSync(join(dir, 'scope'));
+  const scope = join(dir, 'scope');
+  const stamps = join(dir, 'stamps');
+  mkdirSync(scope);
+  mkdirSync(stamps);
+  // Each Case records when it started and ended; no threshold on absolute time, so a slow runner cannot fail it.
   for (let n = 1; n <= 4; n++) {
-    writeFileSync(join(dir, 'scope', `slow${n}.test.mjs`), `/*---\nid: TC${n}\nguid: ffffffff-0000-4000-8000-00000000030${n}\nverifies: [aaaaaaaa-0000-4000-8000-0000000000c2]\n---*/\nimport {test} from 'node:test';test('slow',async()=>{await new Promise((r)=>setTimeout(r,2500));});\n`);
+    writeFileSync(join(scope, `slow${n}.test.mjs`), `/*---\nid: TC${n}\nguid: ffffffff-0000-4000-8000-00000000030${n}\nverifies: [aaaaaaaa-0000-4000-8000-0000000000c2]\n---*/\nimport {test} from 'node:test';import {writeFileSync} from 'node:fs';\ntest('slow',async()=>{writeFileSync(${JSON.stringify(join(stamps, `${n}.start`))}, String(Date.now()));await new Promise((r)=>setTimeout(r,1500));writeFileSync(${JSON.stringify(join(stamps, `${n}.end`))}, String(Date.now()));});\n`);
   }
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const started = Date.now();
-  const r = spawnSync(process.execPath, [bin(), 'verify', join(dir, 'scope')], { encoding: 'utf8', env });
-  const took = Date.now() - started;
+  const r = spawnSync(process.execPath, [bin(), 'verify', scope], { encoding: 'utf8', env });
   assert.equal(Object.keys(JSON.parse(r.stdout).cases).length, 4);
-  assert.ok(took < 8000, `four 2.5 s Cases ran in ${took} ms; serial needs more than 10 s`);
+  const span = (n: number) => ({ start: Number(readFileSync(join(stamps, `${n}.start`), 'utf8')), end: Number(readFileSync(join(stamps, `${n}.end`), 'utf8')) });
+  const spans = [1, 2, 3, 4].map(span);
+  const overlap = spans.some((a, i) => spans.some((b, j) => i !== j && a.start < b.end && b.start < a.end));
+  assert.ok(overlap, 'two Cases were running at once');
 });
