@@ -25,6 +25,10 @@ Kai (2026-12-07): a Case that sits in a target context and depends on a fact the
 
 TC3 is the only one that waits on a fact of the Owner. The others that can answer UNKNOWN depend on the host or the supplier, not on the Owner: TC17 (a host without `mkfifo` or an unusable temporary folder is UNKNOWN by REQ8, an honest host fact), the block Cases of CHG3 and CHG4 (UNKNOWN without the SHARES Observer report; they sit in a change context, which is where such a dependency belongs) and the legacy compatibility Case `test-cases/T1.test.mjs` (retires with the legacy lane). None needs a change here.
 
+## TC17 on a host that cannot tell
+
+TC17 skipped (UNKNOWN) when its own trial could not be carried out, for example where `mkfifo` cannot run, likely on a Windows host (the workflow's Windows report has not been read: the artifact could not be downloaded from here, so the actual outcome there is not verified). Under the same rule that is a target Case that is UNKNOWN. REQ8 now says a host that cannot carry out a trial reports `unknown` and that this is its complete answer; TC17 verifies agreement with trying it on the same host, so it is GREEN on every OS and RED only on a disagreement. The change removes a way to be UNKNOWN and adds no behaviour, so it has no new RED: the Case stays GREEN on Linux and its negative Cases (no `mkfifo`, no temporary folder) already assert `unknown`. The `host` command still exits 2 while a fact is unknown, which is HOSTS' own honest result and not a Case.
+
 ## Verification
 
 TC3 (amended) verifies REQ3 through the public command and is RED today (the command is UNKNOWN). Change Case TC21 beside GAP1 tests the delta, RED today.

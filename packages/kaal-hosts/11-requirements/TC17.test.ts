@@ -39,7 +39,7 @@ test('TC17 verifies REQ8: special-entries names both a FIFO and a socket, each w
   assert.equal(fact.state, expected, 'the fact is the combination of both parts: a half-established fact is unknown');
 });
 
-// The Case tries the same two things itself. A trial it cannot carry out is inconclusive: the Case is then UNKNOWN (skipped), never a pass and never a failure.
+// The Case tries the same two things itself. Where its own trial cannot be carried out here, HOSTS must say unknown as well, and that agreement is GREEN: unknown is the correct answer of a host that cannot tell, not missing evidence of the Case.
 type Trial = 'holds' | 'does-not-hold' | 'inconclusive';
 async function trySocket(dir: string): Promise<Trial> {
   const { createServer } = await import('node:net');
@@ -56,16 +56,15 @@ function tryFifo(dir: string): Trial {
   return /not supported|not implemented|operation not permitted/i.test(r.stderr) ? 'does-not-hold' : 'inconclusive';
 }
 
-test('TC17 verifies REQ8: each part of special-entries agrees with trying it here, and an inconclusive trial is UNKNOWN, never a pass', async (t) => {
+test('TC17 verifies REQ8: each part of special-entries agrees with trying it here, an inconclusive trial included', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'tc17-'));
   try {
     const fact = host().result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
     const trials: [string, Trial][] = [['socket', await trySocket(dir)], ['fifo', tryFifo(dir)]];
     for (const [part, trial] of trials) {
-      if (trial === 'inconclusive') continue;
-      assert.equal(fact[part].state, trial === 'holds' ? 'holds' : 'does-not-hold', `${part}: HOSTS must not report unknown or the opposite where the trial is conclusive`);
+      const expected = trial === 'inconclusive' ? 'unknown' : trial;
+      assert.equal(fact[part].state, expected, `${part}: HOSTS must report what trying it here shows, unknown where the trial cannot say, never the opposite of a conclusive trial`);
     }
-    if (trials.some(([, trial]) => trial === 'inconclusive')) t.skip('UNKNOWN: a trial of this Case was inconclusive on this host');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
