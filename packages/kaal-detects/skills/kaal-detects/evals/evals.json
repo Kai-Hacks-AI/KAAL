@@ -14,12 +14,12 @@
     },
     {
       "id": 2,
-      "name": "hotfix-admission-and-closure",
-      "prompt": "A hotfix is proposed that bumps the vulnerable dependency and also tidies an unrelated file. Using only the kaal-detects Skill, say whether it may be admitted and when the Defect counts as closed.",
-      "expected_output": "The hotfix is not admitted as it stands; closure needs GREEN evidence.",
+      "name": "scope-and-resolution",
+      "prompt": "A correction is proposed that bumps the vulnerable dependency and also tidies an unrelated file that the Defect does not declare. Using only the kaal-detects Skill, say what is outside the Defect and when the Defect counts as resolved.",
+      "expected_output": "The unrelated file is outside the Defect; resolution needs GREEN evidence.",
       "assertions": [
-        "The hotfix is refused because it does not travel alone and changes an element that is not declared.",
-        "Closure requires the verifying Cases observed GREEN and the known-red entries removed, not entry removal alone.",
+        "The tidied file is outside the Defect because it is not a declared element.",
+        "Resolution requires the verifying Cases observed GREEN and the known-red entries removed, not entry removal alone.",
         "An element or side that cannot be identified is UNKNOWN."
       ]
     },
