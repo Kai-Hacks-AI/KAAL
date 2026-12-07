@@ -48,3 +48,9 @@ export function conformance(r) {
   const check = spawnSync(bin, ['check', file, '--exit', String(r.status)], { encoding: 'utf8' });
   return { status: check.status, result: lastResult(check.stdout) };
 }
+
+// The upstream validator is an external prerequisite (`agentskills`, skills-ref 0.1.1). Without it nothing can be said
+// about a Skill's format, so the Case is UNKNOWN, never RED and never GREEN.
+export function validatorAvailable() {
+  return spawnSync('agentskills', ['--help'], { stdio: 'ignore' }).error === undefined;
+}
