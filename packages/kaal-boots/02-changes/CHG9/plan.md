@@ -17,6 +17,8 @@ Needs from suppliers and mechanisms, each pointing at existing Cases instead of 
 - BLK3 Pick and Pack work on main (TC26): PACKAGES TC8, TC2, TC20.
 - BLK4 Ship and Confirm work on main (TC27): PACKAGES TC4, TC5, TC22, TC23.
 - BLK5 Release tags are immutable (TC28): Engineering TC8 `e23d07a0-94f4-4c91-87ab-a164231e3a0f`.
+- BLK14 SHARES rc.0 is on npmjs (TC39): BOOTS depends on the published `@kaihacksai/kaal-shares@0.0.1-rc.0` as an ordinary dependency, not on a bundle. No supplier Case exists yet.
+- BLK15 HOSTS rc.0 is on npmjs with the operating-system functions BOOTS needs (TC40): BOOTS keeps no operating-system handling of its own and consumes `@kaihacksai/kaal-hosts@0.0.1-rc.0` as an ordinary dependency, like SHARES. The ten functions are named in the block. No supplier Case exists yet.
 
 One block per delivery step of this release (Pick, Pack, independent eval, Owner authorization, Tag, Bind, Publish, Confirm):
 
@@ -33,6 +35,7 @@ The guid lists are in the Case files; a list that is empty is a finding, not an 
 - F5 Bind and registry Confirm are planned in PACKAGES CHG10 (TC28, TC29) but are not on main, so their guids cannot be pinned.
 - F6 The manual publication has no Case of its own; Confirm is its evidence.
 
+- F8 BOOTS rc.0 depends on SHARES and HOSTS as ordinary npm dependencies, and keeps no operating-system handling of its own (Owner, 7 Dec). Today SHARES is bundled from a vendored tarball (CHG8) and BOOTS has no HOSTS dependency, although `13-source/kaal.ts` handles files, paths, symbolic links, staging, rename and locks itself. Both need their rc.0 published first (BLK14, BLK15). HOSTS has no package or file-handling API on main yet, so HOSTS must plan the ten functions that BLK15 names. Moving BOOTS onto them is a separate BOOTS Change that needs the Owner's go.
 - F7 The Observer report schema `kaal-tests/observer@1` has no `subject` (revision and artifact digest). Until TESTS adds one, no report can be bound to a release and every block stays UNKNOWN; this is the first thing the TESTS thread should settle.
 
 Each finding is for the owner of the step to resolve with its own small Change; this PLAN only makes the gap visible.
@@ -41,8 +44,8 @@ Each finding is for the owner of the step to resolve with its own small Change; 
 
 - **UNKNOWN is open.** A block is met only when its Case is GREEN. UNKNOWN and RED both leave it open. A block already GREEN on main, such as a delivered supplier Case, is legitimate: it is a met need, and must not be confused with the planned-RED development Cases of a Change (RED by design until its DO). The planned-RED check belongs to development Cases, not to release blocks.
 - **Evidence is bound to this release.** A report counts only if it states the source revision the release is cut from (`subject.revision`, compared with `BOOTS_CHG9_SOURCE_REVISION`) and, for every step from Pack on, the digest of the exact release tarball (`subject.artifact`, compared with `BOOTS_CHG9_ARTIFACT_DIGEST`). Pick precedes the tarball and so has no tarball digest to state: its report is bound to the source revision only, and the Pick receipt it produces is what Pack then consumes. The tarball digest first exists with Pack (BLK7). A GREEN report of another revision or another artifact, or one that states no subject, is UNKNOWN, so an arbitrary historical GREEN cannot satisfy a block.
-- **Product blocks and release blocks are different.** BLK1 to BLK5 are `product` blocks: needs of the BOOTS source before any Pick, observed at the source revision. BLK6 to BLK13 are `release` blocks: observations of this release's own run, from Pick to Confirm. The dependency runs one way: product blocks, then Pick, Pack, evaluation, authorization, tag, bind, publication, Confirm. A release block never gates a product block, so the plan cannot wait on itself.
-- **Closing needs every block.** The ACT closes this PLAN only when all thirteen blocks are GREEN, not BLK13 alone.
+- **Product blocks and release blocks are different.** BLK1 to BLK5, BLK14 and BLK15 are `product` blocks: needs of the BOOTS source before any Pick, observed at the source revision. BLK6 to BLK13 are `release` blocks: observations of this release's own run, from Pick to Confirm. The dependency runs one way: product blocks, then Pick, Pack, evaluation, authorization, tag, bind, publication, Confirm. A release block never gates a product block, so the plan cannot wait on itself.
+- **Closing needs every block.** The ACT closes this PLAN only when all fifteen blocks are GREEN, not BLK13 alone.
 
 ## Rules
 
@@ -54,4 +57,4 @@ PLAN only, small, on its own collector. Not here: CHG8, CHG10, C5, CHG6, any WIR
 
 ## Status
 
-Every block is open. The ACT closes this PLAN only when all thirteen blocks are GREEN, bound to this release's source revision and exact artifact.
+Every block is open. The ACT closes this PLAN only when all fifteen blocks are GREEN, bound to this release's source revision and exact artifact.
