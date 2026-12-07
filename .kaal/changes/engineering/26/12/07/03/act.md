@@ -15,12 +15,12 @@ The red `KAAL tests - verify packages` on the GUIDES CHG3 promotion was diagnose
 ## Lacked
 
 - No live run yet: the installing `.github` WIRE needs the Owner's separate authorization, and the hashes have been proven on Linux locally only.
-- The generic `KAAL tests - verify packages` job still reads kaal-guides' UNKNOWN as red until it is resolved (CHG11 or a dedicated-workflow exclusion). That decision is open and no UNKNOWN is waived.
+- The generic `KAAL tests - verify packages` job still verifies kaal-guides and reads its UNKNOWN as red. The Owner and CPO decided on #4294 (17:45) to remove this accidental overlap for GUIDES through a narrow Change, without waiting for CHG11 and without a waiver; that Change is CHG16 (PLAN to follow). Until it is promoted, #4292 stays red on the generic job.
 - `kaal-packages verify <package>` is not on main, so the package job runs the own Cases only; `verify skill <location>` is a separate job and Change.
 
 ## Longed For
 
-Promote the collector, install the workflow with Kai's go, open pull requests that touch kaal-guides, keep the Observer report and head SHA as evidence, then decide how the generic gate treats packages with a dedicated workflow.
+Promote the collector, install the workflow with Kai's go, open pull requests that touch kaal-guides, keep the Observer report and head SHA as evidence, then the narrow Change (CHG16) that removes the overlap, so GUIDES CHG3 can be promoted and CHG4 follow. Skill verification (`verify skill`) is a separate WIRE with its own readiness evidence.
 
 ## Closed
 
