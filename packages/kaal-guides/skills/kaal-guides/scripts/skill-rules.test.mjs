@@ -33,13 +33,13 @@ test('NOT_CONFORMING', () => {
   if (run.status !== 0 && run.status !== 1) throw new Error(`the upstream validator did not return a conformance result${run.error ? ': ' + run.error.message : ''}`);
   if (run.stdout) process.stderr.write(run.stdout);
   if (run.stderr) process.stderr.write(run.stderr);
-  assert.equal(run.status, 0, 'the upstream validator found the skill non-conforming');
+  assert.ok(run.status === 0, 'the upstream validator found the skill non-conforming');
 });
 
 test('EVALS_LAYOUT', () => {
   if (!isDir(evalsDir)) return;
   const extra = readdirSync(evalsDir).filter((name) => name !== 'evals.json' && name !== 'files');
-  assert.deepEqual(extra, [], 'evals/ holds only evals.json and files/ (definitions ship, results do not); found: ' + extra.join(', '));
+  assert.ok(extra.length === 0, 'evals/ holds only evals.json and files/ (definitions ship, results do not); found: ' + extra.join(', '));
 });
 
 test('EVALS_INVALID', () => {
@@ -54,15 +54,15 @@ test('EVAL_FILE_MISSING', () => {
   const { json } = isDir(evalsDir) ? readEvals() : {};
   const list = Array.isArray(json?.evals) ? json.evals : [];
   const missing = list.flatMap((e) => (Array.isArray(e?.files) ? e.files : []).filter((file) => typeof file !== 'string' || !existsSync(resolve(root, file))));
-  assert.deepEqual(missing, [], 'evals name files that do not exist: ' + missing.join(', '));
+  assert.ok(missing.length === 0, 'evals name files that do not exist: ' + missing.join(', '));
 });
 
 test('LINK_ESCAPES', () => {
   const escaping = links().filter((l) => l.escapes).map((l) => l.raw);
-  assert.deepEqual(escaping, [], 'links leave the Skill folder: ' + escaping.join(', '));
+  assert.ok(escaping.length === 0, 'links leave the Skill folder: ' + escaping.join(', '));
 });
 
 test('LINK_BROKEN', () => {
   const broken = links().filter((l) => !l.escapes && !existsSync(l.path)).map((l) => l.raw);
-  assert.deepEqual(broken, [], 'link targets do not exist: ' + broken.join(', '));
+  assert.ok(broken.length === 0, 'link targets do not exist: ' + broken.join(', '));
 });
