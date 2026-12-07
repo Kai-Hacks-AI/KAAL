@@ -14,7 +14,7 @@ test('REQ7: common help', async () => {
   const s = await library();
   assert.ok(s, 'the library entry exists');
   for (const a of [['help'], ['--help'], ['-h']]) assert.equal(s.isHelpRequest(a), true);
-  assert.equal(s.isHelpRequest(['check', 'x.json']), false);
+  assert.equal(s.isHelpRequest(['verify', 'result']), false);
   const text = s.helpText({ command: 'demo', purpose: 'does a thing', usage: 'demo <file>', examples: ['demo a.json'] });
   assert.match(text, /demo/);
   assert.match(text, /does a thing/);
@@ -25,7 +25,7 @@ test('REQ7: common help', async () => {
   assert.equal(s.helpText({ command: 'kaal-guards', purpose: 'p', usage: 'u' }), s.helpText({ command: 'kaal-guards', purpose: 'p', usage: 'u' }), 'same content however it is reached');
   const bin = binPath();
   assert.ok(bin, 'the command exists');
-  for (const a of [['help'], ['check', '--help']]) {
+  for (const a of [['help'], ['verify', 'result', '--help']]) {
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
     const r = spawnSync(process.execPath, [bin!, ...a], { encoding: 'utf8', env });
