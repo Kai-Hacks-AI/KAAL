@@ -101,7 +101,7 @@ test('REQ4: list skills outputs name@label pairs from the declaration, no paths'
   const r = run(['list', 'skills'], {}, c.dir);
   const result = lastResult(r.stdout);
   assert.equal(result?.execution, 'COMPLETED');
-  assert.deepEqual([...targets(r)].sort(), ['demo@dist', 'demo@kaal', 'demo@source']);
+  assert.deepEqual([...(targets(r) ?? [])].sort(), ['demo@dist', 'demo@kaal', 'demo@source']);
   const lines = r.stdout.trimEnd().split('\n').slice(0, -1);
   assert.deepEqual(lines.sort(), ['demo@dist', 'demo@kaal', 'demo@source'], 'one pair per line above the result');
   assert.ok(!r.stdout.includes('skills/demo') && !r.stdout.includes('.kaal/'), 'no path appears in the output');
@@ -113,7 +113,7 @@ test('REQ4: list skills outputs name@label pairs from the declaration, no paths'
 test('REQ4: selecting by label names no path and an empty selection is UNKNOWN', () => {
   const c = consumer('demo', {}, '# Demo\n', 'skills/demo', { dist: 'dist/skills/demo', kaal: '.kaal/skills/demo' });
   const some = run(['list', 'skills', '--label', 'source', '--label', 'dist'], {}, c.dir);
-  assert.deepEqual([...targets(some)].sort(), ['demo@dist', 'demo@source']);
+  assert.deepEqual([...(targets(some) ?? [])].sort(), ['demo@dist', 'demo@source']);
   const none = lastResult(run(['list', 'skills', '--label', 'nowhere'], {}, c.dir).stdout);
   assert.equal(none?.execution, 'COMPLETED');
   assert.equal(none?.outcome, 'UNKNOWN', 'nothing selected is never silently green');
