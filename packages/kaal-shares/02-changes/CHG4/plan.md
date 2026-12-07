@@ -1,0 +1,38 @@
+# PLAN - kaal-shares CHG4: the Skill carries its own command and library
+
+## Why
+
+The Owner decided that a Skill has its scripts. Executables live in the Skill's `scripts/` and its libraries in `libs/` (LASER), and `dist` is only the place where Pick prepares the pack. SHARES still ships its command and library at the package level (`dist/cli.js`, `dist/index.js`) beside a Skill that only carries guidance. That diverges: the Skill is not self-contained and the package needs a runtime folder the Skill does not own.
+
+## What
+
+One new requirement, no new capability and no new dependency. REQ1 to REQ11 and NFR1 are unchanged.
+
+- [REQ12](11-requirements/REQ12.md): the command and the library are part of the Skill. The built package holds `skills/kaal-shares/scripts/` (the command) and `skills/kaal-shares/libs/` (the library); `package.json` `bin` and `exports` point there; the tarball has no `dist/` folder; the npm name `@kaihacksai/kaal-shares`, the bin name `kaal-shares` and the import specifier are unchanged.
+
+## Current and target
+
+| Gap | Current (main) | Target | Case |
+|---|---|---|---|
+| [GAP13](gaps/GAP13-executables-in-the-skill.md) | `bin` is `dist/cli.js`, `exports` is `./dist/index.js`, `files` lists `dist/`; the Skill carries guidance only. | Command and library live in the Skill (REQ12). | TC414 (change), TC313 (target) |
+
+| Block | Need | Case |
+|---|---|---|
+| [BLK1](blocks/BLK1-skill-only-build.md) | A declared build whose TypeScript lives only in the declared Skill folder yields a receipt and a built package with the compiled Skill. | TC415 |
+
+All Cases are RED today. They observe the built package through its manifest and the files it lists, and never reach another package.
+
+## The move (DO)
+
+- Source: `13-source/index.ts` goes to `13-source/skills/kaal-shares/libs/index.ts`, `13-source/cli.ts` to `13-source/skills/kaal-shares/scripts/cli.ts` (imports `../libs/index.ts`, rewritten by the build). The compiled JS lands beside them (PACKAGES REQ10).
+- `package.json`: `bin` `skills/kaal-shares/scripts/cli.js`, `exports` `./skills/kaal-shares/libs/index.js`, `files` loses `dist/`. The Skill's `SKILL.md`, `npx kaal-shares help` and `import ... from '@kaihacksai/kaal-shares'` stay valid and unchanged.
+- Cases of CHG1 to CHG3 keep verifying the same requirements. Only their locating helper (`support.ts`) follows the manifest to the new built location. That is a locating detail, not a requirement change.
+- The release readiness record and AGENTS.md are updated in the DO.
+
+## Consumers
+
+TESTS, PACKAGES, DETECTS, BOOTS and GUIDES bundle SHARES as a vendored tarball (`vendor/*.tgz`, `file:` dependency, `bundleDependencies`) and import `@kaihacksai/kaal-shares`. Specifier and bin name do not change, and a consumer's pinned tarball keeps its own copy, so nothing breaks. A consumer refreshes its vendored tarball in its own Change. This Change touches no other package's folder, performs no WIRE and publishes nothing; the version stays `0.0.1-rc.0` (unpublished).
+
+## Risk
+
+PACKAGES' declared build compiles the whole project first and refuses a build with no emitted JavaScript, and then refuses a Skill folder that already exists in the output. With all TypeScript inside the Skill, both fail. That is BLK1, a need for PACKAGES, not something SHARES works around. The DO starts once BLK1 is green on main. If PACKAGES prefers another route, a narrow amendment restates the block.
