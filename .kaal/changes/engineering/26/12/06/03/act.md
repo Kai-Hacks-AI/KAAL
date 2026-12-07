@@ -11,10 +11,9 @@ The check is judged from content only: the fix-less state is the head with every
 - The first design read the known-red list; the list is empty on the head, because the entry is removed with the fix. Cases are found by `verifies` instead.
 - Three CPO findings each closed a way for the check to be fooled: a closed Defect on the branch must not be judged against a new hotfix; a Case that is observed must be a Case that is judged (one discovery boundary); the same Case, byte for byte, in both observations.
 - Two workflow sources cannot share a job graph, so `compose hotfix` waits for the observing run of the same head and fetches its reports. A missing artifact or a timeout is UNKNOWN, never skipped-green.
+- Sequencing deviation: the DO [#4157](https://github.com/Kai-Hacks-AI/KAAL/pull/4157) merged before the PLAN amendment 4 [#4198](https://github.com/Kai-Hacks-AI/KAAL/pull/4198). The DO already enforces the discovery boundary that the amendment states, and the amendment's Case (TC19) was applied to it before merging, but the amendment ought to have landed first. The DO merged before the amendment was approved or merged. This ACT is held until #4198 has merged, so the amendment precedes the closure. The live evidence gate and the separate WIRE decisions (install and cut, then activation) are unchanged.
 
 ## Lacked
-
-- Sequencing deviation: the DO [#4157](https://github.com/Kai-Hacks-AI/KAAL/pull/4157) merged before the PLAN amendment 4 [#4198](https://github.com/Kai-Hacks-AI/KAAL/pull/4198). The DO already enforces the discovery boundary that the amendment states, and the amendment's Case (TC19) was applied to it before merging, but the amendment ought to have landed first. This ACT is held until #4198 has merged, so the amendment precedes the closure.
 
 - No live evidence: the hand-off between the two workflows, and the dry runs on the BUG2 and BUG1 hotfix pull requests, need the workflows installed (a `.github` WIRE with the Owner's own go) and the `hotfixing` branch cut.
 - The scope judgement (only the declared elements differ) is not here; it is CONTROLS' `check hotfix`, and the pull request review holds it until then.
