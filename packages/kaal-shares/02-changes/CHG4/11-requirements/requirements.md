@@ -1,0 +1,5 @@
+# Requirements - SHARES CHG4
+
+- [REQ12](REQ12.md) - the command and the library are part of the Skill
+
+REQ1 to REQ11 and NFR1 are unchanged.

@@ -1,0 +1,35 @@
+/*---
+id: TC313
+guid: bd6e3e24-653b-4eb6-a901-d37b927bd145
+verifies: [14c08572-4262-4c6e-96a3-ec30aa651408]
+---*/
+// Target Case, RED until the DO moves the command and the library into the Skill. It observes the built package through its manifest.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { binRel, builtRoot, library, libRel, manifest, run, skillOnly, topLevel } from './support.ts';
+
+test('REQ12: the Skill carries the command and the library', async () => {
+  const m = manifest();
+  assert.equal(m.name, '@kaihacksai/kaal-shares');
+  assert.deepEqual(Object.keys(m.bin ?? {}), ['kaal-shares'], 'the bin name is unchanged');
+  assert.ok(binRel()?.startsWith('skills/kaal-shares/scripts/'), 'bin points into the Skill scripts');
+  assert.ok(libRel()?.replace(/^\.\//, '').startsWith('skills/kaal-shares/libs/'), 'exports points into the Skill libs');
+  assert.ok(!(m.files ?? []).some((f: string) => /^dist(\/|$)/.test(f)), 'files lists no dist');
+  const root = builtRoot();
+  assert.ok(root, 'the built package holds the command');
+  assert.ok(!topLevel(root).includes('dist'), 'the built package has no dist folder');
+  assert.ok(topLevel(root).every((f) => !/\.(js|mjs)$/.test(f)), 'no runtime file sits outside skills/');
+  // the Skill folder and the manifest alone are enough
+  const alone = skillOnly(root);
+  const help = run(alone, ['help']);
+  assert.equal(help.status, 0, 'help works from the Skill alone');
+  const s = await library(alone);
+  assert.ok(s, 'the library loads from the Skill alone');
+  const result = s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS' });
+  const input = join(mkdtempSync(join(tmpdir(), 'kaal-shares-in-')), 'r.json');
+  writeFileSync(input, s.serialize(result));
+  assert.equal(run(alone, ['check', input]).status, 0, 'check works from the Skill alone');
+});
