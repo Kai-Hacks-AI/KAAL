@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
 function reportLicense(path) {
@@ -41,42 +42,25 @@ function emit(execution, outcome, diagnostics = []) {
 
 const failed = (code, message) => emit('ERROR', undefined, [{ code, message }]);
 
-// LASER rules (GUIDES owns them on top of agentskills.io). Each violation is one diagnostic. Only the given folder is judged.
-function laserDiagnostics(root) {
-  const found = [];
-  const evals = resolve(root, 'evals');
-  if (statSync(evals, { throwIfNoEntry: false })?.isDirectory()) {
-    const extra = readdirSync(evals).filter((name) => name !== 'evals.json' && name !== 'files');
-    if (extra.length) found.push({ code: 'EVALS_LAYOUT', message: `evals/ holds only evals.json and files/ (definitions ship, results do not); found: ${extra.join(', ')}` });
-    let parsed;
-    try {
-      parsed = JSON.parse(readFileSync(resolve(evals, 'evals.json'), 'utf8'));
-    } catch (error) {
-      found.push({ code: 'EVALS_INVALID', message: `evals/evals.json cannot be read as JSON: ${error.message}` });
-    }
-    if (parsed !== undefined) {
-      const list = parsed?.evals;
-      if (!Array.isArray(list) || list.length === 0 || list.some((e) => typeof e?.prompt !== 'string' || !e.prompt.trim())) {
-        found.push({ code: 'EVALS_INVALID', message: 'evals/evals.json needs a non-empty "evals" array, each with a "prompt"' });
-      } else {
-        for (const e of list) {
-          for (const file of Array.isArray(e.files) ? e.files : []) {
-            if (typeof file !== 'string' || !existsSync(resolve(root, file))) found.push({ code: 'EVAL_FILE_MISSING', message: `eval ${e.id ?? '?'} names a file that does not exist: ${file}` });
-          }
-        }
-      }
-    }
-  }
-  const body = readFileSync(resolve(root, 'SKILL.md'), 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '');
-  for (const match of body.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-    const target = match[1].split('#')[0].split('?')[0];
-    if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('//')) continue;
-    const path = resolve(root, target);
-    const rel = relative(root, path);
-    if (isAbsolute(target) || rel.startsWith('..') || isAbsolute(rel)) found.push({ code: 'LINK_ESCAPES', message: `link leaves the Skill folder: ${match[1]}` });
-    else if (!existsSync(path)) found.push({ code: 'LINK_BROKEN', message: `link target does not exist: ${match[1]}` });
-  }
-  return found;
+// The rules are a node:test suite (skill-rules.test.mjs); this adapter runs it on the location and maps the lines
+// of skill-reporter.mjs to the SHARES result: a failed rule is a diagnostic, any other failure is an ERROR execution.
+function checkRules(path) {
+  const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+  const run = spawnSync(process.execPath, ['--test', `--test-reporter=${here('skill-reporter.mjs')}`, here('skill-rules.test.mjs')], {
+    encoding: 'utf8',
+    env: { ...process.env, KAAL_SKILL_LOCATION: path },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const lines = (run.stdout ?? '').split('\n').filter(Boolean).map((line) => {
+    try { return JSON.parse(line); } catch { return undefined; }
+  });
+  if (run.error || lines.includes(undefined)) return { error: `the rule suite did not run${run.error ? ': ' + run.error.message : ''}` };
+  for (const l of lines) if (l.event === 'stderr') process.stderr.write(l.message);
+  const results = lines.filter((l) => l.event === 'pass' || l.event === 'fail');
+  const crashed = results.find((l) => l.event === 'fail' && !l.rule);
+  if (crashed) return { error: crashed.message };
+  if (results.length === 0) return { error: 'the rule suite reported no results' };
+  return { diagnostics: results.filter((l) => l.event === 'fail').map((l) => ({ code: l.name, message: l.message })) };
 }
 
 function verify(args) {
@@ -89,10 +73,8 @@ function verify(args) {
   if (command !== 'verify' || !directory) return failed('USAGE', 'usage: kaal-guides verify skill <location>; try kaal-guides help');
   const path = resolve(directory);
   if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) return failed('NO_DIRECTORY', `skill location does not exist: ${path}`);
-  const run = spawnSync('agentskills', ['validate', path], { stdio: ['ignore', 'inherit', 'inherit'] });
-  if (run.status !== 0 && run.status !== 1) return failed('VALIDATOR_UNAVAILABLE', `the upstream validator did not return a conformance result${run.error ? ': ' + run.error.message : ''}`);
-  const diagnostics = run.status === 1 ? [{ code: 'NOT_CONFORMING', message: 'the upstream validator found the skill non-conforming' }] : [];
-  if (existsSync(resolve(path, 'SKILL.md'))) diagnostics.push(...laserDiagnostics(path));
+  const { error, diagnostics } = checkRules(path);
+  if (error) return failed('VALIDATOR_UNAVAILABLE', error);
   if (diagnostics.length) return emit('COMPLETED', 'FAIL', diagnostics);
   reportLicense(path);
   return emit('COMPLETED', 'PASS');

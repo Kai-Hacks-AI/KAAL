@@ -12,3 +12,7 @@
 | Relative links stay inside the Skill folder | `LINK_ESCAPES` |
 
 Only `SKILL.md` is required. No other folder is required or forbidden. A location that does not exist is an ERROR, never PASS.
+
+## How it runs
+
+The rules are one `node:test` suite, `scripts/skill-rules.test.mjs`, with one test per rule named by its diagnostic code. The Skill location is the parameter (`KAAL_SKILL_LOCATION`). `kaal-guides verify skill <location>` runs the suite and a small reporter, then prints the SHARES result. A failed rule is a diagnostic and a FAIL outcome. Any other failure, such as a missing validator or a suite that did not run, is an ERROR execution, never a PASS or FAIL. The suite can also be run directly: `KAAL_SKILL_LOCATION=<location> node --test scripts/skill-rules.test.mjs`.
