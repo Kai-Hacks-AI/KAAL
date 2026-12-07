@@ -4,7 +4,7 @@ guid: 94fb0f6b-de68-4716-bacc-645ccfc86c54
 verifies: [e29f18fc-55b2-4229-b1f9-fea5a1af7b0f]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -90,39 +90,59 @@ test('TC44 verifies CHG20/GAP3: the placement of the bin depends on whether Skil
   assert.equal(rules(environment, distribute(context, environment, evals).dist)['evals-kept'].status, 'FAIL');
 });
 
-function guidesOf(environment, subject, report) {
-  return rules(environment, subject, ...(report ? ['--guides-report', report] : [])).guides;
+// A stand-in for the location-based GUIDES verifier: it logs each location it is called with and answers by the verdicts file.
+function verifier(work, name, verdicts) {
+  const log = join(work, `${name}.log`);
+  const command = join(work, `${name}.mjs`);
+  writeFileSync(join(work, `${name}.verdicts.json`), JSON.stringify(verdicts));
+  writeFileSync(command, `#!/usr/bin/env node
+import { appendFileSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
+const location = process.argv[2];
+appendFileSync(${JSON.stringify(log)}, location + '\\n');
+const verdict = JSON.parse(readFileSync(${JSON.stringify(join(work, `${name}.verdicts.json`))}, 'utf8'))[basename(location)] ?? 'PASS';
+if (verdict === 'ERROR') { console.log(JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', execution: 'ERROR' })); process.exit(3); }
+console.log(JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', execution: 'COMPLETED', outcome: verdict }));
+process.exit(verdict === 'PASS' ? 0 : 1);
+`, { mode: 0o755 });
+  return { command, calls: () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : []) };
 }
 
-function judged(work, name, skills, { execution = 'COMPLETED', outcome = 'PASS' } = {}) {
-  const report = join(work, `${name}.json`);
-  writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', execution, outcome, detail: { skills } }));
-  return report;
+function guidesOf(environment, subject, supplied) {
+  return rules(environment, subject, ...(supplied ? ['--skill-verifier', supplied.command] : [])).guides;
 }
 
-test('TC44 verifies CHG20/GAP3: the GUIDES verdict counts only for the Skill content packaged, and is UNKNOWN without usable evidence', context => {
+test('TC44 verifies CHG20/GAP3: each prepared Skill is verified directly, fresh, in dist and in the archive', context => {
   const environment = setup(context);
   const { work } = environment;
-  const { dist } = distribute(context, environment, fixture(work, 'guides'));
-  const bare = guidesOf(environment, dist);
-  assert.equal(bare.status, 'UNKNOWN', 'no report, no verdict');
-  const [{ name, digest }] = bare.skills;
-  assert.equal(guidesOf(environment, dist, judged(work, 'pass', [{ name, digest, outcome: 'PASS' }])).status, 'PASS');
-  assert.equal(guidesOf(environment, dist, judged(work, 'fail', [{ name, digest, outcome: 'FAIL' }])).status, 'FAIL');
-  assert.equal(guidesOf(environment, dist, judged(work, 'stale', [{ name, digest: 'sha512-stale', outcome: 'PASS' }])).status, 'UNKNOWN', 'a PASS about other content is no evidence');
-  assert.equal(guidesOf(environment, dist, judged(work, 'unrelated', [{ name: 'other', digest, outcome: 'PASS' }])).status, 'UNKNOWN', 'a PASS about another Skill is no evidence');
-  assert.equal(guidesOf(environment, dist, judged(work, 'error', [{ name, digest, outcome: 'PASS' }], { execution: 'ERROR', outcome: undefined })).status, 'UNKNOWN', 'an ERROR result is no usable evidence');
+  const { dist, archive } = distribute(context, environment, fixture(work, 'guides'));
+  assert.equal(guidesOf(environment, dist).status, 'UNKNOWN', 'no verifier supplied, no verdict');
+  const supplied = verifier(work, 'passes', {});
+  assert.equal(guidesOf(environment, dist, supplied).status, 'PASS');
+  assert.deepEqual(supplied.calls(), [join(dist, 'skills', 'demo')], 'it judged the Skill in dist, not a source copy');
+  const again = verifier(work, 'archived', {});
+  assert.equal(guidesOf(environment, archive(), again).status, 'PASS');
+  const [location] = again.calls();
+  assert.ok(location.endsWith(join('skills', 'demo')) && !location.startsWith(dist), 'it judged the Skill extracted from the archive, a fresh run');
 });
 
-test('TC44 verifies CHG20/GAP3: with several Skills every one must be named and PASS', context => {
+test('TC44 verifies CHG20/GAP3: a failing verification fails, and an unavailable or ERROR verifier is UNKNOWN', context => {
+  const environment = setup(context);
+  const { work } = environment;
+  const { dist } = distribute(context, environment, fixture(work, 'guides-outcomes'));
+  assert.equal(guidesOf(environment, dist, verifier(work, 'fails', { demo: 'FAIL' })).status, 'FAIL');
+  assert.equal(guidesOf(environment, dist, verifier(work, 'errors', { demo: 'ERROR' })).status, 'UNKNOWN');
+  assert.equal(guidesOf(environment, dist, { command: join(work, 'missing-verifier') }).status, 'UNKNOWN', 'an unavailable verifier is no evidence');
+});
+
+test('TC44 verifies CHG20/GAP3: with several Skills every one is verified and must be PASS', context => {
   const environment = setup(context);
   const { work } = environment;
   const { dist } = distribute(context, environment, fixture(work, 'two-skills', { skills: ['demo', 'second'] }));
-  const skills = guidesOf(environment, dist).skills.map(({ name, digest }) => ({ name, digest, outcome: 'PASS' }));
-  assert.equal(skills.length, 2);
-  assert.equal(guidesOf(environment, dist, judged(work, 'both', skills)).status, 'PASS');
-  assert.equal(guidesOf(environment, dist, judged(work, 'one', skills.slice(0, 1))).status, 'UNKNOWN', 'a Skill the report does not name');
-  assert.equal(guidesOf(environment, dist, judged(work, 'one-fails', [{ ...skills[0], outcome: 'FAIL' }, skills[1]])).status, 'FAIL');
+  const both = verifier(work, 'both', {});
+  assert.equal(guidesOf(environment, dist, both).status, 'PASS');
+  assert.equal(both.calls().length, 2, 'both Skills were verified');
+  assert.equal(guidesOf(environment, dist, verifier(work, 'second-fails', { second: 'FAIL' })).status, 'FAIL');
 });
 
 test('TC44 verifies CHG20/GAP3: the self-check is UNKNOWN until a package declares one and the subject is an installed archive', context => {

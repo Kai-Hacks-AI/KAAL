@@ -11,7 +11,7 @@ import { setup } from './fixtures/pick-pack.mjs';
 import { resultOf } from './fixtures/shares.mjs';
 
 // The distribution rules, checked by `kaal-packages verify dist`. KAAL_DISTRIBUTION names the prepared dist or the archive to challenge
-// (KAAL_GUIDES_REPORT optionally hands over the GUIDES result). Without it the Case distributes a package of its own.
+// (KAAL_SKILL_VERIFIER optionally names GUIDES' location-based verifier command). Without it the Case distributes a package of its own.
 function following(work) {
   const root = join(work, 'following');
   mkdirSync(join(root, 'skills', 'demo', 'scripts'), { recursive: true });
@@ -27,7 +27,7 @@ test('TC48 verifies REQ20: a distribution follows its manifest and the common di
   const environment = setup(context);
   const challenged = process.env.KAAL_DISTRIBUTION;
   const subject = challenged ?? JSON.parse(environment.command('pick', following(environment.work)).stdout).dist;
-  const options = process.env.KAAL_GUIDES_REPORT ? ['--guides-report', process.env.KAAL_GUIDES_REPORT] : [];
+  const options = process.env.KAAL_SKILL_VERIFIER ? ['--skill-verifier', process.env.KAAL_SKILL_VERIFIER] : [];
   const result = resultOf(environment.command('verify', 'dist', subject, ...options));
   assert.equal(result.execution, 'COMPLETED');
   const failed = result.detail.rules.filter(entry => entry.status === 'FAIL').map(entry => entry.rule);

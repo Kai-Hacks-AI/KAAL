@@ -14,7 +14,7 @@ Both suites use the standard Node test machinery that GUIDES uses for its Skill 
 | [GAP2](gaps/GAP2-missing-install-unknown.md) | A bundled dependency that is not installed reads `needs-fix`. | It reads `unknown` (exit 2) and is named. An established fault still wins. |
 | [GAP3](gaps/GAP3-distribution-suite.md) | Nothing judges a distribution against its manifest and the common rules. | `kaal-packages verify dist <dist-or-archive>` answers a SHARES result whose `detail.rules` covers `manifest-complete`, `identity`, `no-development-content`, `bin-placement`, `single-skill`, `evals-kept`, `dependencies-ordinary`, `no-file-or-os-handling`, `guides` and `self-check`. |
 
-The change Cases [TC42](gaps/GAP1-source-suite.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-distribution-suite.case.test.mjs) test the delta on small fixtures. The permanent target Cases are in this PLAN as well: [T15](../../11-requirements/T15-source-structure.test.mjs) (TC45) verifies REQ18, [T16](../../11-requirements/T16-missing-install-unknown.test.mjs) (TC46) verifies REQ19, and [T17](../../11-requirements/T17-distribution.test.mjs) (TC48) verifies REQ20. All of them are executable and RED until the DO. T15 takes the package to challenge from `KAAL_PACKAGE_DIR`, and T17 takes the distribution from `KAAL_DISTRIBUTION` (and the GUIDES result from `KAAL_GUIDES_REPORT`). Without the variables they check a package of their own.
+The change Cases [TC42](gaps/GAP1-source-suite.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-distribution-suite.case.test.mjs) test the delta on small fixtures. The permanent target Cases are in this PLAN as well: [T15](../../11-requirements/T15-source-structure.test.mjs) (TC45) verifies REQ18, [T16](../../11-requirements/T16-missing-install-unknown.test.mjs) (TC46) verifies REQ19, and [T17](../../11-requirements/T17-distribution.test.mjs) (TC48) verifies REQ20. All of them are executable and RED until the DO. T15 takes the package to challenge from `KAAL_PACKAGE_DIR`, and T17 takes the distribution from `KAAL_DISTRIBUTION` (and the GUIDES verifier command from `KAAL_SKILL_VERIFIER`). Without the variables they check a package of their own.
 
 ## The canonical source structure (what the source suite checks)
 
@@ -35,12 +35,12 @@ The suite reads this as one declaration, so a layout change edits the declaratio
 A package has zero, one or several Skills. The rules that depend on Skills apply only when Skills exist.
 - **Bin placement.** With Skills, every `bin` lies inside a Skill's `scripts/`. With no Skill, the `bin` lies at package level and outside every development folder.
 - **Single Skill.** With exactly one Skill, all capability-specific content sits inside it (REQ17). With several, shared resources may sit outside where justified, and no layout or declaration is prescribed.
-- **GUIDES evidence.** Only when Skills exist. The GUIDES result names each Skill with its content digest, and the rule compares it with the digest PACKAGES computes for that Skill. Stale, unrelated, missing or ERROR evidence is UNKNOWN. With several Skills every one must be named and PASS. PACKAGES does not restate the LASER convention.
+- **GUIDES verification.** Only when Skills exist. GUIDES verifies a Skill by its location, with the same criteria wherever the Skill is (the development folder, the assembled Skill in `dist`, a deployed location), and knows nothing of packages. For a distribution PACKAGES runs that verification directly on each prepared Skill in `dist`, and again on each Skill extracted from the archive, fresh in the same flow, and reuses no earlier source result as proof. The verifier is a command the consumer supplies (`--skill-verifier`), so PACKAGES has no hard runtime dependency on GUIDES: none supplied, unavailable or an ERROR result is UNKNOWN, any FAIL is FAIL, and with several Skills every one must PASS. No shared Skill digest mechanism is needed in this Change. PACKAGES does not restate the LASER convention.
 - **Self-check.** The Owner has stated that every package needs one, including those without a CLI. This PLAN does not settle how. The rule reads UNKNOWN until a package declares one and the subject is an installed archive, and no exemption is assumed. See the open points.
 
 ## The overarching plan
 
-1. **This PLAN** (PACKAGES). It needs the preceding PACKAGES Changes (CHG15, CHG17, CHG18 and CHG19) and GUIDES CHG4 (its result must name each Skill with the content digest) on main before the Cases are GREEN for PACKAGES itself.
+1. **This PLAN** (PACKAGES). It needs the preceding PACKAGES Changes (CHG15, CHG17, CHG18 and CHG19) and GUIDES CHG4 (the location-based `verify skill`) on main, for the verifier command to exist before the Cases are GREEN for PACKAGES itself.
 2. **DO** after those are promoted. The two suites and `verify` join the commands.
 3. **Challenge the four** (read only, no Change): run T15 and T17 with the variables set to each of SHARES, HOSTS, BOOTS and PACKAGES, and publish the conformance table. Expect RED today.
 4. **Each package fixes its own gaps** in its own Change.
@@ -53,7 +53,7 @@ A package has zero, one or several Skills. The rules that depend on Skills apply
 3. **Dependencies.** Bundled dependencies fail `dependencies-ordinary`, including the vendored SHARES today. They turn GREEN once SHARES is published. Whether existing violations block rc.0 is the Owner's decision.
 4. **File and OS handling** is a static scan of import specifiers and platform reads in the shipped source. It cannot see a dynamic import, and it will turn PACKAGES, TESTS and others RED. HOSTS is exempt.
 5. **Exit code 2** means UNKNOWN in SHARES but Pick also uses 2 for an error today. GAP2 follows the contract for the verdict. The error code belongs to the tracked report migration.
-6. **Skill digest.** The rule is PACKAGES' identity digest applied to the files of one Skill folder, paths relative to the folder. It is for Kai to decide and is not settled here.
+6. **Reconciled with GUIDES CHG4.** CHG4's location-based `verify skill` is used as it is. The Skill digest PACKAGES sketched earlier is dropped, and the amendment CHG4 held for it is not needed.
 7. **Not in this Change:** that a declared npm dependency is already published (needs registry evidence), and the publish order of the four.
 
 No DO and no WIRE is authorized by this PLAN. No publication, permission or ruleset change.
