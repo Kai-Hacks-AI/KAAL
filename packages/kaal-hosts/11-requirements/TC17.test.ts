@@ -56,7 +56,7 @@ async function trySocket(dir: string): Promise<Trial> {
 function tryFifo(dir: string): Trial {
   const r = spawnSync('mkfifo', [join(dir, 'f')], { encoding: 'utf8' });
   if (r.error) return 'inconclusive';
-  if (r.status === 0) return statSync(join(dir, 'f')).isFIFO() ? 'holds' : 'inconclusive';
+  if (r.status === 0) { try { return statSync(join(dir, 'f')).isFIFO() ? 'holds' : 'inconclusive'; } catch { return 'inconclusive'; } } // a runner's mkfifo can answer 0 and make no file: that shows nothing
   return /not supported|not implemented|operation not permitted/i.test(r.stderr) ? 'does-not-hold' : 'inconclusive';
 }
 
