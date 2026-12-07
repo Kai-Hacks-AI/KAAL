@@ -6,7 +6,7 @@ A hotfix closes one Defect on main and travels alone. Two moments need a judgeme
 
 ## What
 
-One more rule kind for `kaal-controls check <rule> <report>` (CHG1):
+One more strategy of `kaal-controls check <name> <rule.json> <report.json>` (CHG1; Kai, 7 Dec: strategies are CONTROLS's `check <name>` with a rule file per consumer), named `hotfix`: `kaal-controls check hotfix <rule> <report>`. The rule:
 
 ```json
 { "schema": "kaal-controls/hotfix@1", "stage": "admission", "cases": ["<guid>"] }

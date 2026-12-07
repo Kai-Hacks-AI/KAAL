@@ -62,7 +62,7 @@ export function run(args: string[]) {
   return { status: r.status, result };
 }
 
-export const check = (w: { rule: string; report: string }) => run(['check', w.rule, w.report]);
+export const check = (w: { rule: string; report: string }) => run(['check', 'hotfix', w.rule, w.report]);
 
 export function shipped(): string[] {
   const command = binPath();
