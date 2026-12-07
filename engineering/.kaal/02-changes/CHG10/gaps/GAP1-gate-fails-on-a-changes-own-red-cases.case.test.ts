@@ -38,7 +38,9 @@ test('GAP1: Engineering assembles the rule, calls check debt and returns CONTROL
     const { r, called } = run(code);
     assert.ok(called, 'check debt is called');
     assert.deepEqual(called.argv.slice(0, 2), ['check', 'debt']);
+    assert.equal((called.rule as { schema?: string }).schema, 'kaal-controls/debt@1');
     assert.equal(called.rule.kind, 'planned');
+    assert.ok(['plan', 'do'].includes((called.rule as { phase?: string }).phase ?? ''), 'phase is plan or do');
     assert.deepEqual(called.rule.planned, ['case-gap'], 'the assembled list is what CONTROLS receives');
     assert.equal(r.status, code, `exit ${code} is passed through, not remapped`);
     assert.match(r.stdout, /kaal-shares\/result@1/, 'the result is CONTROLS\' own, not rewritten');
