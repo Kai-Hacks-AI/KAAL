@@ -19,3 +19,4 @@
 | [REQ18](req18.md) | A source package is verified against the common KAAL package structure | [T15](T15-source-structure.test.mjs) |
 | [REQ19](req19.md) | A missing installation is UNKNOWN, not a package fault | [T16](T16-missing-install-unknown.test.mjs) |
 | [REQ20](req20.md) | A distribution is verified against its manifest and the common distribution rules | [T17](T17-distribution.test.mjs) |
+| [REQ21](req21.md) | Every package ships a self-check that the consumer invokes | [T18](T18-self-check.test.mjs) |

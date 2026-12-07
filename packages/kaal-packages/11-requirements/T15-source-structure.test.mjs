@@ -15,7 +15,7 @@ import { resultOf } from './fixtures/shares.mjs';
 function following(work) {
   const root = join(work, 'following');
   for (const folder of ['10-intent', '11-requirements', '12-architecture', '13-source', '14-operations']) mkdirSync(join(root, folder), { recursive: true });
-  for (const file of ['AGENTS.md', 'README.md']) writeFileSync(join(root, file), `# ${file}\n`);
+  for (const file of ['AGENTS.md', 'README.md', 'LICENSE']) writeFileSync(join(root, file), `# ${file}\n`);
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'structure-target-fixture', version: '1.0.0', license: 'MIT', files: ['skills/'], kaal: {} }));
   return root;
 }
@@ -27,5 +27,5 @@ test('TC45 verifies REQ18: a source package follows the common KAAL package stru
   assert.equal(result.execution, 'COMPLETED');
   const failed = result.detail.rules.filter(entry => entry.status === 'FAIL').map(entry => entry.rule);
   assert.deepEqual(failed, [], 'no rule of the structure fails');
-  if (!challenged) assert.equal(result.outcome, 'PASS');
+  assert.equal(result.outcome, 'PASS', 'a verdict that is not PASS, UNKNOWN included, is not conformance');
 });

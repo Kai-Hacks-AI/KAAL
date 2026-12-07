@@ -4,7 +4,7 @@ guid: c1020adb-3578-4c27-b3e1-b61746810a3b
 verifies: [1be71777-762a-43e9-a615-b3b6b94b3d17]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -17,7 +17,7 @@ function source(work, name, { omit = [], extra = [], manifest = {} } = {}) {
   const root = join(work, name);
   mkdirSync(root, { recursive: true });
   for (const folder of FOLDERS.filter(folder => !omit.includes(folder))) mkdirSync(join(root, folder));
-  for (const file of ['AGENTS.md', 'README.md'].filter(file => !omit.includes(file))) writeFileSync(join(root, file), `# ${file}\n`);
+  for (const file of ['AGENTS.md', 'README.md', 'LICENSE'].filter(file => !omit.includes(file))) writeFileSync(join(root, file), `# ${file}\n`);
   if (!omit.includes('package.json')) writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'source-fixture', version: '1.0.0', license: 'MIT', files: ['skills/'], kaal: {}, ...manifest }));
   for (const path of extra) {
     mkdirSync(join(root, path, '..'), { recursive: true });
@@ -58,6 +58,24 @@ test('TC42 verifies CHG20/GAP1: a closed folder holds only its named children', 
   const environment = setup(context);
   assert.equal(rules(environment, source(environment.work, 'closed', { extra: ['13-source/notes.txt'] }))['no-unnamed-content'], 'FAIL');
   assert.equal(rules(environment, source(environment.work, 'named', { extra: ['13-source/scripts/run.mjs'] }))['no-unnamed-content'], 'PASS');
+});
+
+test('TC42 verifies CHG20/GAP1: the verdict follows the declaration, not the code', context => {
+  const environment = setup(context);
+  const root = source(environment.work, 'declared', { omit: ['10-intent'] });
+  assert.equal(rules(environment, root)['folders-required'], 'FAIL');
+  const declaration = join(environment.work, 'structure.json');
+  const canonical = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '11-requirements', 'package-structure.json'), 'utf8'));
+  canonical.folders.find(folder => folder.name === '10-intent').required = false;
+  writeFileSync(declaration, JSON.stringify(canonical));
+  const run = environment.command('verify', 'source', root, '--structure', declaration);
+  assert.equal(Object.fromEntries(resultOf(run).detail.rules.map(({ rule, status }) => [rule, status]))['folders-required'], 'PASS', 'editing the declaration changes the verdict');
+});
+
+test('TC42 verifies CHG20/GAP1: a Skill folder at the package root is not in the structure, and a Case may sit anywhere', context => {
+  const environment = setup(context);
+  assert.equal(rules(environment, source(environment.work, 'root-skills', { extra: ['skills/demo/SKILL.md'] }))['no-unnamed-content'], 'FAIL');
+  assert.equal(rules(environment, source(environment.work, 'beside', { extra: ['13-source/skills/demo/run.test.mjs'] }))['no-unnamed-content'], 'PASS');
 });
 
 test('TC42 verifies CHG20/GAP1: a missing directory is an ERROR execution, never PASS', context => {

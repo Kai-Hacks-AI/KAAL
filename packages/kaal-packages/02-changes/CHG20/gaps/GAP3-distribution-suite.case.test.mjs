@@ -11,7 +11,7 @@ import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
 import { resultOf } from '../../../11-requirements/fixtures/shares.mjs';
 
 // A distributable package, with or without Skills, then one variation per rule.
-function fixture(work, name, { skills = ['demo'], files, bin, script = 'console.log("ok");\n', packageName = 'distribution-fixture', dependencies, extra = {} } = {}) {
+function fixture(work, name, { skills = ['demo'], files, bin, script = 'console.log("ok");\n', packageName = 'distribution-fixture', dependencies, extra = {}, selfCheck = true } = {}) {
   const root = join(work, name);
   mkdirSync(root, { recursive: true });
   for (const skill of skills) {
@@ -21,9 +21,11 @@ function fixture(work, name, { skills = ['demo'], files, bin, script = 'console.
   }
   writeFileSync(join(root, 'cli.js'), `#!/usr/bin/env node\n${script}`, { mode: 0o755 });
   mkdirSync(join(root, '13-source'));
+  writeFileSync(join(root, '13-source', 'delivered.test.mjs'), "import { test } from 'node:test';\ntest('delivered intent', () => {});\n");
+  writeFileSync(join(root, '13-source', 'development.test.mjs'), "import { test } from 'node:test';\ntest('development only', () => {});\n");
   writeFileSync(join(root, '13-source', 'cli.js'), `#!/usr/bin/env node\n${script}`, { mode: 0o755 });
   writeFileSync(join(root, 'package.json'), JSON.stringify({
-    name: packageName, version: '1.0.0', license: 'MIT', kaal: {}, bin: { demo: bin ?? (skills.length ? `skills/${skills[0]}/scripts/cli.js` : 'cli.js') },
+    name: packageName, version: '1.0.0', license: 'MIT', kaal: selfCheck ? { selfCheck: { cases: ['13-source/delivered.test.mjs'], location: skills.length ? `skills/${skills[0]}/selfcheck` : 'selfcheck' } } : {}, bin: { demo: bin ?? (skills.length ? `skills/${skills[0]}/scripts/cli.js` : 'cli.js') },
     files: files ?? [skills.length ? 'skills/' : 'cli.js'], ...(dependencies && { dependencies }), ...extra,
   }));
   writeFileSync(join(root, 'README.md'), '# Distribution fixture\n');
@@ -45,7 +47,7 @@ function rules(environment, subject, ...options) {
   return Object.fromEntries(resultOf(run).detail.rules.map(entry => [entry.rule, entry]));
 }
 
-const STATIC = ['manifest-complete', 'identity', 'no-development-content', 'bin-placement', 'single-skill', 'evals-kept', 'dependencies-ordinary', 'no-file-or-os-handling'];
+const STATIC = ['manifest-complete', 'identity', 'no-development-content', 'bin-placement', 'single-skill', 'evals-kept', 'dependencies-ordinary', 'no-file-or-os-handling', 'self-check-shipped'];
 
 test('TC44 verifies CHG20/GAP3: a distribution that follows the rules passes every rule, as prepared dist and as archive', context => {
   const environment = setup(context);
@@ -145,9 +147,25 @@ test('TC44 verifies CHG20/GAP3: with several Skills every one is verified and mu
   assert.equal(guidesOf(environment, dist, verifier(work, 'second-fails', { second: 'FAIL' })).status, 'FAIL');
 });
 
-test('TC44 verifies CHG20/GAP3: the self-check is UNKNOWN until a package declares one and the subject is an installed archive', context => {
+test('TC44 verifies CHG20/GAP3: the self-check is shipped with the selected Cases only, and a package without one fails', context => {
   const environment = setup(context);
-  const { dist, archive } = distribute(context, environment, fixture(environment.work, 'no-self-check'));
-  assert.equal(rules(environment, dist)['self-check'].status, 'UNKNOWN', 'a prepared dist is not installed');
-  assert.equal(rules(environment, archive())['self-check'].status, 'UNKNOWN', 'no declared self-check is never PASS');
+  const { work } = environment;
+  const { dist, archive } = distribute(context, environment, fixture(work, 'with-self-check'));
+  for (const subject of [dist, archive()]) {
+    const result = rules(environment, subject);
+    assert.equal(result['self-check-shipped'].status, 'PASS');
+    assert.equal(result['no-development-content'].status, 'PASS', 'the selected Cases are permitted, the development-only Case is not shipped');
+  }
+  const leaked = fixture(work, 'leaks-development', { files: ['skills/', '13-source/development.test.mjs'] });
+  assert.equal(rules(environment, distribute(context, environment, leaked).dist)['no-development-content'].status, 'FAIL', 'a development-only test ships');
+  const none = rules(environment, distribute(context, environment, fixture(work, 'no-self-check', { selfCheck: false })).dist);
+  assert.equal(none['self-check-shipped'].status, 'FAIL', 'no declared self-check is a failure, not an exemption');
+});
+
+test('TC44 verifies CHG20/GAP3: UNKNOWN is never a passing verdict', context => {
+  const environment = setup(context);
+  const { dist } = distribute(context, environment, fixture(environment.work, 'unknown-verdict'));
+  const result = resultOf(environment.command('verify', 'dist', dist));
+  assert.equal(result.detail.rules.find(({ rule }) => rule === 'guides').status, 'UNKNOWN', 'no verifier supplied');
+  assert.equal(result.outcome, 'UNKNOWN');
 });
