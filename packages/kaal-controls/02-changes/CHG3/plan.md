@@ -31,7 +31,9 @@ Every list is optional; an absent list is an empty one. **The lists present are 
 
 **Consumer obligation.** The consumer derives each list from the declaring capability's own records and removes an entry when its debt ends. CONTROLS reads no CHANGES, DETECTS, RELEASES or TESTS layout and cannot judge this; the obligation is documented in the command's help and Skill.
 
-**The other verbs.** Only `detect debt` is built here. Prevention (Engineering's wiring, refusing a merge while `detect debt` is not PASS; later a `prevent debt` that refuses a declaration before it is added, such as a growing accepted list), direction and correction (repaying and removing entries) are further increments of the same strategy, each its own Change. GUARDS registers the safeguard; Engineering composes and wires it, and each WIRE needs Kai's go.
+**One move at a time (Kai, 7 Dec).** Debt has two moves, adding and removing, and a step is one OR the other, never both, so repaid debt cannot hide new debt. That is a judgement of a move between two declarations, so it is the preventive control: `kaal-controls prevent debt <base-rule.json> <head-rule.json>` lists the entries added and removed and FAILs a step that does both (`mixed-move`), a Case moved from one kind to another included. It PASSes a step that only adds, only removes or changes nothing; a malformed declaration is UNKNOWN. `detect debt` judges one state and does not report moves. This narrows `prevent debt` to exactly this; whether adding is allowed at a station stays the station policy above. Engineering supplies the base (the target branch) and the head, and wires it; each WIRE needs Kai's go.
+
+**The other verbs.** `detect debt` and `prevent debt` (one move) are built here. Direction and correction (repaying and removing entries) are further increments of the same strategy, each its own Change. GUARDS registers the safeguard; Engineering composes and wires it, and each WIRE needs Kai's go.
 
 ## Where
 
@@ -47,8 +49,8 @@ BLK1 SHARES result contract, the only block. The Change is blocked as a whole wh
 
 ## Requirements and Cases
 
-[10-intent](10-intent/intent.md); REQ1 to REQ9 in [11-requirements](11-requirements/), each with an executable target Case through the public interface; GAP1 to GAP9 in [gaps/](gaps/), each with its own Case. REQ7 to REQ9 and GAP7 to GAP9 are the known, accepted and regression kinds. All are RED today.
+[10-intent](10-intent/intent.md); REQ1 to REQ10 in [11-requirements](11-requirements/), each with an executable target Case through the public interface; GAP1 to GAP10 in [gaps/](gaps/), each with its own Case. REQ7 to REQ9 and GAP7 to GAP9 are the known, accepted and regression kinds; REQ10 and GAP10 are the one-move rule. All are RED today.
 
 ## Out of scope
 
-Implementation, the CI wiring (WIRE), the prevent, direct and correct verbs for debt, where the Owner records acceptance, and any change in the TESTS, CHANGES, DETECTS, RELEASES or Engineering folders.
+Implementation, the CI wiring (WIRE), the direct and correct verbs for debt, where the Owner records acceptance, and any change in the TESTS, CHANGES, DETECTS, RELEASES or Engineering folders.
