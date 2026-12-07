@@ -11,9 +11,10 @@ import { test } from 'node:test';
 const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 const at = (re: RegExp) => { const i = y.search(re); assert.ok(i >= 0, String(re) + ' is in the workflow'); return i; };
 
-test('GAP1: an independent KAAL guides workflow verifies the Skill standard', () => {
+test('GAP1: an independent KAAL guides workflow verifies the package kaal-guides', () => {
   assert.match(y, /^name:\s*KAAL guides\s*$/m);
-  assert.match(y, /name:\s*verify Skill standard/);
+  assert.match(y, /name:\s*verify kaal-guides\s*$/m);
+  assert.doesNotMatch(y, /verify Skill standard|verify skill/, 'the Skill standard is a separate job, not this one');
   assert.doesNotMatch(y, /workflow_call|workflow_run|merge_group/, 'independent and not required');
   assert.match(y, /contents:\s*read/);
 });
