@@ -16,3 +16,5 @@
 | [REQ11](req11.md) | A package has one version identity | |
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
+| [REQ18](req18.md) | The package standard is checked against any package directory | |
+| [REQ19](req19.md) | A missing installation is UNKNOWN, not a package fault | |
