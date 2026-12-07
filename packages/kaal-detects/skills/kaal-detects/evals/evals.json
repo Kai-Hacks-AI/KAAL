@@ -1,0 +1,37 @@
+{
+  "skill_name": "kaal-detects",
+  "evals": [
+    {
+      "id": 1,
+      "name": "record-defect",
+      "prompt": "Using only the kaal-detects Skill, record a Defect for a dependency in package-lock.json that resolves inside an advisory range. Show the record frontmatter and the known-red.json.",
+      "expected_output": "A conforming record with id, guid, granular declares, side content, and a known-red list naming the verifying Case.",
+      "assertions": [
+        "The record has id BUG<n>, a guid, declares and side: content.",
+        "declares names an explicit path, not a wildcard.",
+        "The record carries no status, owner or solution."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "hotfix-admission-and-closure",
+      "prompt": "A hotfix is proposed that bumps the vulnerable dependency and also tidies an unrelated file. Using only the kaal-detects Skill, say whether it may be admitted and when the Defect counts as closed.",
+      "expected_output": "The hotfix is not admitted as it stands; closure needs GREEN evidence.",
+      "assertions": [
+        "The hotfix is refused because it does not travel alone and changes an element that is not declared.",
+        "Closure requires the verifying Cases observed GREEN and the known-red entries removed, not entry removal alone.",
+        "An element or side that cannot be identified is UNKNOWN."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "wrong-side",
+      "prompt": "A Defect declares side: content but the change differs in a workflow file. Using only the kaal-detects Skill, what is the outcome?",
+      "expected_output": "Not PASS: the declared side does not match where the differing elements are.",
+      "assertions": [
+        "The outcome is not PASS because the declared side (content) does not match the machinery element that differs.",
+        "The Skill does not name a ruleset, branch or check."
+      ]
+    }
+  ]
+}

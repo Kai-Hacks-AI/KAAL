@@ -1,0 +1,46 @@
+{
+  "name": "@kaihacksai/kaal-detects",
+  "version": "0.0.1-rc.0",
+  "description": "KAAL DETECTS holds the concept of a Defect and of hotfix work: record, ids, known-red list and declared elements.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-detects"
+  },
+  "homepage": "https://github.com/Kai-Hacks-AI/KAAL/tree/main/packages/kaal-detects#readme",
+  "bugs": {
+    "url": "https://github.com/Kai-Hacks-AI/KAAL/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "kaal-detects": "dist/cli.js"
+  },
+  "files": [
+    "AGENTS.md",
+    "skills/",
+    "dist/"
+  ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@kaihacksai/kaal-shares": "file:vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz"
+  },
+  "bundleDependencies": [
+    "@kaihacksai/kaal-shares"
+  ]
+}
