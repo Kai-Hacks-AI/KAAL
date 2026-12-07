@@ -1,0 +1,6 @@
+{
+  "comment": "engineering/CHG16: a package listed here is verified by its own workflow and job, which supply what its Cases declare they need. The generic KAAL tests gate states that and does not judge it; every other package is judged as before. Listed only when the workflow source exists in engineering/.kaal/wiring/workflows/ and names the job. Not a waiver: nothing is accepted here.",
+  "packages": {
+    "kaal-guides": "KAAL guides / verify kaal-guides"
+  }
+}
