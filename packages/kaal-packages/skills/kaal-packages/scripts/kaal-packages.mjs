@@ -8,6 +8,7 @@ import { pack } from './pack.mjs';
 import { prepareBuild } from './build.mjs';
 import { bind } from './bind.mjs';
 import { confirm, ship } from './ship.mjs';
+import { list } from './list.mjs';
 
 function checkContents(manifest, files, findings) {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -176,10 +177,11 @@ async function main(args) {
     console.log(JSON.stringify(await pack(target, toolTarball), null, 2));
     return 0;
   }
+  if (command === 'list' && target && args.length === 2) return list(target);
   if ((command === 'ship' || command === 'confirm' || command === 'bind') && target) {
     return ({ ship, confirm, bind })[command](target, args.slice(2));
   }
-  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
+  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir> | kaal-packages list <dir>');
   return 2;
 }
 
