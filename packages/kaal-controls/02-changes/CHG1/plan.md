@@ -9,20 +9,16 @@ Engineering judges TESTS results with an interim judge that lives in Engineering
 One command and one Skill, in the package-standard layout:
 
 ```sh
-kaal-controls check <name> <rule.json> <report.json>
+kaal-controls detect required <rule.json> <report.json>
 ```
 
-CONTROLS supplies the strategies and each consumer supplies its own rule files (Kai, 7 Dec: `check <name>`; ratchet, drift, soak and debt keep their names). This Change delivers the command and its first strategy, `required`: the Case guids that must be `GREEN`. Further strategies are their own Changes (CHG3 debt, CHG4 hotfix), and the command shape is the same for all.
-
-```sh
-kaal-controls check required <rule.json> <report.json>
-```
+Command vocabulary (Owner and CPO, 7 Dec): an individual control is invoked by its type, `direct <name>`, `prevent <name>`, `detect <name>` or `correct <name>`; `check <name>` is reserved for predefined composed control strategies (`debt`, and later ratchet, drift, soak). TESTS keeps `verify`. This Change delivers the command and its first control, `required`: a detective primitive, the Case guids that must be `GREEN`, judged by `detect` against the consumer's rule and the Observer report. Strategies reuse it; they are their own Changes (CHG3 `check debt`).
 
 - **Rule** (consumer-owned JSON): the accepted report schema (`kaal-tests/observer@1`) and the Case guids that must be `GREEN`.
 - **Report**: read as plain JSON. CONTROLS never runs a test and never imports TESTS.
 - **Verdict** ([REQ1](11-requirements/REQ1.md) to [REQ3](11-requirements/REQ3.md)):
   - `PASS`: every required guid is `GREEN`, its execution `succeeded`, and `complete` is `true`.
-  - `FAIL`: valid, complete evidence and a successful observation shows a required guid `RED`. A `RED` beside a failed execution, an incomplete run or a required guid with missing evidence is `UNKNOWN`, not `FAIL`.
+  - `FAIL`: a required guid reported `RED` with its execution `succeeded` is an established failure and gives `FAIL`, whatever else is unusable (unrelated missing or `UNKNOWN` evidence, an incomplete run); this is the same precedence as the `debt` strategy. A `RED` beside a failed execution of the same Case is not established and is `UNKNOWN`.
   - `UNKNOWN`: everything else, including a missing, unreadable or foreign report and an absent or `UNKNOWN` guid. Invalid or incomplete evidence never gives a conclusive verdict.
 - **Result** ([REQ4](11-requirements/REQ4.md)): the SHARES result and exit code, built with the SHARES library, as the SHARES contract defines them (PLAN #3993 and its amendment #4006). CONTROLS restates none of the contract's vocabulary or exit-code mapping: it only supplies its evidence outcomes `PASS`, `FAIL` or `UNKNOWN` and, per required Case, what was found in the opaque `detail`. **The DO waits on the SHARES DO**; there is no temporary local implementation.
 - **Decisions come from KAAL content and the declared rule** ([REQ6](11-requirements/REQ6.md)): no pull request metadata, branch, working directory or Git state.

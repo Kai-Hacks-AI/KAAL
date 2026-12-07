@@ -3,7 +3,7 @@ id: TC104
 guid: 1a6cd020-308d-4c28-852d-56730b45c740
 verifies: [fa9ef9b3-ff0c-476a-9868-9956ab2a5946]
 ---*/
-// Target Case, RED until the DO delivers `kaal-controls check`.
+// Target Case, RED until the DO delivers `kaal-controls detect`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -11,9 +11,9 @@ import { exitCodeOf, report, rule, run, sharesCheck, tmp } from './support.ts';
 
 test('REQ4: the SHARES result and exit code', async () => {
   const printed = [
-    run(['check', 'required', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]),
+    run(['detect', 'required', rule(['g1']), report({ cases: { g1: 'GREEN' }, execution: { g1: 'succeeded' }, complete: true })]),
     run(['check']),
-    run(['check', 'required', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]),
+    run(['detect', 'required', join(tmp(), 'absent-rule.json'), report({ cases: {}, execution: {}, complete: true })]),
   ];
   for (const r of printed) {
     // 1. Conformance, asked of SHARES on its own: a missing or malformed result is not conforming, whatever code it maps to.
