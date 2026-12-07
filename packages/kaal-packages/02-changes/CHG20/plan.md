@@ -1,50 +1,59 @@
-# PLAN - CHG20, the package standard as Cases that run against any package directory
+# PLAN - CHG20, two conformance suites: source structure and distribution
 
 ## Intent
 
-Kai (12-07): all four packages (SHARES, HOSTS, BOOTS, PACKAGES) follow one package standard before rc.0, and PACKAGES owns Test Cases that protect it. Today `pick` is the only check that takes any package directory, and it judges what the package selects, not whether the package follows the standard. Nothing says that a command lives in the Skill, that `dist` is not shipped, that a package declares itself, that its dependencies are ordinary, or that file and operating-system handling stay in HOSTS. This Change adds one command, `kaal-packages verify <package>`, that reports those rules for a package directory given to it, plus one target Case that runs it, so each of the four can be challenged and PACKAGES challenges itself. It also makes a missing installation UNKNOWN, so that a package without `node_modules` is not blamed.
+Kai (12-07) wants all four packages (SHARES, HOSTS, BOOTS, PACKAGES) to follow one package standard before rc.0, and the Owner/CPO has agreed the direction on #4287: PACKAGES owns two reusable conformance suites, (1) the verification of a source package against the common KAAL package structure and (2) the verification of a distribution against the package's own manifest and the common distribution rules, covering the prepared `dist` and the delivered archive. Today `pick` is the only check that takes any package directory, and it judges what the package selects. Nothing judges the structure of a source package, nor what is distributed against its manifest and a common set of rules.
+
+Both suites use the standard Node test machinery that GUIDES uses for its Skill rules (CHG4): one `node:test` file per suite, one individually executable test per rule, the subject given as a parameter, a small reporter that turns the outcome into a SHARES result, a failed rule as FAIL with its rule id and any other failure (a crash, a missing subject) as an ERROR execution. There is no bespoke runner and no runtime dependency on KAAL TESTS. These are PACKAGES-owned conformance tests against a supplied subject. They do not execute the subject's own Cases.
 
 ## Current and target
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-standard-report.md) | There is no `verify` command and nothing reports the package standard. | `kaal-packages verify <package>` answers a SHARES result whose `detail.dist` lists one PASS or FAIL per rule: `skill-holds-scripts`, `no-dist-shipped`, `kaal-declared`, `dependencies-ordinary`, `no-file-or-os-handling`, `evals-kept`, and `guides`, which is the GUIDES verdict handed in as a SHARES result (UNKNOWN without usable evidence). The verdict does not change. |
-| [GAP2](gaps/GAP2-missing-install-unknown.md) | A declared bundled dependency that is not installed reads `needs-fix`. | It reads `unknown` (exit 2) and is named. An established fault still wins with `needs-fix`. |
+| [GAP1](gaps/GAP1-source-suite.md) | No check of a source package's structure in PACKAGES. | `kaal-packages verify source <dir>` answers a SHARES result whose `detail.rules` covers `root-required`, `folders-required`, `no-unnamed-content` and `manifest-declared`. |
+| [GAP2](gaps/GAP2-missing-install-unknown.md) | A bundled dependency that is not installed reads `needs-fix`. | It reads `unknown` (exit 2) and is named. An established fault still wins. |
+| [GAP3](gaps/GAP3-distribution-suite.md) | Nothing judges a distribution against its manifest and the common rules. | `kaal-packages verify dist <dist-or-archive>` answers a SHARES result whose `detail.rules` covers `manifest-complete`, `identity`, `no-development-content`, `bin-placement`, `single-skill`, `evals-kept`, `dependencies-ordinary`, `no-file-or-os-handling`, `guides` and `self-check`. |
 
-| [GAP3](gaps/GAP3-total-tarball.md) | Pack verifies the tarball equals Pick's selection and judges nothing more. | `detail.total` lists `tarball-matches-dist`, `tarball-standard`, `installs` and `self-test` (the installed command runs the self-test the manifest declares, and it completes with exit 0). |
+The change Cases [TC42](gaps/GAP1-source-suite.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-distribution-suite.case.test.mjs) test the delta on small fixtures. The permanent target Cases are in this PLAN as well: [T15](../../11-requirements/T15-source-structure.test.mjs) (TC45) verifies REQ18, [T16](../../11-requirements/T16-missing-install-unknown.test.mjs) (TC46) verifies REQ19, and [T17](../../11-requirements/T17-distribution.test.mjs) (TC48) verifies REQ20. All of them are executable and RED until the DO. T15 takes the package to challenge from `KAAL_PACKAGE_DIR`, and T17 takes the distribution from `KAAL_DISTRIBUTION` (and the GUIDES result from `KAAL_GUIDES_REPORT`). Without the variables they check a package of their own.
 
-The change Cases [TC42](gaps/GAP1-standard-report.case.test.mjs), [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) and [TC44](gaps/GAP3-total-tarball.case.test.mjs) test the delta on small fixtures, one violation per rule. They are executable and RED until the DO. The permanent target Cases are part of this PLAN and RED until the DO, like the change Cases: [T15](../../11-requirements/T15-package-standard.test.mjs) (TC45) verifies REQ18, and [T16](../../11-requirements/T16-missing-install-unknown.test.mjs) (TC46) verifies REQ19. T15 takes the package directory to challenge from `KAAL_PACKAGE_DIR` (and the GUIDES result from `KAAL_GUIDES_REPORT`), and checks a package of its own without them.
+## The canonical source structure (what the source suite checks)
 
-## One command, two dimensions (Kai 12-07)
+Established from the layout the Owner agreed and Engineering's layout reference (`package-layout.json`):
 
-There is one command, `kaal-packages verify <package>`. It drops the idea of a second verb, `validate`, which belongs to REVIEWS, and folds install-and-run into the second dimension. A package is valid when both dimensions hold. **Dist**: the content Pick prepares (GAP1, `detail.dist`). **Total**: the packed tarball as shipped, installed and self-tested (GAP3, `detail.total`). The standard expects every package to ship a self-test, declared as `kaal.selfTest` (the arguments of the installed command; the name is open for the Owner). Under the total, `verify` installs the tarball in a clean consumer, runs the self-test and requires exit 0. The standard does not require that a package has Cases, because planned RED Cases would turn every PLAN red. Order: GUIDES validates the Skill first (its LASER verify PLAN), then PACKAGES validates the package, so this PLAN's DO follows the GUIDES PLAN and consumes its report.
+| Part | Requirement |
+| --- | --- |
+| Root artifacts | `AGENTS.md`, `README.md` and `package.json` are mandatory. `LICENSE` is required for distribution and is checked there. |
+| Development folders | `10-intent`, `11-requirements`, `12-architecture`, `13-source` and `14-operations` are mandatory. `02-changes`, `20-learnings`, `15-defects` and `dist` are optional. |
+| Closed folders | `13-source` holds only `skill`, `scripts`, `unit-tests`, `workflows` and `review-items`. `14-operations` holds only `controls`, `runs` and `review-items`. Anything else is a finding. |
+| Unnamed content | A root item that the structure does not name is a finding. |
+| Manifest | `name`, `license`, `files` and the `kaal` object are declared. |
 
-## How PACKAGES and GUIDES play together (Kai 12-07)
+The suite reads this as one declaration, so a layout change edits the declaration and no test.
 
-GUIDES owns the LASER convention, on top of agentskills.io, adding the KAAL rules (`SKILL.md`, the optional `libs/`, `assets/`, `scripts/`, `evals/`, `references/`, the guidance files). PACKAGES does Pick, Pack, Ship and Confirm on top, and owns the package tests. So the Cases here cover packaging only and restate no LASER rule. The one link is a data link: a GUIDES `verify` result (a SHARES result, `kaal-shares/result@1`) is handed to `verify` with `--guides-report <file>`, and `verify` reports it as the rule `guides`, UNKNOWN when no report is given or the result is an ERROR execution. Today `kaal-guides verify` checks only the agentskills format of a Skill directory and does not take a package or check the LASER rules; a `verify <package>` that reports LASER is a GUIDES Change of its own, and this PLAN does not call the report a LASER verdict until it exists. PACKAGES never imports GUIDES and never verifies a GUIDES target. A standard file that declares paths once is a possible later gap, built on LASER as GUIDES defines it, and is not in this Change.
+## Distribution: conditional rules
+
+A package has zero, one or several Skills. The rules that depend on Skills apply only when Skills exist.
+- **Bin placement.** With Skills, every `bin` lies inside a Skill's `scripts/`. With no Skill, the `bin` lies at package level and outside every development folder.
+- **Single Skill.** With exactly one Skill, all capability-specific content sits inside it (REQ17). With several, shared resources may sit outside where justified, and no layout or declaration is prescribed.
+- **GUIDES evidence.** Only when Skills exist. The GUIDES result names each Skill with its content digest, and the rule compares it with the digest PACKAGES computes for that Skill. Stale, unrelated, missing or ERROR evidence is UNKNOWN. With several Skills every one must be named and PASS. PACKAGES does not restate the LASER convention.
+- **Self-check.** The Owner has stated that every package needs one, including those without a CLI. This PLAN does not settle how. The rule reads UNKNOWN until a package declares one and the subject is an installed archive, and no exemption is assumed. See the open points.
 
 ## The overarching plan
 
-1. **This PLAN** (PACKAGES). It states the rules and the Cases. It needs GUIDES CHG4 (the verify result that names each Skill with its digest), CHG15 (help), CHG17 (`kaal` declaration), CHG18 and CHG19 (Skill layout and distribution) on main before its Cases can be GREEN for PACKAGES itself.
-2. **DO** after those are promoted. `verify` joins the commands. Target Case T15 (already in this PLAN) takes the package directory from `KAAL_PACKAGE_DIR`: it runs `verify` on that directory, reads `detail.dist` and `detail.total`, and runs the installed command with `help` (plain text, exit 0). Without the variable it checks its own fixtures, so PACKAGES' suite stays self-contained. UNKNOWN when the directory cannot be judged, never silently PASS.
-3. **Challenge the four** (read only, no Change): run T15 with `KAAL_PACKAGE_DIR` set to each of SHARES, HOSTS, BOOTS and PACKAGES, and publish the conformance table. Expect RED today: the `bin` not yet in the Skill (SHARES, BOOTS, GUARDS follow CHG18), bundled SHARES until SHARES is published, and file and OS imports in every package except HOSTS.
-4. **Each package fixes its own gaps** in its own Change, against that table. File and OS handling moves behind HOSTS.
-5. **Wiring is Engineering's**: one T15 run per package directory in CI. That is a WIRE and needs Kai's go. TESTS and CONTROLS supply the machinery and no Change is opened for them.
+1. **This PLAN** (PACKAGES). It needs the preceding PACKAGES Changes (CHG15, CHG17, CHG18 and CHG19) and GUIDES CHG4 (its result must name each Skill with the content digest) on main before the Cases are GREEN for PACKAGES itself.
+2. **DO** after those are promoted. The two suites and `verify` join the commands.
+3. **Challenge the four** (read only, no Change): run T15 and T17 with the variables set to each of SHARES, HOSTS, BOOTS and PACKAGES, and publish the conformance table. Expect RED today.
+4. **Each package fixes its own gaps** in its own Change.
+5. **Wiring is Engineering's**: a WIRE that needs Kai's go.
 
-## Scope and open points for the CPO
+## Open points
 
-PLAN only, with the executable change Cases. No Pick code. Detect first, prevent later (Owner decision 12-07): the standard reports and does not gate.
+1. **The canonical structure and its owner.** Engineering's layout reference and layout check already state a layout, and the names there for the backlog, changes and learnings folders (`00-backlog`, `01-changes`, `02-learnings`) differ from the ones in use (`02-changes`, `20-learnings`). This PLAN takes the mandatory parts, which agree. Whether PACKAGES holds the declaration and Engineering's reference points to it, or the reverse, is the Owner's to decide, so as not to keep two.
+2. **Self-check for a package without a command**, and the installation and operational self-checks. Preserved for explicit discussion with the Owner. Candidates are a declared module the suite imports, or a declared command in the manifest. No Case assumes an exemption.
+3. **Dependencies.** Bundled dependencies fail `dependencies-ordinary`, including the vendored SHARES today. They turn GREEN once SHARES is published. Whether existing violations block rc.0 is the Owner's decision.
+4. **File and OS handling** is a static scan of import specifiers and platform reads in the shipped source. It cannot see a dynamic import, and it will turn PACKAGES, TESTS and others RED. HOSTS is exempt.
+5. **Exit code 2** means UNKNOWN in SHARES but Pick also uses 2 for an error today. GAP2 follows the contract for the verdict. The error code belongs to the tracked report migration.
+6. **Skill digest.** The rule is PACKAGES' identity digest applied to the files of one Skill folder, paths relative to the folder. It is for Kai to decide and is not settled here.
+7. **Not in this Change:** that a declared npm dependency is already published (needs registry evidence), and the publish order of the four.
 
-1. **File and OS handling** is a static scan of import specifiers (`node:fs`, `node:path`, `node:os`, `node:child_process`, bare or prefixed) and platform reads in the Skill's JavaScript. It is a heuristic: it cannot see a dynamic import, and it will turn PACKAGES, TESTS and others RED, because they use these modules. That is the point of the rule, and it is the Owner's call whether rc.0 waits for HOSTS to offer what they need.
-2. **Bundled dependencies** FAIL `dependencies-ordinary`, including the vendored SHARES today. They turn GREEN once SHARES is published and each package depends on it as an ordinary npm dependency. CHG14 and CHG19 GAP2 keep the mechanism for the interim.
-3. **Exit code 2** means UNKNOWN in the SHARES contract, but Pick also uses 2 for an error today. GAP2 follows the contract for the verdict; resolving Pick's error code belongs to the tracked report migration.
-4. **Not in this Change:** that a declared npm dependency is already published (needs registry evidence, UNKNOWN without it), and the publish order of the four. Both are a next small PLAN if Kai wants them.
-
-No publication, WIRE, permission or ruleset change.
-
-## Answers to the CPO review
-
-1. **Self-test applicability.** `help` and `self-test` apply to a package that declares a `bin`. A library-only or guidance-only package has no command: both read PASS with `applicable: false` and a reason, and it declares no `selfTest`. TC44 covers it.
-2. **GUIDES evidence bound to the packaged content.** The GUIDES result names each Skill with its content digest. `verify` compares it with the digest of the Skill in `dist`. Stale, unrelated, ERROR or absent evidence is UNKNOWN, and with several Skills every Skill must be named and PASS. The new need on GUIDES is that its result names each Skill with a digest; PACKAGES computes its own and does not trust the name alone. TC42 covers it.
-3. **Permanent target Cases** T15 (REQ18) and T16 (REQ19) are in this PLAN.
-4. **Dependencies.** The DO depends on GUIDES CHG4 and the preceding PACKAGES Changes. Whether existing violations block rc.0 stays an Owner decision.
+No DO and no WIRE is authorized by this PLAN. No publication, permission or ruleset change.

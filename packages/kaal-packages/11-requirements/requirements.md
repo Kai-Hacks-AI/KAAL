@@ -16,5 +16,6 @@
 | [REQ11](req11.md) | A package has one version identity | |
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
-| [REQ18](req18.md) | The package standard is checked against any package directory | [T15](T15-package-standard.test.mjs) |
+| [REQ18](req18.md) | A source package is verified against the common KAAL package structure | [T15](T15-source-structure.test.mjs) |
 | [REQ19](req19.md) | A missing installation is UNKNOWN, not a package fault | [T16](T16-missing-install-unknown.test.mjs) |
+| [REQ20](req20.md) | A distribution is verified against its manifest and the common distribution rules | [T17](T17-distribution.test.mjs) |

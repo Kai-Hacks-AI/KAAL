@@ -1,0 +1,13 @@
+---
+id: GAP3
+guid: e29f18fc-55b2-4229-b1f9-fea5a1af7b0f
+targets: [15cd9da4-122c-4924-9dc4-583cf93827e8]
+---
+
+# GAP3 - `verify dist` checks a distribution against its manifest and the common rules
+
+**Current:** Nothing judges what is distributed against the package's own manifest and a common set of rules. Pack verifies that the tarball equals Pick's selection and nothing more.
+
+**Target:** `kaal-packages verify dist <prepared-dist-or-archive> [--guides-report <file>]` runs the distribution suite (one `node:test` file, one test per rule, the subject as its parameter) and answers one SHARES result whose `detail.rules` lists `{rule, status, detail}`: `manifest-complete` (every declared `files` entry and `bin` is present), `identity` (the `identity.json` digest equals the recomputed one), `no-development-content` (no development folder, TypeScript runtime source, source verification or path named `dist` ships), `bin-placement` (with Skills, every `bin` lies inside a Skill's `scripts/`; with no Skill, at package level and outside every development folder), `single-skill` (with exactly one Skill, nothing outside it beyond essential metadata, the manifest, README, licence, `AGENTS.md` and the identity), `evals-kept`, `dependencies-ordinary`, `no-file-or-os-handling`, `guides` and `self-check`. `guides` applies only when Skills exist. It is PASS when every Skill of the package is named in the GUIDES result with the content digest PACKAGES computes for it and every judgement is PASS, FAIL when a matching judgement is FAIL, and UNKNOWN when no report is given, the result is an ERROR execution, a digest differs, or a Skill is not named. `self-check` is evaluated on an archive by installing it in a clean consumer and running the self-check the manifest declares; on a prepared `dist`, and for a package that declares none, it is UNKNOWN. The suite does not execute the subject's own Cases.
+
+A declaration only: no status and no Case pointer.
