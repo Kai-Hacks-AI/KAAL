@@ -17,7 +17,7 @@ rc.0 is cut after CHG4 is on main: the command and library inside the Skill (`sk
 Product blocks, needs of the SHARES source before any Pick, observed at the source revision:
 
 - BLK1 SHARES Cases GREEN on main (TC417): the twelve target Cases TC301 to TC312.
-- BLK2 CHG4 delivered (TC418): TC313 (executables in the Skill), TC314 (type declarations, proven by a strict TypeScript consumer against the installed package), TC315 (no file handling: `check` reads standard input) TC316 (LASER evals layout: the external eval definition ships in `references/`), TC317 (the shared self-check interface and outcome semantics in help) and TC318 (`interpretRun` tells a failed invocation from a reported result). A SHARES `verify self` command is not in this block: it waits for CHG4's BLK2 (how a deployed capability runs its self-check Cases, a need for TESTS and PACKAGES). Needs PACKAGES CHG18.
+- BLK2 CHG4 delivered (TC418): TC313 (executables in the Skill), TC314 (type declarations, proven by a strict TypeScript consumer against the installed package), TC315 (no file handling: `check` reads standard input) TC316 (LASER evals layout: the external eval definition ships in `references/`), TC317 (the shared self-check interface and outcome semantics in help) and TC318 (`interpretRun` tells a failed invocation from a reported result). TC319 (`kaal-shares verify self`, in rc.0 by Kai's decision) and TC320 (`check` becomes `verify result`: a command that tests uses `verify`). Needs PACKAGES CHG18.
 - BLK3 Pick and Pack work on main (TC419): PACKAGES TC8, TC2, TC20.
 - BLK4 Ship and Confirm work on main (TC420): PACKAGES TC4, TC5, TC22, TC23.
 - BLK5 Release tags are immutable (TC421): Engineering TC8 `e23d07a0-94f4-4c91-87ab-a164231e3a0f`.
@@ -33,7 +33,7 @@ The guid lists are in the Case files; a list that is empty is a finding, not an 
 Carried over from BOOTS CHG9, which owns their resolution paths:
 
 - F1 Pick and Pack leave receipts (`pick.json`, `pack.json`) but no Case reads the receipt of one release.
-- F2 An independent evaluation is a `run.json`, but nothing ties it to the digest of the release tarball.
+- F2 An independent evaluation is a `run.json`, but nothing ties it to the digest of the release tarball. Direction (Kai): the independent evaluator (Antigravity) stores its own record, as a commit of its own on the run PR at `20-learnings/rehearsals/RH<n>/runs/<YYMMDD-NN>/run.json`, carrying the source revision, the digest of the exact tarball, the definition digest and the agent identity; a record written by anyone else is UNKNOWN. The run PR and its instructions are prepared by SHARES; whether Antigravity can push to a PR branch is still to be confirmed, the fallback being a record it provides and a human commits unchanged with the committer named.
 - F3 No Case reads the Owner's authorization of this release.
 - F4 No Case observes that the release tag exists at the source commit; the observation belongs to the consumer, Engineering.
 - F5 Bind and registry Confirm are planned in PACKAGES CHG10 and not on main, so their guids cannot be pinned.
