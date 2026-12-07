@@ -3,10 +3,10 @@ id: GAP2
 guid: f8b87d2a-653b-43ac-a882-da0825910227
 ---
 
-# GAP2 - there is no check per package
+# GAP2 - workflows are not organised by governed domain
 
-**Current (main):** one job verifies all affected packages; a failure does not say which package.
+**Current (main):** one workflow job judges all packages, and the hotfix and OS checks sit in their own workflows; nothing names a job for the control objective it checks.
 
-**Target:** a `verify package <name>` matrix job per declared package, and `verify packages` as the only required aggregator that fails when any entry is not successful.
+**Target:** independent workflows per governed domain (`KAAL tests` verifies Cases, `KAAL controls` checks the planned-debt objective), each selecting its own targets; no generic `check packages`, no `workflow_call` or cross-family `needs` chain, no aggregator.
 
 A declaration only: no status and no Case pointer.

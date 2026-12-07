@@ -11,9 +11,11 @@ import { test } from 'node:test';
 const dir = new URL('../../../wiring/workflows/', import.meta.url);
 const src = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 
-test('GAP1: the package list is read from declarations and no package is named', () => {
-  const y = src('kaal-engineers.yml');
-  assert.match(y, /name:\s*compose packages/);
-  assert.match(y, /kaal-packages[^\n]*\blist\b/);
-  assert.doesNotMatch(y, /packages\/kaal-(boots|changes|packages|plans|reviews|shares|tests|detects|controls|guards)\b(?!\/skills)/, 'no package is named in the workflow');
+test('GAP1: every workflow selects through the shared declaration-based selection and no package is named', () => {
+  for (const f of ['kaal-tests.yml', 'kaal-controls.yml']) {
+    const y = src(f);
+    assert.match(y, /select-packages\.mjs/, `${f} selects its own targets`);
+    assert.doesNotMatch(y, /packages\/kaal-(boots|changes|packages|plans|reviews|shares|tests|detects|controls|guards)\b(?!\/skills)/, `${f} names no package`);
+  }
+  assert.match(readFileSync(new URL('../../../ci/select-packages.mjs', import.meta.url), 'utf8'), /kaal-packages[^\n]*\blist\b/, 'the selection reads the declarations');
 });

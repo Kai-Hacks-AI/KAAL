@@ -22,5 +22,5 @@ test('GAP4: at most one workflow per family, detail in job names', () => {
   const t = src('kaal-tests.yml');
   assert.match(t, /name:\s*verify hotfix/);
   assert.match(t, /name:\s*verify hosts \(/);
-  assert.ok(![...seen.values()].some((f) => /hotfix|hosts/.test(f) && f !== 'kaal-engineers.yml' && f !== 'kaal-controls.yml'), 'no separate hotfix or hosts workflow file');
+  assert.ok(![...seen.values()].some((f) => /hotfix|hosts/.test(f) && f !== 'kaal-engineers.yml'), 'no separate hotfix or hosts workflow file');
 });
