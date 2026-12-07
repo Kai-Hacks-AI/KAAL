@@ -1,6 +1,11 @@
 ---
 id: CHG8
 guid: 4e350fb5-e370-43da-98fe-9ae9707d008f
+# INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
+debt:
+  - guid: fca8e527-624e-42d6-8618-900e16df0014
+    kind: planned
+    reason: TC22 (BLK1) - UNKNOWN until the Owner records the Publisher App id
 ---
 
 # PLAN (parked) - HOSTS enables the Publisher
