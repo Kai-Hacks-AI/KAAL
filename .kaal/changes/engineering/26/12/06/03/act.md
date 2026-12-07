@@ -14,6 +14,8 @@ The check is judged from content only: the fix-less state is the head with every
 
 ## Lacked
 
+- Sequencing deviation: the DO [#4157](https://github.com/Kai-Hacks-AI/KAAL/pull/4157) merged before the PLAN amendment 4 [#4198](https://github.com/Kai-Hacks-AI/KAAL/pull/4198). The DO already enforces the discovery boundary that the amendment states, and the amendment's Case (TC19) was applied to it before merging, but the amendment ought to have landed first. This ACT is held until #4198 has merged, so the amendment precedes the closure.
+
 - No live evidence: the hand-off between the two workflows, and the dry runs on the BUG2 and BUG1 hotfix pull requests, need the workflows installed (a `.github` WIRE with the Owner's own go) and the `hotfixing` branch cut.
 - The scope judgement (only the declared elements differ) is not here; it is CONTROLS' `check hotfix`, and the pull request review holds it until then.
 
