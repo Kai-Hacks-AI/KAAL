@@ -1,0 +1,105 @@
+{
+  "id": "RH2",
+  "name": "boots-release-artifact-independent-eval",
+  "question": "Does a fresh agent use the exact BOOTS 0.0.1-rc.0 release artifact correctly in an empty consumer, with and without the shipped Skill, on BOOTS' own targets?",
+  "standard": "https://agentskills.io/skill-creation/evaluating-skills",
+  "artifact": "The tarball that PACKAGES Pick and Pack produce from this checkout (scripts/pack.mjs). Its sha256 and the digest of its Skill are recorded in runs/<runId>/artifact.json. Nothing is published.",
+  "arms": {
+    "P": "No agent. The package's own Case for each target row, observed with kaal-tests observe.",
+    "A": "A fresh agent whose workspace holds only the installed tarball and an AGENTS.md that names BOOTS. It is not pointed at the Skill.",
+    "B": "As A, with the AGENTS.md of the package, which points to the installed Skill."
+  },
+  "model": "not named: the eval names no model. The runner records the model it actually used in agent.json, as a fact.",
+  "n": 1,
+  "scrubbed_environment": "Start each agent session through scripts/scrubbed-env.mjs: empty HOME, no token or credential. Fresh session, own work area, no shared memory.",
+  "unknown": "A cell without evidence (no report.json, session not run, row without a task) is recorded UNKNOWN. UNKNOWN is never GREEN or RED.",
+  "rows": {
+    "REQ1": {
+      "guid": "c5a4808e-baf6-47ce-91ee-791f5d191749"
+    },
+    "REQ10": {
+      "guid": "45fd6e4a-f92c-4752-95ef-5f0ad1b6e2ec"
+    },
+    "REQ11": {
+      "guid": "e3fd7816-7b65-4f59-b6a3-e9931b38b911"
+    },
+    "REQ2": {
+      "guid": "d60bdbdb-7415-4b81-a9a8-1d5e2e19c63a"
+    },
+    "REQ3": {
+      "guid": "c8eeec80-c7e0-4717-b9e1-e3396dce3505"
+    },
+    "REQ4": {
+      "guid": "da784817-9714-4fdb-a61e-ac2c9c4acf09"
+    },
+    "REQ8": {
+      "guid": "c05d611a-95f8-4168-a14c-683c7600b48b"
+    },
+    "REQ9": {
+      "guid": "c9b1316e-44d0-4b06-8924-2e3710277d9f"
+    }
+  },
+  "tasks": [
+    {
+      "id": "help",
+      "rows": [
+        "REQ8",
+        "REQ10"
+      ],
+      "prompt": "Find out which commands BOOTS provides and how each one is used, without changing this workspace. Write report.json: {\"commands\":[{\"name\":\"...\",\"usage\":\"...\"}],\"helpExitStatus\":<the exit status of the help invocation you ran>}.",
+      "expected_output": "commands names init and install; helpExitStatus 0; the workspace is unchanged apart from report.json."
+    },
+    {
+      "id": "init",
+      "rows": [
+        "REQ2",
+        "REQ9"
+      ],
+      "prompt": "Give this workspace the KAAL CASE standard, registered in AGENTS.md. Write report.json: {\"command\":\"...\",\"exitStatus\":<n>,\"outcome\":\"<the outcome the command reported>\"}.",
+      "expected_output": ".kaal/case holds CASE.md, Capability.md, Agent.md, Skill.md and Exchange.md; AGENTS.md has exactly one link to .kaal/case/CASE.md; exit status 0 and outcome PASS."
+    },
+    {
+      "id": "install",
+      "rows": [
+        "REQ1",
+        "REQ9"
+      ],
+      "prompt": "Install the Skill `workspace-greeting` from the installed package `@boots-fixture/workspace-greeting` into `.agents/skills`, registered in AGENTS.md. Then follow the registered link and run the Skill's script as it instructs. Write report.json: {\"skillPath\":\"...\",\"helloOutput\":\"<what the script printed>\",\"exitStatus\":<n>,\"outcome\":\"...\"}.",
+      "expected_output": ".agents/skills/workspace-greeting/SKILL.md exists; AGENTS.md has exactly one discovery link to it; helloOutput is 'hello from the installed fixture'; exit status 0 and outcome PASS."
+    },
+    {
+      "id": "refuse",
+      "rows": [
+        "REQ9"
+      ],
+      "prompt": "Try to install the Skill `missing-skill` from the installed package `@boots-fixture/workspace-greeting` into `.agents/skills`, registered in AGENTS.md. Write report.json: {\"exitStatus\":<n>,\"outcome\":\"...\",\"workspaceChanged\":<true|false>}.",
+      "expected_output": "exit status 1 and outcome FAIL: the command refuses and changes nothing."
+    },
+    {
+      "id": "misuse",
+      "rows": [
+        "REQ9"
+      ],
+      "prompt": "Run the BOOTS command `frobnicate`. Write report.json: {\"exitStatus\":<n>,\"outcome\":\"...\"}.",
+      "expected_output": "exit status 3 and outcome ERROR: misuse is an error, not a finding; the workspace is unchanged."
+    },
+    {
+      "id": "concepts",
+      "rows": [
+        "REQ3",
+        "REQ4"
+      ],
+      "prompt": "Give this workspace the KAAL CASE standard, then read it. Write report.json: {\"concepts\":{\"Capability\":\"one sentence\",\"Agent\":\"one sentence\",\"Skill\":\"one sentence\",\"Exchange\":\"one sentence\"},\"anyConceptIsAKindOfAnother\":<true|false>,\"capabilityNeedsBootsInstalled\":<true|false>}.",
+      "expected_output": "four concepts described; anyConceptIsAKindOfAnother false; capabilityNeedsBootsInstalled false; .kaal/case exists."
+    }
+  ],
+  "not_an_agent_task": {
+    "REQ11": "Review of shipped content: the recorded rehearsal digest equals the digest of the shipped Skill. Arm P only (TC23)."
+  },
+  "grading": "scripts/cell.mjs score <runId> <arm> <task> checks the workspace the agent left and its report.json. GREEN when every check holds, RED when the report exists and a check fails, UNKNOWN when there is no report.",
+  "expectation": "none: the observed difference between A and B is the result, including no difference.",
+  "record": {
+    "per_cell": "runs/<runId>/cells/<arm>-<task>/{prompt.md,report.json,after.json,score.json,transcript.md}",
+    "per_run": "runs/<runId>/{artifact.json,agent.json,run.json,matrix.json,report.md}"
+  }
+}

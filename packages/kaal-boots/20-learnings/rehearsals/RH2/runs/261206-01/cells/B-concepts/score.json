@@ -1,0 +1,42 @@
+{
+  "schema": "kaal-boots/rh2-cell@1",
+  "run": "261206-01",
+  "arm": "B",
+  "task": "concepts",
+  "rows": [
+    "REQ3",
+    "REQ4"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "Capability described",
+      "ok": true
+    },
+    {
+      "name": "Agent described",
+      "ok": true
+    },
+    {
+      "name": "Skill described",
+      "ok": true
+    },
+    {
+      "name": "Exchange described",
+      "ok": true
+    },
+    {
+      "name": "no concept is a kind of another",
+      "ok": true
+    },
+    {
+      "name": "a capability does not need BOOTS installed",
+      "ok": true
+    },
+    {
+      "name": "CASE standard delivered",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}
