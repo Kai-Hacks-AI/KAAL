@@ -4,6 +4,8 @@ guid: 0871dcf2-05a9-4041-b5d8-6b64432f4d41
 verifies: [cc67735a-e066-4189-bc93-f1d514364c86]
 ---*/
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { run, lastResult, conformance, validatorAvailable } from './fixtures/command.mjs';
 import { consumer, laserSkill, validEvals } from './fixtures/laser-skills.mjs';
@@ -67,4 +69,27 @@ test('REQ4: an unresolved pointer is an ERROR execution, never PASS', () => {
   const result = lastResult(r.stdout);
   assert.equal(result?.execution, 'ERROR');
   assert.ok((result?.diagnostics ?? []).some((d) => d.code === 'TARGET_UNRESOLVED'));
+});
+
+test('REQ4: the same Skill verifies identically wherever it sits', (context) => {
+  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  const where = { dist: 'dist/skills/demo', kaal: '.kaal/skills/demo', agents: '.agents/skills/demo', claude: '.claude/skills/demo' };
+  const good = consumer('demo', validEvals, '# Demo\n\nSee [it](evals/files/in.txt).\n', 'skills/demo', where);
+  const single = (label) => lastResult(run(['verify', 'skill', 'demo@' + label], {}, good.dir).stdout);
+  const outcomes = ['source', ...Object.keys(where)].map((label) => single(label));
+  for (const r of outcomes) { assert.equal(r?.execution, 'COMPLETED'); assert.equal(r?.outcome, 'PASS'); }
+  assert.deepEqual(new Set(outcomes.map((r) => JSON.stringify(r.diagnostics))).size, 1, 'identical in every place');
+  const all = lastResult(run(['verify', 'skill', 'demo'], {}, good.dir).stdout);
+  assert.equal(all?.outcome, 'PASS', 'a bare name verifies every declared location');
+});
+
+test('REQ4: a bare name fails when one location is bad and names it', (context) => {
+  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  const c = consumer('demo', validEvals, '# Demo\n', 'skills/demo', { dist: 'dist/skills/demo' });
+  const { writeFileSync } = createRequire(import.meta.url)('node:fs');
+  writeFileSync(join(c.dir, 'dist/skills/demo/SKILL.md'), '---\nname: demo\ndescription: A demo.\n---\nSee [x](references/missing.md).\n');
+  const result = lastResult(run(['verify', 'skill', 'demo'], {}, c.dir).stdout);
+  assert.equal(result?.outcome, 'FAIL');
+  assert.ok(JSON.stringify(result?.diagnostics).includes('dist'), 'the failing location is named');
+  assert.equal(lastResult(run(['verify', 'skill', 'demo@source'], {}, c.dir).stdout)?.outcome, 'PASS');
 });

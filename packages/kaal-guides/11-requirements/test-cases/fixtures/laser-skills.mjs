@@ -22,7 +22,7 @@ export const validEvals = { 'evals/evals.json': EVALS, 'evals/files/in.txt': 'in
 export { EVALS };
 
 // A throwaway consumer whose declaration points `name` at a Skill folder: {dir, skill}. Moving the folder changes only the pointer.
-export function consumer(name, extra = {}, body = '# Demo\n', where = 'skills/demo') {
+export function consumer(name, extra = {}, body = '# Demo\n', where = 'skills/demo', copies = {}) {
   const root = mkdtempSync(join(tmpdir(), 'guides-consumer-'));
   const skill = join(root, where);
   mkdirSync(dirname(skill), { recursive: true });
@@ -32,8 +32,16 @@ export function consumer(name, extra = {}, body = '# Demo\n', where = 'skills/de
     mkdirSync(dirname(join(skill, f)), { recursive: true });
     writeFileSync(join(skill, f), readFileSync(join(made, f)));
   }
+  // `copies` ({label: folder}) places the same Skill in more places; the declaration then lists every location of `name`.
+  for (const folder of Object.values(copies)) {
+    for (const f of walkFiles(made)) {
+      mkdirSync(dirname(join(root, folder, f)), { recursive: true });
+      writeFileSync(join(root, folder, f), readFileSync(join(made, f)));
+    }
+  }
   mkdirSync(join(root, '.kaal'), { recursive: true });
-  writeFileSync(join(root, '.kaal', 'guides.json'), JSON.stringify({ skills: { [name]: where } }));
+  const declared = Object.keys(copies).length > 0 ? { source: where, ...copies } : where;
+  writeFileSync(join(root, '.kaal', 'guides.json'), JSON.stringify({ skills: { [name]: declared } }));
   return { dir: root, skill };
 }
 
