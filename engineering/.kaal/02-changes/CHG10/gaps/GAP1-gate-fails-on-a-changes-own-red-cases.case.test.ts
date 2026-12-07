@@ -49,7 +49,7 @@ test('GAP1: Engineering composes one check debt per open Change and one for the 
   assert.equal(r.status, 0);
 });
 
-test('GAP1: the verdict follows CONTROLS' semantics (an established FAIL is never masked), findings unchanged', () => {
+test('GAP1: the verdict follows the semantics of CONTROLS (an established FAIL is never masked), findings unchanged', () => {
   assert.equal(run({ 'case-CHG1': 1 }).r.status, 1);
   assert.equal(run({ 'case-CHG1': 1, 'case-CHG2': 2 }).r.status, 1, 'an established FAIL is not masked by an unrelated UNKNOWN');
   assert.equal(run({ 'case-CHG1': 1, rest: 3 }).r.status, 1, 'an established FAIL is not masked by an ERROR of another call');
