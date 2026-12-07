@@ -13,7 +13,7 @@ const src = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 
 test('GAP2: workflows by governed domain, jobs named for what they verify or check, no chain between families', () => {
   const t = src('kaal-tests.yml'), c = src('kaal-controls.yml');
-  assert.match(t, /name:\s*verify Case standard\b/);
+  assert.match(t, /name:\s*verify Test Case standard\b/);
   assert.match(t, /check-test-cases/, 'TESTS verifies its own standard with its own command');
   assert.doesNotMatch(t, /kaal-tests\.mjs['"]?\s+verify/, 'KAAL tests does not run every package Case');
   assert.match(c, /name:\s*check undeclared debt\b/);
