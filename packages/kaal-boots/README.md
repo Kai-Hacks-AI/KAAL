@@ -14,6 +14,10 @@ Deliver the KAAL CASE standard (Capability, Agent, Skill, Exchange) and register
 kaal init [--dir .kaal] [--instructions AGENTS.md]
 ```
 
+Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h` and `kaal` without arguments).
+
+Every command except `help` answers with the common command contract of [`@kaihacksai/kaal-shares`](https://www.npmjs.com/package/@kaihacksai/kaal-shares), which BOOTS bundles: one `kaal-shares/result@1` line on stdout and the exit status that contract defines. The contract itself, including its exit statuses and `help` convention, is documented by SHARES; check a result with `kaal-shares check <result.json>`. `help` is the exception: it prints usage text, not a structured result, as the SHARES help convention defines.
+
 BOOTS owns the standard. A capability applies it without depending on BOOTS.
 
 `kaal init` writes the standard once. Repeating it with the same standard changes nothing. If the destination already holds a different standard, `kaal init` refuses and changes nothing. An explicit upgrade is outside this release (BOOTS C4); until it exists, the consumer removes the old `.kaal/case/` itself or chooses another `--dir`.
@@ -27,5 +31,5 @@ node node_modules/@kaihacksai/kaal-boots/dist/kaal.js install <package> <skill> 
 Run the supplier Case with Node 24 and npm.
 
 ```sh
-node --test packages/kaal-boots/11-requirements/TC1-install-and-discover.test.ts packages/kaal-boots/11-requirements/TC2-init-delivers-case.test.ts packages/kaal-boots/11-requirements/TC3-concepts-independent.test.ts packages/kaal-boots/11-requirements/TC4-apply-without-boots.test.ts
+node --test packages/kaal-boots/11-requirements/TC1-install-and-discover.test.ts packages/kaal-boots/11-requirements/TC2-init-delivers-case.test.ts packages/kaal-boots/11-requirements/TC3-concepts-independent.test.ts packages/kaal-boots/11-requirements/TC4-apply-without-boots.test.ts packages/kaal-boots/11-requirements/TC17-results-pass.test.ts packages/kaal-boots/11-requirements/TC18-results-fail-and-error.test.ts packages/kaal-boots/11-requirements/TC19-help-through-shares.test.ts packages/kaal-boots/11-requirements/TC20-shares-bundled-and-referenced.test.ts
 ```
