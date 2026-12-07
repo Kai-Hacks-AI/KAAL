@@ -3,20 +3,27 @@ import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, r
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { createResult, exitCodeOf, helpText, serialize } from '@kaihacksai/kaal-shares';
 
 const packageName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// The SHARES command contract decides what a result and an exit code mean; BOOTS only classifies what happened.
+// A refusal is a finding about the workspace or package (FAIL). Misuse is a wrong command line (ERROR). Anything else
+// that goes wrong while running is an execution problem (ERROR).
+class Refusal extends Error {}
+class Misuse extends Error {}
+
 function workspacePath(workspace: string, value: string | undefined): string {
   const parts = value?.split('/') ?? [];
   if (!parts.length || parts.some((part: string) => !part || ['.', '..', 'node_modules', '.git'].includes(part) || /[<>:\\%#?\u0000-\u001f]/.test(part))) {
-    throw new Error('Choose a workspace-relative deployment directory and instructions file.');
+    throw new Misuse('Choose a workspace-relative deployment directory and instructions file.');
   }
   let path = workspace;
   for (const part of parts) {
     path = join(path, part);
     if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) {
-      throw new Error(`The consumer path includes a symbolic link: ${path}`);
+      throw new Refusal(`The consumer path includes a symbolic link: ${path}`);
     }
   }
   return path;
@@ -68,19 +75,19 @@ function register(instructions: string, current: string, entry: string): void {
   }
 }
 
-function install(workspace: string, name: string | undefined, skill: string | undefined, values: Record<string, string | undefined>): void {
+function install(workspace: string, name: string | undefined, skill: string | undefined, values: Record<string, string | undefined>): string {
   if (!name || !skill || !packageName.test(name) || !skillName.test(skill) || skill.length > 64) {
-    throw new Error('Provide an installed npm package name and an Agent Skill name.');
+    throw new Misuse('Provide an installed npm package name and an Agent Skill name.');
   }
   const target = workspacePath(workspace, `${values['skills-dir'] ?? ''}/${skill}`);
   const instructions = workspacePath(workspace, values.instructions);
   const skillFile = join(target, 'SKILL.md');
   if (target === instructions || instructions.startsWith(target + sep) || target.startsWith(instructions + sep)) {
-    throw new Error('Choose agent instructions outside the deployed Skill.');
+    throw new Misuse('Choose agent instructions outside the deployed Skill.');
   }
   const source = join(workspace, 'node_modules', name, 'skills', skill);
   if (!lstatSync(join(source, 'SKILL.md'), { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`Installed package ${name} does not ship Skill ${skill}.`);
+    throw new Refusal(`Installed package ${name} does not ship Skill ${skill}.`);
   }
   mkdirSync(dirname(instructions), { recursive: true });
   const lock = `${instructions}.kaal-install-lock`;
@@ -88,7 +95,7 @@ function install(workspace: string, name: string | undefined, skill: string | un
   try {
     const current = lstatSync(instructions, { throwIfNoEntry: false }) ? readFileSync(instructions, 'utf8') : '';
     if (lstatSync(target, { throwIfNoEntry: false })) {
-      if (!sameTree(source, target)) throw new Error(`A different Skill already exists at ${relative(workspace, target)}.`);
+      if (!sameTree(source, target)) throw new Refusal(`A different Skill already exists at ${relative(workspace, target)}.`);
     } else {
       deploy(source, target);
     }
@@ -97,17 +104,17 @@ function install(workspace: string, name: string | undefined, skill: string | un
   } finally {
     rmdirSync(lock);
   }
-  process.stdout.write(`${relative(workspace, skillFile)}\n`);
+  return relative(workspace, skillFile);
 }
 
 // The CASE standard ships beside dist/ in the package.
 const standard = fileURLToPath(new URL('../case/', import.meta.url));
 
-function init(workspace: string, values: Record<string, string | undefined>): void {
+function init(workspace: string, values: Record<string, string | undefined>): string {
   const target = workspacePath(workspace, `${values.dir ?? '.kaal'}/case`);
   const instructions = workspacePath(workspace, values.instructions ?? 'AGENTS.md');
   if (target === instructions || instructions.startsWith(target + sep) || target.startsWith(instructions + sep)) {
-    throw new Error('Choose agent instructions outside the delivered standard.');
+    throw new Misuse('Choose agent instructions outside the delivered standard.');
   }
   mkdirSync(dirname(instructions), { recursive: true });
   const lock = `${instructions}.kaal-install-lock`;
@@ -115,7 +122,7 @@ function init(workspace: string, values: Record<string, string | undefined>): vo
   try {
     const current = lstatSync(instructions, { throwIfNoEntry: false }) ? readFileSync(instructions, 'utf8') : '';
     if (lstatSync(target, { throwIfNoEntry: false })) {
-      if (!sameTree(standard, target)) throw new Error(`A different CASE standard already exists at ${relative(workspace, target)}.`);
+      if (!sameTree(standard, target)) throw new Refusal(`A different CASE standard already exists at ${relative(workspace, target)}.`);
     } else {
       deploy(standard, target);
     }
@@ -124,23 +131,52 @@ function init(workspace: string, values: Record<string, string | undefined>): vo
   } finally {
     rmdirSync(lock);
   }
-  process.stdout.write(`${relative(workspace, join(target, 'CASE.md'))}\n`);
+  return relative(workspace, join(target, 'CASE.md'));
 }
 
+const usage = `kaal init [--dir <directory>] [--instructions <file>]
+  kaal install <package> <skill> --skills-dir <directory> --instructions <file>`;
+
+// Help is answered through the SHARES help convention, which supplies the exit-code and result contract.
+const help = helpText({
+  command: 'kaal',
+  purpose: 'KAAL BOOTS: init writes the CASE standard and registers it, install copies a Skill from an installed npm package and registers it',
+  usage,
+  examples: ['kaal init', 'kaal install <package> <skill> --skills-dir .agents/skills --instructions AGENTS.md'],
+});
+
+const tool = 'kaal';
+
+function emit(result: ReturnType<typeof createResult>, message?: string): void {
+  if (message) console.error(message);
+  process.stdout.write(serialize(result) + '\n');
+  process.exitCode = exitCodeOf(result);
+}
+
+const pass = (path: string): void => emit(createResult({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', detail: { path } }));
+const fail = (message: string, code: string): void => emit(createResult({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'FAIL', diagnostics: [{ code, message }] }), message);
+const error = (message: string, code: string): void => emit(createResult({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code, message }] }), message);
+
 try {
-  const { values, positionals: [command, name, skill, ...extra] } = parseArgs({
+  const { values: { help: wantsHelp, ...values }, positionals: [command, name, skill, ...extra] } = parseArgs({
     allowPositionals: true,
-    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' } },
+    options: { 'skills-dir': { type: 'string' }, instructions: { type: 'string' }, dir: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
   });
   const workspace = realpathSync(process.cwd());
-  if (command === 'init' && !name && !extra.length) {
-    init(workspace, values);
+  if (wantsHelp || command === 'help' || !command) {
+    process.stdout.write(help);
+  } else if (command === 'init' && !name && !extra.length) {
+    pass(init(workspace, values));
   } else if (command === 'install' && !extra.length) {
-    install(workspace, name, skill, values);
+    pass(install(workspace, name, skill, values));
+  } else if (command !== 'init' && command !== 'install') {
+    throw new Misuse(`kaal: unknown command '${command}'. Run 'kaal help' for usage.`);
   } else {
-    throw new Error('Usage: kaal init [--dir <directory>] [--instructions <file>]\n       kaal install <package> <skill> --skills-dir <directory> --instructions <file>');
+    throw new Misuse(`Usage:\n  ${usage}\nRun 'kaal help' for more.`);
   }
-} catch (error) {
-  console.error((error as Error).message);
-  process.exitCode = 1;
+} catch (cause) {
+  const message = (cause as Error).message;
+  if (cause instanceof Refusal) fail(message, 'REFUSED');
+  else if (cause instanceof Misuse) error(message, 'USAGE');
+  else error(message, 'EXECUTION');
 }
