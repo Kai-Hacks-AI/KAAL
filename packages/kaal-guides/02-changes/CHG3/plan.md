@@ -17,7 +17,7 @@ Current: `verify` wraps `agentskills validate`, prints no result line, exits 2 f
 | GAP3 | documents do not point to SHARES | TC10 |
 | BLK1 | SHARES delivered on main as a bundlable tarball | TC11 |
 
-Target Case TC7 verifies REQ3 through the public command. All are RED today. TC11 reads a supplied Observer report and is UNKNOWN without one. Status: BLOCKED until an Observer report shows BLK1 GREEN. (Amendment: TC11 reads the Observer's real report shape, `cases` mapping each Case guid to GREEN, RED or UNKNOWN, with `execution` and `complete`, one report per supplier Case guid. It still never launches the Observer.)
+Target Case TC7 verifies REQ3 through the public command. All are RED today. TC11 reads a supplied Observer report and is UNKNOWN without one. Status: BLOCKED until an Observer report shows BLK1 GREEN. (Amendment: TC11 reads the Observer's real report shape, `cases` mapping each Case guid to GREEN, RED or UNKNOWN, with `execution` and `complete`, one report per supplier Case guid. It still never launches the Observer. TC11 evaluates every valid observation: an established RED is never masked by missing or UNKNOWN evidence from another supplier Case, FAIL takes precedence, then UNKNOWN, then GREEN.)
 
 ## Evidence
 

@@ -20,12 +20,17 @@ test('BLK1: SHARES is delivered', (context) => {
     const parsed = JSON.parse(readFileSync(process.env.KAAL_OBSERVER_REPORT ?? '', 'utf8'));
     reports = Array.isArray(parsed) ? parsed : [parsed];
   } catch { return context.todo('UNKNOWN: no Observer report supplied'); }
+  // Evaluate every supplier Case with a valid observation. An established RED is never masked by
+  // missing or UNKNOWN evidence from another one: FAIL first, then UNKNOWN, then GREEN.
   const outcomes = [];
+  const unknown = [];
   for (const guid of SUPPLIER_CASES) {
     const report = reports.find((r) => r?.schema === 'kaal-tests/observer@1' && guid in (r.cases ?? {}));
-    if (!report || report.complete !== true || report.execution?.[guid] !== 'succeeded') return context.todo('UNKNOWN: supplier Case not observed completely: ' + guid);
-    outcomes.push(report.cases[guid]);
+    const valid = report && report.complete === true && report.execution?.[guid] === 'succeeded';
+    if (!valid || report.cases[guid] === 'UNKNOWN') unknown.push(guid);
+    else outcomes.push(report.cases[guid]);
   }
-  if (outcomes.includes('UNKNOWN')) return context.todo('UNKNOWN: supplier Case reads UNKNOWN');
+  assert.ok(!outcomes.includes('RED'), 'a supplier Case is RED');
+  if (unknown.length > 0) return context.todo('UNKNOWN: supplier Case not observed completely: ' + unknown.join(', '));
   assert.deepEqual(outcomes, ['GREEN', 'GREEN']);
 });
