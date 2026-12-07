@@ -4,7 +4,7 @@ guid: bbb0cb45-51d7-4724-852d-845e4e733429
 verifies: [75a69069-5992-42b9-9252-cb7db964a9f7]
 ---*/
 // Change Case of CHG10: it dies with the Change. It runs the assemble command on a fixture package and reads exit code and output only.
-// The command: node assemble-debt.mjs <package-dir>; it prints {"planned": [guid]}.
+// The command: node assemble-debt.mjs <package-dir>; it prints {"kind":"planned","planned":[guid]}.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,6 +29,7 @@ test('GAP2: the planned list holds the Cases that verify a gap, a block or a tar
     writeFileSync(join(d, '11-requirements/REQ2.case.test.ts'), kase('case-regression', ['target-2']));
     const r = spawnSync(process.execPath, [cmd.pathname, d], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).kind, 'planned');
     assert.deepEqual(JSON.parse(r.stdout).planned.sort(), ['case-blk', 'case-gap', 'case-target']);
     const none = mkdtempSync(join(tmpdir(), 'kaal-assemble-none-'));
     try {
