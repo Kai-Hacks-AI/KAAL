@@ -18,6 +18,7 @@ Two requirements (REQ13 added by amendment), no new capability and no new depend
 | [GAP13](gaps/GAP13-executables-in-the-skill.md) | `bin` is `dist/cli.js`, `exports` is `./dist/index.js`, `files` lists `dist/`; the Skill carries guidance only. | Command and library live in the Skill (REQ12). | TC414 (change), TC313 (target) |
 | [GAP14](gaps/GAP14-no-type-declarations.md) | The tarball ships JavaScript only; strict TypeScript consumers fail with TS7016. | Declarations ship beside the library and the manifest names them (REQ13). | TC416 (change), TC314 (target) |
 | [GAP15](gaps/GAP15-check-reads-files.md) | `check <result.json>` reads a file through `node:fs`. | `check` reads one result from standard input; no file, path, OS or spawn module (REQ14). | TC430 (change), TC315 (target) |
+| [GAP16](gaps/GAP16-external-eval-in-evals.md) | `evals/external.json` sits beside `evals.json`; GUIDES flags it (EVALS_LAYOUT). | The definition ships as `references/external-eval.json`; `evals/` holds only `evals.json` and `files/` (REQ15). | TC431 (change), TC316 (target) |
 
 | Block | Need | Case |
 |---|---|---|
@@ -47,3 +48,7 @@ The Skill must be portable on its own, not only as part of the package with its 
 ## Amendment note (Kai: no file handling outside HOSTS)
 
 SHARES does no file handling; that belongs to HOSTS alone, and SHARES keeps no runtime dependency on HOSTS. REQ14 and GAP15 make `kaal-shares check` read one result from standard input, so the command imports no `node:fs`. The library was already pure. A consumer that needs a file reads it (through HOSTS) and passes the text in. This supersedes the input form of REQ4 (`check <result.json>`): in the DO, REQ4's text, the CHG1 Case that calls `check` with a file, the help text, `SKILL.md` and the evals follow to the standard-input form. Per the Owner there is no backwards-compatibility burden. TC315 (target) and TC430 (change) are RED today.
+
+## Amendment note (Kai: LASER without exception)
+
+`external.json` is an eval definition, not a result (arms, comparison, conformance checks, scope rules; its `record` note says results go to `20-learnings`), so it ships, but `evals/` is for agentskills.io evals only. REQ15 and GAP16 move it to `references/external-eval.json` with unchanged content. In the DO the following follow, with no loss of capability: the source file moves; the CHG3 locating helper (`evalFiles()`) and the Cases that find the definition by its `external` mark read `references/` as well; `RH2/run-spec.json` names the new path; `AGENTS.md`, RH2.md and the readiness record name it. Past run records keep the path they ran against (history is not rewritten). The Skill digest changes, so RH1 is re-recorded (TC310), already planned. TC316 (target) and TC431 (change) are RED today.
