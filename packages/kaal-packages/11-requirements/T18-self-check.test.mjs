@@ -4,8 +4,8 @@ guid: 55306b4b-ad98-418e-9348-a2908a58904b
 verifies: [ce9dcbfb-3569-4bcb-8742-d3c3fd5d07fc]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { install, run, setup } from './fixtures/pick-pack.mjs';
 
@@ -30,9 +30,16 @@ test('TC50 verifies REQ21: the shipped self-check passes against the installed a
   const environment = setup(context);
   const challenged = process.env.KAAL_SELF_CHECK_ARCHIVE;
   let archive = challenged;
+  let gone = [];
   if (!challenged) {
-    const picked = JSON.parse(environment.command('pick', library(environment.work)).stdout);
-    archive = JSON.parse(environment.command('pack', picked.handoff, '--tool-tarball', environment.toolTarball).stdout).tarball;
+    const source = library(environment.work);
+    const picked = JSON.parse(environment.command('pick', source).stdout);
+    const packed = JSON.parse(environment.command('pack', picked.handoff, '--tool-tarball', environment.toolTarball).stdout).tarball;
+    archive = join(environment.work, 'delivered.tgz');
+    copyFileSync(packed, archive);
+    // The development content is made unavailable before the self-check runs: the source package and what Pick prepared.
+    gone = [source, dirname(picked.dist)];
+    for (const path of gone) rmSync(path, { recursive: true, force: true });
   }
   const consumer = join(environment.work, 'consumer');
   install(archive, consumer);
@@ -40,6 +47,7 @@ test('TC50 verifies REQ21: the shipped self-check passes against the installed a
   const location = challenged ? undefined : manifest.kaal?.selfCheck?.location;
   assert.ok(challenged || location, 'the package declares where its self-check ships');
   const installed = join(consumer, 'node_modules', challenged ? process.env.KAAL_SELF_CHECK_PACKAGE : 'library-fixture');
+  for (const path of gone) assert.equal(existsSync(path), false, 'the source tree is unavailable when the self-check runs');
   const ran = run(process.execPath, ['--test', join(installed, location ?? process.env.KAAL_SELF_CHECK_LOCATION)], installed);
   assert.equal(ran.status, 0, ran.stdout + ran.stderr);
 });
