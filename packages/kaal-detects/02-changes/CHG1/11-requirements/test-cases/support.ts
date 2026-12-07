@@ -45,7 +45,7 @@ export function fixture(o: { breakOne?: boolean; reverse?: boolean } = {}): stri
     const dir = join(root, `BUG${n}`);
     mkdirSync(dir);
     const guid = `6c1f6f0e-0000-4000-8000-00000000000${n}`;
-    writeFileSync(join(dir, `BUG${n}-x.md`), `---\nid: BUG${n}\nguid: ${guid}\ndeclares: [package-lock.json]\n---\n# x\n`);
+    writeFileSync(join(dir, `BUG${n}-x.md`), `---\nid: BUG${n}\nguid: ${guid}\ndeclares: [package-lock.json]\nside: content\n---\n# x\n`);
     writeFileSync(join(dir, 'known-red.json'), o.breakOne && n === 2 ? 'broken' : JSON.stringify({ defect: guid, cases: [guid] }));
   }
   return root;
