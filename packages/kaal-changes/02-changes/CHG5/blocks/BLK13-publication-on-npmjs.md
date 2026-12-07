@@ -5,7 +5,7 @@ guid: a0be595d-1884-4e32-8534-3f54ba369cc4
 
 # BLK13 - Publication on npmjs
 
-**Need:** `@kaihacksai/kaal-boots@0.0.1-rc.0` is published on dist-tag `next`, manually by Kai.
+**Need:** `@kaihacksai/kaal-changes@0.0.1-rc.0` is published on dist-tag `next`, manually by Kai.
 
 **Why:** The publication itself.
 

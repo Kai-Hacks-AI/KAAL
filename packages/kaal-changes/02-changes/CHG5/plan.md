@@ -3,11 +3,11 @@ id: CHG5
 guid: 14d188df-015b-480f-9b03-c65f06354df6
 ---
 
-# PLAN CHG5 - KAAL CHANGES release 0.0.1-rc.0
+# PLAN CHG5 - Establish the CHANGES release PLAN for 0.0.1-rc.0
 
 ## Intent
 
-CHANGES states, on main, what it expects before its next release. This is a **release PLAN**: it lands with every block still RED or UNKNOWN, so main itself answers "what does CHANGES expect for rc.0, and where do we stand?". It holds no implementation. It follows the BOOTS release PLAN (CHG9): the same semantics, the same block form, the same Case form. It replaces the manual readiness record, which shrinks to a pointer.
+Two things are kept apart here. The **Release PLAN** is the standing statement on main of what CHANGES expects before its next version (0.0.1-rc.0): its blocks, each RED or UNKNOWN until observed GREEN. **This Change (CHG5)** is only the vehicle that establishes it: when CHG5 closes, the Release PLAN stays on main as the record the next version is measured against, and the prose readiness record is a pointer to it. Placement in the hierarchy: Product Portfolio and Product roadmap decide that CHANGES ships and when; the Release PLAN states what this release needs; Changes (this one, and the supplier Changes that resolve its blocks) are how the needs are met. CHG5 holds no implementation and decides nothing the Portfolio or roadmap decides.
 
 ## Current and target
 
@@ -20,7 +20,7 @@ Needs, each pointing at existing Cases instead of copying them. Product blocks (
 - BLK1 CHANGES Cases GREEN on main (TC4): K1 to K7, TC1 and TC3.
 - BLK2 The shipped Cases run in a consumer (TC5): the container-standard gap Case for shipped Cases.
 - BLK3 The Skill is evaluated with graded observed evidence (TC6): the container-standard gap Case for the Skill evaluation.
-- BLK4 Pick and Pack work on main (TC7), BLK5 Ship and Confirm work on main (TC8), BLK6 Release tags are immutable (TC9): the PACKAGES and Engineering Cases the BOOTS release PLAN also reads.
+- BLK4 Pick and Pack work on main (TC7), BLK5 Ship and Confirm work on main (TC8), BLK6 Release tags are immutable (TC9): the PACKAGES and Engineering Cases that every release PLAN reads.
 
 Release blocks, one per delivery step of this release (Pick, Pack, independent eval, Owner authorization, Tag, Bind, Publish, Confirm):
 
@@ -32,16 +32,23 @@ The guid lists are in the Case files; a list that is empty is a finding, not an 
 
 - F1 No consumer run of the shipped `dist` Cases is recorded against an exact artifact, so BLK2 is UNKNOWN.
 - F2 No graded RH1 rehearsal of the exact artifact is recorded, so BLK3 is UNKNOWN.
-- F3 to F9 are the delivery-step findings the BOOTS release PLAN (CHG9) records for Pick, Pack, evaluation, authorization, tag, bind and registry Confirm, and the Observer report subject. They belong to PACKAGES, TESTS, Engineering and the Owner, and this PLAN only points at them (BLK7 to BLK14).
+- F3 to F9 are the delivery-step findings the supplier owners record (the BOOTS release PLAN, CHG9, is the first to) for Pick, Pack, evaluation, authorization, tag, bind and registry Confirm, and the Observer report subject. They belong to PACKAGES, TESTS, Engineering and the Owner, and this PLAN only points at them (BLK7 to BLK14).
 
 Each finding is for the owner of the step to resolve with its own small Change; this PLAN only makes the gap visible.
 
-## Semantics (as settled in the BOOTS release PLAN)
+## Common machinery and consumer-owned parameters
 
-- **UNKNOWN is open.** A block is met only when its Case is GREEN. UNKNOWN and RED both leave it open. A block already GREEN on main is a met need.
-- **Evidence is bound to this release.** A report counts only if it states the source revision the release is cut from (`subject.revision`, compared with `CHANGES_CHG5_SOURCE_REVISION`) and, for every step from Pack on, the digest of the exact release tarball (`subject.artifact`, compared with `CHANGES_CHG5_ARTIFACT_DIGEST`). Pick is bound to the source revision only. A GREEN report of another revision or artifact, or one that states no subject, is UNKNOWN.
-- **Product blocks and release blocks are different.** BLK1 to BLK6 are `product` blocks, observed at the source revision. BLK7 to BLK14 are `release` blocks, observations of this release's own run. A release block never gates a product block.
-- **Closing needs every block.** The ACT closes this PLAN only when all fourteen blocks are GREEN.
+This PLAN does not restate how release evidence is handled. The delivery steps (Pick, Pack, independent evaluation, authorization, tag, bind, publish, Confirm) and the Observer report are owned by their suppliers (PACKAGES, TESTS, Engineering, the Owner). What this PLAN keeps is limited to:
+
+| Common machinery (owned by the supplier, referenced here) | Consumer-owned parameters (CHANGES supplies) |
+|---|---|
+| Observer report `kaal-tests/observer@1`, three outcomes, UNKNOWN never defaulted (TESTS) | the block guids and the supplier Case guids each block reads |
+| Subject binding: a report counts only for the source revision and, from Pack on, the digest of the exact tarball; any other or absent subject is UNKNOWN (TESTS report, PACKAGES artifact) | the revision and digest of THIS release, passed in as `CHANGES_CHG5_SOURCE_REVISION` and `CHANGES_CHG5_ARTIFACT_DIGEST` |
+| Owner authorization of the exact artifact precedes Ship; destination approval is separate (PACKAGES, Owner) | the package name `@kaihacksai/kaal-changes`, version 0.0.1-rc.0 and dist-tag `next` |
+| A block is met only by GREEN; product blocks and release blocks are different kinds; closing needs every block | the block list (BLK1 to BLK14) |
+
+- F10 No common reader of a supplier report bound to a release subject exists. Until the owner supplies one, `blocks/observer-report.ts` is a small local adapter that does exactly what the table says (read the passed-in report, check the subject, never default UNKNOWN) and nothing more. It is a finding against TESTS (a shared report reader) and is to be removed, not extended, once that exists.
+- F11 Each of BLK7 to BLK14 has no supplier Case guid yet; the finding is the supplier's (see F3 to F9), and the block stays UNKNOWN.
 
 ## Rules
 
