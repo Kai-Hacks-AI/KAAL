@@ -5,7 +5,7 @@ guid: 877cdd63-43e6-4dd0-bd62-e2d2f97c7fac
 
 # BLK2 - CHG4 delivered: the Skill carries the executables and the library ships its types
 
-**Need:** SHARES CHG4 is on main: the command and library live in the Skill's `scripts/` and `libs/`, the Skill is portable on its own, and the library ships type declarations that a strict TypeScript consumer compiles against.
+**Need:** SHARES CHG4 is on main: the command and library live in the Skill's `scripts/` and `libs/`, the Skill is portable on its own, and the library ships type declarations that a strict TypeScript consumer compiles against; SHARES does no file handling (`check` reads standard input).
 
 **Why:** rc.0 is cut from the final layout, so the first published tarball already has the layout the Owner decided and no consumer fails with TS7016.
 
@@ -15,6 +15,6 @@ guid: 877cdd63-43e6-4dd0-bd62-e2d2f97c7fac
 
 **Blocks:** CHG5
 
-**Evidence today:** SHARES TC313 (REQ12, `bd6e3e24-653b-4eb6-a901-d37b927bd145`) and TC314 (REQ13, `91f8662f-d4f7-4189-a669-b788faed2102`) exist on the CHG4 collector and are RED; they count once CHG4 is on main.
+**Evidence today:** SHARES TC313 (REQ12, `bd6e3e24-653b-4eb6-a901-d37b927bd145`) TC314 (REQ13, `91f8662f-d4f7-4189-a669-b788faed2102`) and TC315 (REQ14, `fc441452-2c78-4da4-a607-fe46bc9dfa8a`) exist on the CHG4 collector and are RED; they count once CHG4 is on main.
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.
