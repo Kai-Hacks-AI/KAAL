@@ -6,8 +6,7 @@ verifies: [d5fc417f-8465-443e-9403-ca079ab7532e]
 // Target Case, RED until the DO delivers the planned-RED check. Public interface only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
-import { world, run, shipped, exitCodeOf } from './support.ts';
+import { world, run, exitCodeOf } from './support.ts';
 
 test('REQ5: unknown', async () => {
   const cases: Array<[string, ReturnType<typeof world>]> = [
@@ -16,12 +15,12 @@ test('REQ5: unknown', async () => {
     ['a Case that is UNKNOWN', world({ gapCase: 'UNKNOWN' })],
     ['foreign report', world({ schema: 'x/y@1' })],
     ['a phase the check does not know', world({ phase: 'later' })],
+    ['a kind the check does not know', world({ kind: 'later' })],
+    ['a planned that is no list', world({ planned: 'x' })],
+    ['a planned list with a guid that is no string', world({ planned: [1] })],
   ];
-  const gone = world({ targetCase: 'RED' });
-  rmSync(gone.dir + '/packages/x/02-changes', { recursive: true });
-  cases.push(['unreadable Change folder, so the RED cannot be judged', gone]);
   for (const [name, w] of cases) {
-    const r = run(['check', w.rule, w.report]);
+    const r = run(['check', 'debt', w.rule, w.report]);
     assert.equal(r.result.outcome, 'UNKNOWN', name);
     assert.notEqual(r.status, 0, `${name} is never exit 0`);
     assert.equal(r.status, await exitCodeOf(r.result), name);
