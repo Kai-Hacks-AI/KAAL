@@ -1,6 +1,20 @@
 ---
 id: CHG10
 guid: 6c62ad37-c443-4de3-98b7-74e6f042fc1c
+# INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
+debt:
+  - guid: 9a2111d4-a0af-44d6-81a0-7b35917d513e
+    kind: planned
+    reason: GAP1 - The installed `kaal-hosts` command cannot run; RED until the CHG10 DO lands it
+  - guid: a1ab2b94-b2fe-4a62-8693-bba354daa2a2
+    kind: planned
+    reason: GAP2 - The package carries no README, LICENSE or AGENTS.md; RED until the CHG10 DO lands it
+  - guid: 72f1507b-71b7-4128-945d-682f79e62efc
+    kind: planned
+    reason: GAP3 - SHARES is bundled, not a normal dependency; RED until the CHG10 DO lands it
+  - guid: d4dfd268-df2d-4f0b-985b-0bdcc5be9cfe
+    kind: planned
+    reason: GAP4 - The readiness record is stale; RED until the CHG10 DO lands it
 ---
 
 # PLAN - The HOSTS package is complete for rc.0
