@@ -1,0 +1,27 @@
+{
+  "schema": "kaal-boots/rh2-cell@1",
+  "run": "261206-01",
+  "arm": "P",
+  "task": "REQ9",
+  "rows": [
+    "REQ9"
+  ],
+  "outcome": "GREEN",
+  "cases": [
+    {
+      "case": "TC17",
+      "guid": "5661365a-7d34-460c-8ec7-f2d0a4fef0b3",
+      "outcome": "GREEN",
+      "execution": "succeeded",
+      "complete": true
+    },
+    {
+      "case": "TC18",
+      "guid": "17bf4024-b411-45b9-bcc5-5e8ff9305715",
+      "outcome": "GREEN",
+      "execution": "succeeded",
+      "complete": true
+    }
+  ],
+  "reasons": []
+}

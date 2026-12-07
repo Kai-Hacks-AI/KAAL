@@ -1,0 +1,107 @@
+{
+  "schema": "kaal-boots/rh2-matrix@1",
+  "run": "261206-01",
+  "matrix": {
+    "REQ1": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ10": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ11": {
+      "P": "GREEN",
+      "A": "N/A",
+      "B": "N/A"
+    },
+    "REQ2": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ3": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ4": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ8": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ9": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    }
+  },
+  "cells": {
+    "A-help": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-init": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-install": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-refuse": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-misuse": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-concepts": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-help": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-init": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-install": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-refuse": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-misuse": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-concepts": {
+      "outcome": "GREEN",
+      "failed": []
+    }
+  },
+  "tally": {
+    "P": {
+      "GREEN": 8
+    },
+    "A": {
+      "GREEN": 7
+    },
+    "B": {
+      "GREEN": 7
+    }
+  }
+}
