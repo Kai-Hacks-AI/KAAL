@@ -1,0 +1,5 @@
+# DO - kaal-tests CHG10: run and the other commands exit through SHARES
+
+Implements the CHG10 PLAN (#4207): `kaal-tests run <test-file>` reads the evidence of its one file (FAIL for an assertion failure even if the run then crashed; UNKNOWN for a thrown error, a skipped or todo test, a file that did not load, an early exit or nothing executable; PASS when every test passed and the run is complete) and exits through the SHARES command contract. The test output is still printed. A usage error and an unknown command are ERROR. `observe` keeps its former behaviour as the tracked temporary exception. TC63 and TC64 ask SHARES for the codes and are GREEN.
+
+Consumers reconciled: the only Case on the collector that asserted the old `run` codes was TC45 (C2 GAP G2), now asking SHARES; the package consumer test and every other Case are unchanged and GREEN (`verify packages/kaal-tests` differs from the base only by TC63 and TC64 turning GREEN). Skill: the exit-code section is on the SHARES meaning; eval re-run 261207-01 (8/8, N=1, exploratory), TC37 retargeted to it. If CHG9's run 261205-03 reaches main first, TC37 must point at 261207-01 in the promotion merge.
