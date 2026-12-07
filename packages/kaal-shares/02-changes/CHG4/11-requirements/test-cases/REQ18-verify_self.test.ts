@@ -24,6 +24,9 @@ test('REQ18: verify self tests SHARES from the Skill alone', () => {
   const cases = r.result.detail?.cases;
   assert.ok(cases && Object.keys(cases).length > 0, 'detail reports the self-check Cases');
   assert.ok(Object.values(cases).every((o) => o === 'GREEN'), 'every Case is GREEN');
+  assert.equal(r.result.detail?.schema, 'kaal-tests/observer@1', 'detail is Observer-shaped, following the kaal-tests contract');
+  assert.ok(Object.keys(cases).every((guid) => /^[0-9a-f-]{36}$/.test(guid)), 'Cases are keyed by the guid they verify');
+  assert.ok(Object.keys(cases).every((guid) => r.result.detail?.execution?.[guid] === 'succeeded'), 'every Case executed');
   assert.equal(r.result.detail?.complete, true, 'the run is complete');
   assert.equal(run(alone, ['verify', 'self', 'extra']).status, 3, 'an argument is wrong usage');
 });
