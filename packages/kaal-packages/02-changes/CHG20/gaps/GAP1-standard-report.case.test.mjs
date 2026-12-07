@@ -8,6 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { resultOf } from '../../../11-requirements/fixtures/shares.mjs';
 
 // A package that follows the standard, then one variation per rule.
 function fixture(work, name, { files = ['skills/'], bin = 'skills/demo/scripts/cli.js', kaal = {}, dependencies, script = 'console.log("ok");\n', packageName = 'standard-fixture' } = {}) {
@@ -26,24 +27,23 @@ function fixture(work, name, { files = ['skills/'], bin = 'skills/demo/scripts/c
   return root;
 }
 
-function standard(context, command, root, ...options) {
-  const run = command('pick', root, ...options);
-  const report = JSON.parse(run.stdout);
-  if (report.dist) context.after(() => rmSync(dirname(report.dist), { recursive: true, force: true }));
-  assert.equal(report.verdict, 'ready-to-pack', 'reporting the standard does not change the verdict');
-  return Object.fromEntries(report.standard.map(({ rule, status }) => [rule, status]));
+function standard(environment, root, ...options) {
+  const run = environment.command('verify', root, '--tool-tarball', environment.toolTarball, ...options);
+  return Object.fromEntries(resultOf(run).detail.dist.map(({ rule, status }) => [rule, status]));
 }
 
 const RULES = ['evals-kept', 'skill-holds-scripts', 'no-dist-shipped', 'kaal-declared', 'dependencies-ordinary', 'no-file-or-os-handling'];
 
-test('TC42 verifies CHG20/GAP1: a package that follows the standard passes every rule', context => {
-  const { work, command } = setup(context);
-  const result = standard(context, command, fixture(work, 'following'));
+test('TC42 verifies CHG20/GAP1: `verify` reports a package that follows the standard passes every rule', context => {
+  const environment = setup(context);
+  const { work } = environment;
+  const result = standard(environment, fixture(work, 'following'));
   for (const rule of RULES) assert.equal(result[rule], 'PASS', rule);
 });
 
 test('TC42 verifies CHG20/GAP1: each rule fails on its own violation and the others stay PASS', context => {
-  const { work, command } = setup(context);
+  const environment = setup(context);
+  const { work } = environment;
   const cases = {
     'skill-holds-scripts': fixture(work, 'bin-outside', { files: ['skills/', 'dist/'], bin: 'dist/cli.js' }),
     'no-dist-shipped': fixture(work, 'ships-dist', { files: ['skills/', 'dist/'] }),
@@ -60,7 +60,7 @@ test('TC42 verifies CHG20/GAP1: each rule fails on its own violation and the oth
   cases['evals-kept'] = evals;
   for (const [label, root] of Object.entries(cases)) {
     const rule = label.split(' ')[0];
-    const result = standard(context, command, root);
+    const result = standard(environment, root);
     assert.equal(result[rule], 'FAIL', label);
     for (const other of RULES.filter(name => name !== rule && !(rule === 'skill-holds-scripts' && name === 'no-dist-shipped'))) {
       assert.equal(result[other], 'PASS', `${other} stays PASS when only ${rule} is violated`);
@@ -69,19 +69,21 @@ test('TC42 verifies CHG20/GAP1: each rule fails on its own violation and the oth
 });
 
 test('TC42 verifies CHG20/GAP1: the HOSTS package may handle files and the operating system', context => {
-  const { work, command } = setup(context);
-  const result = standard(context, command, fixture(work, 'hosts', { script: "import { readFileSync } from 'node:fs';\nconsole.log(process.platform, typeof readFileSync);\n", packageName: '@kaihacksai/kaal-hosts' }));
+  const environment = setup(context);
+  const { work } = environment;
+  const result = standard(environment, fixture(work, 'hosts', { script: "import { readFileSync } from 'node:fs';\nconsole.log(process.platform, typeof readFileSync);\n", packageName: '@kaihacksai/kaal-hosts' }));
   assert.equal(result['no-file-or-os-handling'], 'PASS');
 });
 
 test('TC42 verifies CHG20/GAP1: the GUIDES verdict comes from the report handed in, and is UNKNOWN without usable evidence', context => {
-  const { work, command } = setup(context);
+  const environment = setup(context);
+  const { work } = environment;
   const root = fixture(work, 'guides');
-  assert.equal(standard(context, command, root).guides, 'UNKNOWN', 'no report, no verdict');
+  assert.equal(standard(environment, root).guides, 'UNKNOWN', 'no report, no verdict');
   const results = { PASS: { execution: 'COMPLETED', outcome: 'PASS' }, FAIL: { execution: 'COMPLETED', outcome: 'FAIL' }, UNKNOWN: { execution: 'ERROR' } };
   for (const [expected, result] of Object.entries(results)) {
     const report = join(work, `guides-${expected}.json`);
     writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', ...result }));
-    assert.equal(standard(context, command, root, '--guides-report', report).guides, expected, `${JSON.stringify(result)}`);
+    assert.equal(standard(environment, root, '--guides-report', report).guides, expected, `${JSON.stringify(result)}`);
   }
 });
