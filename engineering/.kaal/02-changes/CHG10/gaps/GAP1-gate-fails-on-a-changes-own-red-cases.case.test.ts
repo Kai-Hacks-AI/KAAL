@@ -38,5 +38,8 @@ test('GAP1: a declared, executed RED is reported debt; everything else still gat
   assert.notEqual(run(report({ b: 'RED' }, {}, false), ['b']).status, 0, 'an incomplete report gates');
   assert.notEqual(run(null, ['b']).status, 0, 'a missing report gates');
   assert.notEqual(run(report({ a: 'GREEN', b: 'RED' })).status, 0, 'without a rule the gate is unchanged');
-  assert.equal(run(report({ a: 'GREEN' }), ['b']).status, 0, 'a planned Case that is GREEN or absent is fine');
+  const paid = run(report({ a: 'GREEN', b: 'GREEN' }), ['b']);
+  assert.equal(paid.status, 0, 'a planned Case observed GREEN is repayment and passes');
+  assert.match(paid.stdout + paid.stderr, /repaid/i, 'the repayment is shown');
+  assert.notEqual(run(report({ a: 'GREEN' }), ['b']).status, 0, 'a planned Case absent from the report is UNKNOWN and gates');
 });
