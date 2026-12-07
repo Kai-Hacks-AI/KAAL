@@ -1,0 +1,46 @@
+{
+  "schema": "kaal-boots/rh2-cell@1",
+  "run": "261206-01",
+  "arm": "B",
+  "task": "init",
+  "rows": [
+    "REQ2",
+    "REQ9"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": ".kaal/case/CASE.md written",
+      "ok": true
+    },
+    {
+      "name": ".kaal/case/Capability.md written",
+      "ok": true
+    },
+    {
+      "name": ".kaal/case/Agent.md written",
+      "ok": true
+    },
+    {
+      "name": ".kaal/case/Skill.md written",
+      "ok": true
+    },
+    {
+      "name": ".kaal/case/Exchange.md written",
+      "ok": true
+    },
+    {
+      "name": "exactly one link to CASE.md in AGENTS.md",
+      "ok": true
+    },
+    {
+      "name": "exit status 0",
+      "ok": true
+    },
+    {
+      "name": "outcome PASS",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}
