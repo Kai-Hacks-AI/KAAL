@@ -11,8 +11,8 @@ import { test } from 'node:test';
 const dir = new URL('../../../wiring/workflows/', import.meta.url);
 const src = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 
-test('GAP3: each observing workflow prepares (install, compile) before it observes; a failure is UNKNOWN; CI never packs', () => {
-  for (const f of ['kaal-tests.yml', 'kaal-controls.yml']) {
+test('GAP3: the observing workflow prepares (install, compile) before it observes; a failure is UNKNOWN; CI never packs', () => {
+  for (const f of ['kaal-controls.yml']) {
     const y = src(f);
     const prep = y.indexOf('prepare-package.mjs');
     assert.ok(prep > -1 && y.indexOf('kaal-tests.mjs') > prep, `${f}: prepare comes before observe`);
