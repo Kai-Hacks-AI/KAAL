@@ -19,10 +19,13 @@ Two requirements (REQ13 added by amendment), no new capability and no new depend
 | [GAP14](gaps/GAP14-no-type-declarations.md) | The tarball ships JavaScript only; strict TypeScript consumers fail with TS7016. | Declarations ship beside the library and the manifest names them (REQ13). | TC416 (change), TC314 (target) |
 | [GAP15](gaps/GAP15-check-reads-files.md) | `check <result.json>` reads a file through `node:fs`. | `check` reads one result from standard input; no file, path, OS or spawn module (REQ14). | TC430 (change), TC315 (target) |
 | [GAP16](gaps/GAP16-external-eval-in-evals.md) | `evals/external.json` sits beside `evals.json`; GUIDES flags it (EVALS_LAYOUT). | The definition ships as `references/external-eval.json`; `evals/` holds only `evals.json` and `files/` (REQ15). | TC431 (change), TC316 (target) |
+| [GAP17](gaps/GAP17-self-check-interface-unstated.md) | Nothing states how a capability's self-check is invoked or what its outcomes mean. | `kaal-<x> verify self` and the outcome semantics are in the shared help and `selfCheckHelp()` (REQ16). | TC432 (change), TC317 (target) |
+| [GAP18](gaps/GAP18-failed-invocation-indistinct.md) | A consumer cannot tell a failed invocation from a reported FAIL. | `interpretRun` separates them; a failed invocation is `ERROR` (REQ17). | TC433 (change), TC318 (target) |
 
 | Block | Need | Case |
 |---|---|---|
 | [BLK1](blocks/BLK1-skill-only-build.md) | A declared build whose TypeScript lives only in the declared Skill folder yields a receipt and a built package with the compiled Skill. | TC415 |
+| [BLK2](blocks/BLK2-self-check-runner.md) | TESTS and PACKAGES answer how a deployed capability runs its self-check Cases from its folder alone. | TC434 (UNKNOWN until a supplier Case exists) |
 
 All Cases are RED today. They observe the built package through its manifest and the files it lists, and never reach another package.
 
@@ -52,3 +55,7 @@ SHARES does no file handling; that belongs to HOSTS alone, and SHARES keeps no r
 ## Amendment note (Kai: LASER without exception)
 
 `external.json` is an eval definition, not a result (arms, comparison, conformance checks, scope rules; its `record` note says results go to `20-learnings`), so it ships, but `evals/` is for agentskills.io evals only. REQ15 and GAP16 move it to `references/external-eval.json` with unchanged content. In the DO the following follow, with no loss of capability: the source file moves; the CHG3 locating helper (`evalFiles()`) and the Cases that find the definition by its `external` mark read `references/` as well; `RH2/run-spec.json` names the new path; `AGENTS.md`, RH2.md and the readiness record name it. Past run records keep the path they ran against (history is not rewritten). The Skill digest changes, so RH1 is re-recorded (TC310), already planned. TC316 (target) and TC431 (change) are RED today.
+
+## Amendment note (Kai: the self-check interface in rc.0)
+
+Kai accepted the SHARES proposal (`/mnt/project-files/shares/proposal-uniform-self-check-and-target-check.md`): SHARES owns only the common interface of `kaal-<x> verify self`, never which capabilities implement it. REQ16 states the invocation and the outcome semantics in `help` and `selfCheckHelp()`; a missing bundled dependency that is established missing is FAIL, UNKNOWN only when the fact cannot be established. REQ17 answers the CPO concern: a capability that cannot start produces no result, so the contract promises none. `interpretRun` lets a consumer tell a failed invocation (no or invalid result line, exit outside 0 to 3 or differing from the result) from a reported FAIL; a failed invocation is `ERROR`. Whether a deployed capability runs its self-check Cases itself or the consumer composes `kaal-tests` is TESTS' and PACKAGES' decision, stated as BLK2 and not guessed. A `kaal-shares verify self` command for SHARES' own Skill waits for BLK2; if it is answered in time, a further narrow amendment adds it. TC317 and TC318 (target) and TC432 and TC433 (change) are RED today; TC434 is UNKNOWN.

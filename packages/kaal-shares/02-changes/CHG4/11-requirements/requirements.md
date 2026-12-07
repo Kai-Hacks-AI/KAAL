@@ -6,3 +6,5 @@ REQ1 to REQ11 and NFR1 are unchanged.
 - [REQ13](REQ13.md) - the library ships its type declarations
 - [REQ14](REQ14.md) - SHARES does no file handling: `check` reads the result from standard input
 - [REQ15](REQ15.md) - the Skill's `evals/` holds only agentskills.io evals; the external eval definition ships in `references/`
+- [REQ16](REQ16.md) - help states the standard self-check invocation and its outcome semantics
+- [REQ17](REQ17.md) - a consumer tells a failed invocation from a reported result
