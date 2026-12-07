@@ -6,14 +6,18 @@ verifies: [14da22ee-0498-4785-a706-072c81357ad1]
 // REQ8, through the public command only. The same Case runs on every OS and decides nothing by platform: it checks the shape of what HOSTS reports, not which facts hold where.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.url));
-const host = (env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8', env: { ...process.env, ...env } }); const last = r.stdout.trim().split('\n').pop() ?? ''; try { return { status: r.status, result: JSON.parse(last) }; } catch { throw new Error(`host did not answer with a result: status ${r.status}, error ${r.error?.message ?? 'none'}, stdout ${JSON.stringify(r.stdout.slice(0, 300))}, stderr ${JSON.stringify(r.stderr.slice(0, 600))}`); } };
+// The CI step keeps only outcomes. A failed host run is also written beside the observer reports (kaal-reports/ at the repository root, when it exists), which the job uploads, so a crash on a runner names its cause.
+function keepForDiagnosis(text: string): void {
+  try { const dir = fileURLToPath(new URL('../../../kaal-reports/', import.meta.url)); if (existsSync(dir)) appendFileSync(join(dir, 'tc17-host-diagnosis.txt'), `${text}\n`); } catch { /* diagnosis is best effort */ }
+}
+const host = (env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8', env: { ...process.env, ...env } }); const last = r.stdout.trim().split('\n').pop() ?? ''; try { return { status: r.status, result: JSON.parse(last) }; } catch { const why = `host did not answer with a result: status ${r.status}, error ${r.error?.message ?? 'none'}, stdout ${JSON.stringify(r.stdout.slice(0, 300))}, stderr ${JSON.stringify(r.stderr.slice(0, 600))}`; keepForDiagnosis(why); throw new Error(why); } };
 
 test('TC17 verifies REQ8: every fact is reported as holding, not holding or unknown, with how it was established', () => {
   const { result } = host();
@@ -65,7 +69,7 @@ test('TC17 verifies REQ8: each part of special-entries agrees with trying it her
       const expected = trial === 'inconclusive' ? 'unknown' : trial;
       assert.equal(fact[part].state, expected, `${part}: HOSTS must report what trying it here shows, unknown where the trial cannot say, never the opposite of a conclusive trial`);
     }
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } catch (e) { if (!(e instanceof assert.AssertionError)) keepForDiagnosis(`the agreement trial threw: ${(e as Error).stack}`); throw e; } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('TC17 verifies REQ8: the result follows the evidence, UNKNOWN when any fact is unknown and a pass only when every fact is established', () => {
