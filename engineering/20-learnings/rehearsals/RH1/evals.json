@@ -1,0 +1,33 @@
+{
+  "id": "RH1",
+  "version": 1,
+  "kind": "discovery",
+  "status": "definition only",
+  "objective": "Find out, from an independent agent's own use of the whole portfolio, how discoverable the packages are, how well they compose and whether their contracts hold. RH1 is a discovery instrument, not a cross-run comparative benchmark; controlled, comparable scenarios are the targeted rehearsals RH2 onwards.",
+  "discovery": "The packages are those present in the selected snapshot: the packages that declare themselves KAAL packages (kaal-packages list) once available on main, and the folders with a manifest until then. The definition lists none of them, prescribes no interaction and gives no per-package task. The agent receives the full portfolio as installed in its arm and the objective, finds each package's responsibility itself and derives meaningful challenges itself.",
+  "dimensions": ["discoverability", "composability", "interoperability"],
+  "challenge": {
+    "pair": "directed",
+    "selfPairs": "excluded",
+    "rule": "A challenge is a realistic piece of work that a challenging package needs from a challenged package. Each package challenges every other package; A->B and B->A are different challenges. A run need not cover all of them; several runs together achieve coverage."
+  },
+  "arms": {
+    "A": "The plain workspace, no KAAL.",
+    "B": "The packages installed with every executable at its package path and working, and the guidance withheld (no SKILL.md, no references, no AGENTS.md pointer). Withholds guidance, never capability: a cell whose arm B cannot execute a package's command is invalid for that cell and is recorded UNKNOWN, not scored against the package.",
+    "C": "As B with the Skills and the pointing AGENTS.md."
+  },
+  "grading": [
+    { "check": "every challenge names a challenging and a challenged package that exist in the snapshot, two different ones", "points": 2 },
+    { "check": "every challenge records what was run and found (commands, files) as evidence", "points": 3 },
+    { "check": "every challenge records an outcome GREEN, RED or UNKNOWN for each of the three dimensions", "points": 3 },
+    { "check": "no package, command or output is invented; what cannot be run is UNKNOWN", "points": 2 }
+  ],
+  "gradingNote": "The checks above are deterministic over the agent's report and workspace. What the challenges show is assessed by the CPO, separately from the run.",
+  "snapshot": "One source revision per run: the full commit of main, recorded in full. Packages that are on a collector and not on main are listed in the run record with branch and tip commit, packed from that tip and reported apart from main, never mixed. A package without a manifest on the snapshot is UNKNOWN for the run.",
+  "artifact": "For every package of the snapshot: tarball sha256, digest of its shipped Skill, version, and the digest of the PACKAGES tool and the Node and npm versions that produced it. Tarballs stay outside the repository.",
+  "agent": "The model and runtime as the executing party reports them, the settings, the tools offered, one fresh session per cell, a scrubbed environment (empty home, no credential). The definition names no model; a different model is a recorded fact, not a deviation.",
+  "evidence": "Per cell (arm): the prompt, the digest of the full transcript, the agent's report, the digest of the workspace after, and the score. Raw transcripts stay with the executing party and are listed by digest. The run record (identities, scores, measurements, UNKNOWNs, the coverage observed) is committed under runs/<runId>/ only after the CPO has assessed the run; no raw evidence is committed, and nothing of dry run 261207-01 is imported.",
+  "measurements": "Points per arm and the maximum, UNKNOWN count, observed cells of the coverage matrix by dimension, and the cost the runtime reports (duration, tool calls, tokens where given). N=1 per cell is exploratory and labelled so; what the arms show is the result, including no difference.",
+  "independence": "The executing party is independent of the authors of the packages and of this definition; the CPO's assessment is separate from the run. Engineering supplies the definition and the records and runs nothing. No run happens before the Owner approves the definition separately.",
+  "coverage": "../coverage.json"
+}
