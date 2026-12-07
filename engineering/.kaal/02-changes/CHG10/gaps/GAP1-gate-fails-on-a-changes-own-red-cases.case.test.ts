@@ -49,9 +49,11 @@ test('GAP1: Engineering composes one check debt per open Change and one for the 
   assert.equal(r.status, 0);
 });
 
-test('GAP1: the worst exit code of CONTROLS is returned, findings unchanged', () => {
+test('GAP1: the verdict follows CONTROLS' semantics (an established FAIL is never masked), findings unchanged', () => {
   assert.equal(run({ 'case-CHG1': 1 }).r.status, 1);
-  assert.equal(run({ 'case-CHG1': 1, 'case-CHG2': 2 }).r.status, 2, 'UNKNOWN outranks FAIL');
-  assert.equal(run({ rest: 3 }).r.status, 3, 'ERROR outranks everything');
+  assert.equal(run({ 'case-CHG1': 1, 'case-CHG2': 2 }).r.status, 1, 'an established FAIL is not masked by an unrelated UNKNOWN');
+  assert.equal(run({ 'case-CHG1': 1, rest: 3 }).r.status, 1, 'an established FAIL is not masked by an ERROR of another call');
+  assert.equal(run({ 'case-CHG1': 2, rest: 3 }).r.status, 3, 'without a FAIL, ERROR is reported before UNKNOWN');
+  assert.equal(run({ 'case-CHG1': 2 }).r.status, 2, 'UNKNOWN is never a pass');
   assert.match(run({ 'case-CHG1': 1 }).r.stdout, /kaal-shares\/result@1/, 'CONTROLS\' result is shown, not rewritten');
 });
