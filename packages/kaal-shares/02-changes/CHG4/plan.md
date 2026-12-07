@@ -17,6 +17,7 @@ Two requirements (REQ13 added by amendment), no new capability and no new depend
 |---|---|---|---|
 | [GAP13](gaps/GAP13-executables-in-the-skill.md) | `bin` is `dist/cli.js`, `exports` is `./dist/index.js`, `files` lists `dist/`; the Skill carries guidance only. | Command and library live in the Skill (REQ12). | TC414 (change), TC313 (target) |
 | [GAP14](gaps/GAP14-no-type-declarations.md) | The tarball ships JavaScript only; strict TypeScript consumers fail with TS7016. | Declarations ship beside the library and the manifest names them (REQ13). | TC416 (change), TC314 (target) |
+| [GAP15](gaps/GAP15-check-reads-files.md) | `check <result.json>` reads a file through `node:fs`. | `check` reads one result from standard input; no file, path, OS or spawn module (REQ14). | TC430 (change), TC315 (target) |
 
 | Block | Need | Case |
 |---|---|---|
@@ -42,3 +43,7 @@ PACKAGES' declared build compiles the whole project first and refuses a build wi
 ## Amendment note (CPO on #4255)
 
 The Skill must be portable on its own, not only as part of the package with its root manifest. REQ12 and TC313 now copy the Skill folder alone, with no root `package.json`, and run it. How the Skill carries what its compiled JavaScript needs (for example module type) is the DO's choice and stays inside the Skill folder.
+
+## Amendment note (Kai: no file handling outside HOSTS)
+
+SHARES does no file handling; that belongs to HOSTS alone, and SHARES keeps no runtime dependency on HOSTS. REQ14 and GAP15 make `kaal-shares check` read one result from standard input, so the command imports no `node:fs`. The library was already pure. A consumer that needs a file reads it (through HOSTS) and passes the text in. This supersedes the input form of REQ4 (`check <result.json>`): in the DO, REQ4's text, the CHG1 Case that calls `check` with a file, the help text, `SKILL.md` and the evals follow to the standard-input form. Per the Owner there is no backwards-compatibility burden. TC315 (target) and TC430 (change) are RED today.
