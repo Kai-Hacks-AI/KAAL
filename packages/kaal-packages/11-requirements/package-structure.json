@@ -1,0 +1,124 @@
+{
+  "owner": "kaal-packages",
+  "root": [
+    {
+      "name": "AGENTS.md",
+      "required": true
+    },
+    {
+      "name": "README.md",
+      "required": true
+    },
+    {
+      "name": "package.json",
+      "required": true
+    },
+    {
+      "name": "LICENSE",
+      "required": true
+    },
+    {
+      "name": "CLAUDE.md"
+    },
+    {
+      "name": "package-lock.json"
+    },
+    {
+      "name": "tsconfig.json"
+    },
+    {
+      "name": ".gitignore"
+    },
+    {
+      "name": "*.kaal.json"
+    }
+  ],
+  "folders": [
+    {
+      "name": "00-strategy"
+    },
+    {
+      "name": "01-backlog"
+    },
+    {
+      "name": "02-changes"
+    },
+    {
+      "name": "10-intent",
+      "required": true
+    },
+    {
+      "name": "11-requirements",
+      "required": true
+    },
+    {
+      "name": "12-architecture",
+      "required": true
+    },
+    {
+      "name": "13-source",
+      "required": true,
+      "closed": true,
+      "children": [
+        "skills",
+        "scripts",
+        "libs",
+        "unit-tests",
+        "workflows",
+        "review-items"
+      ]
+    },
+    {
+      "name": "14-operations",
+      "required": true,
+      "closed": true,
+      "children": [
+        "controls",
+        "runs",
+        "review-items"
+      ]
+    },
+    {
+      "name": "15-defects"
+    },
+    {
+      "name": "20-learnings",
+      "closed": true,
+      "children": [
+        "retros",
+        "research",
+        "rehearsals",
+        "reviews"
+      ]
+    },
+    {
+      "name": "dist",
+      "generated": true
+    },
+    {
+      "name": "node_modules",
+      "generated": true
+    },
+    {
+      "name": "vendor",
+      "transitional": "bundled dependencies until the supplier is published"
+    }
+  ],
+  "anywhere": [
+    "*.test.mjs",
+    "*.test.ts",
+    "*.case.test.mjs",
+    "*.case.test.ts"
+  ],
+  "manifest": [
+    "name",
+    "license",
+    "files",
+    "kaal"
+  ],
+  "exemptions": {
+    "no-file-or-os-handling": [
+      "@kaihacksai/kaal-hosts"
+    ]
+  }
+}
