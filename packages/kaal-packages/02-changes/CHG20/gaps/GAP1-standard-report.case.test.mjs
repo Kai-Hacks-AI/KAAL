@@ -74,13 +74,14 @@ test('TC42 verifies CHG20/GAP1: the HOSTS package may handle files and the opera
   assert.equal(result['no-file-or-os-handling'], 'PASS');
 });
 
-test('TC42 verifies CHG20/GAP1: the LASER verdict comes from the GUIDES report, and is UNKNOWN without one', context => {
+test('TC42 verifies CHG20/GAP1: the GUIDES verdict comes from the report handed in, and is UNKNOWN without usable evidence', context => {
   const { work, command } = setup(context);
-  const root = fixture(work, 'laser');
-  assert.equal(standard(context, command, root).laser, 'UNKNOWN', 'no report, no verdict');
-  for (const outcome of ['PASS', 'FAIL', 'UNKNOWN']) {
-    const report = join(work, `laser-${outcome}.json`);
-    writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', outcome }));
-    assert.equal(standard(context, command, root, '--laser-report', report).laser, outcome);
+  const root = fixture(work, 'guides');
+  assert.equal(standard(context, command, root).guides, 'UNKNOWN', 'no report, no verdict');
+  const results = { PASS: { execution: 'COMPLETED', outcome: 'PASS' }, FAIL: { execution: 'COMPLETED', outcome: 'FAIL' }, UNKNOWN: { execution: 'ERROR' } };
+  for (const [expected, result] of Object.entries(results)) {
+    const report = join(work, `guides-${expected}.json`);
+    writeFileSync(report, JSON.stringify({ schema: 'kaal-shares/result@1', tool: 'kaal-guides', kind: 'deterministic', ...result }));
+    assert.equal(standard(context, command, root, '--guides-report', report).guides, expected, `${JSON.stringify(result)}`);
   }
 });

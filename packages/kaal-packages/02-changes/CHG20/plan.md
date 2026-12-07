@@ -8,14 +8,14 @@ Kai (12-07): all four packages (SHARES, HOSTS, BOOTS, PACKAGES) follow one packa
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-standard-report.md) | Pick does not report the package standard. | The Pick report lists `standard`, one PASS or FAIL per rule: `skill-holds-scripts`, `no-dist-shipped`, `kaal-declared`, `dependencies-ordinary`, `no-file-or-os-handling`, `evals-kept`, and `laser`, which is the GUIDES verdict handed in as a SHARES result (UNKNOWN without one). The verdict does not change. |
+| [GAP1](gaps/GAP1-standard-report.md) | Pick does not report the package standard. | The Pick report lists `standard`, one PASS or FAIL per rule: `skill-holds-scripts`, `no-dist-shipped`, `kaal-declared`, `dependencies-ordinary`, `no-file-or-os-handling`, `evals-kept`, and `guides`, which is the GUIDES verdict handed in as a SHARES result (UNKNOWN without usable evidence). The verdict does not change. |
 | [GAP2](gaps/GAP2-missing-install-unknown.md) | A declared bundled dependency that is not installed reads `needs-fix`. | It reads `unknown` (exit 2) and is named. An established fault still wins with `needs-fix`. |
 
 The change Cases [TC42](gaps/GAP1-standard-report.case.test.mjs) and [TC43](gaps/GAP2-missing-install-unknown.case.test.mjs) test the delta on small fixtures, one violation per rule. They are executable and RED until the DO. REQ18 and REQ19 are new and have no target Case yet: the DO promotes one, `T15`, for REQ18 and one for REQ19.
 
 ## How PACKAGES and GUIDES play together (Kai 12-07)
 
-GUIDES owns the LASER convention, on top of agentskills.io, adding the KAAL rules (`SKILL.md`, the optional `libs/`, `assets/`, `scripts/`, `evals/`, `references/`, the guidance files). PACKAGES does Pick, Pack, Ship and Confirm on top, and owns the package tests. So the Cases here cover packaging only and restate no LASER rule. The one link is a data link: `kaal-guides verify` produces a SHARES result, the consumer hands it to Pick with `--laser-report <file>`, and Pick reports it as the rule `laser`. PACKAGES never imports GUIDES and never verifies a GUIDES target. A standard file that declares paths once is a possible later gap, built on LASER as GUIDES defines it, and is not in this Change.
+GUIDES owns the LASER convention, on top of agentskills.io, adding the KAAL rules (`SKILL.md`, the optional `libs/`, `assets/`, `scripts/`, `evals/`, `references/`, the guidance files). PACKAGES does Pick, Pack, Ship and Confirm on top, and owns the package tests. So the Cases here cover packaging only and restate no LASER rule. The one link is a data link: a GUIDES `verify` result (a SHARES result, `kaal-shares/result@1`) is handed to Pick with `--guides-report <file>`, and Pick reports it as the rule `guides`, UNKNOWN when no report is given or the result is an ERROR execution. Today `kaal-guides verify` checks only the agentskills format of a Skill directory and does not take a package or check the LASER rules; a `verify <package>` that reports LASER is a GUIDES Change of its own, and this PLAN does not call the report a LASER verdict until it exists. PACKAGES never imports GUIDES and never verifies a GUIDES target. A standard file that declares paths once is a possible later gap, built on LASER as GUIDES defines it, and is not in this Change.
 
 ## The overarching plan
 
