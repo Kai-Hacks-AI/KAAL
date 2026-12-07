@@ -2,7 +2,7 @@
 
 ## Why
 
-Two real Defects, BUG1 (cross-spawn, draft PR #4145) and BUG2 (minimatch, draft PR #4144), exist as plain files in `engineering/.kaal/15-defects/` in an interim format. They show what a Defect needs: a record with id and guid, a known-red list, declared elements that may name Cases and root files, and a Case that verifies the Defect guid. The hotfix lane (`hotfixing`) needs to know what may enter it, and that knowledge must not live in a ruleset or in Engineering alone ("works for any customer: package"). It mirrors publishing: PACKAGES owns the concept of a release tag and Engineering holds the ruleset specifics. Here DETECTS owns the Defect and hotfix concept; Engineering holds the specifics of the `00 - hotfixing` ruleset.
+Two real Defects, BUG1 (cross-spawn, draft PR #4145) and BUG2 (minimatch, draft PR #4144), exist as plain files in `engineering/.kaal/15-defects/` in an interim format. They show what a Defect needs: a record with id and guid, a known-red list, declared elements that may name Cases and root files, and a Case that verifies the Defect guid. A consumer that corrects a Defect needs to know what the Defect's scope is and what counts as evidence that it exists and is resolved, and that knowledge must not live in a ruleset or in Engineering alone ("works for any customer: package"). DETECTS owns the Defect declaration, scope and evidence; CHANGES owns emergency Change mechanics; the consumer owns its own policy and wiring.
 
 ## What
 
