@@ -4,6 +4,9 @@ guid: 0871dcf2-05a9-4041-b5d8-6b64432f4d41
 verifies: [cc67735a-e066-4189-bc93-f1d514364c86]
 ---*/
 import assert from 'node:assert/strict';
+import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { run, lastResult, conformance, validatorAvailable } from './fixtures/command.mjs';
 import { copyOf, laserSkill, validEvals } from './fixtures/laser-skills.mjs';
@@ -66,4 +69,28 @@ test('REQ4: the same Skill verifies identically wherever it sits', (context) => 
   const b = lastResult(run(['verify', 'skill', copyOf(bad)]).stdout);
   assert.equal(a?.outcome, 'FAIL');
   assert.deepEqual(b, a, 'a broken Skill fails the same way in another place');
+});
+
+test('REQ4: containment is real, a symlink or an outside path cannot pass for a file inside the Skill', (context) => {
+  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  const outside = mkdtempSync(join(tmpdir(), 'guides-outside-'));
+  writeFileSync(join(outside, 'secret.md'), '# outside\n');
+  const evalsNaming = (file) => JSON.stringify({ skill_name: 'demo', evals: [{ id: 1, prompt: 'Do the thing.', files: [file] }] });
+  const outsideLinked = (dir, path, target) => { symlinkSync(target, join(dir, path)); return dir; };
+  const broken = [
+    ['LINK_ESCAPES', outsideLinked(laserSkill({}, LINK('leak.md')), 'leak.md', join(outside, 'secret.md'))],
+    ['LINK_ESCAPES', outsideLinked(laserSkill({}, LINK('refs/secret.md')), 'refs', outside)],
+    ['EVAL_FILE_MISSING', outsideLinked(laserSkill({ 'evals/evals.json': evalsNaming('evals/files/in.txt') }), 'evals/files', outside)],
+    ['EVAL_FILE_MISSING', laserSkill({ 'evals/evals.json': evalsNaming(join(outside, 'secret.md')) })],
+    ['EVAL_FILE_MISSING', laserSkill({ 'evals/evals.json': evalsNaming('../../../../../../../../../../../../' + join(outside, 'secret.md')) })],
+  ];
+  for (const [code, dir] of broken) {
+    const r = run(['verify', 'skill', dir]);
+    assert.equal(lastResult(r.stdout)?.outcome, 'FAIL', code + ' ' + dir);
+    assert.ok(codes(r).includes(code), code + ' in ' + JSON.stringify(codes(r)));
+  }
+  // A link inside the Skill that stays inside is not a finding.
+  const inside = laserSkill({ 'references/g.md': '# g\n' }, LINK('alias.md'));
+  symlinkSync('references/g.md', join(inside, 'alias.md'));
+  assert.equal(lastResult(run(['verify', 'skill', inside]).stdout)?.outcome, 'PASS');
 });

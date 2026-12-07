@@ -7,9 +7,9 @@
 | The agentskills.io format holds (upstream validator) | `NOT_CONFORMING` |
 | `evals/` holds only `evals.json` and `files/`: eval definitions ship with the Skill when it has them, results never do | `EVALS_LAYOUT` |
 | `evals/evals.json` is JSON with a non-empty `evals` array, each with a `prompt` | `EVALS_INVALID` |
-| Every file an eval names exists | `EVAL_FILE_MISSING` |
+| Every file an eval names exists inside the Skill folder, symlinks resolved | `EVAL_FILE_MISSING` |
 | Relative links in `SKILL.md` exist | `LINK_BROKEN` |
-| Relative links stay inside the Skill folder | `LINK_ESCAPES` |
+| Relative links stay inside the Skill folder, symlinks resolved | `LINK_ESCAPES` |
 
 Only `SKILL.md` is required. No other folder is required or forbidden. A location that does not exist is an ERROR, never PASS.
 

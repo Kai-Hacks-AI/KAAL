@@ -3,7 +3,7 @@
 // error is an execution failure. Run by `kaal-guides verify skill <location>`; also runnable with `node --test`.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 
@@ -12,6 +12,17 @@ if (!location) throw new Error('KAAL_SKILL_LOCATION is not set');
 const root = resolve(location);
 const isDir = (path) => statSync(path, { throwIfNoEntry: false })?.isDirectory() === true;
 if (!isDir(root)) throw new Error(`skill location does not exist: ${root}`);
+
+// Real containment: the target, with every symlink resolved, lies inside the Skill folder (also resolved).
+// A path that does not exist resolves through its nearest existing parent, so a missing target is judged by where it would land.
+const realRoot = realpathSync(root);
+const resolveReal = (path) => {
+  try { return realpathSync(path); } catch {
+    const parent = resolve(path, '..');
+    return parent === path ? path : resolve(resolveReal(parent), relative(parent, path));
+  }
+};
+const inside = (path) => { const rel = relative(realRoot, resolveReal(path)); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
 
 const evalsDir = resolve(root, 'evals');
 const readEvals = () => {
@@ -26,7 +37,7 @@ const links = () => [...skillBody().matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*"
   .map((m) => ({ raw: m[1], target: m[1].split('#')[0].split('?')[0] }))
   .filter(({ target }) => target && !/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith('//'))
   .map((l) => ({ ...l, path: resolve(root, l.target) }))
-  .map((l) => ({ ...l, escapes: isAbsolute(l.target) || relative(root, l.path).startsWith('..') }));
+  .map((l) => ({ ...l, escapes: !inside(l.path) }));
 
 test('NOT_CONFORMING', () => {
   const run = spawnSync('agentskills', ['validate', root], { encoding: 'utf8' });
@@ -52,7 +63,7 @@ test('EVALS_INVALID', () => {
 test('EVAL_FILE_MISSING', () => {
   const { json } = isDir(evalsDir) ? readEvals() : {};
   const list = Array.isArray(json?.evals) ? json.evals : [];
-  const missing = list.flatMap((e) => (Array.isArray(e?.files) ? e.files : []).filter((file) => typeof file !== 'string' || !existsSync(resolve(root, file))));
+  const missing = list.flatMap((e) => (Array.isArray(e?.files) ? e.files : []).filter((file) => typeof file !== 'string' || !inside(resolve(root, file)) || !existsSync(resolve(root, file))));
   assert.ok(missing.length === 0, 'evals name files that do not exist: ' + missing.join(', '));
 });
 
