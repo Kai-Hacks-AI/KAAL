@@ -6,7 +6,7 @@ Kai (12-07) asked for the PACKAGES testing to be optimised after measuring it. A
 
 | Cause | Measured | Remedy |
 | --- | --- | --- |
-| Every Case that calls `setup` copies the package, runs `npm ci`, `npm pack` and installs the tool itself, in its own process: 24 of the files. A file with a single Case still pays about 45 s. | 10+ files at 45 to 60 s, and the heavy files repeat it per test | Build and pack the tool once per run and hand the tarball to every Case. |
+| Every Case that calls `setup` copies the package, runs `npm ci`, `npm pack` and installs the tool itself, in its own process: 24 of the files. A file with a single Case still pays about 45 s. | 10+ files at 45 to 60 s, and the heavy files repeat it per test | Build and pack the tool once per run with the test runner's own global setup (`node --test --test-global-setup`, Node 24) and hand the tarball to every Case through the environment. |
 | `verifyTarball` starts `tar -xOf` once per selected file (backlog item 1 of the 12-07 evaluation). | The Ship and Confirm Cases (C8 G1 135 s, G2 271 s, C10 GAP1 273 s, GAP2 183 s) repeat Pick and Pack many times | Read the tarball in one pass. |
 | No Case says whether it is cheap. 12 files take under 1 s and 6 more under 10 s, yet a change must run all 33. | 1,629 s for every change | One declaration classifies each file fast or slow, and the fast set runs on its own. |
 
@@ -14,7 +14,7 @@ Kai (12-07) asked for the PACKAGES testing to be optimised after measuring it. A
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-tool-built-once.md) | Each Case file builds and packs the tool. | A prepared tool tarball (`KAAL_PACKAGES_TOOL_TARBALL`) is used as it is: no `npm ci` and no `npm pack` of the package. Without it a Case builds its own, as today. |
+| [GAP1](gaps/GAP1-tool-built-once.md) | Each Case file builds and packs the tool. | The runner's global setup (`11-requirements/suite-setup.mjs`, run once by `node --test --test-global-setup`) builds and packs the tool once, publishes the tarball as `KAAL_PACKAGES_TOOL_TARBALL` and removes it in its teardown. A Case that finds the variable uses the tarball as it is: no `npm ci`, no `npm pack` of the package. A single file run without the setup builds its own, as today. |
 | [GAP2](gaps/GAP2-tarball-read-once.md) | Pack starts `tar` once per selected file. | Pack starts `tar` a fixed small number of times, however many files the package selects, and the checks it makes (paths, sizes, integrity) stay. |
 | [GAP3](gaps/GAP3-cases-classified.md) | No Case is classified. | `11-requirements/suite.json` lists every Case file once as fast or slow, a fast file does not import the build fixture, and `npm run test:fast` runs the fast set. |
 
@@ -22,7 +22,7 @@ Change Cases: [TC51](gaps/GAP1-tool-built-once.case.test.mjs), [TC52](gaps/GAP2-
 
 ## Scope
 
-PLAN only. The DO changes the fixture (`fixtures/pick-pack.mjs`) to honour the prepared tarball, `pack.mjs` `verifyTarball` to one extraction, adds `suite.json` and the `test` scripts, and sets CI to run a prepare step once, then the Case files with the tarball in the environment, the fast set first. The DO does not change what any Case asserts. Where the slow set runs (CI, nightly, a computer) is decided by the measured times and the project's rule on long runs, not by this Change. Concurrency across files (`node --test` runs files in parallel by default) is left as the runner does it. No WIRE, publication, permission or ruleset change.
+PLAN only. The DO changes the fixture (`fixtures/pick-pack.mjs`) to honour the prepared tarball, `pack.mjs` `verifyTarball` to one extraction, adds `suite.json` and the `test` scripts, and sets CI to run `node --test --test-global-setup=11-requirements/suite-setup.mjs`, the fast set first. This is the framework's standard mechanism (verified on Node 24: the environment the setup sets reaches every file process, and the teardown runs at the end), so there is no home-made cache or prepare script. The DO does not change what any Case asserts. Where the slow set runs (CI, nightly, a computer) is decided by the measured times and the project's rule on long runs, not by this Change. Concurrency across files (`node --test` runs files in parallel by default) is left as the runner does it. No WIRE, publication, permission or ruleset change.
 
 ## Order
 

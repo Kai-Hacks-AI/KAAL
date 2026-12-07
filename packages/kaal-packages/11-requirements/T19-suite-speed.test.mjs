@@ -18,5 +18,6 @@ test('TC54 verifies REQ22: every Case file is classified, a fast Case builds not
     assert.ok(!/fixtures\/pick-pack\.mjs/.test(text), `${file} is fast and must not use the build fixture`);
   }
   const scripts = JSON.parse(readFileSync(new URL('package.json', packageRoot), 'utf8')).scripts ?? {};
+  assert.match(scripts.test ?? '', /--test-global-setup=\S*suite-setup\.mjs/, 'the whole suite builds the tool once through the runner\'s global setup');
   assert.match(scripts['test:fast'] ?? '', /node --test/, 'the fast set has its own command');
 });
