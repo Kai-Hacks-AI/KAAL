@@ -16,6 +16,10 @@ The workflow is "KAAL guides" and its job is `verify skill <target>`. `<target>`
 
 The declaration's location and shape are the open item shared with PACKAGES' proposed declaration; GUIDES uses this minimal form until that is agreed.
 
+## Wiring without paths
+
+The "KAAL guides" workflow carries no folder. A first job runs `kaal-guides list skills [--label <label>]...`, which reads the consumer's declaration and prints one `<name>@<label>` per line (its result line repeats them in `detail.targets`); those pairs feed a matrix of `verify skill <name>@<label>` jobs, and an aggregator `verify skills [--label <label>]...` gives the one check that stays stable when Skills or locations change. Selecting by label names no path: a pull-request step checks `source` and `dist`, a cron step checks the installed copies (`.kaal`, `.agents`, `.claude`), a Git hook checks what is staged. Nothing selected is UNKNOWN, never green; no declaration is an ERROR. This Change supplies the commands; wiring them is Engineering's, each WIRE needing the Owner's go.
+
 ## Two dimensions
 
 `verify` judges the folder it is given and knows nothing about `dist/` or packages. A consumer asks the same question twice: of the Skill in its source, and of the Skill assembled for distribution. Judging the package as a whole (manifest, bin, what ships) belongs to PACKAGES, which consumes this result as data (`kaal-shares/result@1`, `outcome` PASS, FAIL or UNKNOWN). GUIDES imports nothing from PACKAGES and PACKAGES imports nothing from GUIDES.
@@ -31,13 +35,14 @@ The same command runs at every station, and the answer is the same everywhere: `
 | GAP1 | evals are not checked | TC13 |
 | GAP2 | run results can sit inside `evals/` | TC14 |
 | GAP3 | links are not checked | TC15 |
+| GAP4 | no way to list or select declared Skills, no aggregate | TC17 |
 | BLK1 | CHG3 is on main | TC16 |
 
 Target Case TC12 verifies REQ4 through the public command with throwaway Skill folders (valid minimal, valid full, an unknown folder, six broken ones). All are RED today except where noted; the valid-Skill test already passes and the broken ones fail. TC16 reads a supplied Observer report and is UNKNOWN without one. The Cases that need a verdict on a real Skill read UNKNOWN where the upstream `agentskills` validator is not installed (an external prerequisite, never RED). Status: BLOCKED until BLK1 is GREEN.
 
 ## DO
 
-Add the rules to `verify` next to the upstream check, return one diagnostic per violation in the same result, and document the rules in the Skill's references (the LASER convention text). No new command, no directory whitelist, no mandatory folder. A rule declaration shared with PACKAGES (a standard file the Cases read) is open: GUIDES takes no position until PACKAGES' PLAN lands. The CI wiring of this command is Engineering's separate Change.
+Add the rules to `verify` next to the upstream check, return one diagnostic per violation in the same result, and document the rules in the Skill's references (the LASER convention text). Commands added: `verify skill`, `verify skills` and `list skills`; no directory whitelist, no mandatory folder. A rule declaration shared with PACKAGES (a standard file the Cases read) is open: GUIDES takes no position until PACKAGES' PLAN lands. The CI wiring of this command is Engineering's separate Change.
 
 ## Scope
 
