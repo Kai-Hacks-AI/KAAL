@@ -15,7 +15,13 @@ test('GAP1: one workflow named KAAL Engineering holds both checks, with the prop
   assert.ok(y, 'kaal-engineering.yml is the source of the workflow');
   assert.match(y, /^name: KAAL Engineering$/m);
   assert.match(y, /name: analyze code \(\$\{\{ matrix\.language \}\}\)/);
-  assert.match(y, /name: review dependencies$/m);
+  assert.match(y, /name: check dependencies$/m, 'one dependency job, layer two');
+  assert.match(y, /name: select dependency changes$/m, 'applicability is decided first');
+  assert.match(y, /needs: select-dependency-changes|needs: \[?select/, 'the dependency job waits for the selection');
+  assert.match(y, /if: needs\.[\w-]+\.outputs\.\w+ == 'true'/, 'not applicable means skipped, not green');
+  assert.match(y, /GITHUB_STEP_SUMMARY/, 'layer three is the job summary');
+  for (const aspect of ['Vulnerabilities', 'Licenses', 'Packages', 'OpenSSF']) assert.match(y, new RegExp(aspect), aspect + ' has its line');
+  assert.match(y, /dependency-review\.json/, 'thresholds and lists come from the one policy file');
   assert.match(y, /language: \[actions, javascript-typescript\]/);
 });
 
