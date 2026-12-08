@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { setup } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 test('TC1 verifies REQ1: two clean Picks produce identical dist contents', context => {
   const { pick } = setup(context);
