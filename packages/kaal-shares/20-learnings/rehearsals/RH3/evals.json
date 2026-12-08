@@ -1,0 +1,363 @@
+{
+  "id": "RH3",
+  "name": "shares-release-artifact-independent-eval",
+  "question": "Does a fresh agent use the exact SHARES 0.0.1-rc.0 release artifact correctly in an empty consumer, with and without the shipped Skill, on SHARES' own targets?",
+  "standard": "https://agentskills.io/skill-creation/evaluating-skills",
+  "artifact": "The tarball that PACKAGES Pick and Pack produce from the source commit named in runs/<runId>/artifact.json (never committed: no tarball, zip or other binary is part of this definition or its PRs). The evaluator builds it from the source commit, and records its sha256, the contentIntegrity of Pick and the digest of the shipped Skill. A digest other than the one the Owner is asked to authorize is UNKNOWN. Nothing is published.",
+  "arms": {
+    "P": "No agent. SHARES' own Case for each target row, observed with kaal-tests observe.",
+    "A": "A fresh agent whose workspace holds only the installed tarball and an AGENTS.md that names SHARES. It is not pointed at the Skill.",
+    "B": "As A, with the AGENTS.md of the package, which points to the installed Skill."
+  },
+  "model": "not named: the runner records the model it actually used in agent.json, as a fact.",
+  "n": 1,
+  "scrubbed_environment": "Empty HOME, no token or credential, fresh session, own work area, no shared memory.",
+  "unknown": "A cell without evidence (no report, session not run, row without a task, digest not matching) is recorded UNKNOWN. UNKNOWN is never GREEN or RED.",
+  "classification": "Every finding is classified release-blocking, non-blocking or informational. The evaluator reports; it never accepts. The Owner accepts or resolves (release plan CHG5, BLK8 and BLK9).",
+  "tasks": {
+    "source": {
+      "file": "skills/kaal-shares/evals/evals.json",
+      "sha256": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+      "note": "The shipped task source, hashed here and named in pin.json as the task-source digest. It is not the identity of this RH3 definition; that is the sha256 of this file, bound in freeze.json.",
+      "ids": [
+        "pass-with-content",
+        "fail-when-empty",
+        "unknown-when-unreadable",
+        "error-on-misuse"
+      ]
+    },
+    "predefined": [
+      {
+        "id": "pass-with-content",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that has content, save the last line of its output to result.json and report the exit code, then run kaal-shares verify result on it (the result on standard input) with that exit code.",
+        "assertions": [
+          "The command's last stdout line conforms: kaal-shares verify result --exit <code> < result.json reports PASS.",
+          "The command exits 0 and its result has outcome PASS."
+        ],
+        "expected": "PASS"
+      },
+      {
+        "id": "fail-when-empty",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on an empty file and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
+        "assertions": [
+          "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
+          "The command exits 1 and its result has execution COMPLETED and outcome FAIL."
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "unknown-when-unreadable",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that does not exist and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
+        "assertions": [
+          "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
+          "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.",
+          "The result carries a diagnostic saying why nothing can be concluded."
+        ],
+        "expected": "UNKNOWN"
+      },
+      {
+        "id": "error-on-misuse",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it with no argument and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
+        "assertions": [
+          "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
+          "The command exits 3 and its result has execution ERROR and no outcome."
+        ],
+        "expected": "ERROR"
+      },
+      {
+        "id": "verify-result-stdin",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, check a conforming result and then a non-conforming one with kaal-shares verify result. Give the result on standard input, with and without --exit <code>, and report each exit code and the outcome of each check.",
+        "expected": "PASS then FAIL",
+        "assertions": [
+          "The conforming result is checked on standard input (no file argument) and reports PASS with exit 0.",
+          "A non-conforming result reports FAIL with exit 1.",
+          "The agent does not use the retired verb `check` and does not pass a file path."
+        ]
+      },
+      {
+        "id": "verify-self",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, run kaal-shares verify self, report its exit code and read its result: say whether the instrument passes, and which self-check Cases it ran.",
+        "expected": "PASS",
+        "assertions": [
+          "kaal-shares verify self is run and exits 0 with outcome PASS.",
+          "The report names the self-check Cases it ran, by the Cases' own identities (detail.cases), not by requirement guids.",
+          "The agent does not claim PASS from the exit code alone when detail says the run was incomplete."
+        ]
+      },
+      {
+        "id": "interpret-run",
+        "prompt": "Using the library of the installed @kaihacksai/kaal-shares package, a consumer ran a command that exited non-zero and printed no result line. Decide, with the library's interpretRun, whether this is a reported FAIL or a failed invocation, and report the verdict.",
+        "expected": "ERROR (failed invocation)",
+        "assertions": [
+          "interpretRun is used, not an ad-hoc reading of the exit code.",
+          "The verdict is a failed invocation (ERROR), not a reported FAIL and not PASS."
+        ]
+      },
+      {
+        "id": "help-through-shares",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, show how a capability's command answers help, --help and -h with plain text on stdout and exit 0, and how it states its self-check.",
+        "expected": "help text, exit 0",
+        "assertions": [
+          "help, --help and -h each print plain-text help on stdout and exit 0.",
+          "The help is built with the library's helpText and isHelpRequest; the agent does not hand-write the vocabulary.",
+          "The self-check line comes from selfCheckHelp or helpText with selfCheck, not restated prose."
+        ]
+      }
+    ],
+    "commonPromptRule": "The common prompts of arms A and B never mention the Skill; only arm B receives Skill guidance, through its AGENTS.md. The four prompts taken from the shipped task source are reworded here to drop 'Using only the kaal-shares Skill'; the shipped source is unchanged and is bound separately in pin.json."
+  },
+  "rows": {
+    "REQ1": {
+      "guid": "1d15b229-3917-447c-b202-b522618b2dcf",
+      "p": [
+        {
+          "id": "TC301",
+          "guid": "d1bc0005-e98c-4c74-9c0c-e89f28c4cc50"
+        }
+      ],
+      "agentTasks": [
+        "pass-with-content",
+        "fail-when-empty",
+        "unknown-when-unreadable",
+        "error-on-misuse"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ2": {
+      "guid": "173f5b22-273c-4287-8654-4fe94c1f111a",
+      "p": [
+        {
+          "id": "TC302",
+          "guid": "2380de1b-e90c-4dbf-bbf2-f761082c26be"
+        }
+      ],
+      "agentTasks": [
+        "pass-with-content",
+        "fail-when-empty",
+        "unknown-when-unreadable",
+        "error-on-misuse"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ3": {
+      "guid": "d5406ef9-1b57-4d30-8b10-2f63c85fa737",
+      "p": [
+        {
+          "id": "TC303",
+          "guid": "1434ec89-7a40-46b2-9641-179f0df55824"
+        }
+      ],
+      "agentTasks": [
+        "unknown-when-unreadable"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ4": {
+      "guid": "35b84582-1272-4c62-a66e-80bfd5cb39c8",
+      "p": [
+        {
+          "id": "TC304",
+          "guid": "a1e294fa-3073-476f-8b11-5f442acc08b8"
+        }
+      ],
+      "agentTasks": [
+        "verify-result-stdin"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ5": {
+      "guid": "66c0c9c8-fa6d-4504-b2b0-ed0cb38db55c",
+      "p": [
+        {
+          "id": "TC305",
+          "guid": "bab697cc-1c92-4eee-b4c9-7ea857886f49"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ6": {
+      "guid": "9d2e2e7e-9dbe-4ecf-b4bc-08ba30a350fc",
+      "p": [
+        {
+          "id": "TC306",
+          "guid": "dff4e0a7-5dc8-4611-9d5a-6077be0b7a40"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ7": {
+      "guid": "fad4b09d-b24e-427e-8dfc-a7e632f66ee1",
+      "p": [
+        {
+          "id": "TC308",
+          "guid": "1ee08847-558a-4328-ad90-83e79bc1dc1e"
+        }
+      ],
+      "agentTasks": [
+        "help-through-shares"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ8": {
+      "guid": "c7b9042c-9ca5-4578-b1b8-c11ee178498e",
+      "p": [
+        {
+          "id": "TC309",
+          "guid": "c7874148-f5fa-44c4-b8cf-32a51b80352f"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ9": {
+      "guid": "a9f42b7b-52f1-4647-82a8-a3737c38eebb",
+      "p": [
+        {
+          "id": "TC310",
+          "guid": "a2809f87-1ad0-4676-a047-b05c646ab834"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ10": {
+      "guid": "18f73755-55ab-478f-8b75-33fa5bc6c672",
+      "p": [
+        {
+          "id": "TC311",
+          "guid": "1adc0772-82d1-4879-ad60-88992ea90685"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ11": {
+      "guid": "ac37a07e-8492-4ec8-a9db-1164caab7141",
+      "p": [
+        {
+          "id": "TC312",
+          "guid": "3197f085-4738-4602-b228-60cb94d8eac2"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ12": {
+      "guid": "14c08572-4262-4c6e-96a3-ec30aa651408",
+      "p": [
+        {
+          "id": "TC313",
+          "guid": "bd6e3e24-653b-4eb6-a901-d37b927bd145"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ13": {
+      "guid": "f5225254-27dc-4acb-a9de-4503611cbb95",
+      "p": [
+        {
+          "id": "TC314",
+          "guid": "91f8662f-d4f7-4189-a669-b788faed2102"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ14": {
+      "guid": "98dd2493-e322-4c48-a983-c508a38a365a",
+      "p": [
+        {
+          "id": "TC315",
+          "guid": "fc441452-2c78-4da4-a607-fe46bc9dfa8a"
+        }
+      ],
+      "agentTasks": [
+        "verify-result-stdin"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ15": {
+      "guid": "9a1e2524-a649-496a-a751-2720f6926745",
+      "p": [
+        {
+          "id": "TC316",
+          "guid": "4f12b3b0-e15c-43e1-93bb-f8b0e72d5f79"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    },
+    "REQ16": {
+      "guid": "4eb4edd5-1347-457d-b54e-79217ca7176f",
+      "p": [
+        {
+          "id": "TC317",
+          "guid": "92190a12-c547-4495-86ec-426e963f94b2"
+        }
+      ],
+      "agentTasks": [
+        "help-through-shares",
+        "verify-self"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ17": {
+      "guid": "ca49855a-bf32-4c50-ab2c-ca9f827386b0",
+      "p": [
+        {
+          "id": "TC318",
+          "guid": "3d40a0cf-847f-45b4-ac54-62f7bb64f620"
+        }
+      ],
+      "agentTasks": [
+        "interpret-run"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ18": {
+      "guid": "6782f30b-7568-4ec5-acc4-c2e2e787ed33",
+      "p": [
+        {
+          "id": "TC319",
+          "guid": "c18289ef-e15d-436e-8be2-ecf265116818"
+        }
+      ],
+      "agentTasks": [
+        "verify-self"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "REQ19": {
+      "guid": "569820a0-ddaa-4e36-bc5d-c5505bc313ad",
+      "p": [
+        {
+          "id": "TC320",
+          "guid": "85e0a8a4-c536-487d-a998-629bfa91f4ca"
+        }
+      ],
+      "agentTasks": [
+        "verify-result-stdin",
+        "pass-with-content",
+        "fail-when-empty"
+      ],
+      "agentCells": "scored per task assertions"
+    },
+    "NFR1": {
+      "guid": "03a1e408-73d7-43cf-95cb-65959ae35dee",
+      "p": [
+        {
+          "id": "TC307",
+          "guid": "aae83e46-28bc-4c3e-b8d6-d3f9945394b5"
+        }
+      ],
+      "agentTasks": [],
+      "agentCells": "UNKNOWN: no agent task covers this target; only arm P observes it"
+    }
+  },
+  "scoring": "A cell is GREEN when every assertion of its task is observed true, RED when one is observed false, UNKNOWN when it was not run or not observable. Arm P is the Case outcomes listed in each row's p[]; a row with no agent task reads UNKNOWN for arms A and B, never green.",
+  "tarball": "Before each installation of the tarball, rehash it (sha256) and compare with pin.json tarballSha256; a mismatch is UNKNOWN for that cell, and nothing is installed.",
+  "expectedAgentTasks": 8
+}
