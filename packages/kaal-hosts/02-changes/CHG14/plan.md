@@ -2,6 +2,15 @@
 id: CHG14
 guid: 6189855c-dad1-4287-b03b-ba4c99ac93dc
 ---
+# INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
+debt:
+  - guid: 4f3ba55b-0448-4766-a9eb-674c5589d774
+    kind: planned
+    reason: GAP1 - HOSTS has no lock file, compiler or build script; RED until the CHG14 DO
+  - guid: 1e0f07bc-e2f8-48e2-9628-c600e9cff918
+    kind: planned
+    reason: GAP2 - HOSTS has no test script; RED until the CHG14 DO
+---
 
 # PLAN - HOSTS builds itself and tests itself
 
