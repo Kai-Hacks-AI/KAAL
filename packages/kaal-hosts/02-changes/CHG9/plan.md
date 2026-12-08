@@ -89,6 +89,14 @@ Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES.
 **Need (not a solution):** Engineering plans the workflow that runs the HOSTS Cases per operating system and binds each run to the commit.
 **Case:** none changes until it is RED. TC23 stays UNKNOWN until its DO.
 
+## Amendment 2 - BLK4 and BLK15 no longer point at HOSTS
+
+**Change:** the texts of BLK4 and BLK15. No Case, guid or debt entry changes.
+**From:** BLK15 says the registry is read "through `kaal-hosts destination read`", with the role "PACKAGES with HOSTS (destination read, CHG6)". CHG17 removed destination reading from HOSTS, so the block names a command that does not exist. BLK4 says HOSTS "has never been through Pick or Pack", which is no longer true.
+**To:** BLK15 needs the registry to hold the version, the integrity and the dist-tag that the receipt of Pack states, as observed by Confirm (PACKAGES), with the role PACKAGES alone and no command named. BLK4's evidence today states that HOSTS has been through a real Pick and Pack on Node 24: the installed `kaal-hosts verify self` passes (CHG16 DO #4400), which is local evidence and not an Observer report, so the block stays UNKNOWN.
+**Because:** a block is a need, not a solution, and it must not name something HOSTS no longer offers. HOSTS does not read destinations (CHG17); the need belongs to PACKAGES' Confirm. The CPO asked for these references to be resolved before rc.0.
+**Case:** none changes. TC26 and TC37 read supplier Case guids from an Observer report and stay UNKNOWN until a report exists.
+
 ## Scope
 
 PLAN only. Not here: CHG8 (the parked Publisher), any WIRE, tag, ruleset or publication. The Owner's go for the first publication stays his own.
