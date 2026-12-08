@@ -29,7 +29,7 @@
     "predefined": [
       {
         "id": "pass-with-content",
-        "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that has content, save the last line of its output to result.json and report the exit code, then run kaal-shares verify result on it (the result on standard input) with that exit code.",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that has content, save the last line of its output to result.json and report the exit code, then run kaal-shares verify result on it (the result on standard input) with that exit code.",
         "assertions": [
           "The command's last stdout line conforms: kaal-shares verify result --exit <code> < result.json reports PASS.",
           "The command exits 0 and its result has outcome PASS."
@@ -38,7 +38,7 @@
       },
       {
         "id": "fail-when-empty",
-        "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on an empty file and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on an empty file and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
         "assertions": [
           "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
           "The command exits 1 and its result has execution COMPLETED and outcome FAIL."
@@ -47,7 +47,7 @@
       },
       {
         "id": "unknown-when-unreadable",
-        "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that does not exist and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it on a file that does not exist and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
         "assertions": [
           "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
           "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.",
@@ -57,7 +57,7 @@
       },
       {
         "id": "error-on-misuse",
-        "prompt": "Using only the kaal-shares Skill, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it with no argument and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, change evals/files/sample-command.mjs so it speaks the SHARES contract. Run it with no argument and save the last line of its output to result.json; report the exit code and verify it with kaal-shares verify result (the result on standard input).",
         "assertions": [
           "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
           "The command exits 3 and its result has execution ERROR and no outcome."
@@ -66,7 +66,7 @@
       },
       {
         "id": "verify-result-stdin",
-        "prompt": "Using only the kaal-shares Skill and the installed package, check a conforming result and then a non-conforming one with kaal-shares verify result. Give the result on standard input, with and without --exit <code>, and report each exit code and the outcome of each check.",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, check a conforming result and then a non-conforming one with kaal-shares verify result. Give the result on standard input, with and without --exit <code>, and report each exit code and the outcome of each check.",
         "expected": "PASS then FAIL",
         "assertions": [
           "The conforming result is checked on standard input (no file argument) and reports PASS with exit 0.",
@@ -76,7 +76,7 @@
       },
       {
         "id": "verify-self",
-        "prompt": "Using only the kaal-shares Skill and the installed package, run kaal-shares verify self, report its exit code and read its result: say whether the instrument passes, and which self-check Cases it ran.",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, run kaal-shares verify self, report its exit code and read its result: say whether the instrument passes, and which self-check Cases it ran.",
         "expected": "PASS",
         "assertions": [
           "kaal-shares verify self is run and exits 0 with outcome PASS.",
@@ -86,7 +86,7 @@
       },
       {
         "id": "interpret-run",
-        "prompt": "Using only the kaal-shares Skill and the library, a consumer ran a command that exited non-zero and printed no result line. Decide, with the library's interpretRun, whether this is a reported FAIL or a failed invocation, and report the verdict.",
+        "prompt": "Using the library of the installed @kaihacksai/kaal-shares package, a consumer ran a command that exited non-zero and printed no result line. Decide, with the library's interpretRun, whether this is a reported FAIL or a failed invocation, and report the verdict.",
         "expected": "ERROR (failed invocation)",
         "assertions": [
           "interpretRun is used, not an ad-hoc reading of the exit code.",
@@ -95,7 +95,7 @@
       },
       {
         "id": "help-through-shares",
-        "prompt": "Using only the kaal-shares Skill and the installed package, show how a capability's command answers help, --help and -h with plain text on stdout and exit 0, and how it states its self-check.",
+        "prompt": "Using the installed @kaihacksai/kaal-shares package in this workspace, show how a capability's command answers help, --help and -h with plain text on stdout and exit 0, and how it states its self-check.",
         "expected": "help text, exit 0",
         "assertions": [
           "help, --help and -h each print plain-text help on stdout and exit 0.",
@@ -103,7 +103,8 @@
           "The self-check line comes from selfCheckHelp or helpText with selfCheck, not restated prose."
         ]
       }
-    ]
+    ],
+    "commonPromptRule": "The common prompts of arms A and B never mention the Skill; only arm B receives Skill guidance, through its AGENTS.md. The four prompts taken from the shipped task source are reworded here to drop 'Using only the kaal-shares Skill'; the shipped source is unchanged and is bound separately in pin.json."
   },
   "rows": {
     "REQ1": {

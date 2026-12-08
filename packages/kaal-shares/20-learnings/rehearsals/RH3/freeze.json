@@ -1,7 +1,7 @@
 {
   "purpose": "The definition is frozen at an explicitly approved commit; later changes in this folder are evidence only (runs/). These hashes bind the files at that revision. freeze.json cannot hash itself: the approved commit id names it.",
   "files": {
-    "evals.json": "aa489fa2662bd4c17613fde3b3d822b20cfc91494ae15b3b7585f9fdfd46bb48",
+    "evals.json": "41ee2457ad143f56d3ba6c6fb7c4d718d3fc465f93f3f4d6e48e648d4954798e",
     "RH3.md": "a12e370d95236d22800a72eb7f9b74d1a55d7e70ad6df8817bde71c401743d9c",
     "pin.json": "29c89a7034bc7a2db3adedbd2ef30fe645166e2c85751d2e8dbacbc2645593ec"
   },
