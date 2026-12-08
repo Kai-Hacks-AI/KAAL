@@ -59,6 +59,14 @@ This reverses [CHG17](../CHG17/plan.md) in one respect. CHG17 removed the destin
 **Because:** `/mnt/project-files/packages/hosts-needs/packages-needs-on-hosts-rc1-2026-12-08.md` (NP1, NP2, NP5), for PACKAGES' Pick, Pack, Ship and Confirm and the publishing workflow (#4482).
 **Case:** TC78 is new and RED today. No existing Case changes.
 
+## Amendment 2 - npmjs is an abstraction beside os and github (REQ12)
+
+**Change:** REQ12, its Case TC56, the CHG15 Case TC51, and the `verify self` selection.
+**From:** REQ12 names two abstractions a HOSTS Case may declare, `os` and `github`, with the run choosing the target (`HOSTS_TARGET_GITHUB`). TC56 accepts only those values, TC51 asserts "no Case declares a hosts abstraction other than os or github", and `kaal-hosts verify self --abstraction` accepts only `os|github`.
+**To:** a third abstraction, `npmjs` (the npm registry and the npm program as host machinery), beside the other two, the same way `github` is: a Case that touches it declares `hosts: abstraction: npmjs` and a `target` of `fake` and/or `real`; the run chooses the target through `HOSTS_TARGET_NPMJS`, and a Case that supports only the fake is UNKNOWN against anything else or when the run chose nothing. A Case never wires a registry endpoint itself. `verify self --abstraction npmjs` runs the shipped Cases that carry that label, and `kaal-hosts help` and the README say so. TC56 accepts `npmjs` and requires it for a Case that uses the npmjs functions. TC51 (a change Case of the finished CHG15) is changed to "os, github or npmjs", because it states the vocabulary and the vocabulary grew. Nothing else of REQ12 changes.
+**Because:** the standard on main is the REQ12 mechanism: every other HOSTS abstraction is declared and targeted this way. Kai (2026-12-08): npmjs is an abstraction like GitHub. Following it is smaller than inventing a second way to say what a Case targets.
+**Case:** TC56 and TC51 change first (RED against `npmjs`, GREEN otherwise), before any source change. They stay GREEN on every existing label, and the pinned `verify self` counts for the existing abstractions do not change; the new abstraction adds its own Cases, and the pinned all-Cases count changes by exactly the number of CHG18 Cases shipped.
+
 ## Not here
 
 Direct publish, approval of a staged version, any version, tag or dist-tag decision, the Publisher App, any WIRE, ruleset, registry or publication action, and any change to the rc.0 package already on npmjs. The next version and its release PLAN follow separately after this DO.
