@@ -20,7 +20,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 - This record, README, LICENSE and AGENTS.md (CHG10).
 - Three-operating-system evidence (`verify OS` on Linux, Windows and macOS, with Observer reports) is outstanding and mandatory before promotion.
 - HOSTS ships no App declaration (CHG13): the Publisher's declaration, logo and rule are with Engineering (CHG18), and a caller passes `declarations`.
-- TC3 stays UNKNOWN until the Owner records the App id (a WIRE, separate go).
+- TC3 is GREEN: it judges the generic identity report of an example App, and an unrecorded App id is reported as `null`, not UNKNOWN. The Publisher App id belongs to Engineering (its Case TC36 and CHG18), not to HOSTS.
 
 ## Outstanding Changes
 
@@ -31,4 +31,4 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 ## Dependencies
 
 - Engineering: gate T (ruleset with one bypass actor, compared with the Publisher identity report), and CI evidence for the Cases, by Engineering's choice of wiring (need N1).
-- Owner: creating and installing the Publisher App and recording its App id (a WIRE, separate go).
+- Owner: creating and installing the Publisher App and recording its App id (a WIRE, separate go), tracked by Engineering, not HOSTS.
