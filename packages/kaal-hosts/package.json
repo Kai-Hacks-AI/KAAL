@@ -26,7 +26,10 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist",
-    "test": "node --test"
+    "test": "node --test",
+    "test:source": "node 02-changes/CHG9/blocks/run-source.ts",
+    "test:changes": "node 02-changes/CHG9/blocks/run-changes.ts",
+    "test:releases": "node 02-changes/CHG9/blocks/run-releases.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
