@@ -8,7 +8,7 @@ The release plan (CHG5, BLK8) needs an independent evaluation of the exact rc.0 
 
 - The definition `20-learnings/rehearsals/RH3/evals.json` and the marker `RH3.md` (delivered by the DO, so the Case is RED in the PLAN; the draft text is attached to this PLAN for review at `/mnt/project-files/shares/rh3-draft/`): question, arms P, A and B, the exact-artifact rule (digest recorded by the evaluator, never a committed tarball), the UNKNOWN rule, finding classification, and one row per SHARES target (REQ1 to REQ19, NFR1, by guid).
 - No tarball, zip or other binary in any PR of this round.
-- The DO evidence PR (ours) holds the run instructions and the empty `runs/` place. The external evaluator uses that PR, runs the eval and delivers its results; the PLAN does not decide the delivery form beyond "no zip". Release plan CHG5 F2 (amendment #4335) says the evaluator commits its own run record; if that is to change, CHG5 is amended first.
+- The DO evidence PR (ours, Kai 12-08: "you raise, evaluator uses, no zip in it") holds the run instructions and the empty `runs/` place. The external evaluator uses that PR, runs the eval and delivers its results with no zip. SHARES commits the delivered results unedited as the run record, with the evaluator's stated identity and the exact digests. The evaluator does not commit its own record. This replaces CHG5 F2 as amended by #4335; CHG5 is amended to match in the same round (#4504).
 - Check, then CPO check, then the ACT. Promoting takes the collector `kaal/eval/shares` to main as one promotion.
 
 ## Current and target
@@ -26,7 +26,7 @@ TC439 is RED today. It reads the repository only (observation, not wording).
 ## Risks
 
 - The final digest exists only after the evaluator's Pick and Pack from the source commit; until then the PLAN names the rule, not the value. A CHG6 DO (Case move) that lands first changes no shipped file.
-- CHG5 F2 and the instruction that WE raise the evidence PR can read differently; see the DO paragraph above.
+- Independence rests on the unedited content and the stated identity of the evaluator, not on commit authorship. A record SHARES changed, or without the identity or the exact digest, is UNKNOWN.
 
 ## Out of scope
 
