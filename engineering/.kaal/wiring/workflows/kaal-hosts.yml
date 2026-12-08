@@ -98,7 +98,16 @@ jobs:
           npm test -- --test-reporter=tap | tee "$RUNNER_TEMP/test.out"
           echo "### verify hosts (full package test on source)" >> "$GITHUB_STEP_SUMMARY"
           awk '/^# (tests|pass|fail|skipped)/' "$RUNNER_TEMP/test.out" >> "$GITHUB_STEP_SUMMARY"
-          if grep -Eq '^# skipped [1-9]' "$RUNNER_TEMP/test.out"; then echo "A Case was skipped: that is UNKNOWN, not a pass"; exit 1; fi
+          # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN or FAIL, never a pass.
+          for k in tests pass fail cancelled skipped todo; do
+            v=$(sed -n "s/^# $k \([0-9][0-9]*\)\$/\1/p" "$RUNNER_TEMP/test.out" | tail -n 1)
+            if [ -z "$v" ]; then echo "UNKNOWN: the test summary has no '# $k' line (incomplete evidence)"; exit 1; fi
+            eval "n_$k=$v"
+          done
+          if [ "$n_tests" -lt 1 ]; then echo "UNKNOWN: no test ran (an empty run is not a pass)"; exit 1; fi
+          if [ "$n_skipped" -gt 0 ] || [ "$n_todo" -gt 0 ] || [ "$n_cancelled" -gt 0 ] || [ "$n_fail" -gt 0 ] || [ "$n_pass" -ne "$n_tests" ]; then
+            echo "FAIL or UNKNOWN: tests=$n_tests pass=$n_pass fail=$n_fail cancelled=$n_cancelled skipped=$n_skipped todo=$n_todo (every test must pass; none skipped, TODO or cancelled)"; exit 1
+          fi
 
   verify-os:
     name: verify OS (${{ matrix.host }})
