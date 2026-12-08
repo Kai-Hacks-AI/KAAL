@@ -40,7 +40,7 @@ async function get(url: URL, timeoutMs: number): Promise<{ status: number; body:
 export async function viewPackage(input: { name: string; registry?: string; timeoutMs?: number }): Promise<Done> {
   const name = checkName(input.name);
   const base = registryOf(input.registry);
-  const url = new URL(`${base.origin}/${name.replace('/', '%2f')}`);
+  const url = new URL(`${base.origin}/${name.split('/').join('%2f')}`);
   const got = await get(url, input.timeoutMs ?? 30_000);
   if ('problem' in got) return result('UNKNOWN', 'registry-unreachable', `the registry ${base.origin} did not answer: ${got.problem}`);
   if (got.status === 404) return result('PASS', 'package-absent', `the registry answered 404 for ${name}`, { name, registry: base.origin, exists: false });

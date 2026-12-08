@@ -20,10 +20,12 @@ export async function fakeRegistry(options: Options): Promise<Fake> {
     const send = (status: number, body: string | Buffer, type = 'application/json') => { res.writeHead(status, { 'content-type': type }); res.end(body); };
     if (options.status?.[path] !== undefined) return send(options.status[path]!, JSON.stringify({ error: 'forced' }));
     if (options.raw?.[path] !== undefined) return send(200, options.raw[path]!, 'text/html');
-    const tar = /^\/-\/(.+)\/(.+)\.tgz$/.exec(path);
-    if (tar) {
-      const pkg = options.packages?.[decodeURIComponent(tar[1]!)];
-      const found = Object.entries(pkg?.versions ?? {}).find(([v]) => decodeURIComponent(tar[2]!).endsWith(`-${v}`));
+    if (path.startsWith('/-/') && path.endsWith('.tgz')) {
+      const rest = path.slice(3, -4);
+      const cut = rest.lastIndexOf('/');
+      const pkg = cut < 0 ? undefined : options.packages?.[decodeURIComponent(rest.slice(0, cut))];
+      const file = cut < 0 ? '' : decodeURIComponent(rest.slice(cut + 1));
+      const found = Object.entries(pkg?.versions ?? {}).find(([v]) => file.endsWith(`-${v}`));
       return found ? send(200, found[1].bytes, 'application/octet-stream') : send(404, '{}');
     }
     const name = decodeURIComponent(path.slice(1));
