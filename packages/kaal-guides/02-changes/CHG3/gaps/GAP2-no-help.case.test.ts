@@ -5,7 +5,7 @@ verifies: [a1ae644e-0cc7-4093-8b41-7bef5d073078]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run } from '../../../11-requirements/test-cases/fixtures/command.mjs';
+import { run } from '../../../11-requirements/test-cases/fixtures/command.ts';
 
 test('GAP2: help prints on stdout and exits 0', () => {
   const r = run(['help']);

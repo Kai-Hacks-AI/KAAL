@@ -8,11 +8,11 @@ import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { run, lastResult, conformance, validatorAvailable } from './fixtures/command.mjs';
-import { copyOf, laserSkill, validEvals } from './fixtures/laser-skills.mjs';
+import { run, lastResult, conformance, validatorAvailable } from './fixtures/command.ts';
+import { copyOf, laserSkill, validEvals } from './fixtures/laser-skills.ts';
 
-const LINK = (path) => `# Demo\n\nSee [it](${path}).\n`;
-const codes = (r) => (lastResult(r.stdout)?.diagnostics ?? []).map((d) => d.code);
+const LINK = (path: string): string => `# Demo\n\nSee [it](${path}).\n`;
+const codes = (r: { stdout: string }): string[] => (lastResult(r.stdout)?.diagnostics ?? []).map((d) => d.code);
 
 test('REQ4: valid Skills pass, whatever optional folders they have', (context) => {
   if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
@@ -75,8 +75,8 @@ test('REQ4: containment is real, a symlink or an outside path cannot pass for a 
   if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
   const outside = mkdtempSync(join(tmpdir(), 'guides-outside-'));
   writeFileSync(join(outside, 'secret.md'), '# outside\n');
-  const evalsNaming = (file) => JSON.stringify({ skill_name: 'demo', evals: [{ id: 1, prompt: 'Do the thing.', files: [file] }] });
-  const outsideLinked = (dir, path, target) => { symlinkSync(target, join(dir, path)); return dir; };
+  const evalsNaming = (file: string): string => JSON.stringify({ skill_name: 'demo', evals: [{ id: 1, prompt: 'Do the thing.', files: [file] }] });
+  const outsideLinked = (dir: string, path: string, target: string): string => { symlinkSync(target, join(dir, path)); return dir; };
   const broken = [
     ['LINK_ESCAPES', outsideLinked(laserSkill({}, LINK('leak.md')), 'leak.md', join(outside, 'secret.md'))],
     ['LINK_ESCAPES', outsideLinked(laserSkill({}, LINK('refs/secret.md')), 'refs', outside)],

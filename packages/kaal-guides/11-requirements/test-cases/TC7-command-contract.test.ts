@@ -5,11 +5,11 @@ verifies: [2fcb22bd-fdcc-4a6c-871e-438fc318a4d5]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run, skillDir, lastResult, conformance, validatorAvailable } from './fixtures/command.mjs';
+import { run, skillDir, lastResult, conformance, validatorAvailable } from './fixtures/command.ts';
 
 // GUIDES expects: a conforming Skill completes with PASS, a non-conforming one completes with FAIL,
 // misuse or an unavailable validator is an ERROR execution (no outcome). The exit code mapping belongs to SHARES: `kaal-shares check --exit` verifies it, nothing here restates a number.
-const EXPECT = [
+const EXPECT: [string, [string, () => string], string, string][] = [
   ['valid Skill', ['verify', () => skillDir('valid')], 'COMPLETED', 'PASS'],
   ['invalid Skill', ['verify', () => skillDir('invalid')], 'COMPLETED', 'FAIL'],
 ];
