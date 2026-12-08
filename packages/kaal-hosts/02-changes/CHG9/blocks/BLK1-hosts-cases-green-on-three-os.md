@@ -17,4 +17,4 @@ guid: bddf1de9-f457-483e-a724-8882c8a5e7ad
 
 **Evidence today:** The Cases of HOSTS exist (CHG9 Amendment 1: no fixed list). The three-OS workflow `KAAL hosts` (`verify OS`) runs them per operating system; the consumer merges the three reports and passes them in.
 
-A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.
+A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from the CI run of each operating system for the promotion commit.
