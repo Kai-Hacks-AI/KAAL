@@ -1,7 +1,6 @@
 ---
 id: CHG14
 guid: 6189855c-dad1-4287-b03b-ba4c99ac93dc
----
 # INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
 debt:
   - guid: 4f3ba55b-0448-4766-a9eb-674c5589d774
