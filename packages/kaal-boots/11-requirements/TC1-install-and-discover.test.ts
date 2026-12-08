@@ -32,9 +32,9 @@ test('TC1 verifies REQ1: an offline-installed BOOTS deploys a Skill and register
     '--skills-dir', '.agent skills', '--instructions', 'agent config/AGENTS.md'];
   // The result is the SHARES result line (REQ9); the written path is carried in its detail.
   const installedPath = () => JSON.parse(run(process.execPath, command, consumer)).detail.path;
-  assert.equal(installedPath(), join('.agent skills', 'workspace-greeting', 'SKILL.md'));
+  assert.equal(installedPath(), '.agent skills/workspace-greeting/SKILL.md');
   const registered = readFileSync(instructions, 'utf8');
-  assert.equal(installedPath(), join('.agent skills', 'workspace-greeting', 'SKILL.md'));
+  assert.equal(installedPath(), '.agent skills/workspace-greeting/SKILL.md');
   assert.equal(readFileSync(instructions, 'utf8'), registered);
   assert.ok(registered.startsWith(original));
 
