@@ -13,7 +13,7 @@ const cases = readdirSync(dir).filter((n) => /^TC\d+\.test\.ts$/.test(n)).map((n
 const header = (source: string) => /^\/\*---\n([\s\S]*?)\n---\*\//.exec(source)?.[1] ?? '';
 const abstraction = (source: string) => /^hosts:\n  abstraction: (\S+)$/m.exec(header(source))?.[1];
 const target = (source: string) => /^target: \[(.*)\]$/m.exec(header(source))?.[1]?.split(',').map((s) => s.trim());
-const osApi = /\b(observeHost|hostFacts|runCommand|appendLineOnce|ensureDirectory|packageResource|pathKind|placeTree|readText|realPath|relativeLink|resolveWorkspacePath|sameTree|withLock)\b|fixtures-run\//;
+const osApi = /\b(observeHost|hostFacts|runCommand|appendLineOnce|ensureDirectory|packageResource|pathKind|placeTree|readText|realPath|relativeLink|resolveWorkspacePath|sameTree|withLock|installedPackagePath)\b|fixtures-run\//;
 const githubApi = /\bcreateReleaseTag\b|fixtures-tag\//;
 
 test('TC56 verifies REQ12: hosts abstraction and target are declared together, with values HOSTS knows', () => {
