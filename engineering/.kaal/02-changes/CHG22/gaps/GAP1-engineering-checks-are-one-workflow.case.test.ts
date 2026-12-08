@@ -16,7 +16,7 @@ test('GAP1: one workflow named KAAL Engineering holds both checks, with the prop
   assert.match(y, /^name: KAAL Engineering$/m);
   assert.match(y, /name: check code \(\$\{\{ matrix\.name \}\}\)/);
   assert.match(y, /name: GitHub Actions/, 'the readable name of actions');
-  assert.match(y, /name: JavaScript\/TypeScript/, 'the readable name of javascript-typescript');
+  assert.match(y, /name: JS\/TS/, 'the readable name of javascript-typescript');
   assert.match(y, /name: check dependencies$/m, 'one dependency job, layer two');
   assert.match(y, /name: select dependency changes$/m, 'applicability is decided first');
   assert.match(y, /needs: select-dependency-changes|needs: \[?select/, 'the dependency job waits for the selection');
