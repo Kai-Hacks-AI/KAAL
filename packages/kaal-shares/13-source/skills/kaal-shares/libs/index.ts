@@ -105,12 +105,30 @@ export function isHelpRequest(args: readonly string[]): boolean {
   return args.length > 0 && (HELP_WORDS.includes(args[0]) || args.includes('--help') || args.includes('-h'));
 }
 
-export function helpText(spec: { command: string; purpose: string; usage: string; examples?: string[] }): string {
+export type HelpSpec = { command: string; purpose: string; usage: string | string[]; examples?: string[]; selfCheck?: boolean };
+
+// The self-check interface every capability may state in its own help (REQ16). SHARES owns this statement only: which
+// capabilities implement `verify self`, and what "operational" means for each, belongs to the capability.
+export function selfCheckHelp(): string {
+  return [
+    'Self-check (kaal-<x> verify self):',
+    '  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly',
+    `  one ${SCHEMA} result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.`,
+    '  PASS     the capability established that it is operational',
+    '  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing',
+    '  UNKNOWN  the fact cannot be established; never PASS',
+    '  ERROR    wrong use or a broken check, not a finding',
+    '  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.',
+  ].join('\n') + '\n';
+}
+
+export function helpText(spec: HelpSpec): string {
+  const usage = Array.isArray(spec.usage) ? spec.usage : [spec.usage];
   const lines = [
     `${spec.command} - ${spec.purpose}`,
     '',
     'Usage:',
-    `  ${spec.usage}`,
+    ...usage.map((u) => `  ${u}`),
     `  ${spec.command} help | --help | -h`,
     '',
     'Exit codes:',
@@ -122,5 +140,26 @@ export function helpText(spec: { command: string; purpose: string; usage: string
     `Result: one JSON line on stdout, schema ${SCHEMA}.`,
   ];
   if (spec.examples && spec.examples.length > 0) lines.push('', 'Examples:', ...spec.examples.map((e) => `  ${e}`));
+  if (spec.selfCheck) lines.push('', ...selfCheckHelp().trimEnd().split('\n'));
   return lines.join('\n') + '\n';
+}
+
+export type Run = { invocation: 'REPORTED' | 'FAILED'; outcome: Outcome | 'COMPLETED' | 'ERROR'; problems: string[]; result?: Result };
+
+// A run is a reported result only when its last output line is one conforming result and the exit code is the one that result
+// requires. Anything else is a failed invocation, outcome ERROR: never FAIL and never PASS. Pure: no file, no process.
+export function interpretRun(run: { exit: number | null; stdout: string; kind?: Kind }): Run {
+  const failed = (...problems: string[]): Run => ({ invocation: 'FAILED', outcome: 'ERROR', problems });
+  const lines = String(run.stdout ?? '').trim().split('\n').filter((l) => l.trim() !== '');
+  if (lines.length === 0) return failed('the command printed no result');
+  let value: unknown;
+  try { value = JSON.parse(lines[lines.length - 1]); } catch { return failed('the last output line is not JSON'); }
+  const problems = problemsOf(value);
+  if (problems.length > 0) return failed(...problems);
+  const result = value as Result;
+  if (run.kind !== undefined && result.kind !== run.kind) return failed(`the result is a ${result.kind}, not a ${run.kind}`);
+  const required = exitCodeOf(result);
+  if (typeof run.exit !== 'number' || !Number.isInteger(run.exit) || run.exit < 0 || run.exit > 3) return failed(`the exit code ${String(run.exit)} is not one of 0 to 3`);
+  if (run.exit !== required) return failed(`the exit code ${run.exit} differs from the ${required} that the result requires`);
+  return { invocation: 'REPORTED', outcome: outcomeOfExit(run.exit, result.kind), problems: [], result };
 }
