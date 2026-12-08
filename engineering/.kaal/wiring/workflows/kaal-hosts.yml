@@ -3,6 +3,7 @@ name: KAAL hosts
 # The package is verified twice and neither substitutes for the other: `verify hosts` is the full package test on its source; the installed rows are the self test of the one tarball that `prepare hosts` made, on each operating system and against the local fake GitHub.
 # A skipped job counts as passed for a required check, so `prepare hosts` must be required whenever any row is. Independent and non-required: making a row required is a ruleset change that needs the Owner's go.
 # No token beyond contents: read, no secret, no privileged trigger, no queue trigger. No path filter on the trigger: `identify hosts change` decides.
+# engineering/CHG26, standard.md: every row has a fixed name; every row states its decision or result in a job summary for a person and in a JSON job output for an agent, from one value.
 on:
   pull_request:
     branches: ['**']
@@ -17,22 +18,35 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.identify.outputs.changed }}
+      decision: ${{ steps.identify.outputs.decision }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Decide whether the pull request touches kaal-hosts
+      - name: Decide whether the pull request touches kaal-hosts, and say so
         id: identify
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          changed=false
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -q '^packages/kaal-hosts/'; then changed=true; fi
+          files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep '^packages/kaal-hosts/' || true)
+          if [ -n "$files" ]; then changed=true; else changed=false; fi
+          # One value for both readers: the decision is data first, the summary is written from it.
+          decision=$(jq -nc --argjson changed "$changed" --arg files "$files" '
+            ($files | split("\n") | map(select(length > 0))) as $f
+            | {"prepare hosts": "builds the tarball once", "verify hosts": "all Cases from source, Linux", "verify OS (Linux)": "os Cases on the installed package", "verify OS (Windows)": "os Cases on the installed package", "verify OS (macOS)": "os Cases on the installed package", "verify GitHub (fake)": "github Cases on the installed package"} as $why
+            | {changed: $changed, files: $f, watched: ["packages/kaal-hosts/"],
+               rows: ($why | to_entries | map({name: .key, runs: $changed, reason: (if $changed then .value else "no HOSTS change" end)}))}')
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
-          echo "### identify hosts change: $changed" >> "$GITHUB_STEP_SUMMARY"
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          {
+            if [ "$changed" = true ]; then echo "### identify hosts change: HOSTS changed ($(echo "$decision" | jq '.files | length') files)"; echo "$decision" | jq -r '.files[] | "- `" + . + "`"'
+            else echo "### identify hosts change: no HOSTS change"; echo "Nothing under $(echo "$decision" | jq -r '.watched | join(", ")') changed in this pull request, so every row is skipped."; fi
+            echo; echo "| row | runs | why |"; echo "|---|---|---|"
+            echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   prepare-hosts:
     name: prepare hosts
@@ -41,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.pack.outputs.digest }}
+      result: ${{ steps.pack.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,9 +77,20 @@ jobs:
           mkdir -p hosts-tarball
           cp "$TARBALL" hosts-tarball/kaal-hosts.tgz
           DIGEST="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 -w0)"
+          VERSION=$(tar -xzOf hosts-tarball/kaal-hosts.tgz package/package.json | jq -r .version)
+          FILES=$(tar -tzf hosts-tarball/kaal-hosts.tgz | sed 's#^package/##' | grep -v '/$' | jq -R . | jq -sc .)
+          # One value for both readers: this result is the output, and the summary is written from it.
+          result=$(jq -nc --arg digest "$DIGEST" --arg version "$VERSION" --argjson files "$FILES" --arg head "$GITHUB_SHA_HEAD" \
+            '{row: "prepare hosts", outcome: "PASS", counts: {files: ($files | length)}, failed: [], os: "Linux", artifact: $digest, package: "kaal-hosts", version: $version, files: $files, head: $head}')
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
-          echo "### prepare hosts" >> "$GITHUB_STEP_SUMMARY"
-          echo "Tarball digest: \`$DIGEST\` (head ${{ github.event.pull_request.head.sha }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### prepare hosts: $(echo "$result" | jq -r .outcome)"
+            echo "Packed kaal-hosts $(echo "$result" | jq -r .version) from head $GITHUB_SHA_HEAD, once. Tarball digest: \`$DIGEST\`"
+            echo; echo "$result" | jq -r '.files[] | "- `" + . + "`"'
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kaal-hosts-tarball
@@ -75,6 +101,8 @@ jobs:
     name: verify hosts
     needs: prepare-hosts
     runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.test.outputs.result }}
     defaults:
       run:
         working-directory: packages/kaal-hosts
@@ -91,38 +119,50 @@ jobs:
       - name: Build the package with its own build
         run: npm run build
       - name: Run every Test Case of the package on its source, with the fake GitHub chosen
+        id: test
         env:
           HOSTS_TARGET_GITHUB: fake
+          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           # The full package test: the source, every Case, the GitHub Cases against the fake. The installed rows do not replace it, and it does not replace them.
-          npm test -- --test-reporter=tap | tee "$RUNNER_TEMP/test.out"
-          echo "### verify hosts (full package test on source)" >> "$GITHUB_STEP_SUMMARY"
-          awk '/^# (tests|pass|fail|skipped)/' "$RUNNER_TEMP/test.out" >> "$GITHUB_STEP_SUMMARY"
-          # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN or FAIL, never a pass.
+          rc=0; npm test -- --test-reporter=tap > "$RUNNER_TEMP/test.out" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/test.out"
+          # evidence-check-begin
+          # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN, FAIL or ERROR, never a pass.
+          outcome=PASS; reason=""
           for k in tests pass fail cancelled skipped todo; do
             v=$(sed -n "s/^# $k \([0-9][0-9]*\)\$/\1/p" "$RUNNER_TEMP/test.out" | tail -n 1)
-            if [ -z "$v" ]; then echo "UNKNOWN: the test summary has no '# $k' line (incomplete evidence)"; exit 1; fi
+            if [ -z "$v" ]; then
+              if [ "${rc:-0}" -ne 0 ]; then outcome=ERROR; reason="the test run did not complete: no '# $k' line and exit code ${rc}"; else outcome=UNKNOWN; reason="the test summary has no '# $k' line (incomplete evidence)"; fi
+              break
+            fi
             eval "n_$k=$v"
           done
-          if [ "$n_tests" -lt 1 ]; then echo "UNKNOWN: no test ran (an empty run is not a pass)"; exit 1; fi
-          if [ "$n_skipped" -gt 0 ] || [ "$n_todo" -gt 0 ] || [ "$n_cancelled" -gt 0 ] || [ "$n_fail" -gt 0 ] || [ "$n_pass" -ne "$n_tests" ]; then
-            echo "FAIL or UNKNOWN: tests=$n_tests pass=$n_pass fail=$n_fail cancelled=$n_cancelled skipped=$n_skipped todo=$n_todo (every test must pass; none skipped, TODO or cancelled)"; exit 1
+          if [ "$outcome" = PASS ] && [ "$n_tests" -lt 1 ]; then outcome=UNKNOWN; reason="no test ran (an empty run is not a pass)"; fi
+          if [ "$outcome" = PASS ] && { [ "$n_skipped" -gt 0 ] || [ "$n_todo" -gt 0 ] || [ "$n_cancelled" -gt 0 ] || [ "$n_fail" -gt 0 ] || [ "$n_pass" -ne "$n_tests" ]; }; then
+            outcome=FAIL; reason="tests=$n_tests pass=$n_pass fail=$n_fail cancelled=$n_cancelled skipped=$n_skipped todo=$n_todo (every test must pass; none failed, skipped, TODO or cancelled)"
           fi
+          failed=$({ grep '^not ok' "$RUNNER_TEMP/test.out" || true; } | sed 's/^not ok [0-9]* - //' | jq -R . | jq -sc .)
+          # One value for both readers.
+          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" \
+            --argjson tests "${n_tests:-0}" --argjson pass "${n_pass:-0}" --argjson fail "${n_fail:-0}" --argjson cancelled "${n_cancelled:-0}" --argjson skipped "${n_skipped:-0}" --argjson todo "${n_todo:-0}" \
+            '{row: "verify hosts", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify hosts: $outcome (the full package test on source, Linux, head ${GITHUB_SHA_HEAD:-})"
+            [ -z "$reason" ] || echo "$reason"
+            echo "$result" | jq -r '.counts | to_entries | map(.key + " " + (.value | tostring)) | join(", ")'
+            echo "$result" | jq -r '.failed[] | "- did not pass: " + .'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
+          # evidence-check-end
 
-  verify-os:
-    name: verify OS (${{ matrix.host }})
+  verify-os-linux:
+    name: verify OS (Linux)
     needs: prepare-hosts
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - host: Linux
-            os: ubuntu-latest
-          - host: Windows
-            os: windows-latest
-          - host: macOS
-            os: macos-latest
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.self.outputs.result }}
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -132,24 +172,114 @@ jobs:
           name: kaal-hosts-tarball
           path: hosts-tarball
       - name: Install the one prepared tarball and run its self test for the operating system
+        id: self
         env:
           EXPECTED: ${{ needs.prepare-hosts.outputs.digest }}
-          HOST: ${{ matrix.host }}
+          HOST: Linux
         run: |
           # Evidence is bound to the artifact: the digest of the tarball installed here must be the one prepare hosts made. A different digest is a FAIL.
           ACTUAL="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 | tr -d '\n')"
           if [ "$ACTUAL" != "$EXPECTED" ]; then echo "Digest mismatch: $ACTUAL is not $EXPECTED"; exit 1; fi
           mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
           npm install --ignore-scripts "$GITHUB_WORKSPACE/hosts-tarball/kaal-hosts.tgz"
-          npx --no-install kaal-hosts verify self --abstraction os | tee "$RUNNER_TEMP/self.out"
-          echo "### verify OS ($HOST), installed self test, abstraction os" >> "$GITHUB_STEP_SUMMARY"
-          echo "Tarball digest: \`$ACTUAL\`" >> "$GITHUB_STEP_SUMMARY"
-          tail -n 20 "$RUNNER_TEMP/self.out" >> "$GITHUB_STEP_SUMMARY"
+          rc=0; npx --no-install kaal-hosts verify self --abstraction os > "$RUNNER_TEMP/self.out" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/self.out"
+          # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
+          case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+          result=$(jq -nc --arg row "verify OS ($HOST)" --arg outcome "$outcome" --arg os "$HOST" --arg artifact "$ACTUAL" --argjson rc "$rc" \
+            '{row: $row, outcome: $outcome, counts: {exit: $rc}, failed: [], os: $os, artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify OS ($HOST): $outcome (installed self test, abstraction os)"
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc."
+            tail -n 20 "$RUNNER_TEMP/self.out"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
+
+  verify-os-windows:
+    name: verify OS (Windows)
+    needs: prepare-hosts
+    runs-on: windows-latest
+    outputs:
+      result: ${{ steps.self.outputs.result }}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: kaal-hosts-tarball
+          path: hosts-tarball
+      - name: Install the one prepared tarball and run its self test for the operating system
+        id: self
+        env:
+          EXPECTED: ${{ needs.prepare-hosts.outputs.digest }}
+          HOST: Windows
+        run: |
+          # Evidence is bound to the artifact: the digest of the tarball installed here must be the one prepare hosts made. A different digest is a FAIL.
+          ACTUAL="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 | tr -d '\n')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "Digest mismatch: $ACTUAL is not $EXPECTED"; exit 1; fi
+          mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/hosts-tarball/kaal-hosts.tgz"
+          rc=0; npx --no-install kaal-hosts verify self --abstraction os > "$RUNNER_TEMP/self.out" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/self.out"
+          # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
+          case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+          result=$(jq -nc --arg row "verify OS ($HOST)" --arg outcome "$outcome" --arg os "$HOST" --arg artifact "$ACTUAL" --argjson rc "$rc" \
+            '{row: $row, outcome: $outcome, counts: {exit: $rc}, failed: [], os: $os, artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify OS ($HOST): $outcome (installed self test, abstraction os)"
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc."
+            tail -n 20 "$RUNNER_TEMP/self.out"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
+
+  verify-os-macos:
+    name: verify OS (macOS)
+    needs: prepare-hosts
+    runs-on: macos-latest
+    outputs:
+      result: ${{ steps.self.outputs.result }}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: kaal-hosts-tarball
+          path: hosts-tarball
+      - name: Install the one prepared tarball and run its self test for the operating system
+        id: self
+        env:
+          EXPECTED: ${{ needs.prepare-hosts.outputs.digest }}
+          HOST: macOS
+        run: |
+          # Evidence is bound to the artifact: the digest of the tarball installed here must be the one prepare hosts made. A different digest is a FAIL.
+          ACTUAL="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 | tr -d '\n')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "Digest mismatch: $ACTUAL is not $EXPECTED"; exit 1; fi
+          mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/hosts-tarball/kaal-hosts.tgz"
+          rc=0; npx --no-install kaal-hosts verify self --abstraction os > "$RUNNER_TEMP/self.out" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/self.out"
+          # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
+          case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+          result=$(jq -nc --arg row "verify OS ($HOST)" --arg outcome "$outcome" --arg os "$HOST" --arg artifact "$ACTUAL" --argjson rc "$rc" \
+            '{row: $row, outcome: $outcome, counts: {exit: $rc}, failed: [], os: $os, artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify OS ($HOST): $outcome (installed self test, abstraction os)"
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc."
+            tail -n 20 "$RUNNER_TEMP/self.out"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
 
   verify-github:
     name: verify GitHub (fake)
     needs: prepare-hosts
     runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.self.outputs.result }}
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -159,6 +289,7 @@ jobs:
           name: kaal-hosts-tarball
           path: hosts-tarball
       - name: Install the one prepared tarball and run its self test for GitHub, against the local fake
+        id: self
         env:
           EXPECTED: ${{ needs.prepare-hosts.outputs.digest }}
         run: |
@@ -166,8 +297,15 @@ jobs:
           if [ "$ACTUAL" != "$EXPECTED" ]; then echo "Digest mismatch: $ACTUAL is not $EXPECTED"; exit 1; fi
           mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
           npm install --ignore-scripts "$GITHUB_WORKSPACE/hosts-tarball/kaal-hosts.tgz"
-          npx --no-install kaal-hosts verify self --abstraction github | tee "$RUNNER_TEMP/self.out"
-          echo "### verify GitHub (fake), installed self test, abstraction github" >> "$GITHUB_STEP_SUMMARY"
-          echo "Tarball digest: \`$ACTUAL\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "Says nothing about a real GitHub or the repository." >> "$GITHUB_STEP_SUMMARY"
-          tail -n 20 "$RUNNER_TEMP/self.out" >> "$GITHUB_STEP_SUMMARY"
+          rc=0; npx --no-install kaal-hosts verify self --abstraction github > "$RUNNER_TEMP/self.out" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/self.out"
+          case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+          result=$(jq -nc --arg outcome "$outcome" --arg artifact "$ACTUAL" --argjson rc "$rc" \
+            '{row: "verify GitHub (fake)", outcome: $outcome, counts: {exit: $rc}, failed: [], os: "Linux", artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify GitHub (fake): $outcome (installed self test, abstraction github)"
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc. Says nothing about a real GitHub or the repository."
+            tail -n 20 "$RUNNER_TEMP/self.out"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
