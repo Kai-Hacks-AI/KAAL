@@ -29,4 +29,4 @@ BOOTS' own adoption (a BOOTS Change), the Publisher (CHG8), and anything that pu
 
 ## Amendment 1 - placeTree leaves nothing behind
 
-CPO review of the DO: REQ10 promises that `placeTree` leaves nothing behind on any failure, which includes the missing parent directories it created. REQ10 is unchanged. The DO removes the parents it created when a later step fails, and TC42 gains a case for a failure after the missing parents exist (a target name too long to stage beside). A directory that was already there is never removed.
+CPO review of the DO: REQ10 promises that `placeTree` leaves nothing behind on any failure, which includes the missing parent directories it created. REQ10 is unchanged. The DO removes the parents it created when a later step fails, and TC42 gains a case for a failure after the missing parents exist (a target name too long to stage beside). A directory that was already there is never removed, and cleanup is never recursive over parents: it removes only the empty directories this call created, so content it did not place is never deleted (CPO, second finding). TC42 also holds a file in an existing parent through a failing call.

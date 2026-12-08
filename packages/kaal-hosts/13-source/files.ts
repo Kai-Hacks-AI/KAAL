@@ -59,9 +59,9 @@ export function placeTree(source: string, target: string): void {
   assertPlain(source);
   if (pathKind(target) !== 'absent') throw new HostsError('TARGET_EXISTS', `Target exists: ${target}`);
   const parent = dirname(resolve(target));
-  // The first ancestor that does not exist yet: whatever this call creates lies under it, so it is what a failure removes.
-  let created: string | undefined;
-  for (let p = parent; pathKind(p) === 'absent'; p = dirname(p)) created = p;
+  // The ancestors that do not exist yet, deepest first: these are the only directories this call creates, so they are the only ones a failure may remove, each only if it is empty.
+  const created: string[] = [];
+  for (let p = parent; pathKind(p) === 'absent'; p = dirname(p)) created.push(p);
   let staging: string | undefined;
   try {
     mkdirSync(parent, { recursive: true });
@@ -71,7 +71,8 @@ export function placeTree(source: string, target: string): void {
     if (pathKind(target) !== 'absent') throw new HostsError('TARGET_EXISTS', `Target exists: ${target}`);
     renameSync(staged, target);
   } catch (e) {
-    if (created !== undefined) rmSync(created, { recursive: true, force: true });
+    // Never recursive: a directory that holds anything this call did not place is left as it is.
+    for (const dir of created) { try { rmdirSync(dir); } catch { break; } }
     throw e;
   } finally {
     if (staging !== undefined) rmSync(staging, { recursive: true, force: true });
