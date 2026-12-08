@@ -1,32 +1,83 @@
 name: KAAL hosts
-# engineering/CHG21: the domain of HOSTS, the interface to the operating system. kaal-hosts runs its own install, build and test on each operating system, with nothing but kaal-hosts.
-# The package defines `build` and `test`; this workflow chooses neither a compiler nor a runner. Each operating system passes or fails by the exit code of `npm test`.
-# Independent and non-required: making it required is a ruleset change that needs the Owner's go. No token beyond contents: read, no secret, no privileged trigger, no queue trigger.
+# engineering/CHG25: the domain of HOSTS, the interface to the operating system and to GitHub. Order: identify, prepare (the one artifact, the fail-fast gate), then the verify rows in parallel.
+# The package is verified twice and neither substitutes for the other: `verify hosts` is the full package test on its source; the installed rows are the self test of the one tarball that `prepare hosts` made, on each operating system and against the local fake GitHub.
+# A skipped job counts as passed for a required check, so `prepare hosts` must be required whenever any row is. Independent and non-required: making a row required is a ruleset change that needs the Owner's go.
+# No token beyond contents: read, no secret, no privileged trigger, no queue trigger. No path filter on the trigger: `identify hosts change` decides.
 on:
   pull_request:
     branches: ['**']
-    paths:
-      - 'packages/kaal-hosts/**'
 permissions:
   contents: read
 defaults:
   run:
     shell: bash
-    working-directory: packages/kaal-hosts
 jobs:
-  verify-os:
-    name: verify OS (${{ matrix.host }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - host: Linux
-            os: ubuntu-latest
-          - host: Windows
-            os: windows-latest
-          - host: macOS
-            os: macos-latest
+  identify-hosts-change:
+    name: identify hosts change
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.identify.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Decide whether the pull request touches kaal-hosts
+        id: identify
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=false
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -q '^packages/kaal-hosts/'; then changed=true; fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "### identify hosts change: $changed" >> "$GITHUB_STEP_SUMMARY"
+
+  prepare-hosts:
+    name: prepare hosts
+    needs: identify-hosts-change
+    if: needs.identify-hosts-change.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Pick and Pack kaal-hosts from the pull request head, once
+        id: pack
+        run: |
+          # The artifact is made the way rc.0 is made: PACKAGES picks and packs with its own toolchain, and Pack verifies the identity and the integrity. A failed Pick or Pack fails this job and every row waits for it.
+          set -euo pipefail
+          npm ci --ignore-scripts --prefix packages/kaal-packages
+          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pick packages/kaal-hosts > "$RUNNER_TEMP/pick.json"
+          (cd "$RUNNER_TEMP" && npm pack "$GITHUB_WORKSPACE/packages/kaal-packages" --silent > /dev/null)
+          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" --tool-tarball "$(ls "$RUNNER_TEMP"/kaihacksai-kaal-packages-*.tgz)" > "$RUNNER_TEMP/pack.json"
+          TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
+          mkdir -p hosts-tarball
+          cp "$TARBALL" hosts-tarball/kaal-hosts.tgz
+          DIGEST="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 -w0)"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "### prepare hosts" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tarball digest: \`$DIGEST\` (head ${{ github.event.pull_request.head.sha }})" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-hosts-tarball
+          path: hosts-tarball
+          if-no-files-found: error
+
+  verify-hosts:
+    name: verify hosts
+    needs: prepare-hosts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/kaal-hosts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,5 +90,84 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Build the package with its own build
         run: npm run build
-      - name: Run the Test Cases of the package on this operating system
-        run: npm test
+      - name: Run every Test Case of the package on its source, with the fake GitHub chosen
+        env:
+          HOSTS_TARGET_GITHUB: fake
+        run: |
+          # The full package test: the source, every Case, the GitHub Cases against the fake. The installed rows do not replace it, and it does not replace them.
+          npm test -- --test-reporter=tap | tee "$RUNNER_TEMP/test.out"
+          echo "### verify hosts (full package test on source)" >> "$GITHUB_STEP_SUMMARY"
+          awk '/^# (tests|pass|fail|skipped)/' "$RUNNER_TEMP/test.out" >> "$GITHUB_STEP_SUMMARY"
+          # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN or FAIL, never a pass.
+          for k in tests pass fail cancelled skipped todo; do
+            v=$(sed -n "s/^# $k \([0-9][0-9]*\)\$/\1/p" "$RUNNER_TEMP/test.out" | tail -n 1)
+            if [ -z "$v" ]; then echo "UNKNOWN: the test summary has no '# $k' line (incomplete evidence)"; exit 1; fi
+            eval "n_$k=$v"
+          done
+          if [ "$n_tests" -lt 1 ]; then echo "UNKNOWN: no test ran (an empty run is not a pass)"; exit 1; fi
+          if [ "$n_skipped" -gt 0 ] || [ "$n_todo" -gt 0 ] || [ "$n_cancelled" -gt 0 ] || [ "$n_fail" -gt 0 ] || [ "$n_pass" -ne "$n_tests" ]; then
+            echo "FAIL or UNKNOWN: tests=$n_tests pass=$n_pass fail=$n_fail cancelled=$n_cancelled skipped=$n_skipped todo=$n_todo (every test must pass; none skipped, TODO or cancelled)"; exit 1
+          fi
+
+  verify-os:
+    name: verify OS (${{ matrix.host }})
+    needs: prepare-hosts
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: Linux
+            os: ubuntu-latest
+          - host: Windows
+            os: windows-latest
+          - host: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: kaal-hosts-tarball
+          path: hosts-tarball
+      - name: Install the one prepared tarball and run its self test for the operating system
+        env:
+          EXPECTED: ${{ needs.prepare-hosts.outputs.digest }}
+          HOST: ${{ matrix.host }}
+        run: |
+          # Evidence is bound to the artifact: the digest of the tarball installed here must be the one prepare hosts made. A different digest is a FAIL.
+          ACTUAL="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 | tr -d '\n')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "Digest mismatch: $ACTUAL is not $EXPECTED"; exit 1; fi
+          mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/hosts-tarball/kaal-hosts.tgz"
+          npx --no-install kaal-hosts verify self --abstraction os | tee "$RUNNER_TEMP/self.out"
+          echo "### verify OS ($HOST), installed self test, abstraction os" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tarball digest: \`$ACTUAL\`" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 20 "$RUNNER_TEMP/self.out" >> "$GITHUB_STEP_SUMMARY"
+
+  verify-github:
+    name: verify GitHub (fake)
+    needs: prepare-hosts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: kaal-hosts-tarball
+          path: hosts-tarball
+      - name: Install the one prepared tarball and run its self test for GitHub, against the local fake
+        env:
+          EXPECTED: ${{ needs.prepare-hosts.outputs.digest }}
+        run: |
+          ACTUAL="sha512-$(openssl dgst -sha512 -binary hosts-tarball/kaal-hosts.tgz | base64 | tr -d '\n')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "Digest mismatch: $ACTUAL is not $EXPECTED"; exit 1; fi
+          mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/hosts-tarball/kaal-hosts.tgz"
+          npx --no-install kaal-hosts verify self --abstraction github | tee "$RUNNER_TEMP/self.out"
+          echo "### verify GitHub (fake), installed self test, abstraction github" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tarball digest: \`$ACTUAL\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Says nothing about a real GitHub or the repository." >> "$GITHUB_STEP_SUMMARY"
+          tail -n 20 "$RUNNER_TEMP/self.out" >> "$GITHUB_STEP_SUMMARY"
