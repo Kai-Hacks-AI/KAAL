@@ -118,7 +118,7 @@ test('TC80 verifies REQ15: pack runs offline, ignores lifecycle scripts, and ret
     const out = join(dir, 'out');
     mkdirSync(folder); mkdirSync(out);
     const marker = join(dir, 'script-ran.txt').replaceAll('\\', '/');
-    const scripts = Object.fromEntries(['prepack', 'prepare', 'postpack'].map((s) => [s, `node -e "require('fs').writeFileSync('${marker}','ran')"`]));
+    const scripts = Object.fromEntries(['prepack', 'postpack', 'prepublishOnly'].map((s) => [s, `node -e "require('fs').writeFileSync('${marker}','ran')"`]));
     writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'offline-pack', version: '1.2.3', scripts }));
     writeFileSync(join(folder, 'index.js'), 'module.exports = 1;\n');
     const r = await npmPack({ folder, destination: out, env: { npm_config_registry: 'http://127.0.0.1:1', npm_config_fetch_retries: '0' } });
@@ -128,6 +128,22 @@ test('TC80 verifies REQ15: pack runs offline, ignores lifecycle scripts, and ret
     assert.equal(d.fileName, 'offline-pack-1.2.3.tgz');
     assert.equal(d.integrity, sri(readFileSync(join(out, d.fileName))));
     assert.equal(existsSync(marker), false, 'no lifecycle script ran');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('TC80 verifies REQ15: pack refuses a folder with a prepare script, which some npm versions run even with scripts ignored, and packs nothing', { skip }, async () => {
+  const dir = work();
+  try {
+    const folder = join(dir, 'p');
+    const out = join(dir, 'out');
+    mkdirSync(folder); mkdirSync(out);
+    const marker = join(dir, 'script-ran.txt').replaceAll('\\', '/');
+    writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'with-prepare', version: '1.0.0', scripts: { prepare: `node -e "require('fs').writeFileSync('${marker}','ran')"` } }));
+    const r = await npmPack({ folder, destination: out });
+    assert.equal(r.outcome, 'FAIL');
+    assert.ok(codes(r).includes('lifecycle-script-present'));
+    assert.equal(existsSync(marker), false);
+    assert.deepEqual(readdirSync(out), []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -168,7 +184,9 @@ test('TC80 verifies REQ15: stage refuses a call without a tag, and an npm too ol
 });
 
 test('TC80 verifies REQ15: the library has no direct publish: `publish` appears only after `stage`', () => {
-  const source = readFileSync(new URL('../13-source/npmjs.ts', import.meta.url), 'utf8');
+  // The source in the repository, the compiled module in the installed package: the same two words either way.
+  const here = new URL('../13-source/npmjs.ts', import.meta.url);
+  const source = readFileSync(existsSync(here) ? here : new URL('../13-source/npmjs.js', import.meta.url), 'utf8');
   const uses = [...source.matchAll(/['"`]publish['"`]/g)];
   assert.ok(uses.length > 0);
   for (const m of uses) assert.match(source.slice(Math.max(0, m.index - 12), m.index), /'stage',\s*$/, 'every publish argument follows stage');
