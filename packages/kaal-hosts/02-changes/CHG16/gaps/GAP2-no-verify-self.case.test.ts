@@ -8,8 +8,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const index = readFileSync(new URL('../../../13-source/index.ts', import.meta.url), 'utf8');
+const root = new URL('../../../', import.meta.url);
+const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+const index = readFileSync(new URL('13-source/index.ts', root), 'utf8');
 
-test('TC54 verifies GAP2: the public library exports verifySelf', () => {
+test('TC54 verifies GAP2: the package has the kaal-hosts bin and the library exports verifySelf', () => {
+  assert.deepEqual(Object.keys(pkg.bin ?? {}), ['kaal-hosts']);
   assert.match(index, /\bverifySelf\b/);
 });

@@ -8,28 +8,37 @@ debt:
     reason: GAP1 - the package ships no Cases; RED until the CHG16 DO
   - guid: 07b1b65b-145c-4685-acca-1b67a5690db9
     kind: planned
-    reason: GAP2 - the library has no verifySelf; RED until the CHG16 DO
+    reason: GAP2 - there is no kaal-hosts verify self command or verifySelf function; RED until the CHG16 DO
 ---
 
 # PLAN - HOSTS verifies itself from what it ships
 
 ## Why
 
-Kai (2026-12-08): HOSTS misses the self test that GUIDES has. SHARES' `verify self` runs the Cases a package ships against its installed copy. HOSTS ships only `dist/`, so a consumer cannot learn whether HOSTS works on their machine, and the package that abstracts the operating system cannot show it works on this one. HOSTS has no command line and no KAAL dependency by design (REQ6), so the self test is a library function. It must land before rc.0 is packed, because it changes what the tarball holds.
+Kai (2026-12-08): HOSTS misses the self test that GUIDES has. SHARES' `verify self` runs the Cases a package ships against its installed copy. HOSTS ships only `dist/`, so a consumer cannot learn whether HOSTS works on their machine, and the package that abstracts the operating system cannot show it works on this one. Kai also decided that every KAAL package has its self test invoked the same way, `kaal-<name> verify self`. HOSTS therefore ships that one command, which REQ6 forbids today (no bin), so REQ6 is narrowed here. It must land before rc.0 is packed, because it changes what the tarball holds and adds a bin.
 
 ## Current and target
 
 | Gap | Current | Target |
 | --- | --- | --- |
 | [GAP1](gaps/GAP1-the-package-ships-no-cases.md) | The tarball holds `dist/` and AGENTS.md only. | The tarball also holds the Cases and fixtures, compiled to JavaScript. |
-| [GAP2](gaps/GAP2-no-verify-self.md) | No function runs the shipped Cases. | `verifySelf()` is in the public library. |
+| [GAP2](gaps/GAP2-no-verify-self.md) | No command or function runs the shipped Cases. | `kaal-hosts verify self` runs them and exits 0, 1, 2 or 3; `verifySelf()` is in the public library. |
 
 ## What the DO does
 
 - Compiles the Cases and their fixtures into the shipped output and lists them in `files`, with no change to `exports`.
-- Adds `verifySelf()`: it finds the Cases beside the installed library, runs them with plain `node --test`, and returns PASS, FAIL or UNKNOWN as above. A Case that is a release block of the repository (not shipped) is not part of it.
+- Adds `verifySelf()`: it finds the Cases beside the installed library, runs them with plain `node --test`, and returns PASS, FAIL or UNKNOWN. Adds the bin `kaal-hosts` with `verify self` (exit 0 for PASS, 1 for FAIL, 2 for UNKNOWN, 3 for a wrong invocation) and `help`. The command imports no other KAAL package and defines these exit codes itself. A Case that is a release block of the repository (not shipped) is not part of it.
 - Adds REQ13 and its requirement Case, which runs `verifySelf()` on the built package.
+
+## Amendment 1 - REQ6 allows the one command
+
+**Change:** REQ6 (and its Case TC45).
+**From:** HOSTS is a library with no command layer and no `bin`, and a consumer builds its own command with SHARES.
+**To:** HOSTS is a library and offers exactly one command, `kaal-hosts verify self` (and `help`), the same invocation every KAAL package has for its self test. It still names no `@kaihacksai/*` package in any dependency field or import, restates no SHARES vocabulary or help beyond the exit codes of the self test, and offers no other command.
+**Because:** Kai (2026-12-08): the self test is invoked the same way in every KAAL package.
+**Case:** TC45's first assertion (`bin` is undefined) changes in the DO to `bin` being exactly `kaal-hosts`. It is not changed until TC54 is RED, which it is today (no bin). The second TC45 assertion and every dependency assertion stay.
+**Open for the CPO:** exit codes that match the SHARES contract numerically, defined in HOSTS' own words, are what makes the invocation the same everywhere. REQ6 forbade restating the contract, so this is the line to confirm.
 
 ## Not here
 
-A command line or bin (HOSTS has none by design), the CI job that runs it (`verify hosts`, Engineering's workflow and the Owner's wiring), CHG15's declarations and CHG17's removal of destination, any WIRE, ruleset, tag or publication, and the release blocks of CHG9.
+Any other command (HOSTS has exactly this one), the CI job that runs it (`verify hosts`, Engineering's workflow and the Owner's wiring), CHG15's declarations and CHG17's removal of destination, any WIRE, ruleset, tag or publication, and the release blocks of CHG9.
