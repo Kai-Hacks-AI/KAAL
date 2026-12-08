@@ -1,6 +1,6 @@
 # ACT - HOSTS CHG16: HOSTS verifies itself from what it ships
 
-This retrospective covers [CHG16](../../../../../../packages/kaal-hosts/02-changes/CHG16/plan.md): PLAN [#4386](https://github.com/Kai-Hacks-AI/KAAL/pull/4386), PLAN amendments 2 to 5 [#4398](https://github.com/Kai-Hacks-AI/KAAL/pull/4398) and DO [#4400](https://github.com/Kai-Hacks-AI/KAAL/pull/4400). The package ships its OS and GitHub Cases compiled to JavaScript, and `kaal-hosts verify self [--abstraction os|github]` (or `verifySelf`) runs them. Exit 0 is PASS, 1 FAIL, 2 UNKNOWN, 3 a wrong invocation. Skipped Cases, no summary, no Case selected and an unsuccessful runner are UNKNOWN. The boundary is this machine's OS and the GitHub logic against a local fake, not a real GitHub or the repository.
+This retrospective covers [CHG16](../../../../../../../packages/kaal-hosts/02-changes/CHG16/plan.md): PLAN [#4386](https://github.com/Kai-Hacks-AI/KAAL/pull/4386), PLAN amendments 2 to 5 [#4398](https://github.com/Kai-Hacks-AI/KAAL/pull/4398) and DO [#4400](https://github.com/Kai-Hacks-AI/KAAL/pull/4400). The package ships its OS and GitHub Cases compiled to JavaScript, and `kaal-hosts verify self [--abstraction os|github]` (or `verifySelf`) runs them. Exit 0 is PASS, 1 FAIL, 2 UNKNOWN, 3 a wrong invocation. Skipped Cases, no summary, no Case selected and an unsuccessful runner are UNKNOWN. The boundary is this machine's OS and the GitHub logic against a local fake, not a real GitHub or the repository.
 
 ## Liked
 

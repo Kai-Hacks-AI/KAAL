@@ -1,6 +1,6 @@
 # ACT - HOSTS CHG17: destination is not a HOSTS abstraction
 
-This retrospective covers [CHG17](../../../../../../packages/kaal-hosts/02-changes/CHG17/plan.md): PLAN [#4387](https://github.com/Kai-Hacks-AI/KAAL/pull/4387), PLAN amendment 1 [#4392](https://github.com/Kai-Hacks-AI/KAAL/pull/4392) and DO [#4394](https://github.com/Kai-Hacks-AI/KAAL/pull/4394). HOSTS no longer carries `readDestination`, `retrieveDestination`, REQ9, TC20, TC19 (the CHG6 change Case), the CHG6 GAP1 text or the fake registry fixture. Nothing else of the package changed.
+This retrospective covers [CHG17](../../../../../../../packages/kaal-hosts/02-changes/CHG17/plan.md): PLAN [#4387](https://github.com/Kai-Hacks-AI/KAAL/pull/4387), PLAN amendment 1 [#4392](https://github.com/Kai-Hacks-AI/KAAL/pull/4392) and DO [#4394](https://github.com/Kai-Hacks-AI/KAAL/pull/4394). HOSTS no longer carries `readDestination`, `retrieveDestination`, REQ9, TC20, TC19 (the CHG6 change Case), the CHG6 GAP1 text or the fake registry fixture. Nothing else of the package changed.
 
 ## Liked
 

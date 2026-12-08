@@ -1,6 +1,6 @@
 # ACT - HOSTS CHG15: a HOSTS Case says what it targets, and the run chooses
 
-This retrospective covers [CHG15](../../../../../../packages/kaal-hosts/02-changes/CHG15/plan.md): PLAN [#4385](https://github.com/Kai-Hacks-AI/KAAL/pull/4385) and DO [#4395](https://github.com/Kai-Hacks-AI/KAAL/pull/4395). Every Case that touches the operating system declares `hosts: abstraction: os` and `target: [real]`; TC7 and TC8 declare `github` and `target: [fake]`, import no fake and read `HOSTS_TARGET_GITHUB`. The run chooses the target, and a missing or unsupported target is UNKNOWN, never GREEN. TC56 verifies the declaration rules.
+This retrospective covers [CHG15](../../../../../../../packages/kaal-hosts/02-changes/CHG15/plan.md): PLAN [#4385](https://github.com/Kai-Hacks-AI/KAAL/pull/4385) and DO [#4395](https://github.com/Kai-Hacks-AI/KAAL/pull/4395). Every Case that touches the operating system declares `hosts: abstraction: os` and `target: [real]`; TC7 and TC8 declare `github` and `target: [fake]`, import no fake and read `HOSTS_TARGET_GITHUB`. The run chooses the target, and a missing or unsupported target is UNKNOWN, never GREEN. TC56 verifies the declaration rules.
 
 ## Liked
 
