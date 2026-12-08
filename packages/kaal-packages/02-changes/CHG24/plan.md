@@ -43,3 +43,7 @@ The need is [BLK1](blocks/BLK1-engineering-prepare-row.md): a prepare row in Eng
 ## Scope
 
 PLAN only. The DO changes `verifyTarball` in `skills/kaal-packages/scripts/pack.mjs` and adds `preparedToolTarball` to the fixtures, used by the Cases' `setup()` helpers, and nothing else. Evidence for the DO, before and after (the time of one `pack`, of the whole suite, and the digests, all in the DO PR, not left to the ACT): the Pick and Pack digests (verdict, identity digest, content integrity, tarball integrity) for SHARES main in the `dist` layout, SHARES #4358 in the Skill layout, HOSTS and GUIDES main, identical; the time of one `pack` and of the whole suite; and the whole suite green. No publication, WIRE, permission or ruleset change.
+
+## Amendment 1
+
+TC55 rebuilt its modified tool tarballs with `tar -czf archive package`, which adds a directory entry `package/`. The list of paths then never matched, so the tests were refused for that reason and the changed-file test passed for the wrong one. TC55 now writes the archives without a directory entry (a list of the files), so each is refused for its own reason: the changed file asserts `changed selected content: package.json`, and the link tests assert that the refusal names the link. No other Case, no requirement and no target changes.
