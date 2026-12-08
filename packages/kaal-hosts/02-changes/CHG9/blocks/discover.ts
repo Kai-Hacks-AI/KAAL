@@ -4,12 +4,13 @@ import { spawnSync } from 'node:child_process';
 
 const { NODE_TEST_CONTEXT: _context, ...env } = process.env;
 
-// The Cases of a Change are the Change's own evidence, judged at promotion: the gap Cases (under a `gaps` folder) run in `test:changes`, the release blocks (under a
-// `blocks` folder) in `test:releases`, everything else in `test:source`. Every file is in exactly one kind (a path under both is a gap). Later layouts change only this.
+// The Cases of the Changes are the Changes' own evidence, judged at promotion. The scope is the whole folder (CHG9 Amendment 7): every test file under `02-changes/` (or `03-changes/`)
+// runs in `test:changes`, every one under `02-releases/` in `test:releases`, everything else in `test:source`. The first path segment decides, so each file is of exactly one kind.
+// Until `02-releases/` exists the release blocks run in `test:changes`. Later layouts change only this.
 export type Kind = 'source' | 'changes' | 'releases';
 export const kindOf = (file: string): Kind => {
-  const parts = file.replaceAll('\\', '/').split('/');
-  return parts.includes('gaps') ? 'changes' : parts.includes('blocks') ? 'releases' : 'source';
+  const first = file.replaceAll('\\', '/').split('/')[0];
+  return first === '02-changes' || first === '03-changes' ? 'changes' : first === '02-releases' ? 'releases' : 'source';
 };
 
 export function discover(cwd: string): { files: string[]; complete: boolean } {
@@ -36,7 +37,7 @@ export function runKind(kind: Exclude<Kind, 'source'>, script: string, noun: str
     return 2;
   }
   if (files.length === 0) {
-    process.stderr.write(`${script}: no ${noun} in this package (an empty scope, not a failed discovery)\n`);
+    process.stderr.write(`${script}: nothing to run for ${noun} in this package (an empty scope, not a failed discovery)\n`);
     return 0;
   }
   return runTests(files, args, cwd);

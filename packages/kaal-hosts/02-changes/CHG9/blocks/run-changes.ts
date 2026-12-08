@@ -1,5 +1,5 @@
-// `npm run test:changes`: exactly the test files under a `gaps` folder, the gap Cases of the Changes (CHG9 Amendments 5 and 6, a temporary bridge), with the runner's
-// arguments passed on (for example `--test-reporter=junit`). Exit: the runner's status; 2 when discovery did not finish; 0 with a message when the package has no gap Case.
+// `npm run test:changes`: every test file under `02-changes/` (`03-changes/` later), the Cases of the Changes, release blocks included until `02-releases/` exists (CHG9 Amendments 5 to 7, a temporary bridge), with the runner's
+// arguments passed on (for example `--test-reporter=junit`). Exit: the runner's status; 2 when discovery did not finish; 0 with a message when the package has no Change Case.
 import { runKind } from './discover.ts';
 
-process.exitCode = runKind('changes', 'test:changes', 'the gap Cases (files under gaps)', process.cwd(), process.argv.slice(2));
+process.exitCode = runKind('changes', 'test:changes', 'the Cases of the Changes (files under 02-changes)', process.cwd(), process.argv.slice(2));
