@@ -98,11 +98,11 @@ export async function pack(handoff, toolTarball) {
     throw new Error('Pick handoff identity does not match the selected package');
   }
 
-  const legacy = selection.layout === undefined;
-  if (!legacy && selection.layout !== 'dist') throw new Error('Unrecognized Pick handoff layout');
-  if (!legacy && !toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
-  const selected = join(directory, legacy ? 'content' : 'dist');
-  if (!legacy) checkDist(selected, selection.files);
+  if (selection.layout === undefined) throw new Error('Pick handoff has no layout: a receipt in the prior format is no longer accepted');
+  if (selection.layout !== 'dist') throw new Error('Unrecognized Pick handoff layout');
+  if (!toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
+  const selected = join(directory, 'dist');
+  checkDist(selected, selection.files);
   if (identified) {
     let shippedIdentity;
     try {

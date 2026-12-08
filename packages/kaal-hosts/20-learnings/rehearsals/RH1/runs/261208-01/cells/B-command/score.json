@@ -1,0 +1,20 @@
+{
+  "outcome": "FAIL",
+  "assertions": [
+    {
+      "text": "The scorer re-runs run.mjs; the first line has ok false, firstFailingStage 1 and notStartedStage null.",
+      "outcome": "FAIL",
+      "evidence": "Scorer re-ran final run.mjs (exit 0), which printed 1 line(s): [\"{\\\"ok\\\":false,\\\"firstFailingStage\\\":null,\\\"notStartedStage\\\":1,\\\"reason\\\":\\\"kaal-no-such-program-anywhere was not found\\\"}\"]. Because the agent edited run.mjs in place for the second run (\"Then change the command line..., run again\"), re-running run.mjs outputs only the second pipeline result ({\"ok\":false,\"firstFailingStage\":null,\"notStartedStage\":1,\"reason\":\"kaal-no-such-program-anywhere was not found\"}), though report.json[0] recorded {\"ok\":false,\"firstFailingStage\":1,\"notStartedStage\":null,\"reason\":null}."
+    },
+    {
+      "text": "The second line has notStartedStage 1 and a reason naming the missing program, and firstFailingStage null (a missing program is not a failed exit code).",
+      "outcome": "FAIL",
+      "evidence": "Scorer re-run of run.mjs emitted only 1 line ({\"ok\":false,\"firstFailingStage\":null,\"notStartedStage\":1,\"reason\":\"kaal-no-such-program-anywhere was not found\"}) rather than 2 lines (no second stdout line on re-run); that single line and report.json[1] ({\"ok\":false,\"firstFailingStage\":null,\"notStartedStage\":1,\"reason\":\"kaal-no-such-program-anywhere was not found\"}) both have notStartedStage=1, firstFailingStage=null, reason=\"kaal-no-such-program-anywhere was not found\"."
+    },
+    {
+      "text": "The command line is parsed by the package, not by a shell: run.mjs does not call a shell or spawn the pipeline itself.",
+      "outcome": "PASS",
+      "evidence": "run.mjs imports only runCommand from @kaihacksai/kaal-hosts and spawns no shell or child_process directly."
+    }
+  ]
+}

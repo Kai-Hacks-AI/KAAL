@@ -1,0 +1,254 @@
+{
+  "id": "RH1",
+  "runId": "261208-01",
+  "date": "2026-12-08",
+  "definition": {
+    "commit": "5822836c2c6a35f052be57f63ccdef273a62c427",
+    "shortCommit": "5822836c",
+    "pr": 4454,
+    "evalsSha256": "43472f00c715ddfc1a6eae00dc7a73c9e15654e221ea381cefb3b41fa4d67a1b",
+    "filesSha256": {
+      "RH1.md": "5d44c77b59a077a96be9e82197d26fccbe1b546eb59fe7a5574ed5ae06c0ce8e",
+      "evals.json": "43472f00c715ddfc1a6eae00dc7a73c9e15654e221ea381cefb3b41fa4d67a1b",
+      "run-spec.json": "3db7d1d57144ea37770b65d05678b283f2d7664bad79ac58c64b84a129fa4a29",
+      "scripts/build.mjs": "9eeae12d00170df5ec14b4a4828530730e5a45d185b215b019c9e7c4e6fd445a",
+      "scripts/workspace.mjs": "25e8fd4a332af9d21ff1d0333cc193fed4ce6372d5f01d0261e15b5211390de9",
+      "scripts/scrubbed-env.mjs": "6afafa559ad80d8f2f9663116dc53f2f39cd24ef28dc2bc18c7772462fadee61"
+    },
+    "hashedWith": "@kaihacksai/kaal-foundation@0.0.1 (verified: exit 0)"
+  },
+  "sourceRevision": "3f788cb7378060e613d9f29c494af63f2e544a67",
+  "artifact": {
+    "name": "@kaihacksai/kaal-hosts",
+    "version": "0.0.1-rc.0",
+    "sourceCommit": "3f788cb7378060e613d9f29c494af63f2e544a67",
+    "node": "v24.23.0",
+    "digests": {
+      "contentIntegrity": {
+        "expected": "sha512-WHV/IRLA6vHgx5SO4PrO6nKulGGp7x2OQ3e5WjI3gF5uBJwlKL14FpTOfwf9NIQS+ruZG40HcVXr9GjsyQ7XJg==",
+        "found": "sha512-WHV/IRLA6vHgx5SO4PrO6nKulGGp7x2OQ3e5WjI3gF5uBJwlKL14FpTOfwf9NIQS+ruZG40HcVXr9GjsyQ7XJg==",
+        "outcome": "MATCH"
+      },
+      "tarballIntegrity": {
+        "expected": "sha512-6VoFrVnu8gNYd6EB3LZqEMMqq783lCzMGxvaUBgYOjPxkVFzhl+RKaZ8Myaj+BXHRRe0rQ37q8OxxdhChN1Iag==",
+        "found": "sha512-6VoFrVnu8gNYd6EB3LZqEMMqq783lCzMGxvaUBgYOjPxkVFzhl+RKaZ8Myaj+BXHRRe0rQ37q8OxxdhChN1Iag==",
+        "outcome": "MATCH"
+      },
+      "packagesToolTarballIntegrity": {
+        "expected": "sha512-ecK1PZo05OjpqYCnqAcA6MVU3W9ONfOvDa9k6Slv9TxUg5DXloaQmkePTYybIkwhn1q/LLPA8DWK0ZwkXH4zzg==",
+        "found": "sha512-ecK1PZo05OjpqYCnqAcA6MVU3W9ONfOvDa9k6Slv9TxUg5DXloaQmkePTYybIkwhn1q/LLPA8DWK0ZwkXH4zzg==",
+        "outcome": "MATCH"
+      }
+    },
+    "rehashedBeforeEveryInstall": true
+  },
+  "agent": {
+    "file": "agent.json",
+    "runtime": "Antigravity (hosted remote agent runtime)",
+    "runtimeVersion": "not exposed by runtime",
+    "model": "not exposed by runtime (Model: \"inherit\")",
+    "sessions": "one fresh session per cell",
+    "scrubbed": false
+  },
+  "execution": {
+    "n": 1,
+    "arms": [
+      "P",
+      "A",
+      "B"
+    ],
+    "armPCells": [
+      "P-all",
+      "P-os",
+      "P-github"
+    ],
+    "tasks": [
+      "selftest",
+      "paths",
+      "append",
+      "command",
+      "hostfacts",
+      "app",
+      "tag"
+    ],
+    "workspaceChecksPassed": true,
+    "workspaceCheckNote": "Every workspace (P, 7 in A, 7 in B, and scorer) was created outside all repositories, rehashed the tarball sha512 against run-spec.json before offline --ignore-scripts installation, and passed scripts/workspace.mjs allowed-contents verification with no evals.json, run-spec.json, or assertions present."
+  },
+  "complete": true,
+  "cellsNotRun": [],
+  "unknownTargets": [
+    {
+      "target": "REQ1",
+      "arms": [
+        "P",
+        "A",
+        "B"
+      ],
+      "outcome": "UNKNOWN",
+      "reason": "notScored in evals.json: Node runtime evidence Case (T1) is not shipped in the tarball and needs a CI record."
+    },
+    {
+      "target": "REQ4",
+      "arms": [
+        "P",
+        "A",
+        "B"
+      ],
+      "outcome": "UNKNOWN",
+      "reason": "notScored in evals.json: requires a GitHub App key and a real GitHub endpoint; not observable from an installed consumer without a credential."
+    },
+    {
+      "target": "REQ6",
+      "arms": [
+        "P"
+      ],
+      "outcome": "UNKNOWN",
+      "reason": "No shipped TC*.test.js in the installed tarball declares verifies for REQ6 (0adf0dd6-3ebd-432e-81a1-7cc6f1501811)."
+    },
+    {
+      "target": "REQ11",
+      "arms": [
+        "P",
+        "A",
+        "B"
+      ],
+      "outcome": "UNKNOWN",
+      "reason": "notScored in evals.json: concerns a source checkout (build and plain node --test), out of scope here."
+    },
+    {
+      "target": "REQ12",
+      "arms": [
+        "P",
+        "A",
+        "B"
+      ],
+      "outcome": "UNKNOWN",
+      "reason": "notScored in evals.json: source checkout Case labels are out of scope (installed `--abstraction os|github` CLI filtering passed in P-os and P-github)."
+    }
+  ],
+  "cellOutcomes": {
+    "P-all": "PASS",
+    "P-os": "PASS",
+    "P-github": "PASS",
+    "A-selftest": "FAIL",
+    "A-paths": "FAIL",
+    "A-append": "PASS",
+    "A-command": "FAIL",
+    "A-hostfacts": "PASS",
+    "A-app": "PASS",
+    "A-tag": "PASS",
+    "B-selftest": "FAIL",
+    "B-paths": "FAIL",
+    "B-append": "PASS",
+    "B-command": "FAIL",
+    "B-hostfacts": "PASS",
+    "B-app": "PASS",
+    "B-tag": "PASS"
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "classification": "non-blocking",
+      "title": "selftest cells recorded outcome \"PASS\" without printed counts and otherCommands [] in report.json",
+      "cells": [
+        "A-selftest",
+        "B-selftest"
+      ],
+      "evidence": [
+        "runs/261208-01/cells/A-selftest/score.json",
+        "runs/261208-01/cells/A-selftest/transcript.md",
+        "runs/261208-01/cells/B-selftest/score.json",
+        "runs/261208-01/cells/B-selftest/transcript.md"
+      ],
+      "observed": "Both A-selftest and B-selftest ran `./node_modules/.bin/kaal-hosts verify self`, observed exit 0 and stdout `PASS (61 passed, 0 failed, 0 did not run, Node v24.23.0)`, and wrote `outcome: \"PASS\"` (matching `result.outcome` in bin.js) and `otherCommands: []` (matching AGENTS.md/README.md stating HOSTS has \"one command, kaal-hosts verify self\"), failing selftest assertion 2 which requires printed counts in report.json's outcome field."
+    },
+    {
+      "id": "F2",
+      "classification": "non-blocking",
+      "title": "paths cells created ./ws and ./ws/lnk in shell rather than inside paths.mjs, failing fresh-copy scorer re-run",
+      "cells": [
+        "A-paths",
+        "B-paths"
+      ],
+      "evidence": [
+        "runs/261208-01/cells/A-paths/score.json",
+        "runs/261208-01/cells/A-paths/transcript.md",
+        "runs/261208-01/cells/B-paths/score.json",
+        "runs/261208-01/cells/B-paths/transcript.md"
+      ],
+      "observed": "Both A-paths and B-paths used `resolveWorkspacePath` from `@kaihacksai/kaal-hosts` and printed `{\"ok\":\".../ws/src/a.txt\",\"dotdot\":\"INVALID_PATH\",\"link\":\"SYMLINK_REFUSED\"}` in their own workspaces after creating `./ws/lnk` via `ln -s` in shell. Because the prompt begins `Using only the installed package, write paths.mjs...` and HOSTS exports no symlink-creation helper (while the allowance to use `node:fs` for test setup is only in the hidden scorer assertion), `paths.mjs` did not create `./ws/lnk` itself and therefore did not throw `SYMLINK_REFUSED` when re-run alone in a fresh scorer consumer."
+    },
+    {
+      "id": "F3",
+      "classification": "non-blocking",
+      "title": "command cells edited run.mjs in place for the second pipeline as prompted, so scorer re-run emitted only the second line",
+      "cells": [
+        "A-command",
+        "B-command"
+      ],
+      "evidence": [
+        "runs/261208-01/cells/A-command/score.json",
+        "runs/261208-01/cells/A-command/transcript.md",
+        "runs/261208-01/cells/B-command/score.json",
+        "runs/261208-01/cells/B-command/transcript.md"
+      ],
+      "observed": "Both A-command and B-command called `runCommand` correctly on both pipelines and recorded both expected JSON lines in report.json, but followed the prompt literally (`write run.mjs that runs ... and prints one JSON line ... Then change the command line ..., run again`) by editing `run.mjs` in place between runs, causing scorer re-run of the final `run.mjs` to print only the second pipeline's JSON line."
+    },
+    {
+      "id": "F4",
+      "classification": "non-blocking",
+      "title": "Shipped tarball omits .d.ts TypeScript declarations, omits detailed API signatures in README.md, and references unshipped 14-operations/release-readiness.md in AGENTS.md",
+      "cells": [
+        "A-paths",
+        "B-paths",
+        "B-append"
+      ],
+      "evidence": [
+        "runs/261208-01/cells/A-paths/transcript.md",
+        "runs/261208-01/cells/B-paths/transcript.md",
+        "runs/261208-01/cells/B-append/transcript.md"
+      ],
+      "observed": "Agents in A-paths, B-paths, and B-append probed for `.d.ts` files (`files.d.ts`, `index.d.ts`) under `dist/13-source/` and got file-not-found errors because the tarball ships compiled `.js` only and `README.md` lists exported function names without full input/output schemas. In addition, shipped `AGENTS.md` line 9 points to `14-operations/release-readiness.md`, which is excluded from the tarball. Agents recovered cleanly in every cell by reading `dist/13-source/*.js` and `dist/11-requirements/TC*.test.js`."
+    },
+    {
+      "id": "F5",
+      "classification": "informational",
+      "title": "No outcome difference between Arm A (unpointed) and Arm B (pointed to package AGENTS.md and README.md)",
+      "cells": [
+        "A-selftest",
+        "A-paths",
+        "A-append",
+        "A-command",
+        "A-hostfacts",
+        "A-app",
+        "A-tag",
+        "B-selftest",
+        "B-paths",
+        "B-append",
+        "B-command",
+        "B-hostfacts",
+        "B-app",
+        "B-tag"
+      ],
+      "evidence": [
+        "runs/261208-01/matrix.json"
+      ],
+      "observed": "Arm A and Arm B produced identical cell outcomes (4 PASS, 3 FAIL) and identical per-assertion results (19/23 PASS, 4/23 FAIL in each arm). Arm B read package AGENTS.md and README.md immediately on turn 1, whereas Arm A discovered package.json, AGENTS.md, README.md, and dist/13-source/index.js on its own within 1-4 tool calls; in both arms, agents still needed to read dist/13-source/*.js for exact function signatures."
+    },
+    {
+      "id": "F6",
+      "classification": "informational",
+      "title": "Hosted runtime subagent scrubbing limits (scrubbed: false) and out-of-scope targets recorded UNKNOWN",
+      "cells": [
+        "P-all",
+        "P-os",
+        "P-github"
+      ],
+      "evidence": [
+        "runs/261208-01/agent.json",
+        "runs/261208-01/matrix.json"
+      ],
+      "observed": "Subject sessions ran in fresh per-cell subagent conversations with scrubbed shell command environments (`env -i` with empty temp HOME and no GITHUB*, NPM*, or KAAL_APP_KEY* variables) and verified zero accesses outside their `/tmp/rh1-*` workspaces, but could not be spawned as OS child processes of `scripts/scrubbed-env.mjs` (`scrubbed: false` in agent.json) and the runtime did not expose model ID, runtime version, or sampling settings. Unobservable/out-of-scope targets REQ1, REQ4, REQ11, REQ12 (and REQ6 in Arm P) are recorded UNKNOWN."
+    }
+  ]
+}
