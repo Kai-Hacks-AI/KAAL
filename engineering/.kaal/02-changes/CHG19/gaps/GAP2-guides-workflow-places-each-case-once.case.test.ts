@@ -10,14 +10,14 @@ import { test } from 'node:test';
 
 const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 
-test('GAP2: after skills/ is placed, the compiled twins of Cases are removed from the placed copy', () => {
-  const place = y.search(/cp -r [^\n]*package\/skills[^\n]*packages\/kaal-shares\/skills/);
-  assert.ok(place >= 0, 'skills/ is placed');
-  const rest = y.slice(place);
-  assert.match(rest, /verifies:/, 'files that declare `verifies` are found in the placed copy');
-  assert.match(rest, /(rm |-delete|unlink)/, 'and removed, so each Case is observed once');
+test('GAP2: the placed artifact is not altered: nothing is deleted, renamed or edited after it is placed', () => {
+  const place = y.search(/cp -r [^\n]*shares\/package/);
+  assert.ok(place >= 0, 'the tarball is placed');
+  const next = y.indexOf('- name:', place);
+  const placing = y.slice(place, next < 0 ? undefined : next);
+  assert.doesNotMatch(placing, /\brm\b|-delete|\bunlink\b|\bsed\b|\bmv\b[^\n]*skills|verifies:/, 'no file of the placed artifact is removed or edited');
 });
 
-test('GAP2: only the placed copy is touched, never a Case of the package', () => {
-  assert.doesNotMatch(y, /rm [^\n]*13-source|-delete[^\n]*13-source|rm -rf packages\/kaal-shares(?!\/(skills|dist))/);
+test('GAP2: the artifact is placed under the package dist, which TESTS does not walk, so no Case is seen twice', () => {
+  assert.doesNotMatch(y, /cp -r [^\n]*packages\/kaal-shares\/skills/, 'nothing is placed beside the sources');
 });

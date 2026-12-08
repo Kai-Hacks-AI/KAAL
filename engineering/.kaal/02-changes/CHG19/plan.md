@@ -17,7 +17,9 @@ A second fact follows from placing it, measured locally on the head of #4358 (Pi
 
 ## To
 
-The job places each of the two shipped folders that the verified tarball holds, `dist/` and `skills/`, where the SHARES Cases read them (`packages/kaal-shares/dist`, `packages/kaal-shares/skills`), and does so by asking the tarball (`test -d`), never by a version. A folder the tarball does not hold is not placed; a Case that then fails is red or UNKNOWN, never skipped. The compiled twins of Cases that the tarball carries are not placed: after the copy the job removes from the placed `skills/` every file whose frontmatter declares `verifies`, so each Case is observed once, from its source in the package. The twins are the same Cases built for `verify self`; they stay in the tarball and are observed there by the consumer of the tarball. Nothing in the package or in TESTS changes. Whether a built twin should count as a second Case is a question for TESTS, not for this Change. Everything else of CHG17 stays as TC34 asserts it. The workflow is installed only by a WIRE, which needs the Owner's GO; this Change edits the source.
+**Amendment 2 (after the DO #4361 was measured end to end).** The first design placed `skills/` beside the package sources and deleted the compiled twins from the placed copy. That altered the artifact the Cases judge: TC319 (REQ18 `verify self` on a copy of the placed Skill) then ran with no shipped Cases and was RED because of the wiring, and the CPO asked that the artifact stay as Pack verified it. The measured alternative: the Cases of SHARES already read the built package from the package folder or from its `dist` (`builtRoot`), the layout where Pick prepared the pack, and TESTS' walk skips `dist`. So the job places the verified tarball as it is.
+
+The job asks the tarball what it holds, never a version. If the tarball holds a `dist/` (today's SHARES), it places that `dist/` as `packages/kaal-shares/dist`, as CHG17 did. Otherwise it places the whole extracted tarball root, `skills/` included, as `packages/kaal-shares/dist`. Nothing in the placed copy is removed, renamed or edited: the artifact is byte-for-byte what Pack verified, each Case is observed once (the compiled twins sit under the skipped `dist`), and `verify self` runs on the untouched Skill. Measured on the head of #4358: `verify packages/kaal-shares` 46 GREEN, complete, with no RED. A folder that is placed is never chosen by a version; a Case that then fails is red or UNKNOWN, never skipped. Everything else of CHG17 stays as TC34 asserts it. The workflow is installed only by a WIRE, which needs the Owner's GO; this Change edits the source.
 
 ## Because
 
@@ -25,9 +27,9 @@ The tarball is the verified artifact of the supplier. What a consumer needs from
 
 ## Cases
 
-[TC37](gaps/GAP1-guides-workflow-places-the-skill-from-the-tarball.case.test.ts) verifies [GAP1](gaps/GAP1-guides-workflow-places-the-skill-from-the-tarball.md). RED today: the workflow places `dist/` only.
+[TC37](gaps/GAP1-guides-workflow-places-the-skill-from-the-tarball.case.test.ts) verifies [GAP1](gaps/GAP1-guides-workflow-places-the-skill-from-the-tarball.md). RED today: the workflow places a `dist/` the tarball holds and nothing else; the tarball root is not placed.
 
-[TC38](gaps/GAP2-guides-workflow-places-each-case-once.case.test.ts) verifies [GAP2](gaps/GAP2-guides-workflow-places-each-case-once.md). RED today: nothing removes the compiled twins of Cases from the placed `skills/`.
+[TC38](gaps/GAP2-guides-workflow-places-each-case-once.case.test.ts) verifies [GAP2](gaps/GAP2-guides-workflow-places-each-case-once.md). RED today: the workflow places `skills/` and deletes files from it. After the amendment it must delete, rename or edit nothing it places.
 
 ## Out of scope
 

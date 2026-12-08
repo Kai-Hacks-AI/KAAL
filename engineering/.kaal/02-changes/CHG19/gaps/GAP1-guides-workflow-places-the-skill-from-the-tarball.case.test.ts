@@ -10,14 +10,10 @@ import { test } from 'node:test';
 
 const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 
-test('GAP1: skills/ is placed from the tarball, only when the tarball holds it', () => {
-  assert.match(y, /test -d [^\n]*package\/skills/, 'the tarball is asked whether it holds skills/');
-  assert.match(y, /cp -r [^\n]*package\/skills[^\n]*packages\/kaal-shares\/skills/, 'skills/ is placed where the SHARES Cases read it');
-});
-
-test('GAP1: dist/ is still placed the same way', () => {
-  assert.match(y, /test -d [^\n]*package\/dist/);
-  assert.match(y, /cp -r [^\n]*package\/dist[^\n]*packages\/kaal-shares\/dist/);
+test('GAP1: a tarball with a dist is placed as before, one without is placed whole as the package dist', () => {
+  assert.match(y, /test -d [^\n]*package\/dist/, 'the tarball is asked whether it holds dist/, no version is consulted');
+  assert.match(y, /cp -r [^\n]*package\/dist[^\n]*packages\/kaal-shares\/dist/, 'a held dist/ is placed as the package dist');
+  assert.match(y, /cp -r "?\$RUNNER_TEMP\/shares\/package(\/\.)?"? +packages\/kaal-shares\/dist/, 'otherwise the whole tarball root is placed as the package dist');
 });
 
 test('GAP1: no supplier version is consulted and nothing is skipped or masked', () => {
