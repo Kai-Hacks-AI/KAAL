@@ -125,8 +125,12 @@ jobs:
           GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           # The full package test: the source, every Case, the GitHub Cases against the fake. The installed rows do not replace it, and it does not replace them.
-          rc=0; npm test -- --test-reporter=tap > "$RUNNER_TEMP/test.out" 2>&1 || rc=$?
+          # The package declares what the PR-level source test leaves out (release blocks judged at promotion): test:source runs everything else, test:excluded states what it leaves out. This file names no Case.
+          rc=0; npm run test:source -- --test-reporter=tap > "$RUNNER_TEMP/test.out" 2>&1 || rc=$?
           cat "$RUNNER_TEMP/test.out"
+          has_excluded=$(node -p "Boolean((require('./package.json').scripts || {})['test:excluded'])")
+          erc=0; excluded=""
+          if [ "$has_excluded" = true ]; then excluded=$(npm run --silent test:excluded 2>"$RUNNER_TEMP/excluded.err") || erc=$?; fi
           # evidence-check-begin
           # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN, FAIL or ERROR, never a pass.
           outcome=PASS; reason=""
@@ -145,17 +149,27 @@ jobs:
           if [ "$outcome" = PASS ] && [ "${rc:-0}" -ne 0 ]; then
             outcome=FAIL; reason="the runner exited with ${rc} although the counts look complete (a passing summary with a failing runner is not a pass)"
           fi
+          if [ "$outcome" = PASS ]; then
+            if [ "$has_excluded" != true ]; then outcome=UNKNOWN; reason="the package declares no test:excluded, so what the source test leaves out is not stated"
+            elif [ "$erc" -eq 1 ]; then outcome=FAIL; reason="an excluded Case failed (test:excluded exited 1): a failing release block cannot hide behind the exclusion"
+            elif [ "$erc" -ne 0 ]; then outcome=UNKNOWN; reason="test:excluded could not tell (exit $erc)"
+            elif ! echo "$excluded" | jq -e 'type == "array"' > /dev/null 2>&1; then outcome=UNKNOWN; reason="test:excluded did not print a list"
+            fi
+          fi
+          if echo "$excluded" | jq -e 'type == "array"' > /dev/null 2>&1; then exlist="$excluded"; else exlist="[]"; fi
           failed=$({ grep '^not ok' "$RUNNER_TEMP/test.out" || true; } | sed 's/^not ok [0-9]* - //' | jq -R . | jq -sc .)
           # One value for both readers.
-          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" \
+          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" --argjson excluded "$exlist" \
             --argjson tests "${n_tests:-0}" --argjson pass "${n_pass:-0}" --argjson fail "${n_fail:-0}" --argjson cancelled "${n_cancelled:-0}" --argjson skipped "${n_skipped:-0}" --argjson todo "${n_todo:-0}" \
-            '{row: "verify hosts", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
+            '{row: "verify hosts", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, excluded: $excluded, excludedCount: ($excluded | length), os: "Linux", artifact: $head}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### verify hosts: $outcome (the full package test on source, Linux, head ${GITHUB_SHA_HEAD:-})"
             [ -z "$reason" ] || echo "$reason"
             echo "$result" | jq -r '.counts | to_entries | map(.key + " " + (.value | tostring)) | join(", ")'
             echo "$result" | jq -r '.failed[] | "- did not pass: " + .'
+            echo; echo "Left out of this run by the package (test:excluded): $(echo "$result" | jq '.excludedCount') Case(s), judged elsewhere, never silently dropped."
+            echo "$result" | jq -r '.excluded[] | "- " + (.id // "?") + " " + (.title // "") + " (" + (.outcome // "?") + "): " + (.reason // "")'
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
           # evidence-check-end

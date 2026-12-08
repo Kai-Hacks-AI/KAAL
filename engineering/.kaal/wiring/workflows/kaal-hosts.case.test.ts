@@ -28,11 +28,11 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
   const block = cut(hosts, '# evidence-check-begin', '# evidence-check-end');
   const d = mkdtempSync(join(tmpdir(), 'chg26-'));
   const good = ['tests 5', 'suites 0', 'pass 5', 'fail 0', 'cancelled 0', 'skipped 0', 'todo 0'];
-  const run = (lines, extra = '', rc = '0') => {
+  const run = (lines, extra = '', rc = '0', ex = { has: 'true', erc: '0', list: '[]' }) => {
     writeFileSync(join(d, 'test.out'), lines.map((l) => '# ' + l).join('\n') + extra + (lines.length ? '\n' : ''));
     writeFileSync(join(d, 'out'), '');
     writeFileSync(join(d, 'sum'), '');
-    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
+    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\nhas_excluded=' + ex.has + '\nerc=' + ex.erc + '\nexcluded=' + JSON.stringify(ex.list) + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
     const result = JSON.parse(outputs(readFileSync(join(d, 'out'), 'utf8')).result);
     return { status: r.status, result, summary: readFileSync(join(d, 'sum'), 'utf8') };
   };
@@ -58,6 +58,17 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
   rejects('a TODO test', run(set('todo', 1)), 'FAIL');
   rejects('counts that do not add up', run(set('pass', 4)), 'FAIL');
   rejects('complete passing counts with a failing runner exit', run(good, '', '1'), 'FAIL');
+  // The release blocks that test:source leaves out are stated, never silent (item 8), and a failing one cannot hide.
+  const list = JSON.stringify([{ id: 'BLK4', title: 'BLK4: release block four', reason: 'release block, judged at promotion through TC23', outcome: 'skipped' }, { id: 'BLK5', title: 'BLK5: release block five', reason: 'release block, judged at promotion through TC23', outcome: 'skipped' }]);
+  const listed = run(good, '', '0', { has: 'true', erc: '0', list });
+  assert.equal(listed.status, 0, 'excluded release blocks that were skipped do not fail the row');
+  assert.equal(listed.result.excludedCount, 2, 'the result carries the count of excluded Cases');
+  assert.deepEqual(listed.result.excluded.map((e) => e.id), ['BLK4', 'BLK5'], 'the result lists every excluded Case');
+  assert.ok(listed.summary.includes('BLK4') && listed.summary.includes('BLK5') && listed.summary.includes('release block four') && listed.summary.includes('judged at promotion') && listed.summary.includes('2'), 'the summary lists each excluded Case with title, reason and the count');
+  rejects('an excluded Case that failed', run(good, '', '0', { has: 'true', erc: '1', list }), 'FAIL');
+  rejects('exclusion evidence that cannot tell', run(good, '', '0', { has: 'true', erc: '2', list }), 'UNKNOWN');
+  rejects('a missing test:excluded script', run(good, '', '0', { has: 'false', erc: '0', list: '[]' }), 'UNKNOWN');
+  rejects('exclusion evidence that is not a list', run(good, '', '0', { has: 'true', erc: '0', list: { not: 'a list' } }), 'UNKNOWN');
 });
 
 test('GAP1: identify says what it decided, and a no-change is told apart from a change', () => {
