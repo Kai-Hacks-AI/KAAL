@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const dir = new URL('../../../11-requirements/', import.meta.url);
-const front = (name: string): string => /^\/\*---\n([\s\S]*?)\n---\*\//.exec(readFileSync(new URL(name, dir), 'utf8'))?.[1] ?? '';
+const front = (name: string): string => /^\/\*---\n([\s\S]*?)\n---\*\//.exec(readFileSync(new URL(name, dir), 'utf8').replaceAll('\r\n', '\n'))?.[1] ?? '';
 const expected: Record<string, string> = { 'test-cases/T1.test.mjs': 'os', 'TC14.test.ts': 'os', 'TC17.test.ts': 'os', 'TC42.test.ts': 'os', 'TC7.test.ts': 'github', 'TC8.test.ts': 'github' };
 
 test('TC51 verifies GAP1: a Case that touches the operating system or GitHub declares its hosts abstraction and its target', () => {

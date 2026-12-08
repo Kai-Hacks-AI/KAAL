@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const dir = new URL('./', import.meta.url);
-const cases = readdirSync(dir).filter((n) => /^TC\d+\.test\.ts$/.test(n)).map((name) => ({ name, source: readFileSync(new URL(name, dir), 'utf8') }));
+const cases = readdirSync(dir).filter((n) => /^TC\d+\.test\.ts$/.test(n)).map((name) => ({ name, source: readFileSync(new URL(name, dir), 'utf8').replaceAll('\r\n', '\n') }));
 const header = (source: string) => /^\/\*---\n([\s\S]*?)\n---\*\//.exec(source)?.[1] ?? '';
 const abstraction = (source: string) => /^hosts:\n  abstraction: (\S+)$/m.exec(header(source))?.[1];
 const target = (source: string) => /^target: \[(.*)\]$/m.exec(header(source))?.[1]?.split(',').map((s) => s.trim());
