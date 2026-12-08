@@ -6,9 +6,9 @@ id: hosts/RR
 
 A living record, not a PLAN or a backlog. Readiness is not completeness: deferred requirements do not block rc.0 if the delivered scope is coherent, verified and useful. The shared gates are referenced, not repeated: S (Ship and Confirm, PACKAGES), T (release tag protection with operational tag creation, Engineering), G (CI evidence), and Kai's publish go.
 
-**Next version:** `0.0.1-rc.0`. No `package.json` yet, so it is not declared in the package.
+**Next version:** `0.0.1-rc.0`, as declared in `package.json`.
 
-**Publication status:** not published. HOSTS is not on the BOOTS rc.0 path as a package. It supplies the Publisher identity that gate T needs.
+**Publication status:** not published. HOSTS is a library with no command and no dependency on another KAAL package (CHG12). Nothing is bundled. It supplies the Publisher identity that gate T needs and the file and path functions other packages call (CHG11).
 
 ## Delivered scope (on main)
 
@@ -16,10 +16,11 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 
 ## In flight
 
-- CHG2 declaration: GitHub App declaration and check, Publisher identity report and logo. Delivered (#3980). TC3 is UNKNOWN until the Owner records the App id.
-- CHG4 `runCommand` and `kaal-hosts run` (GUARDS BLK3): DO delivered in the collector (#4038). Three-operating-system evidence is outstanding and mandatory before promotion (needs N1 of CHG2 and N3 of CHG5). `package.json` and the declared build exist; SHARES is a bundled dependency until it is on npmjs.
-- CHG3 authentication and tag creation: PLAN and the identity amendment (#4040) are in; the DO follows.
-- CHG5: PLAN approved. DO in review: `kaal-hosts host` (REQ8, host facts holds / does-not-hold / unknown). OS-specific Cases and the retirement of the legacy hosting setup follow, each retirement step needing Kai's separate go. Needs N2 (TESTS) and N3 (Engineering).
+- Delivered in the collector: the GitHub App declaration and check (CHG2), `runCommand` (CHG4), host facts (CHG5, `observeHost`), authentication and tag creation (CHG3), the library surface without commands or SHARES (CHG12), and the ten file and path functions (CHG11, in review).
+- This record, README, LICENSE and AGENTS.md (CHG10).
+- Three-operating-system evidence (`verify OS` on Linux, Windows and macOS, with Observer reports) is outstanding and mandatory before promotion.
+- Finding for packaging: the compiled library does not carry `13-source/github-apps/`, so a caller passes `declarations` until PACKAGES ships that folder.
+- TC3 stays UNKNOWN until the Owner records the App id (a WIRE, separate go).
 
 ## Outstanding Changes
 
