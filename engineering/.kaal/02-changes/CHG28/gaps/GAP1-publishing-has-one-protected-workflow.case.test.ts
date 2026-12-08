@@ -49,3 +49,9 @@ test('GAP1: the dist-tag comes from the consumer config, and a prerelease is nev
   assert.match(y, /prereleaseDistTag/, 'the prerelease dist-tag is read from the publishing config');
   assert.match(y, /-\S*.*latest|latest.*prerelease|prerelease.*latest/i, 'a prerelease version with the latest tag is refused');
 });
+
+test('GAP1: the rows have the fixed names of the workflow standard and prepare gates the others', () => {
+  for (const name of ['prepare publishing', 'stage publishing', 'confirm publishing']) assert.ok(y.includes(`name: ${name}`), `row ${name}`);
+  assert.doesNotMatch(y, /matrix:/, 'no matrix: a required row never takes its name from one');
+  assert.match(y, /needs: \[?prepare/, 'stage and confirm wait for prepare');
+});
