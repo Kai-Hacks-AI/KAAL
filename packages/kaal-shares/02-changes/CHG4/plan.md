@@ -8,8 +8,8 @@ The Owner decided that a Skill has its scripts. Executables live in the Skill's 
 
 Two requirements (REQ13 added by amendment), no new capability and no new dependency. REQ1 to REQ11 and NFR1 are unchanged.
 
-- [REQ13](11-requirements/REQ13.md) (amendment): the library ships its type declarations, a need Engineering reported (#4263). It fits here because the library's path changes in this Change. The declared build emits `.d.ts` with the compiled Skill (`declaration` in the project's options), and `exports` names them as `types`.
-- [REQ12](11-requirements/REQ12.md): the command and the library are part of the Skill. The built package holds `skills/kaal-shares/scripts/` (the command) and `skills/kaal-shares/libs/` (the library); `package.json` `bin` and `exports` point there; the tarball has no `dist/` folder; the npm name `@kaihacksai/kaal-shares`, the bin name `kaal-shares` and the import specifier are unchanged.
+- [REQ13](../../11-requirements/REQ13.md) (amendment): the library ships its type declarations, a need Engineering reported (#4263). It fits here because the library's path changes in this Change. The declared build emits `.d.ts` with the compiled Skill (`declaration` in the project's options), and `exports` names them as `types`.
+- [REQ12](../../11-requirements/REQ12.md): the command and the library are part of the Skill. The built package holds `skills/kaal-shares/scripts/` (the command) and `skills/kaal-shares/libs/` (the library); `package.json` `bin` and `exports` point there; the tarball has no `dist/` folder; the npm name `@kaihacksai/kaal-shares`, the bin name `kaal-shares` and the import specifier are unchanged.
 
 ## Current and target
 

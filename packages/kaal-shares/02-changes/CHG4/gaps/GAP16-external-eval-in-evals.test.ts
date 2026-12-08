@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { builtRoot } from '../11-requirements/test-cases/support.ts';
+import { builtRoot } from '../../../11-requirements/support.ts';
 
 test('GAP16: the delta exists', () => {
   const root = builtRoot();
