@@ -16,13 +16,14 @@ test('GAP1: the rows of the layout exist', () => {
   assert.match(y, /name: verify hosts$/m);
   assert.ok(y.includes('name: verify OS (${{ matrix.host }})'));
   assert.match(y, /name: pack hosts$/m);
-  assert.doesNotMatch(y, /verify GitHub/, 'the GitHub Cases run in the installed self test and in verify hosts');
+  assert.match(y, /name: verify GitHub \(fake\)$/m);
   for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) assert.match(y, new RegExp(os));
   assert.doesNotMatch(y, /paths:/, 'the identify job decides, the trigger has no path filter');
 });
 
 test('GAP1: each row runs the Cases that belong to it, chosen from what they declare', () => {
-  assert.match(y, /kaal-hosts verify self/, 'the OS rows run the installed self test');
+  assert.match(y, /kaal-hosts verify self --abstraction os/, 'the OS rows run the installed self test of the OS Cases');
+  assert.match(y, /kaal-hosts verify self --abstraction github/, 'the GitHub row runs the installed GitHub Cases');
   assert.match(y, /upload-artifact@[0-9a-f]{40}/);
   assert.match(y, /download-artifact@[0-9a-f]{40}/, 'the OS rows install the one tarball that was packed');
   assert.doesNotMatch(y, /abstraction: os/, 'the OS rows do not select source Cases');
