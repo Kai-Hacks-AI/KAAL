@@ -1,0 +1,37 @@
+---
+id: CHG22
+guid: c7f7f5d9-f340-4e48-aa9d-75198dbbdb52
+---
+
+# PLAN - CodeQL and Dependency Review become one workflow, KAAL Engineering
+
+## Why
+
+Kai, 12-08: CodeQL and Dependency Review are Engineering's own checks (no package owns them) and belong under the family `KAAL Engineering`; he dislikes their names and that CodeQL shows twice on a pull request. Today there are two workflows named `CodeQL` and `Dependency Review`, and a pull request shows `CodeQL`, `CodeQL (actions)` and `CodeQL (javascript-typescript)`. Of those, `CodeQL (<language>)` are the two jobs of our workflow; the plain `CodeQL` is the check GitHub's code scanning rule creates for the result and carries its tool name, which a workflow cannot rename. A second reason for the doubled runs: the push trigger covers `kaal/**` as well as the pull request trigger, so a pull request from a collector branch is analysed twice.
+
+## From
+
+`.github/workflows/codeql.yml` (workflow `CodeQL`, jobs `CodeQL (<language>)`, push on `main` and `kaal/**`) and `.github/workflows/dependency-review.yml` (workflow and job `Dependency Review`). No source of either lives under `engineering/.kaal/wiring/workflows/`.
+
+## To
+
+1. One workflow source, `engineering/.kaal/wiring/workflows/kaal-engineering.yml`, named `KAAL Engineering`, with two jobs:
+   - `analyze code (<language>)` for `actions` and `javascript-typescript`: the CodeQL analysis exactly as today (same pinned actions, `build-mode: none`, category per language, `security-events: write` on this job only);
+   - `review dependencies`: the dependency review exactly as today (same pinned action, `contents: read` only, detective and not required).
+   The verbs are Engineering's own; `protect` stays with GUARDS. The names are a proposal for Kai's approval.
+2. Triggers: `pull_request` into `main` and `kaal/**`, `merge_group` (`checks_requested`), the weekly schedule, and `push` to `main` only. A pull request then shows each analysis once; the weekly run and the push to `main` keep the baseline for the default branch. Dependency review runs only for pull requests, as today.
+3. Nothing else changes: no new permission, secret or trigger, no required check is made or dropped by this workflow.
+4. The installing WIRE replaces `codeql.yml` and `dependency-review.yml` with `kaal-engineering.yml` in one `.github` pull request and needs the Owner's GO. It is **not** the ruleset step.
+5. **The ruleset step, separate and the Owner's alone.** Rulesets 24952357 (old integration, `kaal/**`) and 24951062 (old promotion, default branch) require the contexts `CodeQL (actions)` and `CodeQL (javascript-typescript)`, and a `code_scanning` rule with tool `CodeQL`. Renaming the jobs changes the first two. Because a required context that no workflow produces blocks every merge, the safe order is: (a) remove the two contexts from both rulesets and keep the `code_scanning` rule as the gate; (b) the WIRE; (c) optionally require the new names `analyze code (actions)` and `analyze code (javascript-typescript)` once they have run. Each is the Owner's go; rollback exports are taken before (a).
+
+## Because
+
+Engineering's checks belong under one family with clear verb names, and a check should be seen once. The plain `CodeQL` result check is GitHub's and stays; the rest follows the naming rule.
+
+## Cases
+
+[TC41](gaps/GAP1-engineering-checks-are-one-workflow.case.test.ts) verifies [GAP1](gaps/GAP1-engineering-checks-are-one-workflow.md). RED today: there is no `kaal-engineering.yml` source.
+
+## Out of scope
+
+The installing WIRE, the ruleset change, the analysis content and pinned versions, the Dependency Review gating decision, the `CodeQL` result check of GitHub.
