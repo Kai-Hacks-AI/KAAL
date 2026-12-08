@@ -106,6 +106,18 @@ Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES.
 **Need (not a solution):** none new. Engineering's CHG25 WIRE installs the workflow.
 **Case:** TC23 and `os-runs.ts` change: a required row list of the five names and the same latest-run-per-commit judgement. Written RED first in the DO; no other Case changes. TC23 stays UNKNOWN until the DO and the runs.
 
+## Amendment 4 - `verify hosts` runs the package test without the release blocks, and says which it left out
+
+**Change:** two package scripts, `test:source` and `test:excluded`, and BLK1's evidence. Agreed with Kai (2026-12-08: the package declares the exclusion, and it is verbose) and with Engineering (CHG26 amendment #4420, which runs both). A temporary bridge, not a standard.
+**From:** the row `verify hosts` (Engineering CHG25) runs `npm test` and fails on any skipped test. The release blocks of this Change (BLK1, BLK4 to BLK15) are UNKNOWN by design until their evidence exists, so they are skipped: 13 skips, and `verify hosts` is red on every head. TC23 requires that row, so BLK1 can never be GREEN. `test` stays plain `node --test` (TC50).
+**To:** `package.json` gains two scripts, both implemented in this Change (`02-changes/CHG9/blocks/`) and not shipped:
+- `test:source` is the package test with the release-block tests skipped by name (`--test-skip-pattern='^BLK[0-9]+:'`). Its TAP summary is the strict evidence the workflow reads: any skip, todo or cancel outside the release blocks is still a failure.
+- `test:excluded` prints, as one JSON array on standard output, every Case that `test:source` leaves out: `[{"id":"BLK1","title":"...","reason":"release block, judged at promotion through TC23"}]`, and the Case's own outcome as a further field. Anything else it prints goes to standard error. It exits 0 when every excluded Case ran and was skipped (UNKNOWN) or passed, 1 when an excluded Case FAILED (so a failing release block cannot hide behind the exclusion), and 2 when it cannot tell (no result, unreadable output).
+- The workflow runs both and lists every excluded Case and the count in its summary. If `test:excluded` is missing or unreadable, the row is UNKNOWN. HOSTS names no row and no workflow.
+**Because:** `verify hosts` must be able to be green while the release blocks are honestly UNKNOWN, and the exclusion must never be silent or able to hide a failure. Release blocks as a concept belong to PLANS (kaal-plans); until it defines them this is a bridge. Backlog for PLANS: define release blocks (UNKNOWN until evidence, judged at promotion) so no package needs its own exclusion; this script and its Case die with CHG9.
+**Need (not a solution):** Engineering's workflow runs `test:source` and `test:excluded` (CHG26 amendment, then a WIRE with Kai's go).
+**Case:** a new change Case (TC58) pins: the two script names; `test` stays plain; that every Case skipped by the full `npm test` run appears in the `test:excluded` list (nothing is skipped and unlisted); that the list holds only `BLK<n>:` Cases, each with id, title and the reason; that an excluded Case that fails makes `test:excluded` exit 1; and the JSON shape. RED first in the DO. TC50 and TC23 are unchanged.
+
 ## Scope
 
 PLAN only. Not here: CHG8 (the parked Publisher), any WIRE, tag, ruleset or publication. The Owner's go for the first publication stays his own.
