@@ -1,0 +1,43 @@
+name: KAAL hosts
+# engineering/CHG21: the domain of HOSTS, the interface to the operating system. kaal-hosts runs its own install, build and test on each operating system, with nothing but kaal-hosts.
+# The package defines `build` and `test`; this workflow chooses neither a compiler nor a runner. Each operating system passes or fails by the exit code of `npm test`.
+# Independent and non-required: making it required is a ruleset change that needs the Owner's go. No token beyond contents: read, no secret, no privileged trigger, no queue trigger.
+on:
+  pull_request:
+    branches: ['**']
+    paths:
+      - 'packages/kaal-hosts/**'
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/kaal-hosts
+jobs:
+  verify-os:
+    name: verify OS (${{ matrix.host }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: Linux
+            os: ubuntu-latest
+          - host: Windows
+            os: windows-latest
+          - host: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install the package's own locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Build the package with its own build
+        run: npm run build
+      - name: Run the Test Cases of the package on this operating system
+        run: npm test
