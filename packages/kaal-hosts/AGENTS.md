@@ -4,6 +4,6 @@ Guides work on this package. HOSTS owns what differs between operating systems, 
 
 - Source is TypeScript in `13-source`, built to `dist` by PACKAGES. `dist` is never edited or committed.
 - Requirements are in `11-requirements`, each Case beside what it verifies. Changes are in `02-changes`.
-- `kaal-hosts verify self` verifies operating-system compatibility only, from the OS Cases the package ships. It does not verify GitHub or the repository, and a pass is never evidence of either.
+- `kaal-hosts verify self` verifies operating-system compatibility and the GitHub logic against a local fake, from the Cases the package ships. It does not verify a real GitHub or the repository, and a pass is never evidence of either.
 - UNKNOWN stays UNKNOWN: never turn an unobserved fact into PASS.
 - The release readiness record is `14-operations/release-readiness.md`.

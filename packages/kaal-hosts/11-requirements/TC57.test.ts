@@ -5,7 +5,7 @@ verifies: [004f927e-d34b-4efd-83e0-452d3b201935]
 ---*/
 // REQ13, on the built package: the self test runs the shipped Cases and the one command reports it with the contract's exit codes. It is not itself shipped: it would run the shipped Cases that run it.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -35,4 +35,9 @@ test('TC57 verifies REQ13: kaal-hosts help says the commands and the exit codes,
   for (const code of ['0', '1', '2', '3']) assert.match(help.stdout, new RegExp(`^  ${code}  `, 'm'));
   assert.equal(run('bogus').status, 3);
   assert.equal(run('verify').status, 3);
+});
+
+test('TC57 verifies REQ13: the shipped Cases are the operating-system and GitHub Cases, and not the repository Cases', { skip }, () => {
+  const shipped = readdirSync(new URL('../dist/11-requirements/', import.meta.url)).filter((n) => /^TC\d+\.test\.js$/.test(n)).sort();
+  assert.deepEqual(shipped, ['TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8'].map((n) => `${n}.test.js`).sort());
 });

@@ -1,8 +1,0 @@
-{
-  "app": "unrecorded",
-  "name": "Unrecorded",
-  "purpose": "fixture",
-  "appId": null,
-  "abilities": ["create-release-tag"],
-  "logo": "logo-ok.png"
-}

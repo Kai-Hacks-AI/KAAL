@@ -6,10 +6,10 @@ verifies: [5eafbc2b-53b2-49c0-8659-a9e2a34be1f4]
 // Enduring Case of REQ3, through the public library only. It judges what HOSTS supplies for any declared App: its identity report follows the declaration. It does not depend on a fact the Owner has to supply.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { appIdentity } from '@kaihacksai/kaal-hosts';
+import { declarationsFolder } from './fixtures-github-apps/folders.ts';
 
-const declarations = fileURLToPath(new URL('./fixtures-github-apps/valid/', import.meta.url));
+const declarations = declarationsFolder('valid');
 
 test('TC3 verifies REQ3: the identity of a declared App follows its declaration and derives the bypass actor from the id', () => {
   const result = appIdentity({ app: 'sound', declarations });

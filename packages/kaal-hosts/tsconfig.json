@@ -16,9 +16,16 @@
   },
   "include": [
     "13-source/**/*.ts",
+    "11-requirements/TC2.test.ts",
+    "11-requirements/TC3.test.ts",
+    "11-requirements/TC6.test.ts",
+    "11-requirements/TC7.test.ts",
+    "11-requirements/TC8.test.ts",
     "11-requirements/TC14.test.ts",
     "11-requirements/TC17.test.ts",
     "11-requirements/TC42.test.ts",
-    "11-requirements/fixtures-run/**/*"
+    "11-requirements/fixtures-run/**/*",
+    "11-requirements/fixtures-github-apps/**/*.ts",
+    "11-requirements/fixtures-tag/**/*.ts"
   ]
 }

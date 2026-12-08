@@ -6,8 +6,9 @@ import { verifySelf, type SelfDetail } from './self.ts';
 const help = `kaal-hosts - the operating system, Git and GitHub for KAAL packages
 
 Usage:
-  kaal-hosts verify self   Run the operating-system Cases this package ships against the installed copy (needs Node 24 or later).
-                           This checks compatibility with this machine only: not GitHub, not the repository.
+  kaal-hosts verify self   Run the Cases this package ships against the installed copy (needs Node 24 or later).
+                           This checks this machine (operating system) and the GitHub logic against a local fake:
+                           not a real GitHub, not the repository.
   kaal-hosts help          Show this text.
 
 Exit codes:
