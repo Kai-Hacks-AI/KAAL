@@ -17,3 +17,5 @@
 | [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
 | [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
 | [REQ17](req17.md) | A single-Skill package distributes its content inside the Skill | [T14](T14-single-skill-distribution.test.mjs) |
+| [REQ14](req14.md) | Commands follow the common command contract | |
+| [REQ16](req16.md) | A package declares itself a KAAL package | |
