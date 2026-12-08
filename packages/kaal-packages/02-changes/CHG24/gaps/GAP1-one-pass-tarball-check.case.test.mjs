@@ -5,7 +5,7 @@ verifies: [2f046cd2-02f7-45f7-a249-7f139a8d2f46]
 ---*/
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -18,10 +18,11 @@ function withCountingTar(work) {
   mkdirSync(bin);
   const log = join(work, 'tar-starts.log');
   writeFileSync(log, '');
-  writeFileSync(join(bin, 'tar'), `#!/bin/sh\necho start >> "${log}"\nPATH="$REAL_PATH" exec tar "$@"\n`);
+  writeFileSync(join(bin, 'tar'), `#!/bin/sh\necho "start $*" >> "${log}"\nPATH="$REAL_PATH" exec tar "$@"\n`);
   chmodSync(join(bin, 'tar'), 0o755);
   return {
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, REAL_PATH: process.env.PATH, NODE_TEST_CONTEXT: undefined },
+    lines: () => readFileSync(log, 'utf8').split('\n').filter(Boolean),
     starts: () => readFileSync(log, 'utf8').split('\n').filter(Boolean).length,
   };
 }
@@ -55,3 +56,32 @@ test('TC55 verifies CHG24/GAP1: a tool tarball with a changed file is still refu
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Tool tarball does not match/);
 });
+
+// A tarball whose list of paths is the expected one, but in which one path is a link instead of a file.
+function tarballWithLink(work, toolTarball, kind) {
+  const unpacked = join(work, `unpacked-${kind}`);
+  mkdirSync(unpacked);
+  assert.equal(spawnSync('tar', ['-xzf', toolTarball, '-C', unpacked]).status, 0);
+  const target = join(unpacked, 'package', 'package.json');
+  const link = join(unpacked, 'package', 'README.md');
+  rmSync(link);
+  if (kind === 'symbolic') symlinkSync('package.json', link);
+  else linkSync(target, link);
+  const archive = join(work, `${kind}-link-tool.tgz`);
+  assert.equal(spawnSync('tar', ['-czf', archive, '-C', unpacked, 'package']).status, 0);
+  return archive;
+}
+
+for (const kind of ['symbolic', 'hard']) {
+  test(`TC55 verifies CHG24/GAP1: a tool tarball holding a ${kind} link is refused before anything is extracted`, { skip }, context => {
+    const { work, installed, toolTarball, pick } = setup(context);
+    const receipt = pick(`one-pass-${kind}`);
+    const archive = tarballWithLink(work, toolTarball, kind);
+    const { env, lines } = withCountingTar(work);
+    const result = pack(installed, receipt.handoff, archive, env);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Tool tarball does not match/);
+    assert.match(result.stderr, /link/i, 'the refusal names the link');
+    assert.deepEqual(lines().filter(line => /(^| )-[a-zA-Z]*x/.test(line)), [], 'tar was not asked to extract anything');
+  });
+}
