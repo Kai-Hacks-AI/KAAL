@@ -37,3 +37,10 @@ test('GAP1: confirm mode reads the registry and compares it with the Pack receip
   assert.match(y, /npm view/);
   assert.match(y, /dist\.integrity/);
 });
+
+test('GAP1: the two inline npm calls are marked as a stopgap for the HOSTS and PACKAGES layering', () => {
+  const marked = (y.match(/# STOPGAP: HOSTS npmjs abstraction, PACKAGES Ship\/Confirm/g) ?? []).length;
+  const calls = (y.match(/\bnpm (stage publish|view)\b/g) ?? []).length;
+  assert.equal(calls, 2, 'only the stage and the registry read talk to npm');
+  assert.equal(marked, 2, 'each of them carries the marker');
+});
