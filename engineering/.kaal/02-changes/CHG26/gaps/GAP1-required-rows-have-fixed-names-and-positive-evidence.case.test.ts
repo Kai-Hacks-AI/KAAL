@@ -71,6 +71,7 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
   rejects('a skipped test', run(set('skipped', 1)), 'FAIL');
   rejects('a TODO test', run(set('todo', 1)), 'FAIL');
   rejects('counts that do not add up', run(set('pass', 4)), 'FAIL');
+  rejects('complete passing counts with a failing runner exit', run(good, '', '1'), 'FAIL');
 });
 
 test('GAP1: identify says what it decided, and a no-change is told apart from a change', () => {
@@ -121,4 +122,12 @@ test('GAP1: the standard holds for every KAAL workflow on main, not for hosts al
     assert.match(w, /GITHUB_STEP_SUMMARY/, f + ': a job summary shows it to a person');
     assert.doesNotMatch(w, /name:[^\n]*\$\{\{ *matrix\.(?!skill|consumer|name_dynamic)/, f + ': a row that may be required has no matrix name');
   }
+});
+
+test('the installed rows do not claim counts or failed Cases they do not have', () => {
+  for (const row of ['verify OS \\(', 'verify GitHub \\(fake\\)']) assert.match(hosts, new RegExp(row));
+  const installed = hosts.slice(hosts.indexOf('verify-os-linux:'));
+  assert.ok((installed.match(/counts: null, failed: null/g) ?? []).length >= 4, 'each installed row states counts and failed as unavailable (null), not as zero or empty');
+  assert.doesNotMatch(installed, /counts: \{|failed: \[\]/, 'no installed row represents unavailable evidence as known');
+  assert.match(installed, /unavailable/, 'the summary says so in words');
 });

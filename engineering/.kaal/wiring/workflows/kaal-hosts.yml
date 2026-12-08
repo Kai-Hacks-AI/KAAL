@@ -142,6 +142,9 @@ jobs:
           if [ "$outcome" = PASS ] && { [ "$n_skipped" -gt 0 ] || [ "$n_todo" -gt 0 ] || [ "$n_cancelled" -gt 0 ] || [ "$n_fail" -gt 0 ] || [ "$n_pass" -ne "$n_tests" ]; }; then
             outcome=FAIL; reason="tests=$n_tests pass=$n_pass fail=$n_fail cancelled=$n_cancelled skipped=$n_skipped todo=$n_todo (every test must pass; none failed, skipped, TODO or cancelled)"
           fi
+          if [ "$outcome" = PASS ] && [ "${rc:-0}" -ne 0 ]; then
+            outcome=FAIL; reason="the runner exited with ${rc} although the counts look complete (a passing summary with a failing runner is not a pass)"
+          fi
           failed=$({ grep '^not ok' "$RUNNER_TEMP/test.out" || true; } | sed 's/^not ok [0-9]* - //' | jq -R . | jq -sc .)
           # One value for both readers.
           result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" \
@@ -187,11 +190,11 @@ jobs:
           # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
           case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
           result=$(jq -nc --arg row "verify OS ($HOST)" --arg outcome "$outcome" --arg os "$HOST" --arg artifact "$ACTUAL" --argjson rc "$rc" \
-            '{row: $row, outcome: $outcome, counts: {exit: $rc}, failed: [], os: $os, artifact: $artifact}')
+            '{row: $row, outcome: $outcome, counts: null, failed: null, exit: $rc, evidence: "exit code only: the installed self test does not yet report Case counts or failed Cases (unavailable, not zero)", os: $os, artifact: $artifact}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### verify OS ($HOST): $outcome (installed self test, abstraction os)"
-            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc."
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc. Case counts and failed Cases: unavailable (the installed self test does not report them yet; this is not zero)."
             tail -n 20 "$RUNNER_TEMP/self.out"
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
@@ -226,11 +229,11 @@ jobs:
           # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
           case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
           result=$(jq -nc --arg row "verify OS ($HOST)" --arg outcome "$outcome" --arg os "$HOST" --arg artifact "$ACTUAL" --argjson rc "$rc" \
-            '{row: $row, outcome: $outcome, counts: {exit: $rc}, failed: [], os: $os, artifact: $artifact}')
+            '{row: $row, outcome: $outcome, counts: null, failed: null, exit: $rc, evidence: "exit code only: the installed self test does not yet report Case counts or failed Cases (unavailable, not zero)", os: $os, artifact: $artifact}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### verify OS ($HOST): $outcome (installed self test, abstraction os)"
-            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc."
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc. Case counts and failed Cases: unavailable (the installed self test does not report them yet; this is not zero)."
             tail -n 20 "$RUNNER_TEMP/self.out"
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
@@ -265,11 +268,11 @@ jobs:
           # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
           case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
           result=$(jq -nc --arg row "verify OS ($HOST)" --arg outcome "$outcome" --arg os "$HOST" --arg artifact "$ACTUAL" --argjson rc "$rc" \
-            '{row: $row, outcome: $outcome, counts: {exit: $rc}, failed: [], os: $os, artifact: $artifact}')
+            '{row: $row, outcome: $outcome, counts: null, failed: null, exit: $rc, evidence: "exit code only: the installed self test does not yet report Case counts or failed Cases (unavailable, not zero)", os: $os, artifact: $artifact}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### verify OS ($HOST): $outcome (installed self test, abstraction os)"
-            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc."
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc. Case counts and failed Cases: unavailable (the installed self test does not report them yet; this is not zero)."
             tail -n 20 "$RUNNER_TEMP/self.out"
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }
@@ -301,11 +304,11 @@ jobs:
           cat "$RUNNER_TEMP/self.out"
           case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
           result=$(jq -nc --arg outcome "$outcome" --arg artifact "$ACTUAL" --argjson rc "$rc" \
-            '{row: "verify GitHub (fake)", outcome: $outcome, counts: {exit: $rc}, failed: [], os: "Linux", artifact: $artifact}')
+            '{row: "verify GitHub (fake)", outcome: $outcome, counts: null, failed: null, exit: $rc, evidence: "exit code only: the installed self test does not yet report Case counts or failed Cases (unavailable, not zero)", os: "Linux", artifact: $artifact}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### verify GitHub (fake): $outcome (installed self test, abstraction github)"
-            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc. Says nothing about a real GitHub or the repository."
+            echo "Ran against the tarball with digest \`$ACTUAL\`, the one prepare hosts made. The self test exited $rc. Case counts and failed Cases: unavailable (the installed self test does not report them yet; this is not zero). Says nothing about a real GitHub or the repository."
             tail -n 20 "$RUNNER_TEMP/self.out"
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome"; exit 1; }

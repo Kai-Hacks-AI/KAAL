@@ -13,4 +13,7 @@ Owned by Engineering. It binds every KAAL workflow (`kaal-*.yml` beside this fil
 4. **One value for both readers.** The summary is written from the same value as the output, so they cannot disagree. A row that cannot state its outcome fails.
 5. **Positive evidence.** A pass is positive and complete evidence, never the absence of a failure: a missing summary, no test run, or any failed, cancelled, skipped or TODO test is not a pass.
 
+6. **Bounded transitional exception: installed self tests.** Until `kaal-hosts verify self` reports Case counts and the Cases that did not pass in a form on main, the installed rows of the KAAL hosts workflow (`verify OS (...)`, `verify GitHub (fake)`) state `counts: null` and `failed: null`, with `evidence` saying they are unavailable. Unavailable is never represented as zero or as an empty list. The exception is removed by the Change that adopts the supplier's report, and covers no other row or workflow.
+7. **A runner exit is evidence.** Complete passing counts with a nonzero exit of the runner are never a pass.
+
 The wording of a summary is not specified; its facts are.
