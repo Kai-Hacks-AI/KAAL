@@ -5,7 +5,7 @@ guid: 70296370-c11f-4ef8-bcc0-e7cd2205abca
 debt:
   - guid: 3cf57a2d-34ce-4f59-92da-8e6d20a37f84
     kind: planned
-    reason: BLK1 - HOSTS Cases GREEN on all three operating systems; UNKNOWN until its Observer report exists
+    reason: BLK1 - HOSTS Cases pass on all three operating systems; UNKNOWN until the CI runs bound to the promotion commit exist
   - guid: da02134c-c1a2-4bd4-978f-f825f1ad7f84
     kind: planned
     reason: BLK4 - Pick and Pack work on main; UNKNOWN until its Observer report exists
@@ -53,7 +53,7 @@ HOSTS, with SHARES, is a foundation (Kai, 2026-12-07: both should reach npmjs be
 ## Differences from BOOTS CHG9
 
 - HOSTS is a library and depends on no KAAL package (Kai, 2026-12-07; [CHG12](../CHG12/plan.md)). It does not wait for SHARES on npmjs. The earlier blocks BLK2 (SHARES contract) and BLK3 (SHARES rc.0 published) are withdrawn, and their numbers are not reused.
-- HOSTS **is** the operating system boundary: its product evidence is three Observer reports, one per operating system (BLK1).
+- HOSTS **is** the operating system boundary: its product evidence is the plain `node --test` run of its own Cases on each operating system, for the promotion commit (BLK1).
 - The first publication stays **manual**, by Kai: tag and publish by hand. The Publisher is parked (CHG8).
 
 ## Blocks
@@ -74,11 +74,20 @@ Release blocks (this release's own run): BLK8 Pick (TC30), BLK9 Pack (TC31), BLK
 
 ## Semantics (as in BOOTS CHG9)
 
-UNKNOWN is open. Evidence is bound to this release: a report counts only if it states the source revision (`HOSTS_CHG9_SOURCE_REVISION`) and, from Pack on, the digest of the exact tarball (`HOSTS_CHG9_ARTIFACT_DIGEST`). Product blocks never wait on release blocks. The ACT closes this PLAN only when all thirteen remaining blocks are GREEN (BLK2 and BLK3 are withdrawn).
+UNKNOWN is open. BLK1 reads no Observer report: an executed Case that fails is RED; missing, invalid or wrong-commit evidence (no run, a run of another commit, a missing operating system) is UNKNOWN, never GREEN. For the other blocks, evidence is bound to this release: a report counts only if it states the source revision (`HOSTS_CHG9_SOURCE_REVISION`) and, from Pack on, the digest of the exact tarball (`HOSTS_CHG9_ARTIFACT_DIGEST`). Product blocks never wait on release blocks. The ACT closes this PLAN only when all thirteen remaining blocks are GREEN (BLK2 and BLK3 are withdrawn).
 
 ## Rules
 
-Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES. The consumer, Engineering, runs `kaal-tests observe` and passes the reports in through `HOSTS_CHG9_BLK<n>_REPORT`. The Cases are UNKNOWN on every checkout without reports.
+Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES. BLK1 is the exception to the report rule: it reads the CI run of each operating system for the promotion commit and no Observer report. For every other block, the consumer, Engineering, runs `kaal-tests observe` and passes the reports in through `HOSTS_CHG9_BLK<n>_REPORT`. The other block Cases are UNKNOWN on every checkout without reports.
+
+## Amendment 1 - BLK1 means the HOSTS Cases pass on three operating systems with nothing but HOSTS
+
+**Change:** BLK1 (TC23).
+**From:** BLK1 names nine supplier Cases by guid and reads a `kaal-tests` Observer report. TC11 no longer exists (CHG12 removed it when HOSTS dropped SHARES), so the block can never be GREEN. The newer Cases are not read at all, and the evidence depends on TESTS and its report format.
+**To:** BLK1 is met when every HOSTS Case, except the release blocks of this Change (BLK1 and BLK4 to BLK15, which are about this release's own steps and are read by their own Cases), passes under plain `node --test` on Linux, Windows and macOS, for the promotion commit. The evidence is the CI run on each operating system bound to that commit SHA. No Observer report, no revision field, and no dependency on TESTS or its CHG9. A Case that ran and failed is RED. Missing, invalid or wrong-commit evidence (no run, a run for another commit, a missing operating system, a run that did not execute the Cases) is UNKNOWN, never GREEN.
+**Because:** HOSTS owns the operating system boundary, so its own evidence must work with nothing but HOSTS itself. The 77a48f7f runs show 25 GREEN, 13 UNKNOWN (exactly the release blocks) and 0 RED on each OS.
+**Need (not a solution):** Engineering plans the workflow that runs the HOSTS Cases per operating system and binds each run to the commit.
+**Case:** none changes until it is RED. TC23 stays UNKNOWN until its DO.
 
 ## Scope
 
