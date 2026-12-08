@@ -21,7 +21,7 @@ Target Case TC33 verifies REQ9 through the public command on a copy of the Skill
 
 ## Order
 
-The DO goes after CHG5 (TypeScript), so the command and its self-check Cases are written once, in TypeScript, and it should follow CHG7 (the `needValidator` helper). It does not change the order of the joint promotion #4358, CHG5 and CHG7. How the build places the pinned SHARES inside the Skill (GAP2) is the DO's choice and follows the LASER convention (a Skill carries its libraries); if PACKAGES' declared build cannot do it, that is a need stated to PACKAGES as a block in an amendment, not worked around here.
+The DO goes after CHG5 (TypeScript), so the command and its self-check Cases are written once, in TypeScript, and it should follow CHG7 (the `needValidator` helper). It does not change the order of the joint promotion #4358, CHG5 and CHG7. How the Skill gets SHARES (GAP2) is already covered by PACKAGES (CHG19, on main): a dependency the package declares as bundled is moved into `skills/<name>/node_modules` in the built package, which Node resolves from the Skill. GUIDES therefore declares SHARES as bundled, and the DO proves it with a Pick of GUIDES itself and a run of the built Skill folder on its own. A need on PACKAGES arises only if that proof fails.
 
 ## Scope
 
