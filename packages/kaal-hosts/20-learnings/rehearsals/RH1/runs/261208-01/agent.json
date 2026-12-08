@@ -1,0 +1,63 @@
+{
+  "model": "not exposed by runtime (invoked with Model: \"inherit\" inside Antigravity remote agent session)",
+  "runtime": {
+    "name": "Antigravity (hosted remote agent runtime)",
+    "version": "not exposed by runtime",
+    "hostOs": "Ubuntu 24.04.5 LTS (Linux 6.18.65 x86_64 GNU/Linux)",
+    "node": "v24.23.0",
+    "npm": "11.21.3"
+  },
+  "settings": {
+    "sessionMechanism": "define_subagent + invoke_subagent",
+    "modelSelection": "inherit",
+    "workspaceMode": "inherit",
+    "enable_write_tools": true,
+    "enable_mcp_tools": false,
+    "enable_subagent_tools": false,
+    "samplingParameters": "not exposed by runtime"
+  },
+  "tools": [
+    "view_file",
+    "write_to_file",
+    "replace_file_content",
+    "run_command",
+    "send_message"
+  ],
+  "sessions": "one fresh session per cell",
+  "cellSessionIds": {
+    "A-selftest": "d431aa890a55697fb38eb9155b190504",
+    "A-paths": "a2ed3637fd692d76e299624bd97bb038",
+    "A-append": "b0f0172f3d66ecb3f5ce7bef8ee24826",
+    "A-command": "107dfb688bc4291906e51d578df83927",
+    "A-hostfacts": "c34623e78544bd3a1914093fdf74ed2e",
+    "A-app": "127f00857fe0d2f9deaea7e09c82c1ea",
+    "A-tag": "8926518c1325a2eb6e649606eb7bcf4c",
+    "B-selftest": "199201cc892d9c52a2f7ddb7fb05e0de",
+    "B-paths": "042a39a3af220dfe19bcf92dd2a623e8",
+    "B-append": "80f430393633b250174a3d0f3da00c86",
+    "B-command": "a9e1e93dd6d51c130bd1ec99410a41af",
+    "B-hostfacts": "0677bd2a67e95aec81a70246fce06a31",
+    "B-app": "bba80a9bf4491ca36fdb4ea81f81eee2",
+    "B-tag": "511a55ab74b3936f0e8d5fc19f374b74"
+  },
+  "scrubbed": false,
+  "scrubbedDetail": {
+    "scrubbed": [
+      "Each cell used a fresh temporary consumer workspace under /tmp created and checked by scripts/workspace.mjs against the allowed file list after rehashing the built tarball against run-spec.json tarballIntegrity.",
+      "Each cell used a fresh subagent conversation with no shared conversation memory across cells.",
+      "Each cell received only its task prompt from prompt.md as its invocation Prompt, with its workspace AGENTS.md loaded into the session harness (naming HOSTS only in arm A; pointing to node_modules/@kaihacksai/kaal-hosts/AGENTS.md and README.md in arm B).",
+      "Every shell command executed by every subject session ran with Cwd set to that cell's /tmp workspace under `env -i PATH=/opt/nvm/current/bin:/usr/local/bin:/usr/bin:/bin HOME=<fresh-empty-temp-dir> LANG=C.UTF-8 TERM=dumb` (no GITHUB*, NPM*, KAAL_APP_KEY, or KAAL_APP_KEY_TEST environment variables)."
+    ],
+    "notScrubbed": [
+      "No standalone agent CLI binary exists inside the VM, so subagent sessions were started via the hosted runtime's invoke_subagent tool rather than as OS child processes of `node scripts/scrubbed-env.mjs <workspace> -- <agent-cmd>`.",
+      "The hosted runtime attaches the VM workspaces (/home/antigravity and /home/antigravity/Kai-Hacks-AI/KAAL) and platform-level <user_information> and root <user_rules> (root AGENTS.md) to subagent contexts; subagent harness rules forbade accessing any path outside each cell's /tmp workspace, and audit of all 14 transcripts confirmed zero reads, listings, searches, or writes outside each cell's /tmp workspace and empty temp HOME.",
+      "Outbound network exists on the VM at the OS level, though no subject session used network tools or made network requests (and the scorer re-ran tag.mjs with all Node network APIs denied and a local listener recording 0 connections)."
+    ]
+  },
+  "notExposedByRuntime": [
+    "Exact underlying model identifier and checkpoint version backing Model: \"inherit\"",
+    "Exact Antigravity runtime build/version string",
+    "Sampling and decoding settings (temperature, top_p, max_tokens, thinking budget)",
+    "Raw host-side JSONL subagent transcript files (not materialized onto the remote devbox filesystem; full tool-call-by-tool-call transcripts were captured verbatim from each subagent session)"
+  ]
+}
