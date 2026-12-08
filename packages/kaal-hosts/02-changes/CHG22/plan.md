@@ -43,4 +43,4 @@ The BOOTS DO (CHG11) waits for BLK2 on main, which needs this DO and an rc.1 on 
 
 ## Not here
 
-The optional blank-line parameter of `appendLineOnce` (held until Kai decides), any change to `resolveWorkspacePath`, which keeps refusing `node_modules`, reading the package file (callers use `readText` on the result), any consumer migration, any WIRE, ruleset, tag or publication.
+Any change to `resolveWorkspacePath`, which keeps refusing `node_modules`, reading the package file (callers use `readText` on the result), any consumer migration, any WIRE, ruleset, tag or publication.
