@@ -8,7 +8,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { probeNoOverwrite } from './fixtures/destination.mjs';
-import { output, setup } from './fixtures/pick-pack.mjs';
+import { output } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 // A trial delivery to a local directory. The consumer policy and the authorization are fixture evidence for the trial.
 // The protection result is established by probing a disposable copy of the destination boundary with a second write to an

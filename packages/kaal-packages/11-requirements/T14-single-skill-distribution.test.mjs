@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, output, run, setup } from './fixtures/pick-pack.mjs';
+import { install, output, run } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 // A single-Skill package. Its Skill imports a library the package bundles. The package root holds only essential metadata,
 // and one stray runtime file sits outside the Skill.
