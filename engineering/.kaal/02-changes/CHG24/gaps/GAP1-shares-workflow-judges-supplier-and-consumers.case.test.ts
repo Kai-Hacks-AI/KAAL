@@ -32,6 +32,13 @@ test('GAP1: each consumer is found, never named, and judged with the head SHARES
   assert.doesNotMatch(y, /kaal-guides|kaal-hosts|kaal-tests/, 'no consumer name is written in');
 });
 
+test('GAP1: the candidate is prepared once and the consumer rows wait for it, failing and never skipping when it failed', () => {
+  assert.match(y, /name: prepare shares$/m);
+  assert.match(y, /needs: \[?[^\n]*prepare-shares/);
+  assert.match(y, /needs\.prepare-shares\.result/);
+  assert.match(y, /if: always\(\)/);
+});
+
 test('GAP1: the deployed consumer is judged with the candidate actually bundled, bound to its digest', () => {
   assert.match(y, /bundled/i, 'the candidate is bundled into the consumer');
   assert.match(y, /sha512|digest/i, 'evidence is bound to the candidate artifact digest');
