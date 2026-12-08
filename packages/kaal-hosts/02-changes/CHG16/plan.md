@@ -39,6 +39,13 @@ Kai (2026-12-08): HOSTS misses the self test that GUIDES has. SHARES' `verify se
 **Case:** TC45's first assertion (`bin` is undefined) changes in the DO to `bin` being exactly `kaal-hosts`. It is not changed until TC54 is RED, which it is today (no bin). The second TC45 assertion and every dependency assertion stay.
 **Open for the CPO:** exit codes that match the SHARES contract numerically, defined in HOSTS' own words, are what makes the invocation the same everywhere. REQ6 forbade restating the contract, so this is the line to confirm.
 
+## Amendment 2 - TC44 goes with the bin it forbade
+
+**Change:** TC44, the change Case of the finished CHG12 GAP1 (`02-changes/CHG12/gaps/GAP1-hosts-depends-on-shares.case.test.ts`), with the GAP1 text it verifies.
+**From:** TC44 asserts `bin` is undefined and that no dependency field names a KAAL package.
+**To:** TC44 and the CHG12 GAP1 file are removed in the DO. A change Case dies with its Change, and this one's `bin` assertion is exactly what Amendment 1 narrows. Its other assertion, that no dependency field names a KAAL package, is TC45's, which stays and is not weakened.
+**Because:** Without it the DO leaves a Case that can only fail, or changes a Case without a PLAN naming it. TC54 is RED today and the only Case this removal waits for.
+
 ## Not here
 
 Any other command (HOSTS has exactly this one), the CI job that runs it (`verify hosts`, Engineering's workflow and the Owner's wiring), CHG15's declarations and CHG17's removal of destination, any WIRE, ruleset, tag or publication, and the release blocks of CHG9.

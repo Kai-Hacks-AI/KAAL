@@ -1,0 +1,10 @@
+{
+  "app": "logo-not-square",
+  "name": "Logo-Not-Square",
+  "purpose": "fixture",
+  "appId": null,
+  "abilities": [
+    "create-release-tag"
+  ],
+  "logo": "logo-wide.png"
+}
