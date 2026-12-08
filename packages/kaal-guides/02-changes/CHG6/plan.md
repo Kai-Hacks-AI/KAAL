@@ -2,7 +2,7 @@
 
 ## Intent
 
-GUIDES judges whether its own command conforms to the shared contract by asking SHARES, never by its own mapping ([REQ3](../../11-requirements/req3.md)). SHARES CHG4 renames that question: `kaal-shares check <file>` becomes `kaal-shares verify result [--exit <code>]` and reads one result from standard input, with no alias and no file handling. GUIDES keeps its dependency on SHARES and moves to the new verb, so nothing of GUIDES' behaviour changes, only how its Cases and pointers ask SHARES. It must land before SHARES CHG4 is promoted, or GUIDES' Cases read "unknown command check" against the new SHARES.
+GUIDES judges whether its own command conforms to the shared contract by asking SHARES, never by its own mapping ([REQ3](../../11-requirements/req3.md)). SHARES CHG4 renames that question: `kaal-shares check <file>` becomes `kaal-shares verify result [--exit <code>]` and reads one result from standard input, with no alias and no file handling. GUIDES keeps its dependency on SHARES and moves to the new verb, so nothing of GUIDES' behaviour changes, only how its Cases and pointers ask SHARES. It is promoted together with SHARES CHG4, as one step (Owner, 8 December), so that main never holds one without the other: GUIDES' Cases would read "unknown command check" against the new SHARES, and SHARES' consumers would break.
 
 ## Current and target
 
@@ -15,25 +15,22 @@ Target ([REQ3](../../11-requirements/req3.md), unchanged): conformance is judged
 - Every pointer that names the old verb (README, AGENTS.md, the Skill's references, Case comments) names `verify result`. Where a pointer only refers to the contract it stays a reference.
 - Nothing about `verify skill`, the rules, the Skill's Done section or any diagnostic changes. No new command, no new dependency, no wiring.
 
-## Gaps and blocks
+## Gap
 
 | Id | What | Case |
 |---|---|---|
 | GAP1 | the bundled SHARES does not know `verify result` | TC24 |
-| BLK1 | SHARES delivers `verify result` | TC25 |
 
-TC24 runs the bundled `kaal-shares` with `verify result --exit <code>` on a conforming GUIDES result from standard input and expects the matching outcome. It is RED today (the bundled copy answers wrong usage). TC25 reads a supplied Observer report for SHARES' Case of `verify result` (TC320, guid `85e0a8a4-c536-487d-a998-629bfa91f4ca`). It is GREEN only when the report is complete and shows that Case GREEN with a succeeded execution, and the report is bound to a commit (`KAAL_OBSERVED_COMMIT`) that is on the supplier ref (`KAAL_SUPPLIER_REF`, default `origin/main`) and still holds that Case. Missing, incomplete or unbound evidence is UNKNOWN; a bound commit that is not on the ref or lacks the Case is RED. The existing behavioural Cases (TC7, TC12 to TC18) stay GREEN through the move.
+TC24 runs the bundled `kaal-shares` with `verify result --exit <code>` on a conforming GUIDES result from standard input and expects the matching outcome. It is RED today (the bundled copy answers wrong usage) and GREEN once the vendored tarball is the one built from SHARES CHG4. The existing behavioural Cases (TC7, TC12 to TC18) stay GREEN through the move.
 
-Status: BLOCKED until BLK1 is GREEN.
+## No block, one promotion
 
-## Open question for the Owner
-
-The break must be fixed before SHARES CHG4 is promoted, but BLK1 on `origin/main` can only be met after it. The sequence that fits is: the DO starts when TC25 is GREEN against SHARES' collector (`KAAL_SUPPLIER_REF=origin/kaal/engineering/kaal-shares-chg4`) with SHARES' DO built, GUIDES' Change lands on its own collector and is promoted, then SHARES' promotion follows. Which supplier ref counts for BLK1 is a PROMOTION order decision. This PLAN assumes the collector, and does not change the rule that a supplier counts only once on main for anything else.
+Supplier work counts only once on main, and that rule stands. GUIDES therefore declares no block on SHARES CHG4: the two Changes are promoted together, SHARES CHG4 and GUIDES CHG6 as one step, and neither reaches main without the other. The DO builds against a tarball Picked and Packed from SHARES CHG4's DO head, with its digest recorded in the DO record; the vendored file in the DO is what the joint promotion carries. SHARES' Case for `verify result` (TC320) is evidence for the joint promotion, not a block Case here. Status: not blocked; the DO may start once this PLAN is merged and SHARES CHG4's DO has a built tarball.
 
 ## DO
 
-Refresh the vendored tarball from SHARES CHG4's Pick and Pack (digest recorded in the DO record), update `package.json` and the lock, change the helper to `verify result` on standard input, update the pointers, and run all GUIDES Cases against the refreshed package.
+Refresh the vendored tarball from Pick and Pack of SHARES CHG4's DO head (digest recorded in the DO record), update `package.json` and the lock, change the helper to `verify result` on standard input, update the pointers, and run all GUIDES Cases against the refreshed package.
 
 ## Scope
 
-GUIDES' use of SHARES. SHARES' command and its tarball are SHARES'. How CI runs the Cases is Engineering's. CHG5 (TypeScript) is independent; if both are open, this Change goes first because it is a SHARES prerequisite.
+GUIDES' use of SHARES. SHARES' command and its tarball are SHARES'. How CI runs the Cases is Engineering's. CHG5 (TypeScript) is independent; this Change goes first because SHARES' promotion needs it.
