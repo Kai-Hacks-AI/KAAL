@@ -41,3 +41,16 @@ test('TC57 verifies REQ13: the shipped Cases are the operating-system and GitHub
   const shipped = readdirSync(new URL('../dist/11-requirements/', import.meta.url)).filter((n) => /^TC\d+\.test\.js$/.test(n)).sort();
   assert.deepEqual(shipped, ['TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8'].map((n) => `${n}.test.js`).sort());
 });
+
+test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own label, and a selection that cannot be made is not a pass', { skip }, () => {
+  const count = (out: string) => Number(/\((\d+) passed/.exec(out)?.[1]);
+  const all = run('verify', 'self');
+  const os = run('verify', 'self', '--abstraction', 'os');
+  const github = run('verify', 'self', '--abstraction', 'github');
+  assert.equal(os.status, 0, os.stdout + os.stderr);
+  assert.equal(github.status, 0, github.stdout + github.stderr);
+  assert.ok(count(os.stdout) > 0 && count(github.stdout) > 0);
+  assert.ok(count(os.stdout) + count(github.stdout) < count(all.stdout), 'the Cases that touch neither abstraction carry no label and run only when nothing is selected');
+  assert.equal(run('verify', 'self', '--abstraction', 'git').status, 3, 'an abstraction HOSTS does not have is a wrong invocation');
+  assert.equal(run('verify', 'self', '--abstraction').status, 3);
+});
