@@ -5,9 +5,11 @@ verifies: [30f03596-827c-490e-a369-78a27e35ea6b]
 ---*/
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { builtSkill } from '../../../11-requirements/test-cases/fixtures/built.ts';
 
-const skill = readFileSync(new URL('../../../skills/kaal-guides/SKILL.md', import.meta.url), 'utf8');
+const skill = readFileSync(join(builtSkill(), 'SKILL.md'), 'utf8');
 
 test('GAP4: the Skill has a Done rule and not the older verify form', () => {
   assert.match(skill, /^## Done/m, 'a Done section exists');
