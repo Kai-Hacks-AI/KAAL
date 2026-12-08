@@ -21,7 +21,8 @@ Workflow `KAAL guides`, on `pull_request`, read-only, no secret:
 2. `verify guides`, only when that is true: `npm ci`, `npm run build`, `npm test` in `packages/kaal-guides`, nothing else. SHARES is a pinned installed dependency of GUIDES, bumped in GUIDES' own pull request.
 3. `identify .kaal skill change`, `identify .claude skill change`, `identify .agents skill change`: each outputs the names of the Skills changed under `.kaal/skills`, `.claude/skills` and `.agents/skills` as a JSON list, computed from the pull request diff. No Skill name is written in the workflow.
 4. `verify .kaal skill (<name>)`, `verify .claude skill (<name>)`, `verify .agents skill (<name>)`: a dynamic matrix over each list, each entry running `kaal-guides verify skill` on that Skill in that place, with GUIDES' own installed command.
-5. Nothing changed in a place means that matrix is skipped, never a passing check that verified nothing. A failed install or build fails the job; the evidence stays UNKNOWN.
+5. A Skill removed in the pull request is not verified: its folder no longer exists, and the identify job lists only Skills whose folder survives at the head (a partial deletion inside a surviving Skill still lists that Skill, which is verified as it now stands). A pull request that only removes Skills therefore has an empty list and the matrix is skipped.
+5a. Nothing changed in a place means that matrix is skipped, never a passing check that verified nothing. A failed install or build fails the job; the evidence stays UNKNOWN.
 6. The command `kaal-guides verify skill` and GUIDES' `build`/`test` scripts are GUIDES' work (#4381). The DO waits until both are on main.
 
 Installing this file is a WIRE and needs the Owner's go. Installing the built GUIDES Skill into `.agents/skills/` only (not `.kaal`, not `.claude`) is a later hand WIRE, also his go.
@@ -36,4 +37,4 @@ A check of a package should need that package only, and a Skill is judged where 
 
 ## Out of scope
 
-The WIREs, the `verify skill` command, any ruleset or required-check change, CHG20 (superseded).
+CHG20 is closed as superseded, not delivered: its PLAN stays on its collector, which is not promoted. The new workflow reconstructs no SHARES and depends on no PACKAGES, TESTS or Observer report. The WIREs, the `verify skill` command, any ruleset or required-check change, CHG20 (superseded).

@@ -34,3 +34,7 @@ test('GAP1: nothing widened', () => {
   assert.doesNotMatch(y, /continue-on-error|\|\|\s*true/);
   assert.doesNotMatch(y, /secrets\.|write/);
 });
+
+test('GAP1: removed Skills are not verified, surviving changed ones are', () => {
+  assert.match(y, /--diff-filter=[A-Za-z]*[^D\s]|test -d/, 'a Skill is listed only when its folder exists at the head');
+});
