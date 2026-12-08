@@ -24,9 +24,12 @@ GAP2 changes what is on stdout, so the DO first lists every reader: the shared C
 
 | Block | Need | Owner |
 | --- | --- | --- |
-| [BLK1](blocks/BLK1-typescript-and-shares-on-main.md) | The code is TypeScript (CHG25 DO done) and PACKAGES uses the SHARES library as it is on main (bundled, as today); its type declarations arrive on main with SHARES CHG4 (#4358). | CHG25, SHARES |
+| [BLK1](blocks/BLK1-typescript-baseline.md) | The CHG25 DO is merged: PACKAGES is TypeScript and built by itself. This is a completion prerequisite, and the CHG25 acceptance evidence stays as it is. | PACKAGES (CHG25) |
+| [BLK2](blocks/BLK2-shares-runtime-contract.md) | The SHARES runtime and result contract is on main and verified for this Change: `kaal-shares/result@1`, the exit codes, and the library functions the Cases use (`problemsOf`, `exitCodeOf`). | SHARES |
 
-PACKAGES and GUIDES are main-only (Kai 12-08), so the dependency is what is on main; it switches to the npmjs package only when SHARES publishes and PACKAGES gets there. The DO needs the CHG25 DO merged; until SHARES CHG4 is on main the CHG25 local declaration stopgap serves. This PLAN may land now.
+The two dependencies on SHARES are kept apart. The **runtime and result contract** is a real dependency of this Change: the DO builds on it and TC60 to TC62 ask the library what conforms, so BLK2 must be met and verified before the DO. The **type declarations** are a different matter and not a block of this Change: for rc.0 PACKAGES keeps the temporary local declaration of CHG25 (accepted by Kai, as for GUIDES). Its retirement is carried into the rc.1 PLAN as a release block: consume the authoritative SHARES declarations (SHARES CHG4, #4358), remove the local declarations, and demonstrate strict compilation against them. This Change does not widen the local declaration beyond the functions it needs.
+
+PACKAGES and GUIDES are main-only (Kai 12-08), so the dependency is what is on main; it switches to the npmjs package only when SHARES publishes and PACKAGES gets there. This PLAN may land now.
 
 ## Scope
 
