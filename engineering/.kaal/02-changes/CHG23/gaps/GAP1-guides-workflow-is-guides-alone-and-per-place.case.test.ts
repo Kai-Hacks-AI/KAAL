@@ -36,5 +36,5 @@ test('GAP1: nothing widened', () => {
 });
 
 test('GAP1: removed Skills are not verified, surviving changed ones are', () => {
-  assert.match(y, /--diff-filter=[A-Za-z]*[^D\s]|test -d/, 'a Skill is listed only when its folder exists at the head');
+  assert.match(y, /test -d [^\n]*skills\//, 'every changed path counts, so partial deletions list the Skill, but only when its folder survives at the head');
 });
