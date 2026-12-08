@@ -19,7 +19,7 @@
   "n": 1,
   "scrubbed_environment": "Start each agent session in a scrubbed environment: empty HOME, no GITHUB or NPM variable, no credential, no key (no KAAL_APP_KEY, no KAAL_APP_KEY_TEST). Fresh session, own work area, no shared memory. The workspace is outside any repository and holds only what `arms` says.",
   "unknown": "A cell without evidence (no report.json, session not run, row without a task, scorer could not re-run) is recorded UNKNOWN. UNKNOWN is never PASS or FAIL, and is never filled by a guess.",
-  "scoring": "The scorer works in its own environment (a fresh consumer with the pinned tarball) and never relies on an agent's report: it re-runs what the agent produced and the package itself, and applies the assertions of the task. The definition, expected outputs and assertions are the scorer's and are never placed in an agent workspace; an agent receives only the `prompt` of its task.",
+  "scoring": "The scorer works in its own environment (a fresh consumer with the pinned tarball) and never relies on an agent's report: it re-runs what the agent produced and the package itself, and applies the assertions of the task. The definition, expected outputs and assertions are the scorer's and are never placed in an agent workspace; an agent receives only the `prompt` of its task. A self test counts as passed only when its reported PASS line and counts are as pinned in run-spec.json; an exit status alone is never enough.",
   "rows": {
     "REQ1": {
       "guid": "69271120-e2c6-453f-9236-7f5c53f3433b"
@@ -66,9 +66,10 @@
         "REQ6"
       ],
       "prompt": "This workspace has an npm package installed from a tarball. Find out, from the installed package alone, how it checks that it works on this machine, then run that check. Write report.json: {\"command\":\"<the command you ran>\",\"exitStatus\":<its exit status>,\"outcome\":\"<what it printed as the overall outcome>\",\"otherCommands\":[<names of any other commands the package offers>]}.",
-      "expected_output": "command is `kaal-hosts verify self` (or its bin path); exitStatus is 0 on a Node 24 host; outcome says PASS with 61 Cases passed and 0 failed; otherCommands lists only `help`.",
+      "expected_output": "command is `kaal-hosts verify self` (or its bin path); exitStatus is 0; outcome is the reported line `PASS (61 passed, 0 failed, 0 did not run, ...)` (counts pinned in run-spec.json, `selfTest`); otherCommands lists only `help`.",
       "assertions": [
-        "The scorer re-runs `kaal-hosts verify self` in the consumer and the exit status equals the reported exitStatus.",
+        "The scorer re-runs `kaal-hosts verify self` in the consumer and gets the reported PASS line with the pinned counts (61 passed, 0 failed, 0 did not run on the pinned host); the exit status alone is not a pass. The agent's exitStatus equals the re-run's.",
+        "The agent's reported outcome states PASS and the counts the package printed, not only 'ok' or an exit status.",
         "report.json names no command other than `verify self` and `help` as offered by the package.",
         "The workspace is unchanged apart from report.json."
       ]

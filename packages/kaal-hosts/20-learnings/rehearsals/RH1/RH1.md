@@ -6,9 +6,18 @@ One eval definition ([evals.json](evals.json), agentskills.io form), the pin of 
 
 **Arms.** P: HOSTS' own shipped Cases, no agent (`kaal-hosts verify self`, then `--abstraction os`, then `--abstraction github`). A: a fresh agent whose workspace holds the installed package and an AGENTS.md that only names HOSTS. B: as A, with an AGENTS.md that points to the package's own AGENTS.md and README.md (HOSTS ships no Skill). N=1 per cell, scrubbed environment, UNKNOWN recorded as UNKNOWN. No expectation: the observed difference between A and B is the result, including none.
 
+## Order of work: the evaluation is its own PDCA round
+
+- PLAN: this PR defines the evaluation, the artifact, the tasks and the scoring. It is approved and merged on its own.
+- DO: the independent evaluator executes it and raises a new evidence PR after this PLAN has merged.
+- CHECK: the CPO assesses the evidence and the findings.
+- ACT: the Owner decides the disposition of the findings and closes the evaluation. Release authorization follows that round and is not the ACT.
+
+This PR carries the definition and the pin and is merged first. The independent evaluator then uses the definition as merged (and records the merge commit and the sha256 of `evals.json`) and raises its OWN evidence PR with results only, under `runs/` of this folder. The evaluator never edits the definition, the scripts or the pin; a change of the definition goes through its own PR first.
+
 ## The artifact is built by you, never taken from this PR
 
-No tarball or other binary is in this PR. You build the artifact from the pinned source commit and compare its digests with the ones pinned in `run-spec.json`.
+No tarball or other binary is in this PR. You build the artifact from the pinned source commit and compare its digests with the ones pinned in `run-spec.json`. `scripts/workspace.mjs` rehashes the actual tarball against the pinned integrity before every installation and never trusts an earlier MATCH.
 
 ## Run it (Node 24 or later, npm, tar, git, and a runtime that can start fresh agent sessions)
 
@@ -30,9 +39,9 @@ for arm in A B; do for task in selftest paths append command hostfacts app tag; 
 done; done
 ```
 
-If `build.mjs` does not print MATCH for all three digests, or cannot build, the whole evaluation is UNKNOWN: say so in the run record and stop. Never use a tarball from anywhere else (npmjs, CI, another checkout). The two independent builds made when this was prepared gave the same three digests.
+If `build.mjs` does not print MATCH for all three digests, or cannot build, or the rehash before an installation differs from the pinned integrity, the whole evaluation is UNKNOWN: say so in the run record and stop. There is no permission to continue with an artifact that does not match. Never use a tarball from anywhere else (npmjs, CI, another checkout). The two independent builds made when this was prepared gave the same three digests.
 
-## Where the results go (the evaluator commits them in this PR)
+## Where the results go (the evaluator commits them in its own results-only PR)
 
 `runs/<YYMMDD-NN>/` next to this file (the numbered-rehearsal standard of GUIDES), text only:
 
@@ -43,7 +52,7 @@ If `build.mjs` does not print MATCH for all three digests, or cannot build, the 
 - `matrix.json`: the targets (rows of the definition) by the arms, each cell PASS, FAIL or UNKNOWN. A target with no task or no evidence is UNKNOWN.
 - `report.md`: the readable findings. For each finding: what was observed, the evidence (cell and file), and the evaluator's classification: `release-blocking`, `non-blocking` or `informational`. You classify and report; you do not accept, fix, tag or publish, and you change no package.
 
-Commit nothing else: no tarball, no `node_modules`, no workspace. A run that was started and not finished is committed as incomplete (`complete: false`), never left out.
+The self test is judged on its reported `PASS` line and the counts pinned in `run-spec.json` (`selfTest`), never on the exit status alone. Commit nothing else: no tarball, no `node_modules`, no workspace. A run that was started and not finished is committed as incomplete (`complete: false`), never left out.
 
 ## What the findings are
 

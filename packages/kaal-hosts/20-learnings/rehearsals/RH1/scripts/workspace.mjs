@@ -3,6 +3,7 @@
 //        node scripts/workspace.mjs <work-dir> <run-id> A|B <task>   arm A or B: a fresh agent workspace with the single prompt of the task (prints its folder)
 // Exit: 0 done, 2 UNKNOWN (artifact not verified, install failed, workspace not as allowed), 3 wrong invocation. Install is offline with --ignore-scripts.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -14,8 +15,11 @@ if (!workArg || !runId || !['P', 'A', 'B'].includes(arm ?? '') || (arm !== 'P' &
 const unknown = (why) => { console.error(`UNKNOWN: ${why}`); process.exit(2); };
 
 const artifact = JSON.parse(readFileSync(join(resolve(workArg), 'artifact.json'), 'utf8'));
-if (!Object.values(artifact.digests).every((d) => d.outcome === 'MATCH')) unknown('the artifact is not verified: a digest does not match, so there is nothing to evaluate');
+const pinned = JSON.parse(readFileSync(join(here, 'run-spec.json'), 'utf8')).artifact.tarballIntegrity;
+// Rehash the actual tarball against the pinned integrity every time, before any installation. A MATCH recorded earlier by build.mjs is never trusted.
 if (!existsSync(artifact.tarball)) unknown(`the tarball ${artifact.tarball} is missing: build it again with scripts/build.mjs`);
+const actual = `sha512-${createHash('sha512').update(readFileSync(artifact.tarball)).digest('base64')}`;
+if (actual !== pinned) unknown(`the tarball ${artifact.tarball} has integrity ${actual}, not the pinned ${pinned}: nothing to evaluate`);
 
 // No GITHUB or NPM variable and no credential, whatever the caller has. HOME is empty. The scorer and the agent get the same environment.
 const scrubbed = (home) => ({ PATH: process.env.PATH ?? '', HOME: home, LANG: 'C.UTF-8', TERM: 'dumb' });
@@ -33,10 +37,18 @@ if (arm === 'P') {
   const { dir, home } = fresh('P');
   const out = join(here, 'runs', runId, 'cells');
   const outcome = { 0: 'PASS', 1: 'FAIL', 2: 'UNKNOWN', 3: 'ERROR' };
+  const pinnedCounts = process.platform === 'linux' ? JSON.parse(readFileSync(join(here, 'run-spec.json'), 'utf8')).selfTest.expected : {};
   for (const [name, extra] of [['all', []], ['os', ['--abstraction', 'os']], ['github', ['--abstraction', 'github']]]) {
     const done = spawnSync(process.execPath, [join(dir, 'node_modules/@kaihacksai/kaal-hosts/dist/13-source/bin.js'), 'verify', 'self', ...extra], { cwd: dir, encoding: 'utf8', env: scrubbed(home) });
     mkdirSync(join(out, `P-${name}`), { recursive: true });
-    const record = { arm: 'P', cell: name, command: `kaal-hosts verify self ${extra.join(' ')}`.trim(), exitStatus: done.status, outcome: outcome[done.status ?? -1] ?? 'ERROR', stdout: done.stdout, stderr: done.stderr, node: process.version, consumer: dir };
+    const reported = /^(PASS|FAIL|UNKNOWN) \((\d+) passed, (\d+) failed, (\d+) did not run/m.exec(done.stdout ?? '');
+    const counts = reported ? { passed: Number(reported[2]), failed: Number(reported[3]), didNotRun: Number(reported[4]) } : null;
+    const want = pinnedCounts[name];
+    // A pass is the reported PASS line with the pinned counts, never the exit status alone. Other host: the counts are not pinned, so that part is UNKNOWN.
+    const countsMatch = !want || !counts ? 'UNKNOWN' : (counts.passed === want.passed && counts.failed === want.failed && counts.didNotRun === want.didNotRun) ? 'MATCH' : 'MISMATCH';
+    const exited = outcome[done.status ?? -1] ?? 'ERROR';
+    const judged = exited !== 'PASS' ? exited : reported?.[1] !== 'PASS' ? 'UNKNOWN' : countsMatch === 'MATCH' ? 'PASS' : countsMatch === 'MISMATCH' ? 'FAIL' : 'UNKNOWN';
+    const record = { arm: 'P', cell: name, command: `kaal-hosts verify self ${extra.join(' ')}`.trim(), exitStatus: done.status, reported: reported ? reported[1] : null, counts, pinnedCounts: want ?? null, countsMatch, outcome: judged, stdout: done.stdout, stderr: done.stderr, node: process.version, consumer: dir };
     writeFileSync(join(out, `P-${name}`, 'score.json'), JSON.stringify(record, null, 2));
     console.log(`P-${name}: exit ${done.status} ${record.outcome}`);
   }
