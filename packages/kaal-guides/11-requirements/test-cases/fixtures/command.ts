@@ -1,19 +1,19 @@
 // Drives the public `kaal-guides` command for requirement and change Cases. Permanent evidence: it stays when a Change closes.
 // Conformance is judged by SHARES (`kaal-shares check`), never re-implemented here.
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, accessSync, constants } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { builtCommand } from './built.ts';
 
-const bin = new URL('../../../skills/kaal-guides/scripts/kaal-guides.mjs', import.meta.url).pathname;
 
-export function run(args, env = {}) {
-  const e = { ...process.env, ...env };
+export function run(args: string[], env: Record<string, string> = {}): SpawnSyncReturns<string> {
+  const e: NodeJS.ProcessEnv = { ...process.env, ...env };
   delete e.NODE_TEST_CONTEXT;
-  return spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: e });
+  return spawnSync(process.execPath, [builtCommand(), ...args], { encoding: 'utf8', env: e });
 }
 
-export function skillDir(kind) {
+export function skillDir(kind: 'valid' | 'invalid' | 'missing'): string {
   const root = mkdtempSync(join(tmpdir(), 'guides-'));
   if (kind === 'missing') return join(root, 'absent');
   const dir = join(root, 'demo');
@@ -23,13 +23,14 @@ export function skillDir(kind) {
   return dir;
 }
 
-export function lastResult(stdout) {
+export type Result = { execution?: string; outcome?: string; diagnostics?: { code: string; message: string }[] };
+export function lastResult(stdout: string): Result | undefined {
   const line = stdout.trimEnd().split('\n').at(-1) ?? '';
   try { return JSON.parse(line); } catch { return undefined; }
 }
 
 // The authoritative checker: KAAL_SHARES_BIN, else the bundled SHARES of this package, else `kaal-shares` on PATH. undefined when unavailable (the Case is then UNKNOWN).
-export function checker() {
+export function checker(): string | undefined {
   const bundled = new URL('../../../node_modules/.bin/kaal-shares', import.meta.url).pathname;
   const candidates = [process.env.KAAL_SHARES_BIN, bundled, ...(process.env.PATH ?? '').split(':').map((d) => d && join(d, 'kaal-shares'))];
   for (const c of candidates) {
@@ -40,7 +41,7 @@ export function checker() {
 }
 
 // Asks SHARES whether a command run conforms: its last stdout line against the exit code it returned.
-export function conformance(r) {
+export function conformance(r: { stdout: string; status: number | null }): { status: number | null; result: Result | undefined } | undefined {
   const bin = checker();
   if (!bin) return undefined;
   const dir = mkdtempSync(join(tmpdir(), 'guides-result-'));
@@ -52,6 +53,6 @@ export function conformance(r) {
 
 // The upstream validator is an external prerequisite (`agentskills`, skills-ref 0.1.1). Without it nothing can be said
 // about a Skill's format, so the Case is UNKNOWN, never RED and never GREEN.
-export function validatorAvailable() {
+export function validatorAvailable(): boolean {
   return spawnSync('agentskills', ['--help'], { stdio: 'ignore' }).error === undefined;
 }

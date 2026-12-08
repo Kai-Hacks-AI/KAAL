@@ -5,8 +5,8 @@ verifies: [e763343c-c15d-43cd-91f1-a0baed51ac1f]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run, lastResult, validatorAvailable } from '../../../11-requirements/test-cases/fixtures/command.mjs';
-import { laserSkill, validEvals } from '../../../11-requirements/test-cases/fixtures/laser-skills.mjs';
+import { run, lastResult, validatorAvailable } from '../../../11-requirements/test-cases/fixtures/command.ts';
+import { laserSkill, validEvals } from '../../../11-requirements/test-cases/fixtures/laser-skills.ts';
 
 test('GAP1: a malformed or dangling eval definition fails', (context) => {
   if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');

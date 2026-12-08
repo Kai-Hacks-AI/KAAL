@@ -5,9 +5,11 @@ verifies: [2f08c9aa-a5b4-4dc3-9996-47194177f958]
 ---*/
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { builtSkill } from './fixtures/built.ts';
 
-const skill = readFileSync(new URL('../../skills/kaal-guides/SKILL.md', import.meta.url), 'utf8');
+const skill = readFileSync(join(builtSkill(), 'SKILL.md'), 'utf8');
 
 test('REQ5: the Skill defines done as PASS on the dist Skill', () => {
   assert.match(skill, /kaal-guides verify skill/, 'names the command');
