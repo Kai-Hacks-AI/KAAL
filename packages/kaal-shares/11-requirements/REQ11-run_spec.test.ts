@@ -6,7 +6,7 @@ verifies: [ac37a07e-8492-4ec8-a9db-1164caab7141]
 // Target Case, RED until the DO records a run spec. It checks the recorded allow-list, never discovers packages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runSpecs } from './support-eval.ts';
+import { runSpecs } from './eval-support.ts';
 
 const KEYS = ['BOOTS', 'SHARES', 'HOSTS', 'PACKAGES', 'TESTS', 'CONTROLS', 'GUARDS', 'REVIEWS', 'PLANS', 'CHANGES', 'LEARNS', 'GUIDES'];
 

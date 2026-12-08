@@ -6,7 +6,7 @@ verifies: [03a1e408-73d7-43cf-95cb-65959ae35dee]
 // Target Case, RED until the DO delivers the SHARES library and `kaal-shares check`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { file, library, run, shipped } from './support-contract.ts';
+import { file, library, run, shipped } from './contract-support.ts';
 
 test('NFR1: deterministic output', async () => {
   const s = await library();

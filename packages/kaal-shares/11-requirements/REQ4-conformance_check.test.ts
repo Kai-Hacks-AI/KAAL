@@ -6,7 +6,7 @@ verifies: [35b84582-1272-4c62-a66e-80bfd5cb39c8]
 // Target Case. It checks results through the packaged `kaal-shares verify result`, one result on standard input.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { library, run as go } from './support-contract.ts';
+import { library, run as go } from './contract-support.ts';
 
 // The result is read from standard input (REQ14) and the command is `verify result` (REQ19).
 const run = (args: string[], input = '') => go(['verify', 'result', ...args], input);

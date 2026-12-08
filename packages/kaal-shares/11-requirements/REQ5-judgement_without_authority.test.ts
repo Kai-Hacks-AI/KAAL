@@ -6,7 +6,7 @@ verifies: [66c0c9c8-fa6d-4504-b2b0-ed0cb38db55c]
 // Target Case, RED until the DO delivers the SHARES library and `kaal-shares check`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { file, library, run, shipped } from './support-contract.ts';
+import { file, library, run, shipped } from './contract-support.ts';
 
 test('REQ5: judgement carries no authority', async () => {
   const s = await library();

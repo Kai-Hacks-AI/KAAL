@@ -6,7 +6,7 @@ verifies: [d5406ef9-1b57-4d30-8b10-2f63c85fa737]
 // Target Case, RED until the DO delivers the SHARES library and `kaal-shares check`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { file, library, run, shipped } from './support-contract.ts';
+import { file, library, run, shipped } from './contract-support.ts';
 
 test('REQ3: invalid or incomplete evidence is never conclusive', async () => {
   const s = await library();

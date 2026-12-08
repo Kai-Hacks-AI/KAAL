@@ -6,7 +6,7 @@ verifies: [1d15b229-3917-447c-b202-b522618b2dcf]
 // Target Case, RED until the DO delivers the SHARES library and `kaal-shares check`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { file, library, run, shipped } from './support-contract.ts';
+import { file, library, run, shipped } from './contract-support.ts';
 
 test('REQ1: exit codes', async () => {
   const s = await library();
