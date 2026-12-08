@@ -53,12 +53,12 @@ test('TC81 verifies REQ18: an internal link that stays inside the package is fol
   const sibling = pkg(join(ws, 'other'), 'evil');
   if (!dirLink(join(root, 'real-skills'), join(root, 'inside'))) return t.skip('UNKNOWN: this host refused to create a directory link');
   assert.equal(installedPackagePath(ws, 'plain', 'inside/inner').outcome, 'PASS');
-  for (const [name, target] of [['to-outside', join(ws, 'outside')], ['to-sibling', sibling], ['to-workspace', ws]] as const) {
+  for (const [name, target, below] of [['to-outside', join(ws, 'outside'), 'inner'], ['to-sibling', sibling, 'skills'], ['to-workspace', ws, 'node_modules']] as const) {
     assert.ok(dirLink(target, join(root, name)));
     const last = installedPackagePath(ws, 'plain', name);
     assert.equal(last.outcome, 'FAIL', name);
     assert.ok(codes(last).includes('escapes-package-root'), name);
-    const earlier = installedPackagePath(ws, 'plain', `${name}/${name === 'to-outside' ? 'inner' : 'node_modules'}`);
+    const earlier = installedPackagePath(ws, 'plain', `${name}/${below}`);
     assert.equal(earlier.outcome, 'FAIL', `${name} in an earlier part`);
   }
 });
