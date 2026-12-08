@@ -1,5 +1,5 @@
 // Drives the public `kaal-guides` command for requirement and change Cases. Permanent evidence: it stays when a Change closes.
-// Conformance is judged by SHARES (`kaal-shares check`), never re-implemented here.
+// Conformance is judged by SHARES (`kaal-shares verify result`), never re-implemented here.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, accessSync, constants } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -43,10 +43,9 @@ export function checker() {
 export function conformance(r) {
   const bin = checker();
   if (!bin) return undefined;
-  const dir = mkdtempSync(join(tmpdir(), 'guides-result-'));
-  const file = join(dir, 'result.json');
-  writeFileSync(file, r.stdout);
-  const check = spawnSync(bin, ['check', file, '--exit', String(r.status)], { encoding: 'utf8' });
+  // SHARES reads one result from standard input and does no file handling: the last stdout line goes in, the exit code beside it.
+  const line = r.stdout.trimEnd().split('\n').at(-1) ?? '';
+  const check = spawnSync(bin, ['verify', 'result', '--exit', String(r.status)], { input: line, encoding: 'utf8' });
   return { status: check.status, result: lastResult(check.stdout) };
 }
 
