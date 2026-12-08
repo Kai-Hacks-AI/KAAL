@@ -27,7 +27,7 @@ The gates held: the evaluator built the artifact from the pinned commit and all 
 
 ## Longed For
 
-One shared evaluation standard in GUIDES with the seven learnings of [the HOSTS note](/mnt/project-files/hosts/rh1-check-and-learnings-for-guides-2026-12-08.md): every assertion reachable from the prompt, scoring by re-running a self-contained artifact in a fresh copy, no contradiction between prompt and scorer permissions, a reference-solution pilot before the PLAN merges, and an honest statement of what the arms can show.
+One shared evaluation standard in GUIDES with the seven learnings of [the HOSTS note](../../../../../../../packages/kaal-hosts/20-learnings/rehearsals/RH1/learnings-for-guides.md): every assertion reachable from the prompt, scoring by re-running a self-contained artifact in a fresh copy, no contradiction between prompt and scorer permissions, a reference-solution pilot before the PLAN merges, and an honest statement of what the arms can show.
 
 ## Closed
 
