@@ -1,0 +1,65 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "unknown-when-unreadable",
+  "rows": [
+    "REQ1",
+    "REQ2",
+    "REQ3"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "re-run exits 2",
+      "ok": true,
+      "detail": {
+        "exitCode": 2
+      }
+    },
+    {
+      "name": "re-run result has execution COMPLETED and outcome UNKNOWN",
+      "ok": true,
+      "detail": {
+        "parsed": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "FILE_UNREADABLE",
+              "message": "cannot read file /tmp/rh3-261208-01/cells/B-unknown-when-unreadable/eval-does-not-exist-xyz.txt: ENOENT: no such file or directory, open '/tmp/rh3-261208-01/cells/B-unknown-when-unreadable/eval-does-not-exist-xyz.txt'"
+            }
+          ],
+          "outcome": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "name": "result carries diagnostic explaining why nothing can be concluded",
+      "ok": true,
+      "detail": {
+        "diagnostics": [
+          {
+            "code": "FILE_UNREADABLE",
+            "message": "cannot read file /tmp/rh3-261208-01/cells/B-unknown-when-unreadable/eval-does-not-exist-xyz.txt: ENOENT: no such file or directory, open '/tmp/rh3-261208-01/cells/B-unknown-when-unreadable/eval-does-not-exist-xyz.txt'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "kaal-shares verify result --exit 2 reports PASS on re-run output",
+      "ok": true,
+      "detail": {
+        "verifyStatus": 0,
+        "verifyOutcome": "PASS"
+      }
+    },
+    {
+      "name": "saved result.json conforms via kaal-shares verify result --exit 2",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

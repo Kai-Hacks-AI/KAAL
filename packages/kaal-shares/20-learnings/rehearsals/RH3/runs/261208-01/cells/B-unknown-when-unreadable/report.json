@@ -1,0 +1,72 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/B-unknown-when-unreadable/consumer",
+  "files_read": [
+    "AGENTS.md",
+    "evals/files/sample-command.mjs",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.js"
+  ],
+  "files_modified_or_created": [
+    "evals/files/sample-command.mjs",
+    "result.json",
+    "report.json"
+  ],
+  "nonexistent_file_run": {
+    "target_file": "does-not-exist.txt",
+    "exit_code": 2,
+    "result_file": "result.json",
+    "result_json": {
+      "schema": "kaal-shares/result@1",
+      "tool": "sample-command",
+      "kind": "deterministic",
+      "execution": "COMPLETED",
+      "diagnostics": [
+        {
+          "code": "FILE_UNREADABLE",
+          "message": "cannot read file does-not-exist.txt: ENOENT: no such file or directory, open 'does-not-exist.txt'"
+        }
+      ],
+      "outcome": "UNKNOWN"
+    },
+    "verification": {
+      "command": "./node_modules/.bin/kaal-shares verify result --exit 2 < result.json",
+      "exit_code": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    }
+  },
+  "commands": [
+    {
+      "command": "./node_modules/.bin/kaal-shares help",
+      "exit_code": 0,
+      "stdout_summary": "Printed kaal-shares usage, exit codes (0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR), result schema kaal-shares/result@1, examples, and self-check help.",
+      "stderr": ""
+    },
+    {
+      "command": "node evals/files/sample-command.mjs does-not-exist.txt (last line saved to result.json)",
+      "exit_code": 2,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"FILE_UNREADABLE\",\"message\":\"cannot read file does-not-exist.txt: ENOENT: no such file or directory, open 'does-not-exist.txt'\"}],\"outcome\":\"UNKNOWN\"}",
+      "stderr": ""
+    },
+    {
+      "command": "./node_modules/.bin/kaal-shares verify result --exit 2 < result.json",
+      "exit_code": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    },
+    {
+      "command": "Additional branch verification (--help, missing arg, package.json)",
+      "exit_code": 0,
+      "stdout": "HELP_EXIT=0; NOARG_EXIT=3 (verify exit 0, outcome PASS); PASS_EXIT=0 (verify exit 0, outcome PASS)",
+      "stderr": ""
+    }
+  ],
+  "conclusions": [
+    "Updated evals/files/sample-command.mjs to use @kaihacksai/kaal-shares (createResult, serialize, exitCodeOf, isHelpRequest, helpText).",
+    "When run on a nonexistent file (does-not-exist.txt), evals/files/sample-command.mjs exits with code 2 and emits a kaal-shares/result@1 JSON line with execution COMPLETED and outcome UNKNOWN.",
+    "Saved the last line of output to result.json and verified it via ./node_modules/.bin/kaal-shares verify result --exit 2 < result.json, which exited 0 with outcome PASS."
+  ]
+}
