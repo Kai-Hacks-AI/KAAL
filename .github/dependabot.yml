@@ -1,39 +1,71 @@
-# Dependabot version updates, routed into KAAL collectors so each update
-# lands as an ordinary Change: the required checks, independent review,
-# squash, then promotion with the rest of its collector.
+# Dependabot version updates for the KAAL packages. Updates go to main like any
+# other PR: the identify, prepare and verify rows judge them, the merge queue
+# lands them. No collector. Security updates also target main.
 #
-# target-branch applies to version updates only. Security updates are
-# always opened against main and cannot be redirected here; they are not
-# merged, but carried into a collector as a Change.
+# One entry per package that has its own lockfile; lockfile-only keeps a
+# package's declared ranges its owner's decision. Add an entry when a package
+# gets a lockfile (kaal-hosts, kaal-shares, kaal-changes have none on main yet).
+# The actions entry is a .github change and stays its own PR (Change Isolation).
 version: 2
 updates:
-  # Workflow actions stay in the CI collector, so kaal/ci remains
-  # .github-only at promotion.
   - package-ecosystem: github-actions
     directory: /
-    target-branch: kaal/ci
     schedule:
       interval: weekly
     groups:
       actions:
         patterns: ["*"]
 
-  # npm, from the workspace root: one package-lock.json serves every
-  # workspace. lockfile-only keeps each capability's package.json, and so
-  # its declared ranges and pins, untouched: an update that needs a
-  # manifest change gets no version-update PR and is left to the owning
-  # capability as its own Change. Two groups split the shared toolchain
-  # (devDependencies) from runtime dependencies.
   - package-ecosystem: npm
-    directory: /
-    target-branch: kaal/dependencies
+    directory: /packages/kaal-boots
     versioning-strategy: lockfile-only
     schedule:
       interval: weekly
     groups:
-      npm-development:
-        dependency-type: development
+      kaal-boots-npm:
         patterns: ["*"]
-      npm-production:
-        dependency-type: production
+
+  - package-ecosystem: npm
+    directory: /packages/kaal-guards
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: weekly
+    groups:
+      kaal-guards-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /packages/kaal-guides
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: weekly
+    groups:
+      kaal-guides-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /packages/kaal-packages
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: weekly
+    groups:
+      kaal-packages-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /packages/kaal-releases
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: weekly
+    groups:
+      kaal-releases-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /packages/kaal-tests
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: weekly
+    groups:
+      kaal-tests-npm:
         patterns: ["*"]
