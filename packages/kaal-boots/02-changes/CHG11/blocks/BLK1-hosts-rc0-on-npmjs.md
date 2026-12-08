@@ -13,6 +13,6 @@ guid: b6a9373c-e2b7-4f81-a87f-e197451234cc
 
 **Blocks:** CHG11
 
-**Evidence today:** None: HOSTS rc.0 is not on npmjs, and no supplier Case confirms its publication, so the block is UNKNOWN.
+**Evidence today:** Two separate things are missing, and the block needs both. (1) The fact: `@kaihacksai/kaal-hosts@0.0.1-rc.0` is not yet published on npmjs, so there is nothing to confirm. (2) Observable evidence: no supplier Case exists that an Observer report can show GREEN for the publication and its Confirm. The block is UNKNOWN now and stays UNKNOWN until an Observer report shows that Case GREEN, succeeded and complete; a manual publication without that evidence does not make it GREEN.
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.
