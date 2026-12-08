@@ -11,5 +11,5 @@ import { run } from './support.ts';
 test('REQ1: the standard is printed and names its rules', () => {
   const r = run(['standard']);
   assert.equal(r.status, 0);
-  for (const word of ['identify', 'prepare', 'verify', 'fixed name', 'positive evidence']) assert.ok(r.stdout.toLowerCase().includes(word), word);
+  for (const word of ['identify', 'prepare', 'verify', 'fixed name', 'positive evidence', 'planned']) assert.ok(r.stdout.toLowerCase().includes(word), word);
 });

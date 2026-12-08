@@ -12,11 +12,11 @@ test('REQ2: verify workflow judges against the standard', () => {
   const ok = run(['verify', 'workflow', file('w.yml', workflows.good)]);
   assert.equal(ok.status, 0);
   assert.equal(ok.result.outcome, 'PASS');
-  for (const bad of ['matrixName', 'noDecision', 'noPrepareWait', 'noResult'] as const) {
+  for (const bad of ['matrixName', 'noDecision', 'noPrepareWait', 'noResult', 'plannedNoResult'] as const) {
     const r = run(['verify', 'workflow', file('w.yml', workflows[bad])]);
     assert.equal(r.status, 1, bad);
     assert.equal(r.result.outcome, 'FAIL', bad);
-    assert.ok(JSON.stringify(r.result.diagnostics).includes('verify'), bad + ': names the row');
+    assert.ok(JSON.stringify(r.result.diagnostics).includes(bad === 'plannedNoResult' ? 'planned' : 'verify'), bad + ': names the row');
   }
   assert.equal(run(['verify', 'workflow', file('x.yml', 'not: a workflow')]).status, 2);
   assert.equal(run(['verify', 'workflow', '/absent/w.yml']).status, 2);

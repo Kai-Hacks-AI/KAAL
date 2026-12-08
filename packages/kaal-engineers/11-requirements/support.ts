@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // Target Cases reach ENGINEERS only through its public interface: the `kaal-engineers` bin that package.json declares.
-const pkg = join(import.meta.dirname, '..', '..', '..');
+const pkg = join(import.meta.dirname, '..');
 export function manifest(): any {
   try { return JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')); } catch { return {}; }
 }
@@ -40,6 +40,7 @@ export const workflows = {
   matrixName: head + identify + prepare + verify('verify demo (${{ matrix.host }})', 'prepare'),
   noDecision: head + identify.replace('    outputs:\n      decision: ${{ steps.d.outputs.decision }}\n', '') + prepare + verify('verify demo', 'prepare'),
   noPrepareWait: head + identify + prepare + verify('verify demo', 'identify'),
+  plannedNoResult: head + identify + prepare + verify('verify demo', 'prepare') + verify('planned demo changes', 'prepare', false).replace('  verify:', '  planned:'),
   noResult: head + identify + prepare + verify('verify demo', 'prepare', false),
 };
 export const tap = (o: Partial<Record<string, number>> = {}) => {
