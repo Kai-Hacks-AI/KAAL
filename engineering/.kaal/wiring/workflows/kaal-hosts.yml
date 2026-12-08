@@ -36,7 +36,7 @@ jobs:
           # One value for both readers: the decision is data first, the summary is written from it.
           decision=$(jq -nc --argjson changed "$changed" --arg files "$files" '
             ($files | split("\n") | map(select(length > 0))) as $f
-            | {"prepare hosts": "builds the tarball once", "verify hosts": "all Cases from source, Linux", "verify OS (Linux)": "os Cases on the installed package", "verify OS (Windows)": "os Cases on the installed package", "verify OS (macOS)": "os Cases on the installed package", "verify GitHub (fake)": "github Cases on the installed package"} as $why
+            | {"prepare hosts": "builds the tarball once", "verify hosts": "the solution Cases from source, Linux", "verify hosts changes": "the Cases of the open Changes, reported per Change, Linux", "verify OS (Linux)": "os Cases on the installed package", "verify OS (Windows)": "os Cases on the installed package", "verify OS (macOS)": "os Cases on the installed package", "verify GitHub (fake)": "github Cases on the installed package"} as $why
             | {changed: $changed, files: $f, watched: ["packages/kaal-hosts/"],
                rows: ($why | to_entries | map({name: .key, runs: $changed, reason: (if $changed then .value else "no HOSTS change" end)}))}')
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
@@ -125,12 +125,9 @@ jobs:
           GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           # The full package test: the source, every Case, the GitHub Cases against the fake. The installed rows do not replace it, and it does not replace them.
-          # The package declares what the PR-level source test leaves out (release blocks judged at promotion): test:source runs everything else, test:excluded states what it leaves out. This file names no Case.
+          # test:source is the package test without anything under a gaps/ or blocks/ folder (standard.md, solution scope); the change scope is reported by `verify hosts changes`. This file names no Case.
           rc=0; npm run test:source -- --test-reporter=tap > "$RUNNER_TEMP/test.out" 2>&1 || rc=$?
           cat "$RUNNER_TEMP/test.out"
-          has_excluded=$(node -p "Boolean((require('./package.json').scripts || {})['test:excluded'])")
-          erc=0; excluded=""
-          if [ "$has_excluded" = true ]; then excluded=$(npm run --silent test:excluded 2>"$RUNNER_TEMP/excluded.err") || erc=$?; fi
           # evidence-check-begin
           # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN, FAIL or ERROR, never a pass.
           outcome=PASS; reason=""
@@ -149,34 +146,93 @@ jobs:
           if [ "$outcome" = PASS ] && [ "${rc:-0}" -ne 0 ]; then
             outcome=FAIL; reason="the runner exited with ${rc} although the counts look complete (a passing summary with a failing runner is not a pass)"
           fi
-          if [ "$outcome" = PASS ]; then
-            if [ "$has_excluded" != true ]; then outcome=UNKNOWN; reason="the package declares no test:excluded, so what the source test leaves out is not stated"
-            elif [ "$erc" -eq 1 ]; then outcome=FAIL; reason="an excluded Case failed (test:excluded exited 1): a failing release block cannot hide behind the exclusion"
-            elif [ "$erc" -ne 0 ]; then outcome=UNKNOWN; reason="test:excluded could not tell (exit $erc)"
-            elif ! echo "$excluded" | jq -e 'type == "array"' > /dev/null 2>&1; then outcome=UNKNOWN; reason="test:excluded did not print a list"
-            elif ! echo "$excluded" | jq -e 'all(.[]; type == "object" and ([.id, .title, .reason] | all(type == "string" and (gsub("\\s"; "") | length > 0))) and (.outcome | IN("skipped", "passed", "failed"))) and (([.[].id] | unique | length) == length)' > /dev/null 2>&1; then
-              outcome=UNKNOWN; reason="test:excluded printed a malformed entry (each needs a non-empty id, title and reason, a recognized outcome, and no identity may repeat)"
-            elif echo "$excluded" | jq -e 'any(.[]; .outcome == "failed")' > /dev/null 2>&1; then
-              outcome=FAIL; reason="an excluded Case is reported failed (a failed Case cannot pass even when test:excluded exits 0)"
-            fi
-          fi
-          if echo "$excluded" | jq -e 'type == "array"' > /dev/null 2>&1; then exlist="$excluded"; else exlist="[]"; fi
           failed=$({ grep '^not ok' "$RUNNER_TEMP/test.out" || true; } | sed 's/^not ok [0-9]* - //' | jq -R . | jq -sc .)
           # One value for both readers.
-          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" --argjson excluded "$exlist" \
+          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" \
             --argjson tests "${n_tests:-0}" --argjson pass "${n_pass:-0}" --argjson fail "${n_fail:-0}" --argjson cancelled "${n_cancelled:-0}" --argjson skipped "${n_skipped:-0}" --argjson todo "${n_todo:-0}" \
-            '{row: "verify hosts", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, excluded: $excluded, excludedCount: ($excluded | length), os: "Linux", artifact: $head}')
+            '{row: "verify hosts", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### verify hosts: $outcome (the full package test on source, Linux, head ${GITHUB_SHA_HEAD:-})"
             [ -z "$reason" ] || echo "$reason"
             echo "$result" | jq -r '.counts | to_entries | map(.key + " " + (.value | tostring)) | join(", ")'
             echo "$result" | jq -r '.failed[] | "- did not pass: " + .'
-            echo; echo "Left out of this run by the package (test:excluded): $(echo "$result" | jq '.excludedCount') Case(s), judged elsewhere, never silently dropped."
-            echo "$result" | jq -r '.excluded[] | "- " + (.id // "?") + " " + (.title // "") + " (" + (.outcome // "?") + "): " + (.reason // "")'
+            echo; echo "Solution Cases only. The Cases of the open Changes are reported by verify hosts changes."
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
           # evidence-check-end
+
+  verify-hosts-changes:
+    name: verify hosts changes
+    needs: prepare-hosts
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.changes.outputs.result }}
+    defaults:
+      run:
+        working-directory: packages/kaal-hosts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install the package's own locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Build the package with its own build
+        run: npm run build
+      - name: Run the Cases of the open Changes and report each Change, with the fake GitHub chosen
+        id: changes
+        env:
+          HOSTS_TARGET_GITHUB: fake
+          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Not required. It reports where each open Change stands; a Case that is RED or UNKNOWN by design is the expected state of an open Change, so this job is green when it ran and reported, and fails only with ERROR. Successful reporting is not successful Change verification: that is judged at promotion.
+          has_changes=$(node -p "Boolean((require('./package.json').scripts || {})['test:changes'])")
+          rc=0
+          if [ "$has_changes" = true ]; then npm run test:changes -- --test-reporter=junit > "$RUNNER_TEMP/changes.xml" 2>&1 || rc=$?; cat "$RUNNER_TEMP/changes.xml"; fi
+          # changes-check-begin
+          outcome=PASS; reason=""; changes="[]"
+          if [ "$has_changes" != true ]; then
+            outcome=UNKNOWN; reason="the package declares no test:changes, so its open Changes are not reported"
+          elif [ -z "$(sed -n 's/^[[:space:]]*<!-- tests \([0-9][0-9]*\) -->$/\1/p' "$RUNNER_TEMP/changes.xml" | tail -n 1)" ]; then
+            outcome=ERROR; reason="the change run did not report (no tests summary in the JUnit report, exit code ${rc})"
+          else
+            # One line per Case (a testcase of the JUnit report), grouped by the Change folder in the file path the runner gives it.
+            changes=$(awk '
+              function tally() { t[c]++; n[c, st]++; open = 0 }
+              /<testcase / {
+                file = ""; if (match($0, /file="[^"]*"/)) file = substr($0, RSTART + 6, RLENGTH - 7)
+                c = "other"; if (match(file, /CHG[0-9]+/)) c = substr(file, RSTART, RLENGTH)
+                st = "p"; if ($0 ~ / failure="/ || $0 ~ /<failure/) st = "f"
+                if ($0 ~ /\/>[ \t]*$/) tally(); else open = 1
+                next }
+              /<failure|<error/ { st = "f"; next }
+              /<skipped type="todo"/ { st = "d"; next }
+              /<skipped/ { st = "s"; next }
+              /<\/testcase>/ { tally() }
+              END { for (k in t) print k, t[k], n[k, "p"] + 0, n[k, "f"] + 0, n[k, "s"] + 0, n[k, "d"] + 0 }' "$RUNNER_TEMP/changes.xml" \
+              | sort -V | jq -R -s -c 'split("\n") | map(select(length > 0) | split(" ") | {change: .[0], tests: (.[1] | tonumber), pass: (.[2] | tonumber), fail: (.[3] | tonumber), skipped: (.[4] | tonumber), todo: (.[5] | tonumber)})')
+            if echo "$changes" | jq -e 'any(.[]; .fail > 0)' > /dev/null; then outcome=FAIL; reason="a Case of an open Change is RED (expected while the Change is open)"
+            elif echo "$changes" | jq -e 'any(.[]; .skipped + .todo > 0)' > /dev/null; then outcome=UNKNOWN; reason="a Case of an open Change is skipped or TODO"
+            fi
+          fi
+          # One value for both readers.
+          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --arg head "${GITHUB_SHA_HEAD:-}" --argjson changes "$changes" \
+            '{row: "verify hosts changes", outcome: $outcome, reason: $reason, counts: {tests: ($changes | map(.tests) | add // 0), pass: ($changes | map(.pass) | add // 0), fail: ($changes | map(.fail) | add // 0), skipped: ($changes | map(.skipped) | add // 0), todo: ($changes | map(.todo) | add // 0)}, failed: [$changes[] | select(.fail > 0) | .change], changes: $changes, os: "Linux", artifact: $head}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify hosts changes: $outcome (the Cases of the open Changes, Linux, head ${GITHUB_SHA_HEAD:-})"
+            [ -z "$reason" ] || echo "$reason"
+            if [ "$(echo "$result" | jq '.changes | length')" -gt 0 ]; then
+              echo; echo "| Change | Cases | pass | fail | skipped | TODO |"; echo "|---|---|---|---|---|---|"
+              echo "$result" | jq -r '.changes[] | "| " + .change + " | " + (.tests | tostring) + " | " + (.pass | tostring) + " | " + (.fail | tostring) + " | " + (.skipped | tostring) + " | " + (.todo | tostring) + " |"'
+            else echo; echo "No Case of an open Change ran."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" != ERROR ] || { echo "$outcome: $reason"; exit 1; }
+          # changes-check-end
 
   verify-os-linux:
     name: verify OS (Linux)
