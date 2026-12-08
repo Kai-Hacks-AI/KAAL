@@ -1,0 +1,8 @@
+# KAAL HOSTS
+
+Guides work on this package. HOSTS owns what differs between operating systems, Git and GitHub. It is a library with no command and no dependency on another KAAL package; other packages call it and hold no operating-system handling of their own.
+
+- Source is TypeScript in `13-source`, built to `dist` by PACKAGES. `dist` is never edited or committed.
+- Requirements are in `11-requirements`, each Case beside what it verifies. Changes are in `02-changes`.
+- UNKNOWN stays UNKNOWN: never turn an unobserved fact into PASS.
+- The release readiness record is `14-operations/release-readiness.md`.
