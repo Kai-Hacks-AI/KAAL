@@ -8,7 +8,7 @@ A living record, not a PLAN and not a backlog. Shared gates are referenced, not 
 
 ## Delivered scope (on main)
 
-Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, all target and gap Cases GREEN, and a packed local tarball installed in a fresh consumer and used (library import, `help`, `check`). SHARES is usable from that verified local artifact before any npmjs publication.
+Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, all target and gap Cases GREEN, and a packed local tarball installed in a fresh consumer and used (library import, `help`, `check`; `check` is `verify result` since CHG4). SHARES is usable from that verified local artifact before any npmjs publication.
 
 ## Planned rc.0 scope
 
@@ -16,7 +16,9 @@ Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, a
 
 - CHG2: the `kaal-shares` Agent Skill beside the library, with its eval definition and one recorded agent rehearsal (`20-learnings/rehearsals/RH1`), all four outcomes observed on the revised Skill.
 
-- CHG3: the external eval of SHARES and of how other packages use it: definition `evals/external.json` in the Skill, run spec `20-learnings/rehearsals/RH2/run-spec.json` with an allow-list of packed tarballs, commissioned externally. Findings are a signal, not a gate. RH1 re-recorded (261205-02) for the changed Skill digest.
+- CHG3: the external eval of SHARES and of how other packages use it: definition `references/external-eval.json` in the Skill (moved there by CHG4), run spec `20-learnings/rehearsals/RH2/run-spec.json` with an allow-list of packed tarballs, commissioned externally. Findings are a signal, not a gate. RH1 re-recorded (261205-02) for the changed Skill digest.
+
+- CHG4: the Skill carries its own command and library (`skills/kaal-shares/scripts`, `libs`; no `dist/` in the package), type declarations, `kaal-shares verify result` (one result on standard input, formerly `check`), `kaal-shares verify self` with the Cases the Skill ships, `selfCheckHelp()` and `interpretRun()`, and the external eval definition in `references/`. The release plan is `02-changes/CHG5`.
 
 ## Outstanding (not part of rc.0)
 

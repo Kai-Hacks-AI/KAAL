@@ -15,16 +15,16 @@
   "type": "module",
   "exports": {
     ".": {
-      "default": "./dist/index.js"
+      "types": "./skills/kaal-shares/libs/index.d.ts",
+      "default": "./skills/kaal-shares/libs/index.js"
     }
   },
   "bin": {
-    "kaal-shares": "dist/cli.js"
+    "kaal-shares": "skills/kaal-shares/scripts/cli.js"
   },
   "files": [
     "AGENTS.md",
-    "skills/",
-    "dist/"
+    "skills/"
   ],
   "kaalBuild": {
     "language": "typescript",

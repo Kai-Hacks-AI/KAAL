@@ -44,6 +44,25 @@ export function preparedToolTarball(env = process.env) {
   return { path, integrity };
 }
 
+// A small valid package, Picked by the installed tool; the receipt's handoff directory is removed with the Case.
+export function pickFixture(context, work, command, folder) {
+  const source = join(work, folder);
+  mkdirSync(source);
+  writeFileSync(join(source, 'package.json'), JSON.stringify({
+    name: 'pick-pack-fixture',
+    version: '1.0.0',
+    license: 'MIT',
+    bin: { 'pick-pack-fixture': 'index.js' },
+    files: ['index.js'],
+  }));
+  writeFileSync(join(source, 'README.md'), '# Fixture\n');
+  writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
+  writeFileSync(join(source, 'index.js'), '#!/usr/bin/env node\nconsole.log("fixture ran");\n', { mode: 0o755 });
+  const result = output(command('pick', source));
+  context.after(() => rmSync(dirname(result.handoff), { recursive: true, force: true }));
+  return result;
+}
+
 export function setup(context) {
   const work = mkdtempSync(join(tmpdir(), 'kaal-pick-pack-test-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
@@ -74,25 +93,7 @@ export function setup(context) {
   const cli = join(installed, 'skills', 'kaal-packages', 'scripts', 'kaal-packages.mjs');
   const command = (...args) => run(process.execPath, [cli, ...args]);
 
-  function pick(folder) {
-    const source = join(work, folder);
-    mkdirSync(source);
-    writeFileSync(join(source, 'package.json'), JSON.stringify({
-      name: 'pick-pack-fixture',
-      version: '1.0.0',
-      license: 'MIT',
-      bin: { 'pick-pack-fixture': 'index.js' },
-      files: ['index.js'],
-    }));
-    writeFileSync(join(source, 'README.md'), '# Fixture\n');
-    writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
-    writeFileSync(join(source, 'index.js'), '#!/usr/bin/env node\nconsole.log("fixture ran");\n', { mode: 0o755 });
-    const result = output(command('pick', source));
-    context.after(() => rmSync(dirname(result.handoff), { recursive: true, force: true }));
-    return result;
-  }
-
-  return { work, consumer, installed, tool, toolTarball, command, pick };
+  return { work, consumer, installed, tool, toolTarball, command, pick: folder => pickFixture(context, work, command, folder) };
 }
 
 export function target(work, name, source = '#!/usr/bin/env node\nimport { result } from "./message.ts";\nconsole.log(result);\n') {
@@ -143,7 +144,7 @@ export function nodeTarget(work, name) {
 // A node_modules-shaped toolchain directory holding PACKAGES' own installed dependencies, with their
 // transitive packages, as a consumer would install them, for supplying through `pick --compiler <directory>`.
 export function toolchain(work, name, edit) {
-  const sourceRoot = join(work, 'packaging-source');
+  const sourceRoot = packageRoot;
   const root = join(work, name, 'node_modules');
   mkdirSync(root, { recursive: true });
   cpSync(join(sourceRoot, 'node_modules'), root, { recursive: true, dereference: true, filter: path => basename(path) !== '.bin' });

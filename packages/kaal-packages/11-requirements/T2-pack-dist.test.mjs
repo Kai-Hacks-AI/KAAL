@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, json, npmRun, output, setup } from './fixtures/pick-pack.mjs';
+import { install, json, npmRun, output } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 test('TC2 verifies REQ2: pack the selected files and run the installed bin offline', async context => {
   const { work, installed, tool, toolTarball, command, pick } = setup(context);
