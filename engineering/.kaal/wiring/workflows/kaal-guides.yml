@@ -61,6 +61,11 @@ jobs:
           mkdir "$RUNNER_TEMP/shares" && tar -xzf "$TARBALL" -C "$RUNNER_TEMP/shares"
           # The tarball says what it holds: a library entry is placed where the SHARES Cases read it only when the tarball has one.
           if test -d "$RUNNER_TEMP/shares/package/dist"; then cp -r "$RUNNER_TEMP/shares/package/dist" packages/kaal-shares/dist; fi
+          if test -d "$RUNNER_TEMP/shares/package/skills"; then
+            cp -r "$RUNNER_TEMP/shares/package/skills" packages/kaal-shares/skills
+            # The tarball carries the compiled twin of each self-check Case under the same guid as its source Case. In the placed copy only, each Case is observed once, from its source; the tarball itself is untouched.
+            find packages/kaal-shares/skills -type f -name '*.js' -exec grep -q '^verifies:' {} \; -delete
+          fi
       - name: Observe the Test Cases of kaal-shares, which a block of kaal-guides reads
         if: steps.select.outputs.touched == 'true'
         run: |
