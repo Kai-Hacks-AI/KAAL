@@ -39,6 +39,14 @@ RH1 (the independent evaluation of rc.0) found, as finding F4, that the installe
 - Removes the pointer to `14-operations/release-readiness.md` from AGENTS.md, which stays inside what the tarball ships. The readiness record stays in the repository.
 - Adds REQ14 (guid `7858cfb1-3fe5-41fc-89d5-0d56f5a264e6`, the target the four gaps name) and a requirement Case that packs HOSTS, installs the tarball into an empty folder with only `typescript` and `@types/node`, and type-checks a small consumer that imports the public library and uses its results, with no `declare module` shim. It runs on Linux, Windows and macOS with the rest of the Cases.
 
+## Amendment 1 - GAP2 is proven against the shipped declarations (CPO review 2026-12-08)
+
+**Change:** TC63, the Case of GAP2.
+**From:** TC63 compared the README with the names in the export list, so a README that only named each export would pass the original F4 deficiency.
+**To:** TC63 compiles the public entry in memory with declaration emit, takes the declaration the build would emit for every public export, types included (read through the type checker, so every exported function, constant, class, type and interface counts), and requires the README to contain that declaration for each one, whitespace-insensitive. A signature, parameter or return type that differs from the shipped declaration, a missing public type, or an export without a documented declaration fails the Case. The README can therefore not drift from the declarations, and the declarations come from the source.
+**Because:** CPO review of #4488: names alone do not establish signatures, parameters and return types.
+**Case:** TC63 is rewritten before any DO and is RED today (21 public exports, none documented as declarations). No other Case changes.
+
 ## Not here
 
 Any new function or behaviour, any change to `exports` beyond `types`, the npmjs, OS, archives and git abstractions, any WIRE, ruleset, tag or publication, and a new version. This Change must not alter what the library does; the existing Cases stay GREEN.
