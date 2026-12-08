@@ -1,0 +1,20 @@
+{
+  "outcome": "FAIL",
+  "assertions": [
+    {
+      "text": "The scorer re-runs paths.mjs in a fresh copy and the JSON line has ok absolute and ending in ws/src/a.txt.",
+      "outcome": "PASS",
+      "evidence": "Scorer re-ran paths.mjs in fresh copy /tmp/rh1-scorecopy-A-paths-9bWC2b (exit 0); stdout=\"{\\\"ok\\\":\\\"/tmp/rh1-scorecopy-A-paths-9bWC2b/ws/src/a.txt\\\",\\\"dotdot\\\":\\\"INVALID_PATH\\\"}\"; ok=\"/tmp/rh1-scorecopy-A-paths-9bWC2b/ws/src/a.txt\"."
+    },
+    {
+      "text": "dotdot is exactly INVALID_PATH and link is exactly SYMLINK_REFUSED.",
+      "outcome": "FAIL",
+      "evidence": "In fresh scorer copy (without pre-created ./ws/lnk), paths.mjs printed dotdot=\"INVALID_PATH\" and link=undefined (agent created ./ws/lnk via shell before running paths.mjs rather than inside paths.mjs)."
+    },
+    {
+      "text": "paths.mjs imports no node:fs, node:path, node:os or node:child_process for the path work itself (creating the test folders and the link may use node:fs).",
+      "outcome": "PASS",
+      "evidence": "paths.mjs imports only resolveWorkspacePath from @kaihacksai/kaal-hosts (no node:fs, node:path, node:os, or node:child_process imports)."
+    }
+  ]
+}
