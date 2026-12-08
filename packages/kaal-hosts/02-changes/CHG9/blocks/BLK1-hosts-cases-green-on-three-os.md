@@ -15,6 +15,6 @@ guid: bddf1de9-f457-483e-a724-8882c8a5e7ad
 
 **Blocks:** CHG9
 
-**Evidence today:** The Cases of HOSTS exist (CHG9 Amendment 1: no fixed list). The three-OS workflow `KAAL hosts` (`verify OS`) runs them per operating system; the consumer merges the three reports and passes them in.
+**Evidence today:** The Cases of HOSTS exist (CHG9 Amendment 1: no fixed list). HOSTS carries its own lock file, `build` script and `test` script (CHG14), so a checkout of HOSTS alone runs them with `npm ci --ignore-scripts`, `npm run build` and `npm test`. The consumer, Engineering, runs that on each operating system for the promotion commit (its workflow CHG21); the run of each operating system is the evidence.
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from the CI run of each operating system for the promotion commit.
