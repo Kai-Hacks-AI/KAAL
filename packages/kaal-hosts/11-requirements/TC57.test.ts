@@ -5,7 +5,9 @@ verifies: [004f927e-d34b-4efd-83e0-452d3b201935]
 ---*/
 // REQ13, on the built package: the self test runs the shipped Cases and the one command reports it with the contract's exit codes. It is not itself shipped: it would run the shipped Cases that run it.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -53,4 +55,21 @@ test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own 
   assert.ok(count(os.stdout) + count(github.stdout) < count(all.stdout), 'the Cases that touch neither abstraction carry no label and run only when nothing is selected');
   assert.equal(run('verify', 'self', '--abstraction', 'git').status, 3, 'an abstraction HOSTS does not have is a wrong invocation');
   assert.equal(run('verify', 'self', '--abstraction').status, 3);
+});
+
+test('TC57 verifies REQ13: an unsuccessful or interrupted runner is never a pass, even when the counts are positive', { skip }, () => {
+  // A hook, loaded into every node the command starts, makes only the test runner (the test runner itself, not the command and not a Case) exit 1 after it has printed a clean summary.
+  const dir = mkdtempSync(join(tmpdir(), 'hosts-runner-'));
+  try {
+    const hook = join(dir, 'hook.cjs');
+    writeFileSync(hook, "if (!process.env.NODE_TEST_CONTEXT && !String(process.argv[1]).endsWith('bin.js')) process.on('exit', () => { process.exitCode = 1; });\n");
+    const r = run('verify', 'self', '--abstraction', 'os');
+    assert.equal(r.status, 0, 'without the hook the same selection passes');
+    const hooked = spawnSync(process.execPath, [bin, 'verify', 'self', '--abstraction', 'os'], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: '', NODE_OPTIONS: `--require=${hook}` }, timeout: 300_000 });
+    assert.match(hooked.stdout, /\((\d+) passed, 0 failed/, 'the counts are positive and nothing failed');
+    assert.equal(hooked.status, 2, 'a runner that did not succeed is UNKNOWN, not a pass: ' + hooked.stdout);
+    assert.doesNotMatch(hooked.stdout, /^PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

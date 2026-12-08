@@ -52,6 +52,8 @@ export async function verifySelf(options: { abstraction?: string } = {}): Promis
   if (!/^# tests \d+$/m.test(done.stdout)) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'no-summary', message: 'the run did not finish with a summary' }], detail };
   if (detail.fail > 0 || count(done.stdout, 'cancelled') > 0) return { outcome: 'FAIL', diagnostics: [{ code: 'case-failed', message: `${detail.fail} shipped Case(s) failed` }], detail };
   if (detail.skipped > 0) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'case-skipped', message: `${detail.skipped} shipped Case(s) did not run` }], detail };
+  // The runner's own exit status is evidence too: positive counts from a runner that was interrupted or did not succeed are not a pass.
+  if (done.status !== 0) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'runner-unsuccessful', message: `the test runner did not exit successfully (exit status ${done.status ?? 'none, it was interrupted'})` }], detail };
   if (detail.pass === 0) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'no-cases-ran', message: 'no shipped Case ran' }], detail };
   return { outcome: 'PASS', diagnostics: [], detail };
 }
