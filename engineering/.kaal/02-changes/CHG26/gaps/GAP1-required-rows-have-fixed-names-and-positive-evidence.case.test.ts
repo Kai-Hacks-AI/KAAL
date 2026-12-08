@@ -123,6 +123,23 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   assert.equal(none.status, 0, 'no Cases is a stated empty list, not an error');
   assert.deepEqual(none.result.changes, []);
   assert.equal(none.result.outcome, 'PASS');
+  // A scope that is positively empty is told apart from a missing report (the contract is kaal-tests/empty-scope@1, one line of JSON on stdout).
+  const empty = (o = {}) => JSON.stringify({ schema: 'kaal-tests/empty-scope@1', scope: 'changes', files: 0, empty: true, ...o }) + '\n';
+  for (const kind of ['changes', 'releases']) {
+    const e = run(empty({ scope: kind }), { kind });
+    assert.equal(e.status, 0, kind + ': a scope the script states to be empty is not an error');
+    assert.equal(e.result.outcome, 'PASS', kind + ': empty is PASS, stated');
+    assert.deepEqual(e.result[kind], [], kind + ': the list is empty');
+    assert.ok(e.summary.includes('no Case'), kind + ': the summary says it in words');
+  }
+  const notEmpty = (name, r) => { assert.notEqual(r.status, 0, name + ' is not success'); assert.equal(r.result.outcome, 'ERROR', name + ' is ERROR'); };
+  notEmpty('exit 0 with nothing printed', run(''));
+  notEmpty('exit 0 with a prose message only', run('no test files found\n'));
+  notEmpty('an empty-scope line for the other scope', run(empty({ scope: 'releases' }), { kind: 'changes' }));
+  notEmpty('an empty-scope line that counts files', run(empty({ files: 3 })));
+  notEmpty('an empty-scope line with another schema', run(empty({ schema: 'other@1' })));
+  notEmpty('an empty-scope line with a nonzero exit', run(empty(), { rc: '1' }));
+  notEmpty('an empty-scope line plus other output', run(empty() + 'more\n'));
   const missing = run('', { has: 'false' });
   assert.equal(missing.status, 0, 'a package without the script does not fail the job');
   assert.equal(missing.result.outcome, 'UNKNOWN', 'a missing script is UNKNOWN');
