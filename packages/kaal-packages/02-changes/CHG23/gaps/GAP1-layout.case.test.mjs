@@ -13,7 +13,7 @@ const has = path => existsSync(new URL(path, root));
 test('TC53 verifies CHG23/GAP1: the Change folders are under 03-changes', () => {
   assert.equal(has('02-changes'), false, '02-changes is gone');
   const changes = readdirSync(new URL('03-changes/', root));
-  assert.ok(changes.includes('CHG23') && changes.includes('CHG22'), 'the Change folders moved with their content');
+  assert.ok(changes.includes('CHG23') && changes.includes('C8'), 'the Change folders moved with their content');
 });
 
 test('TC53 verifies CHG23/GAP1: one learnings folder, and the strategy and backlog folders exist', () => {

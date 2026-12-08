@@ -67,3 +67,7 @@ The DO does not write into `02-releases`. It moves nothing there. The folder is 
 PLAN only. The DO moves folders with `git mv`, splits `pick-pack.mjs` into one fixture per tier (the current functions are reused, not rewritten), re-points the Case imports, and moves T6 into `11-requirements/e2e/`. It does not touch Pick, Pack, Ship, Confirm or the receipt format. It does not retire the Ship and Confirm Cases (C8 `G1`/`G2`, C10 `GAP1`/`GAP2`, C13, C14, CHG19): their behaviour is promoted into requirement Cases in the Confirm step, and they go then.
 
 Evidence for the DO: the whole suite before and after (Case count, 55 expected, and time), and Pick and Pack digests for SHARES, HOSTS and GUIDES unchanged. No publication, WIRE, permission or ruleset change.
+
+## Amendment 1
+
+TC53 named CHG22 as a Change folder that must have moved. CHG22 is on its own collector and not on main, so on this collector it does not exist. TC53 now names CHG23 and C8, which exist on main. When CHG22 reaches main, its Cases (TC51 `kept` paths) are updated to the new layout in the SYNC amendment.
