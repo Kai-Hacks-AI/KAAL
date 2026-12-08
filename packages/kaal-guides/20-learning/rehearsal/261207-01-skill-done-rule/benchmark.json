@@ -1,0 +1,29 @@
+{
+  "skill_name": "kaal-guides",
+  "eval_case": "eval-missing-description",
+  "evaluated_skill_digest": "sha512:b28977d248fc9cb4add29fc4602f780013f44528581ff6c34ffa22729988035525ee8d8462641085c8140a8c522b8d3ad78333eccbf6f65326b3e8ddde1486b6",
+  "run_summary": {
+    "with_skill": {
+      "runs": 1,
+      "passed": 1,
+      "pass_rate": {
+        "mean": 1
+      }
+    },
+    "without_skill": {
+      "runs": 1,
+      "passed": 1,
+      "pass_rate": {
+        "mean": 1
+      }
+    },
+    "delta": {
+      "pass_rate": 0
+    }
+  },
+  "observations": [
+    "Both fresh sessions got the same fixture and the same verifier command. Both ran verification, saw FAIL for the missing description, repaired it and saw PASS.",
+    "Both repairs passed all three assertions. The run with the Done section followed it: it verified the folder as the prepared skill (there is no build step in this fixture), used the verify skill form, and said it had not checked the declared license warning separately.",
+    "One run per arm shows no difference in task success. The task prompt already asked for the verifier, so this eval does not exercise the UNKNOWN/ERROR-is-not-done rule or a dist build. Timing and token counts were not captured."
+  ]
+}
