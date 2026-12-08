@@ -6,6 +6,9 @@ verifies: [2a25e6e9-2a51-4ddc-b24f-9740ffb714e8]
 // Change Case of CHG7: tests the delta only. It runs and reads no other Case.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 
@@ -40,6 +43,14 @@ test('GAP6: the split is by folder and covers every Case once', () => {
   assert.match(releases, /blocks/, 'test:releases runs the blocks folders');
   assert.ok(!/gaps/.test(releases), 'test:releases does not run the gaps folders');
   assert.ok(!/skill-rules/.test(source + changes + releases), 'the rules suite is in none of them');
-  // npm appends the runner's arguments to the end of the script, so each script must end with the runner command and its Case paths.
-  for (const script of [source, changes, releases]) assert.match(script, /^node --test[^|&;]*$/, 'a script is one node --test command, so runner arguments reach it');
+  for (const script of [source, changes, releases]) assert.match(script, /^node [^|&;]*$/, 'a script is one node command, so runner arguments reach it');
+});
+
+test('GAP6: an empty scope exits 0 with exactly the one empty-scope line, and says nothing else on stdout', () => {
+  for (const scope of ['changes', 'releases']) {
+    const empty = mkdtempSync(join(tmpdir(), 'guides-empty-'));
+    const run = spawnSync(process.execPath, [join(root, '13-source', 'scope.ts'), scope, '--root', empty], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, JSON.stringify({ schema: 'kaal-tests/empty-scope@1', scope, files: 0, empty: true }) + '\n');
+  }
 });
