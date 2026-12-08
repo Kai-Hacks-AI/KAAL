@@ -1,0 +1,37 @@
+/*---
+id: TC44
+guid: e0a35c71-4b92-4f68-9d1c-27b8f6403a5e
+verifies: [92c4f7a8-1e36-4d0b-b5a9-6f13e8d27c40]
+---*/
+// Change Case of CHG25: it dies with the Change. It reads the workflow source only.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const y = readFileSync(new URL('../../../wiring/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
+
+test('GAP1: the rows of the layout exist', () => {
+  assert.match(y, /^name: KAAL hosts$/m);
+  assert.match(y, /name: identify hosts change$/m);
+  assert.match(y, /name: verify hosts$/m);
+  assert.ok(y.includes('name: verify OS (${{ matrix.host }})'));
+  assert.match(y, /name: verify GitHub \(fake\)$/m);
+  for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) assert.match(y, new RegExp(os));
+  assert.doesNotMatch(y, /paths:/, 'the identify job decides, the trigger has no path filter');
+});
+
+test('GAP1: each row runs the Cases that belong to it, chosen from what they declare', () => {
+  assert.match(y, /abstraction: os/);
+  assert.match(y, /abstraction: github/);
+  assert.match(y, /HOSTS_TARGET_GITHUB: fake|HOSTS_TARGET_GITHUB=fake/);
+  assert.match(y, /needs: identify-hosts-change|needs: \[?identify/);
+  assert.match(y, /if: needs\.[\w-]+\.outputs\.\w+ == 'true'/);
+  assert.doesNotMatch(y, /TC\d+|[0-9a-f]{8}-[0-9a-f]{4}-/, 'no Case name or guid is written in');
+});
+
+test('GAP1: a row with no Case or a skipped Case fails; nothing else is used', () => {
+  assert.match(y, /skipped/i, 'a skipped Case is a failure');
+  assert.doesNotMatch(y, /kaal-tests|kaal-shares|kaal-packages|kaal-controls|affected-packages|upload-artifact/);
+  assert.match(y, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+  assert.doesNotMatch(y, /continue-on-error|\|\|\s*true|secrets\./);
+});
