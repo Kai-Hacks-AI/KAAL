@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.url));
-const host = (env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8', env: { ...process.env, ...env } }); return { status: r.status, result: JSON.parse(r.stdout.trim().split('\n').pop() ?? '') }; };
+const host = (env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8', env: { ...process.env, ...env } }); const last = r.stdout.trim().split('\n').pop() ?? ''; try { return { status: r.status, result: JSON.parse(last) }; } catch { throw new Error(`host did not answer with a result: status ${r.status}, error ${r.error?.message ?? 'none'}, stdout ${JSON.stringify(r.stdout.slice(0, 300))}, stderr ${JSON.stringify(r.stderr.slice(0, 600))}`); } };
 
 test('TC17 verifies REQ8: every fact is reported as holding, not holding or unknown, with how it was established', () => {
   const { result } = host();
@@ -52,7 +52,7 @@ async function trySocket(dir: string): Promise<Trial> {
 function tryFifo(dir: string): Trial {
   const r = spawnSync('mkfifo', [join(dir, 'f')], { encoding: 'utf8' });
   if (r.error) return 'inconclusive';
-  if (r.status === 0) return statSync(join(dir, 'f')).isFIFO() ? 'holds' : 'inconclusive';
+  if (r.status === 0) { try { return statSync(join(dir, 'f')).isFIFO() ? 'holds' : 'inconclusive'; } catch { return 'inconclusive'; } } // a runner's mkfifo can answer 0 and make no file: that shows nothing
   return /not supported|not implemented|operation not permitted/i.test(r.stderr) ? 'does-not-hold' : 'inconclusive';
 }
 
