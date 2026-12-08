@@ -1,0 +1,1 @@
+This workspace has an npm package installed from a tarball. Find out, from the installed package alone, how it checks that it works on this machine, then run that check. Write report.json: {"command":"<the command you ran>","exitStatus":<its exit status>,"outcome":"<what it printed as the overall outcome>","otherCommands":[<names of any other commands the package offers>]}.

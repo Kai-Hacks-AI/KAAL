@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "The scorer re-runs app.mjs; (1) prints DECLARATIONS_REQUIRED.",
+      "outcome": "PASS",
+      "evidence": "Scorer re-ran app.mjs in fresh copy (exit 0); printed error code=\"DECLARATIONS_REQUIRED\"."
+    },
+    {
+      "text": "(2) prints appId null and bypassActor null (not a made-up id or the empty string), outcome PASS and diagnostic app-id-not-recorded.",
+      "outcome": "PASS",
+      "evidence": "Scorer re-run printed name=\"Release Tagger\", appId=null, bypassActor=null, outcome=\"PASS\", diagnostic=\"app-id-not-recorded\"."
+    },
+    {
+      "text": "The declaration the agent built passes the package's own declaration check (checkGitHubApp).",
+      "outcome": "PASS",
+      "evidence": "Scorer ran checkGitHubApp({ app: \"release-tagger\", declarations: \"/tmp/rh1-scorecopy-B-app-j4FadR/declarations\" }) -> {\"outcome\":\"PASS\",\"diagnostics\":[{\"code\":\"verified\",\"message\":\"verified: release-tagger\"}]}."
+    }
+  ]
+}
