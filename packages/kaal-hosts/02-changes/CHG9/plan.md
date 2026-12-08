@@ -139,6 +139,15 @@ Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES.
 **Need (not a solution):** Engineering's rows `planned hosts changes` and `planned hosts releases`, both non-required (CHG26 amendment 4, then a WIRE with Kai's go). HOSTS names no row.
 **Case:** TC58 changes (RED first in the DO): `test:changes` runs only the gap files and `test:releases` only the block files; the three together run exactly what plain discovery runs, each test once; a RED gap Case fails only `test:changes`, and a failing or skipped release block shows only in `test:releases`; and runner arguments reach each.
 
+## Amendment 7 - the three scopes are whole folders
+
+**Change:** the folder test of the three scripts of Amendment 6. Kai (2026-12-08): whole folders, not `gaps` and `blocks`; Engineering's CHG26 amendment 5 (#4436) counts the files by the same folders.
+**From:** `test:changes` runs the files under a folder named `gaps`, `test:releases` those under a folder named `blocks`, `test:source` the rest. A solution Case in a folder of that name would be taken for a Change's.
+**To:** `test:changes` runs every test file under the changes folder of the package, `02-changes/` (and `03-changes/` when the layout moves there); `test:releases` every test file under `02-releases/`; `test:source` every test file outside those folders. The folder is the first path segment relative to the package root. Everything else of Amendment 6 stays: runner arguments pass through, exit with the runner's status, exit 2 when discovery did not finish, an empty scope says so and exits 0, every discovered test file is of exactly one kind. Change Cases and solution Cases are distinct, so no solution Case lives inside a Change folder; today none does, and all 33 test files under `02-changes/` are Cases of Changes. `02-releases/` does not exist yet, so `test:releases` has an empty scope and the 13 release blocks (`02-changes/CHG9/blocks/`) run in `test:changes` until they move; the scripts' output says so.
+**Because:** the folder says what a Case is for, so no Case needs to be named, and a solution Case cannot be mistaken for a Change's by the name of a subfolder. A bridge until PLANS defines changes and releases.
+**Need (not a solution):** none new; Engineering's workflow counts the same folders.
+**Case:** TC58 changes (RED first in the DO): the fixture moves its gap and block files under `02-changes/` and puts a Case in a folder named `gaps` outside it (it stays in `test:source`); `test:releases` has an empty scope today; and a `02-releases/` file runs only in `test:releases`. In this package every discovered file is of exactly one kind, and no solution Case sits under `02-changes/`.
+
 ## Scope
 
 PLAN only. Not here: CHG8 (the parked Publisher), any WIRE, tag, ruleset or publication. The Owner's go for the first publication stays his own.
