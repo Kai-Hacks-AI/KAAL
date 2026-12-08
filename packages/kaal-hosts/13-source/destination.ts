@@ -2,10 +2,9 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Diagnostic } from '@kaihacksai/kaal-shares';
 import { Unreachable } from './github-app.ts';
+import type { Done } from './result.ts';
 
-export type Done = { outcome: 'PASS' | 'FAIL' | 'UNKNOWN'; diagnostics: Diagnostic[]; detail?: unknown };
 const PRODUCTION = 'https://registry.npmjs.org';
 const loopback = (u: URL) => ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);
 const finish = (outcome: Done['outcome'], code: string, message: string): Done => ({ outcome, diagnostics: [{ code, message }] });
