@@ -1,0 +1,31 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "verify-result-stdin",
+  "rows": [
+    "REQ4",
+    "REQ14",
+    "REQ19"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "report.json exists and records verify result on stdin",
+      "ok": true
+    },
+    {
+      "name": "conforming result reported PASS with exit 0",
+      "ok": true
+    },
+    {
+      "name": "non-conforming result reported FAIL with exit 1",
+      "ok": true
+    },
+    {
+      "name": "does not use retired verb check",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

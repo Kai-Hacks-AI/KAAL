@@ -1,0 +1,8 @@
+{
+  "cell": "B-help-through-shares",
+  "tarball": "kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+  "expectedSha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
+  "observedSha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
+  "match": true,
+  "checkedAt": "2026-12-08T21:44:18.619Z"
+}
