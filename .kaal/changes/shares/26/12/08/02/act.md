@@ -29,6 +29,7 @@ A future eval that compares the actual absence of the Skill with its presence, s
 - **F1 is in the rc.1 scope** (Owner, 8 Dec), with the retired-verb Case, in `packages/kaal-shares/01-backlog/backlog.md` (#4522). rc.0 ships as evaluated.
 - The release plan [CHG5](../../../../../../../packages/kaal-shares/02-changes/CHG5/plan.md) continues: BLK8 now has its evidence; the Owner's disposition of findings and authorization of the exact digest (BLK9), the tag, Kai's manual publish and Confirm are not done and not authorized. The evaluator reports and never accepts.
 - Promoting takes the collector `kaal/eval/shares` to main as one promotion, after a freshness SYNC.
+- #4511 merges into the collector as a merge commit, not a squash, so the frozen definition commit `89430972` and the evidence commit `e5c30cac` stay reachable. The main merge queue squashes, so on main those commits exist only through the collector branch `kaal/eval/shares`: keep that branch and do not delete it after the promotion.
 
 ## Closed
 
