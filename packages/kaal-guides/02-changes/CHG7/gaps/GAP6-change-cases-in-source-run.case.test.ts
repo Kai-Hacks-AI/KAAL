@@ -16,23 +16,30 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const cases = readdirSync(root, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && /\.test\.ts$/.test(entry.name) && !entry.parentPath.includes('node_modules') && !entry.parentPath.includes(`${sep}dist`) && !/skill-rules\.test\.ts$/.test(entry.name))
   .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'));
-const changeCases = cases.filter((file) => /(^|\/)(gaps|blocks)\//.test(file));
-const sourceCases = cases.filter((file) => !changeCases.includes(file));
+const gapCases = cases.filter((file) => /(^|\/)gaps\//.test(file));
+const blockCases = cases.filter((file) => /(^|\/)blocks\//.test(file));
+const sourceCases = cases.filter((file) => !gapCases.includes(file) && !blockCases.includes(file));
 
-test('GAP6: test:source and test:changes exist and the plain test stays plain', () => {
+test('GAP6: test:source, test:changes and test:releases exist and the plain test stays plain', () => {
   assert.ok(pkg.scripts?.['test:source'], 'test:source exists');
   assert.ok(pkg.scripts?.['test:changes'], 'test:changes exists');
+  assert.ok(pkg.scripts?.['test:releases'], 'test:releases exists');
   assert.equal(pkg.scripts?.['test:excluded'], undefined, 'there is no exclusion list');
   assert.equal(pkg.scripts?.test, 'node --test', 'test stays plain node --test');
 });
 
 test('GAP6: the split is by folder and covers every Case once', () => {
-  assert.ok(changeCases.length > 0 && sourceCases.length > 0, 'both kinds of Case exist');
+  assert.ok(gapCases.length > 0 && blockCases.length > 0 && sourceCases.length > 0, 'all three kinds of Case exist');
   const source = pkg.scripts?.['test:source'] ?? '';
   const changes = pkg.scripts?.['test:changes'] ?? '';
+  const releases = pkg.scripts?.['test:releases'] ?? '';
   assert.match(source, /gaps/, 'test:source names the gaps folders it leaves out');
   assert.match(source, /blocks/, 'test:source names the blocks folders it leaves out');
   assert.match(changes, /gaps/, 'test:changes runs the gaps folders');
-  assert.match(changes, /blocks/, 'test:changes runs the blocks folders');
-  assert.ok(!/skill-rules/.test(source + changes), 'the rules suite is in neither run');
+  assert.ok(!/blocks/.test(changes), 'test:changes does not run the blocks folders');
+  assert.match(releases, /blocks/, 'test:releases runs the blocks folders');
+  assert.ok(!/gaps/.test(releases), 'test:releases does not run the gaps folders');
+  assert.ok(!/skill-rules/.test(source + changes + releases), 'the rules suite is in none of them');
+  // npm appends the runner's arguments to the end of the script, so each script must end with the runner command and its Case paths.
+  for (const script of [source, changes, releases]) assert.match(script, /^node --test[^|&;]*$/, 'a script is one node --test command, so runner arguments reach it');
 });
