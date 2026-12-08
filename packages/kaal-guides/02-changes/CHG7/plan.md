@@ -35,7 +35,7 @@ Target:
 | GAP6 | Change Cases are mixed into the source run | TC37 |
 | BLK1 | CHG5 is on its collector | TC32 |
 
-Target Cases: TC26 verifies REQ7 through the public command with throwaway Skills in each place and outside one; TC28 verifies REQ8 by reading the package. TC36 and TC37 are Change Cases and die with the Change. All are RED today except the parts that already hold; Cases that need a verdict on a real Skill read UNKNOWN where the validator is not installed. TC32 reads a supplied Observer report for CHG5's target Case TC19: GREEN only when the report is complete and bound to a commit (`KAAL_OBSERVED_COMMIT`) on main that holds that Case; missing, incomplete or unbound evidence is UNKNOWN. Status: BLOCKED until BLK1 is GREEN.
+Target Cases: TC26 verifies REQ7 through the public command with throwaway Skills in each place and outside one; TC28 verifies REQ8 by reading the package. TC36 and TC37 are Change Cases and die with the Change. All are RED today except the parts that already hold; Cases that need a verdict on a real Skill read UNKNOWN where the validator is not installed. TC32 reads a supplied Observer report for CHG5's target Case TC19: GREEN only when the report is complete and bound to a commit (`KAAL_OBSERVED_COMMIT`) on the CHG5 collector (`KAAL_BLOCK_REF` overrides) that holds that Case; missing, incomplete or unbound evidence is UNKNOWN. Collector-bound GREEN evidence is the development prerequisite for the DO; evidence bound to main remains required for promotion, in the agreed order. Status: BLOCKED until BLK1 is GREEN.
 
 ## The DO
 
