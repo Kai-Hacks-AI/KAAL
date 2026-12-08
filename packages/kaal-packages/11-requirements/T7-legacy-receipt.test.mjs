@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { json, output, setup } from './fixtures/pick-pack.mjs';
+import { json, output } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 test('TC7 verifies REQ6: Pack accepts a legacy content receipt', context => {
   const { command, toolTarball, pick } = setup(context);
