@@ -11,10 +11,10 @@ Today PACKAGES is seven `.mjs` files in `skills/kaal-packages/scripts/` and abou
 | Gap | Current | Target |
 | --- | --- | --- |
 | [GAP1](gaps/GAP1-typescript-source.md) | JavaScript in `skills/kaal-packages/scripts/`, no declared build. | TypeScript in `13-source/skills/kaal-packages/`, a declared build in `package.json` and `tsconfig.json`, `bin` and `exports` pointing at the built JavaScript. |
-| [GAP2](gaps/GAP2-builds-itself.md) | There is no build to repeat. | Pick builds PACKAGES from the TypeScript source run directly by Node, and the built package builds it again to the same content. |
+| [GAP2](gaps/GAP2-builds-itself.md) | There is no build to repeat. | Pick builds PACKAGES from the TypeScript source run directly by Node, the built package builds it again to the same content, and the artifact that Pack packs holds JavaScript and no TypeScript implementation source. |
 | [GAP3](gaps/GAP3-cases-in-typescript.md) | Cases and their fixtures are `.mjs`. | They are `.ts`. No `.mjs` is left among the Cases. |
 
-Change Cases: [TC57](gaps/GAP1-typescript-source.case.test.mjs), [TC58](gaps/GAP2-builds-itself.case.test.mjs) and [TC59](gaps/GAP3-cases-in-typescript.case.test.mjs). All are executable and RED until the DO. They are written in `.mjs` because they test the move itself, and they die with the Change. New requirement [REQ21](../../11-requirements/req21.md) states the target; its enduring Case is the build-itself Case, promoted from TC58 in the DO.
+Change Cases: [TC57](gaps/GAP1-typescript-source.case.test.mjs), [TC58](gaps/GAP2-builds-itself.case.test.mjs) (its third test packs the built package with Pack and reads the tarball: only JavaScript, JSON and Markdown implementation files, no `.ts` other than `.d.ts` declarations, no `13-source`, and the command is there) and [TC59](gaps/GAP3-cases-in-typescript.case.test.mjs). All are executable and RED until the DO. They are written in `.mjs` because they test the move itself, and they die with the Change. New requirement [REQ21](../../11-requirements/req21.md) states the target; its enduring Case is the build-itself Case, promoted from TC58 in the DO.
 
 ## How the move starts (no seed tarball)
 
@@ -26,7 +26,7 @@ Node 24 runs erasable TypeScript directly. The first build therefore needs no pr
 | --- | --- |
 | [BLK1](blocks/BLK1-shares-declarations.md) | The SHARES package carries type declarations, so that code importing `@kaihacksai/kaal-shares` compiles under `strict`. | SHARES |
 
-Until SHARES ships declarations, the DO holds one minimal local declaration file for the four functions PACKAGES imports, and removes it when SHARES delivers. That is a stopgap, named here, not a design.
+Until SHARES ships authoritative declarations, the DO holds one minimal local declaration file for the functions PACKAGES imports. That is a temporary stopgap, named here, not a design. The obligation to remove it stays open: when SHARES delivers its declarations, PACKAGES deletes the local file and proves strict compilation against the declarations as SHARES ships them. Publication of SHARES alone does not satisfy the block.
 
 ## Scope
 
