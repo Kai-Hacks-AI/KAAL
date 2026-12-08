@@ -54,6 +54,17 @@ test('TC42 verifies REQ10: placeTree places a tree atomically and leaves nothing
   assert.deepEqual(readdirSync(w), ['out']);
 });
 
+test('TC42 verifies REQ10: placeTree removes the parents it created when it fails after creating them', () => {
+  const [src, w] = [folder(), folder()];
+  writeFileSync(join(src, 'y'), 'y');
+  // A name of 250 characters can be looked at, but not staged beside (the stage name is longer than any host allows), so the call fails after the missing parents exist.
+  assert.throws(() => placeTree(src, join(w, 'new', 'deeper', 'x'.repeat(250))));
+  assert.deepEqual(readdirSync(w), [], 'nothing is left behind, not even the parents it created');
+  mkdirSync(join(w, 'kept'));
+  assert.throws(() => placeTree(src, join(w, 'kept', 'new', 'x'.repeat(250))));
+  assert.deepEqual(readdirSync(join(w, 'kept')), [], 'a parent that was already there stays, the ones created are removed');
+});
+
 test('TC42 verifies REQ10: readText returns the text, or the empty text when absent', () => {
   const w = folder();
   writeFileSync(join(w, 'f'), 'héllo\n');

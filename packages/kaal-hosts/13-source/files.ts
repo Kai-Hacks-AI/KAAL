@@ -59,15 +59,22 @@ export function placeTree(source: string, target: string): void {
   assertPlain(source);
   if (pathKind(target) !== 'absent') throw new HostsError('TARGET_EXISTS', `Target exists: ${target}`);
   const parent = dirname(resolve(target));
-  mkdirSync(parent, { recursive: true });
-  const staging = mkdtempSync(join(parent, `.${basename(target)}-stage-`));
+  // The first ancestor that does not exist yet: whatever this call creates lies under it, so it is what a failure removes.
+  let created: string | undefined;
+  for (let p = parent; pathKind(p) === 'absent'; p = dirname(p)) created = p;
+  let staging: string | undefined;
   try {
+    mkdirSync(parent, { recursive: true });
+    staging = mkdtempSync(join(parent, `.${basename(target)}-stage-`));
     const staged = join(staging, 'tree');
     cpSync(source, staged, { recursive: true, errorOnExist: true, force: false });
     if (pathKind(target) !== 'absent') throw new HostsError('TARGET_EXISTS', `Target exists: ${target}`);
     renameSync(staged, target);
+  } catch (e) {
+    if (created !== undefined) rmSync(created, { recursive: true, force: true });
+    throw e;
   } finally {
-    rmSync(staging, { recursive: true, force: true });
+    if (staging !== undefined) rmSync(staging, { recursive: true, force: true });
   }
 }
 
