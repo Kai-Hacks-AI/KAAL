@@ -13,6 +13,6 @@ console.log(serialize(result));
 process.exitCode = exitCodeOf(result);
 ```
 
-`kaal-shares check <result.json> [--exit <code>]` checks that a result conforms to the contract.
+`kaal-shares verify result [--exit <code>]` verifies that one result, read from standard input, conforms to the contract. `kaal-shares verify self` tests the installed SHARES by running the Cases it ships.
 
 An Agent Skill ships beside the library at `skills/kaal-shares/SKILL.md`: it guides an agent to make a command conform and to check it, by reference to this package.
