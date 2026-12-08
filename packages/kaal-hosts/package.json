@@ -23,6 +23,14 @@
     "project": "tsconfig.json",
     "output": "dist"
   },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --outDir dist",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
+  },
   "engines": {
     "node": ">=24"
   },
