@@ -200,16 +200,18 @@ jobs:
           kind=changes
           has_script=$(node -p "Boolean((require('./package.json').scripts || {})['test:changes'])")
           rc=0
-          if [ "$has_script" = true ]; then npm run test:changes -- --test-reporter=junit > "$RUNNER_TEMP/planned.xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$RUNNER_TEMP/planned.xml"; fi
+          # The scope is the folders of the layout: gaps/ for the changes, blocks/ for the releases (later 03-changes and 02-releases; this line is the one place that knows).
+          scope_files=$(find . -name node_modules -prune -o -type f -path '*/gaps/*' -name '*.test.*' -print | wc -l)
+          if [ "$has_script" = true ] && [ "$scope_files" -gt 0 ]; then npm run test:changes -- --test-reporter=junit > "$RUNNER_TEMP/planned.xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$RUNNER_TEMP/planned.xml"; fi
           # planned-check-begin
           # The report must reconcile with the runner's own totals; anything malformed, incomplete or unexplained is ERROR, never PASS.
           outcome=PASS; reason=""; rows="[]"; xml="$RUNNER_TEMP/planned.xml"
           tot() { sed -n "s/^[[:space:]]*<!-- $1 \([0-9][0-9]*\) -->\$/\1/p" "$xml" | tail -n 1; }
           if [ "$has_script" != true ]; then
             outcome=UNKNOWN; reason="the package declares no test:$kind, so its $kind are not reported"
-          elif [ "$rc" -eq 0 ] && ! grep -q '<testsuites' "$xml" && [ "$(grep -c . "$xml")" -eq 1 ] && [ "$(jq -c '[.schema, .scope, .files, .empty]' "$xml" 2>/dev/null)" = "[\"kaal-tests/empty-scope@1\",\"$kind\",0,true]" ]; then
-            # The script established that its scope holds no Case: exactly one line of JSON on stdout, schema kaal-tests/empty-scope@1, for this scope, zero files, exit 0. A bare exit 0 without a report is not this.
-            outcome=PASS; reason="the package states that its $kind scope holds no Case (kaal-tests/empty-scope@1)"
+          elif [ "$scope_files" -eq 0 ]; then
+            # The workflow itself found no Case file in this scope (no script marker is asked of a package): an established empty scope is not an error. A scope that holds files but yields no report is ERROR below.
+            outcome=PASS; reason="no Case file lives in the $kind scope, so nothing ran"
           elif ! grep -q '</testsuites>' "$xml" 2>/dev/null || [ -z "$(tot tests)" ] || [ -z "$(tot pass)" ] || [ -z "$(tot fail)" ] || [ -z "$(tot cancelled)" ] || [ -z "$(tot skipped)" ] || [ -z "$(tot todo)" ]; then
             outcome=ERROR; reason="the $kind run did not report completely (no closed JUnit report with every total, exit code ${rc})"
           else
@@ -284,16 +286,17 @@ jobs:
           kind=releases
           has_script=$(node -p "Boolean((require('./package.json').scripts || {})['test:releases'])")
           rc=0
-          if [ "$has_script" = true ]; then npm run test:releases -- --test-reporter=junit > "$RUNNER_TEMP/planned.xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$RUNNER_TEMP/planned.xml"; fi
+          scope_files=$(find . -name node_modules -prune -o -type f -path '*/blocks/*' -name '*.test.*' -print | wc -l)
+          if [ "$has_script" = true ] && [ "$scope_files" -gt 0 ]; then npm run test:releases -- --test-reporter=junit > "$RUNNER_TEMP/planned.xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$RUNNER_TEMP/planned.xml"; fi
           # planned-check-begin
           # The report must reconcile with the runner's own totals; anything malformed, incomplete or unexplained is ERROR, never PASS.
           outcome=PASS; reason=""; rows="[]"; xml="$RUNNER_TEMP/planned.xml"
           tot() { sed -n "s/^[[:space:]]*<!-- $1 \([0-9][0-9]*\) -->\$/\1/p" "$xml" | tail -n 1; }
           if [ "$has_script" != true ]; then
             outcome=UNKNOWN; reason="the package declares no test:$kind, so its $kind are not reported"
-          elif [ "$rc" -eq 0 ] && ! grep -q '<testsuites' "$xml" && [ "$(grep -c . "$xml")" -eq 1 ] && [ "$(jq -c '[.schema, .scope, .files, .empty]' "$xml" 2>/dev/null)" = "[\"kaal-tests/empty-scope@1\",\"$kind\",0,true]" ]; then
-            # The script established that its scope holds no Case: exactly one line of JSON on stdout, schema kaal-tests/empty-scope@1, for this scope, zero files, exit 0. A bare exit 0 without a report is not this.
-            outcome=PASS; reason="the package states that its $kind scope holds no Case (kaal-tests/empty-scope@1)"
+          elif [ "$scope_files" -eq 0 ]; then
+            # The workflow itself found no Case file in this scope (no script marker is asked of a package): an established empty scope is not an error. A scope that holds files but yields no report is ERROR below.
+            outcome=PASS; reason="no Case file lives in the $kind scope, so nothing ran"
           elif ! grep -q '</testsuites>' "$xml" 2>/dev/null || [ -z "$(tot tests)" ] || [ -z "$(tot pass)" ] || [ -z "$(tot fail)" ] || [ -z "$(tot cancelled)" ] || [ -z "$(tot skipped)" ] || [ -z "$(tot todo)" ]; then
             outcome=ERROR; reason="the $kind run did not report completely (no closed JUnit report with every total, exit code ${rc})"
           else

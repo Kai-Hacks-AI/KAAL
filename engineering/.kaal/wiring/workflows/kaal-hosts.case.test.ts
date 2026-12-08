@@ -77,11 +77,11 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   const file = (path, leaves) => leaves.map((l) => '\t<testcase name="' + l[1] + '" time="0.1" classname="test" file="' + path + '"' + (l[0] ? '' : ' failure="boom"') + (l[2] ? '>\n\t\t<skipped type="' + (l[2] === 'TODO' ? 'todo' : 'skipped') + '" message="true"/>\n\t</testcase>' : (l[0] ? '/>' : '>\n\t\t<failure type="testCodeFailure" message="boom"/>\n\t</testcase>'))).join('\n');
   const totals = (t, p, f, s, td, c = 0) => ['tests ' + t, 'suites 0', 'pass ' + p, 'fail ' + f, 'cancelled ' + c, 'skipped ' + s, 'todo ' + td].map((l) => '\t<!-- ' + l + ' -->').join('\n');
   const doc = (cases, tot) => '<?xml version="1.0" encoding="utf-8"?>\n<testsuites>\n' + cases + '\n' + tot + '\n</testsuites>\n';
-  const run = (xml, { has = 'true', rc = '0', kind = 'changes' } = {}) => {
+  const run = (xml, { has = 'true', rc = '0', kind = 'changes', files = '1' } = {}) => {
     writeFileSync(join(d, 'planned.xml'), xml);
     writeFileSync(join(d, 'out'), '');
     writeFileSync(join(d, 'sum'), '');
-    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\nkind=' + kind + '\nhas_script=' + has + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
+    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\nkind=' + kind + '\nscope_files=' + files + '\nhas_script=' + has + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
     const result = JSON.parse(outputs(readFileSync(join(d, 'out'), 'utf8')).result);
     return { status: r.status, result, summary: readFileSync(join(d, 'sum'), 'utf8') };
   };
@@ -109,23 +109,20 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   assert.equal(none.status, 0, 'no Cases is a stated empty list, not an error');
   assert.deepEqual(none.result.changes, []);
   assert.equal(none.result.outcome, 'PASS');
-  // A scope that is positively empty is told apart from a missing report (the contract is kaal-tests/empty-scope@1, one line of JSON on stdout).
-  const empty = (o = {}) => JSON.stringify({ schema: 'kaal-tests/empty-scope@1', scope: 'changes', files: 0, empty: true, ...o }) + '\n';
+  // An empty scope is established by the workflow from the folders, never inferred from silence.
   for (const kind of ['changes', 'releases']) {
-    const e = run(empty({ scope: kind }), { kind });
-    assert.equal(e.status, 0, kind + ': a scope the script states to be empty is not an error');
+    const e = run('', { kind, files: '0' });
+    assert.equal(e.status, 0, kind + ': a scope with no Case file is not an error');
     assert.equal(e.result.outcome, 'PASS', kind + ': empty is PASS, stated');
     assert.deepEqual(e.result[kind], [], kind + ': the list is empty');
     assert.ok(e.summary.includes('no Case'), kind + ': the summary says it in words');
   }
-  const notEmpty = (name, r) => { assert.notEqual(r.status, 0, name + ' is not success'); assert.equal(r.result.outcome, 'ERROR', name + ' is ERROR'); };
-  notEmpty('exit 0 with nothing printed', run(''));
-  notEmpty('exit 0 with a prose message only', run('no test files found\n'));
-  notEmpty('an empty-scope line for the other scope', run(empty({ scope: 'releases' }), { kind: 'changes' }));
-  notEmpty('an empty-scope line that counts files', run(empty({ files: 3 })));
-  notEmpty('an empty-scope line with another schema', run(empty({ schema: 'other@1' })));
-  notEmpty('an empty-scope line with a nonzero exit', run(empty(), { rc: '1' }));
-  notEmpty('an empty-scope line plus other output', run(empty() + 'more\n'));
+  const noReport = (name, r) => { assert.notEqual(r.status, 0, name + ' is not success'); assert.equal(r.result.outcome, 'ERROR', name + ' is ERROR'); };
+  noReport('files in scope but nothing printed (exit 0)', run('', { files: '3' }));
+  noReport('files in scope but only a prose message (exit 0)', run('no test files found\n', { files: '3' }));
+  assert.equal(run('', { has: 'false', files: '0' }).result.outcome, 'UNKNOWN', 'a missing script is still UNKNOWN, even with an empty scope');
+  const scope = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
+  assert.ok((scope.match(/scope_files=\$\(find /g) ?? []).length === 2, 'both rows count the Case files of their folder');
   const missing = run('', { has: 'false' });
   assert.equal(missing.status, 0, 'a package without the script does not fail the job');
   assert.equal(missing.result.outcome, 'UNKNOWN', 'a missing script is UNKNOWN');
