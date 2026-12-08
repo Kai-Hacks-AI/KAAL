@@ -80,6 +80,15 @@ UNKNOWN is open. Evidence is bound to this release: a report counts only if it s
 
 Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES. The consumer, Engineering, runs `kaal-tests observe` and passes the reports in through `HOSTS_CHG9_BLK<n>_REPORT`. The Cases are UNKNOWN on every checkout without reports.
 
+## Amendment 1 - BLK1 reads every target Case, not a fixed list
+
+**Change:** BLK1 (TC23).
+**From:** BLK1 names nine supplier Cases (TC2, TC3, TC6, TC7, TC8, TC11, TC14, TC17, TC20) by guid. TC11 no longer exists (CHG12 removed it when HOSTS dropped SHARES), so the block can never be GREEN, and the newer Cases (for example TC42, the CHG10 to CHG13 Cases) are not read at all.
+**To:** BLK1 is met when the per-operating-system Observer report shows every HOSTS Case GREEN, succeeded and complete, except the release blocks of this Change (BLK1 and BLK4 to BLK15, which are about this release's own steps and are read by their own Cases). A Case missing from the report is UNKNOWN. The report must state the source revision (`subject.revision`), as for every block.
+**Because:** The release rests on everything HOSTS verifies on each operating system it abstracts, not on a list that went stale. The Observer reports of 77a48f7f show 25 GREEN, 13 UNKNOWN and 0 RED on each OS, and the 13 UNKNOWN are exactly the release blocks.
+**Need (not a solution):** Engineering passes reports that state the source revision they were taken at.
+**Case:** none changes until it is RED. TC23 stays UNKNOWN until its DO.
+
 ## Scope
 
 PLAN only. Not here: CHG8 (the parked Publisher), any WIRE, tag, ruleset or publication. The Owner's go for the first publication stays his own.
