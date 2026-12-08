@@ -22,6 +22,16 @@ test('GAP1: its report is kept on its own, and the base observation is untouched
   assert.match(y, /pick "\$RUNNER_TEMP\/base\/packages\/kaal-shares"/, 'the base Pick is unchanged');
 });
 
+test('GAP1: kaal-guides is also run against the candidate SHARES, after the base guard, and the evidence is bound to SHA and digest', () => {
+  assert.match(y, /name: kaal-guides-candidate-observer-report/, 'the candidate guides run is its own artifact');
+  assert.match(y, /kaal-candidate-evidence\.json/, 'the evidence identity is kept');
+  assert.match(y, /contentIntegrity/, 'the digest Pack printed is recorded');
+  assert.match(y, /pull_request\.head\.sha/, 'the source head SHA is recorded');
+  const base = y.search(/verify packages\/kaal-guides > kaal-reports\/kaal-guides\.json/);
+  const cand = y.search(/kaal-reports-candidate/);
+  assert.ok(base >= 0 && cand > base, 'the base guard runs first and is not replaced');
+});
+
 test('GAP1: nothing is skipped, masked or weakened', () => {
   assert.doesNotMatch(y, /continue-on-error|\|\|\s*true|--skip|--exclude|--grep/);
 });
