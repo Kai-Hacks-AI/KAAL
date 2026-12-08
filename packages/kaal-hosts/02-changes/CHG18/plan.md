@@ -12,6 +12,9 @@ debt:
   - guid: 40558680-39d4-4cd1-9e2b-49941447baf3
     kind: planned
     reason: GAP3 - HOSTS cannot stage the publish of a given file with an explicit dist-tag; RED until the CHG18 DO
+  - guid: c71005a8-3422-4237-b801-03d8cfd1460d
+    kind: planned
+    reason: GAP4 - HOSTS cannot pack a package folder offline; RED until the CHG18 DO
 ---
 
 # PLAN - HOSTS abstracts npmjs (rc.1)
@@ -29,6 +32,7 @@ This reverses [CHG17](../CHG17/plan.md) in one respect. CHG17 removed the destin
 | [GAP1](gaps/GAP1-no-registry-view.md) | HOSTS cannot report what the registry holds for a package. | `viewPackage(name)` returns the versions, per version the integrity, the dist-tags and the publish times, exactly as the registry states them. |
 | [GAP2](gaps/GAP2-no-tarball-fetch.md) | HOSTS cannot fetch a published tarball. | `fetchTarball(name, version, file)` writes the registry's tarball to a file the caller names and returns the sha512 integrity it computed itself, next to the integrity the registry states, and whether they agree. |
 | [GAP3](gaps/GAP3-no-stage-publish.md) | HOSTS cannot stage a publish. | `stagePublish(file, {tag})` stages the given tarball under the dist-tag the caller names, and returns what npm answered. There is no direct publish. |
+| [GAP4](gaps/GAP4-no-offline-pack.md) | Callers run `npm pack` themselves. | `npmPack(folder)` packs offline with lifecycle scripts ignored and returns the file name and the integrity npm computed. |
 
 ## What the DO does (shape, not solution detail)
 
@@ -46,6 +50,14 @@ This reverses [CHG17](../CHG17/plan.md) in one respect. CHG17 removed the destin
 - **How npm is located and run without a shell**, including `npm.cmd` on Windows. This is the rc.1 backlog item "locating npm's JS entry" and the argv-list form of `runCommand`; the DO does both or states which part it leaves out.
 - **Credentials and OTP.** Staging never prompts for 2FA (approval does), so `stagePublish` runs non-interactively and fails as UNKNOWN or an execution error if npm asks for input. Approval is not part of HOSTS.
 - **Three-OS proof.** `viewPackage` and `fetchTarball` run against a loopback registry on Linux, Windows and macOS like the rest of HOSTS. `stagePublish` is proven with a fake `npm` on each OS (the launch, the argv, the tag) and with the real registry only when the Owner runs it.
+
+## Amendment 1 - PACKAGES' needs (2026-12-08, Kai: raise what BOOTS or PACKAGES need)
+
+**Change:** GAP4 is added (offline pack, NP1), and two points of the DO are sharpened.
+**From:** three gaps: view, fetch with rehash, stage.
+**To:** four gaps. In addition, `viewPackage` also reports whether a version is staged or published where npm exposes it, and otherwise says the state is unknown (NP2). Every registry function takes the registry as a parameter, so a Case chooses a loopback double or the real registry and says which it ran (NP5).
+**Because:** `/mnt/project-files/packages/hosts-needs/packages-needs-on-hosts-rc1-2026-12-08.md` (NP1, NP2, NP5), for PACKAGES' Pick, Pack, Ship and Confirm and the publishing workflow (#4482).
+**Case:** TC78 is new and RED today. No existing Case changes.
 
 ## Not here
 
