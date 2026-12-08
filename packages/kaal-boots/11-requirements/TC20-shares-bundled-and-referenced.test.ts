@@ -15,12 +15,12 @@ test('TC20 verifies REQ10: BOOTS bundles the verified SHARES artifact itself and
   const { work, bootRoot, bootManifest } = sharesConsumer(context);
   assert.ok(bootManifest.dependencies?.['@kaihacksai/kaal-shares'], 'SHARES is a declared dependency');
   assert.ok(bootManifest.bundleDependencies?.includes('@kaihacksai/kaal-shares') || bootManifest.bundledDependencies?.includes('@kaihacksai/kaal-shares'), 'SHARES is bundled');
-  assert.ok(existsSync(join(bootRoot, 'node_modules', '@kaihacksai', 'kaal-shares', 'package.json')), 'the packed BOOTS carries SHARES');
+  assert.ok(existsSync(join(bootRoot, 'skills', 'kaal-boots', 'node_modules', '@kaihacksai', 'kaal-shares', 'package.json')), 'the packed BOOTS carries SHARES inside its Skill');
 
   // Identity, not presence: the bundled copy equals, byte for byte, the verified SHARES tarball that BOOTS resolves locally.
   // The delivered manifest only needs a version (a plain version is fine, `file:` is not required); the source lockfile
   // resolves the tarball in vendor/. The Case follows the lockfile and does not depend on how the manifest spells it.
-  const bundled = join(bootRoot, 'node_modules', '@kaihacksai', 'kaal-shares');
+  const bundled = join(bootRoot, 'skills', 'kaal-boots', 'node_modules', '@kaihacksai', 'kaal-shares');
   const version = JSON.parse(readFileSync(join(bundled, 'package.json'), 'utf8')).version;
   const lock = JSON.parse(readFileSync(join(packageRoot, 'package-lock.json'), 'utf8'));
   const resolved: string = lock.packages?.['node_modules/@kaihacksai/kaal-shares']?.resolved ?? '';

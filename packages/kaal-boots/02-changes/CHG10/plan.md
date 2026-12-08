@@ -14,6 +14,14 @@ TC37 (REQ12) goes through the packed BOOTS only: its `package.json` `bin.kaal` i
 
 ## Scope
 
-PLAN only. The DO waits for PACKAGES CHG18 (and so stays outside the rc.0 critical path). It moves the source under `13-source/skills/kaal-boots/scripts/` with the Skill declared in `kaalBuild.skill` (as SHARES does), updates `bin`, the Skill, README and AGENTS.md. It touches no behavior of the commands, so TC1 to TC4, TC15 and TC17 to TC20 stay GREEN unchanged. Not here: how a Skill that ships a library keeps it when installed elsewhere (PACKAGES, LASER libs), the same move for SHARES (`bin` is `dist/cli.js` there), and the registry collector (C5), which changes the same file and aligns later.
+PLAN only. The DO waited for PACKAGES CHG18, which is on main. It moves the source under `13-source/skills/kaal-boots/scripts/` with the Skill declared in `kaalBuild.skill` (as SHARES does), updates `bin`, the Skill, README and AGENTS.md. It touches no behavior of the commands, so TC1 to TC4, TC15 and TC17 to TC20 stay GREEN unchanged. Not here: how a Skill that ships a library keeps it when installed elsewhere (PACKAGES, LASER libs), the same move for SHARES (`bin` is `dist/cli.js` there), and the registry collector (C5), which changes the same file and aligns later.
 
-The release PLAN (CHG9) is not blocked: this Change does not need to land in rc.0, and the rc.0 path works with today's entry point. If the Owner wants it in rc.0, CHG9's BLK1 (Cases GREEN on main) simply includes TC37 and TC38.
+## Amendment 2 (8 Dec): the Skill is complete, so its Cases follow it
+
+Found while preparing the DO. PACKAGES CHG19 is on main and places a bundled dependency inside the Skill (`skills/kaal-boots/node_modules/`). BOOTS' command is still `dist/kaal.js`, outside the Skill, so the packed BOOTS cannot find SHARES and every Case that installs it fails. CHG10 is therefore not optional for rc.0: it restores the installed command's function before the release, and CHG9's BLK1 (Cases GREEN on main) includes TC37 and TC38.
+
+Three Cases locate things that REQ12 moves, so they change here, before the DO, and nothing else about them does:
+
+- The Cases' fixture and TC20 find the bundled SHARES inside the Skill folder of the installed BOOTS (`skills/kaal-boots/node_modules/@kaihacksai/kaal-shares`), not at the package level. What TC20 asserts (identity with the verified tarball, documents point to SHARES) is unchanged.
+- TC38 reads the Skill from its source, `13-source/skills/kaal-boots/SKILL.md`, because the Skill is declared in `kaalBuild.skill` like SHARES' and no longer sits at `skills/kaal-boots/` in the source.
+- TC23 takes the digest of the Skill as an agent finds it after installing the packed BOOTS (compiled script and carried library included), not of a source folder that no longer exists. A Skill change, or a change of its compiled script or library, therefore needs a new rehearsal run, as before.
