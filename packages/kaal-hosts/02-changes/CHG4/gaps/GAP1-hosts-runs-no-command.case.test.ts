@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hostsRun, node, script } from '../../../11-requirements/fixtures-run/run.ts';
 
-test('TC15 verifies GAP1: HOSTS runs a command line', () => {
-  const r = hostsRun(`${node} ${script('exit.mjs')} 0`);
+test('TC15 verifies GAP1: HOSTS runs a command line', async () => {
+  const r = await hostsRun(`${node} ${script('exit.mjs')} 0`);
   assert.equal(r.report?.started, true);
 });

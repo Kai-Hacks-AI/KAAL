@@ -33,6 +33,24 @@ debt:
   - guid: a91c6e03-48d7-4f25-b3e0-5d27c8f1b6a4
     kind: planned
     reason: TC20 (REQ9) - re-aimed at the exported readDestination and retrieveDestination; not GREEN until the CHG12 DO exports them
+  - guid: 447d488e-a08e-44cf-a3dd-a62b41a9da2d
+    kind: planned
+    reason: TC4 (CHG2 GAP1 - checkGitHubApp); re-aimed at the library, not GREEN until the CHG12 DO
+  - guid: 10287abd-081f-4fbe-b547-8f18dfb385ac
+    kind: planned
+    reason: TC5 (CHG2 GAP2 - checkGitHubApp); re-aimed at the library, not GREEN until the CHG12 DO
+  - guid: 2347835c-d77e-453b-b539-1c6447075ff3
+    kind: planned
+    reason: TC15 (CHG4 GAP1 - runCommand); re-aimed at the library, not GREEN until the CHG12 DO
+  - guid: ac06e308-449b-4b64-b941-2dbdf6d53c62
+    kind: planned
+    reason: TC18 (CHG5 GAP1 - observeHost); re-aimed at the library, not GREEN until the CHG12 DO
+  - guid: 7d3a5c10-92e4-4b6f-8a1d-e40f6b2c9d57
+    kind: planned
+    reason: TC19 (CHG6 GAP1 - readDestination and retrieveDestination); re-aimed at the library, not GREEN until the CHG12 DO
+  - guid: b6732ded-0107-43ea-93d2-9d5c5b26e7db
+    kind: planned
+    reason: TC21 (CHG7 GAP1 - publisherIdentity); re-aimed at the library, not GREEN until the CHG12 DO
 ---
 
 # PLAN - HOSTS is a library and depends on no KAAL package
@@ -69,6 +87,8 @@ Wording only: no behaviour changes. Each requirement says in its own words what 
 | REQ9 | `destination read` / `retrieve` | `readDestination({ destination, name, version, registry? })`, `retrieveDestination({ ..., out })` (they exist; the DO exports them) | TC20 |
 
 A result is `{ outcome, diagnostics: [{ code, message }], detail? }`, defined by HOSTS itself, and a HOSTS operation that cannot reach what it asks throws `Unreachable`. REQ2 is added to the list of the PLAN, which named five requirements and missed it. REQ1 and REQ6 need no change. The re-aimed Cases are RED (or UNKNOWN through a missing export) until the DO, and are declared above as interim debt. The Cases of TC11 (SHARES conformance) leave with the command layer in the DO.
+
+The Change Cases of CHG2, CHG4, CHG5, CHG6, CHG7 and CHG8 that spawned a command (TC4, TC5, TC15, TC18, TC19, TC21, TC22) are re-aimed at the same functions. CHG3 GAP3 (TC12, `kaal-hosts` answers help) and BLK1 (TC13), and CHG4 BLK1, served the SHARES command contract that HOSTS no longer uses: they are withdrawn with their declarations, and CHG3 and CHG4 say so.
 
 ## Effect on the HOSTS rc.0 release (CHG9, CHG10)
 

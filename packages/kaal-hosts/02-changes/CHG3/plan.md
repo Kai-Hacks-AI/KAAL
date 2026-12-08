@@ -52,3 +52,7 @@ The need is CI evidence for these Cases (need N1 of CHG2). Engineering chooses t
 ## Out of scope
 
 Ship and Confirm, publishing to npmjs, any ruleset, creating or installing the App, and any real tag. Ids follow Core's assignment at DO.
+
+## Withdrawn by CHG12
+
+HOSTS is a library and has no command layer (GAP3 and BLK1 (the SHARES command contract) and CHG4's BLK1 are withdrawn with it, with their Cases). The requirement they served, REQ6, now says HOSTS depends on no KAAL package.
