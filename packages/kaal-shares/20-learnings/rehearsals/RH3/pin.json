@@ -12,9 +12,14 @@
     "sha256": "c56a52ae11cae85cb18118b39311c175acc291e379a984a1d47d1fe8a3930f19",
     "method": "sha256 over the files of package/skills/kaal-shares in the packed tarball, in sorted relative-path order, each as its relative path followed by its bytes"
   },
-  "definitionDigest": {
+  "observed": "Pick and Pack run twice from this checkout and in the #4358 evidence gave the same contentIntegrity and the same tarball sha256.",
+  "taskSourceDigest": {
     "sha256": "7f472bbd8c8a5d4a5871099b8f6361ac324faebc41971383f8eca50e6b1bd2f2",
-    "file": "skills/kaal-shares/references/external-eval.json (the shipped external eval definition, reused as the task source)"
+    "file": "skills/kaal-shares/references/external-eval.json (the shipped external eval definition, reused as the task source)",
+    "note": "the shipped external eval definition, a task source. It is not the identity of the RH3 definition; that is the sha256 of RH3/evals.json in freeze.json."
   },
-  "observed": "Pick and Pack run twice from this checkout and in the #4358 evidence gave the same contentIntegrity and the same tarball sha256."
+  "taskSourceEvals": {
+    "sha256": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+    "file": "skills/kaal-shares/evals/evals.json (the four task prompts and assertions)"
+  }
 }

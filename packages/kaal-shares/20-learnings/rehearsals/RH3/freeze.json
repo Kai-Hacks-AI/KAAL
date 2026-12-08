@@ -1,0 +1,9 @@
+{
+  "purpose": "The definition is frozen at an explicitly approved commit; later changes in this folder are evidence only (runs/). These hashes bind the files at that revision. freeze.json cannot hash itself: the approved commit id names it.",
+  "files": {
+    "evals.json": "aa489fa2662bd4c17613fde3b3d822b20cfc91494ae15b3b7585f9fdfd46bb48",
+    "RH3.md": "a12e370d95236d22800a72eb7f9b74d1a55d7e70ad6df8817bde71c401743d9c",
+    "pin.json": "29c89a7034bc7a2db3adedbd2ef30fe645166e2c85751d2e8dbacbc2645593ec"
+  },
+  "identity": "RH3 definition identity = files['evals.json']. The shipped task source is a different digest (pin.json taskSourceDigest and taskSourceEvals)."
+}
