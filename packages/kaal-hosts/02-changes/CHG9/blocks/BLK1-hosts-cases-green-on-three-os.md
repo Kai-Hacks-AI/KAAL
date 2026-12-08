@@ -5,7 +5,7 @@ guid: bddf1de9-f457-483e-a724-8882c8a5e7ad
 
 # BLK1 - HOSTS Cases GREEN on all three operating systems
 
-**Need:** Every Case of HOSTS, except the release blocks of this Change, shows GREEN, succeeded and complete in the Observer report taken on Linux, Windows and macOS at the source revision.
+**Need:** Every Case of HOSTS, except the release blocks of this Change, passes under plain `node --test` on Linux, Windows and macOS for the promotion commit, shown by the CI run of each operating system for that commit.
 
 **Why:** The release rests on what HOSTS verifies on each operating system it abstracts.
 

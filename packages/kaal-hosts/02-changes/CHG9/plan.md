@@ -80,13 +80,13 @@ UNKNOWN is open. Evidence is bound to this release: a report counts only if it s
 
 Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES. The consumer, Engineering, runs `kaal-tests observe` and passes the reports in through `HOSTS_CHG9_BLK<n>_REPORT`. The Cases are UNKNOWN on every checkout without reports.
 
-## Amendment 1 - BLK1 reads every target Case, not a fixed list
+## Amendment 1 - BLK1 means the HOSTS Cases pass on three operating systems with nothing but HOSTS
 
 **Change:** BLK1 (TC23).
-**From:** BLK1 names nine supplier Cases (TC2, TC3, TC6, TC7, TC8, TC11, TC14, TC17, TC20) by guid. TC11 no longer exists (CHG12 removed it when HOSTS dropped SHARES), so the block can never be GREEN, and the newer Cases (for example TC42, the CHG10 to CHG13 Cases) are not read at all.
-**To:** BLK1 is met when the per-operating-system Observer report shows every HOSTS Case GREEN, succeeded and complete, except the release blocks of this Change (BLK1 and BLK4 to BLK15, which are about this release's own steps and are read by their own Cases). A Case missing from the report is UNKNOWN. The report must state the source revision (`subject.revision`), as for every block.
-**Because:** The release rests on everything HOSTS verifies on each operating system it abstracts, not on a list that went stale. The Observer reports of 77a48f7f show 25 GREEN, 13 UNKNOWN and 0 RED on each OS, and the 13 UNKNOWN are exactly the release blocks.
-**Need (not a solution):** Engineering passes reports that state the source revision they were taken at.
+**From:** BLK1 names nine supplier Cases by guid and reads a `kaal-tests` Observer report. TC11 no longer exists (CHG12 removed it when HOSTS dropped SHARES), so the block can never be GREEN. The newer Cases are not read at all, and the evidence depends on TESTS and its report format.
+**To:** BLK1 is met when every HOSTS Case, except the release blocks of this Change (BLK1 and BLK4 to BLK15, which are about this release's own steps and are read by their own Cases), passes under plain `node --test` on Linux, Windows and macOS, for the promotion commit. The evidence is the CI run on each operating system bound to that commit SHA. No Observer report, no revision field, and no dependency on TESTS or its CHG9. A run for another commit, a missing operating system or a failed run is UNKNOWN, never GREEN.
+**Because:** HOSTS owns the operating system boundary, so its own evidence must work with nothing but HOSTS itself. The 77a48f7f runs show 25 GREEN, 13 UNKNOWN (exactly the release blocks) and 0 RED on each OS.
+**Need (not a solution):** Engineering plans the workflow that runs the HOSTS Cases per operating system and binds each run to the commit.
 **Case:** none changes until it is RED. TC23 stays UNKNOWN until its DO.
 
 ## Scope
