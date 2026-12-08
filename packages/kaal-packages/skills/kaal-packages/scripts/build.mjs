@@ -15,6 +15,10 @@ function runCompiler(compiler, args, cwd) {
   return result.stdout.trim();
 }
 
+// The build qualifies only runnable JavaScript, wherever the compile put it.
+const emitsRunnableJavaScript = directory => existsSync(directory) && readdirSync(directory, { recursive: true, withFileTypes: true })
+  .some(entry => entry.isFile() && /\.[cm]?js$/.test(entry.name));
+
 const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 const label = name => (name === 'typescript' ? 'compiler' : name === '@types/node' ? 'typings' : 'toolchain package');
@@ -161,20 +165,30 @@ export function prepareBuild(directory, declaration, toolchain) {
     if (runCompiler(tool.executable, ['--version'], staged) !== `Version ${tool.version}`) {
       throw new Error('The running compiler version differs from the PACKAGES pin');
     }
-    runCompiler(tool.executable, [
-      '--project', config,
-      '--outDir', emitted,
-      ...(tool.typings ? ['--typeRoots', tool.typings.typeRoots] : []),
-      '--noEmitOnError',
-      '--rewriteRelativeImportExtensions',
-      '--incremental', 'false',
-    ], staged);
-    if (!existsSync(emitted) || !readdirSync(emitted, { recursive: true, withFileTypes: true })
-      .some(entry => entry.isFile() && /\.[cm]?js$/.test(entry.name))) {
+    // A project that leaves the declared Skill out has no input of its own when the Skill holds all the TypeScript (REQ10). That
+    // is the only "no inputs" a build accepts, and then the Skill must emit the JavaScript. Anything else the compiler says fails.
+    let projectEmits = true;
+    try {
+      runCompiler(tool.executable, [
+        '--project', config,
+        '--outDir', emitted,
+        ...(tool.typings ? ['--typeRoots', tool.typings.typeRoots] : []),
+        '--noEmitOnError',
+        '--rewriteRelativeImportExtensions',
+        '--incremental', 'false',
+      ], staged);
+    } catch (error) {
+      if (declaration.skill === undefined || !/error TS18003\b/.test(error.message)) throw error;
+      projectEmits = false;
+    }
+    if (projectEmits) {
+      if (!emitsRunnableJavaScript(emitted)) throw new Error('Declared build did not emit runnable JavaScript');
+      cpSync(emitted, pathIn(staged, output), { recursive: true });
+    }
+    if (declaration.skill !== undefined) assembleSkill(staged, declaration.skill, tool, config, temporary);
+    if (!projectEmits && !emitsRunnableJavaScript(pathIn(staged, `skills/${declaration.skill.name}`))) {
       throw new Error('Declared build did not emit runnable JavaScript');
     }
-    cpSync(emitted, pathIn(staged, output), { recursive: true });
-    if (declaration.skill !== undefined) assembleSkill(staged, declaration.skill, tool, config, temporary);
     return { directory: staged, compiler: { name: tool.name, version: tool.version }, typings: tool.typings && { name: tool.typings.name, version: tool.typings.version }, cleanup };
   } catch (error) {
     cleanup();
