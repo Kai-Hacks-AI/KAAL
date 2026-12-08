@@ -22,7 +22,9 @@ for (const dir of ['03-changes/', '02-changes/']) if (existsSync(new URL(dir, ro
 
 test('TC54 verifies CHG23/GAP2: only the end to end Cases run the real setup', () => {
   const real = cases.filter(path => /\bsetup\b[^;]*from\s+['"][^'"]*fixtures\/pick-pack\.mjs/.test(readFileSync(path, 'utf8')));
-  for (const path of real) assert.match(path.pathname, /\/11-requirements\/e2e\//, `${path.pathname} runs the real setup outside e2e`);
+  // CHG24 amendment 2: TC56 runs the real setup once more, because reuse of a prepared tool tarball in that tier can only be shown by running it.
+  const exception = /\/03-changes\/CHG24\/gaps\/GAP2-tool-tarball-created-once\.case\.test\.mjs$/;
+  for (const path of real.filter(path => !exception.test(path.pathname))) assert.match(path.pathname, /\/11-requirements\/e2e\//, `${path.pathname} runs the real setup outside e2e`);
 });
 
 test('TC54 verifies CHG23/GAP2: the independent install sits alone in the e2e scope', () => {

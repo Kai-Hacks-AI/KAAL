@@ -9,7 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { npmRun, output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { npmRun, output, setup as realSetup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup as sourceSetup } from '../../../11-requirements/fixtures/source.mjs';
 
 const packageRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -31,18 +32,34 @@ function supplied(context, values) {
   });
 }
 
-test('TC56 verifies CHG24/GAP2: a Case setup given a prepared tool tarball uses that very file and does not pack again', context => {
+test('TC56 verifies CHG24/GAP2: the source tier setup given a prepared tool tarball uses that very file and does not pack again', context => {
   const prepared = prepare(context);
   supplied(context, { path: prepared.tarball, integrity: prepared.integrity });
-  const { work, toolTarball, installed } = setup(context);
+  const { work, toolTarball, installed } = sourceSetup(context);
   assert.equal(toolTarball, prepared.tarball, 'the Case holds the prepared file, not a new one');
   assert.deepEqual(readdirSync(work).filter(name => name.endsWith('.tgz')), [], 'no tarball was created in the Case directory');
   assert.ok(installed, 'the tool is installed from the prepared tarball');
 });
 
-test('TC56 verifies CHG24/GAP2: a Case setup refuses a prepared tool tarball whose bytes differ from the supplied integrity', context => {
+test('TC56 verifies CHG24/GAP2: the source tier setup refuses a prepared tool tarball whose bytes differ from the supplied integrity', context => {
   const prepared = prepare(context);
   writeFileSync(join(prepared.directory, 'tampered.tgz'), 'not the tarball that was prepared\n');
   supplied(context, { path: join(prepared.directory, 'tampered.tgz'), integrity: prepared.integrity });
-  assert.throws(() => setup(context), /integrity/i);
+  assert.throws(() => sourceSetup(context), /integrity/i);
+});
+
+test('TC56 verifies CHG24/GAP2: the end to end setup given a prepared tool tarball uses that very file and does not pack again', context => {
+  const prepared = prepare(context);
+  supplied(context, { path: prepared.tarball, integrity: prepared.integrity });
+  const { work, toolTarball, installed } = realSetup(context);
+  assert.equal(toolTarball, prepared.tarball, 'the Case holds the prepared file, not a new one');
+  assert.deepEqual(readdirSync(work).filter(name => name.endsWith('.tgz')), [], 'no tarball was created in the Case directory');
+  assert.ok(installed, 'the tool is installed from the prepared tarball');
+});
+
+test('TC56 verifies CHG24/GAP2: the end to end setup refuses a prepared tool tarball whose bytes differ from the supplied integrity', context => {
+  const prepared = prepare(context);
+  writeFileSync(join(prepared.directory, 'tampered.tgz'), 'not the tarball that was prepared\n');
+  supplied(context, { path: join(prepared.directory, 'tampered.tgz'), integrity: prepared.integrity });
+  assert.throws(() => realSetup(context), /integrity/i);
 });

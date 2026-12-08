@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { install, npmRun, output, pickFixture, run } from './pick-pack.mjs';
+import { install, npmRun, output, pickFixture, preparedToolTarball, run } from './pick-pack.mjs';
 
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -13,8 +13,17 @@ const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
 export function setup(context) {
   const work = mkdtempSync(join(tmpdir(), 'kaal-pick-pack-test-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
-  const [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], packageRoot));
-  const toolTarball = join(work, tool.filename);
+  // A run that supplies a prepared tool tarball and its integrity (CHG24) is read, checked and never packed again.
+  const prepared = preparedToolTarball();
+  let tool;
+  let toolTarball;
+  if (prepared) {
+    toolTarball = prepared.path;
+    tool = { filename: basename(prepared.path), integrity: prepared.integrity };
+  } else {
+    [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], packageRoot));
+    toolTarball = join(work, tool.filename);
+  }
   const consumer = join(work, 'tool');
   install(toolTarball, consumer);
   const installed = join(consumer, 'node_modules', '@kaihacksai', 'kaal-packages');
