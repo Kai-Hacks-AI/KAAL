@@ -39,6 +39,36 @@ Kai (2026-12-08): HOSTS misses the self test that GUIDES has. SHARES' `verify se
 **Case:** TC45's first assertion (`bin` is undefined) changes in the DO to `bin` being exactly `kaal-hosts`. It is not changed until TC54 is RED, which it is today (no bin). The second TC45 assertion and every dependency assertion stay.
 **Open for the CPO:** exit codes that match the SHARES contract numerically, defined in HOSTS' own words, are what makes the invocation the same everywhere. REQ6 forbade restating the contract, so this is the line to confirm.
 
+## Amendment 2 - TC44 goes with the bin it forbade
+
+**Change:** TC44, the change Case of the finished CHG12 GAP1 (`02-changes/CHG12/gaps/GAP1-hosts-depends-on-shares.case.test.ts`), with the GAP1 text it verifies.
+**From:** TC44 asserts `bin` is undefined and that no dependency field names a KAAL package.
+**To:** TC44 and the CHG12 GAP1 file are removed in the DO. A change Case dies with its Change, and this one's `bin` assertion is exactly what Amendment 1 narrows. Its other assertion, that no dependency field names a KAAL package, is TC45's, which stays and is not weakened.
+**Because:** Without it the DO leaves a Case that can only fail, or changes a Case without a PLAN naming it. TC54 is RED today and the only Case this removal waits for.
+
+## Amendment 3 - how the Cases ship through Pick and Pack
+
+**Change:** the build declaration and the shape of what ships; no Case changes.
+**From:** The DO "compiles the Cases and their fixtures into the shipped output", with `exports` unchanged and the build declared as one project, `tsconfig.json`, emitting `dist/`.
+**To:** PACKAGES Pick compiles that one declared project and nothing else, so the shipped Cases are the ones that touch the operating system (`hosts: abstraction: os`: TC14, TC17, TC42 and their `fixtures-run`), which is what a consumer needs to learn whether HOSTS works on their machine. The project compiles from the package root, so `dist/` holds `13-source/` and `11-requirements/`: `exports` and the bin point to `dist/13-source/...`, the public surface of the package is the same, and `files` names `dist/11-requirements/`. The GitHub Cases (TC2, TC3, TC6, TC7, TC8) and the repository Cases (T1, TC45, TC56, TC57) are not shipped: they need fixtures a compiler does not emit, a fake GitHub, or the repository. The Cases are emitted without type checking (`noCheck`), because they were never type checked and Pick builds with `--noEmitOnError`; the library keeps its type check in `tsconfig.check.json`, which `npm run build` runs first.
+**Because:** The coordinator and Kai: the rc.0 artifact is made by Pick and Pack, so the proof is a real Pick and Pack of HOSTS, the tarball installed, and `kaal-hosts verify self` run from it.
+
+## Amendment 4 - the GitHub Cases ship too, with their fixtures as TypeScript
+
+**Change:** TC2, TC3 and TC6 (one line each: how they find their declarations folder), the fixtures of TC2, TC3, TC6, TC7 and TC8, and what ships. This supersedes the selection in Amendment 3.
+**From:** Amendment 3 ships only the operating-system Cases, because the declarations folders hold JSON and PNG files that a compiler does not emit.
+**To:** Kai (2026-12-08): the fixtures become TypeScript modules inside the declared project, so they compile and ship, with no change to PACKAGES. The recorded declarations and logos are constants in `fixtures-github-apps/` and `fixtures-tag/`; a helper writes a requested folder to a temporary directory and returns its path, which the library reads as before. The GitHub Cases (`hosts: abstraction: github`, target fake) TC2, TC3, TC6, TC7 and TC8 then ship with the OS Cases and run in `kaal-hosts verify self` against the local fake, tested up to the local wire. Their assertions do not change: TC2, TC3 and TC6 take their folder from the helper instead of a relative URL, and TC7 and TC8 already take it from `fixtures-tag/run.ts`. The repository Cases (T1, TC45, TC56, TC57) stay out: they need the repository.
+**Because:** Kai decided it (2026-12-08): TypeScript is the rule, the package stays only what the compiler emits, and no package needs a special copy rule. The boundary stays as the CPO asked: the installed self test says HOSTS works on this machine (operating system) and that its GitHub logic holds against a local fake; it says nothing about a real GitHub or the repository.
+**Case:** TC57 gains an assertion that the shipped Cases are exactly the OS and GitHub Cases; it is RED until the DO. TC2, TC3 and TC6 change only after it is RED.
+
+## Amendment 5 - verify self selects by abstraction
+
+**Change:** REQ13 and the command: `kaal-hosts verify self` takes an optional `--abstraction os|github`.
+**From:** `verify self` runs every shipped Case or nothing.
+**To:** `kaal-hosts verify self --abstraction os` (or `github`) runs only the shipped Cases whose own front matter (`hosts: abstraction`, REQ12) carries that label, and `verifySelf({ abstraction })` does the same. The exit codes are unchanged. An abstraction HOSTS does not have is a wrong invocation (exit 3); a selection that finds no Case is UNKNOWN (exit 2), never a pass. Without the flag every shipped Case runs, including those that touch neither abstraction (TC2, TC3, TC6), which carry no label.
+**Because:** Kai (2026-12-08): the CI rows show HOSTS by the abstractions it offers, so the `verify OS` rows run the OS Cases and the `verify GitHub (fake)` row runs the GitHub Cases, nothing repeating. Engineering proposed the flag; it is the same invocation for every package plus one option.
+**Case:** TC57 gains an assertion for it and was RED first.
+
 ## Not here
 
 Any other command (HOSTS has exactly this one), the CI job that runs it (`verify hosts`, Engineering's workflow and the Owner's wiring), CHG15's declarations and CHG17's removal of destination, any WIRE, ruleset, tag or publication, and the release blocks of CHG9.
