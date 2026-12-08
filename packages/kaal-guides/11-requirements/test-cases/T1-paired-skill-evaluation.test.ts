@@ -6,22 +6,27 @@ verifies: [5db54c24-2fb1-46f7-942f-554e47407e49]
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { builtSkill } from './fixtures/built.ts';
 
-const skill = new URL('../../skills/kaal-guides/', import.meta.url);
+const skill = pathToFileURL(builtSkill() + '/');
 const rehearsal = new URL(
   '../../20-learning/rehearsal/261204-01-add-ci-summary-description/',
   import.meta.url,
 );
 
-function read(directory, path) {
+// The eval records are data files; their shape is what the Case asserts.
+type Item = { text: string; passed: boolean; evidence?: string };
+
+function read(directory: URL, path: string): string {
   return readFileSync(new URL(path, directory), 'utf8');
 }
 
-function json(directory, path) {
+function json(directory: URL, path: string): any {
   return JSON.parse(read(directory, path));
 }
 
-function assertions(fixture, output) {
+function assertions(fixture: string, output: string): boolean[] {
   const frontmatter = output.match(/^---\n([\s\S]*?)\n---\n/);
   const descriptions = frontmatter?.[1].match(/^description: .+$/gm) ?? [];
   const description = descriptions[0] ?? '';
@@ -35,12 +40,12 @@ function assertions(fixture, output) {
 test('T1 verifies REQ1: the supplier retains both arms of a paired Skill evaluation', async () => {
   const definition = json(rehearsal, 'definition.json');
   const source = json(skill, 'evals/evals.json');
-  assert.deepEqual(definition, source.evals.find(item => item.id === definition.id));
+  assert.deepEqual(definition, source.evals.find((item: { id: number }) => item.id === definition.id));
   const fixture = read(skill, definition.files[0]);
   const candidate = new URL('evaluated.SKILL.md', rehearsal).href;
   const caseName = `eval-${definition.name}`;
   const sessions = new Set();
-  const results = {};
+  const results: Record<string, { run: any; passRate: number }> = {};
 
   for (const arm of ['with_skill', 'without_skill']) {
     const directory = new URL(`${caseName}/${arm}/`, rehearsal);
@@ -60,9 +65,9 @@ test('T1 verifies REQ1: the supplier retains both arms of a paired Skill evaluat
     const output = read(directory, run.output);
     const grading = json(directory, run.grading);
     const observed = assertions(fixture, output);
-    assert.deepEqual(grading.assertion_results.map(item => item.text), definition.assertions);
-    assert.deepEqual(grading.assertion_results.map(item => item.passed), observed);
-    assert.ok(grading.assertion_results.every(item => item.evidence));
+    assert.deepEqual(grading.assertion_results.map((item: Item) => item.text), definition.assertions);
+    assert.deepEqual(grading.assertion_results.map((item: Item) => item.passed), observed);
+    assert.ok(grading.assertion_results.every((item: Item) => item.evidence));
     const passed = observed.filter(Boolean).length;
     const passRate = passed / observed.length;
     assert.deepEqual(grading.summary, {

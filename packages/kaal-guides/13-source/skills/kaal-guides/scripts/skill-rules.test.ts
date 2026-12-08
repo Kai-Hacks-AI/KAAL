@@ -10,29 +10,30 @@ import { test } from 'node:test';
 const location = process.env.KAAL_SKILL_LOCATION;
 if (!location) throw new Error('KAAL_SKILL_LOCATION is not set');
 const root = resolve(location);
-const isDir = (path) => statSync(path, { throwIfNoEntry: false })?.isDirectory() === true;
+const isDir = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isDirectory() === true;
 if (!isDir(root)) throw new Error(`skill location does not exist: ${root}`);
 
 // Real containment: the target, with every symlink resolved, lies inside the Skill folder (also resolved).
 // A path that does not exist resolves through its nearest existing parent, so a missing target is judged by where it would land.
 const realRoot = realpathSync(root);
-const resolveReal = (path) => {
+const resolveReal = (path: string): string => {
   try { return realpathSync(path); } catch {
     const parent = resolve(path, '..');
     return parent === path ? path : resolve(resolveReal(parent), relative(parent, path));
   }
 };
-const inside = (path) => { const rel = relative(realRoot, resolveReal(path)); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
+const inside = (path: string): boolean => { const rel = relative(realRoot, resolveReal(path)); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
 
 const evalsDir = resolve(root, 'evals');
-const readEvals = () => {
+type Evals = { evals?: { prompt?: unknown; files?: unknown }[] };
+const readEvals = (): { json?: Evals; error?: Error } => {
   try {
     return { json: JSON.parse(readFileSync(resolve(evalsDir, 'evals.json'), 'utf8')) };
   } catch (error) {
-    return { error };
+    return { error: error as Error };
   }
 };
-const skillBody = () => (existsSync(resolve(root, 'SKILL.md')) ? readFileSync(resolve(root, 'SKILL.md'), 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '') : '');
+const skillBody = (): string => (existsSync(resolve(root, 'SKILL.md')) ? readFileSync(resolve(root, 'SKILL.md'), 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '') : '');
 const links = () => [...skillBody().matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)]
   .map((m) => ({ raw: m[1], target: m[1].split('#')[0].split('?')[0] }))
   .filter(({ target }) => target && !/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith('//'))

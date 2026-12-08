@@ -5,13 +5,11 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "kaal-guides": "skills/kaal-guides/scripts/kaal-guides.mjs"
+    "kaal-guides": "skills/kaal-guides/scripts/kaal-guides.js"
   },
   "files": [
     "AGENTS.md",
-    "skills/kaal-guides/SKILL.md",
-    "skills/kaal-guides/references/",
-    "skills/kaal-guides/scripts/"
+    "skills/"
   ],
   "engines": {
     "node": ">=24"
@@ -21,5 +19,17 @@
   },
   "bundleDependencies": [
     "@kaihacksai/kaal-shares"
-  ]
+  ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist",
+    "skill": {
+      "name": "kaal-guides",
+      "source": "13-source/skills/kaal-guides"
+    }
+  },
+  "scripts": {
+    "test": "node --test \"11-requirements/**/*.test.ts\" \"02-changes/**/*.test.ts\""
+  }
 }
