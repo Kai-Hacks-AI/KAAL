@@ -45,7 +45,7 @@ All Cases are RED today because the package does not exist; blocks are needs on 
 1. **Who owns the standard text afterwards?** Recommended: the text moves into this package once CHG26's `standard.md` is on main, and Engineering's permanent Case then reads the package's copy, so there is one source. The alternative (Engineering stays the owner and the package copies at build time) keeps two copies in step.
 2. **YAML reading.** `verify workflow` needs a YAML reader. Recommended: a third-party reader with a compatible licence as the package's one runtime dependency besides SHARES and HOSTS (the dependency rule allows third-party). Alternative: a minimal reader of the subset the standard needs, no dependency.
 3. **`verify evidence`** (REQ3) goes slightly beyond the three things you agreed. Say so if it should wait.
-4. **Mnemonic** (proposal, your decision): ENGINEERS = Engineering Needs Guided, Inspected, Normalized, Equivalent Rows and Sources. Weaker alternative: Engineers Never Guess; Instead Verify Rows And Sources.
+4. **Mnemonic.** ENGINEERS = Engineer New Graph-Integrated Nodes Enhancing Edge Routing Semantics, from the owner-alignment review comment by `kaihacksai` on this PR (12-08). The emphasis is meaningful traces that help agents navigate the graph, not runtime orchestration. Applied as given; Kai, please confirm.
 
 ## Transition for consumers
 
