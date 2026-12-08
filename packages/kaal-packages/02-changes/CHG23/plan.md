@@ -71,3 +71,9 @@ Evidence for the DO: the whole suite before and after (Case count, 55 expected, 
 ## Amendment 1
 
 TC53 named CHG22 as a Change folder that must have moved. CHG22 is on its own collector and not on main, so on this collector it does not exist. TC53 now names CHG23 and C8, which exist on main. When CHG22 reaches main, its Cases (TC51 `kept` paths) are updated to the new layout in the SYNC amendment.
+
+## Amendment 2
+
+The DO measured the suite before building anything finer: setup is about 4.5 s, and `pack` is about 47 s, because it verifies the tarball with one `tar` process per file. So this Change **defers the finer tiers**: the prepared handoff fixture for the pack tier and the fake destination or registry for the deliver tier are not built, and neither the `files` tier nor a separate `pick` tier is split out. The source tier (`fixtures/source.mjs`) is the only tier built, and T6 is the only end to end Case. Building the finer tiers is low-value fixture work until the measured bottleneck is addressed, which CHG24 does (Pack's one-pass check and a tarball made once). They can be planned again afterwards, if a measurement still shows a need.
+
+The Pick and Pack evidence for this Change is part of the DO, not left to the ACT: `/mnt/project-files/packages/chg23/pick-pack-before-2026-12-08.txt` and `pick-pack-after-2026-12-08.txt`.
