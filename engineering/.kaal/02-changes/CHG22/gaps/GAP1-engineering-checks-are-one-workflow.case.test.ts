@@ -14,7 +14,9 @@ const y = existsSync(file) ? readFileSync(file, 'utf8') : '';
 test('GAP1: one workflow named KAAL Engineering holds both checks, with the proposed job names', () => {
   assert.ok(y, 'kaal-engineering.yml is the source of the workflow');
   assert.match(y, /^name: KAAL Engineering$/m);
-  assert.match(y, /name: check code \(\$\{\{ matrix\.language \}\}\)/);
+  assert.match(y, /name: check code \(\$\{\{ matrix\.name \}\}\)/);
+  assert.match(y, /name: GitHub Actions/, 'the readable name of actions');
+  assert.match(y, /name: JavaScript\/TypeScript/, 'the readable name of javascript-typescript');
   assert.match(y, /name: check dependencies$/m, 'one dependency job, layer two');
   assert.match(y, /name: select dependency changes$/m, 'applicability is decided first');
   assert.match(y, /needs: select-dependency-changes|needs: \[?select/, 'the dependency job waits for the selection');
@@ -22,7 +24,8 @@ test('GAP1: one workflow named KAAL Engineering holds both checks, with the prop
   assert.match(y, /GITHUB_STEP_SUMMARY/, 'layer three is the job summary');
   for (const aspect of ['Vulnerabilities', 'Licenses', 'Packages', 'OpenSSF']) assert.match(y, new RegExp(aspect), aspect + ' has its line');
   assert.match(y, /dependency-review\.json/, 'thresholds and lists come from the one policy file');
-  assert.match(y, /language: \[actions, javascript-typescript\]/);
+  assert.match(y, /language: actions/);
+  assert.match(y, /language: javascript-typescript/);
   assert.doesNotMatch(y, /analyze code/, 'the old name is gone');
   assert.match(y, /sarif/i, 'the code summary is read from the analysis results');
   for (const sev of ['critical', 'high', 'medium', 'low']) assert.match(y, new RegExp(sev), 'alerts are listed by severity: ' + sev);
