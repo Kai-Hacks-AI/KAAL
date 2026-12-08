@@ -5,7 +5,7 @@ verifies: [2f046cd2-02f7-45f7-a249-7f139a8d2f46]
 ---*/
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, linkSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
@@ -25,6 +25,17 @@ function withCountingTar(work) {
     lines: () => readFileSync(log, 'utf8').split('\n').filter(Boolean),
     starts: () => readFileSync(log, 'utf8').split('\n').filter(Boolean).length,
   };
+}
+
+// The same files, written back without a directory entry, so that the list of paths is the expected one.
+function repack(work, unpacked, name) {
+  const names = readdirSync(join(unpacked, 'package'), { recursive: true, withFileTypes: true })
+    .filter(entry => !entry.isDirectory())
+    .map(entry => `package/${join(entry.parentPath, entry.name).slice(join(unpacked, 'package').length + 1)}`);
+  writeFileSync(join(work, `${name}.list`), names.join('\n') + '\n');
+  const archive = join(work, name);
+  assert.equal(spawnSync('tar', ['-czf', archive, '-C', unpacked, '-T', join(work, `${name}.list`)]).status, 0);
+  return archive;
 }
 
 function pack(installed, handoff, toolTarball, env) {
@@ -50,11 +61,11 @@ test('TC55 verifies CHG24/GAP1: a tool tarball with a changed file is still refu
   mkdirSync(unpacked);
   assert.equal(spawnSync('tar', ['-xzf', toolTarball, '-C', unpacked]).status, 0);
   writeFileSync(join(unpacked, 'package', 'package.json'), readFileSync(join(unpacked, 'package', 'package.json'), 'utf8') + '\n');
-  const changed = join(work, 'changed-tool.tgz');
-  assert.equal(spawnSync('tar', ['-czf', changed, '-C', unpacked, 'package']).status, 0);
+  const changed = repack(work, unpacked, 'changed-tool.tgz');
   const result = pack(installed, receipt.handoff, changed, { ...process.env, NODE_TEST_CONTEXT: undefined });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Tool tarball does not match/);
+  assert.match(result.stderr, /changed selected content: package\.json/);
 });
 
 // A tarball whose list of paths is the expected one, but in which one path is a link instead of a file.
@@ -67,9 +78,7 @@ function tarballWithLink(work, toolTarball, kind) {
   rmSync(link);
   if (kind === 'symbolic') symlinkSync('package.json', link);
   else linkSync(target, link);
-  const archive = join(work, `${kind}-link-tool.tgz`);
-  assert.equal(spawnSync('tar', ['-czf', archive, '-C', unpacked, 'package']).status, 0);
-  return archive;
+  return repack(work, unpacked, `${kind}-link-tool.tgz`);
 }
 
 for (const kind of ['symbolic', 'hard']) {
@@ -81,7 +90,7 @@ for (const kind of ['symbolic', 'hard']) {
     const result = pack(installed, receipt.handoff, archive, env);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Tool tarball does not match/);
-    assert.match(result.stderr, /link/i, 'the refusal names the link');
+    assert.match(result.stderr, /link/i, `the refusal names the link: ${result.stderr}`);
     assert.deepEqual(lines().filter(line => /(^| )-[a-zA-Z]*x/.test(line)), [], 'tar was not asked to extract anything');
   });
 }
