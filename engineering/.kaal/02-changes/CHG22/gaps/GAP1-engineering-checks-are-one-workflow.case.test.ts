@@ -18,8 +18,8 @@ test('GAP1: one workflow named KAAL Engineering holds both checks, with the prop
   assert.match(y, /name: GitHub Actions/, 'the readable name of actions');
   assert.match(y, /name: JS\/TS/, 'the readable name of javascript-typescript');
   assert.match(y, /name: check dependencies$/m, 'one dependency job, layer two');
-  assert.match(y, /name: select dependency changes$/m, 'applicability is decided first');
-  assert.match(y, /needs: select-dependency-changes|needs: \[?select/, 'the dependency job waits for the selection');
+  assert.match(y, /name: identify dependency change$/m, 'applicability is decided first');
+  assert.match(y, /needs: identify-dependency-change|needs: \[?identify/, 'the dependency job waits for the selection');
   assert.match(y, /if: needs\.[\w-]+\.outputs\.\w+ == 'true'/, 'not applicable means skipped, not green');
   assert.match(y, /GITHUB_STEP_SUMMARY/, 'layer three is the job summary');
   for (const aspect of ['Vulnerabilities', 'Licenses', 'Packages', 'OpenSSF']) assert.match(y, new RegExp(aspect), aspect + ' has its line');
