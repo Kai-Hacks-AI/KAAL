@@ -5,10 +5,10 @@ verifies: [443eeaaf-54ba-4196-9626-f837ceae1daf]
 ---*/
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { buildBoots, install, run } from './fixtures/boots-build.ts';
-import { mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 test('TC37 verifies REQ12: the BOOTS command is a script of its Skill', context => {
@@ -21,4 +21,8 @@ test('TC37 verifies REQ12: the BOOTS command is a script of its Skill', context 
   assert.ok(existsSync(join(root, 'skills', 'kaal-boots', 'scripts', 'kaal.js')), 'the command is a script of the Skill');
   assert.ok(!existsSync(join(root, 'dist', 'kaal.js')), 'dist carries no entry point');
   run(process.execPath, [join(root, manifest.bin.kaal), 'help'], consumer);
+  // Skill-only portability: the Skill folder copied alone still runs.
+  const alone = join(mkdtempSync(join(tmpdir(), 'kaal-boots-tc37-skill-')), 'kaal-boots');
+  cpSync(join(root, 'skills', 'kaal-boots'), alone, { recursive: true });
+  run(process.execPath, [join(alone, 'scripts', 'kaal.js'), 'help'], dirname(alone));
 });
