@@ -20,8 +20,11 @@ Target ([REQ3](../../11-requirements/req3.md), unchanged): conformance is judged
 | Id | What | Case |
 |---|---|---|
 | GAP1 | the bundled SHARES does not know `verify result` | TC24 |
+| GAP2 | the conformance helper still falls back to `check` | TC44 |
 
 TC24 runs the bundled `kaal-shares` with `verify result --exit <code>` on a conforming GUIDES result from standard input and expects the matching outcome. It is RED today (the bundled copy answers wrong usage) and GREEN once the vendored tarball is the one built from SHARES CHG4. The existing behavioural Cases (TC7, TC12 to TC18) stay GREEN through the move.
+
+TC44 (GAP2, amendment 8 December) is the contract step of CHG10's expand-and-contract: against a SHARES that knows only `check` the helper gives no verdict and never asks `check`; against one that knows `verify result` it asks only that. It is RED today (the helper still falls back) and GREEN once the fallback is deleted. CHG10's Case TC42 asserts the fallback itself, so its test "the helper still uses a SHARES that knows only `check`" is retired by this Change with the fallback; the other TC42 tests (a `verify result` verdict is used, a FAIL is final, a SHARES that knows neither gives no PASS) stay and stay GREEN. Nothing else of TC42 changes.
 
 ## Block and promotion
 
