@@ -38,6 +38,15 @@ Kai (2026-12-08): a host must not know the Publisher. It provides generic GitHub
 
 - N1 (consumer of the Publisher, probably Engineering): holds the Publisher's declaration, its logo, the rule that the Publisher has exactly the ability `create-release-tag`, and the Cases for them, and passes its folder as `declarations`. HOSTS writes nothing into another package's folder. Until the consumer holds them, the Publisher's App id (an Owner step that is a WIRE, separate go) has no home outside HOSTS' history. Nothing in HOSTS waits on it.
 
+## Files that leave HOSTS
+
+The DO removes these, after the consumer has taken them (Engineering confirmed need N1, 2026-12-08: CHG18 places them under `engineering/.kaal/actors/publisher/`; a copy is in `/mnt/project-files/engineering/publisher-intake/`):
+
+- `13-source/github-apps/publisher.json` and `13-source/github-apps/publisher-logo.png`.
+- The rule for the App named `publisher` in `13-source/declarations.ts` (exactly the ability `create-release-tag`, a logo of its own).
+- Cases about the Publisher itself: TC5 (CHG2 GAP2), TC21 (CHG7 GAP1) and TC22 (CHG8 BLK1), with the CHG2 GAP2, CHG7 GAP1 and CHG8 BLK1 declarations that they test.
+- The Publisher-named negative fixtures `11-requirements/fixtures-publisher/` and the `publisher.json` of `fixtures-tag/declared/`, replaced by generic example Apps for TC3, TC6 and the tag Cases.
+
 ## Not here
 
 Creating the App, recording an App id, any WIRE, ruleset, tag or publication.
