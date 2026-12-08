@@ -5,7 +5,10 @@ verifies: [a35d8f42-6e0c-4b7b-8d13-5f2c9e1b4a60]
 ---*/
 // Change Case of CHG28: it dies with the Change. It reads the workflow source only.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, chmodSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 const y = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
@@ -54,4 +57,58 @@ test('GAP1: the rows have the fixed names of the workflow standard and prepare g
   for (const name of ['prepare publishing', 'stage publishing', 'confirm publishing']) assert.ok(y.includes(`name: ${name}`), `row ${name}`);
   assert.doesNotMatch(y, /matrix:/, 'no matrix: a required row never takes its name from one');
   assert.match(y, /needs: \[?prepare/, 'stage and confirm wait for prepare');
+});
+
+const cut = (begin: string, end: string) => {
+  const a = y.indexOf(begin), b = y.indexOf(end);
+  assert.ok(a >= 0 && b > a, `${begin} block is found`);
+  return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+};
+// A fake npm first on the PATH records every call: a refusal must happen before any of them.
+const sandbox = () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chg28-'));
+  mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'packages/kaal-x'), { recursive: true });
+  writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\necho "$@" >> "$NPM_LOG"\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
+  const run = (script: string, env: Record<string, string>) => {
+    const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, NPM_LOG: join(dir, 'npm.log'), ...env } });
+    let calls = ''; try { calls = readFileSync(join(dir, 'npm.log'), 'utf8'); } catch { /* never called */ }
+    return { status: r.status, calls, out: r.stderr + r.stdout };
+  };
+  return { dir, run };
+};
+
+test('GAP1: staging is refused before any registry action unless it runs from main at the authorized revision', () => {
+  const guard = cut('# guard-begin', '# guard-end');
+  const { dir, run } = sandbox();
+  writeFileSync(join(dir, 'auth.json'), JSON.stringify({ revision: 'a'.repeat(40), name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0' }));
+  const good = { GITHUB_REF: 'refs/heads/main', GITHUB_SHA: 'a'.repeat(40), HEAD_REV: 'a'.repeat(40), AUTHORIZATION: 'auth.json', PACKAGE: 'packages/kaal-x' };
+  assert.equal(run(guard, good).status, 0, 'the authorized dispatch passes the guard');
+  for (const [why, bad] of [
+    ['another ref', { GITHUB_REF: 'refs/heads/feature' }],
+    ['a revision that differs from the authorization', { GITHUB_SHA: 'b'.repeat(40), HEAD_REV: 'b'.repeat(40) }],
+    ['a checkout that is not the dispatched revision', { HEAD_REV: 'c'.repeat(40) }],
+    ['a missing authorization', { AUTHORIZATION: 'none.json' }],
+    ['a package outside packages/', { PACKAGE: '../etc' }],
+  ] as const) {
+    const r = run(guard, { ...good, ...bad });
+    assert.notEqual(r.status, 0, `${why} is refused`);
+    assert.equal(r.calls, '', `${why}: the registry was not touched`);
+  }
+});
+
+test('GAP1: confirm is refused before the registry is read unless it has the original staged receipt and authorization', () => {
+  const check = cut('# confirm-check-begin', '# confirm-check-end');
+  const { dir, run } = sandbox();
+  mkdirSync(join(dir, 'staged'));
+  const receipt = { name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', integrity: 'sha512-A' };
+  writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
+  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify({ ...receipt }));
+  assert.equal(run(check, { STAGED: 'staged' }).status, 0, 'the original receipt and authorization agree');
+  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify({ ...receipt, integrity: 'sha512-B' }));
+  const mismatch = run(check, { STAGED: 'staged' });
+  assert.notEqual(mismatch.status, 0, 'a receipt that disagrees with its authorization is refused');
+  assert.equal(mismatch.calls, '');
+  const missing = run(check, { STAGED: 'nothing-here' });
+  assert.notEqual(missing.status, 0, 'a missing staged artifact is refused');
+  assert.equal(missing.calls, '');
 });
