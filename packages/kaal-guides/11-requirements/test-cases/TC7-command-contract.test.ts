@@ -5,7 +5,8 @@ verifies: [2fcb22bd-fdcc-4a6c-871e-438fc318a4d5]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { run, skillDir, lastResult, conformance, validatorAvailable } from './fixtures/command.ts';
+import { run, skillDir, lastResult, conformance } from './fixtures/command.ts';
+import { needValidator } from './fixtures/validator.ts';
 
 // GUIDES expects: a conforming Skill completes with PASS, a non-conforming one completes with FAIL,
 // misuse or an unavailable validator is an ERROR execution (no outcome). The exit code mapping belongs to SHARES: `kaal-shares check --exit` verifies it, nothing here restates a number.
@@ -15,7 +16,7 @@ const EXPECT: [string, [string, () => string], string, string][] = [
 ];
 
 test('REQ3: verify completes with a result SHARES accepts', (context) => {
-  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  if (!needValidator(context)) return;
   for (const [label, [verb, dir], execution, outcome] of EXPECT) {
     const r = run([verb, dir()]);
     const result = lastResult(r.stdout);

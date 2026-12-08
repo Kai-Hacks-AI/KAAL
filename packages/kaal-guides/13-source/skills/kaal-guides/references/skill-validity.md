@@ -1,6 +1,6 @@
 # Is this Skill valid?
 
-`kaal-guides verify skill <location>` judges the one folder it is given, wherever it sits. It returns a `kaal-shares/result@1` line (the contract belongs to SHARES). Each violated rule is one diagnostic.
+`kaal-guides verify skill <location>` judges the one folder it is given, wherever it sits. When the path is `<place>/skills/<name>` under `.kaal`, `.claude` or `.agents`, it also checks the Skill against that place's rules. It returns a `kaal-shares/result@1` line (the contract belongs to SHARES). Each violated rule is one diagnostic.
 
 | Rule | Code |
 |---|---|
@@ -10,9 +10,10 @@
 | Every file an eval names exists inside the Skill folder, symlinks resolved | `EVAL_FILE_MISSING` |
 | Relative links in `SKILL.md` exist | `LINK_BROKEN` |
 | Relative links stay inside the Skill folder, symlinks resolved | `LINK_ESCAPES` |
+| In a place the Skill folder is exactly `<place>/skills/<name>`, directly under `skills/`, not nested deeper | `PLACE_LAYOUT` |
 
 Only `SKILL.md` is required. No other folder is required or forbidden. A location that does not exist is an ERROR, never PASS.
 
 ## How it runs
 
-The rules are one `node:test` suite, `scripts/skill-rules.test.js`, with one test per rule named by its diagnostic code. The Skill location is the parameter (`KAAL_SKILL_LOCATION`). `kaal-guides verify skill <location>` runs the suite and a small reporter, then prints the SHARES result. A failed rule is a diagnostic and a FAIL outcome. Any other failure, such as a missing validator or a suite that did not run, is an ERROR execution, never a PASS or FAIL. The suite can also be run directly: `KAAL_SKILL_LOCATION=<location> node --test scripts/skill-rules.test.js` in the built Skill.
+The rules are one `node:test` suite, `scripts/skill-rules.js`, with one test per rule named by its diagnostic code. The Skill location is the parameter (`KAAL_SKILL_LOCATION`). `kaal-guides verify skill <location>` runs the suite and a small reporter, then prints the SHARES result. A failed rule is a diagnostic and a FAIL outcome. Any other failure, such as a missing validator or a suite that did not run, is an ERROR execution, never a PASS or FAIL. The suite can also be run directly: `KAAL_SKILL_LOCATION=<location> node --test scripts/skill-rules.js` in the built Skill.

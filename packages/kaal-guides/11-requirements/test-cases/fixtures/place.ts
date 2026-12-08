@@ -1,13 +1,9 @@
-// Throwaway Skills placed at a path, and the public command run on them. Self-contained: the command is found through the manifest's `bin`.
+// Throwaway Skills placed at a path, and the public command run on them. The command is the built one (the package builds itself).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-
-const pkg = join(import.meta.dirname, '..', '..', '..');
-const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
-const bin = join(pkg, manifest.bin['kaal-guides']);
+import { builtCommand } from './built.ts';
 
 // A valid minimal Skill folder at `<fresh root>/<rel>` with extra files; returns the Skill folder.
 export function placed(rel: string, extra: Record<string, string> = {}): string {
@@ -23,10 +19,6 @@ export function placed(rel: string, extra: Record<string, string> = {}): string 
 export function verify(dir: string): { outcome?: string; diagnostics?: { code: string }[] } | undefined {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const run = spawnSync(process.execPath, [bin, 'verify', 'skill', dir], { encoding: 'utf8', env });
+  const run = spawnSync(process.execPath, [builtCommand(), 'verify', 'skill', dir], { encoding: 'utf8', env });
   try { return JSON.parse(run.stdout.trimEnd().split('\n').at(-1) ?? ''); } catch { return undefined; }
-}
-
-export function validatorAvailable(): boolean {
-  return spawnSync('agentskills', ['--help'], { stdio: 'ignore' }).error === undefined;
 }
