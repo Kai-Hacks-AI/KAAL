@@ -61,6 +61,14 @@ Kai (2026-12-08): HOSTS misses the self test that GUIDES has. SHARES' `verify se
 **Because:** Kai decided it (2026-12-08): TypeScript is the rule, the package stays only what the compiler emits, and no package needs a special copy rule. The boundary stays as the CPO asked: the installed self test says HOSTS works on this machine (operating system) and that its GitHub logic holds against a local fake; it says nothing about a real GitHub or the repository.
 **Case:** TC57 gains an assertion that the shipped Cases are exactly the OS and GitHub Cases; it is RED until the DO. TC2, TC3 and TC6 change only after it is RED.
 
+## Amendment 5 - verify self selects by abstraction
+
+**Change:** REQ13 and the command: `kaal-hosts verify self` takes an optional `--abstraction os|github`.
+**From:** `verify self` runs every shipped Case or nothing.
+**To:** `kaal-hosts verify self --abstraction os` (or `github`) runs only the shipped Cases whose own front matter (`hosts: abstraction`, REQ12) carries that label, and `verifySelf({ abstraction })` does the same. The exit codes are unchanged. An abstraction HOSTS does not have is a wrong invocation (exit 3); a selection that finds no Case is UNKNOWN (exit 2), never a pass. Without the flag every shipped Case runs, including those that touch neither abstraction (TC2, TC3, TC6), which carry no label.
+**Because:** Kai (2026-12-08): the CI rows show HOSTS by the abstractions it offers, so the `verify OS` rows run the OS Cases and the `verify GitHub (fake)` row runs the GitHub Cases, nothing repeating. Engineering proposed the flag; it is the same invocation for every package plus one option.
+**Case:** TC57 gains an assertion for it and was RED first.
+
 ## Not here
 
 Any other command (HOSTS has exactly this one), the CI job that runs it (`verify hosts`, Engineering's workflow and the Owner's wiring), CHG15's declarations and CHG17's removal of destination, any WIRE, ruleset, tag or publication, and the release blocks of CHG9.
