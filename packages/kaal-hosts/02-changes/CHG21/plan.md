@@ -33,7 +33,7 @@ PACKAGES' release identity check needs to know which tags point at a commit and 
 - Adds one git module, built on the argument-list command run of CHG20 (this Change's DO needs CHG20's `runArgv`, a real technical dependency), and exports it with declarations and README shapes.
 - Reads only: no commit, tag, fetch or push. The release tag is still created through `createReleaseTag`, and HOSTS decides no tag name.
 - Cases use a repository the Case builds in a temporary folder, on three operating systems, including a missing repository, an unknown revision and a missing git program.
-- Adds REQ (guid `d68e7ee7-b7ef-4345-a7ac-ef50beae971c`, the target the gaps name) stating these functions, and its requirement Case, proven on Linux, Windows and macOS.
+- Adds REQ17 (guid `d68e7ee7-b7ef-4345-a7ac-ef50beae971c`, the target the gaps name) stating these functions, and its requirement Case, proven on Linux, Windows and macOS.
 
 ## Dependency
 
