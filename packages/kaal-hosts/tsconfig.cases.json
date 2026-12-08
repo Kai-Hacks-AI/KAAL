@@ -1,6 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": "11-requirements", "noCheck": true },
-  "include": ["11-requirements/**/*.ts"],
-  "exclude": ["11-requirements/TC45.test.ts", "11-requirements/TC56.test.ts", "11-requirements/TC57.test.ts"]
-}

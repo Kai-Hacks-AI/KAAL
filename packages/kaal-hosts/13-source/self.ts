@@ -5,8 +5,9 @@ import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Done } from './result.ts';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const cases = fileURLToPath(new URL('../cases/', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
+// dist/13-source/self.js sits beside dist/11-requirements, the Cases the package ships: the ones that touch the operating system.
+const cases = fileURLToPath(new URL('../11-requirements/', import.meta.url));
 
 export type SelfDetail = { node: string; cases: number; pass: number; fail: number; skipped: number; output: string };
 
@@ -17,7 +18,7 @@ export async function verifySelf(): Promise<Done> {
   if (Number(process.versions.node.split('.')[0]) < 24) {
     return { outcome: 'UNKNOWN', diagnostics: [{ code: 'node-too-old', message: `HOSTS requires Node 24 or later; observed ${node}` }] };
   }
-  const files = existsSync(cases) ? readdirSync(cases, { recursive: true }).map(String).filter((f) => /\.case\.m?js$/.test(f)).sort() : [];
+  const files = existsSync(cases) ? readdirSync(cases).map(String).filter((f) => /^TC\d+\.test\.js$/.test(f)).sort() : [];
   if (files.length === 0) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'no-cases', message: `no shipped Cases were found in ${cases}` }] };
 
   // The run is the caller of the Cases: it chooses the GitHub target. A self test needs nothing but this machine, so it is the fake.
@@ -26,7 +27,7 @@ export async function verifySelf(): Promise<Done> {
   const done = await new Promise<{ status: number | null; stdout: string; stderr: string; error?: string }>((resolve) => {
     let stdout = '';
     let stderr = '';
-    const child = spawn(process.execPath, ['--test', '--test-reporter=tap', ...files.map((f) => `cases/${f}`)], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, ['--test', '--test-reporter=tap', ...files.map((f) => `dist/11-requirements/${f}`)], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const timer = setTimeout(() => child.kill(), 300_000);
     child.stdout.on('data', (c) => { stdout += c; });
     child.stderr.on('data', (c) => { stderr += c; });

@@ -11,8 +11,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { verifySelf } from '@kaihacksai/kaal-hosts';
 
-const bin = fileURLToPath(new URL('../dist/bin.js', import.meta.url));
-const built = existsSync(bin) && existsSync(new URL('../cases/', import.meta.url));
+const bin = fileURLToPath(new URL('../dist/13-source/bin.js', import.meta.url));
+const built = existsSync(bin) && existsSync(new URL('../dist/11-requirements/', import.meta.url));
 const skip = built ? undefined : 'UNKNOWN: the package is not built (npm run build)';
 const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: '' }, timeout: 300_000 });
 

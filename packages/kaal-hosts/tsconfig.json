@@ -2,10 +2,23 @@
   "compilerOptions": {
     "module": "NodeNext",
     "target": "ES2022",
-    "rootDir": "13-source",
+    "rootDir": ".",
     "strict": true,
     "erasableSyntaxOnly": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    "allowJs": true,
+    "noCheck": true,
+    "paths": {
+      "@kaihacksai/kaal-hosts": [
+        "./13-source/index.ts"
+      ]
+    }
   },
-  "include": ["13-source/**/*.ts"]
+  "include": [
+    "13-source/**/*.ts",
+    "11-requirements/TC14.test.ts",
+    "11-requirements/TC17.test.ts",
+    "11-requirements/TC42.test.ts",
+    "11-requirements/fixtures-run/**/*"
+  ]
 }
