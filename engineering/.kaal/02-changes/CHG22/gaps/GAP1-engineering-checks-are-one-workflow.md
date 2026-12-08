@@ -7,6 +7,6 @@ guid: c8501700-f60c-4106-8416-87012be679c8
 
 **Current (main):** `CodeQL` and `Dependency Review` are two workflows outside the KAAL naming, and CodeQL also runs on every push to `kaal/**`, so a pull request from a collector branch is analysed twice.
 
-**Target:** one workflow `KAAL Engineering` with the jobs `analyze code (<language>)` and four `check dependencies (<aspect>)` jobs, pushing on `main` only.
+**Target:** one workflow `KAAL Engineering` with the jobs `analyze code (<language>)` and `review dependencies`, pushing on `main` only.
 
 A declaration only: no status and no Case pointer.

@@ -15,11 +15,10 @@ Kai, 12-08: CodeQL and Dependency Review are Engineering's own checks (no packag
 
 ## To
 
-1. One workflow source, `engineering/.kaal/wiring/workflows/kaal-engineering.yml`, named `KAAL Engineering`. GitHub shows workflow and job only, so Kai's layering (12-08) is carried in the job names, five jobs, each one visible check:
-   - `analyze code (actions)` and `analyze code (javascript-typescript)`: the CodeQL analysis exactly as today (same pinned actions, `build-mode: none`, category per language, `security-events: write` on these jobs only);
-   - `check dependencies (vulnerabilities)`, `check dependencies (licenses)`, `check dependencies (packages)` and `check dependencies (OpenSSF)`: four jobs, each runs the pinned `dependency-review-action` with **only its own aspect enabled** (`vulnerability-check`, `license-check`, deny-packages, OpenSSF scorecard; the others switched off), `contents: read` only, detective and not required.
+1. One workflow source, `engineering/.kaal/wiring/workflows/kaal-engineering.yml`, named `KAAL Engineering`, with two jobs:
+   - `analyze code (<language>)` for `actions` and `javascript-typescript`: the CodeQL analysis exactly as today (same pinned actions, `build-mode: none`, category per language, `security-events: write` on this job only);
+   - `review dependencies`: the dependency review exactly as today (same pinned action, `contents: read` only, detective and not required).
    The verbs are Engineering's own; `protect` stays with GUARDS. The names are a proposal for Kai's approval.
-   **Policy.** The thresholds and lists live in one file, `engineering/.kaal/config/dependency-review.json` (failOnSeverity; allowLicenses or denyLicenses; denyPackages; openssfWarnBelow), read by the jobs. An aspect with no declared value is not checked silently: its job fails with the reason, because UNKNOWN is never accepted. Kai's values are therefore needed before the DO (see the note in the PLAN thread). Today's configuration, which has no inputs, enables the action's defaults: vulnerabilities on at severity `low`; licenses switched on but with no allow or deny list, so nothing is checked; packages none declared; OpenSSF shown as information only. OpenSSF in this action only warns and cannot fail a job; making it fail needs a different tool and is not part of this Change.
 2. Triggers: `pull_request` into `main` and `kaal/**`, `merge_group` (`checks_requested`), the weekly schedule, and `push` to `main` only. A pull request then shows each analysis once; the weekly run and the push to `main` keep the baseline for the default branch. Dependency review runs only for pull requests, as today.
 3. Nothing else changes: no new permission, secret or trigger, no required check is made or dropped by this workflow.
 4. The installing WIRE replaces `codeql.yml` and `dependency-review.yml` with `kaal-engineering.yml` in one `.github` pull request and needs the Owner's GO. It is **not** the ruleset step.
