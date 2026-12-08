@@ -21,12 +21,12 @@ Kai (2026-12-08): split what HOSTS abstracts into its own pieces and show where 
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-cases-do-not-say-what-they-target.md) | No Case declares which abstraction of HOSTS it touches or which target it supports. | A Case that touches `os` or `github` declares `host-abstraction` and `target` in its front matter. |
+| [GAP1](gaps/GAP1-cases-do-not-say-what-they-target.md) | No Case declares which abstraction of HOSTS it touches or which target it supports. | A Case that touches `os` or `github` declares `hosts: abstraction` and `target` in its front matter. |
 | [GAP2](gaps/GAP2-fake-is-hard-wired-into-the-cases.md) | TC7 and TC8 import a fake and pass its address. | They import no fake; the run supplies the endpoint and the target. |
 
 ## What the DO does
 
-- Adds the two front-matter keys to every Case that touches the operating system (T1, TC14, TC17, TC42: `host-abstraction: os`) or GitHub (TC7, TC8: `host-abstraction: github`): `target` lists only what the Case really supports. Today OS Cases run real and GitHub Cases run fake. Cases that touch neither (TC2, TC3, TC6, TC45) declare neither key.
+- Adds the two front-matter keys to every Case that touches the operating system (T1, TC14, TC17, TC42: `hosts: abstraction: os`) or GitHub (TC7, TC8: `hosts: abstraction: github`): `target` lists only what the Case really supports. Today OS Cases run real and GitHub Cases run fake. Cases that touch neither (TC2, TC3, TC6, TC45) declare neither key.
 - Moves the starting of a fake out of the GitHub Cases into the run: the run injects the endpoint (and starts the fake when the target is `fake`); the Case reads it and imports no fake. With the target `real` the endpoint is the real one, and with no real key the Case is UNKNOWN, never GREEN.
 - Adds REQ12 and a requirement Case that every Case declares valid keys and that a Case supporting `real` imports no fake module, so the label cannot lie.
 

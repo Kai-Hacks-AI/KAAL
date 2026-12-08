@@ -12,18 +12,18 @@ const dir = new URL('../../../11-requirements/', import.meta.url);
 const front = (name: string): string => /^\/\*---\n([\s\S]*?)\n---\*\//.exec(readFileSync(new URL(name, dir), 'utf8'))?.[1] ?? '';
 const expected: Record<string, string> = { 'test-cases/T1.test.mjs': 'os', 'TC14.test.ts': 'os', 'TC17.test.ts': 'os', 'TC42.test.ts': 'os', 'TC7.test.ts': 'github', 'TC8.test.ts': 'github' };
 
-test('TC51 verifies GAP1: a Case that touches the operating system or GitHub declares its host-abstraction and its target', () => {
+test('TC51 verifies GAP1: a Case that touches the operating system or GitHub declares its hosts abstraction and its target', () => {
   for (const [name, abstraction] of Object.entries(expected)) {
     const header = front(name);
-    assert.equal(/^host-abstraction: (\S+)$/m.exec(header)?.[1], abstraction, `${name} declares host-abstraction: ${abstraction}`);
+    assert.equal(/^hosts:\n  abstraction: (\S+)$/m.exec(header)?.[1], abstraction, `${name} declares hosts: abstraction: ${abstraction}`);
     const target = /^target: \[(.*)\]$/m.exec(header)?.[1]?.split(',').map((s) => s.trim());
     assert.ok(target && target.length > 0 && target.every((s) => s === 'fake' || s === 'real'), `${name} declares target as fake and/or real`);
   }
 });
 
-test('TC51 verifies GAP1: no Case declares a host-abstraction other than os or github', () => {
+test('TC51 verifies GAP1: no Case declares a hosts abstraction other than os or github', () => {
   for (const name of readdirSync(dir).filter((n) => /^TC\d+\.test\.ts$/.test(n))) {
-    const value = /^host-abstraction: (\S+)$/m.exec(front(name))?.[1];
-    assert.ok(value === undefined || value === 'os' || value === 'github', `${name} declares an unknown host-abstraction`);
+    const value = /^hosts:\n  abstraction: (\S+)$/m.exec(front(name))?.[1];
+    assert.ok(value === undefined || value === 'os' || value === 'github', `${name} declares an unknown hosts abstraction`);
   }
 });

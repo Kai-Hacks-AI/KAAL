@@ -8,6 +8,6 @@ targets: [dd0dab4e-3d9f-4f7c-91b7-a22180be2be8]
 
 **Current:** No Case of HOSTS declares which abstraction of HOSTS it touches or which target (fake or real) it supports.
 
-**Target:** A Case that touches `os` or `github` declares `host-abstraction` and `target` in its front matter.
+**Target:** A Case that touches `os` or `github` declares `hosts: abstraction` and `target` in its front matter.
 
 A declaration only: no status and no Case pointer.
