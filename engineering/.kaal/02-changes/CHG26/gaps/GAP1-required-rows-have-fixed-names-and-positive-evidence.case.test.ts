@@ -42,11 +42,11 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
   const block = cut(hosts, '# evidence-check-begin', '# evidence-check-end');
   const d = mkdtempSync(join(tmpdir(), 'chg26-'));
   const good = ['tests 5', 'suites 0', 'pass 5', 'fail 0', 'cancelled 0', 'skipped 0', 'todo 0'];
-  const run = (lines, extra = '', rc = '0', ex = { has: 'true', erc: '0', list: '[]' }) => {
+  const run = (lines, extra = '', rc = '0') => {
     writeFileSync(join(d, 'test.out'), lines.map((l) => '# ' + l).join('\n') + extra + (lines.length ? '\n' : ''));
     writeFileSync(join(d, 'out'), '');
     writeFileSync(join(d, 'sum'), '');
-    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\nhas_excluded=' + ex.has + '\nerc=' + ex.erc + '\nexcluded=' + JSON.stringify(ex.list) + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
+    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
     const result = JSON.parse(outputs(readFileSync(join(d, 'out'), 'utf8')).result);
     return { status: r.status, result, summary: readFileSync(join(d, 'sum'), 'utf8') };
   };
@@ -72,28 +72,92 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
   rejects('a TODO test', run(set('todo', 1)), 'FAIL');
   rejects('counts that do not add up', run(set('pass', 4)), 'FAIL');
   rejects('complete passing counts with a failing runner exit', run(good, '', '1'), 'FAIL');
-  // The release blocks that test:source leaves out are stated, never silent (item 8), and a failing one cannot hide.
-  const list = JSON.stringify([{ id: 'BLK4', title: 'BLK4: release block four', reason: 'release block, judged at promotion through TC23', outcome: 'skipped' }, { id: 'BLK5', title: 'BLK5: release block five', reason: 'release block, judged at promotion through TC23', outcome: 'skipped' }]);
-  const listed = run(good, '', '0', { has: 'true', erc: '0', list });
-  assert.equal(listed.status, 0, 'excluded release blocks that were skipped do not fail the row');
-  assert.equal(listed.result.excludedCount, 2, 'the result carries the count of excluded Cases');
-  assert.deepEqual(listed.result.excluded.map((e) => e.id), ['BLK4', 'BLK5'], 'the result lists every excluded Case');
-  assert.ok(listed.summary.includes('BLK4') && listed.summary.includes('BLK5') && listed.summary.includes('release block four') && listed.summary.includes('judged at promotion') && listed.summary.includes('2'), 'the summary lists each excluded Case with title, reason and the count');
-  rejects('an excluded Case that failed', run(good, '', '0', { has: 'true', erc: '1', list }), 'FAIL');
-  rejects('exclusion evidence that cannot tell', run(good, '', '0', { has: 'true', erc: '2', list }), 'UNKNOWN');
-  rejects('a missing test:excluded script', run(good, '', '0', { has: 'false', erc: '0', list: '[]' }), 'UNKNOWN');
-  // Each entry is validated, not only the array shape.
-  const good1 = { id: 'BLK4', title: 'BLK4: four', reason: 'release block', outcome: 'skipped' };
-  const withEntries = (entries, erc = '0') => run(good, '', '0', { has: 'true', erc, list: JSON.stringify(entries) });
-  assert.equal(withEntries([good1, { ...good1, id: 'BLK5', outcome: 'passed' }]).status, 0, 'valid entries (skipped, passed) are accepted');
-  rejects('an entry with no id', withEntries([{ ...good1, id: '' }]), 'UNKNOWN');
-  rejects('an entry with no title', withEntries([{ ...good1, title: '' }]), 'UNKNOWN');
-  rejects('an entry with no reason', withEntries([{ ...good1, reason: ' ' }]), 'UNKNOWN');
-  rejects('an entry with an unrecognized outcome', withEntries([{ ...good1, outcome: 'maybe' }]), 'UNKNOWN');
-  rejects('duplicate identities', withEntries([good1, { ...good1, title: 'another' }]), 'UNKNOWN');
-  rejects('an entry that is not an object', withEntries(['BLK4']), 'UNKNOWN');
-  rejects('a failed excluded Case even with exit 0', withEntries([{ ...good1, outcome: 'failed' }]), 'FAIL');
-  rejects('exclusion evidence that is not a list', run(good, '', '0', { has: 'true', erc: '0', list: { not: 'a list' } }), 'UNKNOWN');
+  // The evidence check of the strict row judges the source test alone. Nothing is left out: test:excluded is gone (item 8).
+  assert.doesNotMatch(hosts, /test:excluded|has_excluded|excludedCount/, 'the exclusion bridge is gone from the workflow');
+  assert.equal(ok.result.excluded, undefined, 'the strict result carries no exclusion list');
+});
+
+test('GAP1: the planned rows report every Change and release, reconcile with the runner, and fail only when they cannot report', () => {
+  // The planned check is cut out of the workflow source and run on synthetic JUnit output of test:changes and test:releases. Both rows carry the same check.
+  const blocks = [...hosts.matchAll(/# planned-check-begin[\s\S]*?# planned-check-end/g)].map((m) => m[0]);
+  assert.equal(blocks.length, 2, 'planned hosts changes and planned hosts releases each carry the check');
+  assert.equal(blocks[0], blocks[1], 'the two rows carry the same check');
+  assert.match(hosts, /name: planned hosts changes$/m, 'planned hosts changes is a fixed name');
+  assert.match(hosts, /name: planned hosts releases$/m, 'planned hosts releases is a fixed name');
+  assert.doesNotMatch(hosts, /name: verify hosts changes/, 'the single changes row of amendment 3 is replaced');
+  const block = cut(hosts, '# planned-check-begin', '# planned-check-end');
+  const d = mkdtempSync(join(tmpdir(), 'chg26-ch-'));
+  // JUnit, as `node --test --test-reporter=junit` writes it: one testcase per Case, with the file it ran from.
+  const file = (path, leaves) => leaves.map((l) => '\t<testcase name="' + l[1] + '" time="0.1" classname="test" file="' + path + '"' + (l[0] ? '' : ' failure="boom"') + (l[2] ? '>\n\t\t<skipped type="' + (l[2] === 'TODO' ? 'todo' : 'skipped') + '" message="true"/>\n\t</testcase>' : (l[0] ? '/>' : '>\n\t\t<failure type="testCodeFailure" message="boom"/>\n\t</testcase>'))).join('\n');
+  const totals = (t, p, f, s, td, c = 0) => ['tests ' + t, 'suites 0', 'pass ' + p, 'fail ' + f, 'cancelled ' + c, 'skipped ' + s, 'todo ' + td].map((l) => '\t<!-- ' + l + ' -->').join('\n');
+  const doc = (cases, tot) => '<?xml version="1.0" encoding="utf-8"?>\n<testsuites>\n' + cases + '\n' + tot + '\n</testsuites>\n';
+  const run = (xml, { has = 'true', rc = '0', kind = 'changes', files = '1' } = {}) => {
+    writeFileSync(join(d, 'planned.xml'), xml);
+    writeFileSync(join(d, 'out'), '');
+    writeFileSync(join(d, 'sum'), '');
+    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\nkind=' + kind + '\nscope_files=' + files + '\nhas_script=' + has + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
+    const result = JSON.parse(outputs(readFileSync(join(d, 'out'), 'utf8')).result);
+    return { status: r.status, result, summary: readFileSync(join(d, 'sum'), 'utf8') };
+  };
+  const mixed = doc(file('/r/02-changes/CHG9/gaps/GAP1.case.test.ts', [[true, 'a'], [false, 'b'], [true, 'c', 'SKIP']]) + '\n' + file('/r/02-changes/CHG9/gaps/GAP2.case.test.ts', [[true, 'd', 'TODO']]) + '\n' + file('/r/02-changes/CHG12/gaps/GAP1.case.test.ts', [[true, 'e'], [true, 'f']]), totals(6, 3, 1, 1, 1));
+  const r = run(mixed, { rc: '1' });
+  assert.equal(r.status, 0, 'the job is green when it ran and reported, although a Case is RED by design');
+  assert.equal(r.result.outcome, 'FAIL', 'the outcome states the truth: a failing Case is FAIL');
+  assert.equal(r.result.row, 'planned hosts changes');
+  const by = Object.fromEntries(r.result.changes.map((c) => [c.change, c]));
+  assert.deepEqual(by.CHG9, { change: 'CHG9', tests: 4, pass: 1, fail: 1, skipped: 1, todo: 1 }, 'CHG9 is counted per Case: pass, fail, skipped and TODO');
+  assert.deepEqual(by.CHG12, { change: 'CHG12', tests: 2, pass: 2, fail: 0, skipped: 0, todo: 0 }, 'CHG12 is counted apart');
+  assert.ok(r.summary.includes('CHG9') && r.summary.includes('CHG12') && r.summary.includes('FAIL'), 'the summary lists every Change and states the same outcome');
+  const one = (leaves, tot, o) => run(doc(file('/r/02-changes/CHG12/gaps/G.case.test.ts', leaves), tot), o);
+  assert.equal(one([[true, 'x']], totals(1, 1, 0, 0, 0)).result.outcome, 'PASS', 'all passing is PASS');
+  assert.equal(one([[true, 'x'], [true, 'y', 'SKIP']], totals(2, 1, 0, 1, 0)).result.outcome, 'UNKNOWN', 'a skipped Case is UNKNOWN, not PASS');
+  // The releases row: same check, its own key and its own script.
+  const rel = run(doc(file('/r/02-changes/CHG12/blocks/BLK1.case.test.ts', [[true, 'x', 'SKIP']]), totals(1, 0, 0, 1, 0)), { kind: 'releases' });
+  assert.equal(rel.status, 0);
+  assert.equal(rel.result.row, 'planned hosts releases');
+  assert.equal(rel.result.outcome, 'UNKNOWN');
+  assert.deepEqual(rel.result.releases.map((x) => x.release), ['CHG12'], 'the release row lists its entries under releases');
+  assert.ok(rel.summary.includes('release') && rel.summary.includes('CHG12'));
+  // No Case at all is a stated empty list, not an error.
+  const none = run(doc('', totals(0, 0, 0, 0, 0)));
+  assert.equal(none.status, 0, 'no Cases is a stated empty list, not an error');
+  assert.deepEqual(none.result.changes, []);
+  assert.equal(none.result.outcome, 'PASS');
+  // An empty scope is established by the workflow from the folders, never inferred from silence.
+  for (const kind of ['changes', 'releases']) {
+    const e = run('', { kind, files: '0' });
+    assert.equal(e.status, 0, kind + ': a scope with no Case file is not an error');
+    assert.equal(e.result.outcome, 'PASS', kind + ': empty is PASS, stated');
+    assert.deepEqual(e.result[kind], [], kind + ': the list is empty');
+    assert.ok(e.summary.includes('no Case'), kind + ': the summary says it in words');
+  }
+  const noReport = (name, r) => { assert.notEqual(r.status, 0, name + ' is not success'); assert.equal(r.result.outcome, 'ERROR', name + ' is ERROR'); };
+  noReport('files in scope but nothing printed (exit 0)', run('', { files: '3' }));
+  noReport('files in scope but only a prose message (exit 0)', run('no test files found\n', { files: '3' }));
+  assert.equal(run('', { has: 'false', files: '0' }).result.outcome, 'UNKNOWN', 'a missing script is still UNKNOWN, even with an empty scope');
+  const scope = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
+  assert.ok((scope.match(/scope_files=\$\(find /g) ?? []).length === 2, 'both rows count the Case files of their folder');
+  const missing = run('', { has: 'false' });
+  assert.equal(missing.status, 0, 'a package without the script does not fail the job');
+  assert.equal(missing.result.outcome, 'UNKNOWN', 'a missing script is UNKNOWN');
+  // ERROR, never PASS: a report that cannot be trusted. Each fails the job and says ERROR in both readers.
+  const errors = (name, r) => {
+    assert.notEqual(r.status, 0, name + ' fails the job');
+    assert.equal(r.result.outcome, 'ERROR', name + ': the machine outcome is ERROR');
+    assert.ok(r.summary.includes('ERROR'), name + ': the human summary says the same');
+  };
+  const good1 = [[true, 'x']];
+  errors('a run that did not report', run('Could not find x\n', { rc: '7' }));
+  errors('a report with no closing element', run(doc(file('/r/02-changes/CHG12/gaps/G.case.test.ts', good1), totals(1, 1, 0, 0, 0)).replace('</testsuites>', ''), {}));
+  errors('a report missing a total', run(doc(file('/r/02-changes/CHG12/gaps/G.case.test.ts', good1), totals(1, 1, 0, 0, 0).replace(/.*todo.*\n?/, ''))));
+  errors('Cases that do not add up to the runner total (a Case the report left out)', one(good1, totals(2, 2, 0, 0, 0)));
+  errors('a runner total of Cases above the Cases the report lists', one(good1, totals(2, 1, 0, 0, 0)));
+  errors('counts that disagree on a failure', one(good1, totals(1, 0, 1, 0, 0)));
+  errors('a nonzero exit although no Case failed', one(good1, totals(1, 1, 0, 0, 0), { rc: '1' }));
+  errors('an exit code 2 (the script could not tell)', one(good1, totals(1, 1, 0, 0, 0), { rc: '2' }));
+  errors('a failing Case with a zero exit', one([[false, 'x']], totals(1, 0, 1, 0, 0), { rc: '0' }));
+  errors('a failing Case with an exit other than 1', one([[false, 'x']], totals(1, 0, 1, 0, 0), { rc: '7' }));
+  assert.equal(one([[false, 'x']], totals(1, 0, 0, 0, 0, 1), { rc: '1' }).result.outcome, 'FAIL', 'a cancelled Case is counted with the failed ones and reconciles');
 });
 
 test('GAP1: identify says what it decided, and a no-change is told apart from a change', () => {
@@ -120,12 +184,21 @@ test('GAP1: identify says what it decided, and a no-change is told apart from a 
   assert.ok(none.decision.watched.length > 0, 'when nothing matched, the watched paths are named');
   assert.ok(none.decision.rows.length >= 6 && none.decision.rows.every((r) => r.runs === false && r.reason.length > 0), 'every row is listed as skipped, with a reason');
   assert.ok(none.summary.includes(none.decision.watched[0]) && /skipped/.test(none.summary), 'the summary says so in words');
+  assert.deepEqual(none.decision.changes, [], 'a pull request that carries no Change says so');
   const some = decide('packages/kaal-hosts/x.ts');
   assert.equal(some.decision.changed, true);
   assert.deepEqual(some.decision.files, ['packages/kaal-hosts/x.ts']);
   assert.ok(some.decision.rows.every((r) => r.runs === true), 'every row is listed as running');
   assert.ok(some.summary.includes('packages/kaal-hosts/x.ts'), 'the summary lists the matched files');
+  assert.deepEqual(some.decision.changes, [], 'a pull request with only source files carries no Change');
+  assert.ok(some.summary.includes('Carries no Change'), 'the summary says so in words');
+  spawnSync('mkdir', ['-p', join(repo, 'packages/kaal-hosts/02-changes/CHG27')]);
+  writeFileSync(join(repo, 'packages/kaal-hosts/02-changes/CHG27/plan.md'), '# PLAN - rename on a locked file\n');
+  const carried = decide('packages/kaal-hosts/02-changes/CHG27/gaps-note.md');
+  assert.deepEqual(carried.decision.changes, [{ id: 'CHG27', title: 'PLAN - rename on a locked file' }], 'the Change the pull request carries is named, with its title');
+  assert.ok(carried.summary.includes('CHG27') && carried.summary.includes('rename on a locked file'), 'the summary names it in words');
   assert.deepEqual(some.decision.rows.map((r) => r.name), none.decision.rows.map((r) => r.name), 'the same rows, named as the jobs are named');
+  assert.ok(some.decision.rows.some((r) => r.name === 'planned hosts changes') && some.decision.rows.some((r) => r.name === 'planned hosts releases'), 'the planned rows are part of the decision');
 });
 
 // Transitional, a ratchet: a workflow on main that predates the standard is listed with the Change whose DO brings it to it. The DO removes its line; nothing may be added.
