@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { approve, probeNoOverwrite } from '../../../11-requirements/fixtures/destination.mjs';
 import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.mjs';
-import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { output } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 
 // Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
 function delivered(context, folder, approved = true) {

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 
 function skill(root, name) {
   mkdirSync(join(root, 'skills', name, 'scripts'), { recursive: true });

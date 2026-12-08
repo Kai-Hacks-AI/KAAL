@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { approve, probeNoOverwrite } from '../../../11-requirements/fixtures/destination.mjs';
 import { exitOf } from '../../../11-requirements/fixtures/shares.mjs';
-import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { output } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 
 // The Pack receipt is Ship's only input about the artifact. Ship never repacks: the receipt names the tarball Pack verified.
 function packed(context, folder) {

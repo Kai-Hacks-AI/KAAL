@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, output, run, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { install, output, run } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 
 // A single-Skill package that bundles a library its Skill imports. The library sits in the source node_modules, as npm ci puts it.
 function bundling(work) {

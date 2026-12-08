@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
+import { npmRun, output, setup, target } from '../fixtures/pick-pack.mjs';
 
 test('TC6 verifies NFR1: PACKAGES runs as the sole installed KAAL package', context => {
   const { work, consumer, command, pick } = setup(context);

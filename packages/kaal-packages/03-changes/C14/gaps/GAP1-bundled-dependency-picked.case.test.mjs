@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, json, npmRun, output, setup, target } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { install, json, npmRun, output, target } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 
 // A declared-build package that bundles a library, as BOOTS bundles SHARES. The library is installed in the source
 // `node_modules` (as `npm ci` does) and named by a plain version in `bundleDependencies`.

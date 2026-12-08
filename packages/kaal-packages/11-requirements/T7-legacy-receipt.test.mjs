@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { json, setup } from './fixtures/pick-pack.mjs';
+import { json } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 test('TC7 verifies REQ6: Pack refuses a receipt in the prior format and names the reason', context => {
   const { command, pick } = setup(context);

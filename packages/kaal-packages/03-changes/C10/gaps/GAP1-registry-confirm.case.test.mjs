@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { output, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { output } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.mjs';
 
 // A destination observation, as whoever can read the destination states it. Confirm reads the Pack receipt and the

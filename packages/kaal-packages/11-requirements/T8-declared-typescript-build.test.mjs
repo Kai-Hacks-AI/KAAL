@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, json, toolchain, npmRun, output, setup, target } from './fixtures/pick-pack.mjs';
+import { fileURLToPath } from 'node:url';
+import { install, json, toolchain, npmRun, output, target } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 const compiler = { name: 'typescript', version: '5.9.3' };
 
@@ -41,7 +43,7 @@ test('TC8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a fa
   const { work, command } = setup(context);
   const targetRoot = target(work, 'valid');
   const invalid = target(work, 'invalid', 'const result: string = 42;\n');
-  const parts = json(join(work, 'packaging-source', 'package.json')).bundleDependencies;
+  const parts = json(fileURLToPath(new URL('../package.json', import.meta.url))).bundleDependencies;
   const pickWith = (source, root) => command('pick', source, '--compiler', root);
   const rejected = (result, reason) => {
     assert.notEqual(result.status, 0);

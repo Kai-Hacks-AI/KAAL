@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { json, npmRun, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { json, npmRun } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 
 // The installed tool is what a consumer gets: PACKAGES installed from its own tarball, offline, beside nothing else.
 test('TC30 verifies CHG13/GAP1: the installed PACKAGES is valid for npm ls and carries its KAAL libraries bundled by plain version', context => {

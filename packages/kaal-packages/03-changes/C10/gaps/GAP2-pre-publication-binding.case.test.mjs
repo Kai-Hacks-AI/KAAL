@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { output, run, setup } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { output, run } from '../../../11-requirements/fixtures/pick-pack.mjs';
+import { setup } from '../../../11-requirements/fixtures/source.mjs';
 import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.mjs';
 
 // The repository is a disposable Git repository holding the package folder that Pick selected. The release tag is
