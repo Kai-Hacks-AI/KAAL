@@ -26,7 +26,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist",
-    "test": "node --test"
+    "test": "node --test",
+    "test:source": "node 02-changes/CHG9/blocks/source-without-release-blocks.ts",
+    "test:excluded": "node 02-changes/CHG9/blocks/excluded.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
