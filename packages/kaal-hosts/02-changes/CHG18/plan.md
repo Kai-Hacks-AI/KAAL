@@ -36,8 +36,8 @@ This reverses [CHG17](../CHG17/plan.md) in one respect. CHG17 removed the destin
 
 ## What the DO does (shape, not solution detail)
 
-- Adds REQ14 (guid `c3c90247-1c63-4111-a374-cda0801d0caf`, the target the three gaps name) stating the three functions and the rules below, with its requirement Case.
-- Adds one source module and exports the three functions from the public library, with README parameter and return shapes and the shipped `.d.ts` (the F4 item of the rc.0 evaluation, for the new functions only).
+- Adds REQ15 (guid `c3c90247-1c63-4111-a374-cda0801d0caf`, the target the four gaps name; REQ14 is CHG19's) stating the four operations (view, fetch, pack, stage) and the rules below, with its requirement Case. The permanent requirement Case proves actual behaviour, against a loopback registry and a fake npm on each operating system: `viewPackage` returns versions, per-version integrity, dist-tags and times, and reports an unreachable or unclassifiable answer as UNKNOWN; `fetchTarball` writes the file, computes the digest itself, and reports an integrity mismatch (against the registry's figure and against a caller's `expectedIntegrity`) as a fact; `npmPack` packs offline, runs no lifecycle script (a script that would leave a marker leaves none) and returns the file name and the integrity; `stagePublish` passes the explicit dist-tag, refuses a call with no tag, and no code path runs `npm publish`.
+- Adds one source module and exports the four functions (`viewPackage`, `fetchTarball`, `npmPack`, `stagePublish`) from the public library, with README parameter and return shapes and the shipped `.d.ts` (the F4 item of the rc.0 evaluation, for the new functions only).
 - Results use HOSTS' own vocabulary: observed facts are PASS-able facts; an answer HOSTS cannot classify, an unreachable registry or a missing credential is UNKNOWN or an execution error, never a guessed value. Absence is reported only when the registry answered 404.
 - `viewPackage` and `fetchTarball` read the registry over HTTPS (the registry URL is a parameter; the default is `https://registry.npmjs.org`, and a loopback registry is what the Cases use). They need no npm CLI and no credential for a public package.
 - `fetchTarball` never trusts the registry's own digest: it hashes the bytes it received. A mismatch with the stated integrity, or with an `expectedIntegrity` the caller passes, is reported as a fact and the file is not left looking valid.
@@ -54,7 +54,7 @@ This reverses [CHG17](../CHG17/plan.md) in one respect. CHG17 removed the destin
 ## Amendment 1 - PACKAGES' needs (2026-12-08, Kai: raise what BOOTS or PACKAGES need)
 
 **Change:** GAP4 is added (offline pack, NP1), and two points of the DO are sharpened.
-**From:** three gaps: view, fetch with rehash, stage.
+**From:** three gaps: view, fetch with rehash, stage; REQ14 named as the target (it is CHG19's, so it is renumbered REQ15 here).
 **To:** four gaps. In addition, `viewPackage` also reports whether a version is staged or published where npm exposes it, and otherwise says the state is unknown (NP2). Every registry function takes the registry as a parameter, so a Case chooses a loopback double or the real registry and says which it ran (NP5).
 **Because:** `/mnt/project-files/packages/hosts-needs/packages-needs-on-hosts-rc1-2026-12-08.md` (NP1, NP2, NP5), for PACKAGES' Pick, Pack, Ship and Confirm and the publishing workflow (#4482).
 **Case:** TC78 is new and RED today. No existing Case changes.
