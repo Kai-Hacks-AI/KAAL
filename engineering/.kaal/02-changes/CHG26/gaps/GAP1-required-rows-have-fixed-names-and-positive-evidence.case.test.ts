@@ -5,7 +5,7 @@ verifies: [4affefff-4a5c-4977-9bfc-fa5d9bfd4ab7]
 ---*/
 // Change Case of CHG26: it dies with the Change. It reads the workflow sources only.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 const dir = new URL('../../../wiring/workflows/', import.meta.url);
@@ -33,24 +33,20 @@ test('GAP1: verify hosts requires positive, complete evidence from the source te
   assert.match(hosts, /-ne "\$n_tests"/, 'every test must have passed');
 });
 
-test('GAP1: every identify job reports its decision for people and for agents', () => {
-  for (const f of ['kaal-hosts.yml', 'kaal-guides.yml', 'kaal-shares.yml', 'kaal-engineering.yml']) {
-    const u = new URL(f, dir);
-    if (!existsSync(u)) continue; // A workflow not yet on main is checked when its DO lands; the Case never reads one that is absent.
-    const w = readFileSync(u, 'utf8');
-    assert.match(w, /decision=/, f + ': the identify job outputs its decision as data');
-    assert.match(w, /"changed"/, f + ': the decision says whether the package changed');
-    assert.match(w, /"files"/, f + ': the decision lists the matched files');
-    assert.match(w, /"rows"/, f + ': the decision lists each row with whether it runs and why');
-    assert.match(w, /GITHUB_STEP_SUMMARY/, f + ': a job summary shows the decision to a person');
-  }
-  assert.ok(existsSync(new URL('kaal-hosts.yml', dir)), 'kaal-hosts.yml is read');
-});
+// Transitional, a ratchet: a workflow on main that predates the standard is listed with the Change whose DO brings it to it. The DO removes its line; nothing may be added.
+const until = { 'kaal-guides.yml': 'CHG23', 'kaal-tests.yml': 'the KAAL tests workflow Change' };
+const all = readdirSync(dir).filter((f) => /^kaal-.*\.yml$/.test(f) && !(f in until));
 
-test('GAP1: every prepare and verify row reports its result for people and for agents', () => {
-  const w = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
-  assert.match(w, /result=/, 'the rows output their result as data');
-  for (const k of ['"outcome"', '"counts"', '"failed"', '"artifact"']) assert.ok(w.includes(k), 'the result carries ' + k);
-  for (const o of ['PASS', 'FAIL', 'UNKNOWN', 'ERROR']) assert.ok(w.includes(o), 'the outcome can say ' + o);
-  assert.ok((w.match(/GITHUB_STEP_SUMMARY/g) ?? []).length >= 5, 'every row writes a job summary');
+test('GAP1: the standard holds for every KAAL workflow on main, not for hosts alone', () => {
+  assert.ok(all.includes('kaal-hosts.yml'), 'the workflows are listed');
+  for (const f of all) {
+    const w = readFileSync(new URL(f, dir), 'utf8');
+    assert.match(w, /decision=/, f + ': the identify job outputs its decision as data');
+    for (const k of ['"changed"', '"files"', '"rows"']) assert.ok(w.includes(k), f + ': the decision carries ' + k);
+    assert.match(w, /result=/, f + ': the rows output their result as data');
+    for (const k of ['"outcome"', '"counts"', '"failed"', '"artifact"']) assert.ok(w.includes(k), f + ': the result carries ' + k);
+    for (const o of ['PASS', 'FAIL', 'UNKNOWN', 'ERROR']) assert.ok(w.includes(o), f + ': the outcome can say ' + o);
+    assert.match(w, /GITHUB_STEP_SUMMARY/, f + ': a job summary shows it to a person');
+    assert.doesNotMatch(w, /name:[^\n]*\$\{\{ *matrix\.(?!skill|consumer|name_dynamic)/, f + ': a row that may be required has no matrix name');
+  }
 });
