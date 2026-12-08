@@ -10,8 +10,8 @@ import { test } from 'node:test';
 
 const dir = new URL('../../../11-requirements/', import.meta.url);
 
-test('TC52 verifies GAP2: the GitHub and destination Cases import no fake and take their endpoint from the run', () => {
-  for (const name of ['TC7.test.ts', 'TC8.test.ts', 'TC20.test.ts']) {
+test('TC52 verifies GAP2: the GitHub Cases import no fake and take their endpoint from the run', () => {
+  for (const name of ['TC7.test.ts', 'TC8.test.ts']) {
     const source = readFileSync(new URL(name, dir), 'utf8');
     assert.doesNotMatch(source, /from '\.\/fixtures-[\w-]+\/fake-/, `${name} imports a fake`);
     assert.match(source, /process\.env\.HOSTS_TARGET_/, `${name} reads its endpoint from the run`);

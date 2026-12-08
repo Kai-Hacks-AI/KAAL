@@ -9,11 +9,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const dir = new URL('../../../11-requirements/', import.meta.url);
-const abstractions = ['runtime', 'files', 'commands', 'host-facts', 'declarations', 'github', 'destination', 'package'];
+const abstractions = ['os', 'github', 'self'];
 
 test('TC51 verifies GAP1: every Case of the requirements declares its abstraction and what it runs against', () => {
-  const cases = readdirSync(dir).filter((name) => /^TC\d+\.test\.ts$/.test(name));
-  assert.ok(cases.length > 0);
+  const cases = [...readdirSync(dir).filter((name) => /^TC\d+\.test\.ts$/.test(name)), 'test-cases/T1.test.mjs'];
+  assert.ok(cases.length > 1);
   for (const name of cases) {
     const front = /^\/\*---\n([\s\S]*?)\n---\*\//.exec(readFileSync(new URL(name, dir), 'utf8'))?.[1] ?? '';
     const abstraction = /^abstraction: (\S+)$/m.exec(front)?.[1];
