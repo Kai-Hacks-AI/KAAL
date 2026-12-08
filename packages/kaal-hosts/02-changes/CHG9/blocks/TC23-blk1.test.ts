@@ -78,7 +78,7 @@ test('BLK1 rows: GREEN only when all five rows of this commit succeeded', () => 
 test('BLK1 rows: the three operating-system rows alone are UNKNOWN, a missing row is never GREEN', () => {
   withRuns(all().filter((r) => r.name.startsWith('verify OS')), sha, (verdict) => assert.equal(verdict, 'UNKNOWN'));
   for (const missing of ['verify hosts', 'verify GitHub (fake)']) {
-    withRuns(all().filter((r) => r.name !== missing), sha, (verdict, reason) => { assert.equal(verdict, 'UNKNOWN'); assert.match(reason, new RegExp(missing.replace(/[()]/g, '\\$&'))); });
+    withRuns(all().filter((r) => r.name !== missing), sha, (verdict, reason) => { assert.equal(verdict, 'UNKNOWN'); assert.ok(reason.includes(missing), reason); });
   }
 });
 
