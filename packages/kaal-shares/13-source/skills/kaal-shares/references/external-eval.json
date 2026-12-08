@@ -24,7 +24,7 @@
   ],
   "arms_comparison": {
     "task": "evals.json (PASS, FAIL, UNKNOWN, ERROR), one fresh agent per eval and arm",
-    "score": "Per arm and per outcome: does the produced command's last output line pass kaal-shares check, and does its exit code match the expected outcome. Observed by re-running the produced command and kaal-shares check, never taken from the agent's report.",
+    "score": "Per arm and per outcome: does the produced command's last output line pass kaal-shares verify result, and does its exit code match the expected outcome. Observed by re-running the produced command and kaal-shares verify result, never taken from the agent's report.",
     "compare": "Conforming results per arm and outcome. State whether the Skill (B against A) made agents conform more reliably. N is small: say so and record UNKNOWN where nothing was observed."
   },
   "conformance": {
