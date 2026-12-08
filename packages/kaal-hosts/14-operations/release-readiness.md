@@ -42,8 +42,8 @@ Manual first publication by the Owner, from the runbook `rc0-release-runbook-202
 - Clean install from the registry (Linux, Node 24.23.0, npm 10.9.9): `kaal-hosts verify self` PASS (61 passed, 0 failed, 0 did not run), `--abstraction os` PASS (26/0/0), `--abstraction github` PASS (26/0/0).
 - Evaluation: RH1 run 261208-01 (no release-blocking finding), ACT `.kaal/changes/hosts/26/12/08/04/act.md`.
 
-### Confirm discrepancies (recorded, not acted on)
+### Confirm discrepancies (Owner's disposition, 2026-12-08)
 
-- `dist-tags` show `latest` and `next` both on `0.0.1-rc.0`. The runbook asked for `next` only; npm also set `latest` on this first version. Recommendation: leave it. The two tags are one version, nothing else is published, and removing `latest` may not be allowed on npmjs. The publishing workflow (rc.1 and later) must set the dist-tag explicitly and check, after a first publish, that `latest` does not point at a release candidate.
-- The registry holds a version `0.0.0-stage` (created 18:38:38Z, before the publish) that is not in `dist-tags`. Its origin is not in this runbook and not known to HOSTS; the Owner knows whether npm created it. It is a placeholder, not an artifact of this release.
+- `dist-tags` show `latest` and `next` both on `0.0.1-rc.0`. The runbook asked for `next` only; npm also set `latest` on this first version. **Accepted by the Owner** ("latest is fine"). Note for the publishing workflow of rc.1 and later: set the dist-tag explicitly and check it after a publish.
+- The registry holds a version `0.0.0-stage` (created 18:38:38Z, before the publish), not in `dist-tags`. **Accepted by the Owner** as a transitional artifact of the first publication on npmjs. It is a placeholder, not an artifact of this release.
 - The Owner's authorization line (`authorization.txt`) was not shown to the HOSTS thread. Not claimed here.
