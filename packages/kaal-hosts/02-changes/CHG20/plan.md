@@ -70,7 +70,7 @@ PACKAGES' needs on HOSTS rc.1 (`/mnt/project-files/packages/hosts-needs/packages
 
 `inspectPath(path)` semantics: `kind`, `size` and `mode` describe the entry at `path` itself, never what a link points to (lstat). A symbolic link or junction is `kind: link`, with its stored target text reported as `linkTarget` and not followed. `realPath` is the one field that resolves: it is the canonical path with every link on the way resolved, including a link at the last part, and it is null when the path is absent or a link in it is broken. A caller therefore reads the entry from `kind`, `size`, `mode` and the canonical location from `realPath`; the two are never mixed. The Windows junction counts as a link, and a mode on Windows is reported as the platform gives it (unknown bits are absent, not guessed).
 **Because:** CPO review of #4490.
-**Case:** TC72 (GAP6) is tightened to assert these semantics at the declaration level, and REQ16's Case carries the behaviours. Both are RED today. Function names stay proposals for the CTO.
+**Case:** GAP6's text now states these semantics; TC72 stays an export check (RED today) and REQ16's Case carries the behaviours. Both are RED today. Function names stay proposals for the CTO.
 
 ## Open for the DO
 

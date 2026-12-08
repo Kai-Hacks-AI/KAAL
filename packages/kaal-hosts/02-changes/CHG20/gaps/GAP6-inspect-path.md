@@ -8,6 +8,6 @@ targets: [d262c431-1be3-46c9-bd0c-42335c11dd64]
 
 **Current:** `pathKind` and `realPath` exist, but size and mode are not reported.
 
-**Target:** `inspectPath(path)` returns kind (file, folder, link, other, absent), size, mode, and the real path, never following a link. (OS9)
+**Target:** `inspectPath(path)` returns `kind` (file, folder, link, other, absent), `size`, `mode` and `linkTarget` for the entry at `path` itself, never following a link, and `realPath`, the canonical path with every link resolved (null when absent or broken). See Amendment 1 of the PLAN. (OS9)
 
 A declaration only: no status and no Case pointer.
