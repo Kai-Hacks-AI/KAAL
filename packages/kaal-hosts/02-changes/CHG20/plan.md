@@ -56,6 +56,22 @@ PACKAGES' needs on HOSTS rc.1 (`/mnt/project-files/packages/hosts-needs/packages
 - Every function is proven on Linux, Windows and macOS, including the Windows-only paths (retry, junction, `npm.cmd`), by the three-OS Case run.
 - Adds REQ16 (guid `d262c431-1be3-46c9-bd0c-42335c11dd64`, the target the gaps name) stating these functions, and its requirement Case, proven on Linux, Windows and macOS.
 
+## Amendment 1 - behaviour is proven, and `inspectPath` is exact (CPO review 2026-12-08)
+
+**Change:** the permanent requirement Case (REQ16) and GAP6.
+**From:** the requirement Case was only described as "proven on three operating systems", and GAP6 said `inspectPath` returns the real path "never following a link" without saying which parts follow.
+**To:** REQ16's Case proves actual behaviour on Linux, Windows and macOS, not export names:
+- `runArgv`: no shell is involved (an argument holding spaces and shell characters arrives unchanged), stdout comes back as the exact bytes (including non-UTF-8 bytes), the exit status and stderr are returned, a missing program is told apart from a program that ran and failed, and the environment passes unchanged.
+- `runNode`/`npmEntry`: a script runs with the running Node; npm runs through its entry without a shell, including where `npm.cmd` exists; a layout where npm cannot be found is UNKNOWN.
+- `makeTempDir`/`removeTree`: unique folders under the system temp folder; forced removal of a tree with a read-only entry; on Windows, removal succeeds while a handle is briefly held (the retry), and a handle that stays held is reported, not hidden.
+- `moveEntry`: same-volume move with the retry; an existing target is reported plainly.
+- `makeLink`: a hard link shares content; a symbolic link or junction resolves; a host that refuses is reported, and a Windows host without the privilege is not asked for symbolic links.
+- Archives, refusal and no escape: `listArchive` reports kind and size and shows a symbolic link, hard link and folder entry without extracting. `extractArchive` extracts into an empty folder only, refuses (and extracts nothing, or says exactly what was written) an entry with `..`, an absolute path, a drive letter, a link whose target leaves the folder, a link entry at all, and a path that would pass through a link made earlier in the same archive; it never sets another owner; an archive that cannot be read is UNKNOWN. Each refusal is a fixture archive the Case builds, and the folder outside the target is checked afterwards to hold nothing new.
+
+`inspectPath(path)` semantics: `kind`, `size` and `mode` describe the entry at `path` itself, never what a link points to (lstat). A symbolic link or junction is `kind: link`, with its stored target text reported as `linkTarget` and not followed. `realPath` is the one field that resolves: it is the canonical path with every link on the way resolved, including a link at the last part, and it is null when the path is absent or a link in it is broken. A caller therefore reads the entry from `kind`, `size`, `mode` and the canonical location from `realPath`; the two are never mixed. The Windows junction counts as a link, and a mode on Windows is reported as the platform gives it (unknown bits are absent, not guessed).
+**Because:** CPO review of #4490.
+**Case:** TC72 (GAP6) is tightened to assert these semantics at the declaration level, and REQ16's Case carries the behaviours. Both are RED today. Function names stay proposals for the CTO.
+
 ## Open for the DO
 
 Exact names and return shapes above are the PLAN's proposal; the CPO may rename them. How `npmEntry` finds npm on each OS, and which tar behaviours (GNU, bsdtar, pax headers) the safe extractor must handle, are settled by evidence in the DO.
