@@ -11,11 +11,12 @@
   "type": "module",
   "exports": {
     ".": {
-      "default": "./dist/index.js"
+      "default": "./dist/13-source/index.js"
     }
   },
   "files": [
     "dist/",
+    "dist/11-requirements/",
     "AGENTS.md"
   ],
   "kaalBuild": {
@@ -24,7 +25,7 @@
     "output": "dist"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json --outDir dist",
+    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist",
     "test": "node --test"
   },
   "devDependencies": {
@@ -36,5 +37,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "bin": {
+    "kaal-hosts": "dist/13-source/bin.js"
   }
 }

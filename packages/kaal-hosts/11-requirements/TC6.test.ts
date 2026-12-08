@@ -6,10 +6,10 @@ verifies: [5eafbc2b-53b2-49c0-8659-a9e2a34be1f4]
 // Negative observations of REQ3, through the public library only: the identity of an invalid declaration is refused, and the result carries no identity report.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { appIdentity } from '@kaihacksai/kaal-hosts';
+import { declarationsFolder } from './fixtures-github-apps/folders.ts';
 
-const identity = (scenario: string) => appIdentity({ app: 'example', declarations: fileURLToPath(new URL(`./fixtures-github-apps/identity-refused/${scenario}/`, import.meta.url)) });
+const identity = (scenario: string) => appIdentity({ app: 'example', declarations: declarationsFolder(`identity-refused/${scenario}`) });
 
 for (const [scenario, why] of [
   ['no-abilities', 'an App with no ability'],

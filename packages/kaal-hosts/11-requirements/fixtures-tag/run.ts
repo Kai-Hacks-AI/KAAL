@@ -1,9 +1,9 @@
 // Calls the library function `createReleaseTag` against the fake GitHub, through the public library only.
 import { generateKeyPairSync } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { createReleaseTag, Unreachable } from '@kaihacksai/kaal-hosts';
+import { declarationsFolder } from '../fixtures-github-apps/folders.ts';
 
-export const declared = fileURLToPath(new URL('./declared/', import.meta.url));
+export const declared = declarationsFolder('tag/declared');
 export const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
 export const pattern = 'refs/tags/@kaihacksai/kaal-*@*';
 export const tag = '@kaihacksai/kaal-boots@0.0.1-rc.0';

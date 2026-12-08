@@ -1,11 +1,12 @@
 # @kaihacksai/kaal-hosts
 
-KAAL HOSTS abstracts the operating system, Git and GitHub. It is a library: there is no command and no dependency on another KAAL package.
+KAAL HOSTS abstracts the operating system, Git and GitHub. It is a library with one command, `kaal-hosts verify self`, which runs the Cases the package ships against the installed copy. The installed self test covers operating-system compatibility (TC14 commands, TC17 host facts, TC42 files and paths) and the GitHub logic against a local fake (TC2, TC3, TC6, TC7, TC8). `kaal-hosts verify self --abstraction os|github` runs only the shipped Cases that carry that label (REQ12); the Cases that touch neither run only without it. It does not verify a real GitHub and it does not verify the repository (requirements, changes, release blocks). A pass says HOSTS works on this machine and its GitHub logic holds up to the local wire, nothing more (exit 0 pass, 1 fail, 2 UNKNOWN, 3 wrong invocation; `kaal-hosts help`). It has no dependency on another KAAL package.
 
 Every function behaves the same on Linux, Windows and macOS. What differs between hosts is decided here and never by the caller.
 
 - Results: `{ outcome: 'PASS' | 'FAIL' | 'UNKNOWN', diagnostics, detail? }`. A fact that cannot be observed is UNKNOWN, never PASS. An unreachable service throws `Unreachable`.
 - GitHub App: `checkGitHubApp`, `appIdentity`, `createReleaseTag` (the caller passes `declarations`; HOSTS ships none).
+- Self test: `verifySelf`.
 - Host: `observeHost`, `hostFacts`, `runCommand`.
 - Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
 

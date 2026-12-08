@@ -6,10 +6,10 @@ verifies: [28ea262f-01bd-4ca7-9c1c-fc7f9085aad9]
 // Enduring Case of REQ2, beside it, through the public library only. Fixtures sit beside the Case.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { checkGitHubApp } from '@kaihacksai/kaal-hosts';
+import { declarationsFolder } from './fixtures-github-apps/folders.ts';
 
-const folder = (name: string) => fileURLToPath(new URL(`./fixtures-github-apps/${name}/`, import.meta.url));
+const folder = (name: string) => declarationsFolder(name);
 const check = (app: string, dir = 'valid') => checkGitHubApp({ app, declarations: folder(dir) });
 
 test('TC2 verifies REQ2: a sound declaration is verified', () => {
