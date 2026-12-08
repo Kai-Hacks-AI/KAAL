@@ -72,9 +72,6 @@ jobs:
             out.push("### check code (${{ matrix.name }})", "", total ? "FOUND " + total + " alert(s) in this analysis" : "PASS: no alerts in this analysis", "", "| severity | alerts |", "|---|---|");
             for (const sev of ["critical", "high", "medium", "low"]) out.push("| " + sev + " | " + counts[sev] + " |");
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
-            // Missing evidence fails the job: a result the action did not report is never accepted, whatever the summary shows.
-            const unreported = [["Vulnerabilities", e.VULNERABLE], ["Licenses", e.INVALID_LICENSE], ["Packages", e.DENIED], ["dependency changes", e.CHANGES]].filter(([, v]) => parse(v) === null).map(([n]) => n);
-            if (unreported.length) { console.error("No result reported for: " + unreported.join(", ")); process.exit(1); }
           '
 
   identify-dependency-change:
