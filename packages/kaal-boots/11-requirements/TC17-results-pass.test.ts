@@ -17,7 +17,7 @@ test('TC17 verifies REQ9: a successful init and a successful install print one c
   assert.equal(initResult.lines.length, 1);
   assert.equal(initResult.parsed.execution, 'COMPLETED');
   assert.equal(initResult.parsed.outcome, 'PASS');
-  assert.equal(initResult.parsed.detail.path, join('.kaal', 'case', 'CASE.md'));
+  assert.equal(initResult.parsed.detail.path, '.kaal/case/CASE.md');
   assert.equal(consumer.conformance(init.stdout, init.status).status, 0, 'SHARES accepts the init result with its exit code');
   assert.ok(readFileSync(join(consumer.consumer, initResult.parsed.detail.path), 'utf8').length > 0);
 
@@ -29,7 +29,7 @@ test('TC17 verifies REQ9: a successful init and a successful install print one c
     assert.equal(lines.length, 1);
     assert.equal(parsed.execution, 'COMPLETED');
     assert.equal(parsed.outcome, 'PASS');
-    assert.equal(parsed.detail.path, join('.agent skills', 'workspace-greeting', 'SKILL.md'));
+    assert.equal(parsed.detail.path, '.agent skills/workspace-greeting/SKILL.md');
     assert.equal(consumer.conformance(attempt.stdout, attempt.status).status, 0, 'SHARES accepts the install result with its exit code');
   }
   assert.ok(readFileSync(join(consumer.consumer, '.agent skills', 'workspace-greeting', 'SKILL.md'), 'utf8').length > 0);

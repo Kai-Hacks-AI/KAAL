@@ -10,3 +10,5 @@
 | [REQ9](req9.md) | BOOTS commands speak the SHARES command contract |
 | [REQ10](req10.md) | BOOTS help is answered through SHARES |
 | [REQ11](req11.md) | The amended BOOTS Skill is rehearsed |
+| [REQ14](req14.md) | Registration keeps the consumer's instructions file intact |
+| [REQ15](req15.md) | Refusals, misuse and execution problems keep their classes |
