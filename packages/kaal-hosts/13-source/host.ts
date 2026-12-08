@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { Done } from './result.ts';
 
 export type State = 'holds' | 'does-not-hold' | 'unknown';
 export type Part = { state: State; evidence: string };
@@ -49,4 +50,11 @@ export async function hostFacts(): Promise<Fact[]> {
     const state: State = fifo.state === 'holds' && socket.state === 'holds' ? 'holds' : fifo.state === 'does-not-hold' || socket.state === 'does-not-hold' ? 'does-not-hold' : 'unknown';
     return [{ fact: 'special-entries', state, evidence: `FIFO: ${fifo.evidence}; socket: ${socket.evidence}`, fifo, socket }];
   } finally { if (dir) rmSync(dir, { recursive: true, force: true }); }
+}
+
+// REQ8: what holds on this host. Host evidence that is incomplete is UNKNOWN, never a pass; it passes only when every fact is established as holding or as not holding.
+export async function observeHost(): Promise<Done> {
+  const facts = await hostFacts();
+  const unknown = facts.filter((f) => f.state === 'unknown');
+  return { outcome: unknown.length === 0 ? 'PASS' : 'UNKNOWN', diagnostics: unknown.map((f) => ({ code: 'fact-unknown', message: `${f.fact} could not be established on this host` })), detail: { facts } };
 }

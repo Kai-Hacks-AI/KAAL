@@ -2,10 +2,9 @@
 // The key comes from the environment only, the token lives in memory only, and neither is ever printed. Erasable TypeScript syntax, Node 24 or later.
 import { createSign } from 'node:crypto';
 import { read, problems, type Declaration } from './declarations.ts';
+import type { Done, Outcome } from './result.ts';
 
-export type Diagnostic = { code: string; message: string };
-export type Outcome = 'PASS' | 'FAIL' | 'UNKNOWN';
-export type Done = { outcome: Outcome; diagnostics: Diagnostic[]; detail?: unknown };
+export type { Diagnostic, Done, Outcome } from './result.ts';
 
 const PRODUCTION = 'https://api.github.com';
 const loopback = (u: URL) => ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);
