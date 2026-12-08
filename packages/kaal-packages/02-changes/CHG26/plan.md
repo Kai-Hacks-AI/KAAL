@@ -24,9 +24,9 @@ GAP2 changes what is on stdout, so the DO first lists every reader: the shared C
 
 | Block | Need | Owner |
 | --- | --- | --- |
-| [BLK1](blocks/BLK1-typescript-and-npmjs.md) | The code is TypeScript (CHG25 DO done) and PACKAGES imports `@kaihacksai/kaal-shares` as a package on npmjs with its type declarations. | CHG25, SHARES |
+| [BLK1](blocks/BLK1-typescript-and-shares-on-main.md) | The code is TypeScript (CHG25 DO done) and PACKAGES uses the SHARES library as it is on main (bundled, as today); its type declarations arrive on main with SHARES CHG4 (#4358). | CHG25, SHARES |
 
-Kai (12-08): work that depends on a package not yet on npmjs is blocked. This PLAN may land; the DO waits until BLK1 is met.
+PACKAGES and GUIDES are main-only (Kai 12-08), so the dependency is what is on main; it switches to the npmjs package only when SHARES publishes and PACKAGES gets there. The DO needs the CHG25 DO merged; until SHARES CHG4 is on main the CHG25 local declaration stopgap serves. This PLAN may land now.
 
 ## Scope
 
