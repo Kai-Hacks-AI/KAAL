@@ -1,0 +1,88 @@
+{
+  "id": "RH3",
+  "name": "shares-release-artifact-independent-eval",
+  "question": "Does a fresh agent use the exact SHARES 0.0.1-rc.0 release artifact correctly in an empty consumer, with and without the shipped Skill, on SHARES' own targets?",
+  "standard": "https://agentskills.io/skill-creation/evaluating-skills",
+  "artifact": "The tarball that PACKAGES Pick and Pack produce from the source commit named in runs/<runId>/artifact.json (never committed: no tarball, zip or other binary is part of this definition or its PRs). The evaluator builds it from the source commit, and records its sha256, the contentIntegrity of Pick and the digest of the shipped Skill. A digest other than the one the Owner is asked to authorize is UNKNOWN. Nothing is published.",
+  "arms": {
+    "P": "No agent. SHARES' own Case for each target row, observed with kaal-tests observe.",
+    "A": "A fresh agent whose workspace holds only the installed tarball and an AGENTS.md that names SHARES. It is not pointed at the Skill.",
+    "B": "As A, with the AGENTS.md of the package, which points to the installed Skill."
+  },
+  "model": "not named: the runner records the model it actually used in agent.json, as a fact.",
+  "n": 1,
+  "scrubbed_environment": "Empty HOME, no token or credential, fresh session, own work area, no shared memory.",
+  "unknown": "A cell without evidence (no report, session not run, row without a task, digest not matching) is recorded UNKNOWN. UNKNOWN is never GREEN or RED.",
+  "classification": "Every finding is classified release-blocking, non-blocking or informational. The evaluator reports; it never accepts. The Owner accepts or resolves (release plan CHG5, BLK8 and BLK9).",
+  "tasks": {
+    "source": "skills/kaal-shares/evals/evals.json (PASS, FAIL, UNKNOWN, ERROR: make a sample command conform)",
+    "extra": [
+      "verify-result-stdin",
+      "verify-self",
+      "interpret-run",
+      "help-through-shares"
+    ]
+  },
+  "rows": {
+    "REQ1": {
+      "guid": "1d15b229-3917-447c-b202-b522618b2dcf"
+    },
+    "REQ2": {
+      "guid": "173f5b22-273c-4287-8654-4fe94c1f111a"
+    },
+    "REQ3": {
+      "guid": "d5406ef9-1b57-4d30-8b10-2f63c85fa737"
+    },
+    "REQ4": {
+      "guid": "35b84582-1272-4c62-a66e-80bfd5cb39c8"
+    },
+    "REQ5": {
+      "guid": "66c0c9c8-fa6d-4504-b2b0-ed0cb38db55c"
+    },
+    "REQ6": {
+      "guid": "9d2e2e7e-9dbe-4ecf-b4bc-08ba30a350fc"
+    },
+    "REQ7": {
+      "guid": "fad4b09d-b24e-427e-8dfc-a7e632f66ee1"
+    },
+    "REQ8": {
+      "guid": "c7b9042c-9ca5-4578-b1b8-c11ee178498e"
+    },
+    "REQ9": {
+      "guid": "a9f42b7b-52f1-4647-82a8-a3737c38eebb"
+    },
+    "REQ10": {
+      "guid": "18f73755-55ab-478f-8b75-33fa5bc6c672"
+    },
+    "REQ11": {
+      "guid": "ac37a07e-8492-4ec8-a9db-1164caab7141"
+    },
+    "REQ12": {
+      "guid": "14c08572-4262-4c6e-96a3-ec30aa651408"
+    },
+    "REQ13": {
+      "guid": "f5225254-27dc-4acb-a9de-4503611cbb95"
+    },
+    "REQ14": {
+      "guid": "98dd2493-e322-4c48-a983-c508a38a365a"
+    },
+    "REQ15": {
+      "guid": "9a1e2524-a649-496a-a751-2720f6926745"
+    },
+    "REQ16": {
+      "guid": "4eb4edd5-1347-457d-b54e-79217ca7176f"
+    },
+    "REQ17": {
+      "guid": "ca49855a-bf32-4c50-ab2c-ca9f827386b0"
+    },
+    "REQ18": {
+      "guid": "6782f30b-7568-4ec5-acc4-c2e2e787ed33"
+    },
+    "REQ19": {
+      "guid": "569820a0-ddaa-4e36-bc5d-c5505bc313ad"
+    },
+    "NFR1": {
+      "guid": "03a1e408-73d7-43cf-95cb-65959ae35dee"
+    }
+  }
+}

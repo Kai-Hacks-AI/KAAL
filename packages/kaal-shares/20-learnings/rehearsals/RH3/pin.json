@@ -1,0 +1,20 @@
+{
+  "purpose": "The identity the evaluator must reproduce. A different value in the evaluator's own build is UNKNOWN. Nothing here is a tarball; the evaluator builds it from the source commit.",
+  "sourceRevision": "68816c59193a4180968bbf47dae97caf262ca202",
+  "sourceNote": "origin/main after the SHARES CHG4 promotion (#4495). If main moves a SHARES file before the run, the Owner re-pins; the evaluator never picks a revision itself.",
+  "package": "@kaihacksai/kaal-shares",
+  "version": "0.0.1-rc.0",
+  "build": "PACKAGES from the same revision: kaal-packages pick packages/kaal-shares, then pack with --tool-tarball from npm pack of packages/kaal-packages",
+  "contentIntegrity": "sha512-X46rkoof6cc351D4AnCZ+34J2SKLZk8ZRgJ/3XBzPbEp47fDJkUksebeU5Yvj52Nl3Z+1QndAhXib9rZkNAqqg==",
+  "tarballIntegrity": "sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==",
+  "tarballSha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
+  "skillDigest": {
+    "sha256": "c56a52ae11cae85cb18118b39311c175acc291e379a984a1d47d1fe8a3930f19",
+    "method": "sha256 over the files of package/skills/kaal-shares in the packed tarball, in sorted relative-path order, each as its relative path followed by its bytes"
+  },
+  "definitionDigest": {
+    "sha256": "7f472bbd8c8a5d4a5871099b8f6361ac324faebc41971383f8eca50e6b1bd2f2",
+    "file": "skills/kaal-shares/references/external-eval.json (the shipped external eval definition, reused as the task source)"
+  },
+  "observed": "Pick and Pack run twice from this checkout and in the #4358 evidence gave the same contentIntegrity and the same tarball sha256."
+}
