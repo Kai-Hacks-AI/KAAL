@@ -3,21 +3,25 @@ id: TC17
 guid: d83d77d8-fb20-45a6-8921-2b280d434bb3
 verifies: [14da22ee-0498-4785-a706-072c81357ad1]
 ---*/
-// REQ8, through the public command only. The same Case runs on every OS and decides nothing by platform: it checks the shape of what HOSTS reports, not which facts hold where.
+// REQ8, through the public library function `observeHost` only. The same Case runs on every OS and decides nothing by platform: it checks the shape of what HOSTS reports, not which facts hold where.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { observeHost } from '@kaihacksai/kaal-hosts';
 
-const command = fileURLToPath(new URL('../13-source/kaal-hosts.ts', import.meta.url));
-const host = (env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8', env: { ...process.env, ...env } }); const last = r.stdout.trim().split('\n').pop() ?? ''; try { return { status: r.status, result: JSON.parse(last) }; } catch { throw new Error(`host did not answer with a result: status ${r.status}, error ${r.error?.message ?? 'none'}, stdout ${JSON.stringify(r.stdout.slice(0, 300))}, stderr ${JSON.stringify(r.stderr.slice(0, 600))}`); } };
+// The environment is the process's own for the call and restored after it: a Case that takes a tool or the temporary folder away does so for one call.
+async function host(env: Record<string, string> = {}) {
+  const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  try { const result = await observeHost(); return { result }; }
+  finally { for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+}
 
-test('TC17 verifies REQ8: every fact is reported as holding, not holding or unknown, with how it was established', () => {
-  const { result } = host();
-  assert.equal(result.execution, 'COMPLETED');
+test('TC17 verifies REQ8: every fact is reported as holding, not holding or unknown, with how it was established', async () => {
+  const { result } = await host();
   const facts = result.detail.facts;
   assert.ok(Array.isArray(facts) && facts.length > 0);
   for (const f of facts) {
@@ -27,8 +31,8 @@ test('TC17 verifies REQ8: every fact is reported as holding, not holding or unkn
   }
 });
 
-test('TC17 verifies REQ8: special-entries names both a FIFO and a socket, each with its own state and evidence', () => {
-  const fact = host().result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+test('TC17 verifies REQ8: special-entries names both a FIFO and a socket, each with its own state and evidence', async () => {
+  const fact = (await host()).result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
   assert.ok(fact, 'special-entries is reported');
   for (const part of ['fifo', 'socket']) {
     assert.ok(['holds', 'does-not-hold', 'unknown'].includes(fact[part]?.state), `${part} has a state`);
@@ -59,7 +63,7 @@ function tryFifo(dir: string): Trial {
 test('TC17 verifies REQ8: each part of special-entries agrees with trying it here, an inconclusive trial included', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'tc17-'));
   try {
-    const fact = host().result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
+    const fact = (await host()).result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
     const trials: [string, Trial][] = [['socket', await trySocket(dir)], ['fifo', tryFifo(dir)]];
     for (const [part, trial] of trials) {
       const expected = trial === 'inconclusive' ? 'unknown' : trial;
@@ -68,30 +72,27 @@ test('TC17 verifies REQ8: each part of special-entries agrees with trying it her
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('TC17 verifies REQ8: the result follows the evidence, UNKNOWN when any fact is unknown and a pass only when every fact is established', () => {
-  const r = host();
+test('TC17 verifies REQ8: the result follows the evidence, UNKNOWN when any fact is unknown and a pass only when every fact is established', async () => {
+  const r = await host();
   const incomplete = r.result.detail.facts.some((f: { state: string }) => f.state === 'unknown');
   assert.equal(r.result.outcome, incomplete ? 'UNKNOWN' : 'PASS');
-  assert.equal(r.status, incomplete ? 2 : 0);
 });
 
-test('TC17 verifies REQ8: without mkfifo the FIFO is unknown, never absent, and the result is UNKNOWN', () => {
+test('TC17 verifies REQ8: without mkfifo the FIFO is unknown, never absent, and the result is UNKNOWN', async () => {
   // An empty PATH makes mkfifo unrunnable on every OS. That is not evidence of a host without FIFOs.
-  const r = host({ PATH: '', Path: '' });
+  const r = await host({ PATH: '', Path: '' });
   const fact = r.result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
   assert.equal(fact.fifo.state, 'unknown');
   assert.equal(fact.state, 'unknown', 'a half-established fact is unknown');
   assert.equal(r.result.outcome, 'UNKNOWN');
-  assert.equal(r.status, 2);
 });
 
-test('TC17 verifies REQ8: with no usable temporary folder every trial is unknown and the result is UNKNOWN', () => {
+test('TC17 verifies REQ8: with no usable temporary folder every trial is unknown and the result is UNKNOWN', async () => {
   const nowhere = join(tmpdir(), 'tc17-no-such-folder', 'deeper');
-  const r = host({ TMPDIR: nowhere, TMP: nowhere, TEMP: nowhere });
+  const r = await host({ TMPDIR: nowhere, TMP: nowhere, TEMP: nowhere });
   const fact = r.result.detail.facts.find((f: { fact: string }) => f.fact === 'special-entries');
   assert.equal(fact.fifo.state, 'unknown');
   assert.equal(fact.socket.state, 'unknown');
   assert.equal(fact.state, 'unknown');
   assert.equal(r.result.outcome, 'UNKNOWN');
-  assert.equal(r.status, 2);
 });

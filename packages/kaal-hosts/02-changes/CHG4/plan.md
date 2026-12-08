@@ -48,3 +48,7 @@ GUARDS' block BLK3 is met by TC14, read through its Observer report, once this C
 ## Out of scope
 
 Any GitHub or Git operation, the App and its WIRE, and the rest of the process facility of the legacy package. Ids follow Core's assignment at DO.
+
+## Withdrawn by CHG12
+
+HOSTS is a library and has no command layer (BLK1 (the SHARES command contract) are withdrawn with it, with their Cases). The requirement they served, REQ6, now says HOSTS depends on no KAAL package.

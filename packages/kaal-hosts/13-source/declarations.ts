@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Done } from './result.ts';
 
 // The closed vocabulary of abilities HOSTS defines. An ability states what an App may do, in no GitHub permission word.
 const ABILITIES = ['create-release-tag'];
@@ -52,3 +53,23 @@ export function problems(dir: string, app: string): string[] {
   return out;
 }
 
+
+// REQ2: verify one declaration. It passes with `verified`, or fails with `failed` and a `declaration-problem` for each thing that is wrong.
+export function checkGitHubApp(input: { app: string; declarations?: string }): Done {
+  const found = problems(input.declarations ?? defaultDeclarations, input.app);
+  return found.length === 0
+    ? { outcome: 'PASS', diagnostics: [{ code: 'verified', message: `verified: ${input.app}` }] }
+    : { outcome: 'FAIL', diagnostics: [{ code: 'failed', message: `failed: ${input.app}` }, ...found.map((message) => ({ code: 'declaration-problem', message }))] };
+}
+
+// REQ3: the identity of the Publisher, the one App that may create release tags. The report is the `detail` of the result.
+export function publisherIdentity(input: { declarations?: string } = {}): Done {
+  const dir = input.declarations ?? defaultDeclarations;
+  const found = problems(dir, 'publisher');
+  if (found.length > 0) return { outcome: 'FAIL', diagnostics: [{ code: 'failed', message: 'failed: publisher' }, ...found.map((message) => ({ code: 'declaration-problem', message }))] };
+  const d = read(dir, 'publisher') as Declaration;
+  const report = { schema: 'kaal-hosts/publisher-identity@1', app: d.app, name: d.name, appId: d.appId, abilities: d.abilities,
+    bypassActor: d.appId === null ? null : { actor_id: d.appId, actor_type: 'Integration', bypass_mode: 'always' } };
+  // The report states the declaration, so it is complete: an unrecorded App id is reported as null with a diagnostic, and the result passes (REQ3). An operation that needs the id (createReleaseTag) answers UNKNOWN on its own.
+  return { outcome: 'PASS', diagnostics: d.appId === null ? [{ code: 'app-id-not-recorded', message: 'the Owner has not recorded the Publisher App id' }] : [], detail: report };
+}
