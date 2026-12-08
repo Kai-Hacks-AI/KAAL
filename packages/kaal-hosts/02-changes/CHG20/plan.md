@@ -54,7 +54,7 @@ PACKAGES' needs on HOSTS rc.1 (`/mnt/project-files/packages/hosts-needs/packages
 - Results use HOSTS' vocabulary: an observed fact is a fact; a missing program, an unreadable path or an answer HOSTS cannot classify is UNKNOWN or an execution error, never a guess.
 - The integrity policy stays with PACKAGES: HOSTS refuses unsafe archive entries as a host safety property (escape, links) and says what it refused; it judges nothing about a package.
 - Every function is proven on Linux, Windows and macOS, including the Windows-only paths (retry, junction, `npm.cmd`), by the three-OS Case run.
-- Adds REQ (guid `d262c431-1be3-46c9-bd0c-42335c11dd64`, the target the gaps name) stating these functions, and its requirement Case, proven on Linux, Windows and macOS.
+- Adds REQ16 (guid `d262c431-1be3-46c9-bd0c-42335c11dd64`, the target the gaps name) stating these functions, and its requirement Case, proven on Linux, Windows and macOS.
 
 ## Open for the DO
 
