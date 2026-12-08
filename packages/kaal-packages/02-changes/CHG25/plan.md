@@ -1,0 +1,35 @@
+# PLAN - CHG25, PACKAGES in TypeScript, built by itself
+
+## Intent
+
+Kai (12-08): TypeScript is mandatory, and PACKAGES moves over. This is step 3 of the PACKAGES sequence. It is a redo in TypeScript of the code that exists, not new behaviour: Pick, Pack, Ship, Confirm, `bind` and the Skill behave as they do on main, and Pick and Pack keep working for the HOSTS, SHARES and GUIDES rc.0 builds throughout. The CHG15 and CHG17 contents are not carried over here; they are redone in TypeScript in step 4.
+
+Today PACKAGES is seven `.mjs` files in `skills/kaal-packages/scripts/` and about thirty `.mjs` Cases. After this Change the source is `13-source/skills/kaal-packages/` (TypeScript, with the Skill's `SKILL.md` and references), the Cases are `.ts`, and the package is built by its own declared build, the one CHG18 made possible for a Skill-only package (SHARES does the same).
+
+## Current and target
+
+| Gap | Current | Target |
+| --- | --- | --- |
+| [GAP1](gaps/GAP1-typescript-source.md) | JavaScript in `skills/kaal-packages/scripts/`, no declared build. | TypeScript in `13-source/skills/kaal-packages/`, a declared build in `package.json` and `tsconfig.json`, `bin` and `exports` pointing at the built JavaScript. |
+| [GAP2](gaps/GAP2-builds-itself.md) | There is no build to repeat. | Pick builds PACKAGES from the TypeScript source run directly by Node, and the built package builds it again to the same content. |
+| [GAP3](gaps/GAP3-cases-in-typescript.md) | Cases and their fixtures are `.mjs`. | They are `.ts`. No `.mjs` is left among the Cases. |
+
+Change Cases: [TC57](gaps/GAP1-typescript-source.case.test.mjs), [TC58](gaps/GAP2-builds-itself.case.test.mjs) and [TC59](gaps/GAP3-cases-in-typescript.case.test.mjs). All are executable and RED until the DO. They are written in `.mjs` because they test the move itself, and they die with the Change. New requirement [REQ21](../../11-requirements/req21.md) states the target; its enduring Case is the build-itself Case, promoted from TC58 in the DO.
+
+## How the move starts (no seed tarball)
+
+Node 24 runs erasable TypeScript directly. The first build therefore needs no previous tarball: `node 13-source/skills/kaal-packages/scripts/kaal-packages.ts pick <dir>` is the tool, run from source. The built package then runs the same Pick on the same source, and the two results must agree (TC58). That is the fixpoint, and it is the only bootstrap there is.
+
+## Needs
+
+| Block | Need | Owner |
+| --- | --- |
+| [BLK1](blocks/BLK1-shares-declarations.md) | The SHARES package carries type declarations, so that code importing `@kaihacksai/kaal-shares` compiles under `strict`. | SHARES |
+
+Until SHARES ships declarations, the DO holds one minimal local declaration file for the four functions PACKAGES imports, and removes it when SHARES delivers. That is a stopgap, named here, not a design.
+
+## Scope
+
+PLAN only. The DO moves and types the code (no change of behaviour), writes `tsconfig.json` and the `kaalBuild` declaration, moves `SKILL.md` and the references into the Skill source, points `bin` and `exports` at the built files, and converts the Cases and fixtures. It does not touch the SHARES contract (step 4), Confirm and registry reading (step 6) or HOSTS (step 7), and it does not retire the Ship and Confirm Cases (CHG8, CHG10), which are promoted into requirement Cases in step 6. The collector is cut from main. CHG22, CHG23 and CHG24 are on their own collectors, so the DO runs on their converged result, in a SYNC amendment, before it starts.
+
+Evidence for the DO, before and after: Pick and Pack digests for SHARES main, SHARES #4358, the HOSTS branch and GUIDES main identical (the tool changes language, not output); the whole suite; the installed command `help` and a Pick and a Pack of a small package unchanged; the fixpoint. No publication, WIRE, permission or ruleset change; PACKAGES stays private.
