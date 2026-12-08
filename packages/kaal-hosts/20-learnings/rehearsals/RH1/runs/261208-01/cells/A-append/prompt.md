@@ -1,0 +1,1 @@
+Using only the installed package, write append.mjs that makes sure the line `dist` is present in the file ./notes.txt, creating nothing else, and prints true when it appended and false when the line was already there. ./notes.txt already exists with two lines ending in CRLF. Run it twice and write report.json: {"first":<printed>,"second":<printed>}.
