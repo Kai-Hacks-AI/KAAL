@@ -49,3 +49,13 @@ test('GAP4: a complete matching run with the agentskills.io file names passes', 
   assert.equal(v.exit, 0, JSON.stringify(v));
   assert.equal(v.guid, GUID);
 });
+
+test('GAP4: adverse evaluation findings do not fail verification (structure, not verdict)', () => {
+  const adverse = {
+    [`${runDir}/benchmark.json`]: JSON.stringify({ A: { passed: 0, failed: 7 }, B: { passed: 0, failed: 7 } }),
+    [`${runDir}/A/1/grading.json`]: JSON.stringify({ assertion_results: [{ text: 'x', passed: false, evidence: 'the agent did not do it' }] }),
+  };
+  const v = verify(evalFolder(adverse, true));
+  assert.equal(v.exit, 0, JSON.stringify(v));
+  assert.equal(v.outcome, 'PASS');
+});
