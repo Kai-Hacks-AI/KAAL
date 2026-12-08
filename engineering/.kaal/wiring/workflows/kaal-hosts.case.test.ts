@@ -104,6 +104,12 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   assert.equal(rel.result.outcome, 'UNKNOWN');
   assert.deepEqual(rel.result.releases.map((x) => x.release), ['CHG12'], 'the release row lists its entries under releases');
   assert.ok(rel.summary.includes('release') && rel.summary.includes('CHG12'));
+  // Whole folders: the label is the subfolder name, a Change id or a nested version, whatever the Case file is called.
+  const ver = run(doc(file('/r/02-releases/0/0/1/rc.0/blocks/BLK1.case.test.ts', [[true, 'v']]) + '\n' + file('/r/02-changes/CHG27/anything.test.ts', [[true, 'w']]), totals(2, 2, 0, 0, 0)), { kind: 'releases' });
+  assert.deepEqual(ver.result.releases.map((x) => x.release).sort(), ['0/0/1/rc.0', 'CHG27'], 'a version folder and a Change folder are labelled by name');
+  assert.match(hosts, /find 02-changes 03-changes -type f/, 'the changes scope is the whole changes folder');
+  assert.match(hosts, /find 02-releases -type f/, 'the releases scope is the whole releases folder');
+  assert.doesNotMatch(hosts, /-path '\*\/(gaps|blocks)\/\*'/, 'the scope is not sorted by gaps or blocks');
   // No Case at all is a stated empty list, not an error.
   const none = run(doc('', totals(0, 0, 0, 0, 0)));
   assert.equal(none.status, 0, 'no Cases is a stated empty list, not an error');
