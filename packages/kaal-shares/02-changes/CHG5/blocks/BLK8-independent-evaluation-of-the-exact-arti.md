@@ -17,7 +17,7 @@ guid: 601237fd-920a-4be2-89e1-c00b67356aec
 
 **Blocks:** CHG5
 
-**Direction (Owner):** the independent evaluator stores its own run record in the repository (`20-learnings/rehearsals/RH<n>/runs/<YYMMDD-NN>/run.json`, committed by the evaluator on the run PR), bound to the source revision and the exact tarball digest.
+**Direction (Owner, 12-08):** SHARES raises the evidence PR; the independent evaluator uses it and delivers its results (no zip). SHARES commits them unedited as the run record (`20-learnings/rehearsals/RH<n>/runs/<YYMMDD-NN>/run.json`), bound to the source revision, the exact tarball digest, the definition digest and the evaluator's stated identity. The evaluator does not commit its own record.
 
 **Evidence today:** Evaluation runs are recorded as `run.json` under `20-learnings/rehearsals/` (for example the SHARES RH2 run). No Case ties a run to the digest of the release tarball. Finding F2.
 
