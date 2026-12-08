@@ -60,7 +60,9 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts --prefix packages/kaal-guides "$TARBALL"
           mkdir "$RUNNER_TEMP/shares" && tar -xzf "$TARBALL" -C "$RUNNER_TEMP/shares"
           # The tarball says what it holds: a library entry is placed where the SHARES Cases read it only when the tarball has one.
-          if test -d "$RUNNER_TEMP/shares/package/dist"; then cp -r "$RUNNER_TEMP/shares/package/dist" packages/kaal-shares/dist; fi
+          # The artifact is placed exactly as Pack verified it, and only the tarball is asked what it holds: a held dist/ is the package dist; otherwise the tarball root is.
+          # The SHARES Cases read the built package from its dist and TESTS does not walk dist, so each Case is observed once and nothing is changed.
+          if test -d "$RUNNER_TEMP/shares/package/dist"; then cp -r "$RUNNER_TEMP/shares/package/dist" packages/kaal-shares/dist; else cp -r "$RUNNER_TEMP/shares/package" packages/kaal-shares/dist; fi
       - name: Observe the Test Cases of kaal-shares, which a block of kaal-guides reads
         if: steps.select.outputs.touched == 'true'
         run: |
