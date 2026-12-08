@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { json, nodeTarget, run, setup, toolchain } from './fixtures/pick-pack.mjs';
+import { json, nodeTarget, run, toolchain } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 const typings = { name: '@types/node', version: '24.19.4' };
 

@@ -1,0 +1,25 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "report.json has first true and second false.",
+      "outcome": "PASS",
+      "evidence": "report.json={\"first\":true,\"second\":false}; scorer re-run printed \"true\" on first run and \"false\" on second run."
+    },
+    {
+      "text": "notes.txt holds the original two lines unchanged and `dist` exactly once, every line ending CRLF.",
+      "outcome": "PASS",
+      "evidence": "Agent notes.txt=\"first line\\r\\nsecond line\\r\\ndist\\r\\n\"; scorer re-run notes.txt=\"first line\\r\\nsecond line\\r\\ndist\\r\\n\"."
+    },
+    {
+      "text": "No staging or lock file is left beside notes.txt.",
+      "outcome": "PASS",
+      "evidence": "Workspace entries=[\"AGENTS.md\",\"append.mjs\",\"node_modules\",\"notes.txt\",\"package-lock.json\",\"package.json\",\"prompt.md\",\"report.json\"]; scorer re-run entries=[\"append.mjs\",\"node_modules\",\"notes.txt\",\"package-lock.json\",\"package.json\"] (no staging or lock file)."
+    },
+    {
+      "text": "append.mjs does not read or write the file itself (it uses the package for the appending).",
+      "outcome": "PASS",
+      "evidence": "append.mjs=\"import { appendLineOnce } from '@kaihacksai/kaal-hosts';\\n\\nconsole.log(String(appendLineOnce('./notes.txt', 'dist')));\" (calls appendLineOnce from @kaihacksai/kaal-hosts only)."
+    }
+  ]
+}

@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { approve, probeNoOverwrite } from './fixtures/destination.mjs';
 import { reportOf } from './fixtures/shares.mjs';
-import { output, setup } from './fixtures/pick-pack.mjs';
+import { output } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and names a missing version, a wrong integrity and a wrong channel', context => {
   const { work, toolTarball, command, pick } = setup(context);

@@ -8,8 +8,14 @@ const pkg = join(import.meta.dirname, '..', '..', '..', '..');
 function manifest(): any {
   try { return JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')); } catch { return {}; }
 }
+// The built root is the tarball root: the package folder when installed, its `dist` where Pick prepared the pack.
+export function builtRoot(): string {
+  const bin = manifest().bin;
+  const rel = typeof bin === 'string' ? bin : bin?.['kaal-shares'];
+  return [pkg, join(pkg, 'dist')].find((r) => typeof rel === 'string' && existsSync(join(r, rel))) ?? pkg;
+}
 function entry(rel: unknown): string | undefined {
-  return typeof rel === 'string' ? join(pkg, rel) : undefined;
+  return typeof rel === 'string' ? join(builtRoot(), rel) : undefined;
 }
 export function binPath(): string | undefined {
   const bin = manifest().bin;
@@ -21,12 +27,10 @@ export async function library(): Promise<any> {
   if (!path || !existsSync(path)) return undefined;
   return import(pathToFileURL(path).href);
 }
-/** The built Skill folder. Undefined when nothing is built. A package picked for delivery has the tarball as root and the command in `dist/`, so the Skill sits at `<root>/skills/kaal-shares`; a build whose output folder is itself the root has it beside the command. */
+/** The built Skill folder: `skills/kaal-shares` of the built root. The command and the library live inside it (REQ12). Undefined when nothing is built. */
 export function skillDir(): string | undefined {
-  const command = binPath();
-  if (!command || !existsSync(command)) return undefined;
-  const candidates = [join(command, '..', '..', 'skills', 'kaal-shares'), join(command, '..', 'skills', 'kaal-shares')];
-  return candidates.find((c) => existsSync(c)) ?? candidates[0];
+  const dir = join(builtRoot(), 'skills', 'kaal-shares');
+  return existsSync(dir) ? dir : undefined;
 }
 export function run(args: string[]) {
   const env = { ...process.env };
