@@ -6,9 +6,9 @@ verifies: [455f592b-1263-4332-a07f-b91b5ec8a087]
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { run, lastResult } from './fixtures/command.ts';
-import { GUID, definition, evalFolder, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
+import { DIGESTS, GUID, RUN, benchmarkJson, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
 
-// PASS is structural conformity to the eval standard, never an endorsement of the evaluator's judgement.
+// PASS is structural conformity (shape, evidence and its consistency), never an endorsement of the evaluator's judgement.
 type Verdict = { exit: number | null; outcome?: string; codes: string[]; guid?: unknown };
 function verify(dir: string): Verdict {
   const r = run(['verify', 'eval', dir]);
@@ -126,7 +126,8 @@ test('GAP3: the definition is model-agnostic and holds no binary', () => {
 });
 
 describe('REQ10 GAP4', () => {
-const runDir = 'runs/261208-01';
+
+const cell = (arm: string, file: string): string => `${RUN}/${arm}/1/${file}`;
 
 test('GAP4: a definition without a run is UNKNOWN, never PASS', () => {
   const v = verify(evalFolder({}, false));
@@ -136,21 +137,44 @@ test('GAP4: a definition without a run is UNKNOWN, never PASS', () => {
 });
 
 test('GAP4: an incomplete run is UNKNOWN', () => {
-  const v = verify(evalFolder({ [`${runDir}/run.json`]: runJson({ complete: false }) }, true));
+  const v = verify(evalFolder({ [`${RUN}/run.json`]: runJson({ complete: false }) }, true));
   assert.equal(v.exit, 2);
   assert.ok(v.codes.includes('RUN_INCOMPLETE'), String(v.codes));
 });
 
-test('GAP4: a run that does not match the definition is FAIL', () => {
+test('GAP4: complete:true with missing evidence is UNKNOWN (each expected arm and task, its grading and timing, the benchmark)', () => {
+  const missing: [string, Record<string, string | null>][] = [
+    ['RUN_CELL_MISSING', { [cell('B', 'grading.json')]: null }],
+    ['RUN_CELL_MISSING', { [cell('A', 'timing.json')]: null }],
+    ['RUN_CELL_MISSING', { [`${RUN}/B`]: null, [cell('B', 'grading.json')]: null, [cell('B', 'timing.json')]: null }],
+    ['RUN_EVIDENCE_EMPTY', { [cell('A', 'grading.json')]: '{}' }],
+    ['RUN_EVIDENCE_EMPTY', { [cell('A', 'timing.json')]: '{}' }],
+    ['RUN_EVIDENCE_EMPTY', { [`${RUN}/benchmark.json`]: '{}' }],
+    ['RUN_CELL_MISSING', { [`${RUN}/benchmark.json`]: null }],
+    ['RUN_DIGEST_MISSING', { [`${RUN}/run.json`]: runJson({ digests: { content: DIGESTS.content } }) }],
+  ];
+  for (const [code, files] of missing) {
+    const v = verify(evalFolder(files, true));
+    assert.equal(v.exit, 2, `${code} ${JSON.stringify(Object.keys(files))} ${JSON.stringify(v)}`);
+    assert.ok(v.codes.includes(code), `${code} in ${v.codes}`);
+  }
+});
+
+test('GAP4: a contradiction between the run and the definition is FAIL', () => {
   const bad: [string, Record<string, string | null>][] = [
-    ['RUN_DIGEST', { [`${runDir}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MISMATCH' } }) }],
-    ['RUN_DEFINITION', { [`${runDir}/run.json`]: runJson({ definition: { guid: '00000000-0000-4000-8000-000000000000' } }) }],
-    ['RUN_FILE_NAME', { [`${runDir}/results.json`]: '{}' }],
-    ['RUN_FILE_NAME', { [`${runDir}/A/1/score.json`]: '{}' }],
+    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { ...DIGESTS, tarball: 'sha256:other' } }) }],
+    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MATCH' } }) }],
+    ['RUN_DEFINITION', { [`${RUN}/run.json`]: runJson({ definition: { guid: '00000000-0000-4000-8000-000000000000' } }) }],
+    ['RUN_FILE_NAME', { [`${RUN}/results.json`]: '{}' }],
+    ['RUN_FILE_NAME', { [`${RUN}/A/1/score.json`]: '{}' }],
+    ['RUN_COUNTS', { [cell('A', 'grading.json')]: gradingJson([true, true], { summary: { passed: 1, failed: 1, total: 2, pass_rate: 0.5 } }) }],
+    ['RUN_COUNTS', { [cell('A', 'grading.json')]: gradingJson([true]) }],
+    ['RUN_COUNTS', { [`${RUN}/benchmark.json`]: benchmarkJson(1, 1) }],
+    ['RUN_GRADING', { [cell('B', 'grading.json')]: JSON.stringify({ assertion_results: [{ text: 'something else', passed: true }, { text: 'and another', passed: true }], summary: { passed: 2, failed: 0, total: 2, pass_rate: 1 } }) }],
   ];
   for (const [code, files] of bad) {
     const v = verify(evalFolder(files, true));
-    assert.equal(v.exit, 1, code);
+    assert.equal(v.exit, 1, `${code} ${JSON.stringify(v)}`);
     assert.ok(v.codes.includes(code), `${code} in ${v.codes}`);
   }
 });
@@ -161,10 +185,11 @@ test('GAP4: a complete matching run with the agentskills.io file names passes', 
   assert.equal(v.guid, GUID);
 });
 
-test('GAP4: adverse evaluation findings do not fail verification (structure, not verdict)', () => {
+test('GAP4: structurally valid adverse outcomes still pass (structure, not verdict)', () => {
   const adverse = {
-    [`${runDir}/benchmark.json`]: JSON.stringify({ A: { passed: 0, failed: 7 }, B: { passed: 0, failed: 7 } }),
-    [`${runDir}/A/1/grading.json`]: JSON.stringify({ assertion_results: [{ text: 'x', passed: false, evidence: 'the agent did not do it' }] }),
+    [`${RUN}/benchmark.json`]: benchmarkJson(0, 2),
+    [cell('A', 'grading.json')]: gradingJson([false, false]),
+    [cell('B', 'grading.json')]: gradingJson([false, false]),
   };
   const v = verify(evalFolder(adverse, true));
   assert.equal(v.exit, 0, JSON.stringify(v));

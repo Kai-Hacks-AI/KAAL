@@ -45,15 +45,17 @@ function judgeMarker(directory: string, fail: Diagnostic[], out: EvalJudgement):
   }
 }
 
-function judgeDefinition(directory: string, fail: Diagnostic[], unknownDigests: { keys: string[] }): void {
+type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[] }[] };
+
+function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): void {
   const definition = readJson(join(directory, 'evals.json'));
   if (!isObject(definition) || !Array.isArray(definition.evals) || definition.evals.length === 0) {
     return void fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing or has no evals' });
   }
   const kaal = isObject(definition.kaal) ? definition.kaal : {};
   const digests = isObject(kaal.digests) ? kaal.digests : {};
-  unknownDigests.keys = Object.keys(digests);
-  if (unknownDigests.keys.length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.digests pins no digest' });
+  facts.digests = digests;
+  if (Object.keys(digests).length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.digests pins no digest' });
   if (!Array.isArray(kaal.arms) || kaal.arms.length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.arms is missing' });
   else if (kaal.arms.length > 1 && kaal.arms.some((arm) => !isObject(arm) || !nonEmpty(arm.couldShow))) {
     fail.push({ code: 'ARMS_UNEXPLAINED', message: 'with several arms each says what the pair could show (couldShow), or one arm stays' });
@@ -62,12 +64,14 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknownDigests: 
   if ('model' in kaal || (Array.isArray(kaal.arms) && kaal.arms.some((arm) => isObject(arm) && 'model' in arm))) {
     fail.push({ code: 'NOT_AGNOSTIC', message: 'the definition names no model' });
   }
+  facts.arms = Array.isArray(kaal.arms) ? kaal.arms.filter(isObject).map((arm) => String(arm.id)) : [];
   const tasks = isObject(kaal.tasks) ? kaal.tasks : {};
   for (const item of definition.evals as unknown[]) {
     if (!isObject(item)) continue;
     const id = String(item.id);
     const prompt = typeof item.prompt === 'string' ? item.prompt : '';
     const assertions = Array.isArray(item.assertions) ? item.assertions : [];
+    facts.tasks.push({ id, assertions: assertions.map(String) });
     const task = isObject(tasks[id]) ? tasks[id] : {};
     const asks = Array.isArray(task.asks) ? task.asks.filter(isObject) : [];
     assertions.forEach((_, index) => {
@@ -83,7 +87,35 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknownDigests: 
   }
 }
 
-function judgeRuns(directory: string, guid: string | undefined, digestKeys: string[], fail: Diagnostic[], unknown: Diagnostic[]): void {
+// A readable, non-empty JSON object, or undefined: missing evidence is UNKNOWN, never a pass.
+function evidence(path: string, what: string, unknown: Diagnostic[]): Record<string, unknown> | undefined {
+  if (!existsSync(path)) { unknown.push({ code: 'RUN_CELL_MISSING', message: `${what} is missing` }); return undefined; }
+  const value = readJson(path);
+  if (!isObject(value) || Object.keys(value).length === 0) { unknown.push({ code: 'RUN_EVIDENCE_EMPTY', message: `${what} is empty or not valid JSON` }); return undefined; }
+  return value;
+}
+
+// Counts of one grading, checked against the task's assertions and its own summary. Returns passed/failed when it reconciles.
+function judgeGrading(grading: Record<string, unknown>, assertions: string[], where: string, fail: Diagnostic[]): { passed: number; failed: number } | undefined {
+  const results = Array.isArray(grading.assertion_results) ? grading.assertion_results.filter(isObject) : [];
+  if (results.length !== assertions.length) {
+    fail.push({ code: 'RUN_COUNTS', message: `${where}: the grading lists ${results.length} assertions, the task has ${assertions.length}` });
+    return undefined;
+  }
+  if (results.some((result, index) => result.text !== assertions[index] || typeof result.passed !== 'boolean')) {
+    fail.push({ code: 'RUN_GRADING', message: `${where}: the grading is not of the task's assertions (text and passed each)` });
+    return undefined;
+  }
+  const passed = results.filter((result) => result.passed === true).length;
+  const summary = isObject(grading.summary) ? grading.summary : {};
+  if (summary.passed !== passed || summary.failed !== results.length - passed || summary.total !== results.length) {
+    fail.push({ code: 'RUN_COUNTS', message: `${where}: the summary does not reconcile with the assertion results` });
+    return undefined;
+  }
+  return { passed, failed: results.length - passed };
+}
+
+function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
   const runsDirectory = join(directory, 'runs');
   const runs = existsSync(runsDirectory) ? readdirSync(runsDirectory).filter((name) => statSync(join(runsDirectory, name)).isDirectory()) : [];
   if (runs.length === 0) return void unknown.push({ code: 'RUN_MISSING', message: 'no run is recorded under runs/' });
@@ -98,11 +130,39 @@ function judgeRuns(directory: string, guid: string | undefined, digestKeys: stri
     const run = readJson(join(base, 'run.json'));
     if (!isObject(run)) { unknown.push({ code: 'RUN_MISSING', message: `runs/${name} has no readable run.json` }); continue; }
     if (!isObject(run.definition) || run.definition.guid !== guid) fail.push({ code: 'RUN_DEFINITION', message: `runs/${name} does not point at the marker's guid` });
-    const digests = isObject(run.digests) ? run.digests : {};
-    if (digestKeys.some((key) => digests[key] !== 'MATCH') || Object.values(digests).some((value) => value !== 'MATCH')) {
-      fail.push({ code: 'RUN_DIGEST', message: `runs/${name}: every pinned digest matches` });
+    // Identity is the digest value the run observed, equal to the pinned one; a word like MATCH is not a digest.
+    const observed = isObject(run.digests) ? run.digests : {};
+    for (const [key, pinned] of Object.entries(facts.digests)) {
+      if (observed[key] === undefined) unknown.push({ code: 'RUN_DIGEST_MISSING', message: `runs/${name} records no ${key} digest` });
+      else if (observed[key] !== pinned) fail.push({ code: 'RUN_DIGEST', message: `runs/${name}: the ${key} digest differs from the pinned one` });
     }
     if (run.complete !== true) unknown.push({ code: 'RUN_INCOMPLETE', message: `runs/${name} is not complete` });
+    // Every expected cell (each arm for each task) holds its grading and timing; the benchmark reconciles with the gradings.
+    const totals = new Map<string, { passed: number; failed: number }>();
+    const broken = new Set<string>();
+    for (const arm of facts.arms) {
+      totals.set(arm, { passed: 0, failed: 0 });
+      for (const task of facts.tasks) {
+        const where = `runs/${name}/${arm}/${task.id}`;
+        const grading = evidence(join(base, arm, task.id, 'grading.json'), `${where}/grading.json`, unknown);
+        const timing = evidence(join(base, arm, task.id, 'timing.json'), `${where}/timing.json`, unknown);
+        const counted = grading ? judgeGrading(grading, task.assertions, where, fail) : undefined;
+        if (!grading || !timing || !counted) { broken.add(arm); continue; }
+        const total = totals.get(arm)!;
+        total.passed += counted.passed;
+        total.failed += counted.failed;
+      }
+    }
+    const benchmark = evidence(join(base, 'benchmark.json'), `runs/${name}/benchmark.json`, unknown);
+    const benchmarkArms = isObject(benchmark?.arms) ? benchmark.arms : {};
+    if (benchmark) for (const [arm, total] of totals) {
+      if (broken.has(arm)) continue;
+      const stated = isObject(benchmarkArms[arm]) ? benchmarkArms[arm] : undefined;
+      if (!stated) unknown.push({ code: 'RUN_EVIDENCE_EMPTY', message: `runs/${name}/benchmark.json has no counts for arm ${arm}` });
+      else if (stated.passed !== total.passed || stated.failed !== total.failed || stated.total !== total.passed + total.failed) {
+        fail.push({ code: 'RUN_COUNTS', message: `runs/${name}/benchmark.json counts for arm ${arm} do not reconcile with its gradings` });
+      }
+    }
   }
 }
 
@@ -116,13 +176,13 @@ export function judgeEval(directory: string): EvalJudgement {
   }
   if (!existsSync(join(directory, 'evals.json'))) out.fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing' });
   judgeMarker(directory, out.fail, out);
-  const digests = { keys: [] as string[] };
-  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, digests);
+  const facts: Facts = { digests: {}, arms: [], tasks: [] };
+  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, facts);
   for (const file of files(directory)) {
     if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
       out.fail.push({ code: 'BINARY_IN_DEFINITION', message: `${relative(directory, file)}: no binary goes in git` });
     }
   }
-  judgeRuns(directory, out.guid, digests.keys, out.fail, out.unknown);
+  judgeRuns(directory, out.guid, facts, out.fail, out.unknown);
   return out;
 }
