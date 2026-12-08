@@ -6,6 +6,10 @@ verifies: [4affefff-4a5c-4977-9bfc-fa5d9bfd4ab7]
 // Change Case of CHG26: it dies with the Change. It reads the workflow sources only.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 const dir = new URL('../../../wiring/workflows/', import.meta.url);
@@ -25,12 +29,29 @@ test('GAP1: kaal-engineering.yml, once on main, has fixed names too', () => {
   assert.doesNotMatch(e, /name:[^\n]*\$\{\{ *matrix\./);
 });
 
-test('GAP1: verify hosts requires positive, complete evidence from the source test', () => {
-  for (const k of ['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo']) assert.ok(hosts.includes(k), 'the summary line ' + k + ' is read');
-  assert.match(hosts, /no test ran|empty run/i, 'an empty run is not a pass');
-  assert.match(hosts, /incomplete evidence|summary has no/i, 'a missing summary line is not a pass');
-  assert.match(hosts, /-lt 1/, 'at least one test must have run');
-  assert.match(hosts, /-ne "\$n_tests"/, 'every test must have passed');
+test('GAP1: verify hosts rejects incomplete evidence, shown by running its own check, not by matching words', () => {
+  // The evidence check is cut out of the workflow source and run on synthetic TAP summaries.
+  const start = hosts.indexOf('for k in tests pass fail cancelled skipped todo');
+  const end = hosts.indexOf('\n\n', start);
+  assert.ok(start > 0 && end > start, 'the evidence check is found in verify hosts');
+  const block = hosts.slice(start, end).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+  const dir2 = mkdtempSync(join(tmpdir(), 'chg26-'));
+  const good = ['tests 5', 'suites 0', 'pass 5', 'fail 0', 'cancelled 0', 'skipped 0', 'todo 0'];
+  const run = (lines) => {
+    writeFileSync(join(dir2, 'test.out'), lines.map((l) => '# ' + l).join('\n') + (lines.length ? '\n' : ''));
+    return spawnSync('bash', ['-e', '-c', block], { env: { ...process.env, RUNNER_TEMP: dir2 }, encoding: 'utf8' }).status;
+  };
+  const without = (k) => good.filter((l) => !l.startsWith(k + ' '));
+  const set = (k, v) => good.map((l) => (l.startsWith(k + ' ') ? k + ' ' + v : l));
+  assert.equal(run(good), 0, 'a complete passing summary is accepted');
+  assert.notEqual(run([]), 0, 'a missing summary is rejected');
+  assert.notEqual(run(without('tests')), 0, 'a summary line missing is rejected');
+  assert.notEqual(run(set('tests', 0).map((l) => (l.startsWith('pass ') ? 'pass 0' : l))), 0, 'zero tests is rejected');
+  assert.notEqual(run(set('fail', 1)), 0, 'a failed test is rejected');
+  assert.notEqual(run(set('cancelled', 1)), 0, 'a cancelled test is rejected');
+  assert.notEqual(run(set('skipped', 1)), 0, 'a skipped test is rejected');
+  assert.notEqual(run(set('todo', 1)), 0, 'a TODO test is rejected');
+  assert.notEqual(run(set('pass', 4)), 0, 'counts that do not add up are rejected');
 });
 
 // Transitional, a ratchet: a workflow on main that predates the standard is listed with the Change whose DO brings it to it. The DO removes its line; nothing may be added.
