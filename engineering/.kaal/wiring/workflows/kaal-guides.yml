@@ -43,22 +43,40 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/agentskills"
           "$RUNNER_TEMP/agentskills/bin/python" -m pip install --require-hashes --no-deps -r engineering/.kaal/ci/agentskills-requirements.txt
           echo "$RUNNER_TEMP/agentskills/bin" >> "$GITHUB_PATH"
-      - name: Compile kaal-shares, whose Cases need its library entry
+      - name: Pick and Pack kaal-shares from the base commit into a verified tarball, and install it
         if: steps.select.outputs.touched == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          # The SHARES Cases read dist/: compile it with the toolchain PACKAGES pins, no compiler version is chosen here. A failed install or compile fails the job and leaves the block UNKNOWN.
+          # engineering/CHG17: the supplier is the base commit's package, picked and packed by PACKAGES with its own toolchain; Pack verifies the identity and the integrity.
+          # No compiler is run or chosen here. A failed Pick, Pack or installation fails the job and leaves the evidence UNKNOWN, nothing is skipped or masked.
+          set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
-          (cd packages/kaal-shares && node ../kaal-packages/node_modules/typescript/bin/tsc -p tsconfig.json --outDir dist --declaration --typeRoots ../kaal-packages/node_modules/@types)
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pick "$RUNNER_TEMP/base/packages/kaal-shares" > "$RUNNER_TEMP/pick.json"
+          (cd "$RUNNER_TEMP" && npm pack "$GITHUB_WORKSPACE/packages/kaal-packages" --silent > /dev/null)
+          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" --tool-tarball "$(ls "$RUNNER_TEMP"/kaihacksai-kaal-packages-*.tgz)" > "$RUNNER_TEMP/pack.json"
+          TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
+          npm install --no-save --no-package-lock --ignore-scripts --prefix packages/kaal-guides "$TARBALL"
+          mkdir "$RUNNER_TEMP/shares" && tar -xzf "$TARBALL" -C "$RUNNER_TEMP/shares"
+          # The tarball says what it holds: a library entry is placed where the SHARES Cases read it only when the tarball has one.
+          if test -d "$RUNNER_TEMP/shares/package/dist"; then cp -r "$RUNNER_TEMP/shares/package/dist" packages/kaal-shares/dist; fi
       - name: Observe the Test Cases of kaal-shares, which a block of kaal-guides reads
         if: steps.select.outputs.touched == 'true'
         run: |
           # The planned debt of kaal-shares is its own business: the report is what the block reads, and a report that is missing or unreadable leaves the block UNKNOWN.
           if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-shares > kaal-reports-shares/kaal-shares.json; then echo "kaal-shares verification did not pass; its report is kept"; fi
           node -e "JSON.parse(require('fs').readFileSync('kaal-reports-shares/kaal-shares.json','utf8'))"
+      - name: Observe TC7, the requirement Case that the CHG4 block of kaal-guides reads
+        if: steps.select.outputs.touched == 'true'
+        run: |
+          # engineering/CHG17: the block reads a complete Observer report of TC7 next to the supplier report; the two are handed over as one array.
+          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify 24f485bc-13e0-4c6d-81c3-15f39328ab64 packages/kaal-guides > kaal-reports-shares/tc7.json; then echo "TC7 did not pass; its report is kept"; fi
+          node -e "const fs=require('fs');fs.writeFileSync('kaal-reports-shares/observer-reports.json',JSON.stringify([JSON.parse(fs.readFileSync('kaal-reports-shares/kaal-shares.json','utf8')),JSON.parse(fs.readFileSync('kaal-reports-shares/tc7.json','utf8'))]))"
       - name: Run the Test Cases of kaal-guides
         if: steps.select.outputs.touched == 'true'
         env:
-          KAAL_OBSERVER_REPORT: ${{ github.workspace }}/kaal-reports-shares/kaal-shares.json
+          KAAL_OBSERVER_REPORT: ${{ github.workspace }}/kaal-reports-shares/observer-reports.json
         run: node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-guides > kaal-reports/kaal-guides.json
       - name: Keep the observer report of kaal-guides
         if: always() && steps.select.outputs.touched == 'true'
