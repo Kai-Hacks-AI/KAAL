@@ -1,0 +1,8 @@
+{
+  "app": "publisher",
+  "name": "KAAL Publisher",
+  "purpose": "Creates release tags, and nothing else. The one authorized creator of a release tag.",
+  "appId": null,
+  "abilities": ["create-release-tag"],
+  "logo": "publisher-logo.png"
+}
