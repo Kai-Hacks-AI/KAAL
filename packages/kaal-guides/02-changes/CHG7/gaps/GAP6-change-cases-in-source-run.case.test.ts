@@ -38,7 +38,8 @@ test('GAP6: the split is by whole folder and covers every Case once', () => {
   assert.match(source, /02-changes/, 'test:source names the Change folder it leaves out');
   assert.match(source, /02-releases/, 'test:source names the releases folder it leaves out');
   assert.ok(!/skill-rules/.test(source + changes + releases), 'the rules suite is in none of them');
-  for (const script of [source, changes, releases]) assert.match(script, /^node [^|&;]*$/, 'a script is one node command, so runner arguments reach it');
+  // One node command, so runner arguments reach it: no pipe, `&` or `;` outside a quoted glob (an exclusion glob such as "!(a|b)/**" holds a `|`).
+  for (const script of [source, changes, releases]) assert.match(script, /^node (?:"[^"]*"|[^|&;"])*$/, 'a script is one node command, so runner arguments reach it');
   assert.equal(changeCases.length + releaseCases.length + sourceCases.length, cases.length, 'every Case is in exactly one of the three');
 });
 
