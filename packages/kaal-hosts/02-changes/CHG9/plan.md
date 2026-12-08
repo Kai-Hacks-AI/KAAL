@@ -118,6 +118,18 @@ Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES.
 **Need (not a solution):** Engineering's workflow runs `test:source` and `test:excluded` (CHG26 amendment, then a WIRE with Kai's go).
 **Case:** a new change Case (TC58) pins: the two script names; `test` stays plain; that every Case skipped by the full `npm test` run appears in the `test:excluded` list (nothing is skipped and unlisted); that the list holds only `BLK<n>:` Cases, each with id, title and the reason; that an excluded Case that fails makes `test:excluded` exit 1; and the JSON shape. RED first in the DO. TC50 and TC23 are unchanged.
 
+## Amendment 5 - the Cases of the Changes run in their own row, by folder, and `test:excluded` goes
+
+**Change:** the scripts of Amendment 4. Kai (2026-12-08): replace the list of excluded Cases by a split of the package test by folder. Engineering raises its matching CHG26 amendment.
+**From:** Amendment 4 has `test:source` skip the `BLK<n>:` tests by name, and `test:excluded` list them. It leaves the change Cases of the gaps of finished Changes in the strict row, and it names the release blocks by a Case-name pattern.
+**To:** two scripts, both implemented in this Change (`02-changes/CHG9/blocks/`) and not shipped; `test:excluded`, `release-blocks.ts` and its pattern are removed:
+- `test:source` runs every test file of the package except those under a `gaps` or a `blocks` folder (the Cases of the Changes). It passes the node runner's arguments on, so its TAP summary is the strict evidence: any skip, todo or cancel in what it runs is still a failure. It is never silent: it prints on standard error the count and the path of each file it left out and says that `test:changes` runs them.
+- `test:changes` runs exactly the test files under a `gaps` or a `blocks` folder, with the same runner and arguments, and exits with the runner's status. It is run in its own, non-required row, so a planned-RED gap Case or a release block that is UNKNOWN shows there and not in the strict row. Its output says which folders it ran.
+- Together they are the whole package test: every test file runs in exactly one of the two. `test` stays plain `node --test` (TC50).
+**Because:** the release blocks, and the Cases of Changes that are still open, are not the evidence that HOSTS works; they are the Changes' own evidence and are judged at promotion (TC23 for BLK1). A split by folder names no Case and no Case name, it hides nothing, and nothing falls outside both. The row that holds the Changes' Cases is visible but not required. Release blocks as a concept belong to PLANS (kaal-plans); this is a bridge, and these scripts and their Case die with CHG9. Backlog for PLANS: define release blocks.
+**Need (not a solution):** Engineering's workflow runs `test:source` in the strict `verify hosts` row and `test:changes` in a `verify hosts changes` row that is not required (CHG26 amendment 3, then a WIRE with Kai's go). HOSTS names no row.
+**Case:** TC58 changes (RED first in the DO): it pins the two script names and that `test` stays plain; that `test:source` leaves out exactly the files under `gaps` and `blocks` and says so; that `test:changes` runs exactly those; that the two together cover every test file once (a fixture package); that a plain skip in `test:source` still counts; and that a failing Case under `blocks` fails `test:changes` and not `test:source`. The Case-name assertions of Amendment 4 go.
+
 ## Scope
 
 PLAN only. Not here: CHG8 (the parked Publisher), any WIRE, tag, ruleset or publication. The Owner's go for the first publication stays his own.
