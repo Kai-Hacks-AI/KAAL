@@ -23,6 +23,7 @@ Kai (2026-12-08): HOSTS offers the operating system, Git and GitHub. Reading wha
 ## What the DO does
 
 - Removes `13-source/destination.ts`, its exports from `13-source/index.ts`, REQ9 (`11-requirements/req9.md`), TC20 and `fixtures-destination`.
+- Removes TC19, the change Case of CHG6 GAP1 (`02-changes/CHG6/gaps/GAP1-hosts-reaches-no-destination.case.test.ts`), with the CHG6 GAP1 file it verifies. That Case belongs to the finished CHG6 and imports `fixtures-destination`, so once the fixture is gone it can only fail. A change Case dies with its Change, and its target is removed here.
 - Changes nothing else in the shipped package. HOSTS depends on nothing from KAAL, so nothing in HOSTS imports it.
 
 ## Consequences, handled elsewhere
@@ -30,6 +31,10 @@ Kai (2026-12-08): HOSTS offers the operating system, Git and GitHub. Reading wha
 - PACKAGES gets a backlog need: observe and retrieve what npmjs holds, for Confirm (the coordinator records it; PACKAGES is out of focus for now).
 - CHG9 BLK15 (confirm of the published release) names `kaal-hosts destination read`. It stays UNKNOWN as before and needs its own narrow amendment, which is not part of this Change.
 - This DO lands before the CHG15 DO, so the Cases CHG15 declares no longer include TC20.
+
+## Amendment 1 - TC19 goes with the destination
+
+The first reading of this PLAN missed TC19, the CHG6 change Case that tests destination reading and retrieval. It is the only other Case that touches `fixtures-destination`. It is removed together with TC20 and the fixture, and with the CHG6 GAP1 text it verifies. Nothing else of CHG6 changes. This is the only Case change besides TC20, and TC55 stays RED until all of it is done.
 
 ## Not here
 
