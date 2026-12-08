@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { packageRoot } from './fixtures/boots-build.ts';
 
 test('TC38 verifies REQ13: the Skill installs BOOTS so that it persists', () => {
-  const skill = readFileSync(join(packageRoot, 'skills', 'kaal-boots', 'SKILL.md'), 'utf8');
+  const skill = readFileSync(join(packageRoot, '13-source', 'skills', 'kaal-boots', 'SKILL.md'), 'utf8');
   assert.match(skill, /npm install --save [^\n]*kaal-boots/, 'the Skill installs BOOTS with --save');
   assert.doesNotMatch(skill, /--no-save/, 'the Skill never suggests --no-save');
 });
