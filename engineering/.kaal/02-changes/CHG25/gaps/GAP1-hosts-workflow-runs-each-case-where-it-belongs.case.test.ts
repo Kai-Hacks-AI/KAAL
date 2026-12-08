@@ -15,13 +15,18 @@ test('GAP1: the rows of the layout exist', () => {
   assert.match(y, /name: identify hosts change$/m);
   assert.match(y, /name: verify hosts$/m);
   assert.ok(y.includes('name: verify OS (${{ matrix.host }})'));
+  assert.match(y, /name: pack hosts$/m);
   assert.match(y, /name: verify GitHub \(fake\)$/m);
   for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) assert.match(y, new RegExp(os));
   assert.doesNotMatch(y, /paths:/, 'the identify job decides, the trigger has no path filter');
 });
 
 test('GAP1: each row runs the Cases that belong to it, chosen from what they declare', () => {
-  assert.match(y, /abstraction: os/);
+  assert.match(y, /kaal-hosts verify self/, 'the OS rows run the installed self test');
+  assert.match(y, /upload-artifact@[0-9a-f]{40}/);
+  assert.match(y, /download-artifact@[0-9a-f]{40}/, 'the OS rows install the one tarball that was packed');
+  assert.doesNotMatch(y, /abstraction: os/, 'the OS rows do not select source Cases');
+  assert.match(y, /npm test/, 'the full package test runs on source in verify hosts');
   assert.match(y, /abstraction: github/);
   assert.match(y, /HOSTS_TARGET_GITHUB: fake|HOSTS_TARGET_GITHUB=fake/);
   assert.match(y, /needs: identify-hosts-change|needs: \[?identify/);
@@ -31,7 +36,7 @@ test('GAP1: each row runs the Cases that belong to it, chosen from what they dec
 
 test('GAP1: a row with no Case or a skipped Case fails; nothing else is used', () => {
   assert.match(y, /skipped/i, 'a skipped Case is a failure');
-  assert.doesNotMatch(y, /kaal-tests|kaal-shares|kaal-packages|kaal-controls|affected-packages|upload-artifact/);
+  assert.doesNotMatch(y, /kaal-tests|kaal-shares|kaal-controls|affected-packages|observer/i);
   assert.match(y, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
   assert.doesNotMatch(y, /continue-on-error|\|\|\s*true|secrets\./);
 });
