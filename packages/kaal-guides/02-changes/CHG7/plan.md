@@ -11,7 +11,7 @@ Engineering writes the workflow in parallel. After both, step 4 is a hand WIRE (
 
 ## Order (CPO, 8 December)
 
-CHG5 (TypeScript) comes first. This Change then adds the real build and the new Cases in TypeScript, and does not introduce a temporary build convention for JavaScript. It is blocked until CHG5 is on main (BLK1).
+CHG5 (TypeScript) comes first. This Change then adds the real build and the new Cases in TypeScript, and does not introduce a temporary build convention for JavaScript. It is blocked until CHG5 is on its collector (BLK1, amended 8 December at Kai's direction: the DO is stacked on the CHG5 collector, and neither CHG5 nor this Change waits for the joint promotion #4358). This Change promotes after CHG5, and its promotion carries the evidence that CHG5 is on main.
 
 ## Current and target
 
@@ -33,7 +33,7 @@ Target:
 | GAP4 | a missing validator can hide behind a green test run | TC31 |
 | GAP5 | the validator is not a declared, pinned tool of GUIDES | TC36 |
 | GAP6 | Change Cases are mixed into the source run | TC37 |
-| BLK1 | CHG5 is on main | TC32 |
+| BLK1 | CHG5 is on its collector | TC32 |
 
 Target Cases: TC26 verifies REQ7 through the public command with throwaway Skills in each place and outside one; TC28 verifies REQ8 by reading the package. TC36 and TC37 are Change Cases and die with the Change. All are RED today except the parts that already hold; Cases that need a verdict on a real Skill read UNKNOWN where the validator is not installed. TC32 reads a supplied Observer report for CHG5's target Case TC19: GREEN only when the report is complete and bound to a commit (`KAAL_OBSERVED_COMMIT`) on main that holds that Case; missing, incomplete or unbound evidence is UNKNOWN. Status: BLOCKED until BLK1 is GREEN.
 
