@@ -16,6 +16,7 @@
   },
   "files": [
     "dist/",
+    "cases/",
     "AGENTS.md"
   ],
   "kaalBuild": {
@@ -24,7 +25,7 @@
     "output": "dist"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json --outDir dist",
+    "build": "tsc -p tsconfig.json --outDir dist && tsc -p tsconfig.cases.json --outDir cases && node 13-source/copy-assets.mjs",
     "test": "node --test"
   },
   "devDependencies": {
@@ -36,5 +37,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "bin": {
+    "kaal-hosts": "dist/bin.js"
   }
 }

@@ -3,6 +3,8 @@ export type { Diagnostic, Done, Outcome } from './result.ts';
 export { checkGitHubApp, appIdentity } from './declarations.ts';
 export { createReleaseTag, Unreachable } from './github-app.ts';
 export type { CreateTagInput } from './github-app.ts';
+export { verifySelf } from './self.ts';
+export type { SelfDetail } from './self.ts';
 export { hostFacts, observeHost } from './host.ts';
 export type { Fact, Part, State } from './host.ts';
 export { runCommand, parse, InvalidInvocation } from './run-command.ts';

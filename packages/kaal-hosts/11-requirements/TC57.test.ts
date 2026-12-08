@@ -1,0 +1,38 @@
+/*---
+id: TC57
+guid: 3def9b03-944c-4d40-a6b2-0c368d0ec8ab
+verifies: [004f927e-d34b-4efd-83e0-452d3b201935]
+---*/
+// REQ13, on the built package: the self test runs the shipped Cases and the one command reports it with the contract's exit codes. It is not itself shipped: it would run the shipped Cases that run it.
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { verifySelf } from '@kaihacksai/kaal-hosts';
+
+const bin = fileURLToPath(new URL('../dist/bin.js', import.meta.url));
+const built = existsSync(bin) && existsSync(new URL('../cases/', import.meta.url));
+const skip = built ? undefined : 'UNKNOWN: the package is not built (npm run build)';
+const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: '' }, timeout: 300_000 });
+
+test('TC57 verifies REQ13: verifySelf runs the shipped Cases and every one runs and passes', { skip }, async () => {
+  const done = await verifySelf();
+  assert.equal(done.outcome, 'PASS', JSON.stringify(done.diagnostics));
+  assert.ok((done.detail as { pass: number }).pass > 0);
+});
+
+test('TC57 verifies REQ13: kaal-hosts verify self exits 0 when the shipped Cases pass', { skip }, () => {
+  const r = run('verify', 'self');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^PASS/);
+});
+
+test('TC57 verifies REQ13: kaal-hosts help says the commands and the exit codes, and a wrong invocation exits 3', { skip }, () => {
+  const help = run('help');
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /kaal-hosts verify self/);
+  for (const code of ['0', '1', '2', '3']) assert.match(help.stdout, new RegExp(`^  ${code}  `, 'm'));
+  assert.equal(run('bogus').status, 3);
+  assert.equal(run('verify').status, 3);
+});
