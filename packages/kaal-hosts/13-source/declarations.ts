@@ -1,13 +1,12 @@
 // Declarations of GitHub Apps and the checks on them (HOSTS CHG2). It reads files only. Erasable TypeScript syntax, Node 24 or later.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { HostsError } from './files.ts';
 import type { Done } from './result.ts';
 
 // The closed vocabulary of abilities HOSTS defines. An ability states what an App may do, in no GitHub permission word.
 const ABILITIES = ['create-release-tag'];
 const FIELDS = ['app', 'name', 'purpose', 'appId', 'abilities', 'logo'];
-export const defaultDeclarations = fileURLToPath(new URL('./github-apps/', import.meta.url));
 
 export type Declaration = { app: string; name: string; purpose: string; appId: number | null; abilities: string[]; logo?: string };
 
@@ -25,6 +24,12 @@ function logoProblem(file: string): string | undefined {
   if (w !== h) return `the logo is not square (${w} by ${h})`;
   if (w < 200) return `the logo is smaller than 200 by 200 (${w})`;
   return undefined;
+}
+
+// HOSTS ships no declaration: the caller says where its declarations are.
+export function requireDeclarations(declarations: string | undefined): string {
+  if (typeof declarations !== 'string' || declarations === '') throw new HostsError('DECLARATIONS_REQUIRED', 'declarations (the folder of App declarations) is required');
+  return declarations;
 }
 
 export function problems(dir: string, app: string): string[] {
@@ -45,31 +50,26 @@ export function problems(dir: string, app: string): string[] {
     }
   }
   if (d.logo !== undefined) { const p = logoProblem(join(dir, d.logo)); if (p) out.push(p); }
-  if (app === 'publisher') {
-    // The Publisher is the one identity that may create release tags: exactly that ability, and a logo of its own.
-    if (!Array.isArray(d.abilities) || d.abilities.length !== 1 || d.abilities[0] !== 'create-release-tag') out.push("the Publisher's abilities must be exactly 'create-release-tag'");
-    if (d.logo === undefined) out.push('the Publisher must declare its logo');
-  }
   return out;
 }
 
 
 // REQ2: verify one declaration. It passes with `verified`, or fails with `failed` and a `declaration-problem` for each thing that is wrong.
-export function checkGitHubApp(input: { app: string; declarations?: string }): Done {
-  const found = problems(input.declarations ?? defaultDeclarations, input.app);
+export function checkGitHubApp(input: { app: string; declarations: string }): Done {
+  const found = problems(requireDeclarations(input.declarations), input.app);
   return found.length === 0
     ? { outcome: 'PASS', diagnostics: [{ code: 'verified', message: `verified: ${input.app}` }] }
     : { outcome: 'FAIL', diagnostics: [{ code: 'failed', message: `failed: ${input.app}` }, ...found.map((message) => ({ code: 'declaration-problem', message }))] };
 }
 
-// REQ3: the identity of the Publisher, the one App that may create release tags. The report is the `detail` of the result.
-export function publisherIdentity(input: { declarations?: string } = {}): Done {
-  const dir = input.declarations ?? defaultDeclarations;
-  const found = problems(dir, 'publisher');
-  if (found.length > 0) return { outcome: 'FAIL', diagnostics: [{ code: 'failed', message: 'failed: publisher' }, ...found.map((message) => ({ code: 'declaration-problem', message }))] };
-  const d = read(dir, 'publisher') as Declaration;
-  const report = { schema: 'kaal-hosts/publisher-identity@1', app: d.app, name: d.name, appId: d.appId, abilities: d.abilities,
+// REQ3: the identity of any declared App. The report is the `detail` of the result.
+export function appIdentity(input: { app: string; declarations: string }): Done {
+  const dir = requireDeclarations(input.declarations);
+  const found = problems(dir, input.app);
+  if (found.length > 0) return { outcome: 'FAIL', diagnostics: [{ code: 'failed', message: `failed: ${input.app}` }, ...found.map((message) => ({ code: 'declaration-problem', message }))] };
+  const d = read(dir, input.app) as Declaration;
+  const report = { schema: 'kaal-hosts/app-identity@1', app: d.app, name: d.name, appId: d.appId, abilities: d.abilities,
     bypassActor: d.appId === null ? null : { actor_id: d.appId, actor_type: 'Integration', bypass_mode: 'always' } };
-  // The report states the declaration, so it is complete: an unrecorded App id is reported as null with a diagnostic, and the result passes (REQ3). An operation that needs the id (createReleaseTag) answers UNKNOWN on its own.
-  return { outcome: 'PASS', diagnostics: d.appId === null ? [{ code: 'app-id-not-recorded', message: 'the Owner has not recorded the Publisher App id' }] : [], detail: report };
+  // The report states the declaration, so it is complete: an unrecorded App id is reported as null with a diagnostic, and the result passes (REQ3). An operation that needs the id (createReleaseTag) answers UNKNOWN on it.
+  return { outcome: 'PASS', diagnostics: d.appId === null ? [{ code: 'app-id-not-recorded', message: `the App id of ${d.app} is not recorded` }] : [], detail: report };
 }

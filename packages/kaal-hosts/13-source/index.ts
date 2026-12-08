@@ -1,6 +1,6 @@
 // The public library of kaal-hosts. HOSTS is a library: it has no command layer and depends on no other KAAL package.
 export type { Diagnostic, Done, Outcome } from './result.ts';
-export { checkGitHubApp, publisherIdentity } from './declarations.ts';
+export { checkGitHubApp, appIdentity } from './declarations.ts';
 export { createReleaseTag, Unreachable } from './github-app.ts';
 export type { CreateTagInput } from './github-app.ts';
 export { readDestination, retrieveDestination } from './destination.ts';

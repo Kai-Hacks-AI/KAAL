@@ -16,3 +16,7 @@ The Publisher App creates release tags as an automation step. Kai (2026-12-07): 
 ## When unparked
 
 Gaps, the declaration of the App id, its verification against GitHub (`create-tag` already proves it before a token exists), the ruleset bypass actor (a separate Owner go) and the key storage rule (target-actor-overview.md) are planned then. The creation instructions are in `/mnt/project-files/hosts/publisher-app-creation.md`.
+
+## Withdrawn by CHG13
+
+HOSTS knows no Publisher (Kai, 2026-12-08). The Publisher block Case TC22 (BLK1) and its BLK1 declaration moved to the consumer of the Publisher (Engineering CHG18) with the Publisher's declaration and logo, and is no longer a HOSTS Case.

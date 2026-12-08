@@ -1,8 +1,8 @@
 {
-  "app": "publisher",
-  "name": "KAAL Publisher",
+  "app": "releaser",
+  "name": "Releaser",
   "purpose": "fixture with a recorded App id",
   "appId": 4242,
   "abilities": ["create-release-tag"],
-  "logo": "publisher-logo.png"
+  "logo": "releaser-logo.png"
 }

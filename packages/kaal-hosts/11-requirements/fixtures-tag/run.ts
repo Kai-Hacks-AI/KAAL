@@ -18,7 +18,7 @@ export async function createTag(origin: string, args: { tag?: string; app?: stri
   // A test origin gets the test-only key (KAAL_APP_KEY_TEST). The production key (KAAL_APP_KEY) is set only when a Case sets it on purpose.
   const env = { KAAL_APP_KEY_TEST: args.key === null ? '' : (args.key ?? pem), KAAL_APP_KEY: args.productionKey ?? '' };
   try {
-    const done = await createReleaseTag({ tag: args.tag ?? tag, app: args.app ?? 'publisher', sha, repo: 'o/r', pattern: args.pattern ?? pattern, declarations: declared, api: origin, env });
+    const done = await createReleaseTag({ tag: args.tag ?? tag, app: args.app ?? 'releaser', sha, repo: 'o/r', pattern: args.pattern ?? pattern, declarations: declared, api: origin, env });
     return { ...done, text: JSON.stringify(done) };
   } catch (e) {
     if (!(e instanceof Unreachable)) throw e;

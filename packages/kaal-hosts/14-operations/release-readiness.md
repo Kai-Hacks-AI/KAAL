@@ -8,7 +8,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 
 **Next version:** `0.0.1-rc.0`, as declared in `package.json`.
 
-**Publication status:** not published. HOSTS is a library with no command and no dependency on another KAAL package (CHG12). Nothing is bundled. It supplies the Publisher identity that gate T needs and the file and path functions other packages call (CHG11).
+**Publication status:** not published. HOSTS is a library with no command and no dependency on another KAAL package (CHG12). Nothing is bundled. It supplies generic GitHub App identity (any declared App, the caller passes the declarations) and the file and path functions other packages call (CHG11).
 
 ## Delivered scope (on main)
 
@@ -19,8 +19,8 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 - Delivered in the collector: the GitHub App declaration and check (CHG2), `runCommand` (CHG4), host facts (CHG5, `observeHost`), authentication and tag creation (CHG3), the library surface without commands or SHARES (CHG12), and the ten file and path functions (CHG11, in review).
 - This record, README, LICENSE and AGENTS.md (CHG10).
 - Three-operating-system evidence (`verify OS` on Linux, Windows and macOS, with Observer reports) is outstanding and mandatory before promotion.
-- Finding for packaging: the compiled library does not carry `13-source/github-apps/`, so a caller passes `declarations` until PACKAGES ships that folder.
-- TC3 stays UNKNOWN until the Owner records the App id (a WIRE, separate go).
+- HOSTS ships no App declaration (CHG13): the Publisher's declaration, logo and rule are with Engineering (CHG18), and a caller passes `declarations`.
+- TC3 is GREEN: it judges the generic identity report of an example App, and an unrecorded App id is reported as `null`, not UNKNOWN. The Publisher App id belongs to Engineering (its Case TC36 and CHG18), not to HOSTS.
 
 ## Outstanding Changes
 
@@ -31,4 +31,4 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 ## Dependencies
 
 - Engineering: gate T (ruleset with one bypass actor, compared with the Publisher identity report), and CI evidence for the Cases, by Engineering's choice of wiring (need N1).
-- Owner: creating and installing the Publisher App and recording its App id (a WIRE, separate go).
+- Owner: creating and installing the Publisher App and recording its App id (a WIRE, separate go), tracked by Engineering, not HOSTS.

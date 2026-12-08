@@ -1,14 +1,6 @@
 ---
 id: CHG11
 guid: 8c2c806a-e1b7-4e7b-9fa2-224dd059f279
-# INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
-debt:
-  - guid: 5d42d9c7-a29c-4362-b7f7-e66f30d999a1
-    kind: planned
-    reason: GAP1 - HOSTS has no file-system and path functions; RED until the CHG11 DO
-  - guid: 757cb402-6dd6-4016-9069-7c0910c733bb
-    kind: planned
-    reason: TC42 (REQ10) - the ten functions do not exist yet; not GREEN until the CHG11 DO
 ---
 
 # PLAN - HOSTS provides the file-system and path work that packages need
