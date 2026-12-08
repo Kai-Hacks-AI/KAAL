@@ -46,3 +46,11 @@ test('GAP1: every identify job reports its decision for people and for agents', 
   }
   assert.ok(existsSync(new URL('kaal-hosts.yml', dir)), 'kaal-hosts.yml is read');
 });
+
+test('GAP1: every prepare and verify row reports its result for people and for agents', () => {
+  const w = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
+  assert.match(w, /result=/, 'the rows output their result as data');
+  for (const k of ['"outcome"', '"counts"', '"failed"', '"artifact"']) assert.ok(w.includes(k), 'the result carries ' + k);
+  for (const o of ['PASS', 'FAIL', 'UNKNOWN', 'ERROR']) assert.ok(w.includes(o), 'the outcome can say ' + o);
+  assert.ok((w.match(/GITHUB_STEP_SUMMARY/g) ?? []).length >= 5, 'every row writes a job summary');
+});
