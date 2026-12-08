@@ -8,6 +8,6 @@ targets: []
 
 **Current:** `package.json` lists `@kaihacksai/kaal-shares` in `bundleDependencies`, the interim decision of 2026-12-05.
 
-**Target:** SHARES is a normal dependency (Kai, 2026-12-07): `bundleDependencies` is gone. Blocked by CHG9 BLK3 (SHARES rc.0 on npmjs).
+**Target:** nothing is bundled (Kai, 2026-12-07): `bundleDependencies` is gone. While the dependency stays (until CHG12), it is a normal dependency, which needs SHARES rc.0 on npmjs (CHG9 BLK3). CHG12 removes the dependency itself.
 
 A declaration only: no status and no Case pointer. (It targets no requirement: it is a property of the package a release needs, stated by CHG9 BLK7.)
