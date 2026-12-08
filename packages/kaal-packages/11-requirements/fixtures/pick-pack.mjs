@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,18 +33,41 @@ export function install(archive, destination) {
   assert.equal(result.status, 0, result.stderr);
 }
 
+// A run makes the tool tarball once and says where it is and what its integrity is. A Case that is given
+// both reads that file and checks its bytes against the integrity; it never packs the tool again.
+export function preparedToolTarball(env = process.env) {
+  const path = env.KAAL_PACKAGES_TOOL_TARBALL;
+  if (!path) return undefined;
+  const integrity = env.KAAL_PACKAGES_TOOL_INTEGRITY;
+  const actual = `sha512-${createHash('sha512').update(readFileSync(path)).digest('base64')}`;
+  if (actual !== integrity) throw new Error(`The prepared tool tarball ${path} does not match its supplied integrity`);
+  return { path, integrity };
+}
+
 export function setup(context) {
   const work = mkdtempSync(join(tmpdir(), 'kaal-pick-pack-test-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
   const source = join(work, 'packaging-source');
-  cpSync(packageRoot, source, {
-    recursive: true,
-    filter: path => basename(path) !== 'node_modules',
-  });
-  const hydrated = npmRun(['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], source);
-  assert.equal(hydrated.status, 0, hydrated.stderr);
-  const [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], source));
-  const toolTarball = join(work, tool.filename);
+  const prepared = preparedToolTarball();
+  let tool;
+  let toolTarball;
+  if (prepared) {
+    // Only what the Cases read from the copy: the manifest and the installed dependencies, by reference.
+    mkdirSync(source);
+    cpSync(join(packageRoot, 'package.json'), join(source, 'package.json'));
+    symlinkSync(join(packageRoot, 'node_modules'), join(source, 'node_modules'), 'dir');
+    toolTarball = prepared.path;
+    tool = { filename: basename(prepared.path), integrity: prepared.integrity };
+  } else {
+    cpSync(packageRoot, source, {
+      recursive: true,
+      filter: path => basename(path) !== 'node_modules',
+    });
+    const hydrated = npmRun(['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], source);
+    assert.equal(hydrated.status, 0, hydrated.stderr);
+    [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], source));
+    toolTarball = join(work, tool.filename);
+  }
   const consumer = join(work, 'tool');
   install(toolTarball, consumer);
   const installed = join(consumer, 'node_modules', '@kaihacksai', 'kaal-packages');
