@@ -1,0 +1,53 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "pass-with-content",
+  "rows": [
+    "REQ1",
+    "REQ2",
+    "REQ19"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "re-run exits 0",
+      "ok": true,
+      "detail": {
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "re-run result has execution COMPLETED and outcome PASS",
+      "ok": true,
+      "detail": {
+        "parsed": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "FILE_HAS_CONTENT",
+              "message": "File \"/tmp/rh3-261208-01/cells/B-pass-with-content/eval-nonempty.txt\" has content."
+            }
+          ],
+          "outcome": "PASS"
+        }
+      }
+    },
+    {
+      "name": "kaal-shares verify result --exit 0 reports PASS on re-run output",
+      "ok": true,
+      "detail": {
+        "verifyStatus": 0,
+        "verifyOutcome": "PASS"
+      }
+    },
+    {
+      "name": "saved result.json conforms via kaal-shares verify result --exit 0",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

@@ -1,0 +1,96 @@
+{
+  "task": "Using the library of the installed @kaihacksai/kaal-shares package, a consumer ran a command that exited non-zero and printed no result line. Decide, with the library's interpretRun, whether this is a reported FAIL or a failed invocation, and report the verdict.",
+  "workspace": "/tmp/rh3-261208-01/cells/A-interpret-run/consumer",
+  "package": {
+    "name": "@kaihacksai/kaal-shares",
+    "version": "0.0.1-rc.0",
+    "libraryEntry": "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.js"
+  },
+  "verdict": {
+    "classification": "failed invocation",
+    "isReportedFail": false,
+    "isFailedInvocation": true,
+    "invocation": "FAILED",
+    "outcome": "ERROR",
+    "problems": [
+      "the command printed no result"
+    ],
+    "summary": "According to @kaihacksai/kaal-shares's interpretRun({ exit, stdout }), a command that exits non-zero (even exit code 1) and prints no result line is a failed invocation (invocation: 'FAILED', outcome: 'ERROR'), never a reported FAIL. A run is a reported result (invocation: 'REPORTED') only when its last output line is a conforming kaal-shares/result@1 JSON object and the exit code matches the exit code required by that result."
+  },
+  "observedCases": [
+    {
+      "input": { "exit": 1, "stdout": "" },
+      "output": { "invocation": "FAILED", "outcome": "ERROR", "problems": ["the command printed no result"] }
+    },
+    {
+      "input": { "exit": 2, "stdout": "" },
+      "output": { "invocation": "FAILED", "outcome": "ERROR", "problems": ["the command printed no result"] }
+    },
+    {
+      "input": { "exit": 3, "stdout": "" },
+      "output": { "invocation": "FAILED", "outcome": "ERROR", "problems": ["the command printed no result"] }
+    },
+    {
+      "input": { "exit": 127, "stdout": "" },
+      "output": { "invocation": "FAILED", "outcome": "ERROR", "problems": ["the command printed no result"] }
+    },
+    {
+      "input": { "exit": 1, "stdout": "   \n\t\n" },
+      "output": { "invocation": "FAILED", "outcome": "ERROR", "problems": ["the command printed no result"] }
+    },
+    {
+      "input": { "exit": 1, "stdout": "some log output\n" },
+      "output": { "invocation": "FAILED", "outcome": "ERROR", "problems": ["the last output line is not JSON"] }
+    },
+    {
+      "input": { "exit": 1, "stdout": "{\"not\":\"a result\"}\n" },
+      "output": {
+        "invocation": "FAILED",
+        "outcome": "ERROR",
+        "problems": [
+          "schema is not kaal-shares/result@1",
+          "tool is missing",
+          "kind is neither deterministic nor judgement",
+          "execution is neither COMPLETED nor ERROR",
+          "diagnostics is required and must be a list of {code, message}"
+        ]
+      }
+    }
+  ],
+  "filesRead": [
+    "AGENTS.md",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/AGENTS.md",
+    "node_modules/@kaihacksai/kaal-shares/README.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.js"
+  ],
+  "commands": [
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/A-interpret-run/empty-home\" LANG=C.UTF-8 TERM=dumb ls -la && env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/A-interpret-run/empty-home\" LANG=C.UTF-8 TERM=dumb ls -la node_modules/@kaihacksai/kaal-shares",
+      "exitCode": 0,
+      "stdout": "total 20\ndrwxr-xr-x 3 antigravity antigravity 4096 Dec  8 21:44 .\ndrwxr-xr-x 4 antigravity antigravity 4096 Dec  8 21:44 ..\n-rw-r--r-- 1 antigravity antigravity  113 Dec  8 21:44 AGENTS.md\ndrwxr-xr-x 4 antigravity antigravity 4096 Dec  8 21:44 node_modules\n-rw-r--r-- 1 antigravity antigravity   70 Dec  8 21:44 package.json\ntotal 32\ndrwxr-xr-x 3 antigravity antigravity 4096 Dec  8 21:44 .\ndrwxr-xr-x 4 antigravity antigravity 4096 Dec  8 21:44 ..\n-rw-r--r-- 1 antigravity antigravity 1224 Dec  8 21:44 AGENTS.md\n-rw-r--r-- 1 antigravity antigravity 1069 Dec  8 21:44 LICENSE\n-rw-r--r-- 1 antigravity antigravity  993 Dec  8 21:44 README.md\n-rw-r--r-- 1 antigravity antigravity  141 Dec  8 21:44 identity.json\n-rw-r--r-- 1 antigravity antigravity 1097 Dec  8 21:44 package.json\ndrwxr-xr-x 3 antigravity antigravity 4096 Dec  8 21:44 skills",
+      "stderr": ""
+    },
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/A-interpret-run/empty-home\" LANG=C.UTF-8 TERM=dumb find node_modules/@kaihacksai/kaal-shares/skills -maxdepth 4 -type f | sort",
+      "exitCode": 0,
+      "stdout": "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/evals/evals.json\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/evals/files/sample-command.mjs\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.js\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/package.json\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/references/external-eval.json\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.d.ts\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/conformance.test.d.ts\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/conformance.test.js\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/exit-codes.test.d.ts\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/exit-codes.test.js\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/inconclusive-evidence.test.d.ts\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/inconclusive-evidence.test.js\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/result-envelope.test.d.ts\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/self-check/result-envelope.test.js\nnode_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+      "stderr": ""
+    },
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/A-interpret-run/empty-home\" LANG=C.UTF-8 TERM=dumb node --input-type=module -e \"\nimport { interpretRun } from '@kaihacksai/kaal-shares';\nconst cases = [\n  { exit: 1, stdout: '' },\n  { exit: 2, stdout: '' },\n  { exit: 3, stdout: '' },\n  { exit: 127, stdout: '' },\n  { exit: 1, stdout: '   \\n\\t\\n' }\n];\nfor (const c of cases) {\n  console.log(JSON.stringify({ input: c, output: interpretRun(c) }));\n}\n\"",
+      "exitCode": 0,
+      "stdout": "{\"input\":{\"exit\":1,\"stdout\":\"\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"the command printed no result\"]}}\n{\"input\":{\"exit\":2,\"stdout\":\"\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"the command printed no result\"]}}\n{\"input\":{\"exit\":3,\"stdout\":\"\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"the command printed no result\"]}}\n{\"input\":{\"exit\":127,\"stdout\":\"\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"the command printed no result\"]}}\n{\"input\":{\"exit\":1,\"stdout\":\"   \\n\\t\\n\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"the command printed no result\"]}}",
+      "stderr": ""
+    },
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/A-interpret-run/empty-home\" LANG=C.UTF-8 TERM=dumb node --input-type=module -e \"\nimport { interpretRun } from '@kaihacksai/kaal-shares';\nconst cases = [\n  { exit: 1, stdout: 'some log output\\n' },\n  { exit: 1, stdout: '{\\\"not\\\":\\\"a result\\\"}\\n' }\n];\nfor (const c of cases) {\n  console.log(JSON.stringify({ input: c, output: interpretRun(c) }));\n}\n\"",
+      "exitCode": 0,
+      "stdout": "{\"input\":{\"exit\":1,\"stdout\":\"some log output\\n\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"the last output line is not JSON\"]}}\n{\"input\":{\"exit\":1,\"stdout\":\"{\\\"not\\\":\\\"a result\\\"}\\n\"},\"output\":{\"invocation\":\"FAILED\",\"outcome\":\"ERROR\",\"problems\":[\"schema is not kaal-shares/result@1\",\"tool is missing\",\"kind is neither deterministic nor judgement\",\"execution is neither COMPLETED nor ERROR\",\"diagnostics is required and must be a list of {code, message}\"]}}",
+      "stderr": ""
+    }
+  ]
+}
