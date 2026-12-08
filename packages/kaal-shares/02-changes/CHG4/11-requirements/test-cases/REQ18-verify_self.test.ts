@@ -25,7 +25,18 @@ test('REQ18: verify self tests SHARES from the Skill alone', () => {
   assert.ok(cases && Object.keys(cases).length > 0, 'detail reports the self-check Cases');
   assert.ok(Object.values(cases).every((o) => o === 'GREEN'), 'every Case is GREEN');
   assert.equal(r.result.detail?.schema, 'kaal-tests/observer@1', 'detail is Observer-shaped, following the kaal-tests contract');
-  assert.ok(Object.keys(cases).every((guid) => /^[0-9a-f-]{36}$/.test(guid)), 'Cases are keyed by the guid they verify');
+  // Cases are identified by their own guid, read from the front matter of the shipped Case files, never by the guid they verify.
+  const dir = join(alone, 'skills', 'kaal-shares', 'scripts', 'self-check');
+  const shipped = readdirSync(dir).filter((f) => /\.test\.js$/.test(f)).map((f) => {
+    const head = readFileSync(join(dir, f), 'utf8').match(/\/\*---([\s\S]*?)---\*\//)?.[1] ?? '';
+    return { file: f, guid: head.match(/^guid:\s*(\S+)/m)?.[1], verifies: (head.match(/^verifies:\s*\[([^\]]*)\]/m)?.[1] ?? '').split(',').map((v) => v.trim()).filter(Boolean) };
+  });
+  assert.ok(shipped.length > 0 && shipped.every((c) => c.guid), 'the shipped self-check Cases each declare their own guid');
+  assert.deepEqual(Object.keys(cases).sort(), shipped.map((c) => c.guid).sort(), 'detail.cases holds exactly the shipped Cases, by their own guids');
+  assert.deepEqual(Object.keys(r.result.detail?.execution ?? {}).sort(), shipped.map((c) => c.guid).sort(), 'detail.execution is keyed the same way');
+  const verified = new Set(shipped.flatMap((c) => c.verifies));
+  assert.ok(Object.keys(cases).every((guid) => !verified.has(guid)), 'no Case is identified by the guid of a requirement it verifies');
+  for (const c of shipped) assert.deepEqual(r.result.detail?.verifies?.[c.guid], c.verifies, `detail.verifies names what ${c.file} verifies`);
   assert.ok(Object.keys(cases).every((guid) => r.result.detail?.execution?.[guid] === 'succeeded'), 'every Case executed');
   assert.equal(r.result.detail?.complete, true, 'the run is complete');
   assert.equal(run(alone, ['verify', 'self', 'extra']).status, 3, 'an argument is wrong usage');
