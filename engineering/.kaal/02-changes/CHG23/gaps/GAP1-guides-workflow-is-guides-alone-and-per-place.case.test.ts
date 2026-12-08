@@ -15,7 +15,11 @@ test('GAP1: GUIDES is verified with nothing but GUIDES', () => {
   assert.match(y, /name: verify guides$/m);
   assert.match(y, /npm run build/);
   assert.match(y, /npm test/);
-  assert.doesNotMatch(y, /kaal-shares|kaal-tests|kaal-packages|BASE_SHA/, 'no supplier is placed or observed');
+  assert.doesNotMatch(y, /kaal-shares|kaal-tests|BASE_SHA|observer/i, 'no supplier is placed or observed');
+  assert.match(y, /name: prepare guides$/m, 'the one GUIDES artifact is made once, as the gate');
+  assert.match(y, /kaal-guides verify self/, 'the installed self test runs from the prepared tarball');
+  assert.match(y, /needs: \[?[^\n]*prepare-guides/, 'everything after prepare waits for it');
+  assert.doesNotMatch(y, /if: always\(\)/, 'a failed prepare stops the rows');
 });
 
 test('GAP1: each place has its identify job and its dynamic matrix, with no Skill names written', () => {
