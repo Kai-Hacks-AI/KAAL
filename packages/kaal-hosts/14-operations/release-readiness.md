@@ -8,7 +8,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 
 **Next version:** `0.0.1-rc.0`, as declared in `package.json`.
 
-**Publication status:** `0.0.1-rc.0` is published on npmjs (manual first publication by the Owner, 2026-12-08), confirmed below. HOSTS is a library with no command and no dependency on another KAAL package (CHG12). Nothing is bundled. It supplies generic GitHub App identity (any declared App, the caller passes the declarations) and the file and path functions other packages call (CHG11).
+**Publication status:** `0.0.1-rc.0` is published on npmjs (manual first publication by the Owner, 2026-12-08), confirmed below. HOSTS is a library with one command, `kaal-hosts verify self` (REQ13), and no dependency on another KAAL package (CHG12, CHG16). Nothing is bundled. It supplies generic GitHub App identity (any declared App, the caller passes the declarations) and the file and path functions other packages call (CHG11).
 
 ## Delivered scope (on main)
 
@@ -42,8 +42,9 @@ Manual first publication by the Owner, from the runbook `rc0-release-runbook-202
 - Clean install from the registry (Linux, Node 24.23.0, npm 10.9.9): `kaal-hosts verify self` PASS (61 passed, 0 failed, 0 did not run), `--abstraction os` PASS (26/0/0), `--abstraction github` PASS (26/0/0).
 - Evaluation: RH1 run 261208-01 (no release-blocking finding), ACT `.kaal/changes/hosts/26/12/08/04/act.md`.
 
-### Confirm discrepancies (Owner's disposition, 2026-12-08)
+### Confirm discrepancies (kept explicit; no registry change made or authorized)
 
-- `dist-tags` show `latest` and `next` both on `0.0.1-rc.0`. The runbook asked for `next` only; npm also set `latest` on this first version. **Accepted by the Owner** ("latest is fine"). Note for the publishing workflow of rc.1 and later: set the dist-tag explicitly and check it after a publish.
-- The registry holds a version `0.0.0-stage` (created 18:38:38Z, before the publish), not in `dist-tags`. **Accepted by the Owner** as a transitional artifact of the first publication on npmjs. It is a placeholder, not an artifact of this release.
-- The Owner's authorization line (`authorization.txt`) was not shown to the HOSTS thread. Not claimed here.
+1. **`latest` on the release candidate.** `dist-tags` show `latest` and `next` both on `0.0.1-rc.0`. The runbook asked for `next` only. The Owner said `latest` is fine (2026-12-08). It stays recorded as a discrepancy against the runbook. The publishing workflow of rc.1 and later sets the dist-tag explicitly and checks it after a publish.
+2. **An unexplained version `0.0.0-stage`.** The registry lists it (created 18:38:38Z, before the publish, not in `dist-tags`). Its origin is not established: the Owner's stated assumption is that it is transitional on a first publication on npmjs, and that is an assumption, not an observed fact. It stays recorded as an unexplained discrepancy.
+3. **Owner authorization: evidence missing.** The runbook has the Owner record an authorization line for this exact tarball integrity before the tag. No such record has been shown to the HOSTS thread and there is no durable reference to it in the repository. It is recorded here as missing evidence, not as given. The tag and the publish exist, and the registry integrity matches the pinned value; none of that stands in for the authorization record.
+4. No registry change was made or authorized (no tag change, no unpublish, no deprecate).
