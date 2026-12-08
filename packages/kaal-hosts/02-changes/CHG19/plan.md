@@ -39,6 +39,10 @@ RH1 (the independent evaluation of rc.0) found, as finding F4, that the installe
 - Removes the pointer to `14-operations/release-readiness.md` from AGENTS.md, which stays inside what the tarball ships. The readiness record stays in the repository.
 - Adds REQ14 (guid `7858cfb1-3fe5-41fc-89d5-0d56f5a264e6`, the target the four gaps name) and a requirement Case that packs HOSTS, installs the tarball into an empty folder with only `typescript` and `@types/node`, and type-checks a small consumer that imports the public library and uses its results, with no `declare module` shim. It runs on Linux, Windows and macOS with the rest of the Cases.
 
+## Standard check
+
+Checked on main before choosing a mechanism (Kai, 2026-12-08: follow what other packages already do). No package on main ships declarations or sets `types`: SHARES, PACKAGES, BOOTS and GUIDES publish compiled JavaScript only, and GUIDES keeps a hand-written `shares.d.ts` shim for SHARES, which is the deficiency this Change removes for HOSTS. Nothing fits, so this PLAN uses the ordinary npm and TypeScript mechanism and nothing of its own: `declaration` in the build and `types` in `exports`. Other packages can adopt it the same way; HOSTS invents no manifest key and no convention.
+
 ## Amendment 1 - GAP2 is proven against the shipped declarations (CPO review 2026-12-08)
 
 **Change:** TC63, the Case of GAP2.
