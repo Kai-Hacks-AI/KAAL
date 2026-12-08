@@ -1,0 +1,33 @@
+# PLAN - CHG26, every PACKAGES command follows the common command contract
+
+## Intent
+
+Step 4 of the PACKAGES sequence (Kai 12-08). Today only Ship and Confirm report through the SHARES result (`kaal-shares/result@1`, exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR). `help`, `--help` and `-h` are a usage error (exit 2, stderr), a wrong invocation exits 2 with no result, and Pick, Pack and `bind` print bare JSON. A caller cannot tell a misuse from a finding, and Pick and Pack cannot be composed like every other KAAL command. Kai also decided that a package declares itself a KAAL package in its own manifest and that PACKAGES lists the declared ones, so Engineering CI needs no edit when a package is added.
+
+This Change redoes, in TypeScript and in one place, what the CHG15 and CHG17 collectors held as `.mjs`. Those two are not promoted and their contents are not carried over as files: this PLAN restates the targets (REQ14 and REQ16 keep their ids and guids) and the DO writes them once, on the TypeScript source from CHG25.
+
+## Current and target
+
+| Gap | Current | Target |
+| --- | --- | --- |
+| [GAP1](gaps/GAP1-help-and-misuse.md) | Help is a usage error, a wrong invocation has no result. | `help`, `--help`, `-h` for the command and for Pick, Pack, Ship, Confirm and `list` print plain help, exit 0, no result. A wrong invocation is a conforming ERROR result with the usage in its diagnostics and the exit code the SHARES library gives it. |
+| [GAP2](gaps/GAP2-whole-outcome-through-the-result.md) | Pick and Pack print their own bare JSON report. | Pick and Pack print one conforming result. Their existing report is kept unchanged in `detail.report`. Nothing is printed on stdout outside the result. What they judge does not change. |
+| [GAP3](gaps/GAP3-declare-and-list.md) | A package cannot declare itself, nothing lists the declared ones. | The manifest key `kaal` (an object) declares a KAAL package. `kaal-packages list <dir>` reports the declared packages directly under `<dir>` as a conforming result: malformed declaration FAIL, unreadable manifest UNKNOWN, folder without a manifest skipped. Read only. |
+
+Change Cases: [TC60](gaps/GAP1-help-and-misuse.case.test.ts), [TC61](gaps/GAP2-whole-outcome-through-the-result.case.test.ts), [TC62](gaps/GAP3-declare-and-list.case.test.ts). They ask the SHARES library what conforms and restate none of it, test through the installed command, and die with the Change. REQ14 and REQ16 are requirements; the DO promotes an enduring Case for each.
+
+## Consumers of the bare Pick and Pack shape
+
+GAP2 changes what is on stdout, so the DO first lists every reader: the shared Case helper `output()` in `fixtures/pick-pack.mjs`, the Cases that read `handoff` and `tarball` from it, Ship and Confirm reading the Pack report, the receipts, `bind`, and the evidence script used for CHG22 to CHG24. Each is moved to `detail.report` in the same DO, and the DO ends with a Case that no command prints a report outside the result (TC61). Handoff and tarball files on disk do not change, so Pick and Pack digests for HOSTS, SHARES and GUIDES stay identical.
+
+## Needs and order
+
+| Block | Need | Owner |
+| --- | --- | --- |
+| [BLK1](blocks/BLK1-typescript-and-npmjs.md) | The code is TypeScript (CHG25 DO done) and PACKAGES imports `@kaihacksai/kaal-shares` as a package on npmjs with its type declarations. | CHG25, SHARES |
+
+Kai (12-08): work that depends on a package not yet on npmjs is blocked. This PLAN may land; the DO waits until BLK1 is met.
+
+## Scope
+
+PLAN only. `bind` conforms like the rest (it is Confirm's, step 6 folds it in). Confirm reading the registry, `verify self`, Case labels and HOSTS work are other steps. No publication, WIRE, permission or ruleset change. PACKAGES stays private. CHG15 and CHG17 are not promoted.
