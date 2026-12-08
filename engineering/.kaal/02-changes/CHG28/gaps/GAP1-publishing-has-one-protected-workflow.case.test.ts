@@ -44,3 +44,8 @@ test('GAP1: the two inline npm calls are marked as a stopgap for the HOSTS and P
   assert.equal(calls, 2, 'only the stage and the registry read talk to npm');
   assert.equal(marked, 2, 'each of them carries the marker');
 });
+
+test('GAP1: the dist-tag comes from the consumer config, and a prerelease is never staged under latest', () => {
+  assert.match(y, /prereleaseDistTag/, 'the prerelease dist-tag is read from the publishing config');
+  assert.match(y, /-\S*.*latest|latest.*prerelease|prerelease.*latest/i, 'a prerelease version with the latest tag is refused');
+});
