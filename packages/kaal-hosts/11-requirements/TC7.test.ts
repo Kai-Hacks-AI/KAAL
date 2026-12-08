@@ -2,15 +2,22 @@
 id: TC7
 guid: 969f0534-2bc7-4c3e-9828-53d580792b59
 verifies: [7acd1da9-b3e2-4356-9cec-96f612f45f30]
+hosts:
+  abstraction: github
+target: [fake]
 ---*/
 // REQ4, through the public library only: HOSTS authenticates as the declared App before it uses any token.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fakeGitHub } from './fixtures-tag/fake-github.ts';
+import { scenario, unknownBecause } from './fixtures-tag/target.ts';
 import { codes, createTag, pem } from './fixtures-tag/run.ts';
 
-test('TC7 verifies REQ4: the token is narrowed to one repository and the one permission, and is what creates the tag', async () => {
-  const gh = await fakeGitHub({ appId: 4242 });
+// The run chooses the target. A Case that supports only the fake is UNKNOWN against anything else, and when the run chose nothing.
+const target = process.env.HOSTS_TARGET_GITHUB;
+const skip = unknownBecause(['fake'], target);
+
+test('TC7 verifies REQ4: the token is narrowed to one repository and the one permission, and is what creates the tag', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242 });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'PASS');
@@ -21,8 +28,8 @@ test('TC7 verifies REQ4: the token is narrowed to one repository and the one per
   } finally { await gh.close(); }
 });
 
-test('TC7 verifies REQ4: an App that GitHub reports with another id than the declaration is refused before any token', async () => {
-  const gh = await fakeGitHub({ appId: 4242, reportedAppId: 9999 });
+test('TC7 verifies REQ4: an App that GitHub reports with another id than the declaration is refused before any token', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242, reportedAppId: 9999 });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'FAIL');
@@ -31,8 +38,8 @@ test('TC7 verifies REQ4: an App that GitHub reports with another id than the dec
   } finally { await gh.close(); }
 });
 
-test('TC7 verifies REQ4: an installation wider than the declared ability is refused', async () => {
-  const gh = await fakeGitHub({ appId: 4242, installationPermissions: { contents: 'write', administration: 'write', metadata: 'read' } });
+test('TC7 verifies REQ4: an installation wider than the declared ability is refused', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242, installationPermissions: { contents: 'write', administration: 'write', metadata: 'read' } });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'FAIL');
@@ -41,8 +48,8 @@ test('TC7 verifies REQ4: an installation wider than the declared ability is refu
   } finally { await gh.close(); }
 });
 
-test('TC7 verifies REQ4: no key is UNKNOWN, nothing is sent and the key never appears in output', async () => {
-  const gh = await fakeGitHub({ appId: 4242 });
+test('TC7 verifies REQ4: no key is UNKNOWN, nothing is sent and the key never appears in output', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242 });
   try {
     const r = await createTag(gh.origin, { key: null });
     assert.equal(r.outcome, 'UNKNOWN');
@@ -52,8 +59,8 @@ test('TC7 verifies REQ4: no key is UNKNOWN, nothing is sent and the key never ap
   } finally { await gh.close(); }
 });
 
-test('TC7 verifies REQ4: the production key is never sent to a test origin', async () => {
-  const gh = await fakeGitHub({ appId: 4242 });
+test('TC7 verifies REQ4: the production key is never sent to a test origin', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242 });
   try {
     const r = await createTag(gh.origin, { key: null, productionKey: pem });
     assert.equal(r.outcome, 'FAIL');
@@ -63,9 +70,9 @@ test('TC7 verifies REQ4: the production key is never sent to a test origin', asy
   } finally { await gh.close(); }
 });
 
-test('TC7 verifies REQ4: a redirect is refused and never followed, so no credential leaves for another origin', async () => {
-  const elsewhere = await fakeGitHub({ appId: 4242 });
-  const gh = await fakeGitHub({ appId: 4242, redirectTo: elsewhere.origin });
+test('TC7 verifies REQ4: a redirect is refused and never followed, so no credential leaves for another origin', { skip }, async () => {
+  const elsewhere = await scenario(target, { appId: 4242 });
+  const gh = await scenario(target, { appId: 4242, redirectTo: elsewhere.origin });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'FAIL');
@@ -74,7 +81,7 @@ test('TC7 verifies REQ4: a redirect is refused and never followed, so no credent
   } finally { await gh.close(); await elsewhere.close(); }
 });
 
-test('TC7 verifies REQ4: an origin that is not GitHub or loopback is refused before anything is signed', async () => {
+test('TC7 verifies REQ4: an origin that is not GitHub or loopback is refused before anything is signed', { skip }, async () => {
   const r = await createTag('https://evil.example');
   assert.equal(r.outcome, 'FAIL');
   assert.ok(codes(r).includes('api-origin-untrusted'));
@@ -93,8 +100,8 @@ for (const [why, respond, status, code] of [
   ['GitHub refuses the installation token', { 'POST /app/installations/7/access_tokens': { status: 403 } }, 'FAIL', 'token-refused'],
   ['GitHub fails when issuing the installation token', { 'POST /app/installations/7/access_tokens': { status: 502 } }, 'UNKNOWN', 'github-unavailable'],
 ] as const) {
-  test(`TC7 verifies REQ4: ${why} is ${status === 'FAIL' ? 'a finding' : 'UNKNOWN'}, with nothing written`, async () => {
-    const gh = await fakeGitHub({ appId: 4242, respond });
+  test(`TC7 verifies REQ4: ${why} is ${status === 'FAIL' ? 'a finding' : 'UNKNOWN'}, with nothing written`, { skip }, async () => {
+    const gh = await scenario(target, { appId: 4242, respond });
     try {
       const r = await createTag(gh.origin);
       assert.equal(r.outcome, status);
@@ -106,8 +113,8 @@ for (const [why, respond, status, code] of [
   });
 }
 
-test('TC7 verifies REQ4: a GitHub that cannot be reached is an execution error, never a finding', async () => {
-  const gh = await fakeGitHub({ appId: 4242 });
+test('TC7 verifies REQ4: a GitHub that cannot be reached is an execution error, never a finding', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242 });
   const origin = gh.origin;
   await gh.close();
   const r = await createTag(origin);

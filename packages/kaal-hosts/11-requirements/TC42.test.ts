@@ -2,6 +2,9 @@
 id: TC42
 guid: 757cb402-6dd6-4016-9069-7c0910c733bb
 verifies: [36bc0733-c9cd-4666-8c75-a70ea86e5377]
+hosts:
+  abstraction: os
+target: [real]
 ---*/
 // REQ10, through the public library only. The Case is OS agnostic: it decides nothing by platform and makes links as directory links (junction on Windows, which needs no privilege).
 import assert from 'node:assert/strict';
