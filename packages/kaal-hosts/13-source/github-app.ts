@@ -1,7 +1,7 @@
 // Authenticate as a declared GitHub App and create a release tag (HOSTS CHG3, REQ4 and REQ5).
 // The key comes from the environment only, the token lives in memory only, and neither is ever printed. Erasable TypeScript syntax, Node 24 or later.
 import { createSign } from 'node:crypto';
-import { read, problems, type Declaration } from './declarations.ts';
+import { read, problems, requireDeclarations, type Declaration } from './declarations.ts';
 import type { Done, Outcome } from './result.ts';
 
 export type { Diagnostic, Done, Outcome } from './result.ts';
@@ -65,6 +65,7 @@ async function call(origin: string, path: string, auth: string, init: { method?:
 export type CreateTagInput = { app: string; tag: string; sha: string; repo: string; pattern: string; declarations: string; api?: string; env?: Record<string, string | undefined> };
 
 export async function createReleaseTag(input: CreateTagInput): Promise<Done> {
+  requireDeclarations(input.declarations);
   const env = input.env ?? process.env;
   // 1. What is asked: the App, its ability and the consumer's pattern. Nothing is sent before these hold.
   let declared: Declaration | undefined;

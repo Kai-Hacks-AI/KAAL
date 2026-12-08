@@ -48,3 +48,7 @@ DO needs no App. The App id exists only after Kai creates the Publisher App, and
 ## Scope
 
 PLAN only: no DO, no App, no installation, no ruleset, no tag. Not in this Change, each its own later Change: the increments 2 to 4 above. Ids follow Core's assignment at DO.
+
+## Withdrawn by CHG13
+
+HOSTS knows no Publisher (Kai, 2026-12-08). The Publisher change Case TC5 (GAP2) and its GAP2 declaration moved to the consumer of the Publisher (Engineering CHG18) with the Publisher's declaration and logo, and is no longer a HOSTS Case.

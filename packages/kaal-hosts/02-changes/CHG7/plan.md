@@ -32,3 +32,7 @@ TC17 skipped (UNKNOWN) when its own trial could not be carried out, for example 
 ## Verification
 
 TC3 (amended) verifies REQ3 through the public command and is RED today (the command is UNKNOWN). Change Case TC21 beside GAP1 tests the delta, RED today.
+
+## Withdrawn by CHG13
+
+HOSTS knows no Publisher (Kai, 2026-12-08). The Publisher change Case TC21 (GAP1) and its GAP1 declaration moved to the consumer of the Publisher (Engineering CHG18) with the Publisher's declaration and logo, and is no longer a HOSTS Case.

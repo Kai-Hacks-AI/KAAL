@@ -1,17 +1,6 @@
 ---
 id: CHG13
 guid: fef9836c-6644-4f05-a429-7bff2b41f750
-# INTERIM marker (Kai, 2026-12-07: a stopgap, not a standard): non-GREEN Cases this PLAN declares as debt.
-debt:
-  - guid: 2679487a-6535-4b60-b829-e72a099e6551
-    kind: planned
-    reason: GAP1 - HOSTS still carries a Publisher declaration, logo and rule; RED until the CHG13 DO
-  - guid: 7d0698d4-bf80-4456-b6c5-2b15b57d95e1
-    kind: planned
-    reason: GAP2 - the identity function is still named for the Publisher; RED until the CHG13 DO
-  - guid: 4e13bd2a-f72c-4e01-9bf3-619317a845a7
-    kind: planned
-    reason: GAP3 - declarations are still optional and default to a folder HOSTS ships; RED until the CHG13 DO
 ---
 
 # PLAN - HOSTS knows no Publisher
