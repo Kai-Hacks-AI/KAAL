@@ -111,7 +111,7 @@ test('TC80 verifies REQ15: fetch refuses a tarball address on another origin, an
   } finally { rmSync(dir, { recursive: true, force: true }); await reg.close(); }
 });
 
-test('TC80 verifies REQ15: pack runs offline, ignores lifecycle scripts, and returns the file name and the integrity of the file', { skip }, async () => {
+test('TC80 verifies REQ15: pack runs offline, ignores lifecycle scripts, and returns the file name and the integrity of the file', { skip }, async (t) => {
   const dir = work();
   try {
     const folder = join(dir, 'p');
@@ -122,7 +122,7 @@ test('TC80 verifies REQ15: pack runs offline, ignores lifecycle scripts, and ret
     writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'offline-pack', version: '1.2.3', scripts }));
     writeFileSync(join(folder, 'index.js'), 'module.exports = 1;\n');
     const r = await npmPack({ folder, destination: out, env: { npm_config_registry: 'http://127.0.0.1:1', npm_config_fetch_retries: '0' } });
-    if (r.outcome === 'UNKNOWN' && codes(r).includes('npm-not-found')) return; // npm cannot be located on this machine: UNKNOWN, not a pass
+    if (r.outcome === 'UNKNOWN' && codes(r).includes('npm-not-found')) return t.skip('UNKNOWN: npm cannot be located on this machine, so no pack was exercised'); // recorded as skipped, never as a pass
     assert.equal(r.outcome, 'PASS', JSON.stringify(r));
     const d = r.detail as { fileName: string; file: string; integrity: string };
     assert.equal(d.fileName, 'offline-pack-1.2.3.tgz');
