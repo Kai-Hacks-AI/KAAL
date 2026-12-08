@@ -32,3 +32,17 @@ test('GAP1: verify hosts requires positive, complete evidence from the source te
   assert.match(hosts, /-lt 1/, 'at least one test must have run');
   assert.match(hosts, /-ne "\$n_tests"/, 'every test must have passed');
 });
+
+test('GAP1: every identify job reports its decision for people and for agents', () => {
+  for (const f of ['kaal-hosts.yml', 'kaal-guides.yml', 'kaal-shares.yml', 'kaal-engineering.yml']) {
+    const u = new URL(f, dir);
+    if (!existsSync(u)) continue; // A workflow not yet on main is checked when its DO lands; the Case never reads one that is absent.
+    const w = readFileSync(u, 'utf8');
+    assert.match(w, /decision=/, f + ': the identify job outputs its decision as data');
+    assert.match(w, /"changed"/, f + ': the decision says whether the package changed');
+    assert.match(w, /"files"/, f + ': the decision lists the matched files');
+    assert.match(w, /"rows"/, f + ': the decision lists each row with whether it runs and why');
+    assert.match(w, /GITHUB_STEP_SUMMARY/, f + ': a job summary shows the decision to a person');
+  }
+  assert.ok(existsSync(new URL('kaal-hosts.yml', dir)), 'kaal-hosts.yml is read');
+});
