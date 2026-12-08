@@ -130,6 +130,15 @@ Block Cases run no other Case and import nothing from TESTS, PACKAGES or SHARES.
 **Need (not a solution):** Engineering's workflow runs `test:source` in the strict `verify hosts` row and `test:changes` in a `verify hosts changes` row that is not required (CHG26 amendment 3, then a WIRE with Kai's go). HOSTS names no row.
 **Case:** TC58 changes (RED first in the DO): it pins the two script names and that `test` stays plain; that `test:source` leaves out exactly the files under `gaps` and `blocks` and says so; that `test:changes` runs exactly those; that the two together cover every test file once (a fixture package); that a plain skip in `test:source` still counts; and that a failing Case under `blocks` fails `test:changes` and not `test:source`. The Case-name assertions of Amendment 4 go.
 
+## Amendment 6 - the Cases of the Changes split in two: gaps and release blocks
+
+**Change:** the scripts of Amendment 5. Kai (2026-12-08) refined the split; Engineering's CHG26 amendment 4 (#4431) runs the three scripts in three rows.
+**From:** Amendment 5 has `test:changes` run the files under `gaps` and `blocks` together, so a planned-RED gap Case and a release block that is UNKNOWN share one row and one report.
+**To:** three scripts, all in this Change (`02-changes/CHG9/blocks/`) and not shipped: `test:source` is unchanged (every test file except those under `gaps` or `blocks`); `test:changes` runs only the files under a `gaps` folder (the gap Cases); and `test:releases` runs only the files under a `blocks` folder (the release blocks). All three pass runner arguments on (for example `--test-reporter=junit`, whose report names each Case with its file path), exit with the runner's status, exit 2 when discovery is incomplete (and `test:source` also when it has nothing to run), and say how many files they ran. Every test file the runner discovers is in exactly one of the three; together they run what plain `node --test` runs. A package with no gap, or no release block, says so and exits 0. Folder names are the bridge: later layouts (`03-changes/CHGnn`, `02-releases/<semver>`) change only the folder test, in one place.
+**Because:** a gap Case that is RED by plan and a release block that is UNKNOWN by design are different evidence, read by different people at different times, and each should show in its own row. The split still names no Case, hides nothing and leaves nothing outside the three. A bridge, until PLANS defines changes and releases.
+**Need (not a solution):** Engineering's rows `planned hosts changes` and `planned hosts releases`, both non-required (CHG26 amendment 4, then a WIRE with Kai's go). HOSTS names no row.
+**Case:** TC58 changes (RED first in the DO): `test:changes` runs only the gap files and `test:releases` only the block files; the three together run exactly what plain discovery runs, each test once; a RED gap Case fails only `test:changes`, and a failing or skipped release block shows only in `test:releases`; and runner arguments reach each.
+
 ## Scope
 
 PLAN only. Not here: CHG8 (the parked Publisher), any WIRE, tag, ruleset or publication. The Owner's go for the first publication stays his own.
