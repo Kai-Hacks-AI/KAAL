@@ -24,12 +24,33 @@ export const definition = (patch: Json = {}): Json => ({
   },
 });
 
-export const runJson = (patch: Json = {}): string => JSON.stringify({ complete: true, definition: { guid: GUID }, digests: { content: 'MATCH', tarball: 'MATCH' }, ...patch });
+export const ASSERTIONS = ['The script prints PASS and the counts.', 'The script creates its own fixtures.'];
+export const DIGESTS = { content: 'sha256:aaa', tarball: 'sha256:bbb' };
+
+// The run record: the digests it observed are values, compared with the pinned ones, never a self-declared MATCH.
+export const runJson = (patch: Json = {}): string => JSON.stringify({ complete: true, definition: { guid: GUID }, digests: DIGESTS, ...patch });
+
+// A cell's grading in the agentskills.io shape; `passed` says which assertions passed. The summary reconciles with the results.
+export const gradingJson = (passed: boolean[] = [true, true], patch: Json = {}): string => {
+  const count = passed.filter(Boolean).length;
+  return JSON.stringify({
+    assertion_results: passed.map((ok, index) => ({ text: ASSERTIONS[index], passed: ok, evidence: ok ? 'observed' : 'the agent did not do it' })),
+    summary: { passed: count, failed: passed.length - count, total: passed.length, pass_rate: count / passed.length },
+    ...patch,
+  });
+};
+export const timingJson = (): string => JSON.stringify({ duration_ms: 1200, total_tokens: 3400 });
+export const benchmarkJson = (passed = 2, failed = 0): string => JSON.stringify({ arms: { A: { passed, failed, total: passed + failed }, B: { passed, failed, total: passed + failed } } });
+
+export const RUN = 'runs/261208-01';
+export const complete = (): Files => ({
+  [`${RUN}/run.json`]: runJson(), [`${RUN}/benchmark.json`]: benchmarkJson(),
+  ...Object.fromEntries(['A', 'B'].flatMap((arm) => [[`${RUN}/${arm}/1/grading.json`, gradingJson()], [`${RUN}/${arm}/1/timing.json`, timingJson()]])),
+});
 
 // A conforming folder; `files` adds, replaces or (null) removes entries. Returns the folder.
 export function evalFolder(files: Files = {}, withRun = false): string {
-  const base: Files = { 'RH1.md': marker(), 'evals.json': JSON.stringify(definition()), 'pilot/1/run.mjs': '// reference\n' };
-  if (withRun) Object.assign(base, { 'runs/261208-01/run.json': runJson(), 'runs/261208-01/benchmark.json': '{}', 'runs/261208-01/A/1/grading.json': '{}', 'runs/261208-01/A/1/timing.json': '{}' });
+  const base: Files = { 'RH1.md': marker(), 'evals.json': JSON.stringify(definition()), 'pilot/1/run.mjs': '// reference\n', ...(withRun ? complete() : {}) };
   const dir = join(mkdtempSync(join(tmpdir(), 'guides-eval-')), 'RH1');
   for (const [path, body] of Object.entries({ ...base, ...files })) {
     if (body === null) continue;
