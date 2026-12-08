@@ -2,6 +2,9 @@
 id: TC17
 guid: d83d77d8-fb20-45a6-8921-2b280d434bb3
 verifies: [14da22ee-0498-4785-a706-072c81357ad1]
+hosts:
+  abstraction: os
+target: [real]
 ---*/
 // REQ8, through the public library function `observeHost` only. The same Case runs on every OS and decides nothing by platform: it checks the shape of what HOSTS reports, not which facts hold where.
 import assert from 'node:assert/strict';
