@@ -16,8 +16,9 @@ Promoting, 12-08: `identify hosts change` compares the base tip with the pull re
 ## To
 
 1. The identify job lists the files the pull request changed since it left the base: `git diff --name-only "$BASE_SHA"..."$HEAD_SHA"` (three-dot, from the merge base). The checkout already has the full history. Everything else of the decision (the files, the Changes carried, the rows and the summary) stays as it is.
-2. TC48 asserts it by running the identify block on a synthetic repository in which the base has moved ahead with a HOSTS file the head does not have: a pull request that touches nothing of HOSTS is "no HOSTS change", one that does touch HOSTS lists exactly its own files.
-3. The installing WIRE is the Owner's own go on the exact pull request. This is a machine change, so it travels alone in its own pull request; nothing in `.github` is changed by this Change.
+2. **The workflow also runs in the merge queue** (Kai's go 12-08 to require `prepare hosts`, which makes this necessary): main's ruleset has a merge queue and required checks, and a required check that the queue's \`merge_group\` run never reports leaves every entry waiting. \`kaal-hosts.yml\` therefore also triggers on \`merge_group\` (\`types: [checks_requested]\`, as \`codeql.yml\` does), and the base and head of the identify job and of every row are taken from the pull request or, in the queue, from the merge group (\`github.event.merge_group.base_sha\` and \`head_sha\`), by one workflow-level value each, so that no row names a pull request field. The identify job in the queue decides from the same three-dot diff, so a merge group that carries no HOSTS change skips every row as a pull request does.
+3. TC48 asserts items 1 and 2: it runs the identify block on a synthetic repository in which the base has moved ahead with a HOSTS file the head does not have (a pull request that touches nothing of HOSTS is "no HOSTS change", one that does lists exactly its own files), and it reads the workflow source for the merge_group trigger and for the absence of pull request fields in the rows.
+4. The installing WIRE is the Owner's own go on the exact pull request. This is a machine change, so it travels alone in its own pull request; nothing in `.github` is changed by this Change.
 
 ## Because
 

@@ -49,3 +49,11 @@ test('GAP1: a branch that is behind main is not a HOSTS change, and a real HOSTS
   assert.deepEqual(real.decision.files, ['packages/kaal-hosts/own.ts'], 'exactly its own file, not what main gained');
   assert.ok(fork.length > 0);
 });
+
+test('GAP1: the workflow also runs in the merge queue, with the base and head of the merge group', () => {
+  assert.match(hosts, /^ {2}merge_group:\n {4}types: \[checks_requested\]/m, 'the workflow triggers on merge_group, as the CodeQL workflow does');
+  assert.match(hosts, /github\.event\.merge_group\.base_sha/, 'the base of a merge group is read');
+  assert.match(hosts, /github\.event\.merge_group\.head_sha/, 'the head of a merge group is read');
+  const rows = hosts.slice(hosts.indexOf('jobs:'));
+  assert.doesNotMatch(rows, /github\.event\.pull_request\.(base|head)\.sha/, 'no row names a pull request field: the base and head are workflow-level values');
+});
