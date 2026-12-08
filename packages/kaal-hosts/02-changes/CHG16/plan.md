@@ -46,6 +46,13 @@ Kai (2026-12-08): HOSTS misses the self test that GUIDES has. SHARES' `verify se
 **To:** TC44 and the CHG12 GAP1 file are removed in the DO. A change Case dies with its Change, and this one's `bin` assertion is exactly what Amendment 1 narrows. Its other assertion, that no dependency field names a KAAL package, is TC45's, which stays and is not weakened.
 **Because:** Without it the DO leaves a Case that can only fail, or changes a Case without a PLAN naming it. TC54 is RED today and the only Case this removal waits for.
 
+## Amendment 3 - how the Cases ship through Pick and Pack
+
+**Change:** the build declaration and the shape of what ships; no Case changes.
+**From:** The DO "compiles the Cases and their fixtures into the shipped output", with `exports` unchanged and the build declared as one project, `tsconfig.json`, emitting `dist/`.
+**To:** PACKAGES Pick compiles that one declared project and nothing else, so the shipped Cases are the ones that touch the operating system (`hosts: abstraction: os`: TC14, TC17, TC42 and their `fixtures-run`), which is what a consumer needs to learn whether HOSTS works on their machine. The project compiles from the package root, so `dist/` holds `13-source/` and `11-requirements/`: `exports` and the bin point to `dist/13-source/...`, the public surface of the package is the same, and `files` names `dist/11-requirements/`. The GitHub Cases (TC2, TC3, TC6, TC7, TC8) and the repository Cases (T1, TC45, TC56, TC57) are not shipped: they need fixtures a compiler does not emit, a fake GitHub, or the repository. The Cases are emitted without type checking (`noCheck`), because they were never type checked and Pick builds with `--noEmitOnError`; the library keeps its type check in `tsconfig.check.json`, which `npm run build` runs first.
+**Because:** The coordinator and Kai: the rc.0 artifact is made by Pick and Pack, so the proof is a real Pick and Pack of HOSTS, the tarball installed, and `kaal-hosts verify self` run from it.
+
 ## Not here
 
 Any other command (HOSTS has exactly this one), the CI job that runs it (`verify hosts`, Engineering's workflow and the Owner's wiring), CHG15's declarations and CHG17's removal of destination, any WIRE, ruleset, tag or publication, and the release blocks of CHG9.
