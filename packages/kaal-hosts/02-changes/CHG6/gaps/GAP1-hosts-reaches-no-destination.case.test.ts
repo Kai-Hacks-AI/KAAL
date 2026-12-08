@@ -16,8 +16,8 @@ test('TC19 verifies GAP1: HOSTS reads what a destination holds and retrieves the
   const reg = await fakeRegistry({ packages: { [name]: { versions: { [version]: { integrity: integrityOf(bytes), tarball: bytes } }, tags: { next: version } } } });
   try {
     const r = await read(reg.origin);
-    assert.equal(r.result?.detail?.state, 'published', r.stdout || r.stderr);
+    assert.equal(r.detail?.state, 'published', r.text);
     const got = await retrieve(reg.origin, mkdtempSync(join(tmpdir(), 'hosts-gap-')));
-    assert.deepEqual(readFileSync(got.result.detail.path), bytes);
+    assert.deepEqual(readFileSync(got.detail.path), bytes);
   } finally { await reg.close(); }
 });

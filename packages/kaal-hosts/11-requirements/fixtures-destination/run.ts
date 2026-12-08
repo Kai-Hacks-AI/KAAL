@@ -1,26 +1,20 @@
-// Runs `kaal-hosts destination read|retrieve` against a fake registry, through the public command only.
-import { spawn } from 'node:child_process';
+// Calls the library functions `readDestination` and `retrieveDestination` against a fake registry, through the public library only.
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { readDestination, retrieveDestination, Unreachable } from '@kaihacksai/kaal-hosts';
 
-const command = fileURLToPath(new URL('../../13-source/kaal-hosts.ts', import.meta.url));
 export const name = '@kaihacksai/kaal-boots';
 export const version = '0.0.1-rc.0';
 export const bytes = Buffer.from('the exact tarball bytes');
 export const integrityOf = (b: Buffer) => `sha512-${createHash('sha512').update(b).digest('base64')}`;
 
-export type Run = { status: number | null; stdout: string; stderr: string; result: any };
+// The outcome of the call, with 'ERROR' for an execution error (the library threw `Unreachable`).
+export type Run = { outcome: 'PASS' | 'FAIL' | 'UNKNOWN' | 'ERROR'; diagnostics: { code: string; message: string }[]; detail?: any; text: string };
 
-export function hosts(argv: string[]): Promise<Run> {
-  return new Promise((ok) => {
-    const child = spawn(process.execPath, [command, ...argv]);
-    let stdout = '', stderr = '';
-    child.stdout.on('data', (c) => (stdout += c));
-    child.stderr.on('data', (c) => (stderr += c));
-    child.on('close', (status) => { let result: any; try { result = JSON.parse(stdout); } catch { /* help text or nothing */ } ok({ status, stdout, stderr, result }); });
-  });
+async function settle(call: () => Promise<{ outcome: 'PASS' | 'FAIL' | 'UNKNOWN'; diagnostics: { code: string; message: string }[]; detail?: unknown }>): Promise<Run> {
+  try { const done = await call(); return { ...done, text: JSON.stringify(done) }; }
+  catch (e) { if (!(e instanceof Unreachable)) throw e; return { outcome: 'ERROR', diagnostics: [], text: String(e.message) }; }
 }
 
-export const read = (origin: string, n = name, v = version) => hosts(['destination', 'read', 'npmjs', n, v, '--registry', origin]);
-export const retrieve = (origin: string, out: string, n = name, v = version) => hosts(['destination', 'retrieve', 'npmjs', n, v, '--registry', origin, '--out', out]);
-export const codes = (r: Run): string[] => (r.result?.diagnostics ?? []).map((d: { code: string }) => d.code);
+export const read = (origin: string, n = name, v = version) => settle(() => readDestination({ destination: 'npmjs', name: n, version: v, registry: origin }));
+export const retrieve = (origin: string, out: string, n = name, v = version) => settle(() => retrieveDestination({ destination: 'npmjs', name: n, version: v, registry: origin, out }));
+export const codes = (r: Run): string[] => r.diagnostics.map((d) => d.code);

@@ -5,13 +5,10 @@ verifies: [09840103-5ad0-42d6-b7ba-e196c7ca2987]
 ---*/
 // Change Case of CHG5: tests the delta only. It runs and reads no other Case.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { observeHost } from '@kaihacksai/kaal-hosts';
 
-const command = fileURLToPath(new URL('../../../13-source/kaal-hosts.ts', import.meta.url));
-
-test('TC18 verifies GAP1: HOSTS answers kaal-hosts host', () => {
-  const r = spawnSync(process.execPath, [command, 'host'], { encoding: 'utf8' });
-  assert.ok(JSON.parse(r.stdout.trim().split('\n').pop() ?? '').detail?.facts, r.stdout || r.stderr);
+test('TC18 verifies GAP1: HOSTS answers observeHost', async () => {
+  const r = await observeHost();
+  assert.ok((r.detail as { facts?: unknown } | undefined)?.facts, JSON.stringify(r));
 });
