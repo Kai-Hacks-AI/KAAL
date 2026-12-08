@@ -4,7 +4,7 @@
   "skill": {
     "name": "kaal-shares",
     "version": "0.0.1-rc.0",
-    "digest": "24339fc48b3562e37bbaca50ddaf17dd8818d868e292f7772fac326d92924de0"
+    "digest": "d74aef3557c9d04b6fac9dd1129e5f16798cae6f1b8e91518db457067be41aca"
   },
   "agent": {
     "model": "claude-sonnet-5-5",
@@ -13,6 +13,13 @@
   },
   "method": "Four fresh agents (Sonnet), one per eval, each given only the installed Skill (evals and references removed) and the eval prompt in a clean consumer workspace; assertions then checked by the recorder re-running each rewritten sample command and `kaal-shares verify result` (result on standard input), not by the agents' reports. Re-recorded for CHG4 on the Skill built by Pick from this source.",
   "history": [
+    {
+      "skill": {
+        "digest": "24339fc48b3562e37bbaca50ddaf17dd8818d868e292f7772fac326d92924de0"
+      },
+      "definitionDigest": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+      "observed": "Recorded for CHG4 on the Skill before the self-check report identified Cases by their own guids (four fresh agents, all four outcomes observed PASS). Superseded because the shipped command changed, so the Skill digest changed; the re-recording below ran the same four evals again on the final Skill."
+    },
     {
       "skill": {
         "digest": "a3f541b62daaad585c7e6bc5be7daa1b68ad4048a4cbc5a0d635cc66c28a1c55"
@@ -82,7 +89,7 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "empty-file",
+              "code": "file-empty",
               "message": "file is empty"
             }
           ],

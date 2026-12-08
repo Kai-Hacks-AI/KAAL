@@ -49,13 +49,14 @@ async function verifyResult(args: string[]): Promise<never> {
   return done('PASS');
 }
 
-// The self-check Cases each verify one requirement guid (the guid is also in the Case's own front matter). Their names are listed
-// here so that nothing reads the folder: a Case that is missing cannot be observed and leaves the run incomplete.
-const CASES: { guid: string; file: string }[] = [
-  { guid: '1d15b229-3917-447c-b202-b522618b2dcf', file: 'exit-codes.test.js' },
-  { guid: '173f5b22-273c-4287-8654-4fe94c1f111a', file: 'result-envelope.test.js' },
-  { guid: 'd5406ef9-1b57-4d30-8b10-2f63c85fa737', file: 'inconclusive-evidence.test.js' },
-  { guid: '35b84582-1272-4c62-a66e-80bfd5cb39c8', file: 'conformance.test.js' },
+// The self-check Cases: each is identified by its own guid (the `guid` of its front matter), as in a `kaal-tests/observer@1` report, and
+// names the requirement guid it verifies. Their file names are listed here so that nothing reads the folder: a Case that is missing
+// cannot be observed and leaves the run incomplete.
+const CASES: { guid: string; verifies: string; file: string }[] = [
+  { guid: '7c1a3e55-5f0b-4a53-9e0e-0f6e0b8d4a01', verifies: '1d15b229-3917-447c-b202-b522618b2dcf', file: 'exit-codes.test.js' },
+  { guid: '0a3f8b62-9d14-4c7e-8a11-6b5d2c9e7f02', verifies: '173f5b22-273c-4287-8654-4fe94c1f111a', file: 'result-envelope.test.js' },
+  { guid: '5e9d2c14-3b7a-4f68-b0c3-8a1e6d4f9b03', verifies: 'd5406ef9-1b57-4d30-8b10-2f63c85fa737', file: 'inconclusive-evidence.test.js' },
+  { guid: 'b4c7e813-6a2d-4d95-a7f0-1c8e3b5d2a04', verifies: '35b84582-1272-4c62-a66e-80bfd5cb39c8', file: 'conformance.test.js' },
 ];
 
 async function verifySelf(): Promise<never> {
@@ -80,14 +81,15 @@ async function verifySelf(): Promise<never> {
   for (const c of CASES) {
     const entry = seen.get(here(c.file))!;
     const observed = entry.broken === 0 && entry.passed + entry.red > 0;
-    execution[c.guid] = observed ? 'succeeded' : 'failed';
+    execution[c.guid] = observed ? 'succeeded' : entry.broken > 0 ? 'failed' : 'not-run';
     cases[c.guid] = !observed ? 'UNKNOWN' : entry.red > 0 ? 'RED' : 'GREEN';
   }
   const states = Object.values(cases);
   const complete = Object.values(execution).every((e) => e === 'succeeded');
+  const verifies = Object.fromEntries(CASES.map((c) => [c.guid, [c.verifies]]));
   const outcome = states.includes('RED') ? 'FAIL' : complete && states.every((s) => s === 'GREEN') ? 'PASS' : 'UNKNOWN';
   const diagnostics: Diagnostic[] = outcome === 'PASS' ? [] : [{ code: outcome === 'FAIL' ? 'CASE_RED' : 'CASE_NOT_OBSERVED', message: outcome === 'FAIL' ? 'a self-check Case is RED: SHARES established that it is not operational' : 'a self-check Case could not be observed, so it cannot be established that SHARES is operational' }];
-  const result = createResult({ tool: 'kaal-shares verify self', kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics, detail: { schema: 'kaal-tests/observer@1', cases, execution, complete } });
+  const result = createResult({ tool: 'kaal-shares verify self', kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics, detail: { schema: 'kaal-tests/observer@1', cases, execution, complete, verifies } });
   return emit(result, EXIT[outcome as keyof typeof EXIT]);
 }
 
