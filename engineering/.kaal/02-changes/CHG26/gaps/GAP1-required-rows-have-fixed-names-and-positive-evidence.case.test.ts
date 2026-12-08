@@ -82,6 +82,17 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
   rejects('an excluded Case that failed', run(good, '', '0', { has: 'true', erc: '1', list }), 'FAIL');
   rejects('exclusion evidence that cannot tell', run(good, '', '0', { has: 'true', erc: '2', list }), 'UNKNOWN');
   rejects('a missing test:excluded script', run(good, '', '0', { has: 'false', erc: '0', list: '[]' }), 'UNKNOWN');
+  // Each entry is validated, not only the array shape.
+  const good1 = { id: 'BLK4', title: 'BLK4: four', reason: 'release block', outcome: 'skipped' };
+  const withEntries = (entries, erc = '0') => run(good, '', '0', { has: 'true', erc, list: JSON.stringify(entries) });
+  assert.equal(withEntries([good1, { ...good1, id: 'BLK5', outcome: 'passed' }]).status, 0, 'valid entries (skipped, passed) are accepted');
+  rejects('an entry with no id', withEntries([{ ...good1, id: '' }]), 'UNKNOWN');
+  rejects('an entry with no title', withEntries([{ ...good1, title: '' }]), 'UNKNOWN');
+  rejects('an entry with no reason', withEntries([{ ...good1, reason: ' ' }]), 'UNKNOWN');
+  rejects('an entry with an unrecognized outcome', withEntries([{ ...good1, outcome: 'maybe' }]), 'UNKNOWN');
+  rejects('duplicate identities', withEntries([good1, { ...good1, title: 'another' }]), 'UNKNOWN');
+  rejects('an entry that is not an object', withEntries(['BLK4']), 'UNKNOWN');
+  rejects('a failed excluded Case even with exit 0', withEntries([{ ...good1, outcome: 'failed' }]), 'FAIL');
   rejects('exclusion evidence that is not a list', run(good, '', '0', { has: 'true', erc: '0', list: { not: 'a list' } }), 'UNKNOWN');
 });
 

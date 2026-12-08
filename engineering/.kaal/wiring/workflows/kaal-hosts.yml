@@ -154,6 +154,10 @@ jobs:
             elif [ "$erc" -eq 1 ]; then outcome=FAIL; reason="an excluded Case failed (test:excluded exited 1): a failing release block cannot hide behind the exclusion"
             elif [ "$erc" -ne 0 ]; then outcome=UNKNOWN; reason="test:excluded could not tell (exit $erc)"
             elif ! echo "$excluded" | jq -e 'type == "array"' > /dev/null 2>&1; then outcome=UNKNOWN; reason="test:excluded did not print a list"
+            elif ! echo "$excluded" | jq -e 'all(.[]; type == "object" and ([.id, .title, .reason] | all(type == "string" and (gsub("\\s"; "") | length > 0))) and (.outcome | IN("skipped", "passed", "failed"))) and (([.[].id] | unique | length) == length)' > /dev/null 2>&1; then
+              outcome=UNKNOWN; reason="test:excluded printed a malformed entry (each needs a non-empty id, title and reason, a recognized outcome, and no identity may repeat)"
+            elif echo "$excluded" | jq -e 'any(.[]; .outcome == "failed")' > /dev/null 2>&1; then
+              outcome=FAIL; reason="an excluded Case is reported failed (a failed Case cannot pass even when test:excluded exits 0)"
             fi
           fi
           if echo "$excluded" | jq -e 'type == "array"' > /dev/null 2>&1; then exlist="$excluded"; else exlist="[]"; fi
