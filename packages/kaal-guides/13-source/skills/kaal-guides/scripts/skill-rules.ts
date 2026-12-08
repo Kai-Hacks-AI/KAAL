@@ -1,10 +1,11 @@
 // The rules of a valid Agent Skill, one test per rule. GUIDES owns the criteria; the subject is the Skill folder at
 // KAAL_SKILL_LOCATION. Each test is named by its diagnostic code. A failed assertion is a rule violation; any other
-// error is an execution failure. Run by `kaal-guides verify skill <location>`; also runnable with `node --test`.
+// error is an execution failure. Run by `kaal-guides verify skill <location>` by path; it carries no discoverable name, so a plain
+// `node --test` of the package does not pick it up (it needs a location). Run it directly with `node --test <this file>`.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { test } from 'node:test';
 
 const location = process.env.KAAL_SKILL_LOCATION;
@@ -76,4 +77,16 @@ test('LINK_ESCAPES', () => {
 test('LINK_BROKEN', () => {
   const broken = links().filter((l) => !l.escapes && !existsSync(l.path)).map((l) => l.raw);
   assert.ok(broken.length === 0, 'link targets do not exist: ' + broken.join(', '));
+});
+
+// The place is read from the path: <place>/skills/<name> under .kaal, .claude or .agents. Anywhere else only the general rules apply.
+// The one place rule: the Skill folder sits directly under skills/, not nested deeper. Copies are never compared.
+const PLACES = ['.kaal', '.claude', '.agents'];
+test('PLACE_LAYOUT', () => {
+  const parts = realRoot.split(sep);
+  let at = -1;
+  parts.forEach((part, index) => { if (PLACES.includes(part) && parts[index + 1] === 'skills') at = index; });
+  if (at === -1) return;
+  const below = parts.slice(at + 2);
+  assert.ok(below.length === 1, `in ${parts[at]} the Skill folder is exactly ${parts[at]}/skills/<name>, directly under skills/; found ${parts[at]}/skills/${below.join('/')}`);
 });

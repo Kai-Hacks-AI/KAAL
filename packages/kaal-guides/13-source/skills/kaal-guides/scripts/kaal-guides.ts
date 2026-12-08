@@ -43,14 +43,14 @@ function emit(execution: 'COMPLETED' | 'ERROR', outcome?: string, diagnostics: D
 
 const failed = (code: string, message: string): number => emit('ERROR', undefined, [{ code, message }]);
 
-// The rules are a node:test suite (skill-rules.test); this adapter runs it on the location and maps the lines
+// The rules are a node:test suite (skill-rules, run by path); this adapter runs it on the location and maps the lines
 // of skill-reporter to the SHARES result: a failed rule is a diagnostic, any other failure is an ERROR execution.
 type Line = { event: string; name?: string; rule?: boolean; message: string };
 function checkRules(path: string): { error?: string; diagnostics?: Diagnostic[] } {
   // The suite and its reporter sit beside this file, with the extension this file has: .ts from source, .js once built.
   const extension = extname(fileURLToPath(import.meta.url));
   const here = (name: string): string => fileURLToPath(new URL(`${name}${extension}`, import.meta.url));
-  const run = spawnSync(process.execPath, ['--test', `--test-reporter=${here('skill-reporter')}`, here('skill-rules.test')], {
+  const run = spawnSync(process.execPath, ['--test', `--test-reporter=${here('skill-reporter')}`, here('skill-rules')], {
     encoding: 'utf8',
     env: { ...process.env, KAAL_SKILL_LOCATION: path },
     stdio: ['ignore', 'pipe', 'inherit'],

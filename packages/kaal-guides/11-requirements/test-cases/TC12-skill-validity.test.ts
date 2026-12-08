@@ -8,14 +8,15 @@ import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { run, lastResult, conformance, validatorAvailable } from './fixtures/command.ts';
+import { run, lastResult, conformance } from './fixtures/command.ts';
 import { copyOf, laserSkill, validEvals } from './fixtures/laser-skills.ts';
+import { needValidator } from './fixtures/validator.ts';
 
 const LINK = (path: string): string => `# Demo\n\nSee [it](${path}).\n`;
 const codes = (r: { stdout: string }): string[] => (lastResult(r.stdout)?.diagnostics ?? []).map((d) => d.code);
 
 test('REQ4: valid Skills pass, whatever optional folders they have', (context) => {
-  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  if (!needValidator(context)) return;
   const skills = [
     laserSkill(),
     laserSkill({ 'scripts/run.mjs': '', 'libs/x.mjs': '', 'assets/a.txt': 'a', 'references/g.md': '# g\n', ...validEvals }, LINK('references/g.md')),
@@ -33,7 +34,7 @@ test('REQ4: valid Skills pass, whatever optional folders they have', (context) =
 });
 
 test('REQ4: each broken rule fails with its own diagnostic', (context) => {
-  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  if (!needValidator(context)) return;
   const broken = [
     ['EVALS_INVALID', laserSkill({ 'evals/evals.json': '{not json' })],
     ['EVALS_INVALID', laserSkill({ 'evals/evals.json': JSON.stringify({ evals: [] }) })],
@@ -58,7 +59,7 @@ test('REQ4: a missing location is an ERROR execution, never PASS', () => {
 });
 
 test('REQ4: the same Skill verifies identically wherever it sits', (context) => {
-  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  if (!needValidator(context)) return;
   const dir = laserSkill(validEvals, '# Demo\n\nSee [it](evals/files/in.txt).\n');
   const here = lastResult(run(['verify', 'skill', dir]).stdout);
   const there = lastResult(run(['verify', 'skill', copyOf(dir)]).stdout);
@@ -72,7 +73,7 @@ test('REQ4: the same Skill verifies identically wherever it sits', (context) => 
 });
 
 test('REQ4: containment is real, a symlink or an outside path cannot pass for a file inside the Skill', (context) => {
-  if (!validatorAvailable()) return context.todo('UNKNOWN: the upstream agentskills validator is not installed');
+  if (!needValidator(context)) return;
   const outside = mkdtempSync(join(tmpdir(), 'guides-outside-'));
   writeFileSync(join(outside, 'secret.md'), '# outside\n');
   const evalsNaming = (file: string): string => JSON.stringify({ skill_name: 'demo', evals: [{ id: 1, prompt: 'Do the thing.', files: [file] }] });
