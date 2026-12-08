@@ -22,6 +22,6 @@ Found while preparing the DO. PACKAGES CHG19 is on main and places a bundled dep
 
 Three Cases locate things that REQ12 moves, so they change here, before the DO, and nothing else about them does:
 
-- The Cases' fixture and TC20 find the bundled SHARES inside the Skill folder of the installed BOOTS (`skills/kaal-boots/node_modules/@kaihacksai/kaal-shares`), not at the package level. What TC20 asserts (identity with the verified tarball, documents point to SHARES) is unchanged.
+- The Cases' fixture and TC20 find the bundled SHARES inside the Skill folder of the installed BOOTS (`skills/kaal-boots/node_modules/@kaihacksai/kaal-shares`), not at the package level. TC20 also reads the declaration (SHARES is a dependency and is bundled) from the source manifest, because PACKAGES leaves no dependency in the delivered manifest of a package whose Skill carries the library. What TC20 asserts (SHARES declared and bundled, identity with the verified tarball, documents point to SHARES) is unchanged.
 - TC38 reads the Skill from its source, `13-source/skills/kaal-boots/SKILL.md`, because the Skill is declared in `kaalBuild.skill` like SHARES' and no longer sits at `skills/kaal-boots/` in the source.
 - TC23 takes the digest of the Skill as an agent finds it after installing the packed BOOTS (compiled script and carried library included), not of a source folder that no longer exists. A Skill change, or a change of its compiled script or library, therefore needs a new rehearsal run, as before.

@@ -12,9 +12,11 @@ import { packageRoot } from './fixtures/boots-build.ts';
 import { sharesConsumer, treeDigest } from './fixtures/shares.ts';
 
 test('TC20 verifies REQ10: BOOTS bundles the verified SHARES artifact itself and its documents point to SHARES without restating the contract', context => {
-  const { work, bootRoot, bootManifest } = sharesConsumer(context);
-  assert.ok(bootManifest.dependencies?.['@kaihacksai/kaal-shares'], 'SHARES is a declared dependency');
-  assert.ok(bootManifest.bundleDependencies?.includes('@kaihacksai/kaal-shares') || bootManifest.bundledDependencies?.includes('@kaihacksai/kaal-shares'), 'SHARES is bundled');
+  const { work, bootRoot } = sharesConsumer(context);
+  // PACKAGES carries a bundled library inside the Skill and leaves no dependency in the delivered manifest, so the declaration is read from the source manifest.
+  const sourceManifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
+  assert.ok(sourceManifest.dependencies?.['@kaihacksai/kaal-shares'], 'SHARES is a declared dependency');
+  assert.ok(sourceManifest.bundleDependencies?.includes('@kaihacksai/kaal-shares') || sourceManifest.bundledDependencies?.includes('@kaihacksai/kaal-shares'), 'SHARES is bundled');
   assert.ok(existsSync(join(bootRoot, 'skills', 'kaal-boots', 'node_modules', '@kaihacksai', 'kaal-shares', 'package.json')), 'the packed BOOTS carries SHARES inside its Skill');
 
   // Identity, not presence: the bundled copy equals, byte for byte, the verified SHARES tarball that BOOTS resolves locally.
