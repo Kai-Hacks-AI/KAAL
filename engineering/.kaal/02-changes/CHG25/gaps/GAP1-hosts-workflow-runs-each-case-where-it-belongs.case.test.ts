@@ -15,7 +15,8 @@ test('GAP1: the rows of the layout exist', () => {
   assert.match(y, /name: identify hosts change$/m);
   assert.match(y, /name: verify hosts$/m);
   assert.ok(y.includes('name: verify OS (${{ matrix.host }})'));
-  assert.match(y, /name: pack hosts$/m);
+  assert.match(y, /name: prepare hosts$/m);
+  assert.doesNotMatch(y, /pack hosts/, 'the row verbs are identify, prepare and verify');
   assert.match(y, /name: verify GitHub \(fake\)$/m);
   for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) assert.match(y, new RegExp(os));
   assert.doesNotMatch(y, /paths:/, 'the identify job decides, the trigger has no path filter');
@@ -32,6 +33,12 @@ test('GAP1: each row runs the Cases that belong to it, chosen from what they dec
   assert.match(y, /needs: identify-hosts-change|needs: \[?identify/);
   assert.match(y, /if: needs\.[\w-]+\.outputs\.\w+ == 'true'/);
   assert.doesNotMatch(y, /TC\d+|[0-9a-f]{8}-[0-9a-f]{4}-/, 'no Case name or guid is written in');
+});
+
+test('GAP1: rows that use the prepared tarball wait for it and fail, never skip or pass, when it failed', () => {
+  assert.match(y, /needs: \[?[^\n]*prepare-hosts/, 'the installed rows wait for prepare hosts');
+  assert.match(y, /needs\.prepare-hosts\.result/, 'a failed prepare is read, not assumed');
+  assert.match(y, /if: always\(\)/, 'a dependent row is not skipped when prepare failed');
 });
 
 test('GAP1: a row with no Case or a skipped Case fails; nothing else is used', () => {
