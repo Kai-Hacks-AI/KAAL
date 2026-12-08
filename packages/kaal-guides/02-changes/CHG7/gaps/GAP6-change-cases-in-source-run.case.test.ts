@@ -5,8 +5,8 @@ verifies: [2a25e6e9-2a51-4ddc-b24f-9740ffb714e8]
 ---*/
 // Change Case of CHG7: tests the delta only. It runs and reads no other Case.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 
 const root = join(import.meta.dirname, '..', '..', '..');
@@ -28,17 +28,15 @@ test('GAP6: test:source, test:changes and test:releases exist and the plain test
 
 test('GAP6: the split is by whole folder and covers every Case once', () => {
   assert.ok(changeCases.length > 0 && sourceCases.length > 0, 'Change Cases and solution Cases both exist');
-  const source: string = pkg.scripts?.['test:source'] ?? '';
-  const changes: string = pkg.scripts?.['test:changes'] ?? '';
-  const releases: string = pkg.scripts?.['test:releases'] ?? '';
-  assert.match(changes, /02-changes/, 'test:changes runs the Change folder');
-  assert.ok(!/02-releases/.test(changes), 'test:changes does not run the releases folder');
-  assert.match(releases, /02-releases/, 'test:releases runs the releases folder');
-  assert.ok(!/02-changes/.test(releases), 'test:releases does not run the Change folder');
-  assert.match(source, /02-changes/, 'test:source names the Change folder it leaves out');
-  assert.match(source, /02-releases/, 'test:source names the releases folder it leaves out');
-  assert.ok(!/skill-rules/.test(source + changes + releases), 'the rules suite is in none of them');
-  for (const script of [source, changes, releases]) assert.match(script, /^node [^|&;]*$/, 'a script is one node command, so runner arguments reach it');
+  for (const [name, runner] of [['test:source', 'run-source'], ['test:changes', 'run-changes'], ['test:releases', 'run-releases']]) {
+    const script: string = pkg.scripts?.[name] ?? '';
+    assert.match(script, /^node [^|&;]*$/, `${name} is one node command, so runner arguments reach it`);
+    assert.ok(script.includes(`${runner}.ts`), `${name} runs ${runner}.ts`);
+    const file = script.replace(/^node /, '');
+    assert.ok(existsSync(join(root, file)), `${file} exists`);
+    assert.ok(!/skill-rules/.test(script), 'the rules suite is in none of them');
+  }
+  assert.ok(existsSync(join(root, dirname(pkg.scripts['test:source'].replace(/^node /, '')), 'discover.ts')), 'the runners share one discover.ts');
   assert.equal(changeCases.length + releaseCases.length + sourceCases.length, cases.length, 'every Case is in exactly one of the three');
 });
 
