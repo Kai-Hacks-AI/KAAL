@@ -9,6 +9,30 @@ debt:
   - guid: 5460db28-a9ee-4644-8913-a74abdeec8ac
     kind: planned
     reason: TC45 (REQ6) - HOSTS still depends on and imports SHARES; RED until the CHG12 series removes it
+  - guid: 9ddd7eeb-a41c-4d82-89d5-077e3f8cc1d5
+    kind: planned
+    reason: TC2 (REQ2) - re-aimed at checkGitHubApp; not GREEN until the CHG12 DO adds it
+  - guid: 25d17dd1-4185-4634-94f6-06be29a4a415
+    kind: planned
+    reason: TC3 (REQ3) - re-aimed at publisherIdentity; not GREEN until the CHG12 DO adds it
+  - guid: 94d0199e-39b5-4d70-aacf-7009d87a951a
+    kind: planned
+    reason: TC6 (REQ3) - re-aimed at publisherIdentity; not GREEN until the CHG12 DO adds it
+  - guid: 969f0534-2bc7-4c3e-9828-53d580792b59
+    kind: planned
+    reason: TC7 (REQ4) - re-aimed at the exported createReleaseTag; not GREEN until the CHG12 DO exports it
+  - guid: d468c69c-4eb0-4fc6-ae6e-cbfc8b09f489
+    kind: planned
+    reason: TC8 (REQ5) - re-aimed at the exported createReleaseTag; not GREEN until the CHG12 DO exports it
+  - guid: fbc93e52-044b-4d63-9c25-57b287b6236b
+    kind: planned
+    reason: TC14 (REQ7) - re-aimed at runCommand only; the CHG12 DO makes it GREEN with the rest
+  - guid: d83d77d8-fb20-45a6-8921-2b280d434bb3
+    kind: planned
+    reason: TC17 (REQ8) - re-aimed at observeHost; not GREEN until the CHG12 DO adds it
+  - guid: a91c6e03-48d7-4f25-b3e0-5d27c8f1b6a4
+    kind: planned
+    reason: TC20 (REQ9) - re-aimed at the exported readDestination and retrieveDestination; not GREEN until the CHG12 DO exports them
 ---
 
 # PLAN - HOSTS is a library and depends on no KAAL package
@@ -25,11 +49,26 @@ Kai (2026-12-07): every package may depend on SHARES and HOSTS, SHARES may depen
 
 ## What the DO does
 
-1. Re-aim the Cases of REQ3, REQ4, REQ5, REQ8 and REQ9 at the exported functions through the public library interface, one requirement at a time. Each re-aimed Case is a narrow amendment before its DO, as the Case discipline asks.
+1. Re-aim the Cases of REQ2, REQ3, REQ4, REQ5, REQ7, REQ8 and REQ9 at the exported functions through the public library interface, one requirement at a time. Each re-aimed Case is a narrow amendment before its DO, as the Case discipline asks (see Amendment 1).
 2. Remove the command layer (`13-source/kaal-hosts.ts` and the `bin`), the SHARES dependency, TC11 and the SHARES conformance requirement.
 3. TC44 and TC45 turn GREEN.
 
 The classification of results (FAIL for an established negative, UNKNOWN for what cannot be established, ERROR for what cannot be reached) stays, as the vocabulary of the functions' return values; only the envelope, the exit codes and the help leave HOSTS.
+
+## Amendment 1 - the library surface and the re-aimed Cases
+
+Wording only: no behaviour changes. Each requirement says in its own words what its command said, now as a function of the public library (`@kaihacksai/kaal-hosts`). Each re-aimed Case calls that function instead of spawning `kaal-hosts`, and asserts the result's `outcome` (`PASS`, `FAIL`, `UNKNOWN`) where it asserted the exit code, and an `Unreachable` error where it asserted the execution error.
+
+| Requirement | Command today | Function (public library) | Case |
+| --- | --- | --- | --- |
+| REQ2 | `github-app check <app>` | `checkGitHubApp({ app, declarations? })`: PASS with `verified`, or FAIL with `failed` and a `declaration-problem` for each problem | TC2 |
+| REQ3 | `publisher identity` | `publisherIdentity({ declarations? })`: PASS with the report in `detail`, or FAIL | TC3, TC6 |
+| REQ4, REQ5 | `github-app create-tag` | `createReleaseTag({ tag, app, sha, repo, pattern, declarations, api?, env? })` (it exists; the DO exports it) | TC7, TC8 |
+| REQ7 | `run --cwd <folder> -- <line>` | `runCommand({ commandLine, cwd })` (exported); `InvalidInvocation` for an invalid invocation | TC14 |
+| REQ8 | `host` | `observeHost()`: PASS, or UNKNOWN while any fact is unknown, the facts in `detail` | TC17 |
+| REQ9 | `destination read` / `retrieve` | `readDestination({ destination, name, version, registry? })`, `retrieveDestination({ ..., out })` (they exist; the DO exports them) | TC20 |
+
+A result is `{ outcome, diagnostics: [{ code, message }], detail? }`, defined by HOSTS itself, and a HOSTS operation that cannot reach what it asks throws `Unreachable`. REQ2 is added to the list of the PLAN, which named five requirements and missed it. REQ1 and REQ6 need no change. The re-aimed Cases are RED (or UNKNOWN through a missing export) until the DO, and are declared above as interim debt. The Cases of TC11 (SHARES conformance) leave with the command layer in the DO.
 
 ## Effect on the HOSTS rc.0 release (CHG9, CHG10)
 
