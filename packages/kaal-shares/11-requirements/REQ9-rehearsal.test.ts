@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { skillDir } from './support-skill.ts';
+import { skillDir } from './skill-support.ts';
 
 function digestOf(dir: string): string {
   const h = createHash('sha256');

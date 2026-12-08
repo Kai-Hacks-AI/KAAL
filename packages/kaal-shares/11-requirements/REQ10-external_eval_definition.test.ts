@@ -6,7 +6,7 @@ verifies: [18f73755-55ab-478f-8b75-33fa5bc6c672]
 // Target Case, RED until the DO ships the external eval definition. It checks what the definition states, not its wording.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evalFiles } from './support-eval.ts';
+import { evalFiles } from './eval-support.ts';
 
 const defs = () => evalFiles().map((f) => ({ name: f.name, json: JSON.parse(f.text) }));
 

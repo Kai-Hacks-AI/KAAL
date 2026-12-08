@@ -6,9 +6,9 @@ verifies: [fad4b09d-b24e-427e-8dfc-a7e632f66ee1]
 // Target Case, RED until the DO delivers the SHARES library and `kaal-shares`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { library } from './support-contract.ts';
+import { library } from './contract-support.ts';
 import { spawnSync } from 'node:child_process';
-import { binPath } from './support-contract.ts';
+import { binPath } from './contract-support.ts';
 
 test('REQ7: common help', async () => {
   const s = await library();
