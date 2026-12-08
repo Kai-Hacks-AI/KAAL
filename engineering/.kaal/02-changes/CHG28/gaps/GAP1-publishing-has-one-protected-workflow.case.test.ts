@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const y = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
-const job = y.slice(y.indexOf('\n  publish:'));
+const job = y;
 
 test('GAP1: the workflow is named, manual only, and holds no secret', () => {
   assert.match(y, /^name: KAAL publishing$/m);
@@ -18,16 +18,22 @@ test('GAP1: the workflow is named, manual only, and holds no secret', () => {
   assert.doesNotMatch(y, /NPM_TOKEN|NODE_AUTH_TOKEN|secrets\./, 'no long-lived registry token');
 });
 
-test('GAP1: only the publish job can write an identity token, and it waits in the protected environment', () => {
+test('GAP1: only the staging job can write an identity token, and no GitHub environment is used', () => {
   assert.match(y.slice(0, y.indexOf('jobs:')), /permissions:\n {2}contents: read/);
-  assert.match(job, /environment: publishing/);
+  assert.doesNotMatch(y, /^\s+environment:/m, 'the Owner approves on npmjs, not in a GitHub environment');
   assert.equal((y.match(/id-token: write/g) ?? []).length, 1, 'one job holds id-token: write');
+  assert.match(y, /workflow_dispatch:\n(?:.*\n)*?\s+mode:/, 'a stage and a confirm mode');
 });
 
-test('GAP1: Pack, Ship, publish with provenance of the verified tarball, then Confirm, in that order', () => {
+test('GAP1: stage mode runs Pick, Pack, Ship, then npm stage publish with provenance; it never publishes directly', () => {
   const at = (s: string) => { const i = job.indexOf(s); assert.ok(i >= 0, `${s} is in the job`); return i; };
-  const order = [at('kaal-packages.mjs pick'), at('kaal-packages.mjs pack'), at('kaal-packages.mjs ship'), at('npm publish'), at('npm view')];
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'pick, pack, ship, publish, confirm');
-  assert.match(job, /npm publish "\$TARBALL" --provenance --tag "\$DIST_TAG"/, 'the verified tarball, with provenance and an explicit dist-tag');
-  assert.doesNotMatch(job, /--tag latest|npm publish\s*$/m, 'never the default dist-tag, never a rebuilt package');
+  const order = [at('kaal-packages.mjs pick'), at('kaal-packages.mjs pack'), at('kaal-packages.mjs ship'), at('npm stage publish')];
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'pick, pack, ship, stage');
+  assert.match(job, /npm stage publish "\$TARBALL" --provenance --tag "\$DIST_TAG"/, 'the verified tarball, with provenance and an explicit dist-tag');
+  assert.doesNotMatch(y, /npm publish|npm dist-tag|--tag latest|stage approve/, 'no direct publish, no dist-tag change, no approval by the workflow');
+});
+
+test('GAP1: confirm mode reads the registry and compares it with the Pack receipt', () => {
+  assert.match(y, /npm view/);
+  assert.match(y, /dist\.integrity/);
 });

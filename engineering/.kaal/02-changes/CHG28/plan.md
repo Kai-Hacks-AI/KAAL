@@ -3,11 +3,11 @@ id: CHG28
 guid: 7c1e5f0a-3b6d-4a52-9e1f-2d84b0c6a713
 ---
 
-# PLAN - a KAAL package is published to npmjs only by one protected workflow, from the exact artifact the Owner authorized
+# PLAN - a KAAL package is staged on npmjs only by one workflow, from the exact artifact the Owner authorized, and the Owner approves it on npmjs
 
 ## Why
 
-HOSTS 0.0.1-rc.0 was published by hand (Kai, 12-08) and npm trusted publishing (OIDC) is being set up for the next versions. A first-time manual publish is the only one that cannot be automated; from rc.1 the path must not depend on a person's token on a laptop. Publishing needs one named, protected place, so that the registry accepts only what passed Pick, Pack and the Owner's authorization, and records where it came from (provenance).
+HOSTS 0.0.1-rc.0 was published by hand (Kai, 12-08) and npm trusted publishing (OIDC) is being set up for the next versions. A first-time manual publish is the only one that cannot be automated; from rc.1 the path must not depend on a person's token on a laptop. Publishing needs one named, protected place, so that the registry stages only what passed Pick, Pack and the Owner's authorization, and records where it came from (provenance).
 
 ## From
 
@@ -15,18 +15,19 @@ No publishing workflow. `kaal-packages` Ship delivers a verified artifact into a
 
 ## To
 
-1. **One workflow, `kaal-publishing.yml`, named `KAAL publishing`, for all packages.** Publishing is Engineering's (the consumer's) step of the lane, not a capability of one package. The npm trusted publisher of each package names exactly this file and the environment `publishing`.
-2. **Trigger: `workflow_dispatch` only**, with the inputs `package` (a folder under `packages/`) and `authorization` (the path of the authorization file, committed on main). No pull request, push or tag trigger: nothing publishes by accident.
-3. **Environment `publishing`** (protected, required reviewer = the Owner, branches limited to main) is the second approval, on the exact run. The job `publish` declares it, so the run waits there before any step that can write to the registry. Creating the environment is the Owner's own setting.
-4. **Permissions** at the top are `contents: read`; only the job `publish` adds `id-token: write`. No `NPM_TOKEN`, no secret: the registry accepts the run through OIDC.
-5. **Order inside the job:** (a) check out main at the dispatched commit; (b) Pick and Pack the package with the PACKAGES tool from this commit and its tool tarball (the same steps `prepare hosts` runs); (c) **Ship** verifies the Pack receipt against the authorization, which must bind package name, version, tarball integrity, destination (the registry from `engineering/.kaal/config/publishing.json`) and the dist-tag (`prereleaseDistTag` for a prerelease, never `latest` by default), and the protections evidence; any mismatch stops the run before the registry is touched; (d) `npm publish <tarball> --provenance --tag <dist-tag>` publishes exactly the tarball that was verified, never a rebuilt one; (e) **Confirm** reads the registry and compares version, dist-tag and integrity with the receipt; the run is red unless they agree. A publish whose outcome is uncertain is not retried before Confirm has looked at the registry.
-6. **Consuming PACKAGES.** Ship and Confirm as they are today verify against a destination folder. Step (d) is the consumer's own delivery (`shipping-npmjs.md`), and step (e) needs Confirm to read the registry. PACKAGES' planned Confirm that reads npmjs itself is not required to land first: until then the workflow runs `npm view <name>@<version> dist.integrity dist-tags --json` and compares it with the receipt, and says so in the step summary. This Change asks PACKAGES for nothing and writes nothing into its folders.
-7. **Evidence:** the step summary and one JSON artifact state, from one value, the commit, package, version, integrity, dist-tag, authorization file, Ship result, publish result and Confirm result. Anything not obtained is UNKNOWN and fails the run.
-8. **Changes the workflow only.** The WIRE that installs `.github/workflows/kaal-publishing.yml` is the Owner's own go on the exact pull request and travels alone. The environment and the npm trusted-publisher entries are the Owner's settings. No ruleset or required check is changed. The first publish through it is a separate Owner go on the exact run.
+1. **One workflow, `kaal-publishing.yml`, named `KAAL publishing`, for all packages.** Publishing is Engineering's (the consumer's) step of the lane, not a capability of one package. The npm trusted publisher of each package names exactly this file.
+2. **Trigger: `workflow_dispatch` only**, with the inputs `package` (a folder under `packages/`), `authorization` (the path of the authorization file, committed on main) and `mode` (`stage` or `confirm`). No pull request, push or tag trigger: nothing starts by accident.
+3. **The workflow only stages; the Owner approves on npmjs.** The job runs `npm stage publish`, which npm always allows to a trusted publisher and which needs no second factor. The package is then held by npmjs until the Owner approves it there (2FA), which is the approval step of KAAL's delivery model (Ship pushes to staging, the Owner approves at the destination, Confirm verifies). Nothing is approved or published by the workflow. **No GitHub environment is used**: the approval that matters is the registry's, so a second one in GitHub would only duplicate it.
+4. **The trusted publisher on npmjs is stage-only:** workflow filename `kaal-publishing.yml`, environment blank, and both "Allow npm publish" and "Allow npm dist-tag" left unchecked, so a direct `npm publish` or a dist-tag change from this workflow is refused by the registry itself. The package setting stays "Require two-factor authentication and disallow bypass 2fa tokens".
+5. **Permissions** at the top are `contents: read`; only the job that stages adds `id-token: write`. No `NPM_TOKEN`, no secret: the registry accepts the run through OIDC.
+6. **Mode `stage`, order inside the job:** (a) check out main at the dispatched commit; (b) Pick and Pack the package with the PACKAGES tool from this commit and its tool tarball (the same steps `prepare hosts` runs); (c) **Ship** verifies the Pack receipt against the authorization, which must bind package name, version, tarball integrity, destination (the registry from `engineering/.kaal/config/publishing.json`) and the dist-tag (`prereleaseDistTag` for a prerelease, never `latest` by default), and the protections evidence; any mismatch stops the run before the registry is touched; (d) `npm stage publish "$TARBALL" --provenance --tag "$DIST_TAG"` stages exactly the tarball that was verified, never a rebuilt one. The run ends there and says that the Owner's approval on npmjs is pending.
+7. **Mode `confirm`**, dispatched after the Owner approved on npmjs: **Confirm** reads the registry (`npm view <name>@<version> dist.integrity dist-tags --json`) and compares version, dist-tag and integrity with the Pack receipt; the run is red unless they agree, and UNKNOWN (red) while the version is not yet published. A stage whose outcome is uncertain is not retried before the registry has been looked at. PACKAGES' planned Confirm that reads npmjs itself replaces the `npm view` step when it lands; this Change asks PACKAGES for nothing and writes nothing into its folders.
+8. **Evidence:** the step summary and one JSON artifact state, from one value, the commit, package, version, integrity, dist-tag, authorization file, Ship result, stage result and, in mode `confirm`, the Confirm result. Anything not obtained is UNKNOWN and fails the run.
+9. **Changes the workflow only.** The WIRE that installs `.github/workflows/kaal-publishing.yml` is the Owner's own go on the exact pull request and travels alone. The trusted-publisher entries are the Owner's settings. No ruleset or required check is changed. The first stage through it is a separate Owner go on the exact run.
 
 ## Because
 
-A publish is the one step nobody can take back. It must therefore run in one place, from a verified artifact, after an authorization that names that artifact, behind a person's approval, with a registry-checked result and no long-lived token.
+A publish is the one step nobody can take back. It must therefore run in one place, from a verified artifact, after an authorization that names that artifact, approved by a person on the registry itself, with a registry-checked result and no long-lived token.
 
 ## Cases
 
@@ -34,4 +35,4 @@ A publish is the one step nobody can take back. It must therefore run in one pla
 
 ## Out of scope
 
-Any change to PACKAGES, any ruleset or required check, the environment, the trusted-publisher entries, and the first publication through the workflow.
+Any change to PACKAGES, any ruleset or required check, the trusted-publisher entries, and the first publication through the workflow.
