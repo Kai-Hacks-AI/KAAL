@@ -28,8 +28,14 @@ test('GAP1: each consumer is found, never named, and judged with the head SHARES
   assert.match(y, /@kaihacksai\/kaal-shares/, 'consumers are the packages declaring this dependency');
   assert.match(y, /verify self/);
   assert.match(y, /GITHUB_STEP_SUMMARY/);
-  for (const w of ['pinned', 'head', 'Failed']) assert.match(y, new RegExp(w), 'the summary shows ' + w);
+  for (const w of ['pinned', 'candidate', 'bundled', 'Failed']) assert.match(y, new RegExp(w), 'the summary shows ' + w);
   assert.doesNotMatch(y, /kaal-guides|kaal-hosts|kaal-tests/, 'no consumer name is written in');
+});
+
+test('GAP1: the deployed consumer is judged with the candidate actually bundled, bound to its digest', () => {
+  assert.match(y, /bundled/i, 'the candidate is bundled into the consumer');
+  assert.match(y, /sha512|digest/i, 'evidence is bound to the candidate artifact digest');
+  assert.match(y, /bundled[^\n]*(digest|sha512)|(digest|sha512)[^\n]*bundled/i, 'the bundled supplier digest is compared with the candidate');
 });
 
 test('GAP1: nothing changed means skipped, and nothing is widened', () => {
