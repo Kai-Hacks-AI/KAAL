@@ -16,7 +16,7 @@ Target ([REQ3](../../11-requirements/req3.md), unchanged: conformance is judged 
 |---|---|---|
 | GAP1 | the helper only asks the old question | TC42 |
 
-TC42 gives the helper a SHARES stand-in that knows only `verify result`, and one that knows only `check`, and expects the verdict of each. RED today for the first. The existing Cases (TC7, TC8, TC12 to TC18) stay GREEN against the bundled SHARES, which knows only `check`.
+TC42 gives the helper a SHARES stand-in that knows only `verify result`, and one that knows only `check`, and expects the verdict of each. It also gives it a SHARES where `verify result` returns a genuine FAIL and the legacy `check` would return PASS, and expects FAIL to be kept and `check` never asked (the stand-in logs each question). RED today for the first. The existing Cases (TC7, TC8, TC12 to TC18) stay GREEN against the bundled SHARES, which knows only `check`.
 
 ## No block
 
