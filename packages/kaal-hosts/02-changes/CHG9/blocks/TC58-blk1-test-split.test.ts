@@ -3,8 +3,8 @@ id: TC58
 guid: a4fde352-7ee8-4c3e-9801-df46bcdc355f
 verifies: [bddf1de9-f457-483e-a724-8882c8a5e7ad]
 ---*/
-// Change Case of CHG9 (Amendments 5 and 6), a temporary bridge: the package test is split by folder into test:source (everything except the Cases of the Changes),
-// test:changes (the files under gaps) and test:releases (the files under blocks). Together the three cover what plain test discovery covers, each file once; a failure of the solution and
+// Change Case of CHG9 (Amendments 5 to 7), a temporary bridge: the package test is split by whole folder into test:source (everything outside the two folders),
+// test:changes (every file under 02-changes/) and test:releases (every file under 02-releases/). Together the three cover what plain test discovery covers, each file once; a failure of the solution and
 // the evidence of a Change are both kept; and what test:source leaves out is printed. It dies with CHG9.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -36,9 +36,12 @@ const files: Record<string, string> = {
   'thing-test.mjs': body('dash suffix'),
   'test/inner.mjs': body('in a test folder'),
   'sub/deep.test.mjs': body('deep'),
-  'CHG1/gaps/g.case.test.mjs': body('GAP1 planned RED', "() => { throw new Error('a gap Case that is RED'); }"),
-  'CHG1/blocks/b.test.mjs': body('BLK1 unknown', "{ skip: 'UNKNOWN: no evidence' }, () => {}"),
-  'CHG2/gaps/g2.case.test.mjs': body('GAP2 passes'),
+  '02-changes/CHG1/gaps/g.case.test.mjs': body('GAP1 planned RED', "() => { throw new Error('a gap Case that is RED'); }"),
+  '02-changes/CHG1/blocks/b.test.mjs': body('BLK1 unknown', "{ skip: 'UNKNOWN: no evidence' }, () => {}"),
+  '02-changes/CHG2/gaps/g2.case.test.mjs': body('GAP2 passes'),
+  '02-releases/REL1/r.test.mjs': body('REL1 release block', "{ skip: 'UNKNOWN: no evidence' }, () => {}"),
+  'solution/gaps/s.test.mjs': body('a solution Case in a folder named gaps'),
+  'solution/blocks/s.test.mjs': body('a solution Case in a folder named blocks'),
   'node_modules/dep/n.test.mjs': body('never run'),
 };
 const withFixture = (extra: Record<string, string>, check: (dir: string) => void) => {
@@ -69,31 +72,31 @@ test('TC58 verifies BLK1: the three together run exactly what plain test discove
     const c = changes(dir, '--test-reporter=tap');
     const r = releases(dir, '--test-reporter=tap');
     const fromPlain = names(plain.stdout);
-    assert.ok(fromPlain.length >= 8, fromPlain.join(', '));
+    assert.ok(fromPlain.length >= 10, fromPlain.join(', '));
     assert.deepEqual([...names(s.stdout), ...names(c.stdout), ...names(r.stdout)].sort(), fromPlain, 'every test of plain discovery runs, once, in one of the three');
     for (const out of [s.stdout, c.stdout, r.stdout]) assert.ok(!names(out).includes('never run'));
     assert.equal(count(s.stdout, 'tests') + count(c.stdout, 'tests') + count(r.stdout, 'tests'), count(plain.stdout, 'tests'));
   });
 });
 
-test('TC58 verifies BLK1: test:changes runs only the gap Cases, test:releases only the release blocks, and test:source neither', () => {
+test('TC58 verifies BLK1: test:changes runs only what is under 02-changes, test:releases only what is under 02-releases, and test:source neither', () => {
   withFixture({}, (dir) => {
     const s = names(source(dir, '--test-reporter=tap').stdout);
     const c = names(changes(dir, '--test-reporter=tap').stdout);
     const r = names(releases(dir, '--test-reporter=tap').stdout);
-    assert.deepEqual(c, ['GAP1 planned RED', 'GAP2 passes']);
-    assert.deepEqual(r, ['BLK1 unknown']);
+    assert.deepEqual(c, ['BLK1 unknown', 'GAP1 planned RED', 'GAP2 passes']);
+    assert.deepEqual(r, ['REL1 release block']);
     for (const x of [...c, ...r]) assert.ok(!s.includes(x), `${x} is not in test:source`);
-    for (const x of ['plain passes', 'plain skipped', 'dash prefix', 'dash suffix', 'in a test folder', 'deep']) assert.ok(s.includes(x), `${x} is in test:source`);
+    for (const x of ['plain passes', 'plain skipped', 'dash prefix', 'dash suffix', 'in a test folder', 'deep', 'a solution Case in a folder named gaps', 'a solution Case in a folder named blocks']) assert.ok(s.includes(x), `${x} is in test:source`);
   });
 });
 
 test('TC58 verifies BLK1: what test:source leaves out is printed, with the count', () => {
   withFixture({}, (dir) => {
     const s = source(dir, '--test-reporter=tap');
-    assert.match(s.stderr, /3 left out/);
-    for (const f of ['CHG1/gaps/g.case.test.mjs', 'CHG1/blocks/b.test.mjs', 'CHG2/gaps/g2.case.test.mjs']) assert.ok(s.stderr.replaceAll('\\', '/').includes(`left out: ${f}`), f);
-    assert.match(changes(dir, '--test-reporter=tap').stderr, /2 test file\(s\) run/);
+    assert.match(s.stderr, /4 left out/);
+    for (const f of ['02-changes/CHG1/gaps/g.case.test.mjs', '02-changes/CHG1/blocks/b.test.mjs', '02-changes/CHG2/gaps/g2.case.test.mjs', '02-releases/REL1/r.test.mjs']) assert.ok(s.stderr.replaceAll('\\', '/').includes(`left out: ${f}`), f);
+    assert.match(changes(dir, '--test-reporter=tap').stderr, /3 test file\(s\) run/);
     assert.match(releases(dir, '--test-reporter=tap').stderr, /1 test file\(s\) run/);
   });
 });
@@ -107,6 +110,7 @@ test('TC58 verifies BLK1: a plain skip or a failure of the solution is still cou
     const c = changes(dir, '--test-reporter=tap');
     assert.equal(c.status, 1, 'the RED gap Case fails test:changes');
     assert.equal(count(c.stdout, 'fail'), 1);
+    assert.equal(count(c.stdout, 'skipped'), 1, 'a block under 02-changes is run, and skips, in test:changes');
     const r = releases(dir, '--test-reporter=tap');
     assert.equal(r.status, 0, 'a release block that is UNKNOWN does not fail test:releases, and shows there as skipped');
     assert.equal(count(r.stdout, 'skipped'), 1);
@@ -114,7 +118,7 @@ test('TC58 verifies BLK1: a plain skip or a failure of the solution is still cou
   });
   withFixture({ 'broken.test.mjs': body('solution fails', "() => { throw new Error('the solution is broken'); }") }, (dir) => {
     const s = source(dir, '--test-reporter=tap');
-    assert.equal(s.status, 1, 'a failure outside gaps and blocks fails test:source');
+    assert.equal(s.status, 1, 'a failure outside the two folders fails test:source');
     assert.equal(count(s.stdout, 'fail'), 1);
     assert.equal(count(changes(dir, '--test-reporter=tap').stdout, 'fail'), 1, 'and test:changes shows only its own gap Case');
     assert.equal(count(releases(dir, '--test-reporter=tap').stdout, 'fail'), 0);
@@ -123,7 +127,7 @@ test('TC58 verifies BLK1: a plain skip or a failure of the solution is still cou
 
 test('TC58 verifies BLK1: runner arguments reach each script, so a JUnit report names each Case with its file', () => {
   withFixture({}, (dir) => {
-    for (const [script, file] of [[source, 'plain.test.mjs'], [changes, 'g.case.test.mjs'], [releases, 'b.test.mjs']] as const) {
+    for (const [script, file] of [[source, 'plain.test.mjs'], [changes, 'g.case.test.mjs'], [releases, 'r.test.mjs']] as const) {
       const out = script(dir, '--test-reporter=junit').stdout;
       assert.match(out, /<testsuites/);
       assert.ok(out.includes(file), `the report of ${file} carries its file`);
@@ -163,17 +167,20 @@ test('TC58 verifies BLK1: an empty scope is said and is exit 0, a failed discove
   });
 });
 
-test('TC58 verifies BLK1: in this package every test file the runner discovers is in exactly one of the two', () => {
+test('TC58 verifies BLK1: in this package every test file the runner discovers is in exactly one of the three, by its first folder', () => {
   const found = discover(root);
   assert.ok(found.complete, 'the runner finished discovering');
-  const gaps = found.files.filter((f) => kindOf(f) === 'changes');
-  const blocks = found.files.filter((f) => kindOf(f) === 'releases');
+  const first = (f: string) => f.replaceAll('\\', '/').split('/')[0];
+  const ch = found.files.filter((f) => kindOf(f) === 'changes');
+  const rel = found.files.filter((f) => kindOf(f) === 'releases');
   const rest = found.files.filter((f) => kindOf(f) === 'source');
-  assert.equal(gaps.length + blocks.length + rest.length, found.files.length, 'each file is of exactly one kind');
-  assert.ok(gaps.length > 0 && blocks.length > 0 && rest.length > 0);
-  assert.ok(gaps.every((f) => /(^|[\\/])gaps[\\/]/.test(f)), 'what test:changes runs is all under gaps');
-  assert.ok(blocks.every((f) => /(^|[\\/])blocks[\\/]/.test(f) && !/(^|[\\/])gaps[\\/]/.test(f)), 'what test:releases runs is all under blocks');
-  assert.ok(rest.every((f) => !/(^|[\\/])(gaps|blocks)[\\/]/.test(f)), 'what test:source runs is none of it');
-  assert.ok(blocks.some((f) => f.replaceAll('\\', '/').endsWith('CHG9/blocks/TC23-blk1.test.ts')), 'the release blocks are in test:releases');
+  assert.equal(ch.length + rel.length + rest.length, found.files.length, 'each file is of exactly one kind');
+  assert.ok(ch.length > 0 && rest.length > 0);
+  assert.equal(rel.length, 0, '02-releases does not exist yet, so test:releases has an empty scope');
+  assert.ok(ch.every((f) => first(f) === '02-changes'), 'what test:changes runs is all under 02-changes');
+  assert.ok(rest.every((f) => !['02-changes', '03-changes', '02-releases'].includes(first(f))), 'what test:source runs is none of it');
+  assert.ok(ch.some((f) => f.replaceAll('\\', '/').endsWith('CHG9/blocks/TC23-blk1.test.ts')), 'the release blocks run in test:changes until they move');
   assert.ok(found.files.some((f) => f.includes('TC58')), 'discovery found this Case too');
+  const here = (new URL('../../../', import.meta.url), fileURLToPath(new URL('../../../', import.meta.url)));
+  assert.ok(here.length > 0);
 });
