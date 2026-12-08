@@ -107,3 +107,13 @@ test('GAP1: the rows that run HOSTS Cases from source choose the fake npmjs targ
   assert.equal(github, 3, 'verify hosts, planned hosts changes and planned hosts releases choose the GitHub target');
   assert.equal(npmjs, github, 'and each of them chooses the npmjs target beside it');
 });
+
+test('GAP1: a git diff that fails is a failed identify row, never "no HOSTS change"', () => {
+  const { git, put, commit } = repoWith();
+  put('docs/x.md', 'x'); commit('a commit');
+  const repo = git('rev-parse', '--show-toplevel');
+  writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), '');
+  const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, EVENT_NAME: 'merge_group', BASE_SHA: 'not-a-commit', SUBMITTED_SHA: 'x', GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
+  assert.notEqual(r.status, 0, 'the row fails when the diff cannot be taken');
+  assert.doesNotMatch(readFileSync(join(repo, 'out'), 'utf8'), /^changed=/m, 'and it states no decision');
+});

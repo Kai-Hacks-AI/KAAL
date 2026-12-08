@@ -30,6 +30,8 @@ Promoting, 12-08: `identify hosts change` compares the base tip with the pull re
 
 16. **Amendment (Kai 12-08): the npmjs target is chosen by the run like the GitHub target.** The three rows that run HOSTS Cases from source (`verify hosts`, `planned hosts changes`, `planned hosts releases`) set `HOSTS_TARGET_NPMJS: fake` beside `HOSTS_TARGET_GITHUB: fake`, so a HOSTS Case that needs an npmjs target gets the local fake and never the real registry. It follows the REQ12 target-selection standard of HOSTS (the run chooses the target; a Case names none). Only these three lines are added to `kaal-hosts.yml`; the installed rows keep their own targets. The line goes live with the CHG27 WIRE, which needs the Owner's go on its exact PR; no separate WIRE.
 
+17. **Amendment (CPO review on #4513): a failed diff is not "no HOSTS change".** The list of changed files is taken by `git diff` alone, and only the filter for HOSTS paths may answer "none". If `git diff` itself fails (an unknown base, a missing first parent, an unreadable revision), the identify row fails with the git error and states no decision, so no row can be skipped on a decision that was never taken. Today `... | grep ... || true` turns both into an empty list. TC48 gets a test: a merge group whose base is not a commit of the repository makes the identify block fail and write no `changed` output.
+
 ## Because
 
 A pull request is judged on what it changes, never on how far behind its branch is. A false "HOSTS changed" turns unrelated pull requests red and teaches people to ignore the rows.
