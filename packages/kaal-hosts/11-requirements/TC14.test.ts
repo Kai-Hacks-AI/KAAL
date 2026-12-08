@@ -2,6 +2,9 @@
 id: TC14
 guid: fbc93e52-044b-4d63-9c25-57b287b6236b
 verifies: [c97f146b-39aa-419f-ab41-3f98931a0ec8]
+hosts:
+  abstraction: os
+target: [real]
 ---*/
 // REQ7, through the public library `runCommand` only. The Case is OS agnostic: the same Case runs on every OS and decides nothing by platform.
 import assert from 'node:assert/strict';

@@ -2,17 +2,24 @@
 id: TC8
 guid: d468c69c-4eb0-4fc6-ae6e-cbfc8b09f489
 verifies: [95b1ccc7-b539-4215-9ac8-0203e3c2d298]
+hosts:
+  abstraction: github
+target: [fake]
 ---*/
 // REQ5, through the public library only: a declared App that may create a release tag does so, and nothing else to a tag.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fakeGitHub } from './fixtures-tag/fake-github.ts';
+import { scenario, unknownBecause } from './fixtures-tag/target.ts';
 import { codes, createTag, sha, tag } from './fixtures-tag/run.ts';
+
+// The run chooses the target. A Case that supports only the fake is UNKNOWN against anything else, and when the run chose nothing.
+const target = process.env.HOSTS_TARGET_GITHUB;
+const skip = unknownBecause(['fake'], target);
 
 const writes = (seen: { method: string; path: string }[]) => seen.filter((s) => s.method !== 'GET' && !s.path.includes('access_tokens'));
 
-test('TC8 verifies REQ5: a release tag is created at the given commit, as one POST and nothing else', async () => {
-  const gh = await fakeGitHub({ appId: 4242 });
+test('TC8 verifies REQ5: a release tag is created at the given commit, as one POST and nothing else', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242 });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'PASS');
@@ -29,8 +36,8 @@ for (const [why, args, code] of [
   ['no pattern', { pattern: '' }, 'no-pattern'],
   ['an App that is not declared to create release tags', { app: 'nothing' }, 'app-may-not-create-tags'],
 ] as const) {
-  test(`TC8 verifies REQ5: ${why} is refused and nothing is written`, async () => {
-    const gh = await fakeGitHub({ appId: 4242 });
+  test(`TC8 verifies REQ5: ${why} is refused and nothing is written`, { skip }, async () => {
+    const gh = await scenario(target, { appId: 4242 });
     try {
       const r = await createTag(gh.origin, args);
       assert.equal(r.outcome, 'FAIL');
@@ -40,8 +47,8 @@ for (const [why, args, code] of [
   });
 }
 
-test('TC8 verifies REQ5: an existing tag is never moved, deleted or recreated', async () => {
-  const gh = await fakeGitHub({ appId: 4242, existingTags: [tag] });
+test('TC8 verifies REQ5: an existing tag is never moved, deleted or recreated', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242, existingTags: [tag] });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'FAIL');
@@ -61,8 +68,8 @@ for (const [why, respond, status, code] of [
   ['a refusal GitHub establishes', { 'POST /repos/o/r/git/refs': { status: 422, json: { message: 'Reference already exists' } } }, 'FAIL', 'tag-refused'],
   ['a write that GitHub answers with a server error', { 'POST /repos/o/r/git/refs': { status: 500 } }, 'UNKNOWN', 'tag-write-unconfirmed'],
 ] as const) {
-  test(`TC8 verifies REQ5: ${why} is never reported as created`, async () => {
-    const gh = await fakeGitHub({ appId: 4242, respond });
+  test(`TC8 verifies REQ5: ${why} is never reported as created`, { skip }, async () => {
+    const gh = await scenario(target, { appId: 4242, respond });
     try {
       const r = await createTag(gh.origin);
       assert.equal(r.outcome, status);
@@ -74,8 +81,8 @@ for (const [why, respond, status, code] of [
   });
 }
 
-test('TC8 verifies REQ5: when GitHub does not say whether the tag exists, nothing is written and the outcome is UNKNOWN', async () => {
-  const gh = await fakeGitHub({ appId: 4242, respond: { [`GET /repos/o/r/git/ref/tags/${encodeURIComponent(tag)}`]: { status: 500 } } });
+test('TC8 verifies REQ5: when GitHub does not say whether the tag exists, nothing is written and the outcome is UNKNOWN', { skip }, async () => {
+  const gh = await scenario(target, { appId: 4242, respond: { [`GET /repos/o/r/git/ref/tags/${encodeURIComponent(tag)}`]: { status: 500 } } });
   try {
     const r = await createTag(gh.origin);
     assert.equal(r.outcome, 'UNKNOWN');
