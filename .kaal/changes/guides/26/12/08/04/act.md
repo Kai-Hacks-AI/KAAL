@@ -14,10 +14,10 @@ Main's GUIDES never called `kaal-shares check` at runtime: only the Cases' helpe
 
 | Observation | Outcome | Evidence still needed |
 | --- | --- | --- |
-| Behaviour against the candidate SHARES (CHG4 head) rather than stand-ins and the bundled copy | UNKNOWN | The compatibility run at the promotion head, as promotion evidence. |
-| The fallback to `check` is still in the helper | UNKNOWN | GUIDES CHG6 removes it once SHARES CHG4 is on main; SHARES removes `check` after that. |
+| Behaviour against the candidate SHARES CHG4 | Observed on candidate 5e87a0ee (SHARES ACT #4352, built by Pick), with the CHG10 collector at b6efdd55: 23 tests, 21 pass, 0 fail, 2 todo; the helper gets PASS for a conforming result and keeps a genuine FAIL (exit mismatch), and the candidate answers `check` as an unknown command. Run on 8 December 18:01 with the Owner's go; the note is attached in the project thread and commented on this ACT's PR #4476. | The same run at the exact promotion head of SHARES CHG4 and of this collector remains an obligation of the promotion; evidence from an earlier head does not carry over. |
+| The fallback to `check` is still in the helper | UNKNOWN | SHARES CHG4 already removes `check`, so against it the fallback is never taken; GUIDES CHG6 deletes the dead fallback once SHARES CHG4 is on main. |
 | The three block Cases (CHG3 BLK1, CHG4 BLK1) | UNKNOWN | A complete Observer report bound to a commit on main; judged at promotion. |
 
 ## Longed For
 
-Promotion of this collector to main first, then SHARES CHG4 on its own, then GUIDES CHG6 (a narrow PLAN amendment drops "promoted together") and the removal of `check`.
+Promotion of this collector to main first, then SHARES CHG4 on its own (which removes `check`), then GUIDES CHG6 (a narrow PLAN amendment drops "promoted together") and the deletion of the fallback.
