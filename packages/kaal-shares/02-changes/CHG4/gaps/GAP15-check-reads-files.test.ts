@@ -15,6 +15,6 @@ test('GAP15: check reads standard input', () => {
   assert.ok(root, 'the built package holds the command');
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [join(root, binRel() ?? 'missing'), 'check'], { input: '', encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [join(root, binRel() ?? 'missing'), 'verify', 'result'], { input: '', encoding: 'utf8', env });
   assert.equal(r.status, 2, 'empty standard input is UNKNOWN, not wrong usage');
 });

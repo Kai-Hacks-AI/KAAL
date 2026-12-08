@@ -6,8 +6,8 @@ verifies: [14c08572-4262-4c6e-96a3-ec30aa651408]
 // Target Case, RED until the DO moves the command and the library into the Skill. It observes the built package through its manifest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { binRel, builtRoot, library, libRel, manifest, run, skillOnly, topLevel } from './support.ts';
 
@@ -30,7 +30,8 @@ test('REQ12: the Skill carries the command and the library', async () => {
   const s = await library(alone);
   assert.ok(s, 'the library loads from the Skill alone');
   const result = s.createResult({ tool: 't', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS' });
-  const input = join(mkdtempSync(join(tmpdir(), 'kaal-shares-in-')), 'r.json');
-  writeFileSync(input, s.serialize(result));
-  assert.equal(run(alone, ['check', input]).status, 0, 'check works from the Skill alone');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const verified = spawnSync(process.execPath, [join(alone, binRel() ?? 'missing'), 'verify', 'result'], { input: s.serialize(result), encoding: 'utf8', env });
+  assert.equal(verified.status, 0, 'verify result works from the Skill alone, on standard input');
 });

@@ -35,10 +35,10 @@ test('REQ8: the built package carries a valid, self-contained Skill beside the l
   const named = [...new Set(text.match(/\b(?:createResult|exitCodeOf|outcomeOfExit|serialize|isHelpRequest|helpText|problemsOf)\b/g) ?? [])];
   assert.ok(named.length > 0, 'the Skill names the library functions a consumer calls');
   for (const fn of named) assert.equal(typeof lib[fn], 'function', fn + ' is exported by the library');
-  const mentioned = [...text.matchAll(/kaal-shares (check|help)\b/g)].map((m) => m[1]);
-  assert.ok(mentioned.includes('check') && mentioned.includes('help'), 'the Skill points at check and help');
+  const mentioned = [...text.matchAll(/kaal-shares (verify result|help)\b/g)].map((m) => m[1]);
+  assert.ok(mentioned.includes('verify result') && mentioned.includes('help'), 'the Skill points at verify result (REQ19, formerly check) and help');
   assert.equal(run(['help']).status, 0);
-  assert.equal(run(['check', '--help']).status, 0);
+  assert.equal(run(['verify', 'result', '--help']).status, 0);
 
   assert.equal(/@kaihacksai\/kaal-(?!shares\b)[a-z-]+|\bkaal-(?!shares\b)(?:tests|controls|guards|reviews|boots|packages|hosts|plans|changes|guides|learns)\b/.test(text), false, 'no other capability is named');
   assert.equal(/\b(?:github|git)\b/i.test(text), false, 'no Git or GitHub mechanism is named');
