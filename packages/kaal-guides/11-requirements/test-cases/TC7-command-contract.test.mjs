@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { run, skillDir, lastResult, conformance, validatorAvailable } from './fixtures/command.mjs';
 
 // GUIDES expects: a conforming Skill completes with PASS, a non-conforming one completes with FAIL,
-// misuse or an unavailable validator is an ERROR execution (no outcome). The exit code mapping belongs to SHARES: `kaal-shares check --exit` verifies it, nothing here restates a number.
+// misuse or an unavailable validator is an ERROR execution (no outcome). The exit code mapping belongs to SHARES: `kaal-shares verify result --exit` verifies it, nothing here restates a number.
 const EXPECT = [
   ['valid Skill', ['verify', () => skillDir('valid')], 'COMPLETED', 'PASS'],
   ['invalid Skill', ['verify', () => skillDir('invalid')], 'COMPLETED', 'FAIL'],
@@ -22,7 +22,7 @@ test('REQ3: verify completes with a result SHARES accepts', (context) => {
     assert.equal(result?.execution, execution, label);
     assert.equal(result?.outcome, outcome, label);
     const c = conformance(r);
-    if (!c) return context.todo('UNKNOWN: kaal-shares check is not available');
+    if (!c) return context.todo('UNKNOWN: kaal-shares verify result is not available');
     assert.equal(c.result?.outcome, 'PASS', label + ': ' + JSON.stringify(c.result?.diagnostics));
   }
 });
@@ -34,7 +34,7 @@ test('REQ3: misuse and an unavailable validator are ERROR executions', (context)
     assert.equal(result?.execution, 'ERROR');
   }
   const bin = conformance(cases[0]);
-  if (!bin) return context.todo('UNKNOWN: kaal-shares check is not available');
+  if (!bin) return context.todo('UNKNOWN: kaal-shares verify result is not available');
   for (const r of cases) assert.equal(conformance(r)?.result?.outcome, 'PASS');
 });
 
