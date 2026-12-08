@@ -63,6 +63,11 @@ test('TC42 verifies REQ10: placeTree removes the parents it created when it fail
   mkdirSync(join(w, 'kept'));
   assert.throws(() => placeTree(src, join(w, 'kept', 'new', 'x'.repeat(250))));
   assert.deepEqual(readdirSync(join(w, 'kept')), [], 'a parent that was already there stays, the ones created are removed');
+  // Content this call did not place is never removed: a file already in a directory that was there stays, and so does the directory.
+  writeFileSync(join(w, 'kept', 'mine'), 'mine');
+  assert.throws(() => placeTree(src, join(w, 'kept', 'new', 'x'.repeat(250))));
+  assert.equal(readText(join(w, 'kept', 'mine')), 'mine');
+  assert.deepEqual(readdirSync(join(w, 'kept')), ['mine']);
 });
 
 test('TC42 verifies REQ10: readText returns the text, or the empty text when absent', () => {
