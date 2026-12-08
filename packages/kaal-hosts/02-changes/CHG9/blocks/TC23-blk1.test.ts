@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import { judgeBlk1, judgeOperatingSystem } from './os-runs.ts';
 
 const sha = '0123456789abcdef0123456789abcdef01234567';
-const run = (host: string, conclusion: string | null, head = sha, status = 'completed') => ({ name: `verify OS (${host})`, head_sha: head, status, conclusion });
+const run = (host: string, conclusion: string | null, head = sha, status = 'completed', id = 1) => ({ id, name: `verify OS (${host})`, head_sha: head, status, conclusion });
 
 test('BLK1 reader: a completed run for this commit decides, anything else is UNKNOWN', () => {
   assert.equal(judgeOperatingSystem([run('Linux', 'success')], 'Linux', sha).verdict, 'GREEN');
@@ -22,6 +22,26 @@ test('BLK1 reader: a completed run for this commit decides, anything else is UNK
   assert.equal(judgeOperatingSystem([run('Linux', null, sha, 'in_progress')], 'Linux', sha).verdict, 'UNKNOWN');
   assert.equal(judgeOperatingSystem([run('Linux', 'cancelled')], 'Linux', sha).verdict, 'UNKNOWN');
   assert.equal(judgeOperatingSystem([run('Windows', 'success')], 'Linux', sha).verdict, 'UNKNOWN');
+});
+
+test('BLK1 reader: the latest run per operating system decides, an older run never masks it', () => {
+  assert.equal(judgeOperatingSystem([run('Linux', 'success', sha, 'completed', 1), run('Linux', 'failure', sha, 'completed', 2)], 'Linux', sha).verdict, 'RED');
+  assert.equal(judgeOperatingSystem([run('Linux', 'failure', sha, 'completed', 1), run('Linux', 'success', sha, 'completed', 2)], 'Linux', sha).verdict, 'GREEN');
+  assert.equal(judgeOperatingSystem([run('Linux', 'success', sha, 'completed', 1), run('Linux', null, sha, 'in_progress', 2)], 'Linux', sha).verdict, 'UNKNOWN');
+  assert.equal(judgeOperatingSystem([run('Linux', 'success', sha, 'completed', 1), run('Linux', 'cancelled', sha, 'completed', 2)], 'Linux', sha).verdict, 'UNKNOWN');
+  // the order of the list is not the order of the runs
+  assert.equal(judgeOperatingSystem([run('Linux', 'failure', sha, 'completed', 9), run('Linux', 'success', sha, 'completed', 3)], 'Linux', sha).verdict, 'RED');
+  // a run of another commit never counts, even when it is the newest
+  assert.equal(judgeOperatingSystem([run('Linux', 'success', sha, 'completed', 1), run('Linux', 'failure', 'f'.repeat(40), 'completed', 5)], 'Linux', sha).verdict, 'GREEN');
+});
+
+test('BLK1 reader: a malformed entry is UNKNOWN, never GREEN', () => {
+  const ok = run('Linux', 'success');
+  assert.equal(judgeOperatingSystem([ok, { name: 'verify OS (Linux)', head_sha: sha, status: 'completed', conclusion: 'failure' }], 'Linux', sha).verdict, 'UNKNOWN');
+  assert.equal(judgeOperatingSystem([ok, { id: 'x', name: 'verify OS (Linux)', head_sha: sha, status: 'completed' }], 'Linux', sha).verdict, 'UNKNOWN');
+  assert.equal(judgeOperatingSystem([ok, { id: 2, name: 'verify OS (Linux)', status: 'completed', conclusion: 'failure' }], 'Linux', sha).verdict, 'UNKNOWN');
+  assert.equal(judgeOperatingSystem([ok, null], 'Linux', sha).verdict, 'UNKNOWN');
+  assert.equal(judgeOperatingSystem([ok, 'text'], 'Linux', sha).verdict, 'UNKNOWN');
 });
 
 test('BLK1 reader: no evidence is UNKNOWN, never GREEN', () => {
