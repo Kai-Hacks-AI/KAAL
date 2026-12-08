@@ -57,3 +57,10 @@ test('GAP1: the workflow also runs in the merge queue, with the base and head of
   const rows = hosts.slice(hosts.indexOf('jobs:'));
   assert.doesNotMatch(rows, /github\.event\.pull_request\.(base|head)\.sha/, 'no row names a pull request field: the base and head are workflow-level values');
 });
+
+test('GAP1: every row checks out the merge result (github.sha), never the bare head of the pull request', () => {
+  const refs = [...hosts.matchAll(/uses: actions\/checkout@[^\n]*\n(?:[^\n]*\n){0,4}?\s+ref: ([^\n]+)/g)].map((m) => m[1].trim());
+  const checkouts = hosts.match(/uses: actions\/checkout@/g)?.length ?? 0;
+  assert.ok(checkouts > 0 && refs.length === checkouts, 'every checkout names its ref');
+  for (const ref of refs) assert.equal(ref, '${{ github.sha }}', 'the checkout is the merge result');
+});
