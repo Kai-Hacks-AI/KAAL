@@ -34,3 +34,8 @@ test('GAP1: the report that the CHG4 block reads is supplied before the package 
 test('GAP1: nothing is skipped, masked or weakened', () => {
   assert.doesNotMatch(y, /continue-on-error|\|\|\s*true|--skip|--exclude|--grep/);
 });
+
+test('GAP1: it holds for both layouts of the tarball: dist is placed only when the tarball holds one', () => {
+  assert.match(y, /\[ -d [^\n]*package\/dist \]|test -d [^\n]*package\/dist/, 'the tarball is asked whether it holds dist/, no version is consulted');
+  assert.doesNotMatch(y, /0\.0\.1-rc\.0|kaal-shares@/, 'no supplier version is named');
+});
