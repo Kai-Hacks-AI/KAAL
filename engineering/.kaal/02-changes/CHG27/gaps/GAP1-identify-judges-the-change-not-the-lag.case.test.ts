@@ -100,3 +100,10 @@ test('GAP1: every row checks out the merge result (github.sha), never the bare h
   assert.ok(checkouts > 0 && refs.length === checkouts, 'every checkout names its ref');
   for (const ref of refs) assert.equal(ref, '${{ github.sha }}', 'the checkout is the merge result');
 });
+
+test('GAP1: the rows that run HOSTS Cases from source choose the fake npmjs target, as they choose the fake GitHub target', () => {
+  const github = hosts.match(/HOSTS_TARGET_GITHUB: fake/g)?.length ?? 0;
+  const npmjs = hosts.match(/HOSTS_TARGET_NPMJS: fake/g)?.length ?? 0;
+  assert.equal(github, 3, 'verify hosts, planned hosts changes and planned hosts releases choose the GitHub target');
+  assert.equal(npmjs, github, 'and each of them chooses the npmjs target beside it');
+});
