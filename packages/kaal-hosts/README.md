@@ -275,4 +275,21 @@ export type Refusal = {
 };
 ```
 
+### Git reads
 
+```ts
+export declare function gitExport(repo: string, revision: string, file: string, options?: GitOptions & {
+    prefix?: string;
+}): Done;
+export declare function gitResolve(repo: string, revision: string, options?: GitOptions): Done;
+export declare function gitTagsAt(repo: string, revision: string, options?: GitOptions): Done;
+export declare class GitUnavailable {
+    readonly reason: GitReason;
+    readonly message: string;
+    constructor(reason: GitReason, message: string);
+}
+export type GitOptions = {
+    git?: string;
+};
+export type GitReason = 'git-not-found' | 'repository-unavailable' | 'revision-unknown' | 'git-failed';
+```
