@@ -2,11 +2,18 @@ name: KAAL hosts
 # engineering/CHG25: the domain of HOSTS, the interface to the operating system and to GitHub. Order: identify, prepare (the one artifact, the fail-fast gate), then the verify rows in parallel.
 # The package is verified twice and neither substitutes for the other: `verify hosts` is the full package test on its source; the installed rows are the self test of the one tarball that `prepare hosts` made, on each operating system and against the local fake GitHub.
 # A skipped job counts as passed for a required check, so `prepare hosts` must be required whenever any row is. Independent and non-required: making a row required is a ruleset change that needs the Owner's go.
-# No token beyond contents: read, no secret, no privileged trigger, no queue trigger. No path filter on the trigger: `identify hosts change` decides.
+# No token beyond contents: read, no secret, no privileged trigger. The merge queue is a trigger (engineering/CHG27): a required check must also be reported there. No path filter on the trigger: `identify hosts change` decides.
 # engineering/CHG26, standard.md: every row has a fixed name; every row states its decision or result in a job summary for a person and in a JSON job output for an agent, from one value.
 on:
   pull_request:
     branches: ['**']
+  merge_group:
+    types: [checks_requested]
+# engineering/CHG27: the base and the submitted head are workflow-level values, one each, so that no row names a pull request field. Every row checks out and verifies the merge result (`github.sha`): in a pull request GitHub's merge of the head onto the current base, in the merge queue the group's commit. The submitted head is evidence only.
+env:
+  BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+  SUBMITTED_SHA: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}
+  EVENT_NAME: ${{ github.event_name }}
 permissions:
   contents: read
 defaults:
@@ -23,27 +30,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Decide whether the pull request touches kaal-hosts, and say so
         id: identify
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep '^packages/kaal-hosts/' || true)
+          files=$(git diff --name-only "$([ "$EVENT_NAME" = merge_group ] && echo "$BASE_SHA" || git rev-parse HEAD^1)" HEAD)
+          # Only the filter may answer "none": a git diff that fails fails this row and states no decision (engineering/CHG27 item 17).
+          files=$(echo "$files" | grep '^packages/kaal-hosts/' || true)
+          # engineering/CHG27: the decision is taken on the verified revision HEAD (the merge result), never on the submitted head.
+          # A pull request: what merging changes in main now (the merge result against its first parent, which is the base tip it was merged on).
+          # A merge group: everything the group adds to main, own and ahead (the group's base, which is main, against the verified revision), because the queue builds each entry on the one ahead.
+          verified=$(git rev-parse HEAD)
+          if [ "$EVENT_NAME" = merge_group ]; then range_base="$BASE_SHA"; else range_base=$(git rev-parse HEAD^1); fi
           if [ -n "$files" ]; then changed=true; else changed=false; fi
           # The Change or Changes this pull request carries: the Change folders it touches (02-changes today, 03-changes later), with the title from each plan.md at the head.
           changes="[]"
           for dir in $(echo "$files" | sed -n 's#^\(packages/kaal-hosts/0[23]-changes/CHG[0-9][0-9]*\)/.*#\1#p' | sort -u); do
-            title=$(git show "$HEAD_SHA:$dir/plan.md" 2>/dev/null | sed -n 's/^# *//p' | head -n 1 || true)
+            title=$(git show "$verified:$dir/plan.md" 2>/dev/null | sed -n 's/^# *//p' | head -n 1 || true)
             changes=$(echo "$changes" | jq -c --arg id "${dir##*/}" --arg title "$title" '. + [{id: $id, title: $title}]')
           done
           # One value for both readers: the decision is data first, the summary is written from it.
-          decision=$(jq -nc --argjson changed "$changed" --arg files "$files" --argjson changes "$changes" '
+          decision=$(jq -nc --argjson changed "$changed" --arg files "$files" --argjson changes "$changes" --arg scope "$EVENT_NAME" --arg submitted "${SUBMITTED_SHA:-}" --arg verified "$verified" --arg base "$range_base" '
             ($files | split("\n") | map(select(length > 0))) as $f
             | {"prepare hosts": "builds the tarball once", "verify hosts": "the solution Cases from source, Linux", "planned hosts changes": "the Cases of the Changes folder, reported per Change, Linux", "planned hosts releases": "the Cases of the releases folder, reported per release, Linux", "verify OS (Linux)": "os Cases on the installed package", "verify OS (Windows)": "os Cases on the installed package", "verify OS (macOS)": "os Cases on the installed package", "verify GitHub (fake)": "github Cases on the installed package"} as $why
-            | {changed: $changed, files: $f, changes: $changes, watched: ["packages/kaal-hosts/"],
+            | {changed: $changed, scope: $scope, submitted: $submitted, verified: $verified, base: $base, files: $f, changes: $changes, watched: ["packages/kaal-hosts/"],
                rows: ($why | to_entries | map({name: .key, runs: $changed, reason: (if $changed then .value else "no HOSTS change" end)}))}')
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
@@ -51,6 +62,7 @@ jobs:
             if [ "$changed" = true ]; then echo "### identify hosts change: HOSTS changed ($(echo "$decision" | jq '.files | length') files)"; echo "$decision" | jq -r '.files[] | "- `" + . + "`"'
               if [ "$(echo "$decision" | jq '.changes | length')" -gt 0 ]; then echo; echo "Carries: $(echo "$decision" | jq -r '.changes | map(.id + " " + .title) | join("; ")')"; else echo; echo "Carries no Change."; fi
             else echo "### identify hosts change: no HOSTS change"; echo "Nothing under $(echo "$decision" | jq -r '.watched | join(", ")') changed in this pull request, so every row is skipped."; fi
+            echo; echo "Scope: $(echo "$decision" | jq -r .scope), verified revision \`$verified\` (submitted \`${SUBMITTED_SHA:-none}\`), diffed against \`$range_base\`."
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -66,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -77,9 +89,8 @@ jobs:
           # The artifact is made the way rc.0 is made: PACKAGES picks and packs with its own toolchain, and Pack verifies the identity and the integrity. A failed Pick or Pack fails this job and every row waits for it.
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pick packages/kaal-hosts > "$RUNNER_TEMP/pick.json"
-          (cd "$RUNNER_TEMP" && npm pack "$GITHUB_WORKSPACE/packages/kaal-packages" --silent > /dev/null)
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" --tool-tarball "$(ls "$RUNNER_TEMP"/kaihacksai-kaal-packages-*.tgz)" > "$RUNNER_TEMP/pack.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-hosts > "$RUNNER_TEMP/pick.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           mkdir -p hosts-tarball
           cp "$TARBALL" hosts-tarball/kaal-hosts.tgz
@@ -97,7 +108,7 @@ jobs:
             echo; echo "$result" | jq -r '.files[] | "- `" + . + "`"'
           } >> "$GITHUB_STEP_SUMMARY"
         env:
-          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
+          GITHUB_SHA_HEAD: ${{ github.sha }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kaal-hosts-tarball
@@ -116,7 +127,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -129,7 +140,8 @@ jobs:
         id: test
         env:
           HOSTS_TARGET_GITHUB: fake
-          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
+          HOSTS_TARGET_NPMJS: fake
+          GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # The full package test: the source, every Case, the GitHub Cases against the fake. The installed rows do not replace it, and it does not replace them.
           # test:source is the package test without anything under the changes or releases folders (standard.md, solution scope); the change scope is reported by `verify hosts changes`. This file names no Case.
@@ -181,7 +193,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -194,7 +206,8 @@ jobs:
         id: planned
         env:
           HOSTS_TARGET_GITHUB: fake
-          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
+          HOSTS_TARGET_NPMJS: fake
+          GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # A planned row (standard.md, item 8): not required, never a gate. It reports where the planned changes stand; a Case that is RED or UNKNOWN by design is the expected state, so the job is green when it ran and reported, and fails only with ERROR. Successful reporting is not successful verification: the Change Cases are judged at promotion.
           kind=changes
@@ -269,7 +282,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -282,7 +295,8 @@ jobs:
         id: planned
         env:
           HOSTS_TARGET_GITHUB: fake
-          GITHUB_SHA_HEAD: ${{ github.event.pull_request.head.sha }}
+          HOSTS_TARGET_NPMJS: fake
+          GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # A planned row (standard.md, item 8): not required, never a gate. It reports where the planned releases stand; a Case that is RED or UNKNOWN by design is the expected state, so the job is green when it ran and reported, and fails only with ERROR. Successful reporting is not successful verification: the Change Cases are judged at promotion.
           kind=releases

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# The one place the KAAL workflows reach the PACKAGES tool (CHG29). Owned by Engineering.
+#   packages-tool.sh which                  print the tool the checkout holds
+#   packages-tool.sh tool-tarball           make the tool tarball once per run; print "<path> <digest>"
+#   packages-tool.sh pack <handoff> [...]   Pack, with --tool-tarball of this run added
+#   packages-tool.sh <verb> [...]           any other verb: pass through (stdout and exit status unchanged)
+# Exit 2 (UNKNOWN) when the checkout holds neither layout of the tool.
+set -u
+root="${KAAL_REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+pkg="$root/packages/kaal-packages"
+ts="$pkg/13-source/skills/kaal-packages/scripts/kaal-packages.ts"
+mjs="$pkg/skills/kaal-packages/scripts/kaal-packages.mjs"
+if [ -f "$ts" ]; then tool="$ts"; layout=ts
+elif [ -f "$mjs" ]; then tool="$mjs"; layout=mjs
+else echo "UNKNOWN: no PACKAGES tool in this checkout (neither 13-source nor skills/ layout)" >&2; exit 2; fi
+cmd="${1:-}"; [ $# -gt 0 ] && shift
+out="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/kaal-tool-tarball"
+case "$cmd" in
+  which) echo "$tool" ;;
+  tool-tarball)
+    if [ -s "$out/result" ]; then cat "$out/result"; exit 0; fi
+    mkdir -p "$out" || exit 3
+    if [ "$layout" = ts ]; then
+      # Target contract (PACKAGES #4535, BLK1 not yet GREEN): Pick from source, npm pack the Pick output. No seed tarball.
+      picked=$(node "$tool" pick "$pkg") || { echo "Pick of the PACKAGES tool failed" >&2; exit 3; }
+      src=$(printf '%s' "$picked" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).dist') || exit 3
+      [ -d "$src" ] || { echo "UNKNOWN: Pick result names no dist folder" >&2; exit 2; }
+    else
+      src="$pkg"
+    fi
+    name=$(cd "$out" && npm pack "$src" --silent --pack-destination "$out" | tail -n 1) || exit 3
+    file="$out/$name"
+    [ -f "$file" ] || { echo "npm pack made no tarball" >&2; exit 3; }
+    digest="sha512-$(openssl dgst -sha512 -binary "$file" | base64 -w0)"
+    printf '%s %s\n' "$file" "$digest" | tee "$out/result" ;;
+  pack)
+    tarball=$("$0" tool-tarball | cut -d' ' -f1) || exit $?
+    handoff="${1:?pack needs a handoff}"; shift
+    exec node "$tool" pack "$handoff" --tool-tarball "$tarball" "$@" ;;
+  "") echo "usage: packages-tool.sh which|tool-tarball|pick|pack|ship|confirm|bind ..." >&2; exit 2 ;;
+  *) exec node "$tool" "$cmd" "$@" ;;
+esac

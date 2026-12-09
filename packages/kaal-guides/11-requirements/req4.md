@@ -13,4 +13,4 @@ The LASER rules (`libs/`, `assets/`, `scripts/`, `evals/`, `references/` are opt
 - Evals follow the agentskills.io layout: `evals/` holds `evals.json` (a JSON object whose `evals` is a non-empty list of items with a `prompt`) and `evals/files/`, and every file an eval names exists. Nothing else belongs in `evals/`: eval definitions ship, run results do not.
 - The Skill is self-contained: a relative link in `SKILL.md` stays inside the Skill folder and points to something that exists.
 
-[TC12](test-cases/TC12-skill-validity.test.mjs) verifies it through the public command.
+[TC12](test-cases/TC12-skill-validity.test.ts) verifies it through the public command.

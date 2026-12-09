@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { pkg } from '../11-requirements/test-cases/support.ts';
+import { pkg } from '../../../11-requirements/support.ts';
 
 test('BLK1: the declared build carries the compiled Skill', () => {
   const skill = [join(pkg, 'skills', 'kaal-shares'), join(pkg, 'dist', 'skills', 'kaal-shares')].find((d) => existsSync(d));

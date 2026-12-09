@@ -6,7 +6,7 @@ verifies: [26b9e928-1448-4a14-9c81-3e213ece4c06]
 // Change Case: it lives in the Change, verifies the gap and dies with CHG4.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { builtRoot, run } from '../11-requirements/test-cases/support.ts';
+import { builtRoot, run } from '../../../11-requirements/support.ts';
 
 test('GAP19: the delta exists', () => {
   const root = builtRoot();
