@@ -53,15 +53,20 @@ const a = process.argv.slice(2); const i = a.indexOf('--exit');
 console.log(JSON.stringify({ args: a }));
 process.exit(i >= 0 ? Number(a[i + 1]) : 0);
 `;
+// In the TypeScript layout `pick` also answers with the dist folder it made, as the Pick result of PACKAGES does.
+const fakeToolTs = fakeTool.replace("console.log(JSON.stringify({ args: a }));", "const dist = process.env.FAKE_DIST ?? ''; console.log(JSON.stringify({ args: a, ...(a[0] === 'pick' && dist ? { dist } : {}) }));");
 const withTool = (toolPath: string) => {
   const root = mkdtempSync(join(tmpdir(), 'chg29-run-'));
   const put = (f: string, text: string) => { mkdirSync(join(root, f.split('/').slice(0, -1).join('/')), { recursive: true }); writeFileSync(join(root, f), text); };
   put('packages/kaal-packages/package.json', JSON.stringify({ name: '@x/kaal-packages', version: '0.0.0', files: ['skills/', '13-source/'] }));
-  put('packages/kaal-packages/' + toolPath, fakeTool);
+  put('packages/kaal-packages/' + toolPath, toolPath.endsWith('.ts') ? fakeToolTs : fakeTool);
+  put('packages/kaal-packages/OTHER.txt', 'package root file\n');
+  put('pick-out/dist/package.json', JSON.stringify({ name: '@x/kaal-packages', version: '0.0.0' }));
+  put('pick-out/dist/PICK-OUTPUT.txt', 'dist marker\n');
   chmodSync(join(root, 'packages/kaal-packages/' + toolPath), 0o755);
   return root;
 };
-const run = (root: string, ...args: string[]) => spawnSync('bash', [script, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, KAAL_REPO_ROOT: root, RUNNER_TEMP: root } });
+const run = (root: string, ...args: string[]) => spawnSync('bash', [script, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, KAAL_REPO_ROOT: root, RUNNER_TEMP: root, FAKE_DIST: join(root, 'pick-out/dist') } });
 
 for (const [name, tool] of [['TypeScript layout', '13-source/skills/kaal-packages/scripts/kaal-packages.ts'], ['.mjs layout', 'skills/kaal-packages/scripts/kaal-packages.mjs']] as const) {
   test('GAP1: in the ' + name + ' the verbs pass the result and the exit status through, and Pack receives the valid tool tarball of the run', () => {
@@ -84,3 +89,25 @@ for (const [name, tool] of [['TypeScript layout', '13-source/skills/kaal-package
     assert.equal(args[args.indexOf('--tool-tarball') + 1], file, 'Pack receives the tool tarball of this run');
   });
 }
+
+test('GAP1: in the TypeScript layout the tool tarball is the npm pack of the Pick output, not of the package folder', () => {
+  const root = withTool('13-source/skills/kaal-packages/scripts/kaal-packages.ts');
+  const made = run(root, 'tool-tarball');
+  assert.equal(made.status, 0, made.stderr);
+  const [file] = made.stdout.trim().split(/\s+/);
+  const listing = spawnSync('tar', ['-tzf', file], { encoding: 'utf8' }).stdout;
+  assert.match(listing, /PICK-OUTPUT\.txt/, 'the Pick output (dist) is what was packed');
+  assert.doesNotMatch(listing, /OTHER\.txt|13-source/, 'the package folder and its source are not what was packed');
+  const pack = run(root, 'pack', 'handoff.json');
+  const args: string[] = JSON.parse(pack.stdout).args;
+  assert.equal(args[args.indexOf('--tool-tarball') + 1], file, 'Pack receives that same tarball');
+});
+
+test('GAP1: in the .mjs layout the tool tarball is the npm pack of the package folder', () => {
+  const root = withTool('skills/kaal-packages/scripts/kaal-packages.mjs');
+  const made = run(root, 'tool-tarball');
+  assert.equal(made.status, 0, made.stderr);
+  const listing = spawnSync('tar', ['-tzf', made.stdout.trim().split(/\s+/)[0]], { encoding: 'utf8' }).stdout;
+  assert.match(listing, /kaal-packages\.mjs/, 'the package folder as the checkout holds it');
+});
+
