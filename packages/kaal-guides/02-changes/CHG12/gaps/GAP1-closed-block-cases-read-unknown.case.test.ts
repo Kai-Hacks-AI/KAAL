@@ -1,0 +1,32 @@
+/*---
+id: TC48
+guid: 83a0cff3-86c7-4f85-9a1e-cfe7d3214c6a
+verifies: [7bfd81c0-8060-4001-bf2d-b201cf3af774]
+---*/
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const pkg = join(import.meta.dirname, '../../..');
+
+const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
+  if (n === 'node_modules' || n === 'dist') return [];
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? files(p) : [p];
+});
+
+test('GAP1: TC23 and TC32 are retired from the package', () => {
+  const cases = files(join(pkg, '02-changes')).filter((f) => f.endsWith('.case.test.ts'));
+  const ids = cases.map((f) => /^\/\*---\nid: (TC\d+)\n/.exec(readFileSync(f, 'utf8'))?.[1]);
+  assert.ok(!ids.includes('TC23'), 'TC23 (CHG5 BLK1) is still present');
+  assert.ok(!ids.includes('TC32'), 'TC32 (CHG7 BLK1) is still present');
+});
+
+test('GAP1: the learning is kept, and the CHG7 runners stay', () => {
+  const retired = join(pkg, '02-changes/CHG12/retired.md');
+  assert.ok(existsSync(retired), 'retired.md');
+  const text = readFileSync(retired, 'utf8');
+  for (const id of ['TC23', 'TC32']) assert.ok(text.includes(id), `retired.md names ${id}`);
+  for (const f of ['discover.ts', 'run-changes.ts', 'run-releases.ts', 'run-source.ts']) assert.ok(existsSync(join(pkg, '02-changes/CHG7/blocks', f)), f);
+});
