@@ -63,6 +63,9 @@ const withTool = (toolPath: string) => {
   put('packages/kaal-packages/OTHER.txt', 'package root file\n');
   put('pick-out/dist/package.json', JSON.stringify({ name: '@x/kaal-packages', version: '0.0.0' }));
   put('pick-out/dist/PICK-OUTPUT.txt', 'dist marker\n');
+  // The Pick output of PACKAGES holds the built command, which Pack runs in the TypeScript layout (GAP2); here it answers as the fake tool does.
+  put('pick-out/dist/skills/kaal-packages/scripts/kaal-packages.js', fakeTool);
+  chmodSync(join(root, 'pick-out/dist/skills/kaal-packages/scripts/kaal-packages.js'), 0o755);
   chmodSync(join(root, 'packages/kaal-packages/' + toolPath), 0o755);
   return root;
 };
