@@ -1,6 +1,6 @@
 // Temporary folders, removal, move, links and path inspection (HOSTS CHG20, REQ16). Reports what the host did; judges nothing.
 // Erasable TypeScript syntax, Node 24 or later.
-import { linkSync, lstatSync, mkdtempSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync } from 'node:fs';
+import { chmodSync, linkSync, lstatSync, mkdtempSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { HostsError } from './files.ts';
@@ -32,12 +32,26 @@ export function makeTempDir(prefix = 'hosts-'): Done {
   try { const path = mkdtempSync(join(systemTempDir(), prefix)); return fact('', '', { path }); } catch (e) { return unknown('cannot-create', `no temporary folder could be made (${code(e) ?? String(e)})`); }
 }
 
+function makeWritable(path: string): void {
+  const s = lstatSync(path);
+  if (s.isSymbolicLink()) return;
+  if (s.isDirectory()) { chmodSync(path, 0o700); for (const name of readdirSync(path)) makeWritable(join(path, name)); } else chmodSync(path, s.mode | 0o200);
+}
+
 // Removes a file or a tree, forced: a path that is absent is already removed (PASS, removed: false). A read-only entry does not stop it.
 // On Windows it retries while a handle is held; a handle that stays held is FAIL `still-in-use`, never hidden.
 export function removeTree(path: string): Done {
   needPath(path, 'a path');
   try { lstatSync(path); } catch (e) { if (code(e) === 'ENOENT' || code(e) === 'ENOTDIR') return fact('', '', { removed: false }); return unknown('cannot-examine', `${path} could not be examined (${code(e) ?? String(e)})`); }
-  try { withRetry(() => rmSync(path, { recursive: true, force: true, maxRetries: 0 })); } catch (e) {
+  const remove = () => withRetry(() => rmSync(path, { recursive: true, force: true, maxRetries: 0 }));
+  try {
+    try { remove(); } catch (e) {
+      // A read-only folder (a package store, an extracted archive) refuses to lose its entries on Linux and macOS: make the tree writable, then remove it once more.
+      if (windows() || (code(e) !== 'EACCES' && code(e) !== 'EPERM')) throw e;
+      makeWritable(path);
+      remove();
+    }
+  } catch (e) {
     if (RETRY.has(code(e) ?? '')) return refuse('still-in-use', `${path} could not be removed (${code(e)})`);
     return unknown('cannot-remove', `${path} could not be removed (${code(e) ?? String(e)})`);
   }
