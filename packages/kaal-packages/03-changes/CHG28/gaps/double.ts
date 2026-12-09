@@ -44,7 +44,7 @@ export async function startRegistry(work: string, tarball: string, state: State)
 }
 
 // A fake npm: answers --version, and for `stage publish <file> --tag <tag>` records what it was asked and exits as told.
-export function fakeNpm(work: string, { version = '11.15.0', exit = 0, stdout = '', stderr = '' } = {}) {
+export function fakeNpm(work: string, { version = '11.15.0', exit = 0, stdout = exit === 0 ? 'staged with id 3f2b8c1e-5a47-4d0e-9b6a-1c2d3e4f5a6b' : '', stderr = '' } = {}) {
   const script = join(work, 'fake-npm.mjs');
   const log = join(work, 'fake-npm.log');
   writeFileSync(log, '');

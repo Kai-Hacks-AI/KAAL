@@ -7,7 +7,7 @@ import { contentDigest, copyFile, digest, npmPack, withNeeded, type FileEntry, t
 import { pack } from './pack.ts';
 import { prepareBuild } from './build.ts';
 import { bind } from './bind.ts';
-import { confirm, ship } from './ship.ts';
+import { confirmCommand, shipCommand } from './ship.ts';
 
 function checkContents(manifest: Manifest, files: Set<string>, findings: string[]): void {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -207,6 +207,8 @@ async function pick(candidate: string, toolchain?: string): Promise<number> {
         }
       }
       if (paths.has(IDENTITY)) findings.push(`The package already contains ${IDENTITY}`);
+      // The evidence of a delivery lives in the repository, in the release's folder, and is never shipped.
+      for (const path of [...paths].sort()) if (path.startsWith('02-releases/')) findings.push(`The package would ship release evidence: ${path}`);
     }
     if (build && paths && [...paths].some(path => /(?<!\.d)\.[cm]?ts$/.test(path))) {
       findings.push('The declared build includes TypeScript runtime sources in the release');
@@ -239,9 +241,9 @@ async function main(args: string[]): Promise<number> {
     return 0;
   }
   if ((command === 'ship' || command === 'confirm' || command === 'bind') && target) {
-    return ({ ship, confirm, bind })[command](target, args.slice(2));
+    return ({ ship: shipCommand, confirm: confirmCommand, bind })[command](target, args.slice(2));
   }
-  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> --destination <dir> --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <pack.json> --destination <dir> --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
+  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <ship receipt | pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
   return 2;
 }
 

@@ -26,3 +26,13 @@ A package may declare a TypeScript build in its manifest:
 ```
 
 The project's configuration selects its source inputs and their relative layout. Pick places the emitted tree under the package-relative `output` directory. Declare the emitted paths in the manifest's release contents and executable entries. PACKAGES supplies its own pinned TypeScript compiler and records its name and version. Pick rewrites relative TypeScript imports to their JavaScript equivalents and qualifies the emitted JavaScript with the other selected release files. `pick --compiler <directory>` takes the whole build toolchain from a `node_modules` directory (the toolchain packages with their dependencies, as an install leaves them) instead of the bundled one: every toolchain package PACKAGES pins and bundles (today `typescript`, and `@types/node` once REQ9 lands) must be present at its pinned version, so a wrong or missing toolchain can be supplied for negative verification through the public command. PACKAGES also supplies a pinned `@types/node`, so a build can use Node's modules and globals without local typings. Pick records its name and version beside the compiler, and a project that declares its own `types` keeps them. A failed build leaves no successful receipt. A package without a build declaration uses the existing copy behavior.
+
+## The evidence of a delivery
+
+A delivery leaves three evidence files in the repository, in the folder of the release, `02-releases/<major>/<minor>/<patch>/[<prerelease>/]` (for example `02-releases/0/0/1/rc.0/`), beside the `release.md` that RELEASES keeps there:
+
+- `authorization.json`: the Owner's authorization of the exact artifact, committed before staging.
+- `receipt.json`: the Ship receipt. Ship writes it as soon as npm has answered, a refusal included, and never overwrites it. It does not depend on Confirm.
+- `confirm.json`: Confirm's result, kept whatever its outcome.
+
+This evidence is kept in the repository and is never shipped: Pick finds a package whose selected content includes anything under `02-releases/` needs-fix and names the file.
