@@ -18,12 +18,12 @@ const cut = (begin: string, end: string) => {
   return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
 };
 
-const defaultIdentities = { trustedPublisher: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' }, commit: 'b'.repeat(40) };
+const defaultIdentities = { approver: { name: 'kai', email: 'k@example.com' }, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, provenance: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', commit: 'b'.repeat(40) } };
 // Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
-const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; stageRun?: string; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown; approver?: string }) => {
+const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; stageRun?: string; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown; approver?: string; oidcConfigId?: string }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
-  const authorization = { ...(opts.approver ? { approver: opts.approver } : {}), name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
+  const authorization = { ...(opts.approver ? { approver: opts.approver } : {}), ...(opts.oidcConfigId ? { oidcConfigId: opts.oidcConfigId } : {}), name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
   // The receipt is the Ship receipt of PACKAGES: tarballIntegrity, and the authorization's declarations copied as given.
   const receipt = { name: authorization.name, version, tarball: 'x.tgz', tarballIntegrity: 'sha512-A', identity: { version: 1, digest: 'sha512-B' }, registry: authorization.registry, distTag: 'next', authorization: { digest: 'sha512-C', sourceRevision: authorization.sourceRevision, firstPublication: opts.receiptFirst ?? opts.first ?? false }, npm: { outcome: 'staged', npmVersion: '11.15.0', exitCode: 0 } };
   writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
@@ -81,24 +81,37 @@ test('GAP2: observed identities must agree with the authorized release; presence
   const agree = defaultIdentities;
   assert.equal(judge({ tags, versions, identities: agree }).status, 0, 'identities that agree pass');
   for (const [why, ids] of [
-    ['another repository', { ...agree, trustedPublisher: { ...agree.trustedPublisher, repository: 'x/y' } }],
-    ['another workflow', { ...agree, trustedPublisher: { ...agree.trustedPublisher, workflow: 'other.yml' } }],
-    ['another commit', { ...agree, commit: 'c'.repeat(40) }],
+    ['another trusted publisher kind', { ...agree, trustedPublisher: { ...agree.trustedPublisher, id: 'gitlab' } }],
+    ['another repository in the provenance', { ...agree, provenance: { ...agree.provenance, repository: 'x/y' } }],
+    ['another workflow in the provenance', { ...agree, provenance: { ...agree.provenance, workflow: 'other.yml' } }],
+    ['another commit in the provenance', { ...agree, provenance: { ...agree.provenance, commit: 'c'.repeat(40) } }],
   ] as const) assert.notEqual(judge({ tags, versions, identities: ids }).status, 0, why + ' is FAIL although the identity is present');
   const none = judge({ tags, versions, identities: null });
-  assert.notEqual(none.status, 0, 'no observable identity is not a pass');
+  assert.notEqual(none.status, 0, 'nothing observable is not a pass');
   assert.equal(none.confirm.outcome, 'UNKNOWN');
-  assert.match(JSON.stringify(none.confirm.unobserved), /trustedPublisher/, 'the unobserved identity is named');
-  const noCommit = judge({ tags, versions, identities: { trustedPublisher: agree.trustedPublisher } });
-  assert.equal(noCommit.confirm.outcome, 'UNKNOWN', 'a missing commit identity is UNKNOWN too');
+  assert.match(JSON.stringify(none.confirm.unobserved), /trustedPublisher/, 'the unobserved trusted publisher is named');
+  const { provenance: _p, ...noProvenance } = agree;
+  const nop = judge({ tags, versions, identities: noProvenance });
+  assert.equal(nop.confirm.outcome, 'UNKNOWN', 'repository, workflow and commit are public only through a provenance attestation: without one they are UNKNOWN');
+  assert.match(JSON.stringify(nop.confirm.unobserved), /provenance/, 'and the provenance is named');
+});
+
+test('GAP2: the trusted publisher config id is compared with the Owner-declared one when there is one, and only recorded when there is not', () => {
+  const tags = { latest: '0.0.1', next: rc }, versions = ['0.0.1', rc];
+  assert.equal(judge({ tags, versions, oidcConfigId: 'oidc:1' }).status, 0, 'the declared config id equals the observed one');
+  assert.equal(judge({ tags, versions, oidcConfigId: 'oidc:2' }).confirm.outcome, 'FAIL', 'a different config id is FAIL');
+  const undeclared = judge({ tags, versions });
+  assert.equal(undeclared.confirm.identities?.trustedPublisher?.oidcConfigId, 'oidc:1', 'with none declared the observed id is recorded');
+  assert.equal(undeclared.confirm.identities?.trustedPublisher?.verified, false, 'and not claimed as verified');
 });
 
 test('GAP2: an approver the authorization names is required; unobservable is UNKNOWN, a different one is FAIL, and none named asks nothing', () => {
   const tags = { latest: '0.0.1', next: rc }, versions = ['0.0.1', rc];
-  assert.equal(judge({ tags, versions, approver: 'kai', identities: { ...defaultIdentities, approver: 'kai' } }).status, 0);
-  assert.equal(judge({ tags, versions, approver: 'kai', identities: { ...defaultIdentities, approver: 'mallory' } }).confirm.outcome, 'FAIL');
-  assert.equal(judge({ tags, versions, approver: 'kai' }).confirm.outcome, 'UNKNOWN', 'named but not observable');
-  assert.equal(judge({ tags, versions }).status, 0, 'no approver named: none required');
+  assert.equal(judge({ tags, versions, approver: 'kai', identities: { ...defaultIdentities, approver: { name: 'kai', email: 'k@example.com' } } }).status, 0);
+  assert.equal(judge({ tags, versions, approver: 'kai', identities: { ...defaultIdentities, approver: { name: 'mallory', email: 'm@example.com' } } }).confirm.outcome, 'FAIL');
+  const { approver: _a, ...noApprover } = defaultIdentities;
+  assert.equal(judge({ tags, versions, approver: 'kai', identities: noApprover }).confirm.outcome, 'UNKNOWN', 'named but not observable');
+  assert.equal(judge({ tags, versions, identities: noApprover }).status, 0, 'no approver named: none required');
 });
 
 test('GAP2: Confirm refuses a receipt whose stage.json is not that of the staging run it was told to confirm, and leaves the receipt untouched', () => {
