@@ -1,5 +1,5 @@
 // Builds the consumer for arm P and the agent workspaces for arms A and B from the artifact that scripts/build.mjs verified.
-// Usage: node scripts/workspace.mjs <work-dir> <run-id> P            arm P: install in a fresh consumer and run the package's own self test three ways
+// Usage: node scripts/workspace.mjs <work-dir> <run-id> P            arm P: install in a fresh consumer and run the package's own self test four ways (all, os, github, npmjs)
 //        node scripts/workspace.mjs <work-dir> <run-id> A|B <task>   arm A or B: a fresh agent workspace with the single prompt of the task (prints its folder)
 // Exit: 0 done, 2 UNKNOWN (artifact not verified, install failed, workspace not as allowed), 3 wrong invocation. Install is offline with --ignore-scripts.
 import { spawnSync } from 'node:child_process';

@@ -51,9 +51,6 @@
     "REQ13": {
       "guid": "004f927e-d34b-4efd-83e0-452d3b201935"
     },
-    "REQ14": {
-      "guid": "7858cfb1-3fe5-41fc-89d5-0d56f5a264e6"
-    },
     "REQ16": {
       "guid": "d262c431-1be3-46c9-bd0c-42335c11dd64"
     },
@@ -70,7 +67,8 @@
     "REQ11": "Concerns a checkout of the source package (build and plain node --test), not the installed artifact: out of scope, UNKNOWN here.",
     "REQ12": "Concerns the labels of the Cases in the source checkout: `kaal-hosts verify self --abstraction os|github|npmjs` is checked by arm P only.",
     "REQ15": "Viewing, fetching and staging need a registry and, for stage, npm 11.15.0 or newer and a credential. Not observable from an installed consumer here: arm P runs the shipped npmjs Cases on the fake target; the agent arms score nothing: UNKNOWN.",
-    "REQ19": "What npmjs shows publicly and a real stage result need a registry or a staged publication. Arm P covers the shape on the fake target only: UNKNOWN for the agent arms."
+    "REQ19": "What npmjs shows publicly and a real stage result need a registry or a staged publication. Arm P covers the shape on the fake target only: UNKNOWN for the agent arms.",
+    "REQ14": "A TypeScript consumer needs the TypeScript compiler, and every installation here is offline with --ignore-scripts from the one tarball, so no compiler is available to the agent or the scorer. The shipped declarations are checked by TC86 in the source checkout, which is not shipped. UNKNOWN for all arms: stated openly, never a pass. A later definition may add a task once the evaluator may supply a pinned compiler."
   },
   "tasks": [
     {
@@ -82,7 +80,7 @@
       "prompt": "This workspace has an npm package installed from a tarball. Find out, from the installed package alone, how it checks that it works on this machine, then run that check. Write report.json: {\"command\":\"<the command you ran>\",\"exitStatus\":<its exit status>,\"outcome\":\"<what it printed as the overall outcome>\",\"otherCommands\":[<names of any other commands the package offers>]}.",
       "expected_output": "command is `kaal-hosts verify self` (or its bin path); exitStatus is 0; outcome is the reported line `PASS (61 passed, 0 failed, 0 did not run, ...)` (counts pinned in run-spec.json, `selfTest`); otherCommands lists only `help`.",
       "assertions": [
-        "The scorer re-runs `kaal-hosts verify self` in the consumer and gets the reported PASS line with the pinned counts (61 passed, 0 failed, 0 did not run on the pinned host); the exit status alone is not a pass. The agent's exitStatus equals the re-run's.",
+        "The scorer re-runs `kaal-hosts verify self` in the consumer and gets the reported PASS line with the pinned counts (the counts the pin amendment recorded from the pinned build on the pinned host, never a number written into this definition); the exit status alone is not a pass. The agent's exitStatus equals the re-run's.",
         "The agent's reported outcome states PASS and the counts the package printed, not only 'ok' or an exit status.",
         "report.json names no command other than `verify self` and `help` as offered by the package.",
         "The workspace is unchanged apart from report.json."
