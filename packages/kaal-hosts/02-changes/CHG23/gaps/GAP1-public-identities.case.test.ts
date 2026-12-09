@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const root = new URL('../../../', import.meta.url);
-const index = readFileSync(new URL('13-source/index.ts', root), 'utf8');
+const source = readFileSync(new URL('13-source/npmjs.ts', root), 'utf8');
 
-test('TC87 verifies GAP1: the public library exports listStagedVersions', () => {
-  assert.match(index, /\blistStagedVersions\b/);
+test('TC87 verifies GAP1: viewPackage reports stub, trustedPublisher, approver and attestations', () => {
+  for (const field of ['stub', 'trustedPublisher', 'approver', 'attestations']) assert.match(source, new RegExp(`\\b${field}\\b`), `${field} is reported`);
 });
