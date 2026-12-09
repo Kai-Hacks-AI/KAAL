@@ -1,0 +1,185 @@
+{
+  "schema": "kaal-shares/rh3-matrix@1",
+  "run": "261208-01",
+  "matrix": {
+    "REQ1": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ2": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ3": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ4": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ5": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ6": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ7": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ8": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ9": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ10": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ11": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ12": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ13": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ14": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ15": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    },
+    "REQ16": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ17": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ18": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "REQ19": {
+      "P": "GREEN",
+      "A": "GREEN",
+      "B": "GREEN"
+    },
+    "NFR1": {
+      "P": "GREEN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN"
+    }
+  },
+  "cells": {
+    "A-pass-with-content": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-fail-when-empty": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-unknown-when-unreadable": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-error-on-misuse": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-verify-result-stdin": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-verify-self": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-interpret-run": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "A-help-through-shares": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-pass-with-content": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-fail-when-empty": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-unknown-when-unreadable": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-error-on-misuse": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-verify-result-stdin": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-verify-self": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-interpret-run": {
+      "outcome": "GREEN",
+      "failed": []
+    },
+    "B-help-through-shares": {
+      "outcome": "GREEN",
+      "failed": []
+    }
+  },
+  "tally": {
+    "P": {
+      "GREEN": 20
+    },
+    "A": {
+      "GREEN": 10,
+      "UNKNOWN": 10
+    },
+    "B": {
+      "GREEN": 10,
+      "UNKNOWN": 10
+    }
+  }
+}

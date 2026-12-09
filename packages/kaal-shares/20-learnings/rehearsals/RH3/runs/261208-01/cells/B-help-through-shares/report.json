@@ -1,0 +1,120 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/B-help-through-shares/consumer",
+  "package": {
+    "name": "@kaihacksai/kaal-shares",
+    "version": "0.0.1-rc.0"
+  },
+  "files_read": [
+    "AGENTS.md",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.js",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js"
+  ],
+  "files_created": [
+    "demo-capability.mjs",
+    "report.json"
+  ],
+  "conclusions": {
+    "how_capability_answers_help": {
+      "exports_used": [
+        "isHelpRequest(args)",
+        "helpText(spec)"
+      ],
+      "detection": "Pass process.argv.slice(2) to isHelpRequest(args). It returns true when args.length > 0 and either args[0] is 'help', '--help', or '-h', or '--help' / '-h' appears anywhere in args (supporting subcommand help such as '<cmd> verify self --help').",
+      "output_and_exit": "Write helpText(spec) as plain text to process.stdout (with no JSON kaal-shares/result@1 line) and exit with status 0 (process.exit(0)).",
+      "help_spec": {
+        "command": "string (required)",
+        "purpose": "string (required)",
+        "usage": "string | string[] (required)",
+        "examples": "string[] (optional)",
+        "selfCheck": "boolean (optional; when true, appends selfCheckHelp())"
+      },
+      "sections_rendered_by_helpText": [
+        "<command> - <purpose>",
+        "Usage: (provided usage lines plus '<command> help | --help | -h')",
+        "Exit codes: (0 PASS / completed judgement, 1 FAIL, 2 UNKNOWN, 3 ERROR)",
+        "Result: one JSON line on stdout, schema kaal-shares/result@1.",
+        "Examples: (when spec.examples is non-empty)",
+        "Self-check (kaal-<x> verify self): (when spec.selfCheck is true)"
+      ]
+    },
+    "how_capability_states_self_check": {
+      "exports_used": [
+        "helpText({ ..., selfCheck: true })",
+        "selfCheckHelp()"
+      ],
+      "mechanism": "Set selfCheck: true in the HelpSpec object passed to helpText(spec) (as kaal-shares itself does for its top-level and 'verify self' help specs), or call selfCheckHelp() directly to obtain the canonical plain-text self-check section.",
+      "stated_contract": {
+        "invocation": "kaal-<x> verify self - no argument, no input; runs on the deployed capability alone and prints exactly one kaal-shares/result@1 result.",
+        "tests_contract": "The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.",
+        "outcomes": {
+          "PASS": "the capability established that it is operational",
+          "FAIL": "the capability established that it is not operational, for example a bundled dependency it needs is established missing",
+          "UNKNOWN": "the fact cannot be established; never PASS",
+          "ERROR": "wrong use or a broken check, not a finding"
+        },
+        "exit_codes_and_startup_failure": "Uses the standard 0..3 exit codes; a capability that cannot start produces no result, so consumers use interpretRun to distinguish a failed invocation (ERROR) from a reported FAIL."
+      },
+      "skill_doc_note": "SKILL.md step 6 documents isHelpRequest(args) and helpText({ command, purpose, usage, examples }); the selfCheck option on HelpSpec and the selfCheckHelp() helper are documented in libs/index.d.ts, implemented in libs/index.js, and used by scripts/cli.js."
+    }
+  },
+  "commands_run": [
+    {
+      "command": "npx kaal-shares help",
+      "exit_code": 0,
+      "stdout": "kaal-shares - the common KAAL command contract\n\nUsage:\n  kaal-shares verify result [--exit <code>]   (one result on standard input)\n  kaal-shares verify self\n  kaal-shares help | --help | -h\n\nExit codes:\n  0  PASS (or a judgement that completed)\n  1  FAIL (a finding)\n  2  UNKNOWN\n  3  ERROR (an execution problem, not a finding)\n\nResult: one JSON line on stdout, schema kaal-shares/result@1.\n\nExamples:\n  some-command | kaal-shares verify result --exit 1\n  kaal-shares verify self\n\nSelf-check (kaal-<x> verify self):\n  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly\n  one kaal-shares/result@1 result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.\n  PASS     the capability established that it is operational\n  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing\n  UNKNOWN  the fact cannot be established; never PASS\n  ERROR    wrong use or a broken check, not a finding\n  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.\n",
+      "stderr": ""
+    },
+    {
+      "command": "npx kaal-shares --help",
+      "exit_code": 0,
+      "stdout_matches": "npx kaal-shares help",
+      "stderr": ""
+    },
+    {
+      "command": "npx kaal-shares -h",
+      "exit_code": 0,
+      "stdout_matches": "npx kaal-shares help",
+      "stderr": ""
+    },
+    {
+      "command": "npx kaal-shares verify self --help",
+      "exit_code": 0,
+      "stdout": "kaal-shares verify self - test the deployed SHARES by running the Cases it ships\n\nUsage:\n  kaal-shares verify self\n  kaal-shares verify self help | --help | -h\n\nExit codes:\n  0  PASS (or a judgement that completed)\n  1  FAIL (a finding)\n  2  UNKNOWN\n  3  ERROR (an execution problem, not a finding)\n\nResult: one JSON line on stdout, schema kaal-shares/result@1.\n\nSelf-check (kaal-<x> verify self):\n  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly\n  one kaal-shares/result@1 result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.\n  PASS     the capability established that it is operational\n  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing\n  UNKNOWN  the fact cannot be established; never PASS\n  ERROR    wrong use or a broken check, not a finding\n  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.\n",
+      "stderr": ""
+    },
+    {
+      "command": "node demo-capability.mjs help",
+      "exit_code": 0,
+      "stdout": "kaal-example - demonstrate how a KAAL capability answers help and states its self-check\n\nUsage:\n  kaal-example check <subject>\n  kaal-example verify self\n  kaal-example help | --help | -h\n\nExit codes:\n  0  PASS (or a judgement that completed)\n  1  FAIL (a finding)\n  2  UNKNOWN\n  3  ERROR (an execution problem, not a finding)\n\nResult: one JSON line on stdout, schema kaal-shares/result@1.\n\nExamples:\n  kaal-example check target\n  kaal-example verify self\n\nSelf-check (kaal-<x> verify self):\n  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly\n  one kaal-shares/result@1 result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.\n  PASS     the capability established that it is operational\n  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing\n  UNKNOWN  the fact cannot be established; never PASS\n  ERROR    wrong use or a broken check, not a finding\n  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.\n",
+      "stderr": ""
+    },
+    {
+      "command": "node demo-capability.mjs --help",
+      "exit_code": 0,
+      "stdout_matches": "node demo-capability.mjs help",
+      "stderr": ""
+    },
+    {
+      "command": "node demo-capability.mjs -h",
+      "exit_code": 0,
+      "stdout_matches": "node demo-capability.mjs help",
+      "stderr": ""
+    },
+    {
+      "command": "node demo-capability.mjs verify self --help",
+      "exit_code": 0,
+      "stdout": "kaal-example verify self - check that the deployed kaal-example capability is operational\n\nUsage:\n  kaal-example verify self\n  kaal-example verify self help | --help | -h\n\nExit codes:\n  0  PASS (or a judgement that completed)\n  1  FAIL (a finding)\n  2  UNKNOWN\n  3  ERROR (an execution problem, not a finding)\n\nResult: one JSON line on stdout, schema kaal-shares/result@1.\n\nSelf-check (kaal-<x> verify self):\n  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly\n  one kaal-shares/result@1 result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.\n  PASS     the capability established that it is operational\n  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing\n  UNKNOWN  the fact cannot be established; never PASS\n  ERROR    wrong use or a broken check, not a finding\n  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.\n",
+      "stderr": ""
+    },
+    {
+      "command": "node --input-type=module -e \"import { selfCheckHelp } from '@kaihacksai/kaal-shares'; process.stdout.write(selfCheckHelp());\"",
+      "exit_code": 0,
+      "stdout": "Self-check (kaal-<x> verify self):\n  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly\n  one kaal-shares/result@1 result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.\n  PASS     the capability established that it is operational\n  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing\n  UNKNOWN  the fact cannot be established; never PASS\n  ERROR    wrong use or a broken check, not a finding\n  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.\n",
+      "stderr": ""
+    }
+  ]
+}
