@@ -89,9 +89,8 @@ jobs:
           # The artifact is made the way rc.0 is made: PACKAGES picks and packs with its own toolchain, and Pack verifies the identity and the integrity. A failed Pick or Pack fails this job and every row waits for it.
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pick packages/kaal-hosts > "$RUNNER_TEMP/pick.json"
-          (cd "$RUNNER_TEMP" && npm pack "$GITHUB_WORKSPACE/packages/kaal-packages" --silent > /dev/null)
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" --tool-tarball "$(ls "$RUNNER_TEMP"/kaihacksai-kaal-packages-*.tgz)" > "$RUNNER_TEMP/pack.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-hosts > "$RUNNER_TEMP/pick.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           mkdir -p hosts-tarball
           cp "$TARBALL" hosts-tarball/kaal-hosts.tgz
