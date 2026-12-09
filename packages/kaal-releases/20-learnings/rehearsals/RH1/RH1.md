@@ -14,7 +14,7 @@ One eval definition ([evals.json](evals.json), agentskills.io form) and its runs
 
 Compare 1 against 2 for the guidance value, and 2 against 3 for discovery and deployment effectiveness. No expectation: the observed difference, including none, is the result. N=1 per arm, scrubbed environment (no `GITHUB_TOKEN`), model and settings recorded as facts, UNKNOWN recorded as UNKNOWN.
 
-**Structural verification (GUIDES).** The built Skill (`dist/skills/kaal-releases`) passes `kaal-guides verify skill` (PASS, exit 0; `agentskills` from `skills-ref==0.1.1`). Rerun it on the exact artifact the arms receive and record the digest.
+**Isolation (CPO, #4589).** The packed tarball carries the Skill and an `AGENTS.md` that points to it, which would leak guidance into arm 1. So: the command artifact is built and packed **once** per run and pinned by digest (`build.mjs`), together with the Skill from the same build, and GUIDES verifies that exact Skill (`kaal-guides verify skill`, must be PASS) before any arm is prepared. `prepare.mjs` installs the same pinned tarball in every arm, then removes the installed `dist/skills`, `AGENTS.md` and the `kaalBuild.skill` declaration in every arm, adds guidance only as arms 2 and 3 define it, and verifies the absence: the only `SKILL.md` in a consumer is the arm's own, none in arm 1. It records `isolation.json` per arm (tarball digest, Skill digest, digest of the deployed copy). The subject is a checkout of the commit under evaluation (`KAAL_RELEASES_PKG`), whose commit is recorded.
 
 ## PDCA (Kai, 12-09)
 
@@ -27,9 +27,10 @@ Compare 1 against 2 for the guidance value, and 2 against 3 for discovery and de
 
 ```sh
 cd packages/kaal-releases
-npm run build                                       # dist and dist/skills/kaal-releases (needs typescript and @types/node on the path)
+# in the checkout of the commit under evaluation: build dist and copy 13-source/skills/kaal-releases to dist/skills/ (typescript and @types/node on the path)
 cd 20-learnings/rehearsals/RH1
 RUN=261209-01                                       # YYMMDD-NN
+KAAL_RELEASES_PKG=<checkout>/packages/kaal-releases KAAL_GUIDES=<built kaal-guides.js> node scripts/build.mjs $RUN   # pin and verify once (agentskills on PATH)
 for arm in 1 2 3; do
   node scripts/prepare.mjs $RUN $arm                # fresh consumer in runs/$RUN/arm-$arm/consumer, prompt.md beside it
   # start ONE fresh agent session with that consumer as working directory and a scrubbed environment,
