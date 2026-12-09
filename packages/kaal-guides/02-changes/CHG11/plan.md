@@ -31,6 +31,20 @@ Target, [REQ11](../../11-requirements/req11.md) (new): the Skill carries a refer
 
 The reference points at those Changes by name and states no field list of its own beyond the template. When a contract changes, the reference and template change with it by an amendment, never the other way round.
 
+## The flow, and what each step establishes (amendment 3, Kai 2026-12-09)
+
+Verified on 2026-12-09 against the npm CLI source, the live registry and the khai-cvi workflow (Kai-Hacks-AI/KHAI `.github/workflows/publish-khai-cvi.yml`, the worked example: owner-actor check, tag on main, build, pack, install test, then `npm stage publish <tgz> --tag <tag> --access public` through GitHub Actions OIDC; it has no preflight, and its log masks the integrity, so the record keeps its own sha512). What is observable decides what any gate may claim:
+
+| When | Observable | Not observable |
+|---|---|---|
+| Before staging | the packument: versions, dist-tags, times, the placeholder version marked `stub: true` | the trusted-publisher configuration (the registry answers 401), the stage queue (401) |
+| The stage response | npmjs accepted the GitHub OIDC identity for **that operation** and returned a stage id | the rest of the trusted-publisher configuration: a successful stage is not a verification of it |
+| After the Owner approves on npmjs | `_npmUser` (GitHub Actions), `trustedPublisher` (`id`, `oidcConfigId`) and `approver` on the version, plus integrity and dist-tags | whether any setting other than the one used was configured |
+
+The flow, in order: (1) dispatch of the workflow; (2) stage through GitHub Actions OIDC; (3) **the staging receipt is preserved at once**, whatever happens next (CHG30 item 5 and PACKAGES CHG28 hold this, and it never waits for a Confirm PASS); (4) the Owner approves on npmjs (2FA, never OIDC); (5) Confirm through public observations only: the published artifact (integrity, version, dist-tags) and the observed identities (`trustedPublisher`, `approver`) are compared with the authorization wherever they are publicly observable. The mere presence of `trustedPublisher` and `approver` is not enough. What Confirm compares, and the authorization field that carries each identity, are Engineering's (CHG30) and PACKAGES' (CHG28); GUIDES names no field, and the five Changes are the whole scope.
+
+Rules the standard states, not decides: the Owner configures the trusted publisher, stage-only, after a new package's first manual publication; the runbook uses no Owner credential and leaves no persistent token behind; a preflight gates only the public facts above, and never claims to have verified the trusted-publisher configuration.
+
 ## Blocks (the dependency on the contracts, reconsidered at the CPO's review)
 
 The first version treated the contracts as a handed-over need and read CHG28's text from a Case. Both were wrong: a runbook written against unsettled field names would be rewritten, and a Case that parses another capability's PLAN breaks when it moves. The standard now waits for the contracts to be delivered, as a block.
