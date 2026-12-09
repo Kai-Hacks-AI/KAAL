@@ -243,7 +243,7 @@ async function main(args: string[]): Promise<number> {
   if ((command === 'ship' || command === 'confirm' || command === 'bind') && target) {
     return ({ ship: shipCommand, confirm: confirmCommand, bind })[command](target, args.slice(2));
   }
-  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
+  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <ship receipt | pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
   return 2;
 }
 

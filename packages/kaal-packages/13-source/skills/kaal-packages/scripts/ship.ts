@@ -292,9 +292,13 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
   const authorization = given.authorization === undefined ? undefined : readJson(resolve(given.authorization), 'authorization');
   const trace: Manifest = { receiptDigest: await digest(readFileSync(resolve(receiptPath))) };
   if (given.authorization !== undefined) trace.authorizationDigest = await digest(readFileSync(resolve(given.authorization)));
-  const outcome = (result: string, report: string, extra: Manifest = {}): Outcome => ({ outcome: result, detail: { report, trace, ...extra } });
+  // The Ship receipt binds the authorization, the staging and the artifact. The Pack receipt describes the artifact only.
+  const kind = typeof receipt.shipIntegrity === 'string' && receipt.npm && typeof receipt.npm === 'object' ? 'ship' : 'pack';
+  const outcome = (result: string, report: string, extra: Manifest = {}): Outcome => ({ outcome: result, detail: { report, trace, receiptKind: kind, ...extra } });
   const found: string[] = [];
   const unknown: string[] = [];
+  if (kind === 'ship' && receipt.shipIntegrity !== receipt.tarballIntegrity) found.push('integrity: the Ship receipt records another digest of the tarball than the packed one');
+  if (kind === 'pack' && authorization) unknown.push('receipt: an authorization is given and the receipt is a Pack receipt; only the Ship receipt shows that Ship acted under that authorization, so the chain from authorization through staging to publication cannot be established');
   // The receipt and the authorization must agree with each other, whatever the registry holds.
   if (authorization) {
     const bound = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity };
@@ -318,6 +322,7 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
     if (!view.exists) found.push(`package: absent, the registry does not hold ${receipt.name}`);
     else if (!version) found.push(`version: the registry does not hold ${receipt.name}@${receipt.version}`);
     else {
+      if (kind === 'ship' && receipt.npm.outcome !== 'PASS') found.push(`staging: the Ship receipt records npm's answer as ${receipt.npm.outcome}, yet the registry holds ${receipt.name}@${receipt.version}`);
       if (view.distTags[distTag] !== receipt.version) {
         found.push(`dist-tag: ${distTag} ${view.distTags[distTag] === undefined ? 'is not set' : `points at ${view.distTags[distTag]}`}, the receipt says ${receipt.version}`);
       }
