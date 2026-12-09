@@ -294,11 +294,14 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
   if (given.authorization !== undefined) trace.authorizationDigest = await digest(readFileSync(resolve(given.authorization)));
   // The Ship receipt binds the authorization, the staging and the artifact. The Pack receipt describes the artifact only.
   const kind = typeof receipt.shipIntegrity === 'string' && receipt.npm && typeof receipt.npm === 'object' ? 'ship' : 'pack';
-  const outcome = (result: string, report: string, extra: Manifest = {}): Outcome => ({ outcome: result, detail: { report, trace, receiptKind: kind, ...extra } });
+  // A first publication made by hand has no Ship receipt and never will. The authorization's declaration is the Owner's, not
+  // independent proof of a first publication nor retroactive proof of an earlier authorization: Confirm marks it and claims no staging.
+  const manual = kind === 'pack' && authorization?.firstPublication === true;
+  const outcome = (result: string, report: string, extra: Manifest = {}): Outcome => ({ outcome: result, detail: { report: manual ? `${report}\nmanual publication: no Ship evidence; the declared firstPublication is the Owner's declaration, not independent proof, and no staging is claimed` : report, trace, receiptKind: kind, ...(manual && { manualPublication: true }), ...extra } });
   const found: string[] = [];
   const unknown: string[] = [];
   if (kind === 'ship' && receipt.shipIntegrity !== receipt.tarballIntegrity) found.push('integrity: the Ship receipt records another digest of the tarball than the packed one');
-  if (kind === 'pack' && authorization) unknown.push('receipt: an authorization is given and the receipt is a Pack receipt; only the Ship receipt shows that Ship acted under that authorization, so the chain from authorization through staging to publication cannot be established');
+  if (kind === 'pack' && authorization && !manual) unknown.push('receipt: an authorization is given and the receipt is a Pack receipt; only the Ship receipt shows that Ship acted under that authorization, so the chain from authorization through staging to publication cannot be established');
   // The receipt and the authorization must agree with each other, whatever the registry holds.
   if (authorization) {
     const bound = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity };

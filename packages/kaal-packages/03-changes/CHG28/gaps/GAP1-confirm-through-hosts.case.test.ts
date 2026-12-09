@@ -121,6 +121,14 @@ test('TC68 verifies CHG28/GAP1: the lifecycle cannot pass on a Pack receipt alon
   const packOnly = resultOf(confirm(receiptFile, '--authorization', authorizationFile));
   assert.equal(packOnly.outcome, 'UNKNOWN', 'an authorization with only the Pack receipt: the Ship evidence is missing');
   assert.equal(packOnly.detail.receiptKind, 'pack');
+  // A first publication made by hand has no Ship receipt: the authorization declares it, and the declaration is marked, not proof.
+  const manualAuthorization = join(work, 'manual-authorization.json');
+  writeFileSync(manualAuthorization, JSON.stringify({ ...JSON.parse(readFileSync(authorizationFile, 'utf8')), firstPublication: true }));
+  const manual = resultOf(confirm(receiptFile, '--authorization', manualAuthorization));
+  assert.equal(manual.outcome, 'PASS', 'the manual path: the declared identity agrees');
+  assert.equal(manual.detail.manualPublication, true);
+  assert.match(manual.detail.report, /no Ship evidence/);
+  assert.equal(resultOf(confirm(receiptFile, '--authorization', authorizationFile)).detail.manualPublication, undefined, 'without the declaration it is not the manual path');
   registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity }] });
   assert.equal(resultOf(confirm(receiptFile)).outcome, 'PASS', 'without an authorization the Pack receipt still compares the artifact (a first publication made by hand has no Ship)');
   registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, npmUser: { name: 'GitHub Actions' } }] });
