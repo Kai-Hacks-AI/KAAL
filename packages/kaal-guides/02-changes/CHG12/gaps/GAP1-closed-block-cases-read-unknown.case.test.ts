@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '../../..');
-const RETIRED = { TC23: 'c2d840f4-22bf-4821-ab41-143388ce9ec6', TC32: '32c46489-4ab8-4567-a5fc-8f8ca281a681' };
+const RETIRED = { TC23: 'c2d840f4-22bf-4821-ab41-143388ce9ec6', TC32: '32c46489-4ab8-4567-a5fc-8f8ca281a681', TC11: '8222a55a-df1f-4b08-8bac-2a2cc3f9f938' };
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
   if (n === 'node_modules' || n === 'dist') return [];
