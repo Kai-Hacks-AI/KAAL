@@ -100,3 +100,20 @@ test('GAP1: every row checks out the merge result (github.sha), never the bare h
   assert.ok(checkouts > 0 && refs.length === checkouts, 'every checkout names its ref');
   for (const ref of refs) assert.equal(ref, '${{ github.sha }}', 'the checkout is the merge result');
 });
+
+test('GAP1: the rows that run HOSTS Cases from source choose the fake npmjs target, as they choose the fake GitHub target', () => {
+  const github = hosts.match(/HOSTS_TARGET_GITHUB: fake/g)?.length ?? 0;
+  const npmjs = hosts.match(/HOSTS_TARGET_NPMJS: fake/g)?.length ?? 0;
+  assert.equal(github, 3, 'verify hosts, planned hosts changes and planned hosts releases choose the GitHub target');
+  assert.equal(npmjs, github, 'and each of them chooses the npmjs target beside it');
+});
+
+test('GAP1: a git diff that fails is a failed identify row, never "no HOSTS change"', () => {
+  const { git, put, commit } = repoWith();
+  put('docs/x.md', 'x'); commit('a commit');
+  const repo = git('rev-parse', '--show-toplevel');
+  writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), '');
+  const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, EVENT_NAME: 'merge_group', BASE_SHA: 'not-a-commit', SUBMITTED_SHA: 'x', GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
+  assert.notEqual(r.status, 0, 'the row fails when the diff cannot be taken');
+  assert.doesNotMatch(readFileSync(join(repo, 'out'), 'utf8'), /^changed=/m, 'and it states no decision');
+});
