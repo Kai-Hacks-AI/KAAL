@@ -15,11 +15,11 @@ Differences from RH1: the new tasks `archive` (a good and a hostile tarball, bot
 ## Order of work: the evaluation is its own PDCA round
 
 - PLAN: this PR defines the evaluation, the artifact, the tasks and the scoring. It is approved and merged on its own.
-- DO: the independent evaluator executes it and raises a new evidence PR after this PLAN has merged.
+- DO: HOSTS raises the DO (the evidence PR) after this PLAN has merged. The eval agent runs the evaluation and hands HOSTS its results unedited; HOSTS commits them under `runs/` without changing a result.
 - CHECK: the CPO assesses the evidence and the findings.
-- ACT: the Owner decides the disposition of the findings and closes the evaluation. Release authorization follows that round and is not the ACT.
+- ACT: HOSTS writes the ACT with the Owner's disposition of the findings and closes the round, so HOSTS stays in control of the round. Release authorization follows that round and is not the ACT.
 
-This PR carries the definition and the pin and is merged first. The independent evaluator then uses the definition as merged (and records the merge commit and the sha256 of `evals.json`) and raises its OWN evidence PR with results only, under `runs/` of this folder. The evaluator never edits the definition, the scripts or the pin; a change of the definition goes through its own PR first.
+This PR carries the definition and the pin and is merged first. The eval agent then uses the definition as merged (and records the merge commit and the sha256 of `evals.json`) and runs it; HOSTS raises the evidence PR with those results only, under `runs/` of this folder. The eval agent never edits the definition, the scripts or the pin; a change of the definition goes through its own PR first.
 
 ## The artifact is built by you, never taken from this PR
 

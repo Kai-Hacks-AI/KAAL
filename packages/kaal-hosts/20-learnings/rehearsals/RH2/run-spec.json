@@ -26,7 +26,7 @@
     "7. Score every task yourself with the assertions of evals.json, in your own scorer consumer, by re-running what the agent produced. Never score from an agent's report.",
     "8. Write the run record as `RH1.md` says, and raise your own results-only PR (see `pr`)."
   ],
-  "pr": "This PR carries the definition and the pin and is merged first. The independent evaluator then raises its OWN PR with results only: `runs/<YYMMDD-NN>/` under this folder, text only (run.json, artifact.json, agent.json, matrix.json, report.md, per-cell score.json and transcript.md). No tarball, no node_modules, no binary, and no change to the definition, the scripts or the pin.",
+  "pr": "This PR carries the definition and the pin and is merged first. The eval agent runs it and HOSTS raises the PR with its results only: `runs/<YYMMDD-NN>/` under this folder, text only (run.json, artifact.json, agent.json, matrix.json, report.md, per-cell score.json and transcript.md). No tarball, no node_modules, no binary, and no change to the definition, the scripts or the pin.",
   "isolation": {
     "scorer": "A separate scorer environment: a fresh consumer with the built artifact installed unchanged. Only the scorer reads evals.json beyond the `prompt` fields.",
     "agentWorkspace": "A different fresh directory per agent, outside every repository and outside the scorer environment. It holds only: the installed package in node_modules, its own AGENTS.md (arm A names HOSTS only; arm B also points to the package's AGENTS.md and README.md), and the single prompt. No evals.json, no assertions, no expected output, no checkout of this repository. The script checks the workspace against that list before the agent starts; record that you did.",
