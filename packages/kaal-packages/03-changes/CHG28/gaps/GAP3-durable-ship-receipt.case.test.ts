@@ -69,7 +69,7 @@ test('TC70 verifies CHG28/GAP3: the receipt stands when Confirm fails or is UNKN
   const { work, receipt, authorizationFile, args, shipReceipt } = packed(context, { firstPublication: false });
   assert.equal((await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm })).outcome, 'PASS');
   const before = readFileSync(shipReceipt, 'utf8');
-  const digestOf = (file: string) => \`sha512-\${createHash('sha512').update(readFileSync(file)).digest('base64')}\`;
+  const digestOf = (file: string) => `sha512-${createHash("sha512").update(readFileSync(file)).digest("base64")}`;
   const { command } = setup(context);
   // The registry holds another version than the receipt: Confirm is FAIL. Then it does not answer: UNKNOWN.
   for (const [what, state] of [['FAIL', { name: receipt.name, distTags: { next: '9.9.9' }, versions: [{ version: '9.9.9', integrity: 'sha512-AAAA' }] }], ['UNKNOWN', { name: receipt.name, down: true, distTags: {}, versions: [] }]] as const) {
