@@ -8,6 +8,7 @@
     "rewriteRelativeImportExtensions": true,
     "allowJs": true,
     "noCheck": true,
+    "declaration": true,
     "paths": {
       "@kaihacksai/kaal-hosts": [
         "./13-source/index.ts"
