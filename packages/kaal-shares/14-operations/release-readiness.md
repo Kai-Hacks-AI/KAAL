@@ -31,14 +31,35 @@ Runtime: none. Build and publication: PACKAGES (Pick, Pack, Ship, Confirm), Engi
 | Dist-tags | `latest` and `next` both on `0.0.1-rc.0` |
 | Versions | `0.0.0-stage`, `0.0.1-rc.0` |
 
-### Authorization
+### Authorization (recorded after publication)
 
-The Owner authorized the exact tarball above. Kai's own words, 2026-12-09T10:48:01Z (message cmsg_01Rm7j7LZSnurdg3KFfnH5czKnc1QYAvRtewxQuakvVERt): "its authorized". This record states that authorization and does not widen it. Nothing beyond rc.0 is authorized (no rc.1, no registry, tag or dist-tag action).
+Chronology: the registry shows the publication at 2026-12-09T10:33:08Z. Kai's authorization of the exact tarball is recorded at 2026-12-09T10:48:01Z, about 15 minutes later (message cmsg_01Rm7j7LZSnurdg3KFfnH5czKnc1QYAvRtewxQuakvVERt: "its authorized"). So this record cannot show an authorization that preceded the publication; it records the Owner's authorization of the tarball as given after the fact. Whether an earlier authorization was given elsewhere is not evidenced here. The authorization does not widen: nothing beyond rc.0 is authorized (no rc.1, no registry, tag or dist-tag action). Publication itself is not disputed.
 
-### Known first-publication npmjs behaviour (observed, left as is)
+### Artifact identity
 
-- `0.0.0-stage` exists because of the first-publication path. It is not a SHARES release.
-- `latest` points at `0.0.1-rc.0` besides `next`, because npmjs tags the first published version `latest`.
+The tarball digests were recomputed from the registry download on 2026-12-09. SHA-256 `6888600d…e501` equals the RH3 pin. SHA-512 base64 recomputed with `openssl dgst -sha512 -binary | base64` is `9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==`: it contains `XIKMl5zgk`, equal to the registry value, to the pin and to the table above. A local report spelling `XIKMlzgk` does not match the artifact and is taken to be a transcription slip; it is not a second digest.
+
+### Clean registry install and self-verification (observed)
+
+In an empty directory, `npm i @kaihacksai/kaal-shares@0.0.1-rc.0` (version fixed, from the registry):
+
+- `npm ls` shows `@kaihacksai/kaal-shares@0.0.1-rc.0`.
+- `kaal-shares help` prints the usage and exit codes, exit 0.
+- `kaal-shares verify self` returns `kaal-shares/result@1` with execution COMPLETED, outcome PASS, 4 Cases GREEN (all succeeded, complete true), exit 0.
+- `kaal-shares verify result` on an input that is not a valid result exits 1 (a finding, not an execution error).
+- `import('@kaihacksai/kaal-shares')` exposes SCHEMA, createResult, exitCodeOf, helpText, interpretRun, isHelpRequest, outcomeOfExit, problemsOf, selfCheckHelp, serialize.
+
+This is a single observation by the author of the record on one machine, not an independent evaluation; the independent evaluation is RH3 on the same tarball digest.
+
+### Confirm is outstanding
+
+PACKAGES Confirm (independent retrieval and verification of version, integrity and availability, then the record in PACKAGES' form) has not been done. The observations above are an input to it, not a replacement. Gate S stays open until Confirm.
+
+### Observed registry state versus unconfirmed explanations
+
+Observed: versions `0.0.0-stage` and `0.0.1-rc.0`; dist-tags `latest` and `next` both on `0.0.1-rc.0`. `0.0.0-stage` was created at 10:31:50Z, about 78 seconds before rc.0.
+
+Not confirmed: why `0.0.0-stage` exists and why `latest` points at rc.0. Plausible explanations (a first-publication or staging path of npmjs; npmjs tagging the first stable-looking dist-tag as `latest`) are hypotheses and have not been checked against npmjs documentation or Kai. They are left as observed, not changed, and are not claimed as known behaviour.
 
 ### Not done by this record
 
