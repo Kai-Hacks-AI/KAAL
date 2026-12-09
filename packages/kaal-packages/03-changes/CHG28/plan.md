@@ -30,6 +30,24 @@ Nothing on main defines a durable delivery record, and none is invented as a new
 - The **folder** `14-operations/releases/<version>/` follows the Owner's layout direction of 12-08 and the release-gap sequence, and is what Engineering's CHG30 BLK1 asks the package layout to name. GAP4 names it with its three files: `authorization.json` (committed before staging), `receipt.json` (the Ship receipt) and `confirm.json` (Confirm's own result), the last two added by a pull request after a PASS. Ship writes the receipt where the caller says (`--receipt`) and never chooses the folder; Engineering's workflow places the files and raises the pull request.
 - **Version and dist-tag are inputs.** PACKAGES decides neither, and applies no release rule.
 
+## The Ship receipt fields
+
+Field names follow the Pack receipt where it already names a thing (`name`, `version`, `tarballIntegrity`, `identity`). The Ship receipt is `receipt.json` of the release folder, and it is the only receipt there; the workflow adds the facts only it knows (the staging run, `dispatchedRevision`) to `confirm.json` beside Confirm's result, and writes no receipt of its own (agreed with Engineering, CHG30).
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Package name, from the Pack receipt. |
+| `version` | Version, from the Pack receipt. |
+| `tarball` | File name of the packed tarball (no folder). |
+| `tarballIntegrity` | sha512 integrity of the packed tarball, as Pack verified it. Confirm's "integrity" equality compares this. |
+| `identity` | `{ version, digest }`, the package identity of the Pack receipt. |
+| `registry` | The registry address Ship was given. |
+| `distTag` | The dist-tag Ship was given (an input). |
+| `authorization` | `{ digest, sourceRevision, firstPublication }`: the sha512 digest of the authorization file, and the two declarations copied as given (`sourceRevision` omitted when the authorization has none, `firstPublication` false when absent). |
+| `npm` | `{ outcome, npmVersion, exitCode }`, what HOSTS and npm answered. |
+
+Confirm given the receipt and the authorization compares `name`, `version`, `tarballIntegrity` (against the authorization's `integrity`), `distTag`, `registry` (against the authorization's `destination`), `sourceRevision` and `firstPublication`, and reports any difference as FAIL.
+
 ## First publication and the source revision
 
 Both are declared, not inferred (Engineering CHG30, Kai): the authorization says `firstPublication` (absent means false) and names the `sourceRevision`, a commit that holds the package content. Ship judges neither, because the guard and the first-publication rule are Engineering's and the Git history is not PACKAGES' to read. Ship copies both from the authorization into the receipt as given, so that the receipt and the authorization agree by construction, and Confirm can show they do: given the receipt and the authorization, it reports a disagreement on version, integrity, `sourceRevision` or `firstPublication` as FAIL. The dispatched commit of the staging run (Engineering's `dispatchedRevision`) is evidence of the workflow, not of Ship: the workflow adds it to the receipt it stores, and PACKAGES neither requires nor knows it. Confirm reports what the registry holds as facts in its result (the versions, the dist-tags and the digest of the bytes served) so Engineering's rule (for example that `latest` never points at a prerelease, or what a first publication may look like) reads them, and decides none of it itself.

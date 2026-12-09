@@ -6,7 +6,7 @@ verifies: [7f7bb79e-23a3-4600-a9ca-31758fe93e84]
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
@@ -39,6 +39,8 @@ test('TC70 verifies CHG28/GAP3: the receipt names the artifact, the authorizatio
   assert.equal(written.tarballIntegrity, receipt.tarballIntegrity);
   assert.deepEqual(written.identity, receipt.identity);
   assert.equal(written.distTag, 'next');
+  assert.equal(written.registry, 'http://127.0.0.1:9');
+  assert.equal(written.tarball, basename(receipt.tarball), 'the file name, no folder');
   assert.equal(written.authorization.digest, `sha512-${createHash('sha512').update(readFileSync(authorizationFile)).digest('base64')}`);
   assert.equal(written.authorization.firstPublication, true, 'declared, copied as given');
   assert.equal(written.authorization.sourceRevision, revision);
