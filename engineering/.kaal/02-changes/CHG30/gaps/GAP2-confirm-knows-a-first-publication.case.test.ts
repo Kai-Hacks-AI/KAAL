@@ -1,0 +1,53 @@
+/*---
+id: TC602
+guid: 4b8b3e06-4255-4506-b224-d852f2b3b1db
+verifies: [6faf1157-4f03-4a89-89ac-d3f6fbe69b3b]
+---*/
+// Change Case of CHG30: it dies with the Change. It runs the registry judgement of Confirm on a canned registry answer.
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, chmodSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const y = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
+const cut = (begin: string, end: string) => {
+  const a = y.indexOf(begin), b = y.indexOf(end);
+  assert.ok(a >= 0 && b > a, `${begin} block is found`);
+  return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+};
+
+// A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
+const judge = (opts: { first?: boolean; receiptFirst?: boolean; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
+  const version = opts.version ?? '0.0.1-rc.0';
+  const fields = { name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', destination: 'ship-area', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
+  writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify({ ...fields, ...(opts.receiptFirst === undefined ? {} : { firstPublication: opts.receiptFirst }), stageRun: '777' }));
+  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(fields));
+  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags }));
+  writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
+  writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
+  const script = cut('# registry-judge-begin', '# registry-judge-end');
+  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: fields.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next' } });
+  return { status: r.status, out: r.stderr + r.stdout };
+};
+const rc = '0.0.1-rc.0';
+
+test('GAP2: a declared first publication is accepted with latest and next on the release and the placeholder version beside it', () => {
+  const r = judge({ first: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] });
+  assert.equal(r.status, 0, r.out);
+});
+
+test('GAP2: the same registry state without the declaration is FAIL, because latest points at a prerelease', () => {
+  assert.notEqual(judge({ tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0);
+});
+
+test('GAP2: a declared first publication is FAIL when the registry holds any other version, because the claim was false', () => {
+  assert.notEqual(judge({ first: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', '0.0.5', rc] }).status, 0);
+});
+
+test('GAP2: an ordinary release still passes, with a stable latest of its own, and receipt and authorization must agree on the declaration', () => {
+  assert.equal(judge({ tags: { latest: '0.0.1', next: rc }, versions: ['0.0.1', rc] }).status, 0, 'a stable latest is not touched');
+  assert.notEqual(judge({ first: true, receiptFirst: false, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0, 'a receipt that disagrees with the authorization on firstPublication is refused');
+});
