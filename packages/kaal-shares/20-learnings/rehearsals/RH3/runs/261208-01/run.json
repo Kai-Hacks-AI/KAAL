@@ -1,0 +1,120 @@
+{
+  "schema": "kaal-shares/rh3-run@1",
+  "run": "261208-01",
+  "evidencePR": "https://github.com/Kai-Hacks-AI/KAAL/pull/4511",
+  "frozenDefinition": {
+    "commit": "89430972cbfb4b7f73394ca307f9d7e1c3755367",
+    "definitionDigest": "41ee2457ad143f56d3ba6c6fb7c4d718d3fc465f93f3f4d6e48e648d4954798e",
+    "verified": {
+      "evals.json": {
+        "expected": "41ee2457ad143f56d3ba6c6fb7c4d718d3fc465f93f3f4d6e48e648d4954798e",
+        "observed": "41ee2457ad143f56d3ba6c6fb7c4d718d3fc465f93f3f4d6e48e648d4954798e",
+        "match": true
+      },
+      "RH3.md": {
+        "expected": "a12e370d95236d22800a72eb7f9b74d1a55d7e70ad6df8817bde71c401743d9c",
+        "observed": "a12e370d95236d22800a72eb7f9b74d1a55d7e70ad6df8817bde71c401743d9c",
+        "match": true
+      },
+      "pin.json": {
+        "expected": "29c89a7034bc7a2db3adedbd2ef30fe645166e2c85751d2e8dbacbc2645593ec",
+        "observed": "29c89a7034bc7a2db3adedbd2ef30fe645166e2c85751d2e8dbacbc2645593ec",
+        "match": true
+      },
+      "freeze.json": {
+        "observed": "48c407570e04e86bf0475dc870b46b1cc846965183c4e83db9d175eb1d7b7004"
+      }
+    }
+  },
+  "artifact": {
+    "schema": "kaal-shares/rh3-artifact@1",
+    "package": "@kaihacksai/kaal-shares",
+    "version": "0.0.1-rc.0",
+    "source": {
+      "commit": "68816c59193a4180968bbf47dae97caf262ca202",
+      "packagesCommit": "68816c59193a4180968bbf47dae97caf262ca202"
+    },
+    "contentIntegrity": "sha512-X46rkoof6cc351D4AnCZ+34J2SKLZk8ZRgJ/3XBzPbEp47fDJkUksebeU5Yvj52Nl3Z+1QndAhXib9rZkNAqqg==",
+    "tarball": {
+      "file": "kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+      "sha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
+      "integrity": "sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==",
+      "matchesPin": true
+    },
+    "skill": {
+      "name": "kaal-shares",
+      "digest": "c56a52ae11cae85cb18118b39311c175acc291e379a984a1d47d1fe8a3930f19",
+      "method": "sha256 over the files of package/skills/kaal-shares in the packed tarball, in sorted relative-path order, each as its relative path followed by its bytes",
+      "matchesPin": true
+    },
+    "taskSources": {
+      "externalEval": {
+        "file": "skills/kaal-shares/references/external-eval.json (the shipped external eval definition, reused as the task source)",
+        "sha256": "7f472bbd8c8a5d4a5871099b8f6361ac324faebc41971383f8eca50e6b1bd2f2",
+        "matchesPin": true
+      },
+      "evals": {
+        "file": "skills/kaal-shares/evals/evals.json (the four task prompts and assertions)",
+        "sha256": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+        "matchesPin": true
+      }
+    },
+    "tool": {
+      "file": "kaihacksai-kaal-packages-0.0.1-rc.0.tgz",
+      "sha256": "5bddaa3b53522c994d77ac67a0754b0012446c78f9d1fbc642b6fdcc2b4c96b1",
+      "integrity": "sha512-UqLg0qisRsCx/1SCzluYKP+aB1JXFhUnxbHKRoWIG1qOchiPNKHiAYssHoGFFWVUE+nbRJ7yyqJZhlLaSlTy5A=="
+    },
+    "node": "v24.23.0",
+    "npm": "11.21.3"
+  },
+  "agent": {
+    "evaluator": {
+      "github": "ChBrain",
+      "agent": "Antigravity remote agent"
+    },
+    "model": "antigravity-inherited",
+    "runtime": "Antigravity remote agent (subagent type rh3-cell-agent via invoke_subagent)",
+    "settings": {
+      "subagent_model": "inherit",
+      "enable_write_tools": true,
+      "enable_mcp_tools": false,
+      "enable_subagent_tools": false,
+      "node": "v24.23.0",
+      "npm": "11.21.3"
+    },
+    "tools": [
+      "view_file",
+      "write_to_file",
+      "replace_file_content",
+      "run_command"
+    ],
+    "sessions": "16 fresh isolated subagent sessions (one per Arm A/B cell; 8 Arm A, 8 Arm B)",
+    "scrubbed": false,
+    "scrubbed_note": "Subagent harness itself is Antigravity (not launched via an external scrubbed-env wrapper); every shell command inside every subagent and every independent re-run verification ran with env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"<cell-empty-home>\" LANG=C.UTF-8 TERM=dumb inside its isolated consumer directory.",
+    "limitations": [
+      "VM default Node was v22.23.5 (npm 12.2.2), which fails kaal-packages pick due to npm 12 pack --json object output and package engines >=24; Node v24.23.0 (npm 11.21.3) was installed via /opt/nvm for Pick, Pack, Arm P, and all Arm A/B cells.",
+      "Antigravity subagent harness is not OS-sandboxed per cell; isolation was enforced by dedicated per-cell consumer directories, dedicated empty HOME directories, scrubbed env -i shell invocations, and explicit workspace-confinement rules.",
+      "Exact underlying model identifier is not exposed inside the Antigravity runtime beyond inherited session configuration (recorded as antigravity-inherited).",
+      "N=1 per cell; 10 of 20 target rows have no agent task in the frozen RH3 definition and remain UNKNOWN in Arms A and B."
+    ]
+  },
+  "n": 1,
+  "tally": {
+    "P": {
+      "GREEN": 20
+    },
+    "A": {
+      "GREEN": 10,
+      "UNKNOWN": 10
+    },
+    "B": {
+      "GREEN": 10,
+      "UNKNOWN": 10
+    }
+  },
+  "findingsSummary": {
+    "release-blocking": 0,
+    "non-blocking": 1,
+    "informational": 3
+  }
+}
