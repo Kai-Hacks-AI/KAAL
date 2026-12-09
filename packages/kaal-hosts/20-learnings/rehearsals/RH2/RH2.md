@@ -2,7 +2,7 @@
 
 One eval definition ([evals.json](evals.json), agentskills.io form), the pin of the artifact ([run-spec.json](run-spec.json)) and the runs under `runs/<YYMMDD-NN>/`. It lives in `20-learnings`, which HOSTS never ships. It publishes nothing, and it names no vendor, runtime or model.
 
-**Question.** Does a fresh agent use the exact HOSTS `0.0.1-rc.1` artifact correctly in an empty consumer, with and without the package's own guidance, on HOSTS' own targets (REQ2, REQ3, REQ5 to REQ8, REQ10, REQ13, and what rc.1 adds: REQ16, REQ17, REQ18)? REQ1, REQ4, REQ11, REQ12, REQ14, REQ15 and REQ19 cannot be observed from an installed consumer without a credential, a CI record or a checkout, and are UNKNOWN here (`notScored` in the definition).
+**Question.** Does a fresh agent use the exact HOSTS artifact pinned in `run-spec.json` (main with CHG18 to CHG23) correctly in an empty consumer, with and without the package's own guidance, on HOSTS' own targets (REQ2, REQ3, REQ5 to REQ8, REQ10, REQ13, and what rc.1 adds: REQ16, REQ17, REQ18)? REQ1, REQ4, REQ11, REQ12, REQ14, REQ15 and REQ19 cannot be observed from an installed consumer without a credential, a CI record or a checkout, and are UNKNOWN here (`notScored` in the definition).
 
 **Arms.** P: HOSTS' own shipped Cases, no agent (`kaal-hosts verify self`, then `--abstraction os`, then `--abstraction github`, then `--abstraction npmjs` against the fake). A: a fresh agent whose workspace holds the installed package and an AGENTS.md that only names HOSTS. B: as A, with an AGENTS.md that points to the package's own AGENTS.md and README.md (HOSTS ships no Skill). N=1 per cell, scrubbed environment, UNKNOWN recorded as UNKNOWN. No expectation: the observed difference between A and B is the result, including none.
 

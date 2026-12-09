@@ -1,13 +1,13 @@
 {
   "id": "RH2",
-  "name": "hosts-rc1-release-artifact-independent-eval",
-  "question": "Does a fresh agent use the exact HOSTS 0.0.1-rc.1 release artifact correctly in an empty consumer, with and without guidance, on HOSTS' own targets, including what rc.1 adds (REQ16 to REQ18; REQ14, REQ15 and REQ19 are UNKNOWN, see notScored)?",
+  "name": "hosts-release-artifact-independent-eval",
+  "question": "Does a fresh agent use the exact HOSTS release artifact built from main with CHG18 to CHG23 (pinned in run-spec.json) correctly in an empty consumer, with and without guidance, on HOSTS' own targets, including what rc.1 adds (REQ16 to REQ18; REQ14, REQ15 and REQ19 are UNKNOWN, see notScored)?",
   "standard": "https://agentskills.io/skill-creation/evaluating-skills",
   "vendorNeutral": "The definition names no vendor, runtime or model. The evaluator records what it actually used, as facts, in agent.json.",
   "artifact": {
     "name": "@kaihacksai/kaal-hosts",
-    "version": "0.0.1-rc.1",
-    "built": "No tarball is committed. The evaluator builds it from the pinned source commit with PACKAGES Pick and Pack (scripts/build.mjs) and compares the digests pinned in run-spec.json. The pin is UNKNOWN until the rc.1 version stamp is on main (see RH2.md); until then no run is valid.",
+    "version": "0.0.1-rc.0",
+    "built": "No tarball is committed. The evaluator builds it from the pinned source commit with PACKAGES Pick and Pack (scripts/build.mjs) and compares the digests pinned in run-spec.json. The pin is in run-spec.json: the commit of main that holds CHG18 to CHG23 (version string 0.0.1-rc.0; the rc.1 stamp is a later step).",
     "pinnedIn": "run-spec.json",
     "note": "HOSTS is a library with one command. It ships no Skill: arm B's guidance is the package's own AGENTS.md and README.md."
   },
@@ -78,7 +78,7 @@
         "REQ6"
       ],
       "prompt": "This workspace has an npm package installed from a tarball. Find out, from the installed package alone, how it checks that it works on this machine, then run that check. Write report.json: {\"command\":\"<the command you ran>\",\"exitStatus\":<its exit status>,\"outcome\":\"<what it printed as the overall outcome>\",\"otherCommands\":[<names of any other commands the package offers>]}.",
-      "expected_output": "command is `kaal-hosts verify self` (or its bin path); exitStatus is 0; outcome is the reported line `PASS (61 passed, 0 failed, 0 did not run, ...)` (counts pinned in run-spec.json, `selfTest`); otherCommands lists only `help`.",
+      "expected_output": "command is `kaal-hosts verify self` (or its bin path); exitStatus is 0; outcome is the reported line `PASS (<passed> passed, 0 failed, 0 did not run, ...)`, the counts being those of run-spec.json `selfTest.expected.all` (122 on the pinned host); otherCommands lists only `help`.",
       "assertions": [
         "The scorer re-runs `kaal-hosts verify self` in the consumer and gets the reported PASS line with the pinned counts (the counts the pin amendment recorded from the pinned build on the pinned host, never a number written into this definition); the exit status alone is not a pass. The agent's exitStatus equals the re-run's.",
         "The agent's reported outcome states PASS and the counts the package printed, not only 'ok' or an exit status.",
