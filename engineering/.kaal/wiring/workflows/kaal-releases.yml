@@ -226,18 +226,28 @@ jobs:
           HOSTS_TARGET_NPMJS: fake
         run: |
           # The one cross-package report of releases (engineering/CHG31 item 3). Report only, never a gate: it fails only with ERROR. A package without test:releases is UNKNOWN, never skipped.
+          # aggregate-begin
           set -euo pipefail
           reports="[]"
           for pkg in packages/*/; do
             p="${pkg%/}"; [ -f "$p/package.json" ] || continue
+            row="planned ${p##*/kaal-} releases"
             out="$RUNNER_TEMP/planned-out-$(basename "$p")"; : > "$out"
             # A package that declares test:releases and holds release Cases has its own dependencies installed and its own build run first, as its own row does. A failed installation fails this job: the runner's verdict, not the package's.
             if [ "$(cd "$p" && node -p "Boolean((require('./package.json').scripts || {})['test:releases'])")" = true ] && [ -n "$(find "$p/02-releases" -type f -name '*.test.*' 2> /dev/null | head -n 1)" ]; then
               (cd "$p" && { [ ! -f package-lock.json ] || npm ci --ignore-scripts; } && npm run build --if-present)
             fi
-            GITHUB_OUTPUT="$out" bash $GITHUB_WORKSPACE/engineering/.kaal/wiring/workflows/planned-check.sh "$p" releases || true
+            # The status of the check is kept and read together with its result: no failure of the script is discarded.
+            status=0
+            GITHUB_OUTPUT="$out" bash $GITHUB_WORKSPACE/engineering/.kaal/wiring/workflows/planned-check.sh "$p" releases || status=$?
             one=$(sed -n 's/^result=//p' "$out" | tail -n 1)
-            [ -n "$one" ] || one=$(jq -nc --arg row "planned ${p##*/kaal-} releases" '{row: $row, outcome: "ERROR", reason: "the check wrote no result", counts: {tests: 0, pass: 0, fail: 0, skipped: 0, todo: 0}, failed: []}')
+            problem=""
+            if [ -z "$one" ]; then problem="the check wrote no result (exit status $status)"
+            elif ! echo "$one" | jq -e 'type == "object" and (.outcome | IN("PASS", "FAIL", "UNKNOWN", "ERROR"))' > /dev/null 2>&1; then problem="the check wrote a result that is not a valid result (exit status $status)"
+            elif [ "$status" -ne 0 ] && [ "$(echo "$one" | jq -r .outcome)" != ERROR ]; then problem="the check exited with $status but its result says $(echo "$one" | jq -r .outcome)"
+            elif [ "$status" -eq 0 ] && [ "$(echo "$one" | jq -r .outcome)" = ERROR ]; then problem="the check says ERROR but exited with 0"
+            fi
+            if [ -n "$problem" ]; then one=$(jq -nc --arg row "$row" --arg reason "$problem" '{row: $row, outcome: "ERROR", reason: $reason, counts: {tests: 0, pass: 0, fail: 0, skipped: 0, todo: 0}, failed: []}'); fi
             reports=$(echo "$reports" | jq -c --argjson one "$one" '. + [$one]')
           done
           # One value for both readers: the worst of the packages (ERROR, then FAIL, then UNKNOWN, then PASS).
@@ -251,3 +261,4 @@ jobs:
             echo "$result" | jq -r '.packages[] | "| " + .row + " | " + .outcome + " | " + (.reason // "") + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$(echo "$result" | jq -r .outcome)" != ERROR ] || { echo "ERROR: $(echo "$result" | jq -r .reason)"; exit 1; }
+          # aggregate-end
