@@ -9,8 +9,14 @@ const pkg = join(import.meta.dirname, '..', '..', '..', '..');
 function manifest(): any {
   try { return JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')); } catch { return {}; }
 }
+// The built root is the tarball root: the package folder when installed, its `dist` where Pick prepared the pack.
+export function builtRoot(): string {
+  const bin = manifest().bin;
+  const rel = typeof bin === 'string' ? bin : bin?.['kaal-shares'];
+  return [pkg, join(pkg, 'dist')].find((r) => typeof rel === 'string' && existsSync(join(r, rel))) ?? pkg;
+}
 function entry(rel: unknown): string | undefined {
-  return typeof rel === 'string' ? join(pkg, rel) : undefined;
+  return typeof rel === 'string' ? join(builtRoot(), rel) : undefined;
 }
 export function binPath(): string | undefined {
   const bin = manifest().bin;
@@ -34,12 +40,12 @@ export function file(text: string): string {
   return path;
 }
 
-export function run(args: string[]) {
+export function run(args: string[], input?: string) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const command = binPath();
   if (!command || !existsSync(command)) return { status: null, result: {} as any };
-  const r = spawnSync(process.execPath, [command, ...args], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [command, ...args], { encoding: 'utf8', env, ...(input === undefined ? {} : { input }) });
   let result: any;
   try { result = JSON.parse((r.stdout ?? '').trim().split('\n').pop() ?? ''); } catch { result = {}; }
   return { status: r.status, result };
