@@ -196,6 +196,12 @@ export type Npm = {
     program: string;
     args?: string[];
 };
+export type Attestations = {
+    url: string | null;
+    provenance: {
+        predicateType: string | null;
+    } | null;
+};
 export type PackageView = {
     name: string;
     registry: string;
@@ -232,7 +238,7 @@ export type VersionView = {
     npmUser: string | null;
     trustedPublisher: TrustedPublisher | null;
     approver: unknown;
-    attestations: boolean | null;
+    attestations: Attestations | null;
 };
 ```
 

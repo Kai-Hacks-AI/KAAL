@@ -28,14 +28,17 @@ const checkName = (name: unknown): string => {
 };
 
 // What the package document states about one version. A field the document does not state is `null` (not stated): never `false`, never an inferred "not configured".
+// The attestations a version states in its `dist`: the address of the attestation bundle and the predicate type of its provenance, as stated.
+export type Attestations = { url: string | null; provenance: { predicateType: string | null } | null };
 export type TrustedPublisher = { id: string | null; oidcConfigId: string | null };
 export type VersionView = {
   version: string; integrity: string | null; shasum: string | null; tarball: string | null; time: string | null; state: 'published';
-  stub: boolean | null; npmUser: string | null; trustedPublisher: TrustedPublisher | null; approver: unknown; attestations: boolean | null;
+  stub: boolean | null; npmUser: string | null; trustedPublisher: TrustedPublisher | null; approver: unknown; attestations: Attestations | null;
 };
 export type PackageView = { name: string; registry: string; exists: boolean; distTags: Record<string, string>; time: Record<string, string>; versions: VersionView[]; stagedVersions: null };
 
 const str = (x: unknown): string | null => (typeof x === 'string' ? x : null);
+const statedAttestations = (x: any): Attestations | null => (typeof x === 'object' && x !== null ? { url: str(x.url), provenance: typeof x.provenance === 'object' && x.provenance !== null ? { predicateType: str(x.provenance.predicateType) } : null } : null);
 const stated = (x: any): TrustedPublisher | null => (typeof x === 'object' && x !== null ? { id: str(x.id), oidcConfigId: str(x.oidcConfigId) } : null);
 
 async function get(url: URL, timeoutMs: number): Promise<{ status: number; body: Uint8Array } | { problem: string }> {
@@ -70,7 +73,7 @@ export async function viewPackage(input: { name: string; registry?: string; time
     npmUser: typeof v?._npmUser?.name === 'string' ? v._npmUser.name : null,
     trustedPublisher: stated(v?._npmUser?.trustedPublisher),
     approver: v?._npmUser?.approver ?? null,
-    attestations: typeof v?.dist?.attestations === 'object' && v.dist.attestations !== null ? true : null,
+    attestations: statedAttestations(v?.dist?.attestations),
   }));
   const detail: PackageView = { name, registry: base.origin, exists: true, distTags: typeof doc['dist-tags'] === 'object' && doc['dist-tags'] !== null ? doc['dist-tags'] : {}, time, versions, stagedVersions: null };
   return { outcome: 'PASS', diagnostics: [], detail };

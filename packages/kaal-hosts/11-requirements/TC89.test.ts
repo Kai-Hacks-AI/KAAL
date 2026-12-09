@@ -42,7 +42,7 @@ test('TC89 verifies REQ19: view reports stub, the publisher identity, the truste
     assert.equal(r.outcome, 'PASS');
     const v = Object.fromEntries((r.detail as any).versions.map((x: any) => [x.version, x]));
     assert.equal(v['0.0.0-stage'].stub, true);
-    assert.deepEqual([v['1.0.0'].npmUser, v['1.0.0'].trustedPublisher, v['1.0.0'].approver, v['1.0.0'].attestations], ['GitHub Actions', { id: 'github', oidcConfigId: 'oidc:abc-123' }, { name: 'the-owner', email: 'o@example.invalid' }, true]);
+    assert.deepEqual([v['1.0.0'].npmUser, v['1.0.0'].trustedPublisher, v['1.0.0'].approver, v['1.0.0'].attestations], ['GitHub Actions', { id: 'github', oidcConfigId: 'oidc:abc-123' }, { name: 'the-owner', email: 'o@example.invalid' }, { url: 'https://example.invalid/att', provenance: { predicateType: 'x' } }]);
     assert.deepEqual([v['1.1.0'].npmUser, v['1.1.0'].trustedPublisher, v['1.1.0'].approver], ['someone', null, null], 'a publisher without a trusted publisher or an approver says null for both');
     // A document that states none of it gives null, never false.
     assert.deepEqual([v['2.0.0'].stub, v['2.0.0'].npmUser, v['2.0.0'].trustedPublisher, v['2.0.0'].approver, v['2.0.0'].attestations], [null, null, null, null, null]);
@@ -124,9 +124,32 @@ test('TC89 verifies REQ19: real public package documents, recorded from the regi
     assert.deepEqual([v['0.1.0-rc.0'].npmUser, v['0.1.0-rc.0'].trustedPublisher, v['0.1.0-rc.0'].approver, v['0.1.0-rc.0'].stub], ['kaihacksai', null, null, null]);
     assert.equal(v['0.0.0-stage'].stub, true);
     assert.ok(Object.values(v).every((x: any) => x.attestations === null), 'these documents state no attestations (dist.signatures is not one)');
+    assert.deepEqual(Object.keys(c.detail as object).includes('attestations'), false, 'attestations are per version');
     const h = await viewPackage({ name: '@kaihacksai/kaal-hosts', registry: reg.origin });
     const hv = Object.fromEntries((h.detail as any).versions.map((x: any) => [x.version, x]));
     assert.equal(hv['0.0.0-stage'].stub, true);
     assert.deepEqual([hv['0.0.1-rc.0'].stub, hv['0.0.1-rc.0'].trustedPublisher, hv['0.0.1-rc.0'].integrity], [null, null, 'sha512-6VoFrVnu8gNYd6EB3LZqEMMqq783lCzMGxvaUBgYOjPxkVFzhl+RKaZ8Myaj+BXHRRe0rQ37q8OxxdhChN1Iag==']);
+  } finally { await reg.close(); }
+});
+
+test('TC89 verifies REQ19: attestations are read where the registry puts them (dist.attestations: url and provenance predicate type), and nowhere else', { skip }, async () => {
+  const reg = await registry(target, { raw: {
+    '/sigstore': JSON.stringify(recorded.sigstore),
+    // A document that puts "attestations" at the root of a version, not in dist, states no attestation for it.
+    '/misplaced': JSON.stringify({ name: 'misplaced', 'dist-tags': {}, time: {}, versions: { '1.0.0': { name: 'misplaced', version: '1.0.0', attestations: { url: 'https://example.invalid/x', provenance: { predicateType: 'y' } }, dist: { tarball: 'http://127.0.0.1/x.tgz', integrity: 'sha512-x' } } } }),
+    // An attestations object that states less than usual is reported as stated: no address, no provenance.
+    '/partial': JSON.stringify({ name: 'partial', 'dist-tags': {}, time: {}, versions: { '1.0.0': { name: 'partial', version: '1.0.0', dist: { tarball: 'http://127.0.0.1/x.tgz', attestations: {} } } } }),
+  } });
+  try {
+    const s = await viewPackage({ name: 'sigstore', registry: reg.origin });
+    const v = Object.fromEntries((s.detail as any).versions.map((x: any) => [x.version, x]));
+    // A real version published with provenance, as the registry states it.
+    assert.deepEqual(v['2.3.1'].attestations, { url: 'https://registry.npmjs.org/-/npm/v1/attestations/sigstore@2.3.1', provenance: { predicateType: 'https://slsa.dev/provenance/v1' } });
+    assert.ok(v['0.2.0'].attestations?.provenance?.predicateType, 'an older version with provenance');
+    assert.equal(v['0.0.0'].attestations, null, 'a version published without attestations says null');
+    const m = await viewPackage({ name: 'misplaced', registry: reg.origin });
+    assert.equal((m.detail as any).versions[0].attestations, null, 'a root-level attestations field is not the registry\'s structure and is not read');
+    const p = await viewPackage({ name: 'partial', registry: reg.origin });
+    assert.deepEqual((p.detail as any).versions[0].attestations, { url: null, provenance: null });
   } finally { await reg.close(); }
 });

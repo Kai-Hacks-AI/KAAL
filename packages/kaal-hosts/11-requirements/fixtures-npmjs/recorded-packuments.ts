@@ -6,7 +6,8 @@ export const recorded: Record<string, any> = {
     "fetchedAt": "2026-12-09T17:03Z",
     "sources": [
       "https://registry.npmjs.org/@kaihacksai%2fkhai-cvi",
-      "https://registry.npmjs.org/@kaihacksai%2fkaal-hosts"
+      "https://registry.npmjs.org/@kaihacksai%2fkaal-hosts",
+      "https://registry.npmjs.org/sigstore"
     ]
   },
   "khai-cvi": {
@@ -195,6 +196,101 @@ export const recorded: Record<string, any> = {
             }
           ],
           "unpackedSize": 99374
+        }
+      }
+    }
+  },
+  "sigstore": {
+    "name": "sigstore",
+    "dist-tags": {
+      "latest": "5.0.1"
+    },
+    "time": {
+      "created": "2022-08-08T20:42:14.283Z",
+      "modified": "2026-11-05T00:20:43.166Z",
+      "0.0.0": "2022-08-08T20:42:14.515Z",
+      "0.2.0": "2022-12-08T16:18:41.107Z",
+      "2.3.1": "2024-05-16T17:12:04.121Z"
+    },
+    "versions": {
+      "0.0.0": {
+        "name": "sigstore",
+        "version": "0.0.0",
+        "_id": "sigstore@0.0.0",
+        "_npmUser": {
+          "name": "mylesborins",
+          "email": "myles.borins@gmail.com"
+        },
+        "dist": {
+          "shasum": "de9d47c51c7fb6a07a9f979e6c4ad7ae824510b7",
+          "tarball": "https://registry.npmjs.org/sigstore/-/sigstore-0.0.0.tgz",
+          "fileCount": 3,
+          "integrity": "sha512-LofDh0K3DWkkPM39pJODrj5yqLABFBFXfKSeJlON+pgV2i6DGU1/GzorpWdc3jpo6dy3AhoLXaZTqOD3y81BFQ==",
+          "signatures": [
+            {
+              "sig": "MEQCIEpxpB1vmdm4Oqga0Q5843LpfGj72xJ9AEheVdg6eh0/AiA5I3vfMVpilJIb39Ib1SvoNTWu/Hf0vLCcWr9EN5N8vQ==",
+              "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"
+            }
+          ],
+          "unpackedSize": 3133,
+          "npm-signature": "-----BEGIN PGP SIGNATURE-----\r\nVersion: OpenPGP.js v4.10.10\r\nComment: https://openpgpjs.org\r\n\r\nwsFzBAEBCAAGBQJi8XUmACEJED1NWxICdlZqFiEECWMYAoorWMhJKdjhPU1b\r\nEgJ2VmqPyg/+IOim3ETyt1pm3nJ9YxukzK+Nmnj54BPG3UZ4xGqoRLUraGi9\r\nwhn2odke8DJGw0UY8dyDlrvRuP+U9oljCGgT+xZJtz03iOrvKbs+RDHsUZLv\r\nr9sYTB8wGcp0DR9BPYhFkh1k3Crx+V9pozsGx9RU/+5E6UWemX2oEkaoHfoI\r\ncryRpEzl3YPig0URcWNKwpEFRcBlgfepMxiq4qdVaGhnLdh6GxcHn9UR7XPJ\r\nz+ngXzhKpWsXiz0xECiMGp7OS8Kl8EVkiG/dGd7UBYyvjHlr+kPNUtCsRTgk\r\neNJU2XYfLj0h4LdAwXhGROMt4besyH0sms+GaKppOhQdYH4zsFCE+6v5hxhT\r\n/pO9dhX5URzyHPacRisdrApHgOcuDV02inXOm9k3xqcPzv/ZeGmsPLvr0S2h\r\nfW9rMsUD9YKoic8CCq743cTJDTc7DGfG+Vn0V4iizKtkviXHUVo6iCsWi0N5\r\ntxDepmo3fr12fgPEu1FPx23HlpnxCyId+sj0CfA3WhiqH7XzF6l20DEMpYGM\r\nFNZ9Uf43ZkAUqbza5GC0u/IV2CN1jM93woJ09MBiag7e2eWxF+9nxtfzfqdj\r\nwTVyS3uk4u3HbaQumfDOXhKusRkV0HSn9aRRApv9R3ifMhcoqQUJdnWKw1hH\r\nzg03tCzj7E5D2KISPqNlLdHSEk/v/3Nm05c=\r\n=q341\r\n-----END PGP SIGNATURE-----\r\n"
+        }
+      },
+      "0.2.0": {
+        "name": "sigstore",
+        "version": "0.2.0",
+        "_id": "sigstore@0.2.0",
+        "_npmUser": {
+          "name": "bdehamer",
+          "email": "brian@dehamer.com"
+        },
+        "dist": {
+          "shasum": "264d4b3af27fbf06d74c8458782a9ff823543202",
+          "tarball": "https://registry.npmjs.org/sigstore/-/sigstore-0.2.0.tgz",
+          "fileCount": 113,
+          "integrity": "sha512-KHE8uPbGM0sWEEjrOX8crujKS4fyQt7dIRx/L8t6zL6WhCwb5NSw+7+6hdXUASL9P2lxTPtjHFGuoFcz9biqXQ==",
+          "signatures": [
+            {
+              "sig": "MEUCIQDm5FodMuZGZVx6gxXibbhz5VIJqO5YEZTiIo0iyhYRwwIgH9kbrvJT8rq4lGmX1bGcF4v9uq6IhMsmF0/aZs0ySJo=",
+              "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"
+            }
+          ],
+          "attestations": {
+            "url": "https://registry.npmjs.org/-/npm/v1/attestations/sigstore@0.2.0",
+            "provenance": {
+              "predicateType": "https://slsa.dev/provenance/v0.2"
+            }
+          },
+          "unpackedSize": 202761,
+          "npm-signature": "-----BEGIN PGP SIGNATURE-----\r\nVersion: OpenPGP.js v4.10.10\r\nComment: https://openpgpjs.org\r\n\r\nwsFzBAEBCAAGBQJjkg5hACEJED1NWxICdlZqFiEECWMYAoorWMhJKdjhPU1b\r\nEgJ2VmoV1g//TxukNM47GLB6YJi0eNCjGN9erEJlDvOqD2kbew1UAjCNS1AX\r\n1x5dxlRtMdUkXtRWTVXcj2kNjKddhe6fwtrWxyxQNWagHpUzCxxU6bbdarnP\r\nr7zKBcHoItSJUtCNjXrhDKPVrSrJ/ZoWupJIXx6FXZqx8LtAJNLG/X3ebBVe\r\na9TaFQqUAyNw0hQh64mJpn+XEkDLcAP4rsrXlSSSis/LgrR89aIQSL89Q5p1\r\nvo11jOgvKAfwt0krDqnCt/JAsa3NPrN2319RkYauQu/xPuBdVv2WYlNacChc\r\nJOJnfUW74Y3E8+C1D5Go+Hnq23n5sLR92Q84iB/pxNNBQ0x+jsma/q5HwmmW\r\nH2dvcbCgZYpi+RPrsW2F89siAIsR6bTVWNQ6Rq0kHhOX5qDceGqBTweZlZqf\r\nqO9pkiY0TWg7gkFeUUXTevZxpu828FyTGhkJeR2NFkiL9n653qtvwOtzgkF5\r\nfm34CuNdDFMZCBlvFalaAGUZ51fTdtu8swKsXjleaik72kFi4x/1fNxgc4NE\r\nCRT6HWeX20F0xfgXaRd9CvJ9SN61yfirZoTphLKDPTNv8gisXGqU5LbdHInY\r\n2Eli0yHM+vi1PjgQK/G45WXcPP9XvcYfGBu3X9hpp1ThJwKYyPxMOaSbgD3o\r\nPM0+tB3gqmPmK9guf5cGrT9dm5StrTy0GX4=\r\n=gIuw\r\n-----END PGP SIGNATURE-----\r\n"
+        }
+      },
+      "2.3.1": {
+        "name": "sigstore",
+        "version": "2.3.1",
+        "_id": "sigstore@2.3.1",
+        "_npmUser": {
+          "name": "bdehamer",
+          "email": "brian@dehamer.com"
+        },
+        "dist": {
+          "shasum": "0755dd2cc4820f2e922506da54d3d628e13bfa39",
+          "tarball": "https://registry.npmjs.org/sigstore/-/sigstore-2.3.1.tgz",
+          "fileCount": 9,
+          "integrity": "sha512-8G+/XDU8wNsJOQS5ysDVO0Etg9/2uA5gR9l4ZwijjlwxBcrU6RPfwi2+jJmbP+Ap1Hlp/nVAaEO4Fj22/SL2gQ==",
+          "signatures": [
+            {
+              "sig": "MEUCICNMO+KaH2tlza9tIHQMG7ur7yOktbqMc3+PLP7D5OzjAiEA5UX16gk+WG5Er+9ZFT4udqQtDKYkqAcfEkSTtCXJYP8=",
+              "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"
+            }
+          ],
+          "attestations": {
+            "url": "https://registry.npmjs.org/-/npm/v1/attestations/sigstore@2.3.1",
+            "provenance": {
+              "predicateType": "https://slsa.dev/provenance/v1"
+            }
+          },
+          "unpackedSize": 36278
         }
       }
     }
