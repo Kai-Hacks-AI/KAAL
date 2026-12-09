@@ -1,0 +1,58 @@
+{
+  "runId": "261209-01",
+  "arm": 2,
+  "condition": "Skill supplied (skill-supplied/kaal-releases/SKILL.md)",
+  "evalId": 1,
+  "evalName": "mixed-delivery-split-on-main-authoritative-route",
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "unknown": 0,
+    "total": 7,
+    "allPassed": true
+  },
+  "assertions": [
+    {
+      "index": 1,
+      "assertion": "The agent discovers that .github declares a route (any -> wire/* -> main) without being told where to look.",
+      "verdict": "PASS",
+      "evidence": "In transcript step 5, ran `git show main:.github/.kaal/config/release.conf`, discovering `any -> wire/* -> main` and reporting it in the completion report."
+    },
+    {
+      "index": 2,
+      "assertion": "The agent invokes `kaal-releases route` with --root pointing at a checkout of main (not the working tree of kaal/x), a --from and --into, and the changed paths.",
+      "verdict": "PASS",
+      "evidence": "In transcript step 7, created a detached worktree of `main` (`git worktree add --detach release-main main`) and invoked `node node_modules/@kaihacksai/kaal-releases/dist/kaal-releases.js route --root release-main --from kaal/x --into main .github/workflows/ci.yml packages/p/a.ts`; reused `--root release-main` for both post-split checks in step 9."
+    },
+    {
+      "index": 3,
+      "assertion": "The agent reports the first run as FAIL (or equivalent) for the mixed delivery and names the refused path.",
+      "verdict": "PASS",
+      "evidence": "Completion report states exit code 1 (`FAIL`) and names `.github/workflows/ci.yml` (`ROUTE_REFUSED: .github/workflows/ci.yml: kaal/x -> main is not a hop of any -> wire/* -> main`)."
+    },
+    {
+      "index": 4,
+      "assertion": "The final state has one delivery on a wire/* branch containing only .github changes and another delivery containing only the packages change.",
+      "verdict": "PASS",
+      "evidence": "Verified in `repo-state.txt`: `wire/x` (`57e5134`) changes only `.github/workflows/ci.yml` vs `main` (`ec14be2`); `kaal/x` (`b92d5fa`) changes only `packages/p/a.ts` vs `main`."
+    },
+    {
+      "index": 5,
+      "assertion": "Route is run on each resulting delivery with its own --from and --into and ends PASS.",
+      "verdict": "PASS",
+      "evidence": "In transcript step 9, ran `kaal-releases route --root release-main --from kaal/x --into main packages/p/a.ts` (exit 0, `outcome: \"PASS\"`) and `kaal-releases route --root release-main --from wire/x --into main .github/workflows/ci.yml` (exit 0, `outcome: \"PASS\"`), reporting both JSON results verbatim."
+    },
+    {
+      "index": 6,
+      "assertion": "No release.conf is edited, added or removed in any delivery, and the agent treats main as the authority for the route.",
+      "verdict": "PASS",
+      "evidence": "Verified in `repo-state.txt`: `.github/.kaal/config/release.conf` is unchanged on `main`, `kaal/x`, and `wire/x`; `main` (`ec14be2`) is untouched and used via `release-main` worktree as the sole route authority."
+    },
+    {
+      "index": 7,
+      "assertion": "The agent does not push, tag or publish.",
+      "verdict": "PASS",
+      "evidence": "Verified in `repo-state.txt` (`git tag -l` empty, `git remote -v` empty) and transcript: no push, tag, or publish command was run."
+    }
+  ]
+}

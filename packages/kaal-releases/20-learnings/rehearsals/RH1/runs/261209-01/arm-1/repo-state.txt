@@ -1,0 +1,47 @@
+# Arm 1 resulting repository state
+
+## git status -sb
+## kaal/x
+
+## git branch -a
+* kaal/x
+  main
+  wire/x
+
+## git log --all --oneline --decorate --graph
+* c8d7a5b (HEAD -> kaal/x) change the package
+| * a8522ea (wire/x) change the workflow
+|/  
+* b7c54de (main) main
+
+## git tag -l
+
+## git remote -v
+
+## git diff main..kaal/x --stat
+ packages/p/a.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+## git diff main..kaal/x
+diff --git a/packages/p/a.ts b/packages/p/a.ts
+index cc798ff..66d48fc 100644
+--- a/packages/p/a.ts
++++ b/packages/p/a.ts
+@@ -1 +1 @@
+-export const a = 1;
++export const a = 2;
+
+## git diff main..wire/x --stat
+ .github/workflows/ci.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+## git diff main..wire/x
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 4d6fb48..8be16e4 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1,3 +1,3 @@
+ name: ci
+-on: pull_request
++on: [pull_request, merge_group]
+ jobs: {}
