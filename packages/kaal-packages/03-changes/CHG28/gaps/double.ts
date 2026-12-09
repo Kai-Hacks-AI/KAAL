@@ -17,13 +17,13 @@ const server = createServer((request, response) => {
   const base = 'http://127.0.0.1:' + server.address().port;
   if (request.url.startsWith('/-/')) return response.writeHead(200).end(readFileSync(tarball));
   if (s.absent) return response.writeHead(404).end();
-  const versions = Object.fromEntries(s.versions.map(v => [v.version, { name: s.name, version: v.version, _npmUser: v.npmUser, trustedPublisher: v.trustedPublisher, approver: v.approver, dist: { integrity: v.integrity, shasum: v.shasum, tarball: base + '/-/' + v.version + '.tgz' } }]));
+  const versions = Object.fromEntries(s.versions.map(v => [v.version, { name: s.name, version: v.version, _npmUser: v.npmUser === undefined ? undefined : { ...v.npmUser, trustedPublisher: v.trustedPublisher, approver: v.approver }, dist: { integrity: v.integrity, shasum: v.shasum, tarball: base + '/-/' + v.version + '.tgz' } }]));
   response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: s.name, 'dist-tags': s.distTags, versions }));
 });
 server.listen(0, '127.0.0.1', () => console.log(server.address().port));
 `;
 
-export type State = { name: string; absent?: boolean; down?: boolean; distTags: Record<string, string>; versions: { version: string; integrity: string; shasum?: string; npmUser?: unknown; trustedPublisher?: unknown; approver?: unknown }[] };
+export type State = { name: string; absent?: boolean; down?: boolean; distTags: Record<string, string>; versions: { version: string; integrity: string; shasum?: string; npmUser?: { name: string }; trustedPublisher?: unknown; approver?: unknown }[] };
 
 export async function startRegistry(work: string, tarball: string, state: State) {
   const file = join(work, 'registry-state.json');

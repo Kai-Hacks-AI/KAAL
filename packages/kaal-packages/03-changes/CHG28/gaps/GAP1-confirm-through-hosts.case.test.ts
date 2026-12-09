@@ -72,7 +72,7 @@ test('TC68 verifies CHG28/GAP1: a registry that is down is UNKNOWN, and a staged
 
 test('TC68 verifies CHG28/GAP1: the identities the registry shows must agree with the authorization, and presence alone is not agreement', { skip: !shares }, async context => {
   const { work, receipt, registry, confirm } = await published(context);
-  const declared = { npmUser: { name: 'GitHub Actions' }, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, approver: { name: 'owner' } };
+  const declared = { npmUser: { name: 'GitHub Actions' }, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, approver: { name: 'owner', email: 'owner@example.com' } };
   const authorization = join(work, 'authorization.json');
   writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', ...declared }));
   const serve = (shown: Record<string, unknown>) => registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, ...shown }] });
@@ -80,7 +80,7 @@ test('TC68 verifies CHG28/GAP1: the identities the registry shows must agree wit
   assert.equal(resultOf(confirm('--authorization', authorization)).outcome, 'PASS', 'every declared identity is shown and equal');
   for (const [what, shown, outcome] of [
     ['another trusted publisher', { ...declared, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:2' } }, 'FAIL'],
-    ['another approver', { ...declared, approver: { name: 'someone else' } }, 'FAIL'],
+    ['another approver', { ...declared, approver: { name: 'someone else', email: 'x@example.com' } }, 'FAIL'],
     ['another npm user', { ...declared, npmUser: { name: 'someone else' } }, 'FAIL'],
     ['a declared identity that is not shown', { npmUser: declared.npmUser }, 'UNKNOWN'],
   ] as const) {
