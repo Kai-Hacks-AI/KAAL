@@ -71,9 +71,10 @@ export async function fetchTarball(input: { name: string; version: string; file:
   const base = registryOf(input.registry);
   const viewed = await viewPackage({ name, registry: base.href, timeoutMs: input.timeoutMs });
   if (viewed.outcome !== 'PASS') return viewed;
-  const view = viewed.detail as PackageView;
+  const view = viewed.detail as PackageView | { exists: false };
+  if (!view.exists) return result('FAIL', 'package-absent', `the registry holds no package ${name}`);
   const version = view.versions.find((v) => v.version === input.version);
-  if (!view.exists || !version) return result('FAIL', 'version-absent', `the registry holds no ${name}@${input.version}`);
+  if (!version) return result('FAIL', 'version-absent', `the registry holds no ${name}@${input.version}`);
   if (version.tarball === null) return result('UNKNOWN', 'tarball-address-missing', `the registry states no tarball address for ${name}@${input.version}`);
   let tarball: URL;
   try { tarball = new URL(version.tarball); } catch { return result('UNKNOWN', 'tarball-address-invalid', `the tarball address ${version.tarball} is not an address`); }
@@ -85,11 +86,10 @@ export async function fetchTarball(input: { name: string; version: string; file:
   const shasum = createHash('sha1').update(got.body).digest('hex');
   const detail: Record<string, unknown> = { name, version: input.version, file: input.file, integrity, shasum, statedIntegrity: version.integrity, statedShasum: version.shasum, expectedIntegrity: input.expectedIntegrity ?? null, bytes: got.body.length };
   const diagnostics: Done['diagnostics'] = [];
+  // Every digest the registry states is checked, not only one: the sha512 integrity and the sha1 shasum. When it states neither, nothing could be compared.
   if (version.integrity !== null && version.integrity !== integrity) diagnostics.push({ code: 'integrity-mismatch', message: `the registry states ${version.integrity}, the bytes received hash to ${integrity}` });
-  if (version.integrity === null) {
-    if (version.shasum === null) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'integrity-not-stated', message: 'the registry states no digest for this version, so nothing could be compared' }], detail };
-    if (version.shasum !== shasum) diagnostics.push({ code: 'integrity-mismatch', message: `the registry states shasum ${version.shasum}, the bytes received hash to ${shasum}` });
-  }
+  if (version.shasum !== null && version.shasum !== shasum) diagnostics.push({ code: 'shasum-mismatch', message: `the registry states shasum ${version.shasum}, the bytes received hash to ${shasum}` });
+  if (version.integrity === null && version.shasum === null) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'integrity-not-stated', message: 'the registry states no digest for this version, so nothing could be compared' }], detail };
   if (input.expectedIntegrity !== undefined && input.expectedIntegrity !== integrity) diagnostics.push({ code: 'expected-integrity-mismatch', message: `the caller expects ${input.expectedIntegrity}, the bytes received hash to ${integrity}` });
   if (diagnostics.length > 0) return { outcome: 'FAIL', diagnostics, detail };
   const partial = `${input.file}.${process.pid}.partial`;

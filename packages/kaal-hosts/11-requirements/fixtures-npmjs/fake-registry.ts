@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 
-export type Version = { bytes: Buffer; statedIntegrity?: string | null; tarballOrigin?: string };
+export type Version = { bytes: Buffer; statedIntegrity?: string | null; statedShasum?: string | null; tarballOrigin?: string };
 export type Options = {
   packages?: Record<string, { versions: Record<string, Version>; distTags?: Record<string, string>; time?: Record<string, string> }>;
   status?: Record<string, number>; // path -> forced status
@@ -37,7 +37,7 @@ export async function fakeRegistry(options: Options): Promise<Fake> {
       dist: {
         tarball: `${x.tarballOrigin ?? origin}/-/${encodeURIComponent(name)}/${name.split('/').pop()}-${v}.tgz`,
         ...(x.statedIntegrity === null ? {} : { integrity: x.statedIntegrity ?? sri(x.bytes) }),
-        shasum: createHash('sha1').update(x.bytes).digest('hex'),
+        ...(x.statedShasum === null ? {} : { shasum: x.statedShasum ?? createHash('sha1').update(x.bytes).digest('hex') }),
       },
     }]));
     return send(200, JSON.stringify({ name, versions, 'dist-tags': pkg.distTags ?? {}, time: pkg.time ?? {} }));

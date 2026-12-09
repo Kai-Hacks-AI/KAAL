@@ -97,6 +97,24 @@ test('TC80 verifies REQ15: fetch reports an integrity mismatch as a fact and lea
   } finally { rmSync(dir, { recursive: true, force: true }); await reg.close(); }
 });
 
+test('TC80 verifies REQ15: fetch checks the sha1 shasum as well as the sha512 integrity, and a package the registry does not hold is a FAIL, not a crash', { skip }, async () => {
+  const reg = await registry(target, { packages: { '@scope/pkg': { versions: { '1.0.0': { bytes, statedShasum: 'a'.repeat(40) }, '2.0.0': { bytes, statedIntegrity: null, statedShasum: null } } } } });
+  const dir = work();
+  try {
+    const badShasum = await fetchTarball({ name: '@scope/pkg', version: '1.0.0', file: join(dir, 'a.tgz'), registry: reg.origin });
+    assert.equal(badShasum.outcome, 'FAIL', 'the integrity agrees, the shasum does not');
+    assert.ok(codes(badShasum).includes('shasum-mismatch'));
+    assert.ok(!codes(badShasum).includes('integrity-mismatch'));
+    const nothing = await fetchTarball({ name: '@scope/pkg', version: '2.0.0', file: join(dir, 'b.tgz'), registry: reg.origin });
+    assert.equal(nothing.outcome, 'UNKNOWN');
+    assert.ok(codes(nothing).includes('integrity-not-stated'));
+    const noPackage = await fetchTarball({ name: 'nothing-here', version: '1.0.0', file: join(dir, 'c.tgz'), registry: reg.origin });
+    assert.equal(noPackage.outcome, 'FAIL');
+    assert.ok(codes(noPackage).includes('package-absent'));
+    assert.deepEqual(readdirSync(dir), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); await reg.close(); }
+});
+
 test('TC80 verifies REQ15: fetch refuses a tarball address on another origin, and a version the registry does not hold', { skip }, async () => {
   const reg = await registry(target, { packages: { '@scope/pkg': { versions: { '1.0.0': { bytes, tarballOrigin: 'http://127.0.0.1:1' } } } } });
   const dir = work();
