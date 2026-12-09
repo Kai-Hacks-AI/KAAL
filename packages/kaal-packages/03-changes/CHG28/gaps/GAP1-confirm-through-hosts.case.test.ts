@@ -60,7 +60,7 @@ test('TC68 verifies CHG28/GAP1: a version, bytes or dist-tag that differ are FAI
   }
 });
 
-test('TC68 verifies CHG28/GAP1: a registry that is down is UNKNOWN, and a staged expectation is UNKNOWN until HOSTS can observe it', { skip: !shares }, async context => {
+test('TC68 verifies CHG28/GAP1: a registry that is down is UNKNOWN, and a staged expectation is always UNKNOWN, because the staging queue is not public', { skip: !shares }, async context => {
   const { receipt, registry, confirm } = await published(context);
   registry.serve({ name: receipt.name, down: true, distTags: {}, versions: [] });
   assert.equal(resultOf(confirm()).outcome, 'UNKNOWN');
@@ -68,4 +68,29 @@ test('TC68 verifies CHG28/GAP1: a registry that is down is UNKNOWN, and a staged
   const staged = confirm('--expect', 'staged');
   assert.equal(resultOf(staged).outcome, 'UNKNOWN');
   assert.equal(staged.status, shares.exitCodeOf(resultOf(staged)));
+});
+
+test('TC68 verifies CHG28/GAP1: the identities the registry shows must agree with the authorization, and presence alone is not agreement', { skip: !shares }, async context => {
+  const { work, receipt, registry, confirm } = await published(context);
+  const declared = { npmUser: { name: 'GitHub Actions' }, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, approver: { name: 'owner' } };
+  const authorization = join(work, 'authorization.json');
+  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', ...declared }));
+  const serve = (shown: Record<string, unknown>) => registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, ...shown }] });
+  serve(declared);
+  assert.equal(resultOf(confirm('--authorization', authorization)).outcome, 'PASS', 'every declared identity is shown and equal');
+  for (const [what, shown, outcome] of [
+    ['another trusted publisher', { ...declared, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:2' } }, 'FAIL'],
+    ['another approver', { ...declared, approver: { name: 'someone else' } }, 'FAIL'],
+    ['another npm user', { ...declared, npmUser: { name: 'someone else' } }, 'FAIL'],
+    ['a declared identity that is not shown', { npmUser: declared.npmUser }, 'UNKNOWN'],
+  ] as const) {
+    serve(shown);
+    const run = confirm('--authorization', authorization);
+    assert.equal(resultOf(run).outcome, outcome, what);
+    assert.equal(run.status, shares.exitCodeOf(resultOf(run)), what);
+  }
+  serve(declared);
+  const lone = join(work, 'only-versions.json');
+  writeFileSync(lone, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next' }));
+  assert.equal(resultOf(confirm('--authorization', lone)).outcome, 'UNKNOWN', 'identities shown that nothing declares cannot be agreed with');
 });

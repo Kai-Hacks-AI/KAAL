@@ -45,6 +45,9 @@ test('TC70 verifies CHG28/GAP3: the receipt names the artifact, the authorizatio
   assert.equal(written.authorization.firstPublication, true, 'declared, copied as given');
   assert.equal(written.authorization.sourceRevision, revision);
   assert.equal(written.npm.outcome, 'PASS');
+  assert.equal(written.shipIntegrity, receipt.tarballIntegrity, 'Ship\'s own digest of the tarball, because npm masks the integrity in its log');
+  assert.deepEqual(Object.keys(written.npm).sort(), ['exitCode', 'npmVersion', 'outcome', 'stageId', 'stderr', 'stdout', 'tag'], 'the whole answer HOSTS gave');
+  assert.equal(written.npm.tag, 'next');
   assert.ok(!JSON.stringify(written).match(/\d{4}-\d{2}-\d{2}T/), 'no clock');
 });
 
@@ -54,7 +57,7 @@ test('TC70 verifies CHG28/GAP3: an absent firstPublication is recorded false, ne
   assert.equal(JSON.parse(readFileSync(shipReceipt, 'utf8')).authorization.firstPublication, false);
 });
 
-test('TC70 verifies CHG28/GAP3: a refused delivery writes no receipt, and an existing receipt is never overwritten', async context => {
+test('TC70 verifies CHG28/GAP3: a delivery that a gate refused before npm was asked writes no receipt, and an existing receipt is never overwritten', async context => {
   const { work, args, shipReceipt } = packed(context, {});
   const refused = await ship(join(work, 'pack.json'), args({ release: 'immediate' }), { npm: fakeNpm(work).npm }).then(() => 'returned', () => 'refused');
   assert.equal(refused, 'refused');
@@ -63,6 +66,18 @@ test('TC70 verifies CHG28/GAP3: a refused delivery writes no receipt, and an exi
   const before = readFileSync(shipReceipt, 'utf8');
   await assert.rejects(ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm }), /receipt/i);
   assert.equal(readFileSync(shipReceipt, 'utf8'), before);
+});
+
+test('TC70 verifies CHG28/GAP3: npm\'s answer is preserved as soon as it answers, a refusal included, with the raw output', async context => {
+  const { work, args, shipReceipt } = packed(context, {});
+  const outcome = await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work, { exit: 1, stdout: 'staged with id 00000000-0000-4000-8000-000000000000', stderr: 'E403 forbidden' }).npm });
+  assert.equal(outcome.outcome, 'FAIL');
+  assert.equal(existsSync(shipReceipt), true, 'the answer of a refusal is evidence, written before anything else');
+  const written = JSON.parse(readFileSync(shipReceipt, 'utf8'));
+  assert.equal(written.npm.exitCode, 1);
+  assert.match(written.npm.stderr, /E403/);
+  assert.match(written.npm.stdout, /staged with id/);
+  assert.equal(typeof written.shipIntegrity, 'string');
 });
 
 test('TC70 verifies CHG28/GAP3: the receipt stands when Confirm fails or is UNKNOWN, and the Confirm result traces the receipt and the authorization', async context => {

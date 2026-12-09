@@ -17,13 +17,13 @@ const server = createServer((request, response) => {
   const base = 'http://127.0.0.1:' + server.address().port;
   if (request.url.startsWith('/-/')) return response.writeHead(200).end(readFileSync(tarball));
   if (s.absent) return response.writeHead(404).end();
-  const versions = Object.fromEntries(s.versions.map(v => [v.version, { name: s.name, version: v.version, dist: { integrity: v.integrity, shasum: v.shasum, tarball: base + '/-/' + v.version + '.tgz' } }]));
+  const versions = Object.fromEntries(s.versions.map(v => [v.version, { name: s.name, version: v.version, _npmUser: v.npmUser, trustedPublisher: v.trustedPublisher, approver: v.approver, dist: { integrity: v.integrity, shasum: v.shasum, tarball: base + '/-/' + v.version + '.tgz' } }]));
   response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: s.name, 'dist-tags': s.distTags, versions }));
 });
 server.listen(0, '127.0.0.1', () => console.log(server.address().port));
 `;
 
-export type State = { name: string; absent?: boolean; down?: boolean; distTags: Record<string, string>; versions: { version: string; integrity: string; shasum?: string }[] };
+export type State = { name: string; absent?: boolean; down?: boolean; distTags: Record<string, string>; versions: { version: string; integrity: string; shasum?: string; npmUser?: unknown; trustedPublisher?: unknown; approver?: unknown }[] };
 
 export async function startRegistry(work: string, tarball: string, state: State) {
   const file = join(work, 'registry-state.json');
@@ -44,7 +44,7 @@ export async function startRegistry(work: string, tarball: string, state: State)
 }
 
 // A fake npm: answers --version, and for `stage publish <file> --tag <tag>` records what it was asked and exits as told.
-export function fakeNpm(work: string, { version = '11.15.0', exit = 0 } = {}) {
+export function fakeNpm(work: string, { version = '11.15.0', exit = 0, stdout = '', stderr = '' } = {}) {
   const script = join(work, 'fake-npm.mjs');
   const log = join(work, 'fake-npm.log');
   writeFileSync(log, '');
@@ -52,6 +52,8 @@ export function fakeNpm(work: string, { version = '11.15.0', exit = 0 } = {}) {
 const args = process.argv.slice(2);
 if (args[0] === '--version') { console.log(${JSON.stringify(version)}); process.exit(0); }
 appendFileSync(${JSON.stringify(log)}, JSON.stringify(args) + '\\n');
+console.log(${JSON.stringify(stdout)});
+console.error(${JSON.stringify(stderr)});
 process.exit(${exit});
 `);
   return { npm: { program: process.execPath, args: [script] }, calls: () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line) as string[]) };
