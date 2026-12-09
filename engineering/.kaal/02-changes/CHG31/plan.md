@@ -22,7 +22,7 @@ The planned check is copied into each workflow row that needs it. Nothing runs i
    - `prepare releases` (needs identify, runs when `changed`): builds once and is the fail-fast gate, as `prepare hosts`.
    - `verify releases` (needs prepare): the package's own Cases, `test:source`, with positive evidence.
    - `planned releases changes` (needs prepare): the Cases of the package's own `02-changes`, via `planned-check.sh packages/kaal-releases changes`. Report only.
-   - `planned releases releases` (runs when `releases_changed`): the cross-package report. For every folder under `packages/` that holds a `package.json` (kaal-releases among them) it runs `planned-check.sh <package> releases` and reports one line per package and per release; the overall outcome is the worst of the packages (ERROR, then FAIL, then UNKNOWN, then PASS). A package without `test:releases` is UNKNOWN, never skipped. Report only, never a gate; it fails only with ERROR. It is the one row for releases, not a second one beside a per-package row: kaal-releases' own releases are part of it.
+   - `planned releases releases` (runs when `releases_changed`): the cross-package report. For every folder under `packages/` that holds a `package.json` (kaal-releases among them) it runs `planned-check.sh <package> releases` and reports one line per package and per release; the overall outcome is the worst of the packages (ERROR, then FAIL, then UNKNOWN, then PASS). A package without `test:releases` is UNKNOWN, never skipped. Report only, never a gate; it fails only with ERROR. It is the one row for releases, not a second one beside a per-package row: kaal-releases' own releases are part of it. **The aggregate cannot lose a failure (CPO review on the DO).** The aggregation is a block between `# aggregate-begin` and `# aggregate-end`. A package whose check script fails with no result, writes a result that is not JSON, or writes one that disagrees with its exit status (a non-zero exit with an outcome other than ERROR, or exit 0 with ERROR) is recorded as ERROR for that package, never PASS and never skipped; no failure of a script is discarded (no `|| true` without capturing the status). Any ERROR makes the row fail. The summary and the JSON are written from the one aggregate value, so the heading and the result name the same outcome.
    - **Quiet when untouched (Owner: beware noise).** A row whose condition is false is skipped as in `kaal-hosts.yml`, not run and not reported as a result. A PR that touches neither `packages/kaal-releases/` nor any `02-releases/` runs identify alone, and the rows that do not apply are skipped.
    - **A `route` row is not in this Change.** It is under discussion separately and is added by its own decision, not assumed here.
 4. **Later adopters call the same script, in their own Changes:** the planned rows of GUIDES (CHG23), SHARES (CHG24) and the KAAL packages workflow. This Change does not touch them.
@@ -42,6 +42,8 @@ The same check in four places drifts. One place makes a fix a single edit, and l
 ## Cases
 
 [TC603](gaps/GAP1-planned-check-has-one-place.case.test.ts) verifies [GAP1](gaps/GAP1-planned-check-has-one-place.md). RED today: the script does not exist.
+
+[TC605](gaps/GAP2-the-aggregate-cannot-lose-a-failure.case.test.ts) verifies [GAP2](gaps/GAP2-the-aggregate-cannot-lose-a-failure.md). RED today: the DO has no marked aggregate block (the review found `|| true` over the script call).
 
 ## Out of scope
 
