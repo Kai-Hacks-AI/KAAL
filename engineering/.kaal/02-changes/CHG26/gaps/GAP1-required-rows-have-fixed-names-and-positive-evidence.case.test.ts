@@ -78,14 +78,15 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
 });
 
 test('GAP1: the planned rows report every Change and release, reconcile with the runner, and fail only when they cannot report', () => {
-  // The planned check is cut out of the workflow source and run on synthetic JUnit output of test:changes and test:releases. Both rows carry the same check.
-  const blocks = [...hosts.matchAll(/# planned-check-begin[\s\S]*?# planned-check-end/g)].map((m) => m[0]);
-  assert.equal(blocks.length, 2, 'planned hosts changes and planned hosts releases each carry the check');
-  assert.equal(blocks[0], blocks[1], 'the two rows carry the same check');
+  // engineering/CHG31: the planned check lives in one script, planned-check.sh. It is cut out of the script and run on synthetic JUnit output of test:changes and test:releases. No workflow carries it inline; the script carries it once.
+  const script = readFileSync(new URL('planned-check.sh', dir), 'utf8');
+  assert.equal([...hosts.matchAll(/# planned-check-begin/g)].length, 0, 'no workflow carries the planned check inline');
+  assert.equal([...script.matchAll(/# planned-check-begin[\s\S]*?# planned-check-end/g)].length, 1, 'the script carries the check once');
+  assert.equal([...hosts.matchAll(/planned-check\.sh/g)].length, 2, 'planned hosts changes and planned hosts releases each call the script');
   assert.match(hosts, /name: planned hosts changes$/m, 'planned hosts changes is a fixed name');
   assert.match(hosts, /name: planned hosts releases$/m, 'planned hosts releases is a fixed name');
   assert.doesNotMatch(hosts, /name: verify hosts changes/, 'the single changes row of amendment 3 is replaced');
-  const block = cut(hosts, '# planned-check-begin', '# planned-check-end');
+  const block = cut(script, '# planned-check-begin', '# planned-check-end');
   const d = mkdtempSync(join(tmpdir(), 'chg26-ch-'));
   // JUnit, as `node --test --test-reporter=junit` writes it: one testcase per Case, with the file it ran from.
   const file = (path, leaves) => leaves.map((l) => '\t<testcase name="' + l[1] + '" time="0.1" classname="test" file="' + path + '"' + (l[0] ? '' : ' failure="boom"') + (l[2] ? '>\n\t\t<skipped type="' + (l[2] === 'TODO' ? 'todo' : 'skipped') + '" message="true"/>\n\t</testcase>' : (l[0] ? '/>' : '>\n\t\t<failure type="testCodeFailure" message="boom"/>\n\t</testcase>'))).join('\n');
@@ -95,7 +96,7 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
     writeFileSync(join(d, 'planned.xml'), xml);
     writeFileSync(join(d, 'out'), '');
     writeFileSync(join(d, 'sum'), '');
-    const r = spawnSync('bash', ['-e', '-c', 'rc=' + rc + '\nkind=' + kind + '\nscope_files=' + files + '\nhas_script=' + has + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
+    const r = spawnSync('bash', ['-e', '-c', 'package=kaal-hosts\nrc=' + rc + '\nkind=' + kind + '\nscope_files=' + files + '\nhas_script=' + has + '\n' + block], { env: { ...process.env, RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), GITHUB_SHA_HEAD: 'abc123' }, encoding: 'utf8' });
     const result = JSON.parse(outputs(readFileSync(join(d, 'out'), 'utf8')).result);
     return { status: r.status, result, summary: readFileSync(join(d, 'sum'), 'utf8') };
   };
@@ -121,9 +122,9 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   // Whole folders: the label is the subfolder name, a Change id or a nested version, whatever the Case file is called.
   const ver = run(doc(file('/r/02-releases/0/0/1/rc.0/blocks/BLK1.case.test.ts', [[true, 'v']]) + '\n' + file('/r/02-changes/CHG27/anything.test.ts', [[true, 'w']]), totals(2, 2, 0, 0, 0)), { kind: 'releases' });
   assert.deepEqual(ver.result.releases.map((x) => x.release).sort(), ['0/0/1/rc.0', 'CHG27'], 'a version folder and a Change folder are labelled by name');
-  assert.match(hosts, /find 02-changes 03-changes -type f/, 'the changes scope is the whole changes folder');
-  assert.match(hosts, /find 02-releases -type f/, 'the releases scope is the whole releases folder');
-  assert.doesNotMatch(hosts, /-path '\*\/(gaps|blocks)\/\*'/, 'the scope is not sorted by gaps or blocks');
+  assert.match(script, /find 02-changes 03-changes -type f/, 'the changes scope is the whole changes folder');
+  assert.match(script, /find 02-releases -type f/, 'the releases scope is the whole releases folder');
+  assert.doesNotMatch(script, /-path '\*\/(gaps|blocks)\/\*'/, 'the scope is not sorted by gaps or blocks');
   // No Case at all is a stated empty list, not an error.
   const none = run(doc('', totals(0, 0, 0, 0, 0)));
   assert.equal(none.status, 0, 'no Cases is a stated empty list, not an error');
@@ -141,7 +142,7 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   noReport('files in scope but nothing printed (exit 0)', run('', { files: '3' }));
   noReport('files in scope but only a prose message (exit 0)', run('no test files found\n', { files: '3' }));
   assert.equal(run('', { has: 'false', files: '0' }).result.outcome, 'UNKNOWN', 'a missing script is still UNKNOWN, even with an empty scope');
-  const scope = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
+  const scope = readFileSync(new URL('planned-check.sh', dir), 'utf8');
   assert.ok((scope.match(/scope_files=\$\(find /g) ?? []).length === 2, 'both rows count the Case files of their folder');
   const missing = run('', { has: 'false' });
   assert.equal(missing.status, 0, 'a package without the script does not fail the job');
