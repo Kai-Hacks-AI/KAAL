@@ -29,8 +29,8 @@ const history = (mutate?: (dir: string) => void, authFields: Record<string, unkn
   git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', 'source');
   const source = git(dir, 'rev-parse', 'HEAD');
   mutate?.(dir);
-  mkdirSync(join(dir, 'packages/kaal-x/14-operations/releases/0.0.1-rc.0'), { recursive: true });
-  const auth = 'packages/kaal-x/14-operations/releases/0.0.1-rc.0/authorization.json';
+  mkdirSync(join(dir, 'packages/kaal-x/02-releases/0/0/1/rc.0'), { recursive: true });
+  const auth = 'packages/kaal-x/02-releases/0/0/1/rc.0/authorization.json';
   writeFileSync(join(dir, auth), JSON.stringify({ sourceRevision: source, name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', distTag: 'next', registry: 'https://registry.npmjs.org/', ...authFields }));
   git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', 'authorization');
   return { dir, source, head: git(dir, 'rev-parse', 'HEAD'), auth };
