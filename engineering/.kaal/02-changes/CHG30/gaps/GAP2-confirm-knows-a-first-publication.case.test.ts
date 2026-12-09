@@ -18,18 +18,19 @@ const cut = (begin: string, end: string) => {
   return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
 };
 
+const defaultIdentities = { trustedPublisher: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' }, commit: 'b'.repeat(40) };
 // Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
-const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; stageRun?: string; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown }) => {
+const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; stageRun?: string; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown; approver?: string }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
-  const authorization = { name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
+  const authorization = { ...(opts.approver ? { approver: opts.approver } : {}), name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
   // The receipt is the Ship receipt of PACKAGES: tarballIntegrity, and the authorization's declarations copied as given.
   const receipt = { name: authorization.name, version, tarball: 'x.tgz', tarballIntegrity: 'sha512-A', identity: { version: 1, digest: 'sha512-B' }, registry: authorization.registry, distTag: 'next', authorization: { digest: 'sha512-C', sourceRevision: authorization.sourceRevision, firstPublication: opts.receiptFirst ?? opts.first ?? false }, npm: { outcome: 'staged', npmVersion: '11.15.0', exitCode: 0 } };
   writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
   const receiptBefore = readFileSync(join(dir, 'staged/receipt.json'), 'utf8');
   if (!opts.noAuthorization) writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
   writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify({ stageRun: opts.stageRun ?? '777', dispatchedRevision: 'b'.repeat(40) }));
-  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags, ...(opts.identities === undefined ? {} : { identities: opts.identities }) }));
+  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags, ...(opts.identities === null ? {} : { identities: opts.identities ?? defaultIdentities }) }));
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   const script = cut('# registry-judge-begin', '# registry-judge-end');
@@ -75,18 +76,29 @@ test('GAP2: a missing authorization is FAIL and never lets the first-publication
   assert.notEqual(judge({ first: true, noAuthorization: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0);
 });
 
-test('GAP2: observed identities must agree with the authorized release; presence is not enough, and an unobservable identity is not claimed', () => {
+test('GAP2: observed identities must agree with the authorized release; presence is not enough; a required identity that cannot be observed is UNKNOWN, never PASS', () => {
   const tags = { latest: '0.0.1', next: rc }, versions = ['0.0.1', rc];
-  const agree = { trustedPublisher: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' }, commit: 'b'.repeat(40) };
+  const agree = defaultIdentities;
   assert.equal(judge({ tags, versions, identities: agree }).status, 0, 'identities that agree pass');
   for (const [why, ids] of [
     ['another repository', { ...agree, trustedPublisher: { ...agree.trustedPublisher, repository: 'x/y' } }],
     ['another workflow', { ...agree, trustedPublisher: { ...agree.trustedPublisher, workflow: 'other.yml' } }],
     ['another commit', { ...agree, commit: 'c'.repeat(40) }],
   ] as const) assert.notEqual(judge({ tags, versions, identities: ids }).status, 0, why + ' is FAIL although the identity is present');
-  const none = judge({ tags, versions });
-  assert.equal(none.status, 0, 'no observable identity does not fail the release');
-  assert.equal(none.confirm.identities, 'not observable', 'but it is recorded as not observable, never as verified');
+  const none = judge({ tags, versions, identities: null });
+  assert.notEqual(none.status, 0, 'no observable identity is not a pass');
+  assert.equal(none.confirm.outcome, 'UNKNOWN');
+  assert.match(JSON.stringify(none.confirm.unobserved), /trustedPublisher/, 'the unobserved identity is named');
+  const noCommit = judge({ tags, versions, identities: { trustedPublisher: agree.trustedPublisher } });
+  assert.equal(noCommit.confirm.outcome, 'UNKNOWN', 'a missing commit identity is UNKNOWN too');
+});
+
+test('GAP2: an approver the authorization names is required; unobservable is UNKNOWN, a different one is FAIL, and none named asks nothing', () => {
+  const tags = { latest: '0.0.1', next: rc }, versions = ['0.0.1', rc];
+  assert.equal(judge({ tags, versions, approver: 'kai', identities: { ...defaultIdentities, approver: 'kai' } }).status, 0);
+  assert.equal(judge({ tags, versions, approver: 'kai', identities: { ...defaultIdentities, approver: 'mallory' } }).confirm.outcome, 'FAIL');
+  assert.equal(judge({ tags, versions, approver: 'kai' }).confirm.outcome, 'UNKNOWN', 'named but not observable');
+  assert.equal(judge({ tags, versions }).status, 0, 'no approver named: none required');
 });
 
 test('GAP2: Confirm refuses a receipt whose stage.json is not that of the staging run it was told to confirm, and leaves the receipt untouched', () => {
