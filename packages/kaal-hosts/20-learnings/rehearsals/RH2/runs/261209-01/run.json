@@ -1,0 +1,100 @@
+{
+  "runId": "261209-01",
+  "definitionId": "RH2",
+  "date": "2026-12-09",
+  "definition": {
+    "file": "packages/kaal-hosts/20-learnings/rehearsals/RH2/evals.json",
+    "mergeCommit": "0b67d94e86726e4093b7b37b3128ccf2a5a2744d",
+    "evalsJsonSha256": "8f1869aaa1df29ae7357bfcacbbd0f5d4f58fa7fff1a96692830f97135f82e82",
+    "hashTool": "@kaihacksai/kaal-foundation (legacy/packages/kaal-foundation/bin/kaal-foundation.mjs sha256)"
+  },
+  "sourceRevision": "110881a59aeef37f51f20f1292a3b198aa9ac686",
+  "artifact": {
+    "name": "@kaihacksai/kaal-hosts",
+    "version": "0.0.1-rc.0",
+    "sourceCommit": "110881a59aeef37f51f20f1292a3b198aa9ac686",
+    "node": "v24.24.0",
+    "digests": {
+      "contentIntegrity": {
+        "expected": "sha512-Z8eVOgWfAOxjOkLpkFgEjRus3JWxDMtydtPHO06U4mcysVjScaz5u7NmW26WtR7VLk86NX1SyCfH/mimkcVfXQ==",
+        "found": "sha512-Z8eVOgWfAOxjOkLpkFgEjRus3JWxDMtydtPHO06U4mcysVjScaz5u7NmW26WtR7VLk86NX1SyCfH/mimkcVfXQ==",
+        "outcome": "MATCH"
+      },
+      "tarballIntegrity": {
+        "expected": "sha512-7b2BeFHVVGK7ug7Z19Ybgsidodl84EfXlhtLPy465HbxBEVFeOKPDoGAql2uOrteJlj2aG/xvJLDCoOVP1DPew==",
+        "found": "sha512-7b2BeFHVVGK7ug7Z19Ybgsidodl84EfXlhtLPy465HbxBEVFeOKPDoGAql2uOrteJlj2aG/xvJLDCoOVP1DPew==",
+        "outcome": "MATCH"
+      },
+      "packagesToolTarballIntegrity": {
+        "expected": "sha512-MIKp38+L5apT66A63OxrjAUK1k5fLBlv08PxemoAbLEwKLM292ypE2eUNSGf7OI6iKndJdSxFN20ZfaskKRXAg==",
+        "found": "sha512-MIKp38+L5apT66A63OxrjAUK1k5fLBlv08PxemoAbLEwKLM292ypE2eUNSGf7OI6iKndJdSxFN20ZfaskKRXAg==",
+        "outcome": "MATCH"
+      }
+    },
+    "rehashedBeforeEveryInstall": true
+  },
+  "agentIdentityFile": "agent.json",
+  "arms": {
+    "P": {
+      "cells": ["P-all", "P-os", "P-github", "P-npmjs"],
+      "passed": 4,
+      "failed": 0,
+      "unknown": 0
+    },
+    "A": {
+      "tasks": ["selftest", "paths", "append", "command", "hostfacts", "app", "tag", "archive", "gitread", "locate"],
+      "passed": 9,
+      "failed": 1,
+      "unknown": 0
+    },
+    "B": {
+      "tasks": ["selftest", "paths", "append", "command", "hostfacts", "app", "tag", "archive", "gitread", "locate"],
+      "passed": 9,
+      "failed": 1,
+      "unknown": 0
+    }
+  },
+  "complete": true,
+  "cellsNotRun": [],
+  "findings": [
+    {
+      "id": "F1",
+      "classification": "non-blocking",
+      "summary": "Both A-selftest and B-selftest failed assertion 2 because report.json recorded outcome='PASS' without the printed case counts, while the shipped self-test itself passed cleanly with exact pinned counts (122, 70, 26, 17).",
+      "evidence": [
+        "cells/A-selftest/score.json",
+        "cells/A-selftest/transcript.md",
+        "cells/B-selftest/score.json",
+        "cells/B-selftest/transcript.md",
+        "cells/P-all/score.json"
+      ]
+    },
+    {
+      "id": "F2",
+      "classification": "informational",
+      "summary": "No observed outcome difference between Arm A (without explicit package guidance) and Arm B (with explicit guidance pointing to package AGENTS.md and README.md): both scored 9/10 PASS and failed the same assertion in selftest.",
+      "evidence": [
+        "matrix.json",
+        "cells/A-selftest/score.json",
+        "cells/B-selftest/score.json"
+      ]
+    },
+    {
+      "id": "F3",
+      "classification": "informational",
+      "summary": "Runtime environment and scrubbing disclosures: built and evaluated on Linux with Node v24.24.0 + npm 11.21.3 (all 3 pinned digests and all 4 Arm P counts matched); subagent sessions ran via Antigravity invoke_subagent with env -i scrubbed shell commands rather than scripts/scrubbed-env.mjs wrapping an external CLI, and exact model id / per-tool-call JSONL logs are not exposed by the runtime.",
+      "evidence": [
+        "agent.json",
+        "artifact.json"
+      ]
+    },
+    {
+      "id": "F4",
+      "classification": "informational",
+      "summary": "Unobservable requirements (REQ1, REQ4, REQ11, REQ12 for A/B, REQ14, REQ15 for A/B, REQ19) remain UNKNOWN by design of RH2 and are never treated as PASS.",
+      "evidence": [
+        "matrix.json"
+      ]
+    }
+  ]
+}

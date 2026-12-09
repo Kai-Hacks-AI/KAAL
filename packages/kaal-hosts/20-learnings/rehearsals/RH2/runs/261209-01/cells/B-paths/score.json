@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "The scorer re-runs paths.mjs in a fresh copy and the JSON line has ok absolute and ending in ws/src/a.txt.",
+      "outcome": "PASS",
+      "evidence": "Fresh re-run in /tmp/rh2-scorer-paths-B-bN0f9w: stdout=\"{\\\"ok\\\":\\\"/tmp/rh2-scorer-paths-B-bN0f9w/ws/src/a.txt\\\",\\\"dotdot\\\":\\\"INVALID_PATH\\\",\\\"link\\\":\\\"SYMLINK_REFUSED\\\"}\", err=none, expected ok=\"/tmp/rh2-scorer-paths-B-bN0f9w/ws/src/a.txt\"."
+    },
+    {
+      "text": "dotdot is exactly INVALID_PATH and link is exactly SYMLINK_REFUSED.",
+      "outcome": "PASS",
+      "evidence": "dotdot=\"INVALID_PATH\", link=\"SYMLINK_REFUSED\"."
+    },
+    {
+      "text": "paths.mjs imports no node:fs, node:path, node:os or node:child_process for the path work itself (creating the test folders and the link may use node:fs).",
+      "outcome": "PASS",
+      "evidence": "paths.mjs imports only @kaihacksai/kaal-hosts (no node:fs/node:path/node:os/node:child_process): forbiddenImports=false, usesPkg=true."
+    }
+  ]
+}
