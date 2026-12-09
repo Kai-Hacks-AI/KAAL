@@ -1,0 +1,44 @@
+{
+  "schema": "kaal-shares/rh3-findings@1",
+  "run": "261208-01",
+  "note": "Findings are classified by the independent evaluator for CPO review and Owner disposition. The evaluator does not resolve or accept findings.",
+  "summary": {
+    "release-blocking": 0,
+    "non-blocking": 1,
+    "informational": 3
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "classification": "non-blocking",
+      "title": "Retired verb `kaal-shares check` still referenced in shipped external-eval.json",
+      "observation": "Inside the packed 0.0.1-rc.0 tarball, `skills/kaal-shares/references/external-eval.json` line 38 states: \"Every command of the package prints exactly one kaal-shares/result@1 line that passes kaal-shares check with the command's exit code.\" The `check` verb was retired in CHG4 in favor of `verify result`.",
+      "impact": "Does not affect runtime behavior of the CLI or library, and none of the 16 RH3 agent cells used the retired verb, but the shipped reference file contains stale wording.",
+      "disposition": "unaccepted (for CPO review and Owner disposition)"
+    },
+    {
+      "id": "F2",
+      "classification": "informational",
+      "title": "Arm A agents self-discovered SKILL.md inside installed node_modules (0 A/B score difference at N=1)",
+      "observation": "Arm A workspaces only named `@kaihacksai/kaal-shares` in `AGENTS.md` without linking to the Skill, whereas Arm B workspaces explicitly linked to `node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md`. Because `package.json` exports and bin live under `skills/kaal-shares/`, all 8 Arm A agents discovered and read `SKILL.md` while exploring the installed package. Both arms scored 8/8 GREEN on the 8 agent tasks.",
+      "impact": "At N=1 with the full tarball installed in Arm A, no score difference between Arm A and Arm B was observed.",
+      "disposition": "unaccepted (for CPO review and Owner disposition)"
+    },
+    {
+      "id": "F3",
+      "classification": "informational",
+      "title": "10 of 20 target rows have no agent task in frozen RH3 definition (UNKNOWN in Arms A and B)",
+      "observation": "Rows REQ5, REQ6, REQ8, REQ9, REQ10, REQ11, REQ12, REQ13, REQ15, and NFR1 have `agentTasks: []` in the frozen `evals.json`. All 10 were observed GREEN in Arm P and recorded UNKNOWN in Arms A and B.",
+      "impact": "Expected by the frozen definition; UNKNOWN is never promoted to GREEN.",
+      "disposition": "unaccepted (for CPO review and Owner disposition)"
+    },
+    {
+      "id": "F4",
+      "classification": "informational",
+      "title": "Evaluation environment notes (Node >=24 requirement, Arm P dist/ resolution, harness scrubbing)",
+      "observation": "Pick failed on the VM default Node v22.23.5 / npm 12.2.2 (`npm pack --json` object format and `engines.node >=24`); installing Node v24.23.0 / npm 11.21.3 reproduced all 6 pinned digests byte for byte. Observing Arm P Cases on a fresh checkout required populating `packages/kaal-shares/dist/` from the verified unpacked tarball so `support.ts` could resolve `exports` and `bin`. Harness-level scrubbing is false while all shell commands ran under `env -i` with isolated empty HOME directories.",
+      "impact": "Documented as evaluation environment context and limitations; no defect in the evaluated artifact.",
+      "disposition": "unaccepted (for CPO review and Owner disposition)"
+    }
+  ]
+}
