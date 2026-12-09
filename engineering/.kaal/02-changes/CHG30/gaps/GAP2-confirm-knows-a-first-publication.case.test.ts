@@ -19,21 +19,22 @@ const cut = (begin: string, end: string) => {
 };
 
 // Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
-const judge = (opts: { first?: boolean; receiptFirst?: boolean; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string }) => {
+const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
   const authorization = { name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
   // The receipt is the Ship receipt of PACKAGES: tarballIntegrity, and the authorization's declarations copied as given.
   const receipt = { name: authorization.name, version, tarball: 'x.tgz', tarballIntegrity: 'sha512-A', identity: { version: 1, digest: 'sha512-B' }, registry: authorization.registry, distTag: 'next', authorization: { digest: 'sha512-C', sourceRevision: authorization.sourceRevision, firstPublication: opts.receiptFirst ?? opts.first ?? false }, npm: { outcome: 'staged', npmVersion: '11.15.0', exitCode: 0 } };
   writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
-  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
+  if (!opts.noAuthorization) writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
   writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify({ stageRun: '777', dispatchedRevision: 'b'.repeat(40) }));
   writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags }));
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   const script = cut('# registry-judge-begin', '# registry-judge-end');
-  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next' } });
-  return { status: r.status, out: r.stderr + r.stdout };
+  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next', PLACEHOLDER_VERSION: '0.0.0-stage' } });
+  let confirm: any; try { confirm = JSON.parse(readFileSync(join(dir, 'confirm.json'), 'utf8')); } catch { /* not written */ }
+  return { status: r.status, out: r.stderr + r.stdout, confirm };
 };
 const rc = '0.0.1-rc.0';
 
@@ -53,4 +54,20 @@ test('GAP2: a declared first publication is FAIL when the registry holds any oth
 test('GAP2: an ordinary release still passes, with a stable latest of its own, and receipt and authorization must agree on the declaration', () => {
   assert.equal(judge({ tags: { latest: '0.0.1', next: rc }, versions: ['0.0.1', rc] }).status, 0, 'a stable latest is not touched');
   assert.notEqual(judge({ first: true, receiptFirst: false, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0, 'a receipt that disagrees with the authorization on firstPublication is refused');
+});
+
+test('GAP2: whatever the outcome, Confirm writes confirm.json that names the receipt and the authorization by digest and keeps the run facts', () => {
+  for (const [why, o] of [['PASS', { first: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }], ['FAIL', { tags: { latest: rc, next: rc }, versions: [rc] }], ['UNKNOWN', { tags: {}, versions: [], integrity: '' }]] as const) {
+    const r = judge(o);
+    assert.ok(r.confirm, `${why}: confirm.json is written`);
+    assert.equal(r.confirm.outcome, why, `${why}: the outcome is recorded`);
+    assert.match(r.confirm.trace?.receipt ?? '', /^sha512-/, `${why}: the receipt is named by digest`);
+    assert.match(r.confirm.trace?.authorization ?? '', /^sha512-/, `${why}: the authorization is named by digest`);
+    assert.equal(r.confirm.stageRun, '777', `${why}: the staging run is kept`);
+    assert.equal(r.confirm.dispatchedRevision, 'b'.repeat(40), `${why}: the dispatched revision is kept`);
+  }
+});
+
+test('GAP2: a missing authorization is FAIL and never lets the first-publication exception apply', () => {
+  assert.notEqual(judge({ first: true, noAuthorization: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0);
 });
