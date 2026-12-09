@@ -22,6 +22,9 @@ Each workflow repeats the same three commands with the path of the `.mjs` file a
 5. **Later (not this Change):** the planned `prepare packages` row makes the tool tarball once and the other workflows consume it by digest; then `packages-tool.sh` shrinks to that consumption. The script is the single place to change.
 6. **Changes the workflow sources and one new script only.** The WIRE that replaces the three `.github/workflows/kaal-*.yml` files is the Owner's own go on the exact pull request and travels alone, after CHG25 is known and before it is promoted. No ruleset or required check changes.
 
+7. **Continuity is shown by running the verbs, not by choosing a path (CPO review on #4530).** The script passes the verb's standard output and exit status through unchanged: a verb that prints a result document and exits 0, 1, 2 or 3 is seen by the workflow exactly so. `packages-tool.sh pack` adds `--tool-tarball <the tool tarball of this run>` itself, so no row builds that argument. `packages-tool.sh tool-tarball` makes one valid tarball (it lists with \`tar -tzf\`), prints its path and its digest (\`sha512-\` and the base64 of the file), and the digest equals the file's. Until PACKAGES states otherwise (BLK1) the tool tarball is the \`npm pack\` of the package folder as the checkout holds it, in either layout; what that tarball contains is PACKAGES' build contract, and a statement of BLK1 that differs leads to a further amendment, never to a guess in the script.
+8. **TC600 therefore runs, in each of the two layouts,** a fake tool that echoes its arguments as a result document and exits with a status taken from the arguments: Pick and Ship pass the document and each exit status through; Pack receives the \`--tool-tarball\` of the run; the tool tarball is valid, its printed digest equals the file's, and the same tarball is what Pack received.
+
 ## Needs
 
 | Block | Need | Owner |

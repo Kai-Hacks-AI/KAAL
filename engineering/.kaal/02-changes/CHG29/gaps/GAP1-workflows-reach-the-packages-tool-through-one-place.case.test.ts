@@ -5,7 +5,8 @@ verifies: [1b23296b-80aa-4061-92ad-a29f19f0b357]
 ---*/
 // Change Case of CHG29: it dies with the Change. It reads the workflow sources and runs the script on synthetic layouts.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,3 +46,41 @@ test('GAP1: the script uses the TypeScript source when the checkout has it, the 
   const none = where(layout(['README.md']));
   assert.equal(none.status, 2, 'neither layout is UNKNOWN, exit 2');
 });
+
+// A fake tool that echoes its arguments as a result document and exits with the status named by --exit.
+const fakeTool = `#!/usr/bin/env node
+const a = process.argv.slice(2); const i = a.indexOf('--exit');
+console.log(JSON.stringify({ args: a }));
+process.exit(i >= 0 ? Number(a[i + 1]) : 0);
+`;
+const withTool = (toolPath: string) => {
+  const root = mkdtempSync(join(tmpdir(), 'chg29-run-'));
+  const put = (f: string, text: string) => { mkdirSync(join(root, f.split('/').slice(0, -1).join('/')), { recursive: true }); writeFileSync(join(root, f), text); };
+  put('packages/kaal-packages/package.json', JSON.stringify({ name: '@x/kaal-packages', version: '0.0.0', files: ['skills/', '13-source/'] }));
+  put('packages/kaal-packages/' + toolPath, fakeTool);
+  chmodSync(join(root, 'packages/kaal-packages/' + toolPath), 0o755);
+  return root;
+};
+const run = (root: string, ...args: string[]) => spawnSync('bash', [script, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, KAAL_REPO_ROOT: root, RUNNER_TEMP: root } });
+
+for (const [name, tool] of [['TypeScript layout', '13-source/skills/kaal-packages/scripts/kaal-packages.ts'], ['.mjs layout', 'skills/kaal-packages/scripts/kaal-packages.mjs']] as const) {
+  test('GAP1: in the ' + name + ' the verbs pass the result and the exit status through, and Pack receives the valid tool tarball of the run', () => {
+    const root = withTool(tool);
+    for (const code of [0, 1, 2, 3]) {
+      const r = run(root, 'pick', 'packages/kaal-shares', '--exit', String(code));
+      assert.equal(r.status, code, 'pick exits ' + code + ' as the tool does');
+      assert.deepEqual(JSON.parse(r.stdout).args.slice(0, 2), ['pick', 'packages/kaal-shares'], 'and passes the verb and its arguments');
+    }
+    const made = run(root, 'tool-tarball');
+    assert.equal(made.status, 0, made.stderr);
+    const [file, digest] = made.stdout.trim().split(/\s+/);
+    assert.ok(existsSync(file), 'the tool tarball exists');
+    assert.equal(spawnSync('tar', ['-tzf', file]).status, 0, 'and lists as a valid tarball');
+    assert.equal(digest, 'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64'), 'its digest is the digest of the file');
+    const pack = run(root, 'pack', 'handoff.json');
+    assert.equal(pack.status, 0, pack.stderr);
+    const args: string[] = JSON.parse(pack.stdout).args;
+    assert.equal(args[0], 'pack');
+    assert.equal(args[args.indexOf('--tool-tarball') + 1], file, 'Pack receives the tool tarball of this run');
+  });
+}
