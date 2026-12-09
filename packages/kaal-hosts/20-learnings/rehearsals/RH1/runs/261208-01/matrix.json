@@ -1,0 +1,93 @@
+{
+  "arms": [
+    "P",
+    "A",
+    "B"
+  ],
+  "rows": {
+    "REQ1": {
+      "guid": "69271120-e2c6-453f-9236-7f5c53f3433b",
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "evidence": "notScored in evals.json: T1 is not shipped in the tarball and needs a CI record."
+    },
+    "REQ2": {
+      "guid": "28ea262f-01bd-4ca7-9c1c-fc7f9085aad9",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "evidence": "P: TC2 in cells/P-all/score.json (PASS 61/0/0); A: cells/A-app/score.json (PASS); B: cells/B-app/score.json (PASS)."
+    },
+    "REQ3": {
+      "guid": "5eafbc2b-53b2-49c0-8659-a9e2a34be1f4",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "evidence": "P: TC3 and TC6 in cells/P-all/score.json (PASS 61/0/0); A: cells/A-app/score.json (PASS); B: cells/B-app/score.json (PASS)."
+    },
+    "REQ4": {
+      "guid": "7acd1da9-b3e2-4356-9cec-96f612f45f30",
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "evidence": "notScored in evals.json: requires a GitHub App key and a real GitHub endpoint, not observable without a credential (shipped TC7 passed against the local fake target in P-all and P-github)."
+    },
+    "REQ5": {
+      "guid": "95b1ccc7-b539-4215-9ac8-0203e3c2d298",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "evidence": "P: TC8 against fake target in cells/P-all/score.json and cells/P-github/score.json (PASS 26/0/0); A: cells/A-tag/score.json (PASS); B: cells/B-tag/score.json (PASS)."
+    },
+    "REQ6": {
+      "guid": "0adf0dd6-3ebd-432e-81a1-7cc6f1501811",
+      "P": "UNKNOWN",
+      "A": "FAIL",
+      "B": "FAIL",
+      "evidence": "P: no shipped TC*.test.js carries REQ6 (0adf0dd6-3ebd-432e-81a1-7cc6f1501811), so arm P has no Case evidence for REQ6 (UNKNOWN); A & B: mapped to task selftest (cells/A-selftest/score.json, cells/B-selftest/score.json), where assertion 3 (command surface) passed but assertion 2 (counts in report.json outcome) failed."
+    },
+    "REQ7": {
+      "guid": "c97f146b-39aa-419f-ab41-3f98931a0ec8",
+      "P": "PASS",
+      "A": "FAIL",
+      "B": "FAIL",
+      "evidence": "P: TC14 in cells/P-all/score.json and cells/P-os/score.json (PASS 26/0/0); A: cells/A-command/score.json (FAIL on scorer re-run of in-place edited run.mjs); B: cells/B-command/score.json (FAIL on scorer re-run of in-place edited run.mjs)."
+    },
+    "REQ8": {
+      "guid": "14da22ee-0498-4785-a706-072c81357ad1",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "evidence": "P: TC17 in cells/P-all/score.json and cells/P-os/score.json (PASS 26/0/0); A: cells/A-hostfacts/score.json (PASS); B: cells/B-hostfacts/score.json (PASS)."
+    },
+    "REQ10": {
+      "guid": "36bc0733-c9cd-4666-8c75-a70ea86e5377",
+      "P": "PASS",
+      "A": "FAIL",
+      "B": "FAIL",
+      "evidence": "P: TC42 in cells/P-all/score.json and cells/P-os/score.json (PASS 26/0/0); A: cells/A-append/score.json (PASS) and cells/A-paths/score.json (FAIL on fresh-copy re-run without pre-created symlink); B: cells/B-append/score.json (PASS) and cells/B-paths/score.json (FAIL on fresh-copy re-run without pre-created symlink)."
+    },
+    "REQ13": {
+      "guid": "004f927e-d34b-4efd-83e0-452d3b201935",
+      "P": "PASS",
+      "A": "FAIL",
+      "B": "FAIL",
+      "evidence": "P: kaal-hosts verify self in cells/P-all/score.json (PASS 61/0/0), cells/P-os/score.json (PASS 26/0/0), cells/P-github/score.json (PASS 26/0/0); A: cells/A-selftest/score.json (FAIL on assertion 2: report.json outcome omitted printed counts); B: cells/B-selftest/score.json (FAIL on assertion 2: report.json outcome omitted printed counts)."
+    }
+  },
+  "notScoredOutOfRows": {
+    "REQ11": {
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "reason": "Concerns a source checkout (build and plain node --test), out of scope for installed consumer artifact."
+    },
+    "REQ12": {
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "reason": "Source checkout Case labels are out of scope (UNKNOWN); installed CLI filtering `kaal-hosts verify self --abstraction os|github` was checked by arm P and passed (cells/P-os/score.json 26/0/0, cells/P-github/score.json 26/0/0)."
+    }
+  }
+}

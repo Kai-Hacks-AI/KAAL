@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, npmRun, output, setup } from './fixtures/pick-pack.mjs';
+import { install, npmRun, output } from './fixtures/pick-pack.mjs';
+import { setup } from './fixtures/source.mjs';
 
 // A declared-build package whose TypeScript lives only in the declared Skill folder, as SHARES and BOOTS will keep their command and library.
 // The project compile leaves the Skill out, so it has no input of its own.

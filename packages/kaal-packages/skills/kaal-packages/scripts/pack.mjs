@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contentDigest, copyFile, digest, npmPack, pathIn } from './content.mjs';
@@ -38,7 +39,7 @@ async function identifyTool(toolTarball) {
   try {
     await verifyTarball(tarball, files);
   } catch (error) {
-    throw new Error('Tool tarball does not match the running PACKAGES installation', { cause: error });
+    throw new Error(`Tool tarball does not match the running PACKAGES installation: ${error.message}`, { cause: error });
   }
   if (before !== await digest(readFileSync(tarball))) {
     throw new Error('Tool tarball changed during verification');
@@ -62,11 +63,24 @@ async function verifyTarball(tarball, files) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error('Tarball contents differ from the selected package paths');
   }
-  for (const file of files) {
-    const bytes = readTar(['-xOf', tarball, '--', `package/${file.path}`], file.size + 1);
-    if (bytes.length !== file.size || await digest(bytes) !== file.integrity) {
-      throw new Error(`Tarball changed selected content: ${file.path}`);
+  // Every entry must be a regular file before anything is extracted: a link would be read through.
+  const entries = readTar(['-tvzf', tarball]).toString().replace(/\n$/, '').split('\n');
+  const notFiles = entries.filter(line => !line.startsWith('-'));
+  if (notFiles.length) throw new Error(`Tarball holds an entry that is not a regular file (a link or a directory): ${notFiles.length} found`);
+  // One extraction into a private directory, then each file is compared there.
+  const directory = mkdtempSync(join(tmpdir(), 'kaal-packages-verify-'));
+  try {
+    readTar(['-xzf', tarball, '-C', directory, '--no-same-owner']);
+    for (const file of files) {
+      const path = join(directory, 'package', ...file.path.split('/'));
+      if (!lstatSync(path).isFile()) throw new Error(`Tarball changed selected content: ${file.path}`);
+      const bytes = readFileSync(path);
+      if (bytes.length !== file.size || await digest(bytes) !== file.integrity) {
+        throw new Error(`Tarball changed selected content: ${file.path}`);
+      }
     }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 }
 
@@ -84,11 +98,11 @@ export async function pack(handoff, toolTarball) {
     throw new Error('Pick handoff identity does not match the selected package');
   }
 
-  const legacy = selection.layout === undefined;
-  if (!legacy && selection.layout !== 'dist') throw new Error('Unrecognized Pick handoff layout');
-  if (!legacy && !toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
-  const selected = join(directory, legacy ? 'content' : 'dist');
-  if (!legacy) checkDist(selected, selection.files);
+  if (selection.layout === undefined) throw new Error('Pick handoff has no layout: a receipt in the prior format is no longer accepted');
+  if (selection.layout !== 'dist') throw new Error('Unrecognized Pick handoff layout');
+  if (!toolTarball) throw new Error('Pack requires --tool-tarball for this Pick handoff');
+  const selected = join(directory, 'dist');
+  checkDist(selected, selection.files);
   if (identified) {
     let shippedIdentity;
     try {
