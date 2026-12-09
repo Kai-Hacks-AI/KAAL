@@ -35,7 +35,9 @@ jobs:
       - name: Decide whether the pull request touches kaal-hosts, and say so
         id: identify
         run: |
-          files=$(git diff --name-only "$([ "$EVENT_NAME" = merge_group ] && echo "$BASE_SHA" || git rev-parse HEAD^1)" HEAD | grep '^packages/kaal-hosts/' || true)
+          files=$(git diff --name-only "$([ "$EVENT_NAME" = merge_group ] && echo "$BASE_SHA" || git rev-parse HEAD^1)" HEAD)
+          # Only the filter may answer "none": a git diff that fails fails this row and states no decision (engineering/CHG27 item 17).
+          files=$(echo "$files" | grep '^packages/kaal-hosts/' || true)
           # engineering/CHG27: the decision is taken on the verified revision HEAD (the merge result), never on the submitted head.
           # A pull request: what merging changes in main now (the merge result against its first parent, which is the base tip it was merged on).
           # A merge group: everything the group adds to main, own and ahead (the group's base, which is main, against the verified revision), because the queue builds each entry on the one ahead.
@@ -139,6 +141,7 @@ jobs:
         id: test
         env:
           HOSTS_TARGET_GITHUB: fake
+          HOSTS_TARGET_NPMJS: fake
           GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # The full package test: the source, every Case, the GitHub Cases against the fake. The installed rows do not replace it, and it does not replace them.
@@ -204,6 +207,7 @@ jobs:
         id: planned
         env:
           HOSTS_TARGET_GITHUB: fake
+          HOSTS_TARGET_NPMJS: fake
           GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # A planned row (standard.md, item 8): not required, never a gate. It reports where the planned changes stand; a Case that is RED or UNKNOWN by design is the expected state, so the job is green when it ran and reported, and fails only with ERROR. Successful reporting is not successful verification: the Change Cases are judged at promotion.
@@ -292,6 +296,7 @@ jobs:
         id: planned
         env:
           HOSTS_TARGET_GITHUB: fake
+          HOSTS_TARGET_NPMJS: fake
           GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # A planned row (standard.md, item 8): not required, never a gate. It reports where the planned releases stand; a Case that is RED or UNKNOWN by design is the expected state, so the job is green when it ran and reported, and fails only with ERROR. Successful reporting is not successful verification: the Change Cases are judged at promotion.
