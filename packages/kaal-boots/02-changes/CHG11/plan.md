@@ -68,6 +68,6 @@ Not here, and why:
 
 ## Blocks
 
-[blocks/](blocks/): BLK1 HOSTS rc.0 published on npmjs and confirmed there (the same fact as CHG9's BLK15, which stays as the release view), BLK2 the location of what an installed package ships (HOSTS rc.1). The DO starts when both are GREEN on main. A block is GREEN only on observed supplier evidence: that rc.0 is published and confirmed is one fact, and that an Observer report shows it is another. Until that evidence exists the block stays UNKNOWN, even if the Owner has published by hand. If rc.1 is what provides BLK2, the DO waits for rc.1; shipping BOOTS rc.0 with its own code instead would break CHG9's BLK15 and is the Owner's decision, not this PLAN's.
+[blocks/](blocks/): BLK1 HOSTS rc.0 published on npmjs and confirmed there (the same fact as CHG9's BLK15, which stays as the release view), BLK2 the location of what an installed package ships (HOSTS rc.1). The DO starts when both are GREEN on main. A block is GREEN only on observed supplier evidence: that rc.0 is published (it is, since 12-08 18:40Z) and confirmed is one fact, and that an Observer report shows it is another. Until that evidence exists the block stays UNKNOWN. If rc.1 is what provides BLK2, the DO waits for rc.1; shipping BOOTS rc.0 with its own code instead would break CHG9's BLK15 and is the Owner's decision, not this PLAN's.
 
 ## Status: PLANNED (blocked)

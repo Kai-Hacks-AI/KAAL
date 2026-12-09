@@ -13,6 +13,6 @@ guid: b6a9373c-e2b7-4f81-a87f-e197451234cc
 
 **Blocks:** CHG11
 
-**Evidence today:** Two separate things are missing, and the block needs both. (1) The fact: `@kaihacksai/kaal-hosts@0.0.1-rc.0` is not yet published on npmjs, so there is nothing to confirm. (2) Observable evidence: no supplier Case exists that an Observer report can show GREEN for the publication and its Confirm. The block is UNKNOWN now and stays UNKNOWN until an Observer report shows that Case GREEN, succeeded and complete; a manual publication without that evidence does not make it GREEN.
+**Evidence today:** The fact holds: `@kaihacksai/kaal-hosts@0.0.1-rc.0` was published on npmjs on 12-08 at 18:40Z (tag `@kaihacksai/kaal-hosts@0.0.1-rc.0`); the Confirm record (#4483) still waits for review. What is missing is observable evidence: no supplier Case exists that an Observer report can show GREEN for the publication and its Confirm. The block is UNKNOWN now and stays UNKNOWN until an Observer report shows that Case GREEN, succeeded and complete; the publication alone does not make it GREEN.
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.
