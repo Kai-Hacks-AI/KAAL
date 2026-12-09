@@ -96,19 +96,58 @@ test('GAP1: staging is refused before any registry action unless it runs from ma
   }
 });
 
-test('GAP1: confirm is refused before the registry is read unless it has the original staged receipt and authorization', () => {
+test('GAP1: confirm is refused before the registry is read unless it holds the original staged receipt, bound to its run and to every authorized field', () => {
   const check = cut('# confirm-check-begin', '# confirm-check-end');
   const { dir, run } = sandbox();
   mkdirSync(join(dir, 'staged'));
-  const receipt = { name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', integrity: 'sha512-A' };
-  writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
-  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify({ ...receipt }));
-  assert.equal(run(check, { STAGED: 'staged' }).status, 0, 'the original receipt and authorization agree');
-  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify({ ...receipt, integrity: 'sha512-B' }));
-  const mismatch = run(check, { STAGED: 'staged' });
-  assert.notEqual(mismatch.status, 0, 'a receipt that disagrees with its authorization is refused');
-  assert.equal(mismatch.calls, '');
-  const missing = run(check, { STAGED: 'nothing-here' });
+  const fields = { name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', integrity: 'sha512-A', distTag: 'next', destination: 'ship-area', registry: 'https://registry.npmjs.org/', revision: 'a'.repeat(40) };
+  const put = (receipt: object, authorization: object) => { writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt)); writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization)); };
+  const env = { STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/' };
+  put({ ...fields, stageRun: '777' }, fields);
+  assert.equal(run(check, env).status, 0, 'the original receipt and authorization agree, from the run that was named');
+  for (const field of Object.keys(fields)) {
+    put({ ...fields, stageRun: '777' }, { ...fields, [field]: 'changed' });
+    const r = run(check, env);
+    assert.notEqual(r.status, 0, `a receipt that disagrees with its authorization on ${field} is refused`);
+    assert.equal(r.calls, '');
+  }
+  put({ ...fields, stageRun: '778' }, fields);
+  assert.notEqual(run(check, env).status, 0, 'a receipt of another staging run than the one named is refused');
+  put({ ...fields, stageRun: '777' }, fields);
+  assert.notEqual(run(check, { ...env, REGISTRY: 'https://example.invalid/' }).status, 0, 'a registry that publishing.json does not name is refused');
+  const missing = run(check, { ...env, STAGED: 'nothing-here' });
   assert.notEqual(missing.status, 0, 'a missing staged artifact is refused');
   assert.equal(missing.calls, '');
+});
+
+test('GAP1: confirm does not require the current revision to be the authorized one, but still requires main', () => {
+  const guard = cut('# guard-begin', '# guard-end');
+  const { dir, run } = sandbox();
+  writeFileSync(join(dir, 'auth.json'), JSON.stringify({ revision: 'a'.repeat(40) }));
+  const later = { MODE: 'confirm', GITHUB_REF: 'refs/heads/main', GITHUB_SHA: 'b'.repeat(40), HEAD_REV: 'b'.repeat(40), AUTHORIZATION: 'auth.json', PACKAGE: 'packages/kaal-x' };
+  assert.equal(run(guard, later).status, 0, 'main has moved on since the staging run: confirm is not refused for that');
+  assert.notEqual(run(guard, { ...later, GITHUB_REF: 'refs/heads/feature' }).status, 0, 'but another ref is');
+  assert.notEqual(run(guard, { ...later, MODE: 'stage' }).status, 0, 'and staging at a revision the authorization does not name still is');
+});
+
+test('GAP1: the protection evidence needs the release-tag coverage and the immutability rules, not only an active ruleset', () => {
+  const block = cut('# protection-begin', '# protection-end');
+  const { dir, run } = sandbox();
+  const pattern = 'refs/tags/@kaihacksai/kaal-*@*';
+  const good = { target: 'tag', enforcement: 'active', bypass_actors: [], conditions: { ref_name: { include: [pattern], exclude: [] } }, rules: [{ type: 'update' }, { type: 'deletion' }, { type: 'non_fast_forward' }] };
+  const env = { RELEASE_TAG_PATTERN: pattern, RULESET_FILE: 'ruleset.json' };
+  const put = (r: object) => writeFileSync(join(dir, 'ruleset.json'), JSON.stringify(r));
+  put(good);
+  assert.equal(run(block, env).status, 0, 'a ruleset that covers the pattern and is immutable is evidence');
+  for (const [why, bad] of [
+    ['an inactive ruleset', { ...good, enforcement: 'disabled' }],
+    ['a branch ruleset', { ...good, target: 'branch' }],
+    ['a bypass actor', { ...good, bypass_actors: [{ actor_id: 1 }] }],
+    ['an exclusion', { ...good, conditions: { ref_name: { include: [pattern], exclude: ['refs/tags/@kaihacksai/kaal-x@*'] } } }],
+    ['a pattern that does not cover the release tags', { ...good, conditions: { ref_name: { include: ['refs/tags/v*'], exclude: [] } } }],
+    ['no update rule', { ...good, rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }] }],
+    ['no deletion rule', { ...good, rules: [{ type: 'update' }, { type: 'non_fast_forward' }] }],
+    ['no non_fast_forward rule', { ...good, rules: [{ type: 'update' }, { type: 'deletion' }] }],
+  ] as const) { put(bad); assert.notEqual(run(block, env).status, 0, `${why} is not evidence`); }
+  assert.notEqual(run(block, { ...env, RULESET_FILE: 'none.json' }).status, 0, 'an unreadable ruleset is not evidence');
 });
