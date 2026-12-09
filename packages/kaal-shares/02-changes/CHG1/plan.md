@@ -8,13 +8,13 @@ CPO reviews of GUARDS #3983 and CONTROLS #3988 found that each PLAN defines exit
 
 The contract and a tiny library, nothing else.
 
-- **Exit codes** ([REQ1](11-requirements/REQ1.md)): 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR.
-- **Result envelope** ([REQ2](11-requirements/REQ2.md)): one JSON object `kaal-shares/result@1` as the last stdout line, with three kinds of statement kept apart: `execution` (`COMPLETED` or `ERROR`), `outcome` (evidence outcome of a deterministic tool) and `conclusion` (judgement, for REVIEWS), plus `diagnostics` for people.
-- **Inconclusive evidence** ([REQ3](11-requirements/REQ3.md)): the producing capability declares whether its evidence is valid and complete (SHARES does not judge domain evidence); evidence declared invalid or incomplete is never `PASS` or `FAIL`, it is `UNKNOWN` with a named reason.
-- **Conformance check** ([REQ4](11-requirements/REQ4.md)): `kaal-shares check <result.json> [--exit <code>]`, itself a SHARES result, so a consumer's Case can verify that its command speaks the contract.
-- **Judgement without authority** ([REQ5](11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; a completed judgement exits 0 but is never a PASS (`kind` tells them apart); the consumer decides what it means.
-- **Common help** ([REQ7](11-requirements/REQ7.md)): every KAAL command answers `help`, `--help` and `-h` with plain text and exit 0; SHARES supplies `isHelpRequest` and `helpText` so all capabilities' help has one shape, whether reached standalone or through BOOTS (which dispatches and never duplicates help content).
-- **Independence and determinism** ([REQ6](11-requirements/REQ6.md), [NFR1](11-requirements/NFR1.md)).
+- **Exit codes** ([REQ1](../../11-requirements/REQ1.md)): 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR.
+- **Result envelope** ([REQ2](../../11-requirements/REQ2.md)): one JSON object `kaal-shares/result@1` as the last stdout line, with three kinds of statement kept apart: `execution` (`COMPLETED` or `ERROR`), `outcome` (evidence outcome of a deterministic tool) and `conclusion` (judgement, for REVIEWS), plus `diagnostics` for people.
+- **Inconclusive evidence** ([REQ3](../../11-requirements/REQ3.md)): the producing capability declares whether its evidence is valid and complete (SHARES does not judge domain evidence); evidence declared invalid or incomplete is never `PASS` or `FAIL`, it is `UNKNOWN` with a named reason.
+- **Conformance check** ([REQ4](../../11-requirements/REQ4.md)): `kaal-shares check <result.json> [--exit <code>]`, itself a SHARES result, so a consumer's Case can verify that its command speaks the contract.
+- **Judgement without authority** ([REQ5](../../11-requirements/REQ5.md)): REVIEWS reports a conclusion and no outcome; a completed judgement exits 0 but is never a PASS (`kind` tells them apart); the consumer decides what it means.
+- **Common help** ([REQ7](../../11-requirements/REQ7.md)): every KAAL command answers `help`, `--help` and `-h` with plain text and exit 0; SHARES supplies `isHelpRequest` and `helpText` so all capabilities' help has one shape, whether reached standalone or through BOOTS (which dispatches and never duplicates help content).
+- **Independence and determinism** ([REQ6](../../11-requirements/REQ6.md), [NFR1](../../11-requirements/NFR1.md)).
 
 Library surface: `createResult(input)`, `exitCodeOf(result)`, `outcomeOfExit(code, kind)`, `serialize(result)`, `isHelpRequest(args)`, `helpText(spec)`. A consumer holding both a functional package and SHARES composes them; SHARES never coordinates capabilities.
 
@@ -24,7 +24,7 @@ Library surface: `createResult(input)`, `exitCodeOf(result)`, `outcomeOfExit(cod
 
 ## Enduring requirements, gaps and Cases
 
-[10-intent](10-intent/intent.md) and the requirements are written as they hold after the Change. [gaps/](gaps/) state current (main) against target, one per requirement. Each requirement has a target Case in [11-requirements/test-cases](11-requirements/test-cases/) that reaches SHARES only through the built library entry or the built `kaal-shares` command. All are RED today because the package does not exist. A gap is open while its Case is RED.
+[10-intent](10-intent/intent.md) and the requirements are written as they hold after the Change. [gaps/](gaps/) state current (main) against target, one per requirement. Each requirement has a target Case in [11-requirements/test-cases](../../11-requirements/) that reaches SHARES only through the built library entry or the built `kaal-shares` command. All are RED today because the package does not exist. A gap is open while its Case is RED.
 
 | Requirement | Gap | Case |
 |---|---|---|

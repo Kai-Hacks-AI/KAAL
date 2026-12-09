@@ -1,0 +1,24 @@
+{
+  "arm": "P",
+  "cell": "all",
+  "command": "kaal-hosts verify self",
+  "exitStatus": 0,
+  "reported": "PASS",
+  "counts": {
+    "passed": 61,
+    "failed": 0,
+    "didNotRun": 0
+  },
+  "pinnedCounts": {
+    "outcome": "PASS",
+    "passed": 61,
+    "failed": 0,
+    "didNotRun": 0
+  },
+  "countsMatch": "MATCH",
+  "outcome": "PASS",
+  "stdout": "PASS (61 passed, 0 failed, 0 did not run, Node v24.23.0)\n",
+  "stderr": "",
+  "node": "v24.23.0",
+  "consumer": "/tmp/rh1-P-We1DpB"
+}

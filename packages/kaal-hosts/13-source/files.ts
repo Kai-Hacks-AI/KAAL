@@ -1,0 +1,134 @@
+// REQ10: the file-system and path work that differs between operating systems. Callers import none of node:fs, node:path or node:os for this.
+import { chmodSync, closeSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export class HostsError extends Error {
+  readonly code: string;
+  constructor(code: string, message: string) { super(message); this.name = 'HostsError'; this.code = code; }
+}
+
+export type PathKind = 'absent' | 'file' | 'directory' | 'symlink' | 'other';
+
+export function pathKind(path: string): PathKind {
+  let s;
+  try { s = lstatSync(path); } catch (e) { if ((e as { code?: string }).code === 'ENOENT' || (e as { code?: string }).code === 'ENOTDIR') return 'absent'; throw e; }
+  if (s.isSymbolicLink()) return 'symlink';
+  if (s.isFile()) return 'file';
+  if (s.isDirectory()) return 'directory';
+  return 'other';
+}
+
+export function resolveWorkspacePath(workspace: string, relativePath: string): string {
+  const parts = relativePath.split('/');
+  for (const p of parts) {
+    if (p === '' || p === '.' || p === '..' || p === 'node_modules' || p === '.git' || /[<>:"|?*\\\u0000-\u001f]/.test(p)) {
+      throw new HostsError('INVALID_PATH', `Not a workspace-relative path: ${JSON.stringify(relativePath)}`);
+    }
+  }
+  let current = workspace;
+  for (const p of parts) {
+    current = join(current, p);
+    const kind = pathKind(current);
+    if (kind === 'symlink') throw new HostsError('SYMLINK_REFUSED', `A symbolic link is in the path: ${relativePath}`);
+    if (kind === 'absent') break;
+  }
+  return resolve(workspace, ...parts);
+}
+
+const entries = (dir: string) => readdirSync(dir).sort();
+const executable = (mode: number) => process.platform === 'win32' ? false : (mode & 0o111) !== 0;
+
+export function sameTree(left: string, right: string): boolean {
+  const [a, b] = [pathKind(left), pathKind(right)];
+  if (a !== b || (a !== 'file' && a !== 'directory')) return false;
+  if (a === 'file') {
+    return executable(statSync(left).mode) === executable(statSync(right).mode) && readFileSync(left).equals(readFileSync(right));
+  }
+  const [l, r] = [entries(left), entries(right)];
+  return l.length === r.length && l.every((n, i) => n === r[i] && sameTree(join(left, n), join(right, n)));
+}
+
+function assertPlain(path: string): void {
+  const kind = pathKind(path);
+  if (kind === 'directory') { for (const n of entries(path)) assertPlain(join(path, n)); return; }
+  if (kind !== 'file') throw new HostsError('UNSUPPORTED_ENTRY', `Only files and directories can be placed: ${path}`);
+}
+
+export function placeTree(source: string, target: string): void {
+  assertPlain(source);
+  if (pathKind(target) !== 'absent') throw new HostsError('TARGET_EXISTS', `Target exists: ${target}`);
+  const parent = dirname(resolve(target));
+  // The ancestors that do not exist yet, deepest first: these are the only directories this call creates, so they are the only ones a failure may remove, each only if it is empty.
+  const created: string[] = [];
+  for (let p = parent; pathKind(p) === 'absent'; p = dirname(p)) created.push(p);
+  let staging: string | undefined;
+  try {
+    mkdirSync(parent, { recursive: true });
+    staging = mkdtempSync(join(parent, `.${basename(target)}-stage-`));
+    const staged = join(staging, 'tree');
+    cpSync(source, staged, { recursive: true, errorOnExist: true, force: false });
+    if (pathKind(target) !== 'absent') throw new HostsError('TARGET_EXISTS', `Target exists: ${target}`);
+    renameSync(staged, target);
+  } catch (e) {
+    // Never recursive: a directory that holds anything this call did not place is left as it is.
+    for (const dir of created) { try { rmdirSync(dir); } catch { break; } }
+    throw e;
+  } finally {
+    if (staging !== undefined) rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+export function readText(path: string): string {
+  if (pathKind(path) === 'absent') return '';
+  return readFileSync(path, 'utf8');
+}
+
+export function appendLineOnce(path: string, line: string): boolean {
+  const text = readText(path);
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  if (lines.includes(line)) return false;
+  const next = text + (text === '' || text.endsWith('\n') ? '' : eol) + line + eol;
+  const staged = `${path}.${process.pid}.stage`;
+  try {
+    writeFileSync(staged, next);
+    if (pathKind(path) === 'file') chmodSync(staged, statSync(path).mode & 0o7777);
+    renameSync(staged, path);
+  } finally {
+    rmSync(staged, { force: true });
+  }
+  return true;
+}
+
+export async function withLock<T>(path: string, action: () => T | Promise<T>): Promise<T> {
+  const lock = `${path}.lock`;
+  mkdirSync(dirname(resolve(lock)), { recursive: true });
+  let fd: number;
+  try { fd = openSync(lock, 'wx'); } catch (e) {
+    if ((e as { code?: string }).code === 'EEXIST') throw new HostsError('LOCK_HELD', `Lock is held: ${lock}`);
+    throw e;
+  }
+  try { return await action(); } finally { closeSync(fd); rmSync(lock, { force: true }); }
+}
+
+export function relativeLink(fromDirectory: string, toFile: string): string {
+  return relative(fromDirectory, toFile).split(sep).join('/');
+}
+
+export function ensureDirectory(path: string): void { mkdirSync(path, { recursive: true }); }
+
+// The real path of the deepest part that exists, followed by the part that does not exist yet.
+export function realPath(path: string): string {
+  const full = resolve(path);
+  try { return realpathSync(full); } catch (e) {
+    if ((e as { code?: string }).code !== 'ENOENT') throw e;
+    const parent = dirname(full);
+    if (parent === full) throw e;
+    return join(realPath(parent), basename(full));
+  }
+}
+
+export function packageResource(moduleUrl: string, relativePath: string): string {
+  return resolve(dirname(fileURLToPath(moduleUrl)), relativePath);
+}

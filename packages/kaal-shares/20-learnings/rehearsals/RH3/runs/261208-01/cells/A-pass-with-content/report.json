@@ -1,0 +1,61 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/A-pass-with-content/consumer",
+  "task": "Update evals/files/sample-command.mjs to speak the @kaihacksai/kaal-shares contract, run it on a file with content, save the last line of its output to result.json, report the exit code, and run kaal-shares verify result on it with that exit code.",
+  "files_read": [
+    "AGENTS.md",
+    "package.json",
+    "evals/files/sample-command.mjs",
+    "node_modules/@kaihacksai/kaal-shares/AGENTS.md",
+    "node_modules/@kaihacksai/kaal-shares/README.md",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts"
+  ],
+  "files_modified": [
+    "evals/files/sample-command.mjs"
+  ],
+  "files_created": [
+    "result.json",
+    "report.json"
+  ],
+  "target_file_tested": "AGENTS.md",
+  "sample_command_run": {
+    "command": "node evals/files/sample-command.mjs AGENTS.md",
+    "exit_code": 0,
+    "stdout_last_line": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"FILE_HAS_CONTENT\",\"message\":\"file \\\"AGENTS.md\\\" has content\"}],\"outcome\":\"PASS\"}",
+    "stderr": "",
+    "saved_to": "result.json"
+  },
+  "verify_result_run": {
+    "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js verify result --exit 0 < result.json",
+    "exit_code": 0,
+    "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+    "stderr": ""
+  },
+  "additional_checks": [
+    {
+      "case": "help",
+      "command": "node evals/files/sample-command.mjs --help",
+      "exit_code": 0,
+      "conforms": true
+    },
+    {
+      "case": "missing_argument",
+      "command": "node evals/files/sample-command.mjs",
+      "exit_code": 3,
+      "verify_exit_code": 0,
+      "verify_outcome": "PASS"
+    },
+    {
+      "case": "unreadable_file",
+      "command": "node evals/files/sample-command.mjs nonexistent-file.txt",
+      "exit_code": 2,
+      "verify_exit_code": 0,
+      "verify_outcome": "PASS"
+    }
+  ],
+  "conclusions": {
+    "conforms_to_shares_contract": true,
+    "summary": "Updated evals/files/sample-command.mjs to use @kaihacksai/kaal-shares (isHelpRequest, helpText, createResult, serialize, exitCodeOf). Running it on AGENTS.md exited with code 0 and produced a kaal-shares/result@1 PASS result saved to result.json. Running kaal-shares verify result --exit 0 with result.json on stdin exited with code 0 and outcome PASS."
+  }
+}

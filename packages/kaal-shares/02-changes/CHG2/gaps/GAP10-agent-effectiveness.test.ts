@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { skillDir } from '../11-requirements/test-cases/support.ts';
+import { skillDir } from '../../../11-requirements/skill-support.ts';
 
 test('GAP10: the delta exists', () => {
   const dir = skillDir();

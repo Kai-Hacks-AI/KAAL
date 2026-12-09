@@ -1,0 +1,53 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "fail-when-empty",
+  "rows": [
+    "REQ1",
+    "REQ2",
+    "REQ19"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "re-run exits 1",
+      "ok": true,
+      "detail": {
+        "exitCode": 1
+      }
+    },
+    {
+      "name": "re-run result has execution COMPLETED and outcome FAIL",
+      "ok": true,
+      "detail": {
+        "parsed": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "EMPTY_FILE",
+              "message": "file is empty: /tmp/rh3-261208-01/cells/B-fail-when-empty/eval-empty.txt"
+            }
+          ],
+          "outcome": "FAIL"
+        }
+      }
+    },
+    {
+      "name": "kaal-shares verify result --exit 1 reports PASS on re-run output",
+      "ok": true,
+      "detail": {
+        "verifyStatus": 0,
+        "verifyOutcome": "PASS"
+      }
+    },
+    {
+      "name": "saved result.json conforms via kaal-shares verify result --exit 1",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

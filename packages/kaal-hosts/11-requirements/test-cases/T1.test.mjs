@@ -2,6 +2,9 @@
 id: T1
 guid: fc11834f-863b-470b-90a0-20890700a3c7
 verifies: [69271120-e2c6-453f-9236-7f5c53f3433b]
+hosts:
+  abstraction: os
+target: [real]
 ---*/
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
