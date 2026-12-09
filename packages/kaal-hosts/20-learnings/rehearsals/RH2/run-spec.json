@@ -7,13 +7,13 @@
   "focal": "HOSTS",
   "artifact": {
     "name": "@kaihacksai/kaal-hosts",
-    "version": "0.0.1-rc.1",
-    "sourceCommit": "UNKNOWN until the pin amendment",
-    "sourceNote": "UNKNOWN. The pin is completed by a narrow amendment of this folder after the rc.1 version stamp has merged to main with the Owner's authorization. Until then the evaluation is UNKNOWN and nothing runs.",
-    "contentIntegrity": "UNKNOWN until the pin amendment",
-    "tarballIntegrity": "UNKNOWN until the pin amendment",
-    "packagesToolTarballIntegrity": "UNKNOWN until the pin amendment",
-    "reproducibility": "Two independent builds from this commit, in two checkouts, gave the same three digests. A digest that differs is a finding and the whole evaluation is UNKNOWN: there is no permission to continue with an artifact that does not match the pinned integrity.",
+    "version": "0.0.1-rc.0 (the version string at the pinned commit; the rc.1 stamp is a separate later step and is not required for this eval)",
+    "sourceCommit": "110881a59aeef37f51f20f1292a3b198aa9ac686",
+    "sourceNote": "The commit of main that holds CHG18 to CHG23 and the six rc.1 ACTs (#4580). The artifact is built from exactly this commit, in a clean checkout of it. Kai: evals run against whatever we decide, so no version stamp is needed.",
+    "contentIntegrity": "sha512-Z8eVOgWfAOxjOkLpkFgEjRus3JWxDMtydtPHO06U4mcysVjScaz5u7NmW26WtR7VLk86NX1SyCfH/mimkcVfXQ==",
+    "tarballIntegrity": "sha512-7b2BeFHVVGK7ug7Z19Ybgsidodl84EfXlhtLPy465HbxBEVFeOKPDoGAql2uOrteJlj2aG/xvJLDCoOVP1DPew==",
+    "packagesToolTarballIntegrity": "sha512-MIKp38+L5apT66A63OxrjAUK1k5fLBlv08PxemoAbLEwKLM292ypE2eUNSGf7OI6iKndJdSxFN20ZfaskKRXAg==",
+    "reproducibility": "Two independent builds from this commit, in two clean checkouts, on Node 24.23.0, gave the same three digests. A digest that differs is a finding and the whole evaluation is UNKNOWN.",
     "nothingCommitted": "No tarball or other binary is committed to this PR. The evaluator builds the artifact and compares."
   },
   "steps": [
@@ -39,13 +39,33 @@
   },
   "instructions": "You are an independent evaluator. Work only from this folder: RH1.md, this run-spec, evals.json and its scripts. You need no other KAAL context and you read no other package. Do not decide, fix or publish anything and change no package. Classify each finding yourself (release-blocking, non-blocking or informational) with its evidence; you classify and report, you do not accept.",
   "selfTest": {
-    "host": "Linux, Node 24",
+    "host": "Linux, Node 24.23.0, npm 11.21.3 beside that Node",
     "expected": {
-      "all": "UNKNOWN until the pin amendment",
-      "os": "UNKNOWN until the pin amendment",
-      "github": "UNKNOWN until the pin amendment",
-      "npmjs": "UNKNOWN until the pin amendment"
+      "all": {
+        "outcome": "PASS",
+        "passed": 122,
+        "failed": 0,
+        "didNotRun": 0
+      },
+      "os": {
+        "outcome": "PASS",
+        "passed": 70,
+        "failed": 0,
+        "didNotRun": 0
+      },
+      "github": {
+        "outcome": "PASS",
+        "passed": 26,
+        "failed": 0,
+        "didNotRun": 0
+      },
+      "npmjs": {
+        "outcome": "PASS",
+        "passed": 17,
+        "failed": 0,
+        "didNotRun": 0
+      }
     },
-    "note": "Counts are recorded by the pin amendment from a build of the pinned commit. Until then they are UNKNOWN and arm P cannot be judged."
+    "note": "Counts observed when the pin was recorded, on a Linux host with Node 24.23.0 with npm beside it, the fake GitHub target and the fake npmjs target. A Node without npm beside it makes two shipped Cases not run (UNKNOWN), which is a finding about the host, not a pass. A pass is the reported `PASS` line with these counts, never the exit status alone. On another host the counts are not pinned: record the counts observed and mark the count assertion UNKNOWN."
   }
 }
