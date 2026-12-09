@@ -18,7 +18,7 @@ const cut = (begin: string, end: string) => {
   return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
 };
 
-const registry = { exists: true, versions: ['0.0.0-stage', '0.0.1-rc.0'], distTags: { latest: '0.0.1-rc.0', next: '0.0.1-rc.0' }, registry: 'https://registry.npmjs.org/', stagedVersions: [] as string[] | null };
+const registry = { exists: true, versions: ['0.0.0-stage', '0.0.1-rc.0'], distTags: { latest: '0.0.1-rc.0', next: '0.0.1-rc.0' }, registry: 'https://registry.npmjs.org/', stagedVersions: undefined as unknown };
 const authorization = { name: '@kaihacksai/kaal-x', version: '0.0.1-rc.1', distTag: 'next', registry: 'https://registry.npmjs.org/' };
 
 // A fake npm records every call: the preflight interprets files it is given and starts nothing.
@@ -45,7 +45,7 @@ test('GAP1: the workflow has a preflight before Pick, in prepare, and it runs in
 test('GAP1: with every public fact observed and matching, the gating facts are PASS, and the trusted publisher is recorded as established at stage, never PASS', () => {
   const r = preflight();
   assert.equal(r.status, 0, r.out);
-  for (const f of ['packageExists', 'versionFree', 'registryAndDistTag', 'workflowOperational']) assert.equal(outcome(r, f), 'PASS', f);
+  for (const f of ['packageExists', 'versionNotPublished', 'registryAndDistTag', 'workflowOperational']) assert.equal(outcome(r, f), 'PASS', f);
   assert.equal(outcome(r, 'trustedPublisher'), 'AT_STAGE', 'it is not verified here');
   assert.notEqual(outcome(r, 'trustedPublisher'), 'PASS');
 });
@@ -60,7 +60,7 @@ test('GAP1: an Owner declaration of the trusted publisher is recorded beside the
 test('GAP1: a gating fact that is FAIL blocks staging, and the registry is not touched by the preflight', () => {
   for (const [why, fact, o] of [
     ['the package does not exist and no first publication is declared', 'packageExists', { registry: { ...registry, exists: false, versions: [] } }],
-    ['the version is already published', 'versionFree', { registry: { ...registry, versions: ['0.0.1-rc.1'] } }],
+    ['the version is already published', 'versionNotPublished', { registry: { ...registry, versions: ['0.0.1-rc.1'] } }],
     ['another registry', 'registryAndDistTag', { registry: { ...registry, registry: 'https://example.invalid/' } }],
     ['a prerelease under latest', 'registryAndDistTag', { authorization: { ...authorization, distTag: 'latest' } }],
   ] as const) {
@@ -71,16 +71,22 @@ test('GAP1: a gating fact that is FAIL blocks staging, and the registry is not t
   }
 });
 
-test('GAP1: a package that does not exist is accepted when the Owner declares a first publication', () => {
+test('GAP1: a package that does not exist is FAIL even when the Owner declares a first publication: that is the manual route, not this workflow', () => {
   const r = preflight({ registry: { ...registry, exists: false, versions: [] }, authorization: { ...authorization, firstPublication: true } });
-  assert.equal(r.status, 0, r.out);
-  assert.equal(outcome(r, 'packageExists'), 'PASS');
+  assert.notEqual(r.status, 0);
+  assert.equal(outcome(r, 'packageExists'), 'FAIL');
+});
+
+test('GAP1: staged versions are not observable and never gate: whatever the observation says about them, availability rests on what is published', () => {
+  for (const staged of [undefined, null, ['0.0.1-rc.1']]) {
+    const r = preflight({ registry: { ...registry, stagedVersions: staged } });
+    assert.equal(r.status, 0, 'staged ' + JSON.stringify(staged) + ': ' + r.out);
+    assert.equal(outcome(r, 'versionNotPublished'), 'PASS');
+  }
 });
 
 test('GAP1: a missing or inconclusive observation is UNKNOWN and blocks', () => {
   assert.equal(outcome(preflight({ registry: undefined }), 'packageExists'), 'UNKNOWN', 'no registry observation');
-  const staged = preflight({ registry: { ...registry, stagedVersions: null } });
-  assert.notEqual(staged.status, 0); assert.equal(outcome(staged, 'versionFree'), 'UNKNOWN', 'staged versions that cannot be seen leave availability unknown');
   const noActor = preflight({ actor: '' });
   assert.notEqual(noActor.status, 0); assert.equal(outcome(noActor, 'workflowOperational'), 'UNKNOWN', 'no dispatch actor recorded');
 });
