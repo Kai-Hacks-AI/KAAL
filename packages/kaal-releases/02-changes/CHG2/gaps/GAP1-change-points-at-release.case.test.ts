@@ -4,7 +4,7 @@ guid: c249c0e3-089c-49a9-bb02-1c819371e4ad
 verifies: [97b60392-17d6-46c1-be3f-df40a0fcf612]
 ---*/
 // Change Case of CHG2 (dies with the Change): the public command `kaal-releases record <package-dir> <version>` derives the Changes that point at a Release
-// from their frontmatter `release:`, and fails on a pointer to a Release that does not exist. Imports nothing outside node:*. RED: the command does not exist yet.
+// from their frontmatter `release: <guid>`, ignores an unscheduled Change (no pointer), and fails on a pointer that resolves to no Release or on a Release whose `id` differs from its folder path. Imports nothing outside node:*. RED: the command does not exist yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -12,14 +12,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+const REL_GUID = '7f3c0000-0000-4000-8000-000000000001';
 const cli = join(import.meta.dirname, '..', '..', '..', 'dist', 'kaal-releases.js');
 
-/** A fixture package: one Release 1.0.0 containing kaal-a@1.0.0, and the given Changes (id -> release pointer or none). */
+/** A fixture package: Release 1.0.0 at 02-releases/1/0/0 (guid REL_GUID) containing kaal-a@1.0.0, and the given Changes (id -> release guid or none). */
 function fixturePackage(changes: Record<string, string | undefined>, authorization?: string): string {
   const pkg = mkdtempSync(join(tmpdir(), 'rel-pkg-'));
-  const rel = join(pkg, '02-releases', '1.0.0');
+  const rel = join(pkg, '02-releases', '1', '0', '0');
   mkdirSync(rel, { recursive: true });
-  writeFileSync(join(rel, 'release.md'), '---\nid: REL1\nguid: 00000000-0000-4000-8000-000000000001\nversion: 1.0.0\ncontents: [kaal-a@1.0.0]\n---\n');
+  writeFileSync(join(rel, 'release.md'), `---\nid: 1.0.0\nguid: ${REL_GUID}\nversion: 1.0.0\ndistTag: latest\nfirstPublication: false\ncontents: [kaal-a@1.0.0]\n---\n`);
   if (authorization !== undefined) writeFileSync(join(rel, 'authorization.md'), authorization);
   for (const [id, pointer] of Object.entries(changes)) {
     mkdirSync(join(pkg, '02-changes', id), { recursive: true });
@@ -38,11 +39,17 @@ function assertContract(r: ReturnType<typeof record>, outcome: 'PASS' | 'FAIL' |
   assert.equal(r.result.outcome, outcome);
 }
 
-test('GAP1: record derives the Changes that point at the Release; a Change without a pointer is not listed; a pointer to a missing Release FAILs', () => {
-  const ok = record(fixturePackage({ CHG1: '1.0.0', CHG2: '1.0.0', CHG3: undefined }, authorization('kaal-a@1.0.0')));
+test('GAP1: record derives the Changes that point at the Release by guid; an unscheduled Change is not listed; a pointer that resolves to no Release FAILs', () => {
+  const ok = record(fixturePackage({ CHG1: REL_GUID, CHG2: REL_GUID, CHG3: undefined }, authorization('kaal-a@1.0.0')));
   assertContract(ok, 'PASS', 0);
   assert.deepEqual([...ok.result.detail.changes].sort(), ['CHG1', 'CHG2']);
-  const dangling = record(fixturePackage({ CHG1: '1.0.0', CHG4: '2.0.0' }, authorization('kaal-a@1.0.0')));
+  const dangling = record(fixturePackage({ CHG1: REL_GUID, CHG4: '7f3c0000-0000-4000-8000-0000000000ff' }, authorization('kaal-a@1.0.0')));
   assertContract(dangling, 'FAIL', 1);
-  assert.match(JSON.stringify(dangling.result.detail.problems), /CHG4/, 'the Change that points at a missing Release is named');
+  assert.match(JSON.stringify(dangling.result.detail.problems), /CHG4/, 'the Change whose pointer resolves to no Release is named');
+});
+
+test('GAP1: a Release whose id differs from its folder path FAILs', () => {
+  const pkg = fixturePackage({ CHG1: REL_GUID }, authorization('kaal-a@1.0.0'));
+  writeFileSync(join(pkg, '02-releases', '1', '0', '0', 'release.md'), `---\nid: 1.0.1\nguid: ${REL_GUID}\nversion: 1.0.1\ncontents: [kaal-a@1.0.1]\n---\n`);
+  assertContract(record(pkg), 'FAIL', 1);
 });

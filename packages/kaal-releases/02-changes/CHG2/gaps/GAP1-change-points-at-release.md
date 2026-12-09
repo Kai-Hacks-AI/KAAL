@@ -8,6 +8,6 @@ targets: [8d754c9f-f459-481b-bf0a-c15ea8f53c5d]
 
 **Current:** A Release is a `release.md` with no fixed place; which Changes deliver it is only in prose.
 
-**Target:** REQ2: a Release lives in `02-releases/<version>/`, a Change names it with `release: <version>` in its frontmatter, and `kaal-releases record` derives the pointing Changes and fails on a pointer to a Release that does not exist.
+**Target:** REQ2: a Release lives in `02-releases/<major>/<minor>/<patch>/[<prerelease>/]` with `id` equal to its SemVer, a Change names it with `release: <release guid>` (or omits it while unscheduled), and `kaal-releases record` derives the pointing Changes and fails on a pointer that resolves to no Release, an `id` that differs from the folder path, or a duplicate guid.
 
 A declaration only: no status and no Case pointer.

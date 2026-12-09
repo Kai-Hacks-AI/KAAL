@@ -12,14 +12,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+const REL_GUID = '7f3c0000-0000-4000-8000-000000000001';
 const cli = join(import.meta.dirname, '..', '..', '..', 'dist', 'kaal-releases.js');
 
-/** A fixture package: one Release 1.0.0 containing kaal-a@1.0.0, and the given Changes (id -> release pointer or none). */
+/** A fixture package: Release 1.0.0 at 02-releases/1/0/0 (guid REL_GUID) containing kaal-a@1.0.0, and the given Changes (id -> release guid or none). */
 function fixturePackage(changes: Record<string, string | undefined>, authorization?: string): string {
   const pkg = mkdtempSync(join(tmpdir(), 'rel-pkg-'));
-  const rel = join(pkg, '02-releases', '1.0.0');
+  const rel = join(pkg, '02-releases', '1', '0', '0');
   mkdirSync(rel, { recursive: true });
-  writeFileSync(join(rel, 'release.md'), '---\nid: REL1\nguid: 00000000-0000-4000-8000-000000000001\nversion: 1.0.0\ncontents: [kaal-a@1.0.0]\n---\n');
+  writeFileSync(join(rel, 'release.md'), `---\nid: 1.0.0\nguid: ${REL_GUID}\nversion: 1.0.0\ndistTag: latest\nfirstPublication: false\ncontents: [kaal-a@1.0.0]\n---\n`);
   if (authorization !== undefined) writeFileSync(join(rel, 'authorization.md'), authorization);
   for (const [id, pointer] of Object.entries(changes)) {
     mkdirSync(join(pkg, '02-changes', id), { recursive: true });
@@ -39,12 +40,12 @@ function assertContract(r: ReturnType<typeof record>, outcome: 'PASS' | 'FAIL' |
 }
 
 test('GAP2: record reports the authorization (artifact and sourceRevision); absent is UNKNOWN; an artifact outside the Release FAILs', () => {
-  const ok = record(fixturePackage({ CHG1: '1.0.0' }, authorization('kaal-a@1.0.0')));
+  const ok = record(fixturePackage({ CHG1: REL_GUID }, authorization('kaal-a@1.0.0')));
   assertContract(ok, 'PASS', 0);
   assert.equal(ok.result.detail.authorization.artifact, 'kaal-a@1.0.0');
   assert.equal(ok.result.detail.authorization.sourceRevision, '0123456789abcdef0123456789abcdef01234567');
-  assertContract(record(fixturePackage({ CHG1: '1.0.0' })), 'UNKNOWN', 2);
-  const other = record(fixturePackage({ CHG1: '1.0.0' }, authorization('kaal-b@1.0.0')));
+  assertContract(record(fixturePackage({ CHG1: REL_GUID })), 'UNKNOWN', 2);
+  const other = record(fixturePackage({ CHG1: REL_GUID }, authorization('kaal-b@1.0.0')));
   assertContract(other, 'FAIL', 1);
   assert.match(JSON.stringify(other.result.detail.problems), /kaal-b/, 'the artifact the Release does not contain is named');
 });

@@ -23,14 +23,19 @@ CHG1 made a Release a declared composition. It still has no home and no history.
 packages/kaal-hosts/
 ├── 00-strategy
 ├── 01-backlog
-├── 02-releases/0.0.1-rc.1/
-│   ├── release.md          id, guid, version, contents (the CHG1 declaration, unchanged)
-│   └── authorization.md    the Owner's go, committed before Ship
+├── 02-releases/0/0/1/            major / minor / patch, one folder per SemVer part
+│   ├── release.md                the stable 0.0.1 (its files sit directly in the patch folder)
+│   ├── rc.0/                     a prerelease is a subfolder
+│   └── rc.1/
+│       ├── release.md            id: 0.0.1-rc.1, guid, version, distTag, firstPublication, contents
+│       └── authorization.md      the Owner's go, committed before Ship
 └── 02-changes/CHG21/
-    └── plan.md             frontmatter: release: 0.0.1-rc.1
+    └── plan.md                   frontmatter: release: <guid of the Release>
 ```
 
-- **The Change points at the Release**, as a Case points at its target. The Release never lists its Changes: one Release has many Changes, and `kaal-releases record` derives the list by scanning the Changes that point at it. A pointer at a Release that does not exist is a FAIL, never silently ignored.
+- **The Change points at the Release by guid**, as a Case points at its target (`verifies: [guid]`): `release: <release guid>`, exactly one, because a Change delivers into a single Release and a Release has many Changes. A guid, not the version string, so renaming or re-cutting a version never silently re-points a Change. A Change not yet scheduled omits `release`, which `record` ignores. The Release never lists its Changes: `kaal-releases record` derives the list by scanning for Changes whose pointer equals its guid. Moving a Change to a later Release is a one-line edit in that Change.
+- **Nested SemVer folders**, one per part, like the ACTs in `.kaal/changes/26/12/07/01/`: lineage is visible (the rc's sit beside the stable release they lead to), paths sort correctly (flat `0.0.10` sorts before `0.0.2`), and `0/0/1/rc.*` is a glob. Build metadata (`+sha`) never becomes a folder; SemVer says it defines no release.
+- **`release.md` frontmatter:** `id` is the SemVer itself (for people, equal to the folder path), `guid` (for machines), `version` (the CHG1 declaration, equal to `id`), `distTag`, `firstPublication` and `contents`. `record` checks that the pointers resolve, that `id` equals the folder path, and that guids are unique; a failed check is FAIL.
 - **The same format as every other element**: `release.md` and `authorization.md` are markdown with YAML frontmatter, `id` for people and `guid` for machines. No JSON.
 - **`authorization.md`** names the exact artifact (`name@version`, which must be one of the Release's `contents`, with its integrity) and the `sourceRevision` it was packed from, who authorized and when. It is committed before Ship, so an authorization for one artifact cannot be read as a go for another.
 - **Records of Ship and Confirm** (receipt, confirmation) belong in the same folder once PACKAGES produces them; their format is PACKAGES' to state and is not decided here.
@@ -39,12 +44,12 @@ packages/kaal-hosts/
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-change-points-at-release.md) | A Release is a loose `release.md` anywhere; its Changes are only in prose. | A Release lives in `02-releases/<version>/`; a Change names it with `release: <version>`; `kaal-releases record <package-dir> <version>` derives the Changes that point at it and fails on a pointer to a Release that does not exist. (REQ2) |
+| [GAP1](gaps/GAP1-change-points-at-release.md) | A Release is a loose `release.md` anywhere; its Changes are only in prose. | A Release lives in `02-releases/<major>/<minor>/<patch>/[<prerelease>/]`; a Change names it with `release: <release guid>`; `kaal-releases record <package-dir> <version>` derives the Changes that point at it and fails on a pointer that resolves to no Release, an `id` that differs from the folder path, or a duplicate guid. (REQ2) |
 | [GAP2](gaps/GAP2-authorization-record.md) | The Owner's go lives in chat and in a readiness note. | `authorization.md` names the artifact and the source revision; `record` reports it, is UNKNOWN when it is absent, and FAILs when it names an artifact the Release does not contain. (REQ3) |
 
 ## What the DO does
 
-- Adds `record <package-dir> <version>` to `kaal-releases`, on the SHARES result, exit codes and help (PASS 0, FAIL 1, UNKNOWN 2, ERROR 3; a missing `release.md` or `authorization.md` is UNKNOWN, never PASS). The derived Changes, the authorization and the problems are in `detail`.
+- Adds `record <package-dir> <version>` to `kaal-releases`, on the SHARES result, exit codes and help (PASS 0, FAIL 1, UNKNOWN 2, ERROR 3; a missing `release.md` or `authorization.md` is UNKNOWN; the name `record` is open and is not renamed here, never PASS). The derived Changes, the authorization and the problems are in `detail`.
 - Adds REQ2 (guid `8d754c9f-f459-481b-bf0a-c15ea8f53c5d`) and REQ3 (guid `87754e82-f3e8-42d5-a852-c1a1527a7e31`), the targets the gaps name, and their permanent Cases through the public command only. `composition` (REQ1) keeps working on a Release folder unchanged.
 - The Cases of the gaps below run the command on fixture packages; they are the change Cases and die with the Change.
 
@@ -57,9 +62,9 @@ packages/kaal-hosts/
 
 Under the needs rule the owners place these; this PLAN writes nothing into their folders.
 
-- **HOSTS** (pilot, rc.1): `02-releases/0.0.1-rc.1/release.md` and a `release: 0.0.1-rc.1` pointer in each of CHG18 to CHG21.
+- **HOSTS** (pilot, rc.1): `02-releases/0/0/1/rc.1/release.md` and a `release: <its guid>` pointer in each of CHG18 to CHG21.
 - **PACKAGES, CHANGES, GUIDES**: the layout reference names `02-releases`, and the Changes folder moves from `02-changes` to `03-changes`. Until then the two sit side by side as `02-releases` and `02-changes`; `record` finds Changes by the `*-changes` folder name, so the renumbering is not a dependency of this PLAN.
-- **Engineering CHG30 (#4555), PACKAGES CHG28 (#4557), GUIDES CHG11 (#4556)** name `14-operations/releases/<version>/` for the authorization and later records. They would switch to `02-releases/<version>/`; changing them is for those PLANs' threads and not part of this one.
+- **Engineering CHG30 (#4555), PACKAGES CHG28 (#4557), GUIDES CHG11 (#4556)** name `14-operations/releases/<version>/` for the authorization and later records. They would switch to the nested `02-releases` path; changing them is for those PLANs' threads and not part of this one.
 
 ## Not here
 
