@@ -5,15 +5,24 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "kaal-packages": "skills/kaal-packages/scripts/kaal-packages.mjs"
+    "kaal-packages": "skills/kaal-packages/scripts/kaal-packages.js"
   },
   "exports": {
-    "./publishing-config": "./skills/kaal-packages/scripts/publishing-config.mjs"
+    "./publishing-config": "./skills/kaal-packages/scripts/publishing-config.js"
   },
   "files": [
     "AGENTS.md",
     "skills/"
   ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist",
+    "skill": {
+      "name": "kaal-packages",
+      "source": "13-source/skills/kaal-packages"
+    }
+  },
   "engines": {
     "node": ">=24"
   },

@@ -24,5 +24,8 @@
   },
   "bundleDependencies": [
     "@kaihacksai/kaal-shares"
-  ]
+  ],
+  "scripts": {
+    "test:releases": "node --test \"02-releases/**/*.test.ts\""
+  }
 }

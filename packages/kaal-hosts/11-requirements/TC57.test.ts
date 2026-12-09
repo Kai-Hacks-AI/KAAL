@@ -41,7 +41,7 @@ test('TC57 verifies REQ13: kaal-hosts help says the commands and the exit codes,
 
 test('TC57 verifies REQ13: the shipped Cases are the operating-system, GitHub and npmjs Cases, and not the repository Cases', { skip }, () => {
   const shipped = readdirSync(new URL('../dist/11-requirements/', import.meta.url)).filter((n) => /^TC\d+\.test\.js$/.test(n)).sort();
-  assert.deepEqual(shipped, ['TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8', 'TC80', 'TC81'].map((n) => `${n}.test.js`).sort());
+  assert.deepEqual(shipped, ['TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8', 'TC80', 'TC81', 'TC82', 'TC83', 'TC84', 'TC85', 'TC89'].map((n) => `${n}.test.js`).sort());
 });
 
 test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own label, and a selection that cannot be made is not a pass', { skip }, () => {
