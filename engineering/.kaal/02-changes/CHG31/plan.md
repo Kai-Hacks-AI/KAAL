@@ -23,7 +23,7 @@ The planned check is copied into each workflow row that needs it. Nothing runs i
    - Rows have fixed names, no matrix.
 4. **Later adopters call the same script, in their own Changes:** the planned rows of GUIDES (CHG23), SHARES (CHG24) and the KAAL packages workflow. This Change does not touch them.
 5. **Changes workflow sources, the one new script and the Cases that follow the move.** Two WIREs, each the Owner's own go on its exact pull request and each travelling alone: one replaces `.github/workflows/kaal-hosts.yml`, one adds `.github/workflows/kaal-releases.yml`. No ruleset, required check or `dedicated-verification.json` change (RELEASES lists `verify kaal-releases` there; that is a separate Engineering step).
-6. **The release path is RELEASES' to state.** CHG2 of RELEASES names the nested `02-releases` place; this Change reads the folder from the package's own `test:releases` and assumes none. Engineering CHG30's evidence folder `14-operations/releases/<version>/` and RELEASES' place are not yet reconciled; that is for the Owner, RELEASES and PACKAGES, not decided here.
+6. **The release place is settled by RELEASES CHG2 (on main): `02-releases/<major>/<minor>/<patch>/<prerelease>/`.** This Change still assumes no path itself: each package's own `test:releases` reads that place, and `planned-check.sh` runs the script and groups the Cases it reports by release folder under `02-releases`. Engineering CHG30 keeps a release's evidence in the same place (its amendment), so nothing is left to reconcile here.
 
 ## Needs
 
