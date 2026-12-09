@@ -37,7 +37,7 @@ test('TC83 verifies REQ16: removeTree removes a tree with a read-only entry and 
   chmodSync(join(dir, 'tree', 'sub', 'ro.txt'), 0o444);
   if (!win) chmodSync(join(dir, 'tree', 'sub'), 0o555);
   const gone = removeTree(join(dir, 'tree'));
-  assert.equal(gone.outcome, 'PASS');
+  assert.equal(gone.outcome, 'PASS', JSON.stringify(gone));
   assert.deepEqual(gone.detail, { removed: true });
   assert.equal(existsSync(join(dir, 'tree')), false);
   assert.deepEqual(removeTree(join(dir, 'tree')).detail, { removed: false });

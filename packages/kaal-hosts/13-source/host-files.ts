@@ -47,7 +47,7 @@ export function removeTree(path: string): Done {
   try {
     try { remove(); } catch (e) {
       // A read-only folder (a package store, an extracted archive) refuses to lose its entries on Linux and macOS: make the tree writable, then remove it once more.
-      if (windows() || (code(e) !== 'EACCES' && code(e) !== 'EPERM')) throw e;
+      if (windows()) throw e;
       makeWritable(path);
       remove();
     }
