@@ -19,7 +19,7 @@ const cut = (begin: string, end: string) => {
 };
 
 // Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
-const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string }) => {
+const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
   const authorization = { name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
@@ -28,7 +28,7 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
   if (!opts.noAuthorization) writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
   writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify({ stageRun: '777', dispatchedRevision: 'b'.repeat(40) }));
-  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags }));
+  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags, ...(opts.identities === undefined ? {} : { identities: opts.identities }) }));
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   const script = cut('# registry-judge-begin', '# registry-judge-end');
@@ -70,4 +70,18 @@ test('GAP2: whatever the outcome, Confirm writes confirm.json that names the rec
 
 test('GAP2: a missing authorization is FAIL and never lets the first-publication exception apply', () => {
   assert.notEqual(judge({ first: true, noAuthorization: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0);
+});
+
+test('GAP2: observed identities must agree with the authorized release; presence is not enough, and an unobservable identity is not claimed', () => {
+  const tags = { latest: '0.0.1', next: rc }, versions = ['0.0.1', rc];
+  const agree = { trustedPublisher: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' }, commit: 'b'.repeat(40) };
+  assert.equal(judge({ tags, versions, identities: agree }).status, 0, 'identities that agree pass');
+  for (const [why, ids] of [
+    ['another repository', { ...agree, trustedPublisher: { ...agree.trustedPublisher, repository: 'x/y' } }],
+    ['another workflow', { ...agree, trustedPublisher: { ...agree.trustedPublisher, workflow: 'other.yml' } }],
+    ['another commit', { ...agree, commit: 'c'.repeat(40) }],
+  ] as const) assert.notEqual(judge({ tags, versions, identities: ids }).status, 0, why + ' is FAIL although the identity is present');
+  const none = judge({ tags, versions });
+  assert.equal(none.status, 0, 'no observable identity does not fail the release');
+  assert.equal(none.confirm.identities, 'not observable', 'but it is recorded as not observable, never as verified');
 });
