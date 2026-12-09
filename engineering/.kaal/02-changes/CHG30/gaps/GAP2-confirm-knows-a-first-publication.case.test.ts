@@ -18,18 +18,21 @@ const cut = (begin: string, end: string) => {
   return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
 };
 
-// A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
+// Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
 const judge = (opts: { first?: boolean; receiptFirst?: boolean; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
-  const fields = { name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', destination: 'ship-area', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
-  writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify({ ...fields, ...(opts.receiptFirst === undefined ? {} : { firstPublication: opts.receiptFirst }), stageRun: '777' }));
-  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(fields));
+  const authorization = { name: '@kaihacksai/kaal-x', version, integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40), ...(opts.first ? { firstPublication: true } : {}) };
+  // The receipt is the Ship receipt of PACKAGES: tarballIntegrity, and the authorization's declarations copied as given.
+  const receipt = { name: authorization.name, version, tarball: 'x.tgz', tarballIntegrity: 'sha512-A', identity: { version: 1, digest: 'sha512-B' }, registry: authorization.registry, distTag: 'next', authorization: { digest: 'sha512-C', sourceRevision: authorization.sourceRevision, firstPublication: opts.receiptFirst ?? opts.first ?? false }, npm: { outcome: 'staged', npmVersion: '11.15.0', exitCode: 0 } };
+  writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt));
+  writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
+  writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify({ stageRun: '777', dispatchedRevision: 'b'.repeat(40) }));
   writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags }));
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   const script = cut('# registry-judge-begin', '# registry-judge-end');
-  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: fields.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next' } });
+  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next' } });
   return { status: r.status, out: r.stderr + r.stdout };
 };
 const rc = '0.0.1-rc.0';
