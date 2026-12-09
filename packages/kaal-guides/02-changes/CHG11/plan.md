@@ -2,31 +2,45 @@
 
 ## Intent
 
-Kai (CTO, 2026-12-09): SHARES 0.0.1-rc.0 was the second first publication done by hand, and each exposed the same gaps: the Owner's authorization was not kept anywhere durable, the registry state afterwards (`0.0.0-stage`, `latest` on a release candidate) was a surprise, and Confirm had no way to tell a first publication from any other. HOSTS recorded all three as discrepancies in `14-operations/release-readiness.md`. The first publication of a package cannot be automated: a trusted publisher can only be configured on a package that already exists. So it needs a standard of its own, written once, so that the next package does not rediscover it.
+Kai (CTO, 2026-12-09): SHARES 0.0.1-rc.0 was the second first publication done by hand, and each exposed the same gaps: the Owner's authorization was not kept anywhere durable, the registry state afterwards (a `0.0.0-stage` version, `latest` on a release candidate) was a surprise, and Confirm had no way to tell a first publication from any other. Engineering CHG30 now defines the bounded policy for that. HOSTS recorded all three as discrepancies in `14-operations/release-readiness.md`. The first publication of a package cannot be automated: a trusted publisher can only be configured on a package that already exists. So it needs a standard of its own, written once, so that the next package does not rediscover it.
 
 GUIDES owns guidance (agent-facing how-to, on top of what other capabilities decide). This Change adds that guidance. It decides no publishing mechanism.
 
-## What exists, and is referenced, not restated
+## What is authoritative, and what this Change owes it
 
-- Engineering [CHG28](../../../../engineering/.kaal/02-changes/CHG28/plan.md) (`kaal-publishing.yml`): the workflow that stages from rc.1 on, the authorized field set (items 13 and 18: `name`, `version`, `integrity`, `distTag`, `destination`, `registry`, `revision`), `--tag next` for a prerelease, the stage-only trusted publisher (item 4), the `stage_run` receipt and Confirm. The standard names it and never copies its rules.
-- PACKAGES Ship and Confirm (`packages/kaal-packages/skills/kaal-packages/references/shipping.md`, `shipping-npmjs.md`): the verified artifact, release authorization before Ship, Confirm against the destination.
-- HOSTS [CHG18](../../../kaal-hosts/02-changes/CHG18/plan.md): the generic npmjs abstraction (view, fetch, pack, stage).
-- HOSTS' record `14-operations/release-readiness.md` (rc.0): the three discrepancies and the manual runbook this standard generalises.
+The first-publication contract is not GUIDES'. It is two Changes in flight, and this standard follows them and restates neither:
+
+- Engineering [CHG30](../../../../engineering/.kaal/02-changes/CHG30/plan.md) (#4555, on top of CHG28's `kaal-publishing.yml`): the authorization (`authorization.json`) names a `sourceRevision` and may declare `firstPublication: true`; Confirm accepts the first-publication state only under the **bounded release policy** it states in `engineering/.kaal/config/publishing.json` (`firstPublication`, `placeholderVersion`), and the receipt must agree.
+- PACKAGES [CHG28](../../../kaal-packages/03-changes/CHG28/plan.md) (#4557): Ship's receipt (`receipt.json`, carrying the authorization's `sourceRevision` and `firstPublication` as given) and the package folder `14-operations/releases/<version>/` with `authorization.json`, `receipt.json` and `confirm.json`.
+- Also referenced: PACKAGES `shipping.md` and `shipping-npmjs.md` (Ship and Confirm), HOSTS [CHG18](../../../kaal-hosts/02-changes/CHG18/plan.md) (the npmjs abstraction), and HOSTS' `14-operations/release-readiness.md` (the rc.0 record this standard generalises).
+
+Where this PLAN's first version (#4556) named other file or field names (`authorization.md`, `revision`, `destination`), the two Changes above win, and those names are withdrawn here.
 
 ## Current and target
 
 Current: no standard. Each first publication gets a one-off runbook in the project files, the Owner's authorization lives in chat, and the registry's state afterwards is checked by whoever remembers to.
 
-Target, [REQ11](../../11-requirements/req11.md) (new): the Skill carries a reference `first-publication.md` and an authorization template (`assets/first-publication-authorization.md`). The standard states, in this order:
+Target, [REQ11](../../11-requirements/req11.md) (new): the Skill carries a reference `first-publication.md` and an authorization template (`assets/first-publication-authorization.json`). The standard is a **runbook for the Owner and an agent**, in this order:
 
-1. **The first publication of a package is manual, by the Owner.** It runs from the exact artifact Pack produced at a named main commit. No automation: the registry has no package yet to hold a trusted publisher.
-2. **Durable authorization before the tag and the publish.** The Owner's authorization of the exact tarball is a file in the package, `14-operations/releases/<version>/authorization.md`, committed on main before anything is tagged or published. It binds the fields Engineering's CHG28 already names (the template carries them; it adds `authorizedBy` and `authorizedAt`), so the same record serves the later workflow. Chat is not a record. (This folder is the package's release record. It is not `02-releases`, RELEASES' folder for release Cases, which does not exist yet.)
-3. **The expected registry state afterwards is stated, not discovered.** For a first publication of a prerelease, `npm view` shows the versions `0.0.0-stage` and the release, and the dist-tags `latest` and `next` both on the release. Both packages published so far (HOSTS and SHARES rc.0) show exactly this; `0.0.0-stage` is npm's, observed twice and not documented, and the standard says that. Any other state is a discrepancy the record names. The expected state is a data block in the reference, so a check can read it.
-4. **From the second publication on, `--tag next` leaves `latest` where it is.** The first publication is the only time `latest` moves to a release candidate, and only because npm puts it there.
+1. **The first publication of a package is manual, by the Owner,** from the exact artifact Pack produced at a named main commit. A trusted publisher can only be configured on a package that already exists, so nothing else can do the first one.
+2. **Durable authorization before the tag and the publish.** The Owner's authorization of the exact tarball is the file `authorization.json` in the package's `14-operations/releases/<version>/`, committed on main before anything is tagged or published. The template carries the fields the authoritative contracts name (`name`, `version`, `integrity`, `distTag`, `registry`, `sourceRevision`, `firstPublication: true`), plus `authorizedBy` and `authorizedAt`, so the same record serves the later workflow. Chat is not a record. (The folder is the package's release record, not `02-releases`, RELEASES' folder for release Cases, which does not exist yet.)
+3. **The expected state afterwards is the policy's, not a claim about npmjs.** The runbook states the state Engineering's bounded first-publication policy accepts (the placeholder version and the release; the named dist-tag and `latest` on the release) as data a check can read, and says that it is a release-process policy: what was observed on HOSTS and SHARES rc.0 is recorded in their records, and its cause is not established and not relied on. Anything outside the policy is a discrepancy the record names.
+4. **From the second publication on, the dist-tag rules of CHG28 apply** (`--tag next` for a prerelease, `latest` untouched). They are not restated.
 5. **Trusted publishing is configured only after the package exists,** stage-only as CHG28 item 4 states, by the Owner, and only after Confirm accepted the first publication. rc.1 is the first run through the workflow.
-6. **The record after the publish** goes into the same `releases/<version>/` folder: the registry view, the integrity compared with the authorization, and every discrepancy with the Owner's disposition.
+6. **The record after the publish** is `receipt.json` and `confirm.json` in the same `releases/<version>/` folder, kept whatever Confirm said, with every discrepancy and the Owner's disposition. Who writes them is PACKAGES' and Engineering's (CHG28, CHG30), not this standard's.
 
-**Needs, handed over (no solution written here, nothing written into others' folders):** Engineering's and PACKAGES' Confirm must be able to accept the state of item 3 only when the receipt says the run is a first publication, and refuse it for any later one. Nothing on main provides that flag today (checked: CHG28, `shipping.md`, HOSTS CHG18). A receipt field is the obvious shape, and naming it is theirs. This is not a block: the standard is useful and testable without it.
+The reference points at those Changes by name and states no field list of its own beyond the template. When a contract changes, the reference and template change with it by an amendment, never the other way round.
+
+## Blocks (the dependency on the contracts, reconsidered at the CPO's review)
+
+The first version treated the contracts as a handed-over need and read CHG28's text from a Case. Both were wrong: a runbook written against unsettled field names would be rewritten, and a Case that parses another capability's PLAN breaks when it moves. The standard now waits for the contracts to be delivered, as a block.
+
+| Block | Need | Role | Case |
+|---|---|---|---|
+| BLK1 | The authorization names `sourceRevision` and declares `firstPublication`, and Confirm applies the bounded policy (Engineering CHG30: TC601, TC602) | Engineering | TC46 |
+| BLK2 | The Ship receipt and the release folder `14-operations/releases/<version>/` (PACKAGES CHG28: TC70, TC71) | PACKAGES | TC47 |
+
+Each block Case reads a supplied Observer report (`KAAL_OBSERVER_REPORT`, bound to `KAAL_OBSERVED_COMMIT`) and never launches the Observer: GREEN only when the report is complete and the supplier's Cases are GREEN at a commit on main that holds them; anything missing is UNKNOWN. This Change is BLOCKED as a whole until both read GREEN. The supplier Cases are Change Cases that die with their Changes, so the blocks bind to the commit where they were observed, as CHG7's BLK1 did for CHG5.
 
 ## Gap
 
@@ -34,16 +48,12 @@ Target, [REQ11](../../11-requirements/req11.md) (new): the Skill carries a refer
 |---|---|---|
 | GAP1 | no first-publication standard, no authorization template | TC45 |
 
-TC45 reads the Skill's files, not wording: the reference and the template exist; the template's front matter carries every field of CHG28 item 18 (read from that item, UNKNOWN when CHG28 is not in the checkout) plus `authorizedBy` and `authorizedAt`; the reference's `expected-state` data block parses and says versions `0.0.0-stage` and the release placeholder, `latest` and `next` on the release; the Skill still validates (TC12 is unchanged and covers it). RED today: neither file exists.
-
-## No block
-
-Nothing here waits on another delivery. Status: not blocked.
+TC45 reads the Skill's files and judges structure, not wording: the reference and the template exist; the template is JSON with the keys above; the reference's `expected-state` data block parses; the Skill still validates (TC12, unchanged). It does not read any other capability's PLAN. Whether the template agrees with the contracts is settled when the DO starts, against what is then on main (the blocks make sure it is there). RED today: neither file exists.
 
 ## DO
 
-Add REQ11 with its requirement Case, the reference and the template to `13-source/skills/kaal-guides` (the Skill is LASER-shaped: `references/`, `assets/`), the Skill's pointer to the reference, and TC45 GREEN. If the first publication is wanted verified by a command rather than a Case, that is a separate Change (a `verify` of a `releases/<version>/` folder), not this one.
+Starts only when BLK1 and BLK2 are GREEN. Reads the contracts as they are on main, then adds REQ11 with its requirement Case, the reference and the template to `13-source/skills/kaal-guides` (the Skill is LASER-shaped: `references/`, `assets/`), the Skill's pointer to the reference, and TC45 GREEN. If main's contracts differ from this PLAN's list of fields, the DO stops and a narrow amendment comes first. If the first publication is wanted verified by a command rather than a Case, that is a separate Change (a `verify` of a `releases/<version>/` folder), not this one.
 
 ## Out of scope
 
-Any change to PACKAGES, Engineering or HOSTS, the receipt flag of the need above, the trusted-publisher settings, any WIRE, ruleset, publication or eval run. Rewriting HOSTS' or SHARES' records: they stay as written.
+Any change to PACKAGES, Engineering or HOSTS, the trusted-publisher settings, any WIRE, ruleset, publication or eval run. Rewriting HOSTS' or SHARES' records: they stay as written.
