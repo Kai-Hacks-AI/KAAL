@@ -1,7 +1,7 @@
 ---
 id: BLK2
 guid: 64d2df04-010e-4136-878a-13c752322ef8
-need: The Ship receipt carries the authorization's sourceRevision and firstPublication, and the package layout names 14-operations/releases/<version>/
+need: The Ship receipt carries the authorization's sourceRevision and firstPublication, and the evidence files sit in RELEASES' place 02-releases/<major>/<minor>/<patch>/<prerelease>/
 role: PACKAGES
 ---
 
