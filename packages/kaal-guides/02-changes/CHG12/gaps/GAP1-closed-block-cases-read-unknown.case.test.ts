@@ -16,7 +16,7 @@ const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
   return statSync(p).isDirectory() ? files(p) : [p];
 });
 
-test('GAP1: TC23 and TC32 are retired from the package', () => {
+test('GAP1: TC23, TC32 and TC11 are retired from the package', () => {
   const cases = files(join(pkg, '02-changes')).filter((f) => f.endsWith('.case.test.ts'));
   const ids = cases.map((f) => /^\/\*---\nid: (TC\d+)\n/.exec(readFileSync(f, 'utf8'))?.[1]);
   assert.ok(!ids.includes('TC23'), 'TC23 (CHG5 BLK1) is still present');
