@@ -1,0 +1,51 @@
+{
+  "definition": {
+    "file": "evals.json",
+    "pin": "The evaluator uses the definition as merged into main with this PR, and records the merge commit and the sha256 of evals.json in run.json. A definition edited after the merge is not this definition.",
+    "change": "Any change of the definition goes through its own PR first; the evaluator never edits it."
+  },
+  "focal": "HOSTS",
+  "artifact": {
+    "name": "@kaihacksai/kaal-hosts",
+    "version": "0.0.1-rc.1",
+    "sourceCommit": "UNKNOWN until the pin amendment",
+    "sourceNote": "UNKNOWN. The pin is completed by a narrow amendment of this folder after the rc.1 version stamp has merged to main with the Owner's authorization. Until then the evaluation is UNKNOWN and nothing runs.",
+    "contentIntegrity": "UNKNOWN until the pin amendment",
+    "tarballIntegrity": "UNKNOWN until the pin amendment",
+    "packagesToolTarballIntegrity": "UNKNOWN until the pin amendment",
+    "reproducibility": "Two independent builds from this commit, in two checkouts, gave the same three digests. A digest that differs is a finding and the whole evaluation is UNKNOWN: there is no permission to continue with an artifact that does not match the pinned integrity.",
+    "nothingCommitted": "No tarball or other binary is committed to this PR. The evaluator builds the artifact and compares."
+  },
+  "steps": [
+    "1. Clean checkout of the repository at sourceCommit, outside any other checkout. Node 24 or later, npm and tar on PATH.",
+    "2. `node scripts/build.mjs <checkout> <work-folder>`: runs PACKAGES Pick for packages/kaal-hosts, packs the PACKAGES tool, runs Pack, and compares the three digests above. It writes `<work-folder>/artifact.json` and prints MATCH or MISMATCH for each digest.",
+    "3. Before every installation, rehash the actual tarball (sha512, base64, as `sha512-<base64>`) and compare it with `tarballIntegrity` above; never rely on an earlier MATCH record or on artifact.json. A missing, mismatching or unhashable artifact makes the whole evaluation UNKNOWN. Never substitute a tarball from elsewhere (not from npmjs, not from a CI artifact, not from another checkout), and never continue with an artifact that does not match.",
+    "4. `node scripts/workspace.mjs <work-folder> <run-id> P|A|B [task]` builds the consumer and, for A and B, the agent workspace with its prompt. Install is offline with --ignore-scripts.",
+    "5. Arm P: `node scripts/workspace.mjs <work-folder> <run-id> P` installs the artifact in a fresh consumer and runs `kaal-hosts verify self`, then `--abstraction os`, then `--abstraction github`, recording each exit status and output.",
+    "6. Arms A and B: one fresh agent session per task and arm, in the workspace the script prints, with the text of prompt.md and nothing else. Save the transcript.",
+    "7. Score every task yourself with the assertions of evals.json, in your own scorer consumer, by re-running what the agent produced. Never score from an agent's report.",
+    "8. Write the run record as `RH1.md` says, and raise your own results-only PR (see `pr`)."
+  ],
+  "pr": "This PR carries the definition and the pin and is merged first. The independent evaluator then raises its OWN PR with results only: `runs/<YYMMDD-NN>/` under this folder, text only (run.json, artifact.json, agent.json, matrix.json, report.md, per-cell score.json and transcript.md). No tarball, no node_modules, no binary, and no change to the definition, the scripts or the pin.",
+  "isolation": {
+    "scorer": "A separate scorer environment: a fresh consumer with the built artifact installed unchanged. Only the scorer reads evals.json beyond the `prompt` fields.",
+    "agentWorkspace": "A different fresh directory per agent, outside every repository and outside the scorer environment. It holds only: the installed package in node_modules, its own AGENTS.md (arm A names HOSTS only; arm B also points to the package's AGENTS.md and README.md), and the single prompt. No evals.json, no assertions, no expected output, no checkout of this repository. The script checks the workspace against that list before the agent starts; record that you did.",
+    "environment": "Scrubbed: empty HOME, no GITHUB or NPM variable, no credential, no KAAL_APP_KEY or KAAL_APP_KEY_TEST, no network is needed by any task."
+  },
+  "scope": {
+    "discovery": "none",
+    "outsideScope": "report",
+    "unpinned": "UNKNOWN"
+  },
+  "instructions": "You are an independent evaluator. Work only from this folder: RH1.md, this run-spec, evals.json and its scripts. You need no other KAAL context and you read no other package. Do not decide, fix or publish anything and change no package. Classify each finding yourself (release-blocking, non-blocking or informational) with its evidence; you classify and report, you do not accept.",
+  "selfTest": {
+    "host": "Linux, Node 24",
+    "expected": {
+      "all": "UNKNOWN until the pin amendment",
+      "os": "UNKNOWN until the pin amendment",
+      "github": "UNKNOWN until the pin amendment",
+      "npmjs": "UNKNOWN until the pin amendment"
+    },
+    "note": "Counts are recorded by the pin amendment from a build of the pinned commit. Until then they are UNKNOWN and arm P cannot be judged."
+  }
+}

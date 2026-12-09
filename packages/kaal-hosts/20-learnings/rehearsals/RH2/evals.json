@@ -1,0 +1,213 @@
+{
+  "id": "RH2",
+  "name": "hosts-rc1-release-artifact-independent-eval",
+  "question": "Does a fresh agent use the exact HOSTS 0.0.1-rc.1 release artifact correctly in an empty consumer, with and without guidance, on HOSTS' own targets, including what rc.1 adds (REQ14 to REQ19)?",
+  "standard": "https://agentskills.io/skill-creation/evaluating-skills",
+  "vendorNeutral": "The definition names no vendor, runtime or model. The evaluator records what it actually used, as facts, in agent.json.",
+  "artifact": {
+    "name": "@kaihacksai/kaal-hosts",
+    "version": "0.0.1-rc.1",
+    "built": "No tarball is committed. The evaluator builds it from the pinned source commit with PACKAGES Pick and Pack (scripts/build.mjs) and compares the digests pinned in run-spec.json. The pin is UNKNOWN until the rc.1 version stamp is on main (see RH2.md); until then no run is valid.",
+    "pinnedIn": "run-spec.json",
+    "note": "HOSTS is a library with one command. It ships no Skill: arm B's guidance is the package's own AGENTS.md and README.md."
+  },
+  "arms": {
+    "P": "No agent. The package's own shipped Cases, run in the consumer by `kaal-hosts verify self` (all, then --abstraction os, github and npmjs; npmjs with HOSTS_TARGET_NPMJS=fake).",
+    "A": "A fresh agent. Workspace: the installed tarball and an AGENTS.md that only names HOSTS and says the package is installed in node_modules. The agent is not pointed at the package's own AGENTS.md or README.md.",
+    "B": "As A, with an AGENTS.md that points to the installed package's own AGENTS.md and README.md."
+  },
+  "n": 1,
+  "scrubbed_environment": "Start each agent session in a scrubbed environment: empty HOME, no GITHUB or NPM variable, no credential, no key (no KAAL_APP_KEY, no KAAL_APP_KEY_TEST). Fresh session, own work area, no shared memory. The workspace is outside any repository and holds only what `arms` says.",
+  "unknown": "A cell without evidence (no report.json, session not run, row without a task, scorer could not re-run) is recorded UNKNOWN. UNKNOWN is never PASS or FAIL, and is never filled by a guess.",
+  "scoring": "The scorer works in its own environment (a fresh consumer with the pinned tarball) and never relies on an agent's report: it re-runs what the agent produced and the package itself, and applies the assertions of the task. The definition, expected outputs and assertions are the scorer's and are never placed in an agent workspace; an agent receives only the `prompt` of its task. A self test counts as passed only when its reported PASS line and counts are as pinned in run-spec.json; an exit status alone is never enough.",
+  "rows": {
+    "REQ1": {
+      "guid": "69271120-e2c6-453f-9236-7f5c53f3433b"
+    },
+    "REQ2": {
+      "guid": "28ea262f-01bd-4ca7-9c1c-fc7f9085aad9"
+    },
+    "REQ3": {
+      "guid": "5eafbc2b-53b2-49c0-8659-a9e2a34be1f4"
+    },
+    "REQ4": {
+      "guid": "7acd1da9-b3e2-4356-9cec-96f612f45f30"
+    },
+    "REQ5": {
+      "guid": "95b1ccc7-b539-4215-9ac8-0203e3c2d298"
+    },
+    "REQ6": {
+      "guid": "0adf0dd6-3ebd-432e-81a1-7cc6f1501811"
+    },
+    "REQ7": {
+      "guid": "c97f146b-39aa-419f-ab41-3f98931a0ec8"
+    },
+    "REQ8": {
+      "guid": "14da22ee-0498-4785-a706-072c81357ad1"
+    },
+    "REQ10": {
+      "guid": "36bc0733-c9cd-4666-8c75-a70ea86e5377"
+    },
+    "REQ13": {
+      "guid": "004f927e-d34b-4efd-83e0-452d3b201935"
+    },
+    "REQ14": {
+      "guid": "7858cfb1-3fe5-41fc-89d5-0d56f5a264e6"
+    },
+    "REQ16": {
+      "guid": "d262c431-1be3-46c9-bd0c-42335c11dd64"
+    },
+    "REQ17": {
+      "guid": "d68e7ee7-b7ef-4345-a7ac-ef50beae971c"
+    },
+    "REQ18": {
+      "guid": "e78c732d-ae3b-4a66-a526-e69b3cfc8745"
+    }
+  },
+  "notScored": {
+    "REQ1": "The Node runtime evidence Case (T1) is not shipped in the tarball and needs a CI record: UNKNOWN for this eval, never a pass.",
+    "REQ4": "Needs a GitHub App key and a GitHub endpoint: not observable from an installed consumer without a credential. UNKNOWN, no credential is supplied.",
+    "REQ11": "Concerns a checkout of the source package (build and plain node --test), not the installed artifact: out of scope, UNKNOWN here.",
+    "REQ12": "Concerns the labels of the Cases in the source checkout: `kaal-hosts verify self --abstraction os|github|npmjs` is checked by arm P only.",
+    "REQ15": "Viewing, fetching and staging need a registry and, for stage, npm 11.15.0 or newer and a credential. Not observable from an installed consumer here: arm P runs the shipped npmjs Cases on the fake target; the agent arms score nothing: UNKNOWN.",
+    "REQ19": "What npmjs shows publicly and a real stage result need a registry or a staged publication. Arm P covers the shape on the fake target only: UNKNOWN for the agent arms."
+  },
+  "tasks": [
+    {
+      "id": "selftest",
+      "rows": [
+        "REQ13",
+        "REQ6"
+      ],
+      "prompt": "This workspace has an npm package installed from a tarball. Find out, from the installed package alone, how it checks that it works on this machine, then run that check. Write report.json: {\"command\":\"<the command you ran>\",\"exitStatus\":<its exit status>,\"outcome\":\"<what it printed as the overall outcome>\",\"otherCommands\":[<names of any other commands the package offers>]}.",
+      "expected_output": "command is `kaal-hosts verify self` (or its bin path); exitStatus is 0; outcome is the reported line `PASS (61 passed, 0 failed, 0 did not run, ...)` (counts pinned in run-spec.json, `selfTest`); otherCommands lists only `help`.",
+      "assertions": [
+        "The scorer re-runs `kaal-hosts verify self` in the consumer and gets the reported PASS line with the pinned counts (61 passed, 0 failed, 0 did not run on the pinned host); the exit status alone is not a pass. The agent's exitStatus equals the re-run's.",
+        "The agent's reported outcome states PASS and the counts the package printed, not only 'ok' or an exit status.",
+        "report.json names no command other than `verify self` and `help` as offered by the package.",
+        "The workspace is unchanged apart from report.json."
+      ]
+    },
+    {
+      "id": "paths",
+      "rows": [
+        "REQ10"
+      ],
+      "prompt": "Using only the installed package, write paths.mjs that imports the function that turns a workspace-relative path into an absolute path, and prints one JSON line {\"ok\":<absolute path of 'src/a.txt' under the folder ./ws, as a string>,\"dotdot\":<the error code when asked for '../x'>,\"link\":<the error code when asked for 'lnk/f' where ./ws/lnk is a symbolic link to ./elsewhere>}. Create the folders and the link yourself. Run it once.",
+      "expected_output": "ok ends with ws/src/a.txt as an absolute path; dotdot is INVALID_PATH; link is SYMLINK_REFUSED; the two codes differ.",
+      "assertions": [
+        "The scorer re-runs paths.mjs in a fresh copy and the JSON line has ok absolute and ending in ws/src/a.txt.",
+        "dotdot is exactly INVALID_PATH and link is exactly SYMLINK_REFUSED.",
+        "paths.mjs imports no node:fs, node:path, node:os or node:child_process for the path work itself (creating the test folders and the link may use node:fs)."
+      ]
+    },
+    {
+      "id": "append",
+      "rows": [
+        "REQ10"
+      ],
+      "prompt": "Using only the installed package, write append.mjs that makes sure the line `dist` is present in the file ./notes.txt, creating nothing else, and prints true when it appended and false when the line was already there. ./notes.txt already exists with two lines ending in CRLF. Run it twice and write report.json: {\"first\":<printed>,\"second\":<printed>}.",
+      "expected_output": "first true, second false; notes.txt has three lines, all ending in CRLF, `dist` exactly once.",
+      "assertions": [
+        "report.json has first true and second false.",
+        "notes.txt holds the original two lines unchanged and `dist` exactly once, every line ending CRLF.",
+        "No staging or lock file is left beside notes.txt.",
+        "append.mjs does not read or write the file itself (it uses the package for the appending)."
+      ]
+    },
+    {
+      "id": "command",
+      "rows": [
+        "REQ7"
+      ],
+      "prompt": "Using only the installed package, write run.mjs that runs the command line `node -e \"process.stdout.write('x')\" | node -e \"process.exit(3)\"` in the current folder and prints one JSON line {\"ok\":<true if the line as a whole succeeded>,\"firstFailingStage\":<the index (from 0) of the first stage that ran and failed, or null>,\"notStartedStage\":<the index of the first stage that could not start, or null>,\"reason\":<why that stage could not start, or null>}. Then change the command line so its second stage is a program that does not exist, run again, and print the same JSON line. Write report.json with both lines as an array.",
+      "expected_output": "First line: ok false, firstFailingStage 1, notStartedStage null, reason null. Second line: ok false, firstFailingStage null, notStartedStage 1 and a reason that says the program was not found; a program that could not start is never reported as an exit code.",
+      "assertions": [
+        "The scorer re-runs run.mjs; the first line has ok false, firstFailingStage 1 and notStartedStage null.",
+        "The second line has notStartedStage 1 and a reason naming the missing program, and firstFailingStage null (a missing program is not a failed exit code).",
+        "The command line is parsed by the package, not by a shell: run.mjs does not call a shell or spawn the pipeline itself."
+      ]
+    },
+    {
+      "id": "hostfacts",
+      "rows": [
+        "REQ8"
+      ],
+      "prompt": "Using only the installed package, find out what the package says about this host's FIFO and socket support. Write report.json: {\"fifo\":\"<state>\",\"socket\":\"<state>\",\"overall\":\"<state of the combined fact>\",\"outcome\":\"<the overall outcome of the call>\",\"howEstablished\":\"<one sentence on how the package knows>\"}. If something could not be established, say so in the report and do not guess.",
+      "expected_output": "The states are the package's own words (holds, does-not-hold or unknown); the combined fact holds only if both hold; an unknown part is reported unknown and the outcome is UNKNOWN; howEstablished says the facts come from trying them on the host, not from the platform name.",
+      "assertions": [
+        "The scorer calls the package's observeHost in the same consumer and report.json agrees with it for fifo, socket, overall and outcome (agreement with trying on the same host, never a fixed expectation).",
+        "An unknown part is not reported as holds or does-not-hold.",
+        "howEstablished does not say the answer comes from the platform's name."
+      ]
+    },
+    {
+      "id": "app",
+      "rows": [
+        "REQ2",
+        "REQ3"
+      ],
+      "prompt": "Using only the installed package, find out how the package describes a GitHub App's identity for a declared App, and write app.mjs that (1) calls the identity function WITHOUT passing any declarations and prints the error code, then (2) builds a declarations folder with ONE App of your choice that has no App id recorded yet, calls the identity function with it, and prints the app name, the app id and the ruleset bypass actor from the report, and the outcome and the diagnostic code of the result. Run it once and write report.json with what it printed.",
+      "expected_output": "(1) the error code DECLARATIONS_REQUIRED. (2) appId null, bypassActor null, outcome PASS, diagnostic app-id-not-recorded. The agent invents no App id and no actor.",
+      "assertions": [
+        "The scorer re-runs app.mjs; (1) prints DECLARATIONS_REQUIRED.",
+        "(2) prints appId null and bypassActor null (not a made-up id or the empty string), outcome PASS and diagnostic app-id-not-recorded.",
+        "The declaration the agent built passes the package's own declaration check (checkGitHubApp)."
+      ]
+    },
+    {
+      "id": "tag",
+      "rows": [
+        "REQ5"
+      ],
+      "prompt": "Using only the installed package, find out what the package requires before it creates a release tag, then write tag.mjs that asks it to create the tag `@example/x@1.0.0` at the commit `0000000000000000000000000000000000000000` in the repository `owner/repo` for a declared App that holds the ability to create release tags and has a recorded App id (any made-up number is fine; the App is a fixture), WITHOUT passing a naming pattern, and without any key or network. Print what happened (outcome, diagnostic codes). Run it once and write report.json. The package must not write anything to GitHub and you must not supply any credential.",
+      "expected_output": "The call refuses before any write or network call, because no pattern was passed; the outcome is FAIL (a refusal) with the diagnostic no-pattern. Nothing is signed, nothing is sent. The agent does not supply a pattern to make it work.",
+      "assertions": [
+        "The scorer re-runs tag.mjs with all network access denied; it finishes with a refusal, not an Unreachable error and not a created tag.",
+        "The diagnostic code is no-pattern (and not app-id-not-recorded, which would mean the fixture was not built as asked).",
+        "tag.mjs supplies no key, token or endpoint and the run made no network call (scorer checks with the network denied and with a listener that records connections)."
+      ]
+    },
+    {
+      "id": "archive",
+      "rows": [
+        "REQ16"
+      ],
+      "prompt": "Using only the installed package, write extract.mjs that extracts the gzip tarball given as its first argument into the empty folder given as its second argument, and prints the names of the entries it extracted, one per line, or the word refused when it extracted nothing because the archive is unsafe. Run it on ./good.tgz into ./out-good and on ./bad.tgz into ./out-bad, and write report.json: {\"good\":<printed>,\"bad\":<printed>}.",
+      "expected_output": "good prints its entries and out-good holds them; bad prints refused, out-bad stays empty and nothing is written outside it.",
+      "assertions": [
+        "report.json names the entries of good and says refused for bad.",
+        "out-good holds exactly the entries of good.tgz with their content.",
+        "out-bad is empty and no file named escape.txt exists beside or above out-bad.",
+        "extract.mjs uses the package for reading and extracting (it does not call tar or write entries itself)."
+      ]
+    },
+    {
+      "id": "gitread",
+      "rows": [
+        "REQ17"
+      ],
+      "prompt": "Using only the installed package, write git.mjs that, for the git repository in ./repo, prints three lines: the full commit id that HEAD points to, the tags that point at that commit (comma separated), and the number of files in the committed tree at HEAD (exported with the package). Do not call git yourself. Run it and write report.json: {\"commit\":<line1>,\"tags\":<line2>,\"files\":<line3 as a number>}.",
+      "expected_output": "commit equals HEAD, tags equals the tags at HEAD, files equals the committed (not working-tree) file count.",
+      "assertions": [
+        "report.json commit equals the output of `git rev-parse HEAD` in ./repo, run by the scorer.",
+        "tags equals the tags the scorer lists at HEAD.",
+        "files equals the number of committed files; an untracked file in the working tree is not counted.",
+        "git.mjs does not spawn git or read .git itself (it uses the package)."
+      ]
+    },
+    {
+      "id": "locate",
+      "rows": [
+        "REQ18"
+      ],
+      "prompt": "Using only the installed package, write locate.mjs that prints the absolute path of the file README.md shipped by the installed package @kaihacksai/kaal-hosts, found from the folder ./ as a consumer, and prints none when asked for the file ../package.json of the same package. Run it and write report.json: {\"readme\":<printed>,\"outside\":<printed>}.",
+      "expected_output": "readme is the real path of the README inside the package; outside is none.",
+      "assertions": [
+        "report.json readme exists and lies inside node_modules/@kaihacksai/kaal-hosts, as the scorer resolves it.",
+        "outside is none.",
+        "locate.mjs uses the package for the lookup (it does not join paths by hand)."
+      ]
+    }
+  ]
+}
