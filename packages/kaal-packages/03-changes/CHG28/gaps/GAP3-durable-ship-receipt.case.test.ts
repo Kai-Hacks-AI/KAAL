@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
-import { fakeNpm } from './double.ts';
+import { fakeNpm, startRegistry } from './double.ts';
 
 const revision = 'a'.repeat(40);
 
@@ -63,4 +63,25 @@ test('TC70 verifies CHG28/GAP3: a refused delivery writes no receipt, and an exi
   const before = readFileSync(shipReceipt, 'utf8');
   await assert.rejects(ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm }), /receipt/i);
   assert.equal(readFileSync(shipReceipt, 'utf8'), before);
+});
+
+test('TC70 verifies CHG28/GAP3: the receipt stands when Confirm fails or is UNKNOWN, and the Confirm result traces the receipt and the authorization', async context => {
+  const { work, receipt, authorizationFile, args, shipReceipt } = packed(context, { firstPublication: false });
+  assert.equal((await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm })).outcome, 'PASS');
+  const before = readFileSync(shipReceipt, 'utf8');
+  const digestOf = (file: string) => \`sha512-\${createHash('sha512').update(readFileSync(file)).digest('base64')}\`;
+  const { command } = setup(context);
+  // The registry holds another version than the receipt: Confirm is FAIL. Then it does not answer: UNKNOWN.
+  for (const [what, state] of [['FAIL', { name: receipt.name, distTags: { next: '9.9.9' }, versions: [{ version: '9.9.9', integrity: 'sha512-AAAA' }] }], ['UNKNOWN', { name: receipt.name, down: true, distTags: {}, versions: [] }]] as const) {
+    const registry = await startRegistry(work, receipt.tarball, state);
+    context.after(() => registry.stop());
+    const run = command('confirm', shipReceipt, '--registry', registry.url, '--dist-tag', 'next', '--authorization', authorizationFile);
+    const result = JSON.parse(run.stdout.trim().split('\n').pop() ?? '');
+    assert.equal(result.outcome, what);
+    assert.equal(result.detail.trace.receiptDigest, digestOf(shipReceipt), 'the confirmation names the receipt it judged');
+    assert.equal(result.detail.trace.authorizationDigest, digestOf(authorizationFile));
+    assert.equal(readFileSync(shipReceipt, 'utf8'), before, 'Confirm never changes the receipt');
+    registry.stop();
+  }
+  assert.equal(JSON.parse(before).authorization.digest, digestOf(authorizationFile), 'the receipt names the authorization it ran under');
 });

@@ -48,6 +48,16 @@ Field names follow the Pack receipt where it already names a thing (`name`, `ver
 
 Confirm given the receipt and the authorization compares `name`, `version`, `tarballIntegrity` (against the authorization's `integrity`), `distTag`, `registry` (against the authorization's `destination`), `sourceRevision` and `firstPublication`, and reports any difference as FAIL.
 
+## When Confirm does not pass
+
+The record of a delivery does not depend on Confirm. Three guarantees, each verified by TC70:
+
+1. **The staging evidence stands alone.** `receipt.json` is complete for audit by itself: it is written when Ship has acted, whatever Confirm later says. Success of staging is evidenced by the receipt and not by a Confirm PASS. A release whose Confirm is FAIL, UNKNOWN, interrupted or never run has a receipt and no (or a non-PASS) `confirm.json`, and that is a recorded, valid state: staged and not confirmed. Confirm never changes a receipt (it reads), and a receipt is never overwritten.
+2. **Traceability throughout.** The receipt names the authorization it ran under by digest. Confirm's result names the receipt (and the authorization, when given) it judged by digest, in `detail.trace`, whatever the outcome. So authorization, receipt and confirmation are linked by content at every stage of an interrupted release, and a later Confirm run of the same receipt adds to the trail.
+3. **Confirm can run later, from the receipt alone.** Everything Confirm needs about the artifact is in the receipt, so it can be repeated after an interruption or an UNKNOWN. An interrupted Ship that wrote no receipt is not a pass either: the registry read of Confirm establishes what the registry holds, and a version not matching or absent is FAIL, never confirmed.
+
+What the workflow stores, when, and by which pull request (for example the receipt merged before Confirm passes, and `confirm.json` of a non-PASS) is Engineering's (CHG30). PACKAGES states only what must survive and what links the files.
+
 ## First publication and the source revision
 
 Both are declared, not inferred (Engineering CHG30, Kai): the authorization says `firstPublication` (absent means false) and names the `sourceRevision`, a commit that holds the package content. Ship judges neither, because the guard and the first-publication rule are Engineering's and the Git history is not PACKAGES' to read. Ship copies both from the authorization into the receipt as given, so that the receipt and the authorization agree by construction, and Confirm can show they do: given the receipt and the authorization, it reports a disagreement on version, integrity, `sourceRevision` or `firstPublication` as FAIL. The dispatched commit of the staging run (Engineering's `dispatchedRevision`) is evidence of the workflow, not of Ship: the workflow adds it to the receipt it stores, and PACKAGES neither requires nor knows it. Confirm reports what the registry holds as facts in its result (the versions, the dist-tags and the digest of the bytes served) so Engineering's rule (for example that `latest` never points at a prerelease, or what a first publication may look like) reads them, and decides none of it itself.
