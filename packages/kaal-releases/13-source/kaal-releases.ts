@@ -2,7 +2,7 @@
 // kaal-releases composition <release-dir>: is the declared composition of a Release well formed? Reads only release.md.
 // kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...: does a delivery fit the routes its paths declare? Reads only the release.conf files under the root.
 // The result, exit codes and help are the common KAAL command contract of SHARES; nothing else is imported.
-import { readdirSync, readFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
@@ -86,38 +86,68 @@ function stepMatches(step: string, branch: string): boolean {
   return re.test(branch);
 }
 
-const RELEASE_CONF = join('.kaal', 'config', 'release.conf');
-
-/** Every route config under the main checkout, as folder (posix, '' for the root) and its steps; problems name what cannot be read. */
+/**
+ * Every route config under the main checkout, as folder (posix, '' for the root) and its steps; problems name what cannot be read.
+ * Fail closed: a symlink anywhere on the config location (`.kaal`, `.kaal/config`, `release.conf`) is a problem, whatever it points to,
+ * so a config can never be read from outside the authoritative checkout. Other symlinks are never followed.
+ */
 function readConfigs(root: string): { configs: Config[]; problems: string[] } {
   const configs: Config[] = [];
   const problems: string[] = [];
-  let names: string[];
-  try {
-    names = readdirSync(root, { recursive: true, encoding: 'utf8' }) as string[];
-  } catch {
-    return { configs, problems: [`${root}: the main checkout is unreadable`] };
-  }
-  for (const name of names) {
-    const posix = name.split('\\').join('/');
-    if (posix.split('/').some((seg) => seg === 'node_modules' || seg === '.git')) continue;
-    if (!posix.endsWith('.kaal/config/release.conf')) continue;
-    const dir = posix === '.kaal/config/release.conf' ? '' : posix.slice(0, -'/.kaal/config/release.conf'.length);
+  const walk = (dir: string): void => {
+    let entries;
+    try {
+      entries = readdirSync(join(root, dir), { withFileTypes: true });
+    } catch {
+      problems.push(`${dir || '.'}: the main checkout is unreadable`);
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name === 'node_modules' || entry.name === '.git') continue;
+      const here = dir === '' ? entry.name : `${dir}/${entry.name}`;
+      if (entry.name === '.kaal') {
+        readConfig(here, dir);
+        continue;
+      }
+      if (entry.isDirectory()) walk(here);
+    }
+  };
+  const readConfig = (kaal: string, folder: string): void => {
+    const config = `${kaal}/config`;
+    const file = `${config}/release.conf`;
+    for (const part of [kaal, config, file]) {
+      let stat;
+      try {
+        stat = lstatSync(join(root, part));
+      } catch {
+        return; // nothing declared here (a .kaal folder without a route config)
+      }
+      if (stat.isSymbolicLink()) {
+        problems.push(`${part}: a symlink on the route config location, refused so a config is never read from outside the checkout`);
+        return;
+      }
+    }
     let text: string;
     try {
-      text = readFileSync(join(root, name), 'utf8');
+      text = readFileSync(join(root, file), 'utf8');
     } catch {
-      problems.push(`${posix}: the route config is unreadable`);
-      continue;
+      problems.push(`${file}: the route config is unreadable`);
+      return;
     }
     const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '' && !l.startsWith('#'));
     const steps = lines.length === 1 ? lines[0].split('->').map((x) => x.trim()) : [];
     if (steps.length < 2 || steps.some((x) => x === '') || steps[steps.length - 1] !== 'main' || steps.slice(0, -1).includes('main')) {
-      problems.push(`${posix}: the route is not one line of steps ending at main`);
-      continue;
+      problems.push(`${file}: the route is not one line of steps ending at main`);
+      return;
     }
-    configs.push({ dir, file: posix, steps });
+    configs.push({ dir: folder, file, steps });
+  };
+  try {
+    if (!lstatSync(root).isDirectory()) throw new Error('not a directory');
+  } catch {
+    return { configs, problems: [`${root}: the main checkout is unreadable`] };
   }
+  walk('');
   return { configs, problems };
 }
 

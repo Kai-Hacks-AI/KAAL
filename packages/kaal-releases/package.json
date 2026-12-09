@@ -17,7 +17,11 @@
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-releases",
+      "source": "13-source/skills/kaal-releases"
+    }
   },
   "dependencies": {
     "@kaihacksai/kaal-shares": "file:vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz"
@@ -26,6 +30,7 @@
     "@kaihacksai/kaal-shares"
   ],
   "scripts": {
-    "test:releases": "node --test \"02-releases/**/*.test.ts\""
+    "test:releases": "node --test \"02-releases/**/*.test.ts\"",
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('13-source/skills/kaal-releases', 'dist/skills/kaal-releases', { recursive: true })\""
   }
 }

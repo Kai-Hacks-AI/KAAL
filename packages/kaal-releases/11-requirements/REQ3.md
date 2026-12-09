@@ -9,6 +9,10 @@ A folder declares the route its content ships on in `<folder>/.kaal/config/relea
 
 Every step a route names other than `any` and `main` is reserved exclusively for the paths whose route includes it, on the hop into it and the hop out of it: a delivery whose source or target matches a reserved step may carry only such paths, and an ungoverned path cannot use a reserved step. A nested config may add steps but keeps every step of its nearest ancestor config, in order; one that drops a step is a config problem (UNKNOWN), so a nested folder cannot bypass its ancestor. The evidence is in the result's `detail`: the reserved steps and, per path, its config, route and verdict (`fits`, `ungoverned`, `refused`).
 
+Configuration discovery fails closed: a symlink on a config location (`.kaal`, `.kaal/config` or `release.conf`) is never followed, whatever it points to, and answers UNKNOWN naming the location, so no config can be read from outside the authoritative main checkout; other symlinks are not followed either.
+
+The package delivers a Skill, `kaal-releases`, that tells an agent how to split a mixed delivery using `route`: read the refused paths, move each onto the branch step its route names, ship a rule change first under the old route, and run `route` on every resulting delivery.
+
 The command reads only the configs. It does not read the delivery's content or Git, enforce anything, ship, tag or publish, or import another KAAL capability; SHARES is the one allowed common dependency, for the contract only.
 
 **Verified by:** TC7.

@@ -6,7 +6,7 @@ verifies: [34c6fd5a-e37b-44d4-92f7-67210b03aec3]
 // Permanent requirement Case: the What through the public command only (REQ3). It stays when the architecture changes. Imports nothing outside node:*.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -77,4 +77,33 @@ test('TC7: a nested config may tighten its ancestor but never weaken it', () => 
 test('TC7: an unreadable config or no path is UNKNOWN, never a pass', () => {
   assertOutcome(route(main({ [conf]: 'any wire\n' }), 'wire/x', 'main', ['.github/a.yml']), 'UNKNOWN', 2);
   assertOutcome(route(main({}), 'wire/x', 'main', []), 'UNKNOWN', 2);
+});
+
+test('TC7: a config is never read through a symlink, so nothing outside the main checkout can declare a route (fail closed)', () => {
+  const outside = main({ 'release.conf': 'any -> main\n', '.kaal/config/release.conf': 'any -> main\n' });
+  const delivery = ['kaal/x', 'main', ['.github/a.yml']] as const;
+  const fileLink = main({});
+  mkdirSync(join(fileLink, '.github', '.kaal', 'config'), { recursive: true });
+  symlinkSync(join(outside, 'release.conf'), join(fileLink, '.github', '.kaal', 'config', 'release.conf'));
+  const viaFile = route(fileLink, ...delivery);
+  assertOutcome(viaFile, 'UNKNOWN', 2);
+  assert.match(JSON.stringify(viaFile.result), /\.github\/\.kaal\/config\/release\.conf/);
+  const dirLink = main({});
+  mkdirSync(join(dirLink, '.github'), { recursive: true });
+  symlinkSync(join(outside, '.kaal'), join(dirLink, '.github', '.kaal'));
+  assertOutcome(route(dirLink, ...delivery), 'UNKNOWN', 2);
+  const configLink = main({});
+  mkdirSync(join(configLink, '.github', '.kaal'), { recursive: true });
+  symlinkSync(join(outside, '.kaal', 'config'), join(configLink, '.github', '.kaal', 'config'));
+  assertOutcome(route(configLink, ...delivery), 'UNKNOWN', 2);
+});
+
+test('TC7: the package ships a Skill that tells how to split a mixed delivery with route', () => {
+  const skill = readFileSync(join(import.meta.dirname, '..', '13-source', 'skills', 'kaal-releases', 'SKILL.md'), 'utf8');
+  const fm = Object.fromEntries([...(/^---\r?\n([\s\S]*?)\r?\n---/.exec(skill)?.[1] ?? '').matchAll(/^([a-z-]+):\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
+  assert.equal(fm.name, 'kaal-releases');
+  assert.ok((fm.description ?? '').length > 0 && fm.description.length <= 1024);
+  assert.match(skill, /kaal-releases route/);
+  assert.match(skill, /mixed delivery/i);
+  assert.match(skill, /split/i);
 });
