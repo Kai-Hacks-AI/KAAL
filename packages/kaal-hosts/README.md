@@ -18,3 +18,260 @@ import { pathKind, readText, appendLineOnce } from '@kaihacksai/kaal-hosts';
 
 if (pathKind('.gitignore') === 'file' && !readText('.gitignore').includes('dist')) appendLineOnce('.gitignore', 'dist');
 ```
+
+## API reference
+
+The package ships TypeScript declarations (`dist/13-source/index.d.ts`, emitted from the source by the build). These are the declarations of every public export, grouped by module; a Case compares this text with the shipped declarations, so it cannot drift. A function that can fail by an observed fact returns `Done` (`outcome`, `diagnostics`, `detail`); an invalid invocation throws `HostsError` with a `code`.
+
+### Results
+
+```ts
+export type Diagnostic = {
+    code: string;
+    message: string;
+};
+export type Done = {
+    outcome: Outcome;
+    diagnostics: Diagnostic[];
+    detail?: unknown;
+};
+export type Outcome = 'PASS' | 'FAIL' | 'UNKNOWN';
+```
+
+### GitHub App declarations
+
+```ts
+export declare function checkGitHubApp(input: {
+    app: string;
+    declarations: string;
+}): Done;
+export declare function appIdentity(input: {
+    app: string;
+    declarations: string;
+}): Done;
+```
+
+### GitHub
+
+```ts
+export declare function createReleaseTag(input: CreateTagInput): Promise<Done>;
+export declare class Unreachable extends Error {
+    name: string;
+}
+export type CreateTagInput = {
+    app: string;
+    tag: string;
+    sha: string;
+    repo: string;
+    pattern: string;
+    declarations: string;
+    api?: string;
+    env?: Record<string, string | undefined>;
+};
+```
+
+### Self test
+
+```ts
+export declare function verifySelf(options?: {
+    abstraction?: string;
+}): Promise<Done>;
+export type Abstraction = (typeof abstractions)[number];
+export type SelfDetail = {
+    node: string;
+    cases: number;
+    pass: number;
+    fail: number;
+    skipped: number;
+    output: string;
+};
+```
+
+### Host facts
+
+```ts
+export declare function hostFacts(): Promise<Fact[]>;
+export declare function observeHost(): Promise<Done>;
+export type Fact = {
+    fact: string;
+    state: State;
+    evidence: string;
+    fifo: Part;
+    socket: Part;
+};
+export type Part = {
+    state: State;
+    evidence: string;
+};
+export type State = 'holds' | 'does-not-hold' | 'unknown';
+```
+
+### Command run
+
+```ts
+export declare function runCommand(input: {
+    commandLine: string;
+    cwd: string;
+}): Promise<Report>;
+export declare function parse(line: string): {
+    stages: string[][];
+} | {
+    problem: string;
+};
+export declare class InvalidInvocation extends Error {
+    name: string;
+}
+export type Report = {
+    started: boolean;
+    stages: Stage[];
+    stdout: string;
+    stderr: string;
+    firstFailingStage?: number;
+    notStartedStage?: number;
+    reason?: string;
+};
+export type Stage = {
+    command: string;
+    started: boolean;
+    exitCode?: number;
+    signal?: string;
+    stderr?: string;
+    reason?: string;
+};
+```
+
+### Files and paths
+
+```ts
+export declare class HostsError extends Error {
+    readonly code: string;
+    constructor(code: string, message: string);
+}
+export declare function appendLineOnce(path: string, line: string): boolean;
+export declare function ensureDirectory(path: string): void;
+export declare function packageResource(moduleUrl: string, relativePath: string): string;
+export declare function pathKind(path: string): PathKind;
+export declare function placeTree(source: string, target: string): void;
+export declare function readText(path: string): string;
+export declare function realPath(path: string): string;
+export declare function relativeLink(fromDirectory: string, toFile: string): string;
+export declare function resolveWorkspacePath(workspace: string, relativePath: string): string;
+export declare function sameTree(left: string, right: string): boolean;
+export declare function withLock<T>(path: string, action: () => T | Promise<T>): Promise<T>;
+export type PathKind = 'absent' | 'file' | 'directory' | 'symlink' | 'other';
+```
+
+### npmjs
+
+```ts
+export declare function fetchTarball(input: {
+    name: string;
+    version: string;
+    file: string;
+    registry?: string;
+    expectedIntegrity?: string;
+    timeoutMs?: number;
+}): Promise<Done>;
+export declare function npmPack(input: {
+    folder: string;
+    destination: string;
+    npm?: Npm;
+    env?: Record<string, string>;
+}): Promise<Done>;
+export declare function stagePublish(input: {
+    file: string;
+    tag: string;
+    registry?: string;
+    cwd?: string;
+    npm?: Npm;
+    env?: Record<string, string>;
+}): Promise<Done>;
+export declare function viewPackage(input: {
+    name: string;
+    registry?: string;
+    timeoutMs?: number;
+}): Promise<Done>;
+export type Npm = {
+    program: string;
+    args?: string[];
+};
+export type PackageView = {
+    name: string;
+    registry: string;
+    exists: boolean;
+    distTags: Record<string, string>;
+    time: Record<string, string>;
+    versions: VersionView[];
+    stagedVersions: null;
+};
+export type VersionView = {
+    version: string;
+    integrity: string | null;
+    shasum: string | null;
+    tarball: string | null;
+    time: string | null;
+    state: 'published';
+};
+```
+
+### Installed packages
+
+```ts
+export declare function installedPackagePath(workspace: string, packageName: string, relativePath: string): Done;
+```
+
+### Programs
+
+```ts
+export declare function npmEntry(): Done;
+export declare function runArgv(program: string, args?: readonly string[], options?: RunOptions): Done;
+export declare function runNode(script: string, args?: readonly string[], options?: RunOptions): Done;
+export type RunDetail = {
+    started: boolean;
+    status: number | null;
+    signal: string | null;
+    stdout: Buffer;
+    stderr: Buffer;
+};
+export type RunOptions = {
+    cwd?: string;
+    env?: Record<string, string | undefined>;
+    input?: Uint8Array | string;
+};
+```
+
+### Temporary folders, move, links and inspection
+
+```ts
+export declare function inspectPath(path: string): Done;
+export declare function makeLink(kind: LinkKind, target: string, path: string): Done;
+export declare function makeTempDir(prefix?: string): Done;
+export declare function moveEntry(from: string, to: string): Done;
+export declare function removeTree(path: string): Done;
+export declare function systemTempDir(): string;
+export type EntryKind = 'file' | 'folder' | 'link' | 'other' | 'absent';
+export type LinkKind = 'hard' | 'symbolic' | 'junction';
+export type PathInfo = {
+    kind: EntryKind;
+    size?: number;
+    mode?: number;
+    linkTarget?: string;
+    realPath: string | null;
+};
+```
+
+### Archives
+
+```ts
+export declare function extractArchive(file: string, folder: string): Done;
+export declare function listArchive(file: string): Done;
+export type ArchiveKind = 'file' | 'folder' | 'link' | 'other';
+export type ListedEntry = Omit<ArchiveEntry, 'data'>;
+export type Refusal = {
+    path: string;
+    reason: string;
+    code: string;
+};
+```
+
+
