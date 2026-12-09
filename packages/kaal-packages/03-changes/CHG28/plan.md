@@ -91,6 +91,10 @@ The functions are `viewPackage`, `fetchTarball` (rehash, written only when every
 
 What npmjs does not show publicly stays unobservable, and Confirm says so (UNKNOWN), never a guess: the staging queue is not public (a request for it answers 401), so `--expect staged` is always UNKNOWN, and the whole trusted-publisher configuration is not public either. Successful staging establishes only that npmjs accepted the OIDC identity of that operation; Confirm claims no more than the registry shows.
 
+## A Case this Change adjusts
+
+Bundling HOSTS into PACKAGES (BLK2) puts HOSTS' own built files in the PACKAGES tarball, under `skills/kaal-packages/node_modules/@kaihacksai/kaal-hosts/dist/13-source/`. TC58 (CHG25, GAP2) asserts that no entry of the tarball contains `/13-source/`, which was meant to say that the source folder of PACKAGES itself is not distributed. A bundled dependency may use any folder name, so with HOSTS bundled that assertion fails for a reason that is not a defect. TC58 keeps its intent and narrows the entries it inspects to the package's own paths: entries under a bundled dependency (`node_modules/`) are left out of the source-folder assertion, while the assertion that no TypeScript implementation source is distributed still covers every entry. SHARES, bundled the same way, carries no such folder name, which is why this did not show before.
+
 ## Not in this Change
 
 `bind` as a shared internal helper, the promotion of the CHG8 and CHG10 Cases into requirement Cases, and removing the local-folder and observation modes of Ship and Confirm stay with the rest of step 6 (their evidence is still needed). `verify self` and Case labels are step 5. HOSTS work for files and commands is step 7. No publication, WIRE, permission or ruleset change; PACKAGES stays private.
