@@ -1,0 +1,57 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "help-through-shares",
+  "rows": [
+    "REQ7",
+    "REQ16"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "demo command uses isHelpRequest and helpText and selfCheck/selfCheckHelp from library",
+      "ok": true,
+      "detail": {
+        "demoFile": "demo-capability.mjs"
+      }
+    },
+    {
+      "name": "help, --help, -h each exit 0 with plain-text stdout and empty stderr",
+      "ok": true,
+      "detail": {
+        "helpRuns": [
+          {
+            "arg": "help",
+            "status": 0,
+            "stdoutNonEmpty": true,
+            "notJson": true,
+            "stderrEmpty": true,
+            "hasSelfCheck": true
+          },
+          {
+            "arg": "--help",
+            "status": 0,
+            "stdoutNonEmpty": true,
+            "notJson": true,
+            "stderrEmpty": true,
+            "hasSelfCheck": true
+          },
+          {
+            "arg": "-h",
+            "status": 0,
+            "stdoutNonEmpty": true,
+            "notJson": true,
+            "stderrEmpty": true,
+            "hasSelfCheck": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "help output includes canonical self-check section",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

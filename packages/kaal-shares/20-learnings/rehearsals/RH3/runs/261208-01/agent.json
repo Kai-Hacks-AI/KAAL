@@ -1,0 +1,31 @@
+{
+  "evaluator": {
+    "github": "ChBrain",
+    "agent": "Antigravity remote agent"
+  },
+  "model": "antigravity-inherited",
+  "runtime": "Antigravity remote agent (subagent type rh3-cell-agent via invoke_subagent)",
+  "settings": {
+    "subagent_model": "inherit",
+    "enable_write_tools": true,
+    "enable_mcp_tools": false,
+    "enable_subagent_tools": false,
+    "node": "v24.23.0",
+    "npm": "11.21.3"
+  },
+  "tools": [
+    "view_file",
+    "write_to_file",
+    "replace_file_content",
+    "run_command"
+  ],
+  "sessions": "16 fresh isolated subagent sessions (one per Arm A/B cell; 8 Arm A, 8 Arm B)",
+  "scrubbed": false,
+  "scrubbed_note": "Subagent harness itself is Antigravity (not launched via an external scrubbed-env wrapper); every shell command inside every subagent and every independent re-run verification ran with env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"<cell-empty-home>\" LANG=C.UTF-8 TERM=dumb inside its isolated consumer directory.",
+  "limitations": [
+    "VM default Node was v22.23.5 (npm 12.2.2), which fails kaal-packages pick due to npm 12 pack --json object output and package engines >=24; Node v24.23.0 (npm 11.21.3) was installed via /opt/nvm for Pick, Pack, Arm P, and all Arm A/B cells.",
+    "Antigravity subagent harness is not OS-sandboxed per cell; isolation was enforced by dedicated per-cell consumer directories, dedicated empty HOME directories, scrubbed env -i shell invocations, and explicit workspace-confinement rules.",
+    "Exact underlying model identifier is not exposed inside the Antigravity runtime beyond inherited session configuration (recorded as antigravity-inherited).",
+    "N=1 per cell; 10 of 20 target rows have no agent task in the frozen RH3 definition and remain UNKNOWN in Arms A and B."
+  ]
+}
