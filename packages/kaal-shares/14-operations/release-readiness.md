@@ -72,9 +72,12 @@ The Owner declares the npm account that published rc.0: `npmUser` = `kaihacksai`
   "tarballSha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
   "destination": "npmjs",
   "distTag": "next",
-  "npmUser": "kaihacksai"
+  "npmUser": "kaihacksai",
+  "firstPublication": true
 }
 ```
+
+The Owner also declares `firstPublication: true` (Kai's own choice on the decision card "Declare firstPublication true in the SHARES rc.0 authorization for Confirm?", option "Yes, declare it", 2026-12-09T22:45:17Z). It is his declaration, not an observation; the registry also holds `0.0.0-stage`, created 78 seconds before rc.0, which this record does not explain. Chronology and the unwaived defect are unchanged.
 
 The registry's own record of the publishing user is for Confirm to read; this declaration is what Confirm compares it with.
 
