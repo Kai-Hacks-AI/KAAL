@@ -1,6 +1,6 @@
 # @kaihacksai/kaal-hosts
 
-KAAL HOSTS abstracts the operating system, Git, GitHub and npmjs. It is a library with one command, `kaal-hosts verify self`, which runs the Cases the package ships against the installed copy. The installed self test covers operating-system compatibility (TC14 commands, TC17 host facts, TC42 files and paths) the GitHub logic against a local fake (TC2, TC3, TC6, TC7, TC8) and the npmjs logic against a local fake registry and a fake npm (TC80). `kaal-hosts verify self --abstraction os|github|npmjs` runs only the shipped Cases that carry that label (REQ12); the Cases that touch neither run only without it. It does not verify a real GitHub and it does not verify the repository (requirements, changes, release blocks). A pass says HOSTS works on this machine and its GitHub logic holds up to the local wire, nothing more (exit 0 pass, 1 fail, 2 UNKNOWN, 3 wrong invocation; `kaal-hosts help`). It has no dependency on another KAAL package.
+KAAL HOSTS abstracts the operating system, Git, GitHub and npmjs. It is a library with one command, `kaal-hosts verify self`, which runs the Cases the package ships against the installed copy. The installed self test covers operating-system compatibility (TC14 commands, TC17 host facts, TC42 files and paths) the GitHub logic against a local fake (TC2, TC3, TC6, TC7, TC8) and the npmjs logic against a local fake registry and a fake npm (TC80, TC89). `kaal-hosts verify self --abstraction os|github|npmjs` runs only the shipped Cases that carry that label (REQ12); the Cases that touch neither run only without it. It does not verify a real GitHub and it does not verify the repository (requirements, changes, release blocks). A pass says HOSTS works on this machine and its GitHub logic holds up to the local wire, nothing more (exit 0 pass, 1 fail, 2 UNKNOWN, 3 wrong invocation; `kaal-hosts help`). It has no dependency on another KAAL package.
 
 Every function behaves the same on Linux, Windows and macOS. What differs between hosts is decided here and never by the caller.
 
@@ -196,6 +196,12 @@ export type Npm = {
     program: string;
     args?: string[];
 };
+export type Attestations = {
+    url: string | null;
+    provenance: {
+        predicateType: string | null;
+    } | null;
+};
 export type PackageView = {
     name: string;
     registry: string;
@@ -205,6 +211,22 @@ export type PackageView = {
     versions: VersionView[];
     stagedVersions: null;
 };
+export type StageResult = {
+    npmVersion: string;
+    file: string;
+    tag: string;
+    name: string;
+    version: string;
+    fileIntegrity: string;
+    stageId: string | null;
+    exitCode: number | null;
+    stdout: string;
+    stderr: string;
+};
+export type TrustedPublisher = {
+    id: string | null;
+    oidcConfigId: string | null;
+};
 export type VersionView = {
     version: string;
     integrity: string | null;
@@ -212,6 +234,11 @@ export type VersionView = {
     tarball: string | null;
     time: string | null;
     state: 'published';
+    stub: boolean | null;
+    npmUser: string | null;
+    trustedPublisher: TrustedPublisher | null;
+    approver: unknown;
+    attestations: Attestations | null;
 };
 ```
 

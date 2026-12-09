@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { readArchiveFile } from './archive.ts';
 import { HostsError } from './files.ts';
 import type { Done, Outcome } from './result.ts';
 
@@ -26,8 +27,19 @@ const checkName = (name: unknown): string => {
   return name;
 };
 
-export type VersionView = { version: string; integrity: string | null; shasum: string | null; tarball: string | null; time: string | null; state: 'published' };
+// What the package document states about one version. A field the document does not state is `null` (not stated): never `false`, never an inferred "not configured".
+// The attestations a version states in its `dist`: the address of the attestation bundle and the predicate type of its provenance, as stated.
+export type Attestations = { url: string | null; provenance: { predicateType: string | null } | null };
+export type TrustedPublisher = { id: string | null; oidcConfigId: string | null };
+export type VersionView = {
+  version: string; integrity: string | null; shasum: string | null; tarball: string | null; time: string | null; state: 'published';
+  stub: boolean | null; npmUser: string | null; trustedPublisher: TrustedPublisher | null; approver: unknown; attestations: Attestations | null;
+};
 export type PackageView = { name: string; registry: string; exists: boolean; distTags: Record<string, string>; time: Record<string, string>; versions: VersionView[]; stagedVersions: null };
+
+const str = (x: unknown): string | null => (typeof x === 'string' ? x : null);
+const statedAttestations = (x: any): Attestations | null => (typeof x === 'object' && x !== null ? { url: str(x.url), provenance: typeof x.provenance === 'object' && x.provenance !== null ? { predicateType: str(x.provenance.predicateType) } : null } : null);
+const stated = (x: any): TrustedPublisher | null => (typeof x === 'object' && x !== null ? { id: str(x.id), oidcConfigId: str(x.oidcConfigId) } : null);
 
 async function get(url: URL, timeoutMs: number): Promise<{ status: number; body: Uint8Array } | { problem: string }> {
   try {
@@ -57,6 +69,11 @@ export async function viewPackage(input: { name: string; registry?: string; time
     tarball: typeof v?.dist?.tarball === 'string' ? v.dist.tarball : null,
     time: typeof time[version] === 'string' ? time[version]! : null,
     state: 'published',
+    stub: typeof v?.stub === 'boolean' ? v.stub : null,
+    npmUser: typeof v?._npmUser?.name === 'string' ? v._npmUser.name : null,
+    trustedPublisher: stated(v?._npmUser?.trustedPublisher),
+    approver: v?._npmUser?.approver ?? null,
+    attestations: statedAttestations(v?.dist?.attestations),
   }));
   const detail: PackageView = { name, registry: base.origin, exists: true, distTags: typeof doc['dist-tags'] === 'object' && doc['dist-tags'] !== null ? doc['dist-tags'] : {}, time, versions, stagedVersions: null };
   return { outcome: 'PASS', diagnostics: [], detail };
@@ -160,10 +177,19 @@ const atLeast = (version: string, floor: number[]): boolean => {
 };
 
 // stagePublish: stage exactly the given file under the dist-tag the caller names. There is no default tag and no direct publish.
+// The result is structured on success and on refusal: the stage id npm printed (null when none), the package name and version from the tarball's own package.json, the tag, the sha512 HOSTS computed from the file, the npm version, the exit code and the raw output.
+const STAGE_ID = /staged with id ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+export type StageResult = { npmVersion: string; file: string; tag: string; name: string; version: string; fileIntegrity: string; stageId: string | null; exitCode: number | null; stdout: string; stderr: string };
 export async function stagePublish(input: { file: string; tag: string; registry?: string; cwd?: string; npm?: Npm; env?: Record<string, string> }): Promise<Done> {
   if (typeof input.tag !== 'string' || input.tag.trim() === '' || /\s/.test(input.tag)) throw new HostsError('TAG_REQUIRED', 'a dist-tag is required, and HOSTS has no default');
   if (typeof input.file !== 'string' || !existsSync(input.file) || !statSync(input.file).isFile()) throw new HostsError('USAGE', `${String(input.file)} is not a file`);
   const registry = input.registry === undefined ? undefined : registryOf(input.registry).href.replace(/\/$/, '');
+  // The name and version are the tarball's own, read before npm runs: a file HOSTS cannot read as a package is not staged.
+  const manifest = readArchiveFile(input.file, 'package/package.json');
+  let name: unknown; let version: unknown;
+  try { ({ name, version } = JSON.parse(manifest?.toString('utf8') ?? '')); } catch { /* reported below */ }
+  if (typeof name !== 'string' || typeof version !== 'string') return result('UNKNOWN', 'tarball-unreadable', `${input.file} is not a package tarball HOSTS can read (no package/package.json with a name and a version); nothing was staged`);
+  const fileIntegrity = sha512(readFileSync(input.file));
   const launch = locateNpm(input.npm);
   if (!launch) return notFound();
   const cwd = input.cwd ?? dirname(input.file);
@@ -175,7 +201,9 @@ export async function stagePublish(input: { file: string; tag: string; registry?
   const args = ['stage', 'publish', input.file, '--tag', input.tag, ...(registry ? ['--registry', registry] : [])];
   const ran = await runProgram(launch, args, { cwd, env: input.env });
   if (!ran.started) return result('UNKNOWN', 'npm-not-started', ran.reason ?? 'npm did not start');
-  const detail = { npmVersion, file: input.file, tag: input.tag, exitCode: ran.exitCode ?? null, stdout: ran.stdout, stderr: ran.stderr };
+  const stageId = STAGE_ID.exec(`${ran.stdout}\n${ran.stderr}`)?.[1] ?? null;
+  const detail: StageResult = { npmVersion, file: input.file, tag: input.tag, name, version, fileIntegrity, stageId: ran.exitCode === 0 ? stageId : null, exitCode: ran.exitCode ?? null, stdout: ran.stdout, stderr: ran.stderr };
   if (ran.exitCode !== 0) return { outcome: 'FAIL', diagnostics: [{ code: 'npm-refused', message: `npm stage publish exited ${ran.exitCode}` }], detail };
+  if (stageId === null) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'stage-id-unrecognised', message: 'npm exited 0 but printed no stage id HOSTS can read; the raw output is kept' }], detail };
   return { outcome: 'PASS', diagnostics: [], detail };
 }
