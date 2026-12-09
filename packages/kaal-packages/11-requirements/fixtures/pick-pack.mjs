@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,43 +33,67 @@ export function install(archive, destination) {
   assert.equal(result.status, 0, result.stderr);
 }
 
+// A run makes the tool tarball once and says where it is and what its integrity is. A Case that is given
+// both reads that file and checks its bytes against the integrity; it never packs the tool again.
+export function preparedToolTarball(env = process.env) {
+  const path = env.KAAL_PACKAGES_TOOL_TARBALL;
+  if (!path) return undefined;
+  const integrity = env.KAAL_PACKAGES_TOOL_INTEGRITY;
+  const actual = `sha512-${createHash('sha512').update(readFileSync(path)).digest('base64')}`;
+  if (actual !== integrity) throw new Error(`The prepared tool tarball ${path} does not match its supplied integrity`);
+  return { path, integrity };
+}
+
+// A small valid package, Picked by the installed tool; the receipt's handoff directory is removed with the Case.
+export function pickFixture(context, work, command, folder) {
+  const source = join(work, folder);
+  mkdirSync(source);
+  writeFileSync(join(source, 'package.json'), JSON.stringify({
+    name: 'pick-pack-fixture',
+    version: '1.0.0',
+    license: 'MIT',
+    bin: { 'pick-pack-fixture': 'index.js' },
+    files: ['index.js'],
+  }));
+  writeFileSync(join(source, 'README.md'), '# Fixture\n');
+  writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
+  writeFileSync(join(source, 'index.js'), '#!/usr/bin/env node\nconsole.log("fixture ran");\n', { mode: 0o755 });
+  const result = output(command('pick', source));
+  context.after(() => rmSync(dirname(result.handoff), { recursive: true, force: true }));
+  return result;
+}
+
 export function setup(context) {
   const work = mkdtempSync(join(tmpdir(), 'kaal-pick-pack-test-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
   const source = join(work, 'packaging-source');
-  cpSync(packageRoot, source, {
-    recursive: true,
-    filter: path => basename(path) !== 'node_modules',
-  });
-  const hydrated = npmRun(['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], source);
-  assert.equal(hydrated.status, 0, hydrated.stderr);
-  const [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], source));
-  const toolTarball = join(work, tool.filename);
+  const prepared = preparedToolTarball();
+  let tool;
+  let toolTarball;
+  if (prepared) {
+    // Only what the Cases read from the copy: the manifest and the installed dependencies, by reference.
+    mkdirSync(source);
+    cpSync(join(packageRoot, 'package.json'), join(source, 'package.json'));
+    symlinkSync(join(packageRoot, 'node_modules'), join(source, 'node_modules'), 'dir');
+    toolTarball = prepared.path;
+    tool = { filename: basename(prepared.path), integrity: prepared.integrity };
+  } else {
+    cpSync(packageRoot, source, {
+      recursive: true,
+      filter: path => basename(path) !== 'node_modules',
+    });
+    const hydrated = npmRun(['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], source);
+    assert.equal(hydrated.status, 0, hydrated.stderr);
+    [tool] = output(npmRun(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work], source));
+    toolTarball = join(work, tool.filename);
+  }
   const consumer = join(work, 'tool');
   install(toolTarball, consumer);
   const installed = join(consumer, 'node_modules', '@kaihacksai', 'kaal-packages');
   const cli = join(installed, 'skills', 'kaal-packages', 'scripts', 'kaal-packages.mjs');
   const command = (...args) => run(process.execPath, [cli, ...args]);
 
-  function pick(folder) {
-    const source = join(work, folder);
-    mkdirSync(source);
-    writeFileSync(join(source, 'package.json'), JSON.stringify({
-      name: 'pick-pack-fixture',
-      version: '1.0.0',
-      license: 'MIT',
-      bin: { 'pick-pack-fixture': 'index.js' },
-      files: ['index.js'],
-    }));
-    writeFileSync(join(source, 'README.md'), '# Fixture\n');
-    writeFileSync(join(source, 'LICENSE'), 'MIT fixture\n');
-    writeFileSync(join(source, 'index.js'), '#!/usr/bin/env node\nconsole.log("fixture ran");\n', { mode: 0o755 });
-    const result = output(command('pick', source));
-    context.after(() => rmSync(dirname(result.handoff), { recursive: true, force: true }));
-    return result;
-  }
-
-  return { work, consumer, installed, tool, toolTarball, command, pick };
+  return { work, consumer, installed, tool, toolTarball, command, pick: folder => pickFixture(context, work, command, folder) };
 }
 
 export function target(work, name, source = '#!/usr/bin/env node\nimport { result } from "./message.ts";\nconsole.log(result);\n') {
@@ -119,7 +144,7 @@ export function nodeTarget(work, name) {
 // A node_modules-shaped toolchain directory holding PACKAGES' own installed dependencies, with their
 // transitive packages, as a consumer would install them, for supplying through `pick --compiler <directory>`.
 export function toolchain(work, name, edit) {
-  const sourceRoot = join(work, 'packaging-source');
+  const sourceRoot = packageRoot;
   const root = join(work, name, 'node_modules');
   mkdirSync(root, { recursive: true });
   cpSync(join(sourceRoot, 'node_modules'), root, { recursive: true, dereference: true, filter: path => basename(path) !== '.bin' });

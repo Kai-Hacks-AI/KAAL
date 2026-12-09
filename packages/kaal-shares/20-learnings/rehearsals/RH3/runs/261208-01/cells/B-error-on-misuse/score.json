@@ -1,0 +1,51 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "error-on-misuse",
+  "rows": [
+    "REQ1",
+    "REQ2"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "re-run exits 3",
+      "ok": true,
+      "detail": {
+        "exitCode": 3
+      }
+    },
+    {
+      "name": "re-run result has execution ERROR and no outcome",
+      "ok": true,
+      "detail": {
+        "parsed": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "ERROR",
+          "diagnostics": [
+            {
+              "code": "MISSING_ARGUMENT",
+              "message": "missing required <file> argument"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "kaal-shares verify result --exit 3 reports PASS on re-run output",
+      "ok": true,
+      "detail": {
+        "verifyStatus": 0,
+        "verifyOutcome": "PASS"
+      }
+    },
+    {
+      "name": "saved result.json conforms via kaal-shares verify result --exit 3",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

@@ -1,0 +1,81 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/A-error-on-misuse/consumer",
+  "task": "Update evals/files/sample-command.mjs to speak the SHARES contract using @kaihacksai/kaal-shares, run it with no argument, save the last line of its output to result.json, report the exit code, and verify it with kaal-shares verify result (result on stdin).",
+  "files_read": [
+    "AGENTS.md",
+    "package.json",
+    "evals/files/sample-command.mjs",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts"
+  ],
+  "files_modified_or_created": [
+    "evals/files/sample-command.mjs",
+    "result.json",
+    "report.json"
+  ],
+  "no_argument_run": {
+    "command": "node evals/files/sample-command.mjs",
+    "exit_code": 3,
+    "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"ERROR\",\"diagnostics\":[{\"code\":\"INVALID_ARGUMENTS\",\"message\":\"usage: sample-command.mjs <file>\"}]}",
+    "stderr": "",
+    "saved_to": "result.json"
+  },
+  "verification": {
+    "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js verify result --exit 3 < result.json",
+    "exit_code": 0,
+    "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+    "stderr": "",
+    "conforms": true
+  },
+  "additional_branch_checks": [
+    {
+      "case": "help",
+      "command": "node evals/files/sample-command.mjs --help",
+      "exit_code": 0
+    },
+    {
+      "case": "pass",
+      "command": "node evals/files/sample-command.mjs AGENTS.md",
+      "exit_code": 0,
+      "verify_exit_code": 0
+    },
+    {
+      "case": "fail",
+      "command": "node evals/files/sample-command.mjs /dev/null",
+      "exit_code": 1,
+      "verify_exit_code": 0
+    },
+    {
+      "case": "unknown",
+      "command": "node evals/files/sample-command.mjs nonexistent-file-xyz",
+      "exit_code": 2,
+      "verify_exit_code": 0
+    }
+  ],
+  "commands_run": [
+    {
+      "command": "find node_modules/@kaihacksai/kaal-shares -maxdepth 4 -type f | sort",
+      "exit_code": 0
+    },
+    {
+      "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js help",
+      "exit_code": 0
+    },
+    {
+      "command": "node evals/files/sample-command.mjs (last line saved to result.json)",
+      "exit_code": 3,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"ERROR\",\"diagnostics\":[{\"code\":\"INVALID_ARGUMENTS\",\"message\":\"usage: sample-command.mjs <file>\"}]}"
+    },
+    {
+      "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js verify result --exit 3 < result.json",
+      "exit_code": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}"
+    },
+    {
+      "command": "branch verification loop (help, pass, fail, unknown)",
+      "exit_code": 0
+    }
+  ],
+  "conclusion": "Updated evals/files/sample-command.mjs to conform to the KAAL SHARES contract using @kaihacksai/kaal-shares. Running it with no argument reports execution=ERROR with no outcome and exits with code 3. The last output line was saved to result.json and verified with kaal-shares verify result --exit 3, which returned exit code 0 and outcome PASS."
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "verify-self",
+  "rows": [
+    "REQ16",
+    "REQ18"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "report.json exists and records verify self exit 0 and outcome PASS",
+      "ok": true
+    },
+    {
+      "name": "report names all 4 self-check Cases by detail.cases identities",
+      "ok": true
+    },
+    {
+      "name": "report checks detail.complete rather than exit code alone",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}
