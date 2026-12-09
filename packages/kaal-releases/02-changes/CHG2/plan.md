@@ -81,6 +81,22 @@ Under the needs rule the owners place these; this PLAN writes nothing into their
 
 Package layout (`02-releases` nested by SemVer, intent, requirements, this Change with gaps); frontmatter `id` + `guid` and the Change to Release pointer by guid; Cases verify own-package targets only and sit beside their gap; the SHARES result contract; the Cases are observed by Engineering's existing `KAAL tests` check, no new workflow. The DO adds REQ2 and REQ3 and the intent sentence for the lifecycle.
 
+## Workflow need on Engineering: "KAAL releases"
+
+Each package has its own workflow named after it. The minimal one follows GUIDES (one job), not HOSTS (nine), because RELEASES has one command, one dependency (SHARES, vendored) and no OS matrix. Engineering owns it and the WIRE needs the Owner's own go; this PLAN states the need and writes no workflow.
+
+| | KAAL hosts | KAAL guides | KAAL releases (proposed) |
+|---|---|---|---|
+| Workflow name | `KAAL hosts` | `KAAL guides` | `KAAL releases` |
+| Triggers | pull request, merge queue | pull request | pull request, merge queue (as HOSTS: the queue runs it too) |
+| Select step | job `identify hosts change` | first step of the job, steps skip if untouched | first step of the job: does the diff touch `kaal-releases` (the shared `affected-packages.mjs`); if not, the later steps skip and the check still reports |
+| Jobs / checks | identify, prepare, verify, planned changes, planned releases, 3 OS, GitHub (fake) | `verify kaal-guides` | **`verify kaal-releases`** (one check) |
+| Steps | Pick and Pack once, then verify on source | install, Pick/Pack SHARES, observe, run Cases, upload report | install locked deps, build with the declared `kaalBuild`, run `kaal-tests verify packages/kaal-releases` (requirement Cases and the open Change's Cases), upload the observer report |
+
+- The check name on a PR is `KAAL releases / verify kaal-releases`. Engineering lists it in `engineering/.kaal/ci/dedicated-verification.json` so the generic `KAAL tests` gate names it and does not judge it twice.
+- The planned RED Cases of this Change (TC3, TC4) are declared as debt in this PLAN; how the check reports them follows the debt engine and is not changed here.
+- Later, when shipped and confirmed arrive, a release step can join the manual `KAAL publishing` workflow (dispatch only); not part of this Change.
+
 ## Not here
 
 The Skill, scope negotiation, packaging, any promotion, WIRE, tag, publication or registry action (each needs Kai's go). No DO until this PLAN is on main.
