@@ -25,6 +25,8 @@ case "$cmd" in
       picked=$(node "$tool" pick "$pkg") || { echo "Pick of the PACKAGES tool failed" >&2; exit 3; }
       src=$(printf '%s' "$picked" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).dist') || exit 3
       [ -d "$src" ] || { echo "UNKNOWN: Pick result names no dist folder" >&2; exit 2; }
+      # Pack runs the built command of this dist (PACKAGES 14-operations/run-from-checkout.md), so its place is kept for the run.
+      printf '%s\n' "$src" > "$out/dist"
     else
       src="$pkg"
     fi
@@ -36,6 +38,12 @@ case "$cmd" in
   pack)
     tarball=$("$0" tool-tarball | cut -d' ' -f1) || exit $?
     handoff="${1:?pack needs a handoff}"; shift
+    if [ "$layout" = ts ]; then
+      # Pack checks the tool tarball against the running installation, so in the TypeScript layout it runs the built command of the tarball's dist, not the source.
+      built="$(cat "$out/dist" 2>/dev/null)/skills/kaal-packages/scripts/kaal-packages.js"
+      [ -f "$built" ] || { echo "UNKNOWN: the Pick output of PACKAGES holds no built command ($built)" >&2; exit 2; }
+      exec node "$built" pack "$handoff" --tool-tarball "$tarball" "$@"
+    fi
     exec node "$tool" pack "$handoff" --tool-tarball "$tarball" "$@" ;;
   "") echo "usage: packages-tool.sh which|tool-tarball|pick|pack|ship|confirm|bind ..." >&2; exit 2 ;;
   *) exec node "$tool" "$cmd" "$@" ;;
