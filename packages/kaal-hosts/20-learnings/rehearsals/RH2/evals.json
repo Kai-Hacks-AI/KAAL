@@ -1,7 +1,7 @@
 {
   "id": "RH2",
   "name": "hosts-rc1-release-artifact-independent-eval",
-  "question": "Does a fresh agent use the exact HOSTS 0.0.1-rc.1 release artifact correctly in an empty consumer, with and without guidance, on HOSTS' own targets, including what rc.1 adds (REQ14 to REQ19)?",
+  "question": "Does a fresh agent use the exact HOSTS 0.0.1-rc.1 release artifact correctly in an empty consumer, with and without guidance, on HOSTS' own targets, including what rc.1 adds (REQ16 to REQ18; REQ14, REQ15 and REQ19 are UNKNOWN, see notScored)?",
   "standard": "https://agentskills.io/skill-creation/evaluating-skills",
   "vendorNeutral": "The definition names no vendor, runtime or model. The evaluator records what it actually used, as facts, in agent.json.",
   "artifact": {
