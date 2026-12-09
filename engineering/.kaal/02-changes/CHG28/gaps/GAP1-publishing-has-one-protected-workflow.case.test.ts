@@ -30,7 +30,7 @@ test('GAP1: only the staging job can write an identity token, and no GitHub envi
 
 test('GAP1: stage mode runs Pick, Pack, Ship, then npm stage publish with provenance; it never publishes directly', () => {
   const at = (s: string) => { const i = job.indexOf(s); assert.ok(i >= 0, `${s} is in the job`); return i; };
-  const order = [at('kaal-packages.mjs pick'), at('kaal-packages.mjs pack'), at('kaal-packages.mjs ship'), at('npm stage publish')];
+  const order = [at('packages-tool.sh pick'), at('packages-tool.sh pack'), at('packages-tool.sh ship'), at('npm stage publish')];
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'pick, pack, ship, stage');
   assert.match(job, /npm stage publish "\$TARBALL" --provenance --tag "\$DIST_TAG"/, 'the verified tarball, with provenance and an explicit dist-tag');
   assert.doesNotMatch(y, /npm publish|npm dist-tag|--tag latest|stage approve/, 'no direct publish, no dist-tag change, no approval by the workflow');
