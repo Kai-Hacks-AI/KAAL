@@ -1,5 +1,5 @@
 // Drives the public `kaal-guides` command for requirement and change Cases. Permanent evidence: it stays when a Change closes.
-// Conformance is judged by SHARES (`kaal-shares check`), never re-implemented here.
+// Conformance is judged by SHARES (`kaal-shares verify result`), never re-implemented here.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, accessSync, constants } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -40,22 +40,13 @@ export function checker(): string | undefined {
   return undefined;
 }
 
-// Asks SHARES whether a command run conforms: its last stdout line against the exit code it returned.
-// Expand-and-contract (CHG10): ask `verify result --exit <code>` with that line on standard input first; a verdict (an
-// outcome) from it is final, even a FAIL. Only when it gives none (an unknown command is an ERROR execution) is the older
-// `check <file> --exit <code>` asked. CHG6 removes the fallback once SHARES no longer has `check`.
+// Asks SHARES whether a command run conforms: its last stdout line against the exit code it returned, through `verify result --exit <code>` on standard input.
+// (CHG10 asked `check <file>` as a fallback while a SHARES without `verify result` was still possible; CHG6 removed it.)
 export function conformance(r: { stdout: string; status: number | null }): { status: number | null; result: Result | undefined } | undefined {
   const bin = checker();
   if (!bin) return undefined;
-  const exit = String(r.status);
   const line = r.stdout.trimEnd().split('\n').at(-1) ?? '';
-  const verify = spawnSync(bin, ['verify', 'result', '--exit', exit], { encoding: 'utf8', input: line });
-  const verdict = lastResult(verify.stdout);
-  if (verdict?.outcome) return { status: verify.status, result: verdict };
-  const dir = mkdtempSync(join(tmpdir(), 'guides-result-'));
-  const file = join(dir, 'result.json');
-  writeFileSync(file, r.stdout);
-  const check = spawnSync(bin, ['check', file, '--exit', exit], { encoding: 'utf8' });
-  return { status: check.status, result: lastResult(check.stdout) };
+  const verify = spawnSync(bin, ['verify', 'result', '--exit', String(r.status)], { encoding: 'utf8', input: line });
+  return { status: verify.status, result: lastResult(verify.stdout) };
 }
 

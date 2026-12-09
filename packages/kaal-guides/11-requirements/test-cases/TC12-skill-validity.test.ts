@@ -28,7 +28,7 @@ test('REQ4: valid Skills pass, whatever optional folders they have', (context) =
     assert.equal(result?.execution, 'COMPLETED', dir);
     assert.equal(result?.outcome, 'PASS', dir + ' ' + JSON.stringify(result?.diagnostics));
     const c = conformance(r);
-    if (!c) return context.todo('UNKNOWN: kaal-shares check is not available');
+    if (!c) return context.todo('UNKNOWN: kaal-shares verify result is not available');
     assert.equal(c.result?.outcome, 'PASS');
   }
 });

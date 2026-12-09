@@ -47,12 +47,6 @@ test('GAP1: the helper uses a SHARES that knows only `verify result`', () => {
   assert.equal(c?.result?.detail?.asked, 'verify result');
 });
 
-test('GAP1: the helper still uses a SHARES that knows only `check`', () => {
-  const c = asking(stub('check'), ran);
-  assert.equal(c?.result?.outcome, 'PASS');
-  assert.equal(c?.result?.detail?.asked, 'check');
-});
-
 test('GAP1: a SHARES that knows neither gives no verdict, never PASS', () => {
   const c = asking(stub('something else'), ran);
   assert.notEqual(c?.result?.outcome, 'PASS');
