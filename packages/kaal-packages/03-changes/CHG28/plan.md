@@ -30,6 +30,15 @@ Nothing on main defines a durable delivery record, and none is invented as a new
 - The **folder** is the release's own, `02-releases/<major>/<minor>/<patch>/[<prerelease>/]`, as RELEASES CHG2 decided (Owner, 12-09): one folder per SemVer part, a prerelease as a subfolder (`0.0.1-rc.0` is `02-releases/0/0/1/rc.0/`), a stable release's files in the patch folder. It supersedes the `14-operations/releases/<version>/` of the first draft and of Engineering's CHG30 BLK1. RELEASES owns the convention and `release.md`; PACKAGES states only the three evidence files that sit in that folder beside it: `authorization.json` (committed before staging), `receipt.json` (the Ship receipt) and `confirm.json` (Confirm's result), the receipt is preserved as soon as staging has answered, and `confirm.json` is kept whatever Confirm's outcome. Ship writes the receipt where the caller says (`--receipt`) and never chooses the folder; Engineering's workflow places the files and raises the pull request.
 - **Version and dist-tag are inputs.** PACKAGES decides neither, and applies no release rule.
 
+## Which receipt Confirm consumes
+
+Confirm of a registry takes one of two receipts, and says in its result which (`detail.receiptKind`, `pack` or `ship`):
+
+- **The Ship receipt** (`receipt.json`, written by Ship). This is what the staged-release lifecycle consumes. It binds the authorization (by digest), the staging (npm's answer, with its stage id) and the artifact (the integrity Ship computed itself, equal to the packed one). Confirm judges that all three agree with each other and with what the registry holds.
+- **The Pack receipt** (`pack.json`). It describes the artifact only: nothing in it shows that Ship acted, or under which authorization. Confirm compares the artifact with the registry as before and says it did so without Ship evidence. It is for the cases where no Ship exists (a first publication made by hand, whose evidence is the bind check and the Owner's own record).
+
+The staged-release lifecycle cannot pass on a Pack receipt alone: given `--authorization` (the lifecycle always has one), Confirm refuses a Pack receipt as UNKNOWN, because the Ship evidence that the authorization and the staging are bound to the artifact is missing. A Ship receipt that records npm's refusal (`npm.outcome` is not PASS) is FAIL when the registry nevertheless holds the version, and its `shipIntegrity` differing from its `tarballIntegrity` is FAIL. The observation and local modes are unchanged, and a Ship receipt may also be given to them as the receipt of the artifact.
+
 ## What Confirm establishes of the published version
 
 Presence of `trustedPublisher` or `approver` on a version is not evidence by itself. Confirm of a published version (`--expect published`, the only expectation that can be observed) compares, wherever the registry shows them, the artifact and the identities with the authorization:
