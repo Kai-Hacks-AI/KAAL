@@ -38,6 +38,7 @@ The first live run of `kaal-publishing.yml` (CHG28) cannot succeed as built, and
 | Block | Need | Owner |
 | --- | --- | --- |
 | [BLK1](blocks/BLK1-release-evidence-folder.md) | The package layout keeps the authorization, receipt and Confirm evidence of a release in the release's own place `02-releases/<major>/<minor>/<patch>/<prerelease>/` (RELEASES CHG2, on main), in the repository and not shipped. | PACKAGES |
+| [BLK2](blocks/BLK2-ship-writes-a-receipt.md) | `ship --receipt` writes the immutable Ship receipt that items 2, 3 and 5 name, and `confirm` reads it (PACKAGES CHG28, #4557, GAP3). The DO waits for it; no partial DO. | PACKAGES |
 
 ## Because
 
