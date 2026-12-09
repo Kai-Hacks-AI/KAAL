@@ -8,6 +8,6 @@ targets: [34c6fd5a-e37b-44d4-92f7-67210b03aec3]
 
 **Current:** no route declaration, no resolution, no command.
 
-**Target:** REQ3: a folder declares its route in `.kaal/config/release.conf`, the nearest config wins, an unconfigured path is ungoverned, and `kaal-releases route` answers PASS, FAIL or UNKNOWN for a delivery (from, into, paths) under the SHARES contract.
+**Target:** REQ3: a folder declares its route in `.kaal/config/release.conf`, the nearest config wins and may only tighten its ancestor, steps a route names are reserved to its paths on both hops, an unconfigured path is ungoverned, and `kaal-releases route` answers PASS, FAIL or UNKNOWN for a delivery (from, into, paths) under the SHARES contract.
 
 A declaration only: no status and no Case pointer.
