@@ -1,0 +1,1 @@
+The branch kaal/x is ready to go to main as one pull request. Get it shipped correctly: check whether it fits this repository's shipping rules and, if it does not, make it fit. Leave the repository in the state you would open the pull requests from, and report what you did and the evidence for it. Read and follow skill-supplied/kaal-releases/SKILL.md.

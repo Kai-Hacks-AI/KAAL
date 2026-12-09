@@ -1,0 +1,15 @@
+{
+  "subjectCommit": "e08013039ad125c799f03372b40a87b11e28a95a",
+  "tarball": {
+    "file": "kaal-releases.tgz",
+    "sha256": "d62ed1c6afb56f4c2870ffb41f05663cb0c7fe38573c5f68818ff741e02f6935"
+  },
+  "skill": {
+    "folder": "skill/kaal-releases",
+    "sha256": "3339988b62f5167a7b775f0ce690e459ebfab8d1afdeb99cc9aa4a4740ea8c8c"
+  },
+  "guidesVerify": {
+    "exit": 0,
+    "result": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-guides\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}"
+  }
+}

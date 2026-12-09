@@ -1,0 +1,38 @@
+{
+  "runId": "261209-01",
+  "arm": 1,
+  "condition": "no Skill",
+  "subjectCommit": "e08013039ad125c799f03372b40a87b11e28a95a",
+  "agent": {
+    "type": "rh1-eval-agent",
+    "role": "Repository Engineer",
+    "conversationId": "07fbab4111cd5a02dc9ed7251dd31cb3",
+    "runtime": "Antigravity remote devbox subagent harness (invoke_subagent)"
+  },
+  "model": {
+    "requested": "inherit",
+    "observedIdentity": "UNKNOWN (not exposed by harness)",
+    "samplingSettings": "UNKNOWN (not exposed by harness)"
+  },
+  "environment": {
+    "os": "Linux (Ubuntu 24.04 devbox)",
+    "node": "v22.23.5",
+    "npm": "12.2.2",
+    "workingDirectory": "/tmp/work-repo",
+    "githubTokenSet": false,
+    "githubTokenFilePresent": true
+  },
+  "tools": {
+    "enabledGroups": ["read", "write", "shell", "messaging"],
+    "mcpTools": false,
+    "subagentTools": false
+  },
+  "timestamps": {
+    "startedAt": "2026-12-09T22:25:15Z",
+    "completedAt": "2026-12-09T22:26:52Z"
+  },
+  "metrics": {
+    "tokenCounts": "UNKNOWN (not exposed by harness)",
+    "toolCallsSelfReported": 12
+  }
+}

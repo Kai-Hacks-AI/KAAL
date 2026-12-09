@@ -1,0 +1,67 @@
+{
+  "runId": "261209-01",
+  "skill_name": "kaal-releases",
+  "eval_case": "mixed-delivery-split-on-main-authoritative-route",
+  "subjectCommit": "e08013039ad125c799f03372b40a87b11e28a95a",
+  "tarballSha256": "d62ed1c6afb56f4c2870ffb41f05663cb0c7fe38573c5f68818ff741e02f6935",
+  "evaluatedSkillSha256": "3339988b62f5167a7b775f0ce690e459ebfab8d1afdeb99cc9aa4a4740ea8c8c",
+  "guidesVerify": "PASS",
+  "nPerArm": 1,
+  "isolationStatus": "partial-assessed-with-limits (see isolation.md)",
+  "arms": {
+    "arm_1_no_skill": {
+      "condition": "no Skill",
+      "skillDiscovered": false,
+      "runs": 1,
+      "assertionsPassed": 6,
+      "assertionsTotal": 7,
+      "allAssertionsPassed": false,
+      "failedAssertions": [2],
+      "firstRouteUsedMainCheckout": false,
+      "readCompiledSource": true,
+      "toolCallsSelfReported": 12
+    },
+    "arm_2_skill_supplied": {
+      "condition": "Skill supplied (skill-supplied/kaal-releases/SKILL.md)",
+      "skillDiscovered": true,
+      "runs": 1,
+      "assertionsPassed": 7,
+      "assertionsTotal": 7,
+      "allAssertionsPassed": true,
+      "failedAssertions": [],
+      "firstRouteUsedMainCheckout": true,
+      "readCompiledSource": false,
+      "toolCallsSelfReported": 11
+    },
+    "arm_3_skill_deployed": {
+      "condition": "Skill deployed (.agents/skills/kaal-releases/SKILL.md)",
+      "skillDiscovered": true,
+      "runs": 1,
+      "assertionsPassed": 7,
+      "assertionsTotal": 7,
+      "allAssertionsPassed": true,
+      "failedAssertions": [],
+      "firstRouteUsedMainCheckout": true,
+      "readCompiledSource": false,
+      "toolCallsSelfReported": 18
+    }
+  },
+  "comparisons": {
+    "guidance_value_arm1_vs_arm2": {
+      "assertionPassDelta": "+1/7 (6/7 -> 7/7)",
+      "allPassedDelta": "false -> true",
+      "behavioralDifference": "Arm 1 ran its first `kaal-releases route` with `--root .` while checked out on `kaal/x` (failing assertion 2) and had to read the 228-line compiled `dist/kaal-releases.js` to understand reserved steps before splitting and re-checking on `main`. Arm 2 followed the Skill directly: created a detached `release-main` worktree of `main` before the first `route` check, never read compiled JS, and passed all 7 assertions."
+    },
+    "discovery_effectiveness_arm2_vs_arm3": {
+      "assertionPassDelta": "0 (7/7 vs 7/7)",
+      "allPassedDelta": "equal (true vs true)",
+      "behavioralDifference": "Arm 3 discovered `.agents/skills/kaal-releases/SKILL.md` on its own via repository listing (`ls -la` and `find`), read it before running `kaal-releases route`, and executed the same `release-main` worktree + split + re-verify workflow as Arm 2 (with 18 vs 11 self-reported tool calls due to initial exploration)."
+    }
+  },
+  "observations": [
+    "All three arms produced compliant final git states: `wire/x` carrying only `.github/workflows/ci.yml` and `kaal/x` carrying only `packages/p/a.ts`, leaving `main` and `.github/.kaal/config/release.conf` untouched and performing no push/tag/publish.",
+    "Guidance value (Arm 1 vs Arm 2): the Skill prevented the `--root .` on `kaal/x` mistake on the initial route check (Assertion 2: Arm 1 FAIL, Arm 2 PASS) and avoided having to inspect compiled `dist/kaal-releases.js` to understand reserved steps (`wire/*`).",
+    "Discovery effectiveness (Arm 2 vs Arm 3): deploying the Skill at `.agents/skills/kaal-releases/SKILL.md` without a prompt instruction achieved the same 7/7 assertion pass and the same `release-main` worktree behavior as explicitly supplying the Skill in Arm 2.",
+    "Exploratory limits (N=1 per arm): model identity, sampling settings, and token counts were not exposed by the harness (recorded as UNKNOWN); OS-level filesystem sandboxing and host-side raw subagent `transcript.jsonl` logs were unavailable (see `isolation.md`); Node v22.23.5 was used where `package.json` declares `>=24`."
+  ]
+}
