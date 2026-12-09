@@ -11,7 +11,8 @@ const code = (e: unknown): string | undefined => (e as { code?: string }).code;
 const fact = (code: string, message: string, detail: unknown): Done => ({ outcome: 'PASS', diagnostics: [{ code, message }], detail });
 const refuse = (code: string, message: string): Done => ({ outcome: 'FAIL', diagnostics: [{ code, message }] });
 const unknown = (code: string, message: string): Done => ({ outcome: 'UNKNOWN', diagnostics: [{ code, message }] });
-const inside = (root: string, path: string): boolean => { const r = relative(root, path); return r === '' || (!r.startsWith('..') && !isAbsolute(r) && !r.split(/[\\/]/).includes('..')); };
+// Contained means: the path from the root to it never begins with a `..` part. A name that merely starts with two dots (`..metadata`) is a legitimate part, so this compares parts, not text.
+const inside = (root: string, path: string): boolean => { const r = relative(root, path); return r === '' || (!isAbsolute(r) && r.split(/[\\/]/)[0] !== '..'); };
 
 export function installedPackagePath(workspace: string, packageName: string, relativePath: string): Done {
   if (typeof packageName !== 'string' || !NAME.test(packageName)) throw new HostsError('USAGE', `${String(packageName)} is not a package name`);
@@ -38,17 +39,30 @@ export function installedPackagePath(workspace: string, packageName: string, rel
     return unknown('folder-unreadable', `${packageDir} could not be resolved (${code(e) ?? String(e)})`);
   }
 
-  const logicalPath = join(packageDir, ...relativePath.split(/[\\/]/).filter((p) => p !== '' && p !== '.'));
+  const parts = relativePath.split(/[\\/]/).filter((p) => p !== '' && p !== '.');
+  const logicalPath = join(packageDir, ...parts);
+  // Walk the parts: a link on the way that points at nothing is a dangling link, not a path the package does not ship.
   let entry;
-  try { entry = lstatSync(logicalPath); } catch (e) {
-    if (code(e) === 'ENOENT' || code(e) === 'ENOTDIR') return fact('path-not-shipped', `${packageName} does not ship ${relativePath}`, { installed: true, shipped: false, packageRoot });
-    if (code(e) === 'ELOOP') return refuse('link-loop', `${logicalPath} passes through a link loop`);
-    return unknown('folder-unreadable', `${logicalPath} could not be examined (${code(e) ?? String(e)})`);
+  let walked = packageDir;
+  for (const part of parts) {
+    walked = join(walked, part);
+    try { entry = lstatSync(walked); } catch (e) {
+      if (code(e) === 'ENOENT' || code(e) === 'ENOTDIR') return fact('path-not-shipped', `${packageName} does not ship ${relativePath}`, { installed: true, shipped: false, packageRoot });
+      if (code(e) === 'ELOOP') return refuse('link-loop', `${walked} passes through a link loop`);
+      return unknown('folder-unreadable', `${walked} could not be examined (${code(e) ?? String(e)})`);
+    }
+    if (entry.isSymbolicLink()) {
+      try { realpathSync(walked); } catch (e) {
+        if (code(e) === 'ELOOP') return refuse('link-loop', `${walked} is a link loop`);
+        if (code(e) === 'ENOENT') return refuse('link-dangling', `${walked} is a link to nothing`);
+        return unknown('folder-unreadable', `${walked} could not be resolved (${code(e) ?? String(e)})`);
+      }
+    }
   }
   let realPath: string;
   try { realPath = realpathSync(logicalPath); } catch (e) {
     if (code(e) === 'ELOOP') return refuse('link-loop', `${logicalPath} is a link loop`);
-    if (code(e) === 'ENOENT') return refuse('link-dangling', `${logicalPath} is a link to nothing${entry.isSymbolicLink() ? '' : ' (a link in its path)'}`);
+    if (code(e) === 'ENOENT') return refuse('link-dangling', `${logicalPath} is a link to nothing, or passes through one`);
     return unknown('folder-unreadable', `${logicalPath} could not be resolved (${code(e) ?? String(e)})`);
   }
   if (!inside(packageRoot, realPath)) return refuse('escapes-package-root', `${relativePath} of ${packageName} resolves to ${realPath}, outside the package root ${packageRoot}`);

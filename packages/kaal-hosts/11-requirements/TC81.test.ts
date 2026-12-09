@@ -81,6 +81,9 @@ test('TC81 verifies REQ18: a dangling link and a link loop are reported, and a m
   const dangling = installedPackagePath(ws, 'plain', 'dangling');
   assert.equal(dangling.outcome, 'FAIL');
   assert.ok(codes(dangling).includes('link-dangling'));
+  const through = installedPackagePath(ws, 'plain', 'dangling/inner/SKILL.md');
+  assert.equal(through.outcome, 'FAIL', 'a dangling link in an earlier part is not "not shipped"');
+  assert.ok(codes(through).includes('link-dangling'));
   if (dirLink(join(root, 'b'), join(root, 'a')) && dirLink(join(root, 'a'), join(root, 'b'))) {
     const loop = installedPackagePath(ws, 'plain', 'a');
     assert.equal(loop.outcome, 'FAIL');
@@ -107,4 +110,18 @@ test('TC81 verifies REQ18: a `..` part, an absolute path and a name that is not 
   usage(() => installedPackagePath(ws, '../plain', 'skills'));
   usage(() => installedPackagePath(ws, 'Not A Name', 'skills'));
   usage(() => installedPackagePath(ws, '', 'skills'));
+});
+
+test('TC81 verifies REQ18: containment compares path parts, so a legitimate name that starts with two dots is inside the package', (t) => {
+  const ws = work(t);
+  const root = pkg(ws, 'plain');
+  mkdirSync(join(root, '..metadata', 'deep'), { recursive: true });
+  writeFileSync(join(root, '..metadata', 'deep', 'file.txt'), 'x');
+  const direct = installedPackagePath(ws, 'plain', '..metadata/deep/file.txt');
+  assert.equal(direct.outcome, 'PASS', JSON.stringify(direct));
+  assert.equal((direct.detail as any).shipped, true);
+  if (!dirLink(join(root, '..metadata'), join(root, 'linked'))) return t.skip('UNKNOWN: this host refused to create a directory link');
+  const linked = installedPackagePath(ws, 'plain', 'linked/deep');
+  assert.equal(linked.outcome, 'PASS', JSON.stringify(linked));
+  assert.equal((linked.detail as any).realPath, real(join(root, '..metadata', 'deep')));
 });
