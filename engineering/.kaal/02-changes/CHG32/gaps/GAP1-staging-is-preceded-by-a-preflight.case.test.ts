@@ -19,19 +19,17 @@ const cut = (begin: string, end: string) => {
 };
 
 const registry = { exists: true, versions: ['0.0.0-stage', '0.0.1-rc.0'], distTags: { latest: '0.0.1-rc.0', next: '0.0.1-rc.0' }, registry: 'https://registry.npmjs.org/', stagedVersions: [] as string[] | null };
-const publisher = { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', environment: '', allowPublish: false, allowDistTag: false };
 const authorization = { name: '@kaihacksai/kaal-x', version: '0.0.1-rc.1', distTag: 'next', registry: 'https://registry.npmjs.org/' };
 
 // A fake npm records every call: the preflight interprets files it is given and starts nothing.
-const preflight = (o: { registry?: unknown; publisher?: unknown; authorization?: unknown } = {}) => {
+const preflight = (o: { registry?: unknown; authorization?: unknown; actor?: string } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg32-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'engineering/.kaal/config'), { recursive: true });
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\necho "$@" >> "$NPM_LOG"\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   writeFileSync(join(dir, 'engineering/.kaal/config/publishing.json'), JSON.stringify({ registry: 'https://registry.npmjs.org/', prereleaseDistTag: 'next', github: { repository: 'Kai-Hacks-AI/KAAL' } }));
   const put = (f: string, v: unknown) => { if (v !== undefined) writeFileSync(join(dir, f), JSON.stringify(v)); };
   put('authorization.json', 'authorization' in o ? o.authorization : authorization);
   put('registry.json', 'registry' in o ? o.registry : registry);
-  put('publisher.json', 'publisher' in o ? o.publisher : publisher);
-  const r = spawnSync('bash', ['-e', '-c', cut('# preflight-begin', '# preflight-end')], { cwd: dir, encoding: 'utf8', env: { PATH: join(dir, 'bin') + ':' + process.env.PATH, NPM_LOG: join(dir, 'npm.log'), GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), MODE: 'stage', AUTHORIZATION: 'authorization.json', REGISTRY_OBSERVATION: 'registry.json', PUBLISHER_OBSERVATION: 'publisher.json', GITHUB_REPOSITORY: 'Kai-Hacks-AI/KAAL' } });
+  const r = spawnSync('bash', ['-e', '-c', cut('# preflight-begin', '# preflight-end')], { cwd: dir, encoding: 'utf8', env: { PATH: join(dir, 'bin') + ':' + process.env.PATH, NPM_LOG: join(dir, 'npm.log'), GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), MODE: 'stage', AUTHORIZATION: 'authorization.json', REGISTRY_OBSERVATION: 'registry.json', GITHUB_ACTOR: 'actor' in o ? (o.actor as string) : 'kai', GUARD_PASSED: '1', GITHUB_REPOSITORY: 'Kai-Hacks-AI/KAAL' } });
   let facts: any; try { facts = JSON.parse(readFileSync(join(dir, 'facts.json'), 'utf8')); } catch { /* none written */ }
   let calls = ''; try { calls = readFileSync(join(dir, 'npm.log'), 'utf8'); } catch { /* never called */ }
   return { status: r.status, facts, calls, out: r.stderr + r.stdout };
@@ -44,22 +42,27 @@ test('GAP1: the workflow has a preflight before Pick, in prepare, and it runs in
   assert.ok(a < pick, 'it runs before Pick');
 });
 
-test('GAP1: with every fact observed and matching, each fact is PASS and the step passes', () => {
+test('GAP1: with every public fact observed and matching, the gating facts are PASS, and the trusted publisher is recorded as established at stage, never PASS', () => {
   const r = preflight();
   assert.equal(r.status, 0, r.out);
-  for (const f of ['packageExists', 'versionAvailable', 'registryAndDistTag', 'trustedPublisher']) assert.equal(outcome(r, f), 'PASS', f);
+  for (const f of ['packageExists', 'versionFree', 'registryAndDistTag', 'workflowOperational']) assert.equal(outcome(r, f), 'PASS', f);
+  assert.equal(outcome(r, 'trustedPublisher'), 'AT_STAGE', 'it is not verified here');
+  assert.notEqual(outcome(r, 'trustedPublisher'), 'PASS');
 });
 
-test('GAP1: a fact that is FAIL blocks staging, and the registry is not touched by the preflight', () => {
+test('GAP1: an Owner declaration of the trusted publisher is recorded beside the fact and never turns it into PASS', () => {
+  const r = preflight({ authorization: { ...authorization, trustedPublisher: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' } } });
+  assert.equal(r.status, 0, r.out);
+  assert.equal(outcome(r, 'trustedPublisher'), 'AT_STAGE');
+  assert.ok(r.facts?.trustedPublisher?.declared, 'the declaration is recorded');
+});
+
+test('GAP1: a gating fact that is FAIL blocks staging, and the registry is not touched by the preflight', () => {
   for (const [why, fact, o] of [
-    ['the package does not exist', 'packageExists', { registry: { ...registry, exists: false, versions: [] } }],
-    ['the version is already published', 'versionAvailable', { registry: { ...registry, versions: ['0.0.1-rc.1'] } }],
+    ['the package does not exist and no first publication is declared', 'packageExists', { registry: { ...registry, exists: false, versions: [] } }],
+    ['the version is already published', 'versionFree', { registry: { ...registry, versions: ['0.0.1-rc.1'] } }],
     ['another registry', 'registryAndDistTag', { registry: { ...registry, registry: 'https://example.invalid/' } }],
     ['a prerelease under latest', 'registryAndDistTag', { authorization: { ...authorization, distTag: 'latest' } }],
-    ['another workflow', 'trustedPublisher', { publisher: { ...publisher, workflow: 'other.yml' } }],
-    ['an environment set', 'trustedPublisher', { publisher: { ...publisher, environment: 'release' } }],
-    ['a publisher that may publish', 'trustedPublisher', { publisher: { ...publisher, allowPublish: true } }],
-    ['a publisher that may change dist-tags', 'trustedPublisher', { publisher: { ...publisher, allowDistTag: true } }],
   ] as const) {
     const r = preflight(o);
     assert.notEqual(r.status, 0, why + ' blocks');
@@ -68,13 +71,35 @@ test('GAP1: a fact that is FAIL blocks staging, and the registry is not touched 
   }
 });
 
-test('GAP1: a missing or inconclusive observation is UNKNOWN and blocks; a declaration is never the observation', () => {
-  const none = preflight({ publisher: undefined });
-  assert.notEqual(none.status, 0); assert.equal(outcome(none, 'trustedPublisher'), 'UNKNOWN', 'no publisher observation');
-  const declared = preflight({ publisher: undefined, authorization: { ...authorization, trustedPublisher: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' } } });
-  assert.notEqual(declared.status, 0); assert.equal(outcome(declared, 'trustedPublisher'), 'UNKNOWN', 'the Owner declaration does not verify the configuration');
-  assert.ok(declared.facts?.trustedPublisher?.declared, 'the declaration is recorded beside it');
+test('GAP1: a package that does not exist is accepted when the Owner declares a first publication', () => {
+  const r = preflight({ registry: { ...registry, exists: false, versions: [] }, authorization: { ...authorization, firstPublication: true } });
+  assert.equal(r.status, 0, r.out);
+  assert.equal(outcome(r, 'packageExists'), 'PASS');
+});
+
+test('GAP1: a missing or inconclusive observation is UNKNOWN and blocks', () => {
   assert.equal(outcome(preflight({ registry: undefined }), 'packageExists'), 'UNKNOWN', 'no registry observation');
   const staged = preflight({ registry: { ...registry, stagedVersions: null } });
-  assert.notEqual(staged.status, 0); assert.equal(outcome(staged, 'versionAvailable'), 'UNKNOWN', 'staged versions that cannot be seen leave availability unknown');
+  assert.notEqual(staged.status, 0); assert.equal(outcome(staged, 'versionFree'), 'UNKNOWN', 'staged versions that cannot be seen leave availability unknown');
+  const noActor = preflight({ actor: '' });
+  assert.notEqual(noActor.status, 0); assert.equal(outcome(noActor, 'workflowOperational'), 'UNKNOWN', 'no dispatch actor recorded');
+});
+
+// The stage step keeps npm's raw output whether npmjs accepts or refuses, and a refusal is FAIL with no fallback.
+const stage = (npmExit: number, npmOut: string) => {
+  const dir = mkdtempSync(join(tmpdir(), 'chg32-s-')); mkdirSync(join(dir, 'bin'));
+  writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\necho "$@" >> "$NPM_LOG"\necho "' + npmOut + '"\nexit ' + npmExit + '\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
+  const r = spawnSync('bash', ['-e', '-c', cut('# stage-begin', '# stage-end')], { cwd: dir, encoding: 'utf8', env: { PATH: join(dir, 'bin') + ':' + process.env.PATH, NPM_LOG: join(dir, 'npm.log'), TARBALL: 'x.tgz', DIST_TAG: 'next', GITHUB_RUN_ID: '777', GITHUB_SHA: 'b'.repeat(40), GITHUB_STEP_SUMMARY: join(dir, 'sum') } });
+  let stageJson: any; try { stageJson = JSON.parse(readFileSync(join(dir, 'stage.json'), 'utf8')); } catch { /* none */ }
+  return { status: r.status, stageJson, calls: readFileSync(join(dir, 'npm.log'), 'utf8') };
+};
+
+test('GAP1: staging keeps npm output in stage.json; a refusal is FAIL with the raw output and tries no other way to publish', () => {
+  const ok = stage(0, 'staged');
+  assert.equal(ok.status, 0); assert.match(ok.stageJson.npmOutput, /staged/); assert.equal(ok.stageJson.stageRun, '777');
+  const refused = stage(1, 'npm error 403 trusted publisher mismatch');
+  assert.notEqual(refused.status, 0, 'a refusal fails the step');
+  assert.match(refused.stageJson.npmOutput, /403 trusted publisher mismatch/, 'the raw output is kept');
+  assert.equal(refused.calls.trim().split('\n').length, 1, 'one stage call, no other publish attempt');
+  assert.doesNotMatch(refused.calls, /^publish|dist-tag/m);
 });
