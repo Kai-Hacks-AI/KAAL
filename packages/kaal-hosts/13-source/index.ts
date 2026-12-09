@@ -20,3 +20,5 @@ export { inspectPath, makeLink, makeTempDir, moveEntry, removeTree, systemTempDi
 export type { EntryKind, LinkKind, PathInfo } from './host-files.ts';
 export { extractArchive, listArchive } from './archive.ts';
 export type { ArchiveKind, ListedEntry, Refusal } from './archive.ts';
+export { gitExport, gitResolve, gitTagsAt, GitUnavailable } from './git.ts';
+export type { GitOptions, GitReason } from './git.ts';
