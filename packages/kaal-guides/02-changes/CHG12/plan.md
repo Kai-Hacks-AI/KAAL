@@ -1,4 +1,4 @@
-# PLAN - retire the two old block Cases that read UNKNOWN on every GUIDES pull request
+# PLAN - retire the old block Cases that read UNKNOWN on every GUIDES pull request
 
 ## Intent
 
@@ -33,3 +33,13 @@ Nothing here waits on another delivery. Status: not blocked.
 ## Scope
 
 GUIDES only. No workflow, WIRE, ruleset, publication or eval run. The footprint-guard idea, and what CHANGES keeps of a closed Change, wait for CHANGES.
+
+## Amendment 1 - TC11 is retired too (Kai, 2026-12-09)
+
+**From:** two Cases retired, TC23 and TC32; TC11 (CHG3 BLK1 "SHARES is delivered") and TC16 left alone because the workflow supplies their report.
+
+**Because:** the DO's own CI run showed TC11 is the only Case still not GREEN in `verify kaal-guides`: the supplied SHARES report is `complete: false`, so it reads UNKNOWN although both supplier Cases it names are GREEN in it. It is the same kind of closed-Change block Case (CHG3 is closed and on main), and Kai chose to retire it too.
+
+**To:** the Change retires three Cases: TC23, TC32 and TC11 (guid `8222a55a-df1f-4b08-8bac-2a2cc3f9f938`, block `472b87c9-8fca-41cd-870a-a2dc180dfab1`, `02-changes/CHG3/blocks/BLK1-shares-delivered.{md,case.test.ts}`). TC16 (CHG4 BLK1) is still supplied and stays. `retired.md` records TC11 the same way. The target Case of REQ3 (TC7) and CHG3's other Cases are untouched.
+
+**Case:** TC48 now also asserts TC11 is gone and named in `retired.md`. RED against the collector today, GREEN with the DO.
