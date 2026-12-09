@@ -3,8 +3,8 @@ id: TC4
 guid: c5685870-8325-4fb9-8bcc-66674faeec88
 verifies: [dd347e69-0f10-4841-b15c-bdec6b30824a]
 ---*/
-// Change Case of CHG2 (dies with the Change): `record` reports the authorization of a Release. An absent authorization is UNKNOWN, never PASS; an authorization that names
-// an artifact the Release does not contain FAILs; one that names a contained artifact is reported with its artifact and sourceRevision. Imports nothing outside node:*. RED: no `record` yet.
+// Change Case of CHG2 (dies with the Change): `release` reports the authorization of a Release. An absent authorization is UNKNOWN, never PASS; an authorization that names
+// an artifact the Release does not contain FAILs; one that names a contained artifact is reported with its artifact and sourceRevision. Imports nothing outside node:*. RED: no `release` yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -29,23 +29,23 @@ function fixturePackage(changes: Record<string, string | undefined>, authorizati
   return pkg;
 }
 const authorization = (artifact: string) => `---\nid: AUTH1\nguid: 00000000-0000-4000-8000-000000000002\nartifact: ${artifact}\nintegrity: sha512-AAAA\nsourceRevision: 0123456789abcdef0123456789abcdef01234567\nauthorizedBy: Kai\nauthorizedAt: 2026-12-09\n---\n`;
-function record(pkg: string) {
-  const r = spawnSync('node', [cli, 'record', pkg, '1.0.0'], { encoding: 'utf8' });
+function release(pkg: string) {
+  const r = spawnSync('node', [cli, 'release', pkg, '1.0.0'], { encoding: 'utf8' });
   return { status: r.status, result: r.stdout.trim() ? JSON.parse(r.stdout) : undefined, err: r.stderr };
 }
-function assertContract(r: ReturnType<typeof record>, outcome: 'PASS' | 'FAIL' | 'UNKNOWN', exit: number) {
+function assertContract(r: ReturnType<typeof release>, outcome: 'PASS' | 'FAIL' | 'UNKNOWN', exit: number) {
   assert.equal(r.status, exit, r.err);
   assert.equal(r.result.schema, 'kaal-shares/result@1');
   assert.equal(r.result.outcome, outcome);
 }
 
-test('GAP2: record reports the authorization (artifact and sourceRevision); absent is UNKNOWN; an artifact outside the Release FAILs', () => {
-  const ok = record(fixturePackage({ CHG1: REL_GUID }, authorization('kaal-a@1.0.0')));
+test('GAP2: release reports the authorization (artifact and sourceRevision); absent is UNKNOWN; an artifact outside the Release FAILs', () => {
+  const ok = release(fixturePackage({ CHG1: REL_GUID }, authorization('kaal-a@1.0.0')));
   assertContract(ok, 'PASS', 0);
   assert.equal(ok.result.detail.authorization.artifact, 'kaal-a@1.0.0');
   assert.equal(ok.result.detail.authorization.sourceRevision, '0123456789abcdef0123456789abcdef01234567');
-  assertContract(record(fixturePackage({ CHG1: REL_GUID })), 'UNKNOWN', 2);
-  const other = record(fixturePackage({ CHG1: REL_GUID }, authorization('kaal-b@1.0.0')));
+  assertContract(release(fixturePackage({ CHG1: REL_GUID })), 'UNKNOWN', 2);
+  const other = release(fixturePackage({ CHG1: REL_GUID }, authorization('kaal-b@1.0.0')));
   assertContract(other, 'FAIL', 1);
   assert.match(JSON.stringify(other.result.detail.problems), /kaal-b/, 'the artifact the Release does not contain is named');
 });

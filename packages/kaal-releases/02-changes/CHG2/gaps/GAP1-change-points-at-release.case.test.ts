@@ -3,7 +3,7 @@ id: TC3
 guid: c249c0e3-089c-49a9-bb02-1c819371e4ad
 verifies: [97b60392-17d6-46c1-be3f-df40a0fcf612]
 ---*/
-// Change Case of CHG2 (dies with the Change): the public command `kaal-releases record <package-dir> <version>` derives the Changes that point at a Release
+// Change Case of CHG2 (dies with the Change): the public command `kaal-releases release <package-dir> <version>` derives the Changes that point at a Release
 // from their frontmatter `release: <guid>`, ignores an unscheduled Change (no pointer), and fails on a pointer that resolves to no Release or on a Release whose `id` differs from its folder path. Imports nothing outside node:*. RED: the command does not exist yet.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -29,21 +29,21 @@ function fixturePackage(changes: Record<string, string | undefined>, authorizati
   return pkg;
 }
 const authorization = (artifact: string) => `---\nid: AUTH1\nguid: 00000000-0000-4000-8000-000000000002\nartifact: ${artifact}\nintegrity: sha512-AAAA\nsourceRevision: 0123456789abcdef0123456789abcdef01234567\nauthorizedBy: Kai\nauthorizedAt: 2026-12-09\n---\n`;
-function record(pkg: string) {
-  const r = spawnSync('node', [cli, 'record', pkg, '1.0.0'], { encoding: 'utf8' });
+function release(pkg: string) {
+  const r = spawnSync('node', [cli, 'release', pkg, '1.0.0'], { encoding: 'utf8' });
   return { status: r.status, result: r.stdout.trim() ? JSON.parse(r.stdout) : undefined, err: r.stderr };
 }
-function assertContract(r: ReturnType<typeof record>, outcome: 'PASS' | 'FAIL' | 'UNKNOWN', exit: number) {
+function assertContract(r: ReturnType<typeof release>, outcome: 'PASS' | 'FAIL' | 'UNKNOWN', exit: number) {
   assert.equal(r.status, exit, r.err);
   assert.equal(r.result.schema, 'kaal-shares/result@1');
   assert.equal(r.result.outcome, outcome);
 }
 
-test('GAP1: record derives the Changes that point at the Release by guid; an unscheduled Change is not listed; a pointer that resolves to no Release FAILs', () => {
-  const ok = record(fixturePackage({ CHG1: REL_GUID, CHG2: REL_GUID, CHG3: undefined }, authorization('kaal-a@1.0.0')));
+test('GAP1: release derives the Changes that point at the Release by guid; an unscheduled Change is not listed; a pointer that resolves to no Release FAILs', () => {
+  const ok = release(fixturePackage({ CHG1: REL_GUID, CHG2: REL_GUID, CHG3: undefined }, authorization('kaal-a@1.0.0')));
   assertContract(ok, 'PASS', 0);
   assert.deepEqual([...ok.result.detail.changes].sort(), ['CHG1', 'CHG2']);
-  const dangling = record(fixturePackage({ CHG1: REL_GUID, CHG4: '7f3c0000-0000-4000-8000-0000000000ff' }, authorization('kaal-a@1.0.0')));
+  const dangling = release(fixturePackage({ CHG1: REL_GUID, CHG4: '7f3c0000-0000-4000-8000-0000000000ff' }, authorization('kaal-a@1.0.0')));
   assertContract(dangling, 'FAIL', 1);
   assert.match(JSON.stringify(dangling.result.detail.problems), /CHG4/, 'the Change whose pointer resolves to no Release is named');
 });
@@ -51,5 +51,5 @@ test('GAP1: record derives the Changes that point at the Release by guid; an uns
 test('GAP1: a Release whose id differs from its folder path FAILs', () => {
   const pkg = fixturePackage({ CHG1: REL_GUID }, authorization('kaal-a@1.0.0'));
   writeFileSync(join(pkg, '02-releases', '1', '0', '0', 'release.md'), `---\nid: 1.0.1\nguid: ${REL_GUID}\nversion: 1.0.1\ncontents: [kaal-a@1.0.1]\n---\n`);
-  assertContract(record(pkg), 'FAIL', 1);
+  assertContract(release(pkg), 'FAIL', 1);
 });
