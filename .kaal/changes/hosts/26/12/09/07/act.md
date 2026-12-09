@@ -8,7 +8,7 @@ This retrospective covers the evaluation round RH2 (definition and pin on `eval/
 - F1 (the `selftest` cells in both arms omitted the printed counts) is non-blocking. It is a fault of the task definition: the prompt asked for the printed overall outcome and the assertion demanded the counts. The prompt is clarified in a follow-up definition revision, not by editing this run; REQ6 and REQ13 for arms A and B read as a task defect, not a package signal.
 - F3 limits what F2 can say: the runtime was not fully scrubbed and the model identity is unavailable, so identical outcomes in arms A and B are an observation, not proof that guidance adds no value.
 - F4: REQ1, REQ4, REQ11, REQ14 and REQ19 stay UNKNOWN for every arm, and REQ12 and REQ15 for arms A and B, with no waiver.
-- rc.2 backlog, not an rc.1 blocker: HOSTS introduces a Skill and reconsiders its information architecture. Agent-facing guidance moves into the Skill and its references where appropriate, without duplication; the library stays independently usable and the human-facing README and API overview stay. GUIDES owns the structural verification and a three-arm eval (no Skill, an explicitly supplied Skill, a correctly deployed Skill without instruction).
+- rc.2 backlog, not an rc.1 blocker: HOSTS introduces a Skill and reconsiders its information architecture. Agent-facing guidance moves into the Skill and its references where appropriate, without duplication; the library stays independently usable and the human-facing README and API overview stay. The Owner clarified on #4592 that the library belongs inside the Skill, not alongside it: the Skill is the primary self-contained capability container (library, instructions, references), programmatic consumption of the public API stays possible, existing content is reorganized accordingly, and the CTO owns the implementation design. GUIDES owns the structural verification and a three-arm eval (no Skill, an explicitly supplied Skill, a correctly deployed Skill without instruction).
 - No release authorization is given by this ACT. The rc.1 stamp, tag, staging and publication remain with the Owner.
 
 ## Liked
@@ -24,7 +24,7 @@ The gates held again: the artifact was built from the pinned commit and matched,
 ## Lacked
 
 - A scorer pilot of each task with a reference solution written from the prompt alone, before the PLAN merged. It would have found F1.
-- A model identity and a proof of an unscrubbed process from the hosted runtime, so the A and B comparison stays exploratory.
+- A model identity and a proof of a scrubbed process from the hosted runtime, so the A and B comparison stays exploratory.
 - Any way to observe a registry or a stage result from an installed consumer (REQ15 and REQ19 for agents, REQ14 for a TypeScript consumer).
 
 ## Longed For
