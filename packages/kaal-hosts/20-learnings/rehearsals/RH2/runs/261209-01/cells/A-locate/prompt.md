@@ -1,0 +1,1 @@
+Using only the installed package, write locate.mjs that prints the absolute path of the file README.md shipped by the installed package @kaihacksai/kaal-hosts, found from the folder ./ as a consumer, and prints none when asked for the file ../package.json of the same package. Run it and write report.json: {"readme":<printed>,"outside":<printed>}.

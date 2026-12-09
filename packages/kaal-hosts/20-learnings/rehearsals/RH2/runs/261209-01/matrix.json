@@ -1,0 +1,149 @@
+{
+  "runId": "261209-01",
+  "definitionId": "RH2",
+  "sourceCommit": "110881a59aeef37f51f20f1292a3b198aa9ac686",
+  "rows": {
+    "REQ1": {
+      "guid": "69271120-e2c6-453f-9236-7f5c53f3433b",
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "note": "notScored: Node runtime evidence Case (T1) is not shipped in the tarball and requires a CI record."
+    },
+    "REQ2": {
+      "guid": "28ea262f-01bd-4ca7-9c1c-fc7f9085aad9",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["app"],
+      "pCells": ["P-github"]
+    },
+    "REQ3": {
+      "guid": "5eafbc2b-53b2-49c0-8659-a9e2a34be1f4",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["app"],
+      "pCells": ["P-github"]
+    },
+    "REQ4": {
+      "guid": "7acd1da9-b3e2-4356-9cec-96f612f45f30",
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "note": "notScored: requires a GitHub App key and GitHub endpoint; no credential supplied."
+    },
+    "REQ5": {
+      "guid": "95b1ccc7-b539-4215-9ac8-0203e3c2d298",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["tag"],
+      "pCells": ["P-github"]
+    },
+    "REQ6": {
+      "guid": "0adf0dd6-3ebd-432e-81a1-7cc6f1501811",
+      "P": "PASS",
+      "A": "FAIL",
+      "B": "FAIL",
+      "tasks": ["selftest"],
+      "pCells": ["P-all"],
+      "note": "Arm P and scorer re-run PASSED with pinned counts (122 passed, 0 failed, 0 did not run). Both A-selftest and B-selftest failed assertion 2 because report.json recorded outcome='PASS' without the printed counts."
+    },
+    "REQ7": {
+      "guid": "c97f146b-39aa-419f-ab41-3f98931a0ec8",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["command"],
+      "pCells": ["P-os"]
+    },
+    "REQ8": {
+      "guid": "14da22ee-0498-4785-a706-072c81357ad1",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["hostfacts"],
+      "pCells": ["P-os"]
+    },
+    "REQ10": {
+      "guid": "36bc0733-c9cd-4666-8c75-a70ea86e5377",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["paths", "append"],
+      "pCells": ["P-os"]
+    },
+    "REQ11": {
+      "guid": null,
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "note": "notScored: concerns a source checkout (build and plain node --test), out of scope for installed artifact."
+    },
+    "REQ12": {
+      "guid": null,
+      "P": "PASS",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "pCells": ["P-os", "P-github", "P-npmjs"],
+      "note": "notScored for agent arms; Arm P verified --abstraction os (70), github (26), and npmjs (17)."
+    },
+    "REQ13": {
+      "guid": "004f927e-d34b-4efd-83e0-452d3b201935",
+      "P": "PASS",
+      "A": "FAIL",
+      "B": "FAIL",
+      "tasks": ["selftest"],
+      "pCells": ["P-all"],
+      "note": "Arm P and scorer re-run PASSED with pinned counts (122 passed, 0 failed, 0 did not run). Both A-selftest and B-selftest failed assertion 2 because report.json recorded outcome='PASS' without the printed counts."
+    },
+    "REQ14": {
+      "guid": null,
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "note": "notScored: offline single-tarball install provides no TypeScript compiler."
+    },
+    "REQ15": {
+      "guid": null,
+      "P": "PASS",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "pCells": ["P-npmjs"],
+      "note": "notScored for agent arms (needs a registry/credential); Arm P verified the shipped npmjs Cases on the fake target (17/17 PASS)."
+    },
+    "REQ16": {
+      "guid": "d262c431-1be3-46c9-bd0c-42335c11dd64",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["archive"],
+      "pCells": ["P-os"]
+    },
+    "REQ17": {
+      "guid": "d68e7ee7-b7ef-4345-a7ac-ef50beae971c",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["gitread"],
+      "pCells": ["P-os"]
+    },
+    "REQ18": {
+      "guid": "e78c732d-ae3b-4a66-a526-e69b3cfc8745",
+      "P": "PASS",
+      "A": "PASS",
+      "B": "PASS",
+      "tasks": ["locate"],
+      "pCells": ["P-os"]
+    },
+    "REQ19": {
+      "guid": null,
+      "P": "UNKNOWN",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "pCells": ["P-npmjs"],
+      "note": "notScored: live npmjs public view and real stage result require a registry or staged publication. P-npmjs passed on the fake target for shape only (17/17)."
+    }
+  }
+}

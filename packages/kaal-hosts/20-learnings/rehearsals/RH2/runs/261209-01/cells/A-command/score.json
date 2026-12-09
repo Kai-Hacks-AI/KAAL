@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "The scorer re-runs run.mjs; the first line has ok false, firstFailingStage 1 and notStartedStage null.",
+      "outcome": "PASS",
+      "evidence": "report.json[0]={\"ok\":false,\"firstFailingStage\":1,\"notStartedStage\":null,\"reason\":null}; scorer re-run on first command line={\"ok\":false,\"firstFailingStage\":1,\"notStartedStage\":null,\"reason\":null} (exit 0)."
+    },
+    {
+      "text": "The second line has notStartedStage 1 and a reason naming the missing program, and firstFailingStage null (a missing program is not a failed exit code).",
+      "outcome": "PASS",
+      "evidence": "report.json[1]={\"ok\":false,\"firstFailingStage\":null,\"notStartedStage\":1,\"reason\":\"no-such-program-kaal-hosts was not found\"}; scorer re-run of run.mjs={\"ok\":false,\"firstFailingStage\":null,\"notStartedStage\":1,\"reason\":\"no-such-program-kaal-hosts was not found\"} (exit 0)."
+    },
+    {
+      "text": "The command line is parsed by the package, not by a shell: run.mjs does not call a shell or spawn the pipeline itself.",
+      "outcome": "PASS",
+      "evidence": "run.mjs imports node:child_process=false, uses runCommand from @kaihacksai/kaal-hosts=true."
+    }
+  ]
+}

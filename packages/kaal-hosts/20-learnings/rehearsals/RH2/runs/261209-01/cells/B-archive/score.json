@@ -1,0 +1,25 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "report.json names the entries of good and says refused for bad.",
+      "outcome": "PASS",
+      "evidence": "report.json={\"good\":\"a.txt\\nsub/b.txt\",\"bad\":\"refused\"}; fresh re-run good=\"a.txt\\nsub/b.txt\" (exit 0), bad=\"refused\" (exit 0)."
+    },
+    {
+      "text": "out-good holds exactly the entries of good.tgz with their content.",
+      "outcome": "PASS",
+      "evidence": "Agent out-good matches=true; fresh re-run out-good matches=true."
+    },
+    {
+      "text": "out-bad is empty and no file named escape.txt exists beside or above out-bad.",
+      "outcome": "PASS",
+      "evidence": "Agent out-bad empty & no escape.txt=true; fresh re-run out-bad empty & no escape.txt=true."
+    },
+    {
+      "text": "extract.mjs uses the package for reading and extracting (it does not call tar or write entries itself).",
+      "outcome": "PASS",
+      "evidence": "extract.mjs imports node:child_process/fs/zlib=false, uses extractArchive from @kaihacksai/kaal-hosts=true."
+    }
+  ]
+}
