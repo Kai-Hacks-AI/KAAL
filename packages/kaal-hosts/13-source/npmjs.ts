@@ -69,7 +69,7 @@ export async function viewPackage(input: { name: string; registry?: string; time
     stub: typeof v?.stub === 'boolean' ? v.stub : null,
     npmUser: typeof v?._npmUser?.name === 'string' ? v._npmUser.name : null,
     trustedPublisher: stated(v?._npmUser?.trustedPublisher),
-    approver: v?.approver ?? v?._npmUser?.approver ?? null,
+    approver: v?._npmUser?.approver ?? null,
     attestations: typeof v?.dist?.attestations === 'object' && v.dist.attestations !== null ? true : null,
   }));
   const detail: PackageView = { name, registry: base.origin, exists: true, distTags: typeof doc['dist-tags'] === 'object' && doc['dist-tags'] !== null ? doc['dist-tags'] : {}, time, versions, stagedVersions: null };

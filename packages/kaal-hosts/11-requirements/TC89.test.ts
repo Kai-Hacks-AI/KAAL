@@ -17,6 +17,7 @@ import { stagePublish, viewPackage } from '@kaihacksai/kaal-hosts';
 import { registry, unknownBecause } from './fixtures-npmjs/target.ts';
 import { sri } from './fixtures-npmjs/fake-registry.ts';
 import { tarball } from './fixtures-archive/tar.ts';
+import { recorded } from './fixtures-npmjs/recorded-packuments.ts';
 import { createHash } from 'node:crypto';
 
 const target = process.env.HOSTS_TARGET_NPMJS;
@@ -31,8 +32,8 @@ test('TC89 verifies REQ19: view reports stub, the publisher identity, the truste
   const reg = await registry(target, { packages: { pkg: {
     versions: {
       '0.0.0-stage': { bytes, extra: { stub: true } },
-      '1.0.0': { bytes, extra: { _npmUser: { name: 'GitHub Actions', email: 'npm-oidc-no-reply@github.com', trustedPublisher: { id: 'github', oidcConfigId: 'oidc:abc-123' } }, approver: 'the-owner' }, attestations: { url: 'https://example.invalid/att', provenance: { predicateType: 'x' } } },
-      '1.1.0': { bytes, extra: { _npmUser: { name: 'someone', approver: { name: 'nested' } } } },
+      '1.0.0': { bytes, extra: { _npmUser: { name: 'GitHub Actions', email: 'npm-oidc-no-reply@github.com', trustedPublisher: { id: 'github', oidcConfigId: 'oidc:abc-123' }, approver: { name: 'the-owner', email: 'o@example.invalid' } } }, attestations: { url: 'https://example.invalid/att', provenance: { predicateType: 'x' } } },
+      '1.1.0': { bytes, extra: { _npmUser: { name: 'someone' } } },
       '2.0.0': { bytes },
     },
   } } });
@@ -41,9 +42,8 @@ test('TC89 verifies REQ19: view reports stub, the publisher identity, the truste
     assert.equal(r.outcome, 'PASS');
     const v = Object.fromEntries((r.detail as any).versions.map((x: any) => [x.version, x]));
     assert.equal(v['0.0.0-stage'].stub, true);
-    assert.deepEqual([v['1.0.0'].npmUser, v['1.0.0'].trustedPublisher, v['1.0.0'].approver, v['1.0.0'].attestations], ['GitHub Actions', { id: 'github', oidcConfigId: 'oidc:abc-123' }, 'the-owner', true]);
-    assert.deepEqual(v['1.1.0'].approver, { name: 'nested' }, 'the approver is returned as stated, wherever the document carries it');
-    assert.equal(v['1.1.0'].trustedPublisher, null);
+    assert.deepEqual([v['1.0.0'].npmUser, v['1.0.0'].trustedPublisher, v['1.0.0'].approver, v['1.0.0'].attestations], ['GitHub Actions', { id: 'github', oidcConfigId: 'oidc:abc-123' }, { name: 'the-owner', email: 'o@example.invalid' }, true]);
+    assert.deepEqual([v['1.1.0'].npmUser, v['1.1.0'].trustedPublisher, v['1.1.0'].approver], ['someone', null, null], 'a publisher without a trusted publisher or an approver says null for both');
     // A document that states none of it gives null, never false.
     assert.deepEqual([v['2.0.0'].stub, v['2.0.0'].npmUser, v['2.0.0'].trustedPublisher, v['2.0.0'].approver, v['2.0.0'].attestations], [null, null, null, null, null]);
     assert.equal(v['1.0.0'].integrity, sri(bytes), 'the existing fields are unchanged');
@@ -107,4 +107,26 @@ test('TC89 verifies REQ19: a file that is not a readable package tarball is UNKN
     }
     assert.equal(existsSync(record), false, 'npm was asked nothing');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('TC89 verifies REQ19: real public package documents, recorded from the registry, read as the registry states them (an approved staged version, an unapproved first publication, the placeholder)', { skip }, async () => {
+  const cvi = JSON.stringify(recorded['khai-cvi']);
+  const hosts = JSON.stringify(recorded['kaal-hosts']);
+  const reg = await registry(target, { raw: { '/@kaihacksai%2fkhai-cvi': cvi, '/@kaihacksai%2fkaal-hosts': hosts } });
+  try {
+    const c = await viewPackage({ name: '@kaihacksai/khai-cvi', registry: reg.origin });
+    assert.equal(c.outcome, 'PASS');
+    const v = Object.fromEntries((c.detail as any).versions.map((x: any) => [x.version, x]));
+    // An approved version published through staging by the GitHub Actions identity.
+    assert.deepEqual([v['0.1.0'].npmUser, v['0.1.0'].trustedPublisher, v['0.1.0'].approver], ['GitHub Actions', { id: 'github', oidcConfigId: 'd1f77c94-773e-4cf9-91d4-f3b30d69d596' }, { name: 'kaihacksai', email: 'kai@kaihacks.ai' }]);
+    assert.deepEqual([v['0.1.0-rc.1'].npmUser, v['0.1.0-rc.1'].trustedPublisher?.id, v['0.1.0-rc.1'].approver?.name], ['GitHub Actions', 'github', 'kaihacksai']);
+    // A manual first publication states no trusted publisher and no approver: null, not false.
+    assert.deepEqual([v['0.1.0-rc.0'].npmUser, v['0.1.0-rc.0'].trustedPublisher, v['0.1.0-rc.0'].approver, v['0.1.0-rc.0'].stub], ['kaihacksai', null, null, null]);
+    assert.equal(v['0.0.0-stage'].stub, true);
+    assert.ok(Object.values(v).every((x: any) => x.attestations === null), 'these documents state no attestations (dist.signatures is not one)');
+    const h = await viewPackage({ name: '@kaihacksai/kaal-hosts', registry: reg.origin });
+    const hv = Object.fromEntries((h.detail as any).versions.map((x: any) => [x.version, x]));
+    assert.equal(hv['0.0.0-stage'].stub, true);
+    assert.deepEqual([hv['0.0.1-rc.0'].stub, hv['0.0.1-rc.0'].trustedPublisher, hv['0.0.1-rc.0'].integrity], [null, null, 'sha512-6VoFrVnu8gNYd6EB3LZqEMMqq783lCzMGxvaUBgYOjPxkVFzhl+RKaZ8Myaj+BXHRRe0rQ37q8OxxdhChN1Iag==']);
+  } finally { await reg.close(); }
 });
