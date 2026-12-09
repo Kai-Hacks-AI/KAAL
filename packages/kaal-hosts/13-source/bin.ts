@@ -6,11 +6,11 @@ import { abstractions, verifySelf, type SelfDetail } from './self.ts';
 const help = `kaal-hosts - the operating system, Git and GitHub for KAAL packages
 
 Usage:
-  kaal-hosts verify self [--abstraction os|github]
+  kaal-hosts verify self [--abstraction os|github|npmjs]
                            Run the Cases this package ships against the installed copy (needs Node 24 or later).
                            This checks this machine (operating system) and the GitHub logic against a local fake:
-                           not a real GitHub, not the repository. With --abstraction only the shipped Cases that
-                           touch that abstraction run (os: the operating system, github: GitHub against a fake).
+                           not a real GitHub or registry, not the repository. With --abstraction only the shipped Cases that
+                           touch that abstraction run (os: the operating system, github: GitHub against a fake, npmjs: the npm registry against a fake).
   kaal-hosts help          Show this text.
 
 Exit codes:

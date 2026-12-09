@@ -21,9 +21,9 @@ test('TC51 verifies GAP1: a Case that touches the operating system or GitHub dec
   }
 });
 
-test('TC51 verifies GAP1: no Case declares a hosts abstraction other than os or github', () => {
+test('TC51 verifies GAP1: no Case declares a hosts abstraction other than os, github or npmjs', () => {
   for (const name of readdirSync(dir).filter((n) => /^TC\d+\.test\.ts$/.test(n))) {
     const value = /^hosts:\n  abstraction: (\S+)$/m.exec(front(name))?.[1];
-    assert.ok(value === undefined || value === 'os' || value === 'github', `${name} declares an unknown hosts abstraction`);
+    assert.ok(value === undefined || value === 'os' || value === 'github' || value === 'npmjs', `${name} declares an unknown hosts abstraction`);
   }
 });
