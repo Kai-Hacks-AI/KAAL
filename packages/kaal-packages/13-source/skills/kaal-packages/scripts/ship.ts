@@ -1,9 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fetchTarball, stagePublish, viewPackage, type Npm, type PackageView } from '@kaihacksai/kaal-hosts';
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest, type Manifest, type Outcome } from './content.ts';
 
-const OPTIONS = ['--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation'];
+const OPTIONS = ['--registry', '--receipt', '--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation'];
 const REPEATED = ['observation'];
 
 type Options = Record<string, any>;
@@ -67,14 +69,33 @@ async function run(fn: () => Promise<Outcome> | Outcome): Promise<number> {
   return exitCodeOf(result);
 }
 
-export const ship = (receiptPath: string, args: string[]) => run(() => deliver(receiptPath, args));
-export const confirm = (receiptPath: string, args: string[]) => run(() => verify(receiptPath, args));
+// The library entries return the outcome, and take the npm program as HOSTS' stagePublish does, so a Case can pass a double.
+// The command entries wrap them in the SHARES result and answer an exit code. A refusal is an outcome; anything that stops
+// the command from judging is thrown.
+type Extra = { npm?: Npm };
+export const ship = (receiptPath: string, args: string[], extra: Extra = {}): Promise<Outcome> => settled(() => deliver(receiptPath, args, extra));
+export const confirm = (receiptPath: string, args: string[]): Promise<Outcome> => settled(() => verify(receiptPath, args));
+export const shipCommand = (receiptPath: string, args: string[]) => run(() => deliver(receiptPath, args, {}));
+export const confirmCommand = (receiptPath: string, args: string[]) => run(() => verify(receiptPath, args));
 export { run, Refusal, readReceipt, readJson };
 
-async function deliver(receiptPath: string, args: string[]): Promise<Outcome> {
+async function settled(fn: () => Promise<Outcome>): Promise<Outcome> {
+  try {
+    return await fn();
+  } catch (caught) {
+    if (caught instanceof Refusal) return { outcome: caught.outcome, detail: { refused: caught.message } };
+    throw caught;
+  }
+}
+
+async function deliver(receiptPath: string, args: string[], extra: Extra): Promise<Outcome> {
   const given = options(args);
-  const { destination, 'dist-tag': distTag, authorization: authorizationPath } = given;
-  if (!destination || !distTag) throw new Error('Ship requires --destination and --dist-tag');
+  const { 'dist-tag': distTag, authorization: authorizationPath, registry } = given;
+  // A delivery goes to a registry (--registry, through HOSTS) or to a local destination (--destination), never both.
+  if (registry !== undefined && given.destination !== undefined) throw new Error('Ship delivers to a registry (--registry) or to a local destination (--destination), not both');
+  const destination: string | undefined = registry ?? given.destination;
+  if (!destination || !distTag) throw new Error('Ship requires --registry or --destination, and --dist-tag');
+  if (given.receipt !== undefined && registry === undefined) throw new Error('--receipt records a delivery to a registry and goes with --registry');
   const receipt = readReceipt(receiptPath);
   if (!authorizationPath) throw new Refusal('Ship requires an authorization binding the package, destination and dist-tag', 'FAIL');
   const authorization = readJson(resolve(authorizationPath), 'authorization', 'FAIL');
@@ -82,11 +103,11 @@ async function deliver(receiptPath: string, args: string[]): Promise<Outcome> {
     name: receipt.name,
     version: receipt.version,
     integrity: receipt.tarballIntegrity,
-    destination: resolve(destination),
+    destination: registry ?? resolve(destination),
     distTag,
   };
   const mismatched = ['name', 'version', 'integrity', 'destination', 'distTag'].filter(field =>
-    (field === 'destination' && typeof authorization[field] === 'string' ? resolve(authorization[field]) : authorization[field]) !== expected[field]);
+    (field === 'destination' && typeof authorization[field] === 'string' && registry === undefined ? resolve(authorization[field]) : authorization[field]) !== expected[field]);
   if (mismatched.length) {
     throw new Refusal(`The authorization does not match the Pack receipt and the requested delivery: ${mismatched.map(field => (field === 'distTag' ? 'dist-tag' : field)).join(', ')}`, 'FAIL');
   }
@@ -94,21 +115,24 @@ async function deliver(receiptPath: string, args: string[]): Promise<Outcome> {
   // the destination meets each of them. Ship checks both and produces neither.
   if (!given.policy) throw new Error('Ship requires the consumer policy of the delivery');
   const policy = readJson(resolve(given.policy), 'policy');
-  if (typeof policy.destination !== 'string' || resolve(policy.destination) !== expected.destination) {
+  if (typeof policy.destination !== 'string' || (registry === undefined ? resolve(policy.destination) : policy.destination) !== expected.destination) {
     throw new Refusal('The policy does not name the requested destination', 'FAIL');
   }
-  if (policy.mechanism !== 'local') throw new Error(`The delivery mechanism ${JSON.stringify(policy.mechanism)} of the policy is not supported here: this Ship delivers locally`);
+  if (!['local', 'npmjs'].includes(policy.mechanism)) throw new Error(`The delivery mechanism ${JSON.stringify(policy.mechanism)} of the policy is not supported here: this Ship delivers locally or stages on npmjs`);
+  if ((policy.mechanism === 'npmjs') !== (registry !== undefined)) throw new Error(`The policy mechanism ${policy.mechanism} does not go with ${registry !== undefined ? '--registry' : '--destination'}`);
+  if (policy.mechanism === 'npmjs' && policy.release !== 'staged') throw new Error('An npmjs delivery is staged and approved by the Owner on npmjs: there is no direct publish');
   if (!['staged', 'immediate'].includes(policy.release)) throw new Error('The policy does not say whether the destination releases staged or immediate: the consumer decides');
   const required = Array.isArray(policy.protections) ? policy.protections : [];
   if (!required.length) throw new Error('The policy names no required protection');
   if (!given.protection) throw new Refusal('Ship requires the evidence of the protections the policy names', 'UNKNOWN');
   const evidence = readJson(resolve(given.protection), 'protection evidence', 'UNKNOWN');
-  const protectedHere = typeof evidence.destination === 'string' && resolve(evidence.destination) === expected.destination &&
+  const protectedHere = typeof evidence.destination === 'string' && (registry === undefined ? resolve(evidence.destination) : evidence.destination) === expected.destination &&
     evidence.verified === true && required.every(protection => protection === evidence.protection);
   if (!protectedHere) throw new Refusal('The protection evidence does not show the required protection verified for this destination', 'FAIL');
   if (!existsSync(receipt.tarball)) throw new Refusal('The Pack artifact named by the receipt is missing: integrity cannot be verified', 'UNKNOWN');
   const bytes = readFileSync(receipt.tarball);
   if (await digest(bytes) !== receipt.tarballIntegrity) throw new Refusal('The Pack artifact differs from the receipt: integrity does not match', 'FAIL');
+  if (registry !== undefined) return stage(receipt, authorization, { authorizationPath, registry, distTag, bytes, policy, receiptFile: given.receipt, npm: extra.npm });
   if (!existsSync(destination) || !statSync(destination).isDirectory()) throw new Error('The destination is not a directory');
   // Ship delivers. Whether the destination holds the package in staging or makes it available at once is the consumer's
   // decision, declared in its policy. The destination governs any approval; no command here gives one.
@@ -131,10 +155,62 @@ async function deliver(receiptPath: string, args: string[]): Promise<Outcome> {
   return { outcome: 'PASS', detail: { delivered: basename(receipt.tarball), release: policy.release, name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, distTag } };
 }
 
+
+// Staging on npmjs through HOSTS. HOSTS stages exactly the file it is given and answers what npm answered; Ship judges
+// nothing of npm. The Ship receipt is written as soon as npm has answered, before anything else, and never overwritten.
+async function stage(receipt: Manifest, authorization: Manifest, input: { authorizationPath: string; registry: string; distTag: string; bytes: Buffer; policy: Manifest; receiptFile?: string; npm?: Npm }): Promise<Outcome> {
+  const { registry, distTag, receiptFile } = input;
+  const receiptPath = receiptFile === undefined ? undefined : resolve(receiptFile);
+  if (receiptPath !== undefined && existsSync(receiptPath)) {
+    throw new Error(`The Ship receipt ${basename(receiptPath)} already exists: a receipt is never overwritten`);
+  }
+  const shipIntegrity = await digest(input.bytes);
+  const done = await stagePublish({ file: receipt.tarball, tag: distTag, registry, ...(input.npm && { npm: input.npm }) });
+  const answer = (done.detail ?? {}) as Partial<Record<string, any>>;
+  const npm = {
+    outcome: done.outcome,
+    npmVersion: answer.npmVersion ?? null,
+    exitCode: answer.exitCode ?? null,
+    tag: answer.tag ?? distTag,
+    stageId: answer.stageId ?? null,
+    stdout: answer.stdout ?? '',
+    stderr: answer.stderr ?? '',
+  };
+  // npm answered when it ran the stage command and ended: a refusal is as much evidence as an acceptance.
+  if (receiptPath !== undefined && npm.exitCode !== null) {
+    const written: Manifest = {
+      name: receipt.name,
+      version: receipt.version,
+      tarball: basename(receipt.tarball),
+      tarballIntegrity: receipt.tarballIntegrity,
+      shipIntegrity,
+      identity: receipt.identity,
+      registry,
+      distTag,
+      authorization: {
+        digest: await digest(readFileSync(resolve(input.authorizationPath))),
+        ...(typeof authorization.sourceRevision === 'string' && { sourceRevision: authorization.sourceRevision }),
+        firstPublication: authorization.firstPublication === true,
+      },
+      npm,
+    };
+    mkdirSync(dirname(receiptPath), { recursive: true });
+    writeFileSync(receiptPath, JSON.stringify(written, null, 2) + '\n', { flag: 'wx' });
+  }
+  const report = done.outcome === 'PASS'
+    ? `staged ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) for ${distTag} with stage id ${npm.stageId}; the Owner approves it on npmjs`
+    : `${done.outcome}: ${done.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'npm did not stage the package'}`;
+  return { outcome: done.outcome, detail: { report, name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, distTag, stageId: npm.stageId, ...(receiptPath !== undefined && npm.exitCode !== null && { receipt: receiptPath }), diagnostics: done.diagnostics } };
+}
+
 async function verify(receiptPath: string, args: string[]): Promise<Outcome> {
   // The observation options select the verification of destination observations, even with no observation at all: the
   // result is then UNKNOWN for every expected destination and never the local verification of a destination directory.
   const given = options(args);
+  if (given.registry !== undefined) {
+    if (['destination', 'policy', 'channel', 'observation'].some(name => given[name] !== undefined)) throw new Error('Confirm verifies one of a registry (--registry), a local destination (--destination) or observations, not several');
+    return verifyRegistry(receiptPath, readReceipt(receiptPath), given);
+  }
   if (['observation', 'policy', 'channel'].some(name => given[name] !== undefined)) {
     if (['destination', 'dist-tag'].some(name => given[name] !== undefined)) throw new Error('Confirm verifies either a local destination (--destination, --dist-tag) or observations (--policy, --observation, --channel), not both');
     return verifyObservations(readReceipt(receiptPath), { ...given, observation: given.observation ?? [] });
@@ -199,6 +275,74 @@ async function verify(receiptPath: string, args: string[]): Promise<Outcome> {
     return { outcome: 'UNKNOWN', detail: { report: 'UNKNOWN: the dist-tag record of the destination cannot be read' } };
   }
   return confirmed(`confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) at ${distTag}`);
+}
+
+
+// Confirm of a registry reads what npmjs holds through HOSTS and compares it with the receipt. It only reads. The staging
+// queue is not public, so a staged expectation is always UNKNOWN. A published version's identities (the user that
+// published it and, inside it, the trusted publisher and the approver) must agree with what the authorization declares:
+// presence alone is not agreement, and what is not observable, or not declared, is UNKNOWN.
+const IDENTITIES = ['npmUser', 'trustedPublisher', 'approver'] as const;
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Options): Promise<Outcome> {
+  const { registry, 'dist-tag': distTag, expect = 'published' } = given;
+  if (!['published', 'staged'].includes(expect)) throw new Error('--expect is published or staged');
+  if (!distTag) throw new Error('Confirm requires --dist-tag');
+  const authorization = given.authorization === undefined ? undefined : readJson(resolve(given.authorization), 'authorization');
+  const trace: Manifest = { receiptDigest: await digest(readFileSync(resolve(receiptPath))) };
+  if (given.authorization !== undefined) trace.authorizationDigest = await digest(readFileSync(resolve(given.authorization)));
+  const outcome = (result: string, report: string, extra: Manifest = {}): Outcome => ({ outcome: result, detail: { report, trace, ...extra } });
+  const found: string[] = [];
+  const unknown: string[] = [];
+  // The receipt and the authorization must agree with each other, whatever the registry holds.
+  if (authorization) {
+    const bound = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity };
+    for (const [field, value] of Object.entries(bound)) if (authorization[field] !== value) found.push(`${field}: the authorization says ${authorization[field]}, the receipt says ${value}`);
+    const recorded = receipt.authorization as Manifest | undefined;
+    if (recorded) {
+      if (recorded.digest !== trace.authorizationDigest) found.push('authorization: the receipt names another authorization than the one given');
+      if (recorded.firstPublication !== (authorization.firstPublication === true)) found.push('firstPublication: the receipt and the authorization disagree');
+      if (recorded.sourceRevision !== authorization.sourceRevision) found.push('sourceRevision: the receipt and the authorization disagree');
+    }
+  }
+  if (expect === 'staged') {
+    return outcome(found.length ? 'FAIL' : 'UNKNOWN', `${found.length ? 'unconfirmed' : 'UNKNOWN'}\n${[...found, 'staged: the staging queue of npmjs is not public, so a staged version cannot be observed'].join('\n')}`);
+  }
+  const viewed = await viewPackage({ name: receipt.name, registry });
+  if (viewed.outcome !== 'PASS') {
+    unknown.push(`registry: ${viewed.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'the registry cannot be read'}`);
+  } else {
+    const view = viewed.detail as PackageView;
+    const version = view.exists ? view.versions.find(candidate => candidate.version === receipt.version) : undefined;
+    if (!view.exists) found.push(`package: absent, the registry does not hold ${receipt.name}`);
+    else if (!version) found.push(`version: the registry does not hold ${receipt.name}@${receipt.version}`);
+    else {
+      if (view.distTags[distTag] !== receipt.version) {
+        found.push(`dist-tag: ${distTag} ${view.distTags[distTag] === undefined ? 'is not set' : `points at ${view.distTags[distTag]}`}, the receipt says ${receipt.version}`);
+      }
+      const folder = mkdtempSync(join(tmpdir(), 'kaal-confirm-'));
+      try {
+        const fetched = await fetchTarball({ name: receipt.name, version: receipt.version, file: join(folder, 'published.tgz'), registry, expectedIntegrity: receipt.tarballIntegrity });
+        const reasons = fetched.diagnostics.map(diagnostic => diagnostic.message).join('; ');
+        if (fetched.outcome === 'FAIL') found.push(`integrity: ${reasons}`);
+        else if (fetched.outcome !== 'PASS') unknown.push(`integrity: ${reasons || 'the published bytes could not be fetched'}`);
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+      for (const identity of IDENTITIES) {
+        const declared = authorization?.[identity];
+        const shown = version[identity];
+        if (declared !== undefined && shown !== null && shown !== undefined) {
+          if (!same(declared, shown)) found.push(`${identity}: the registry shows ${JSON.stringify(shown)}, the authorization declares ${JSON.stringify(declared)}`);
+        } else if (declared !== undefined) unknown.push(`${identity}: declared by the authorization and not shown by the registry`);
+        else if (shown !== null && shown !== undefined) unknown.push(`${identity}: shown by the registry and not declared by the authorization, so agreement cannot be established`);
+      }
+    }
+  }
+  if (found.length) return outcome('FAIL', `unconfirmed\n${[...found, ...unknown.map(line => `UNKNOWN: ${line}`)].join('\n')}`, { discrepancies: found });
+  if (unknown.length) return outcome('UNKNOWN', `UNKNOWN\n${unknown.join('\n')}`);
+  return outcome('PASS', `confirmed ${receipt.name}@${receipt.version} (${receipt.tarballIntegrity}) at ${distTag} on ${registry}`);
 }
 
 const confirmed = (report: string): Outcome => ({ outcome: 'PASS', detail: { report } });

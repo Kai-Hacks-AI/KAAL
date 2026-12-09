@@ -27,12 +27,14 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@kaihacksai/kaal-hosts": "0.0.1-rc.0",
     "@kaihacksai/kaal-shares": "0.0.1-rc.0",
     "@types/node": "24.19.4",
     "typescript": "5.9.3"
   },
   "bundleDependencies": [
     "@kaihacksai/kaal-shares",
+    "@kaihacksai/kaal-hosts",
     "typescript",
     "@types/node"
   ]

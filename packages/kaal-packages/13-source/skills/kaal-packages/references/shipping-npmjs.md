@@ -12,3 +12,9 @@ For the npm publishing config reader, supply the consumer root explicitly. It re
 | `prereleaseDistTag` | npm dist-tag for a prerelease |
 
 See [npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+
+## Staging through KAAL PACKAGES
+
+`kaal-packages ship <pack.json> --registry <url> --dist-tag <tag> --authorization <file> --policy <file> --protection <file> --receipt <file>` stages exactly the packed tarball through HOSTS (`npm stage publish`). The policy names `mechanism: npmjs` and `release: staged`; there is no default dist-tag and no direct publish. `--receipt` writes the Ship receipt as soon as npm has answered.
+
+`kaal-packages confirm <pack.json> --registry <url> --dist-tag <tag> [--authorization <file>]` reads the registry through HOSTS and compares it with the receipt: version, bytes and dist-tag, and the identities (`npmUser`, `trustedPublisher`, `approver`) against what the authorization declares. It only reads. `--expect staged` is always UNKNOWN, because the staging queue is not public.
