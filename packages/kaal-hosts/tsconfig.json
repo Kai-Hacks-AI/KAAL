@@ -24,9 +24,11 @@
     "11-requirements/TC14.test.ts",
     "11-requirements/TC17.test.ts",
     "11-requirements/TC42.test.ts",
+    "11-requirements/TC80.test.ts",
     "11-requirements/TC81.test.ts",
     "11-requirements/fixtures-run/**/*",
     "11-requirements/fixtures-github-apps/**/*.ts",
-    "11-requirements/fixtures-tag/**/*.ts"
+    "11-requirements/fixtures-tag/**/*.ts",
+    "11-requirements/fixtures-npmjs/**/*"
   ]
 }
