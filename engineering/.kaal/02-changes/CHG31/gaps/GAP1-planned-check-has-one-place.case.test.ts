@@ -69,12 +69,16 @@ test('GAP1: an incomplete report, or an exit that the Cases do not explain, is E
   assert.equal(odd.result.outcome, 'ERROR', 'an unexplained exit is not a pass'); assert.notEqual(odd.status, 0);
 });
 
-test('GAP1: the releases workflow follows the standard, reports every package, and never takes a name from a matrix', () => {
+test('GAP1: the releases workflow has the row set of the standard, skips quietly when untouched, and reports every package once', () => {
   const w = readFileSync(new URL('kaal-releases.yml', dir), 'utf8');
   assert.match(w, /^name: KAAL releases$/m);
   assert.match(w, /pull_request:/); assert.match(w, /merge_group:/);
-  for (const name of ['verify kaal-releases', 'planned releases']) assert.ok(w.includes('name: ' + name), 'row ' + name);
+  for (const name of ['identify releases change', 'prepare releases', 'verify releases', 'planned releases changes', 'planned releases releases']) assert.ok(w.includes('name: ' + name), 'row ' + name);
+  assert.doesNotMatch(w, /name: route/, 'no route row in this Change');
   assert.doesNotMatch(w, /matrix:/);
-  assert.match(w, /ref: $\{\{ github\.sha \}\}/, 'every row checks out the merge result');
-  assert.match(w, /packages\//, 'it looks at every package folder');
+  assert.match(w, /ref: \$\{\{ github\.sha \}\}/, 'every row checks out the merge result');
+  assert.match(w, /needs\.identify[\w-]*\.outputs\.changed == 'true'/, 'the package rows run only when the package changed');
+  assert.match(w, /releases_changed/, 'the cross-package report has its own condition');
+  assert.match(w, /packages\/\*\/02-releases|packages\/\*/, 'it looks at every package folder');
+  assert.equal((w.match(/planned-check\.sh [^\n]*releases/g) ?? []).length, 1, 'releases are reported by one row, not a second per-package row');
 });
