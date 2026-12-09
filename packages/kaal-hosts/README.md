@@ -9,6 +9,9 @@ Every function behaves the same on Linux, Windows and macOS. What differs betwee
 - Self test: `verifySelf`.
 - Host: `observeHost`, `hostFacts`, `runCommand`.
 - Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
+- Programs: `runArgv(program, args, {cwd, env, input})` (no shell; stdout and stderr as bytes; a missing program is `started: false`), `runNode(script, args, opts)`, `npmEntry()`.
+- Temporary folders, move, links, inspection: `systemTempDir`, `makeTempDir(prefix)`, `removeTree(path)` (forced; Windows retry), `moveEntry(from, to)`, `makeLink(kind, target, path)` (`hard`, `symbolic`, `junction`), `inspectPath(path)` (the entry itself, never a link's target; `realPath` resolves).
+- Archives: `listArchive(file)`, `extractArchive(file, emptyFolder)` (gzip tarballs; refuses `..`, absolute paths, links and special entries, and then writes nothing).
 
 ```js
 import { pathKind, readText, appendLineOnce } from '@kaihacksai/kaal-hosts';
