@@ -1,0 +1,64 @@
+/*---
+id: TC70
+guid: ccfdf98d-9d7f-44f4-91bd-34c12f5069d7
+verifies: [7f7bb79e-23a3-4600-a9ca-31758fe93e84]
+---*/
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
+import { fakeNpm } from './double.ts';
+
+const revision = 'a'.repeat(40);
+
+function packed(context: any, declared: object) {
+  const { work, toolTarball, command, pick } = setup(context);
+  const receipt = output(command('pack', pick('registry-receipt').handoff, '--tool-tarball', toolTarball));
+  const receiptFile = join(work, 'pack.json');
+  writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
+  const registry = 'http://127.0.0.1:9';
+  const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
+  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', ...declared });
+  const args = (policy: object = {}) => ['--registry', registry, '--dist-tag', 'next', '--authorization', authorizationFile,
+    '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'], ...policy }),
+    '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
+    '--receipt', join(work, 'receipt.json')];
+  return { work, receipt, authorizationFile, args, shipReceipt: join(work, 'receipt.json') };
+}
+
+test('TC70 verifies CHG28/GAP3: the receipt names the artifact, the authorization and its declarations as given, and what npm answered', async context => {
+  const { work, receipt, authorizationFile, args, shipReceipt } = packed(context, { firstPublication: true, sourceRevision: revision });
+  assert.equal((await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm })).outcome, 'PASS');
+  const written = JSON.parse(readFileSync(shipReceipt, 'utf8'));
+  assert.equal(written.name, receipt.name);
+  assert.equal(written.version, receipt.version);
+  assert.equal(written.tarballIntegrity, receipt.tarballIntegrity);
+  assert.deepEqual(written.identity, receipt.identity);
+  assert.equal(written.distTag, 'next');
+  assert.equal(written.authorization.digest, `sha512-${createHash('sha512').update(readFileSync(authorizationFile)).digest('base64')}`);
+  assert.equal(written.authorization.firstPublication, true, 'declared, copied as given');
+  assert.equal(written.authorization.sourceRevision, revision);
+  assert.equal(written.npm.outcome, 'PASS');
+  assert.ok(!JSON.stringify(written).match(/\d{4}-\d{2}-\d{2}T/), 'no clock');
+});
+
+test('TC70 verifies CHG28/GAP3: an absent firstPublication is recorded false, never inferred', async context => {
+  const { work, args, shipReceipt } = packed(context, {});
+  assert.equal((await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm })).outcome, 'PASS');
+  assert.equal(JSON.parse(readFileSync(shipReceipt, 'utf8')).authorization.firstPublication, false);
+});
+
+test('TC70 verifies CHG28/GAP3: a refused delivery writes no receipt, and an existing receipt is never overwritten', async context => {
+  const { work, args, shipReceipt } = packed(context, {});
+  const refused = await ship(join(work, 'pack.json'), args({ release: 'immediate' }), { npm: fakeNpm(work).npm }).then(() => 'returned', () => 'refused');
+  assert.equal(refused, 'refused');
+  assert.equal(existsSync(shipReceipt), false, 'nothing is left for a delivery that did not happen');
+  assert.equal((await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm })).outcome, 'PASS');
+  const before = readFileSync(shipReceipt, 'utf8');
+  await assert.rejects(ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm }), /receipt/i);
+  assert.equal(readFileSync(shipReceipt, 'utf8'), before);
+});

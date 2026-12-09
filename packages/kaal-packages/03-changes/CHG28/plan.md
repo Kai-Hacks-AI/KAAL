@@ -1,0 +1,56 @@
+# PLAN - CHG28, Ship and Confirm reach the real registry through HOSTS, and a delivery leaves a durable record
+
+## Intent
+
+Kai (12-09, "Go", step 3 of the release-gap sequence): two things, in one Change.
+
+1. **Ship and Confirm go through HOSTS npmjs.** Ship stages exactly the packed tarball on npmjs and Confirm compares what the registry holds with the Pack receipt. Today Ship delivers only to a disposable local folder and Confirm reads only a folder or observation files, so the first real Confirm (SHARES rc.0) could not run. HOSTS npmjs (view, fetch with a rehash, stage) is on main (HOSTS CHG18, REQ15), and it replaces the `npm view` stopgap in the publishing workflow. This is the registry Ship and Confirm of step 6 of the PACKAGES sequence, with Kai's clarity of 12-08: PACKAGES owns the artifact and its delivery, version and dist-tag are inputs, HOSTS owns the machinery, Engineering owns the rules provisionally.
+2. **A durable Ship receipt, and where it lives.** After a delivery the repository keeps what was shipped: the authorization, the Ship receipt and the Confirm evidence, in the package's `14-operations/releases/<version>/`, merged by a pull request after Confirm. Engineering plans the workflow side (CHG30, #4555, whose BLK1 is a need on this folder) and the first-publication rule; the authorization declares `firstPublication` and `sourceRevision`, and the receipt records them and must agree.
+
+Nothing here publishes anything, wires a workflow, or changes a permission or a ruleset. Cases run against a loopback test double of the registry and of npm.
+
+## Current and target
+
+| Gap | Current | Target |
+| --- | --- | --- |
+| [GAP1](gaps/GAP1-confirm-through-hosts.md) | Confirm reads a local folder or observation files. It cannot read the registry. | `confirm <pack.json> --registry <url> --dist-tag <tag>` reads the registry through HOSTS and confirms version, integrity (the published bytes rehashed on arrival) and dist-tag against the Pack receipt. Absent or different is FAIL, unreachable or unreadable is UNKNOWN. It only reads. |
+| [GAP2](gaps/GAP2-ship-through-hosts.md) | Ship delivers to a local folder only. | `ship ... --registry <url> --dist-tag <tag>` with a policy whose mechanism is `npmjs` stages exactly the packed tarball through HOSTS, after every gate of REQ4 and the integrity re-check. No direct publish, no default dist-tag. |
+| [GAP3](gaps/GAP3-durable-ship-receipt.md) | A delivery leaves no record but the command's output. | `ship ... --receipt <file>` writes a Ship receipt that names the exact artifact, the authorization it ran under (with the `firstPublication` and `sourceRevision` it declares, copied as given) and what HOSTS and npm answered. It is never overwritten. |
+| [GAP4](gaps/GAP4-release-evidence-folder.md) | The package layout says nothing about where a release's evidence lives. | The layout names `14-operations/releases/<version>/` for `authorization.json`, `receipt.json` and `confirm.json`, kept in the repository. Pick refuses a package that would ship it. |
+
+Change Cases: [TC68](gaps/GAP1-confirm-through-hosts.case.test.ts), [TC69](gaps/GAP2-ship-through-hosts.case.test.ts), [TC70](gaps/GAP3-durable-ship-receipt.case.test.ts), [TC71](gaps/GAP4-release-evidence-folder.case.test.ts). They are TypeScript, run the installed command against a loopback registry and npm double, and die with the Change. REQ4 and REQ5 are unchanged: registry delivery is a delivery mechanism and a destination in their terms. New requirements [REQ25](../../11-requirements/req25.md) (the durable record) and [REQ26](../../11-requirements/req26.md) (where release evidence lives and that it is not shipped) state the targets, and the DO promotes an enduring Case for each.
+
+## What follows what already exists
+
+Nothing on main defines a durable delivery record, and none is invented as a new convention beyond what is needed here.
+
+- The **Ship policy** already names a delivery mechanism (`local` today, and Ship says so when it meets another). `npmjs` is the next mechanism, in the same policy file, with the same `destination`, `release` and `protections` fields. npm can only stage, so a policy with `release: immediate` for `npmjs` is refused; HOSTS has no direct publish and PACKAGES adds none.
+- The **Ship receipt** follows the Pack receipt: plain JSON, fields by name, written once. It carries no new key convention and no clock (nothing in HOSTS results states a time, and a receipt that differs per run cannot be compared).
+- The **result** of both commands is the SHARES result; the registry findings stay in `detail.report`, as for the local mechanism.
+- The **folder** `14-operations/releases/<version>/` follows the Owner's layout direction of 12-08 and the release-gap sequence, and is what Engineering's CHG30 BLK1 asks the package layout to name. GAP4 names it with its three files: `authorization.json` (committed before staging), `receipt.json` (the Ship receipt) and `confirm.json` (Confirm's own result), the last two added by a pull request after a PASS. Ship writes the receipt where the caller says (`--receipt`) and never chooses the folder; Engineering's workflow places the files and raises the pull request.
+- **Version and dist-tag are inputs.** PACKAGES decides neither, and applies no release rule.
+
+## First publication and the source revision
+
+Both are declared, not inferred (Engineering CHG30, Kai): the authorization says `firstPublication` (absent means false) and names the `sourceRevision`, a commit that holds the package content. Ship judges neither, because the guard and the first-publication rule are Engineering's and the Git history is not PACKAGES' to read. Ship copies both from the authorization into the receipt as given, so that the receipt and the authorization agree by construction, and Confirm can show they do: given the receipt and the authorization, it reports a disagreement on version, integrity, `sourceRevision` or `firstPublication` as FAIL. The dispatched commit of the staging run (Engineering's `dispatchedRevision`) is evidence of the workflow, not of Ship: the workflow adds it to the receipt it stores, and PACKAGES neither requires nor knows it. Confirm reports what the registry holds as facts in its result (the versions, the dist-tags and the digest of the bytes served) so Engineering's rule (for example that `latest` never points at a prerelease, or what a first publication may look like) reads them, and decides none of it itself.
+
+## Using HOSTS
+
+PACKAGES consumes the HOSTS library the way it consumes SHARES (`14-operations/shares-dependency.md`): a bundled dependency from the verified local tarball in `vendor/`, replaced by the npmjs package when HOSTS is published. The tarball is Picked and Packed from HOSTS main with PACKAGES itself. HOSTS' package exports carry no type declarations yet; the DO holds a minimal local declaration for the four functions it imports, as for SHARES, and its retirement joins the rc.1 release block. PACKAGES and HOSTS stay independent in what they decide: HOSTS knows no Publisher and no release rule.
+
+The functions are `viewPackage`, `fetchTarball` (rehash, written only when every stated digest and the receipt agree) and `stagePublish` (`npm stage publish` of exactly the file, with an explicit dist-tag). Their outcomes map straight to Ship and Confirm: HOSTS PASS is a delivered or confirmed fact, FAIL is an established negative, UNKNOWN is UNKNOWN.
+
+**How a Case replaces the npm program.** HOSTS' `stagePublish` takes the npm program as a parameter. The Case for Ship calls the library entry of Ship (exported from the TypeScript source) so it can pass the test double, and no command-line option or environment variable is added for it. If that proves not enough the DO raises an amendment before changing the Case.
+
+## Needs and order
+
+| Block | Need | Owner |
+| --- | --- | --- |
+| [BLK1](blocks/BLK1-typescript-baseline.md) | The CHG25 DO is merged on main: PACKAGES is TypeScript and built by itself. The Cases and the new code are TypeScript. | PACKAGES (CHG25) |
+| [BLK2](blocks/BLK2-hosts-npmjs-consumable.md) | The HOSTS npmjs functions are consumable by PACKAGES: a verified HOSTS tarball built from main that carries them. | HOSTS, with PACKAGES Pick and Pack |
+
+One more need is not a block of this Change: HOSTS `viewPackage` states `stagedVersions: null`, so whether a version is staged is not observable. A staged version cannot be seen through HOSTS yet, so Confirm with `--expect staged` answers UNKNOWN (never a guess) and Confirm of a published version is complete. That is a need raised on HOSTS (NP2 of the needs list of 12-08); when HOSTS exposes it, the staged check is an amendment here or a small Change.
+
+## Not in this Change
+
+`bind` as a shared internal helper, the promotion of the CHG8 and CHG10 Cases into requirement Cases, and removing the local-folder and observation modes of Ship and Confirm stay with the rest of step 6 (their evidence is still needed). `verify self` and Case labels are step 5. HOSTS work for files and commands is step 7. No publication, WIRE, permission or ruleset change; PACKAGES stays private.
