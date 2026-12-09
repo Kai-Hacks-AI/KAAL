@@ -79,6 +79,13 @@ function read(file: string): ArchiveEntry[] | Done {
   try { return parseTar(gunzipSync(raw)); } catch (e) { return unknown('archive-unreadable', `${file} could not be read as a tarball (${e instanceof Error ? e.message : String(e)})`); }
 }
 
+// The bytes of one regular file in a gzip tarball (internal to HOSTS, not exported from the library): undefined when the tarball cannot be read or holds no such file.
+export function readArchiveFile(file: string, path: string): Buffer | undefined {
+  const entries = read(file);
+  if (!Array.isArray(entries)) return undefined;
+  return entries.find((e) => e.kind === 'file' && e.path === path)?.data;
+}
+
 // Lists a gzip tarball's entries without extracting anything: path, kind (file, folder, link, other), size, and for a link its kind and target.
 export function listArchive(file: string): Done {
   const entries = read(file);
