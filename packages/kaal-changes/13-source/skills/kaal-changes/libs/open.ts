@@ -1,6 +1,6 @@
 // The documented public listing of the Changes of a package (REQ9) and its filter of the open ones. Delivery is derived, never declared:
 // it comes from the Observer report (`kaal-tests/observer@1`) the consumer passes in, and the listing reads files only, never Git,
-// GitHub or a Case, and imports no TESTS code. `id`, `guid` and `release` come from the record reader (a legacy Change from its plan).
+// GitHub or a Test Case, and imports no TESTS code. `id`, `guid` and `release` come from the record reader (a legacy Change from its plan).
 import { existsSync, readFileSync } from 'node:fs';
 import { elements, target, type Element } from './conformance.ts';
 import { records } from './record.ts';
@@ -23,12 +23,12 @@ function readReport(report: string | undefined): Report | undefined {
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []);
 
-/** GREEN needs verifying Cases that are all GREEN with valid, complete and successful evidence. RED is an observed failure. All else is UNKNOWN. */
-function derive(cases: string[], report: Report | undefined): Delivered {
+/** GREEN needs every gap and block covered by a verifying Test Case, and the verifying Test Cases all GREEN with valid, complete and successful evidence. RED is an observed failure. All else, an uncovered gap or block included, is UNKNOWN. */
+function derive(cases: string[], covered: boolean, report: Report | undefined): Delivered {
   if (!report || cases.length === 0) return 'UNKNOWN';
   const observed = (g: string) => (report.execution[g] === 'succeeded' ? report.cases[g] : undefined);
   if (cases.some((g) => observed(g) === 'RED')) return 'RED';
-  return report.complete && cases.every((g) => observed(g) === 'GREEN') ? 'GREEN' : 'UNKNOWN';
+  return covered && report.complete && cases.every((g) => observed(g) === 'GREEN') ? 'GREEN' : 'UNKNOWN';
 }
 
 /** Every Change of a package (default: KAAL_CHANGES_TARGET), sorted by id, with its derived delivery. */
@@ -40,8 +40,12 @@ export function changes(pkg = target, report?: string): ChangeFact[] {
     const gapEls = inside('gaps'); const blockEls = inside('blocks');
     const verified = new Set([...gapEls, ...blockEls].map((e) => String(e.meta.guid)));
     for (const g of gapEls) for (const t of list(g.meta.targets)) verified.add(t);
+    const verifiesOf = (e: Element) => list(e.meta.verifies);
+    const testCases = els.filter((e) => e.rel.endsWith('.test.ts'));
+    const coveredBy = (guids: string[]) => testCases.some((t) => verifiesOf(t).some((v) => guids.includes(v)));
+    const covered = gapEls.every((g) => coveredBy([String(g.meta.guid), ...list(g.meta.targets)])) && blockEls.every((b) => coveredBy([String(b.meta.guid)]));
     const cases = els.filter((e) => e.rel.endsWith('.test.ts') && list(e.meta.verifies).some((v) => verified.has(v))).map((e) => String(e.meta.guid));
-    return { id: r.id, guid: r.guid, folder: r.folder, release: r.release, gaps: gapEls.map((e) => String(e.meta.guid)), blocks: blockEls.map((e) => String(e.meta.guid)), cases, delivered: derive(cases, observed) };
+    return { id: r.id, guid: r.guid, folder: r.folder, release: r.release, gaps: gapEls.map((e) => String(e.meta.guid)), blocks: blockEls.map((e) => String(e.meta.guid)), cases, delivered: derive(cases, covered, observed) };
   });
 }
 
