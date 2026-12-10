@@ -16,7 +16,7 @@ export const definition = (patch: Json = {}): Json => ({
   skill_name: 'demo',
   evals: [{ id: 1, prompt: PROMPT, expected_output: 'A run.mjs that passes.', files: [], assertions: ['The script prints PASS and the counts.', 'The script creates its own fixtures.'] }],
   kaal: {
-    digests: { content: 'sha256:aaa', tarball: 'sha256:bbb' },
+    digests: { content: 'sha256:' + 'a'.repeat(64), tarball: 'sha256:' + 'b'.repeat(64) },
     arms: [{ id: 'A', couldShow: 'what the README alone gives an agent' }, { id: 'B', couldShow: 'what the Skill adds to it' }],
     expectedUnknown: ['REQ1'],
     tasks: { 1: { asks: [{ assertion: 0, quote: 'prints PASS 3/3' }, { assertion: 1, quote: 'Create your own fixtures' }], pilot: { reference: 'pilot/1/run.mjs', freshCopy: true, passed: 2, of: 2 } } },
@@ -25,7 +25,7 @@ export const definition = (patch: Json = {}): Json => ({
 });
 
 export const ASSERTIONS = ['The script prints PASS and the counts.', 'The script creates its own fixtures.'];
-export const DIGESTS = { content: 'sha256:aaa', tarball: 'sha256:bbb' };
+export const DIGESTS = { content: 'sha256:' + 'a'.repeat(64), tarball: 'sha256:' + 'b'.repeat(64) };
 
 // The run record: the digests it observed are values, compared with the pinned ones, never a self-declared MATCH.
 export const runJson = (patch: Json = {}): string => JSON.stringify({ complete: true, definition: { guid: GUID }, digests: DIGESTS, ...patch });
