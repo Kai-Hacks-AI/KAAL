@@ -2,7 +2,7 @@ name: KAAL releases
 # engineering/CHG31: the domain of RELEASES, and the one report of every package's releases. Order: identify, prepare (builds the package once, the fail-fast gate), then the verify and the planned rows.
 # `planned releases releases` reports every package's own `test:releases` through planned-check.sh, one line per package and per release; it is never a gate. Independent and non-required: making a row required is a ruleset change that needs the Owner's go.
 # A skipped job counts as passed for a required check, so `prepare releases` must be required whenever any row is. A row whose condition is false is skipped quietly (Owner: beware noise); a pull request that touches neither kaal-releases nor any 02-releases runs identify alone.
-# No token beyond contents: read, no secret, no privileged trigger. The merge queue is a trigger (engineering/CHG27). No path filter on the trigger: `identify releases change` decides. There is no `route` row in this workflow (engineering/CHG31 item 3).
+# No token beyond contents: read, no secret, no privileged trigger. The merge queue is a trigger (engineering/CHG27). No path filter on the trigger: `identify releases change` decides. The `route` row (engineering/CHG41) asks, on pull requests and merge groups, whether the delivery fits the routes its paths declare; its command, scripts and configs are read from main, never from the delivery. It is quiet and not required.
 # engineering/CHG26, standard.md: every row has a fixed name; every row states its decision or result in a job summary for a person and in a JSON job output for an agent, from one value.
 on:
   pull_request:
@@ -265,3 +265,51 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$(echo "$result" | jq -r .outcome)" != ERROR ] || { echo "ERROR: $(echo "$result" | jq -r .reason)"; exit 1; }
           # aggregate-end
+
+  route:
+    name: route
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.route.outputs.result }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      # The authoritative policy: main itself, never the delivery and never the target of the pull request (which for a collector may carry another policy).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Ask whether the delivery fits the routes its paths declare
+        id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          TARGET_BRANCH: ${{ github.base_ref }}
+          QUEUE_REF: ${{ github.ref }}
+        run: |
+          # One line, verdict first (engineering/CHG41). Everything it runs is read from main-checkout. A group of more than one pull request, or anything unreadable, is UNKNOWN and fails this row, never a pass.
+          set -uo pipefail
+          # A verdict stated before the line script runs is written by the same writer: one summary line and one `result` output.
+          fail() { bash main-checkout/engineering/.kaal/wiring/workflows/route-line.sh --stated "$1" || true; echo "::error::$1"; exit 1; }
+          if [ "$EVENT_NAME" = merge_group ]; then
+            base="$GROUP_BASE"
+            src=$(bash main-checkout/engineering/.kaal/wiring/workflows/route-source.sh "$QUEUE_REF" "$base" HEAD) || fail "$src"
+            read -r from into <<< "$src"
+          else
+            base=$(git rev-parse HEAD^1)
+            from="$HEAD_BRANCH"; into="$TARGET_BRANCH"
+          fi
+          git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt" || fail "route: ERROR (the changed paths could not be read)"
+          npm ci --ignore-scripts --prefix main-checkout/packages/kaal-releases || fail "route: ERROR (the RELEASES command could not be installed from main)"
+          bash main-checkout/engineering/.kaal/wiring/workflows/route-line.sh main-checkout "$from" "$into" "$RUNNER_TEMP/changed.txt" || exit 1
