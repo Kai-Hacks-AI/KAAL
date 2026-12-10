@@ -1,23 +1,28 @@
 #!/usr/bin/env node
-// The command of CHANGES (REQ10): `help`, `check [pkg]` and `verify self`, speaking the SHARES contract.
+// The command of CHANGES (REQ10, REQ16): `help`, `check [pkg]`, `verify self` and `list [pkg]`, speaking the SHARES contract.
 // It reads files and runs nothing but the Cases this Skill ships. Facts only: `check` never carries a verdict (REQ11).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 import { check } from '../libs/check.ts';
+import { changes, openChanges } from '../libs/open.ts';
 
 const TOP = {
   command: 'kaal-changes',
   purpose: 'where a Change lives and how its elements are identified: reports conformance facts, never a verdict',
-  usage: 'kaal-changes check [package]\n  kaal-changes verify self\n  kaal-changes help',
-  examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes verify self'],
+  usage: 'kaal-changes check [package]\n  kaal-changes list [package] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes help',
+  examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes list --report observer.json --open', 'kaal-changes verify self'],
 };
 const EXTRA = `
 Commands:
   check [package]  Reports the conformance facts of the package (default: the current folder) as { rule, element, found, expected }
                    in detail.facts. A fact whose found differs from expected is a fact, not a failure. A package in which no Change
                    was found is UNKNOWN (exit 2): nothing was observed.
+  list [package]   Lists the Changes of the package as { id, guid, folder, release, gaps, blocks, cases, delivered } in detail.changes.
+                   delivered is derived from the Observer report named by --report (or KAAL_CHANGES_REPORT), never declared: with no
+                   usable report it is UNKNOWN. --open lists the Changes not GREEN. A listing is an observation: exit 0 whenever it is
+                   produced, an empty one included.
   verify self      Runs the self-check Cases this Skill ships, on the deployed Skill alone, with Node's test runner. PASS when they all
                    passed, FAIL when one failed, UNKNOWN when none was found or not all ran. It does not judge a package: use check.
 `;
@@ -82,6 +87,22 @@ if (command === 'check') {
     diagnostics: found ? [] : [{ code: 'NO_CHANGE', message: 'no Change was found, so nothing was observed' }],
     detail: { package: pkg, facts },
   }));
+} else if (command === 'list') {
+  let pkgArg: string | undefined; let report: string | undefined; let open = false;
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i]!;
+    if (a === '--open') open = true;
+    else if (a === '--report') { report = rest[++i]; if (!report) usage('--report needs a file'); }
+    else if (a.startsWith('--')) usage(`unknown option ${a}; run kaal-changes help`);
+    else if (pkgArg === undefined) pkgArg = a;
+    else usage('usage: kaal-changes list [package] [--report <file>] [--open]');
+  }
+  const pkg = resolve(pkgArg ?? '.');
+  if (!existsSync(pkg)) usage(`no such folder: ${pkg}`);
+  const list = (open ? openChanges : changes)(pkg, report ? resolve(report) : undefined);
+  // A listing carries no outcome of its own: in the SHARES contract that is a completed result of kind judgement, which exits 0.
+  // Its conclusion only counts what was listed; it never says delivered or not delivered.
+  emit(createResult({ tool: 'kaal-changes list', kind: 'judgement', execution: 'COMPLETED', conclusion: `${list.length} Change(s) listed`, detail: { package: pkg, changes: list } }));
 } else if (command === 'verify' && rest.length === 1 && rest[0] === 'self') {
   verifySelf();
 } else if (command === 'verify') {
