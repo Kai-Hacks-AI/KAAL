@@ -40,6 +40,16 @@ test('TC28: with no kind, the command lists every kind CHANGES owns, grouped, an
   assert.deepEqual(d.gaps.map((x: { id: string; change: string; guid: string }) => [x.id, x.change, x.guid]), [['GAP1', 'CHG1', f.gap]]);
 });
 
+test('TC28: a Gap that no Change has taken up is listed too, found by its kind, with no Change', () => {
+  const f = fixture(true);
+  const lone = randomUUID();
+  put(f.root, '01-backlog/GAP7-lone.md', meta('GAP7', lone, `kind: gap\ntargets: [${f.req}]\n`));
+  const gaps = JSON.parse(run('list', 'gap', '--package', f.root).out).detail.gaps as { id: string; change: string | null; guid: string }[];
+  assert.deepEqual(gaps.map((x) => [x.id, x.change]).sort(), [['GAP1', 'CHG1'], ['GAP7', null]], 'the Gap without a Change is listed with no Change');
+  assert.equal(gaps.find((x) => x.id === 'GAP7')!.guid, lone);
+  assert.deepEqual(JSON.parse(run('list', '--package', f.root).out).detail.changes.map((c: { id: string }) => c.id), ['CHG1'], 'a Gap alone is no Change');
+});
+
 test('TC28: with a kind, the command lists that kind only', () => {
   const f = fixture(true);
   const gaps = JSON.parse(run('list', 'gap', '--package', f.root).out).detail;
