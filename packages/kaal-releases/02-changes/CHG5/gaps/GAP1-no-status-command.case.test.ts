@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
-const cli = join(import.meta.dirname, '..', '..', '..', 'dist', 'kaal-releases.js');
+const cli = join(import.meta.dirname, '..', '..', '..', 'dist', 'skills', 'kaal-releases', 'scripts', 'kaal-releases.js');
 
 function pkg(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'status-'));
