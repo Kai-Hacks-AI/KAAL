@@ -9,4 +9,4 @@ guid: 68a1acdf-58c4-4904-b309-0b6a886baa90
 
 **Target:** `engineering/20-learnings/` is the home of portfolio evals, in the layout the packages use.
 
-A declaration only: no status and no Case pointer.
+A declaration only: no status and no Test Case pointer.
