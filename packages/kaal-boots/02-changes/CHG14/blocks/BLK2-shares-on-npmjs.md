@@ -13,6 +13,6 @@ guid: 3309bf4e-3a1e-477d-bd6a-19aa658f4f87
 
 **Blocks:** CHG14 (rc.0)
 
-**Evidence today:** BOOTS still depends on SHARES through a vendored tarball today, so even a published SHARES leaves this block open until the dependency is switched. SHARES rc.0 has a release record on main (#4612); observable evidence of the publication and its Confirm is not passed in: UNKNOWN.
+**Evidence today:** `@kaihacksai/kaal-shares@0.0.1-rc.0` is on npmjs (`latest` and `next`, observed with `npm view` on 10 Dec); an Observer report is not passed in, so the block stays UNKNOWN as a Case. The manifest already names the plain version `0.0.1-rc.0` and PACKAGES bundles it into the Skill, but the lockfile still resolves it to the vendored tarball (`vendor/`). The DO relocks it from npmjs and removes `vendor/`; until then the dependency does not count.
 
 A need, not a solution, and nothing else: no status. Its Case (`verifies: [this guid]`) shows whether the block is open, derived from an Observer report.
