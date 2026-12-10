@@ -51,22 +51,24 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+      # Nothing that can write to the registry has run yet. Each refusal is a FAIL and says which condition failed.
+      # Staging is judged at the authorized revision. Confirm is not: main may have moved on, and what it judges is the original authorization kept with the staging run, never the one at the current revision.
+      # The authorization names the source revision it authorizes, never the commit that holds it: main descends from it and the package is unchanged since.
+      # The release's place is derived from the version here, in one place (RELEASES CHG2): 02-releases/<major>/<minor>/<patch>/<prerelease>/, a stable release's files sit in the patch folder.
+      # The dist-tag rule (provisionally Engineering's): a prerelease version is staged only under the prerelease dist-tag, so latest never points at an rc.
       - name: Refuse unless this runs from main at the authorized revision, and state the decision
         id: guard
         run: |
           # guard-begin
-          # Nothing that can write to the registry has run yet. Each refusal is a FAIL and says which condition failed.
           fail() { echo "FAIL: $1" >&2; echo "### prepare publishing: FAIL" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
           [ "${GITHUB_REF:-}" = "refs/heads/main" ] || fail "this runs from ${GITHUB_REF:-no ref}, and only refs/heads/main may stage or confirm"
           case "${PACKAGE:-}" in packages/[a-z0-9-]*) ;; *) fail "the package ${PACKAGE:-none} is not a folder under packages/" ;; esac
           case "$PACKAGE" in *[!a-z0-9/-]*) fail "the package ${PACKAGE} is not a plain folder under packages/" ;; esac
           [ -d "$PACKAGE" ] || fail "the package folder $PACKAGE does not exist"
-          # Staging is judged at the authorized revision. Confirm is not: main may have moved on, and what it judges is the original authorization kept with the staging run, never the one at the current revision.
           if [ "${MODE:-stage}" = stage ]; then
             head_rev="${HEAD_REV:-$(git rev-parse HEAD)}"
             [ "$head_rev" = "${GITHUB_SHA:-none}" ] || fail "the checkout $head_rev is not the dispatched revision ${GITHUB_SHA:-none}"
             [ -n "${AUTHORIZATION:-}" ] && [ -f "$AUTHORIZATION" ] || fail "the authorization file ${AUTHORIZATION:-none} does not exist at this revision"
-            # The authorization names the source revision it authorizes, never the commit that holds it: main descends from it and the package is unchanged since.
             source_rev=$(jq -r '.sourceRevision // empty' "$AUTHORIZATION" 2>/dev/null || true)
             printf '%s' "$source_rev" | grep -Eq '^[0-9a-f]{40}$' || fail "the authorization names no source revision that is a 40-character SHA (${source_rev:-none})"
             git cat-file -e "${source_rev}^{commit}" 2>/dev/null || fail "the source revision $source_rev is not a commit of this repository"
@@ -77,13 +79,11 @@ jobs:
           name=$(jq -r .name "$PACKAGE/package.json")
           if [ "$MODE" = stage ]; then
             version=$(jq -r .version "$PACKAGE/package.json")
-            # The release's place is derived from the version here, in one place (RELEASES CHG2): 02-releases/<major>/<minor>/<patch>/<prerelease>/, a stable release's files sit in the patch folder.
             core="${version%%-*}"; pre=""; case "$version" in *-*) pre="${version#*-}" ;; esac
             release_folder="$PACKAGE/02-releases/${core//./\/}${pre:+/$pre}"
             [ "$AUTHORIZATION" = "$release_folder/authorization.json" ] || fail "the authorization $AUTHORIZATION is not at the place of version $version: $release_folder/authorization.json"
             dist_tag=$(jq -r '.distTag // empty' "$AUTHORIZATION")
             prerelease_tag=$(jq -r .prereleaseDistTag engineering/.kaal/config/publishing.json)
-            # The dist-tag rule (provisionally Engineering's): a prerelease version is staged only under the prerelease dist-tag, so latest never points at an rc.
             case "$version" in *-*) [ "$dist_tag" = "$prerelease_tag" ] || fail "the prerelease version $version may only be staged under $prerelease_tag, not under ${dist_tag:-no dist-tag} (never latest)" ;; esac
             [ -n "$dist_tag" ] || fail "the authorization names no dist-tag"
             [ "$(jq -r '.registry // empty' "$AUTHORIZATION")" = "$(jq -r .registry engineering/.kaal/config/publishing.json)" ] || fail "the authorization names a registry that publishing.json does not"
@@ -94,8 +94,8 @@ jobs:
           decision=$(jq -nc --arg mode "$MODE" --arg package "$PACKAGE" --arg name "$name" --arg version "$version" --arg tag "$dist_tag" --arg sha "$GITHUB_SHA" '
             {changed: true, mode: $mode, files: [$package], name: $name, version: $version, distTag: $tag, verified: $sha,
              rows: [{name: "prepare publishing", runs: true, reason: "guard, Pick, Pack and Ship verification"},
-                    {name: "stage publishing", runs: ($mode == "stage"), reason: (if $mode == "stage" then "stages the verified tarball on npmjs" else "mode confirm: nothing is staged") end)},
-                    {name: "confirm publishing", runs: ($mode == "confirm"), reason: (if $mode == "confirm" then "reads the registry against the original staged receipt" else "mode stage: confirmed by a later run") end)}]}')
+                    {name: "stage publishing", runs: ($mode == "stage"), reason: (if $mode == "stage" then "stages the verified tarball on npmjs" else "mode confirm: nothing is staged" end)},
+                    {name: "confirm publishing", runs: ($mode == "confirm"), reason: (if $mode == "confirm" then "reads the registry against the original staged receipt" else "mode stage: confirmed by a later run" end)}]}')
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
           echo "release_folder=$release_folder" >> "$GITHUB_OUTPUT"
           {
@@ -324,6 +324,8 @@ jobs:
           path: staged
           run-id: ${{ inputs.stage_run }}
           github-token: ${{ github.token }}
+      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
+        run: npm ci --ignore-scripts --prefix packages/kaal-packages
       - name: Confirm the registry against the Ship receipt, the authorization and the staging run
         id: confirm
         run: |
@@ -378,13 +380,15 @@ jobs:
             vrc=0; listed=$(npm view "$NAME" versions --json --registry "$REGISTRY" 2>"$tmp/versions.err") || vrc=$?
             if [ "$vrc" -ne 0 ]; then listed='[]'; if ! grep -q E404 "$tmp/versions.err"; then add ERROR "the versions could not be read: $(head -n 1 "$tmp/versions.err")"; fi; fi
             versions=$(echo "$listed" | jq -c 'if type == "array" then . else [.] end')
-            latest=$(echo "$seen" | jq -r '(.["dist-tags"] // {}).latest // empty')
+            latest=$(echo "$seen" | jq -r '.latest // empty')
+            # The `latest` policy applies from 0.0.1 (Owner): a prerelease below that, such as 0.0.1-rc.N, is no finding. RELEASES owns the value.
+            policy_from=0.0.1
             if [ "$FIRST" = true ]; then
               # The bounded release policy of publishing.json: declared in the authorization, agreed by the receipt (PACKAGES compares them), nothing on the registry beyond the placeholder and the release, latest and the named dist-tag on the release.
               echo "$versions" | jq -e --arg p "${PLACEHOLDER_VERSION:-none}" --arg v "$VERSION" 'all(.[]; . == $p or . == $v)' > /dev/null || add FAIL "a first publication was declared, but the registry holds versions beyond the placeholder ${PLACEHOLDER_VERSION:-none} and $VERSION: the claim was false"
               [ "$latest" = "$VERSION" ] || add FAIL "a first publication was declared, but latest points at ${latest:-nothing}, not $VERSION"
             else
-              case "$latest" in *-*) add FAIL "latest points at the prerelease $latest and no first publication was declared" ;; esac
+              case "$latest" in *-*) core="${latest%%-*}"; [ "$core" != "$policy_from" ] && [ "$(printf '%s\n%s\n' "$core" "$policy_from" | sort -V | head -n1)" = "$policy_from" ] && add FAIL "latest points at the prerelease $latest and no first publication was declared" ;; esac
             fi
             # The repository, the workflow and the commit are public only through a provenance attestation: without one they are unobserved (UNKNOWN), never PASS.
             pv=$(echo "$seen" | jq -c '(.identities.provenance // null)')

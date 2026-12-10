@@ -1,7 +1,7 @@
 // Fixture beside the Cases P1 to P5: the checks they share. Each check returns violations; none means conformant.
 // The target package is KAAL_PLANS_TARGET (a package directory), by default this package.
 // Interim assumption, pending the Change container's supplier (block B2): gaps are files under a `gaps/` folder, prerequisites
-// (blocks) under a `blocks/` folder, Cases are `*.test.ts`, and each carries `id`, `guid` in frontmatter and links by guid.
+// (blocks) under a `blocks/` folder, Cases are `*.test.ts`, `*.test.mjs` or `*.test.js`, and each carries `id`, `guid` in frontmatter and links by guid.
 // Reads only: it never runs Git or GitHub and imports nothing outside node:*.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -37,12 +37,13 @@ function parseMeta(text: string): Meta {
 export function elements(pkg = target): Element[] {
   return walk(pkg).flatMap((path) => {
     const rel = relative(pkg, path).split('\\').join('/');
-    if (!/\.(md|test\.ts)$/.test(rel) || /(^|\/)README\.md$/.test(rel)) return [];
+    if (!/\.(md|test\.(ts|mjs|js))$/.test(rel) || /(^|\/)README\.md$/.test(rel)) return [];
     const text = readFileSync(path, 'utf8');
     const md = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
     const ts = /^\/\*---\r?\n([\s\S]*?)\r?\n---\*\/\r?\n?([\s\S]*)$/.exec(text);
-    const m = rel.endsWith('.test.ts') ? ts : md;
-    const kind = rel.endsWith('.test.ts') ? 'case' : /(^|\/)gaps\//.test(rel) ? 'gap' : /(^|\/)blocks\//.test(rel) ? 'block' : 'other';
+    const caseFile = /\.test\.(ts|mjs|js)$/.test(rel);
+    const m = caseFile ? ts : md;
+    const kind = caseFile ? 'case' : /(^|\/)gaps\//.test(rel) ? 'gap' : /(^|\/)blocks\//.test(rel) ? 'block' : 'other';
     return [{ path, rel, meta: m ? parseMeta(m[1]) : {}, body: m ? m[2] : text, kind } as Element];
   });
 }
