@@ -67,12 +67,23 @@ test('GAP1: no changed path and a misused command are never PASS', () => {
   assert.match(missing.stdout, /^route: (UNKNOWN|ERROR) \(/m, 'a command that cannot run is stated, never PASS');
 });
 
-test('GAP1: the row is a pull request job that takes the command and the line from the base revision', () => {
+test('GAP1: a collector whose own policy would allow the delivery is judged by main\'s policy', () => {
+  const main = mainCheckout(WIRE);
+  const collector = mainCheckout({ '.github/.kaal/config/release.conf': 'any -> any -> main\n' });
+  const target = 'kaal/engineering/x';
+  assert.equal(ask(collector, 'feature/x', target, ['.github/workflows/a.yml']).status, 0, 'the collector\'s own policy would allow it');
+  const r = ask(main, 'feature/x', target, ['.github/workflows/a.yml']);
+  assert.notEqual(r.status, 0, 'main\'s policy refuses it');
+  assert.match(first(r)[0] ?? '', /^route: FAIL \(/);
+});
+
+test('GAP1: the row is a pull request job that takes the command, the line and the policy from main', () => {
   assert.ok(existsSync(line), 'route-line.sh exists');
   const job = workflow.split(/^  (?=[a-z-]+:\n)/m).find((j) => /name: route\n/.test(j)) ?? '';
   assert.ok(job.length > 0, 'a job named route exists');
   assert.match(job, /github\.event_name == 'pull_request'/, 'it runs on pull requests only');
-  assert.match(job, /ref: \$\{\{ env\.BASE_SHA \}\}/, 'it checks out the base revision');
+  assert.match(job, /ref: main\n/, 'it checks out main itself');
+  assert.ok(!/BASE_SHA/.test(job), 'never the base of the pull request, which for a collector may carry another policy');
   assert.match(job, /bash main-checkout\/engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/, 'it calls the line from the base checkout');
   assert.ok(!/bash engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/.test(job), 'never from the delivery');
   assert.ok(!/There is no `route` row/.test(workflow), 'the comment that denies the row is replaced');
