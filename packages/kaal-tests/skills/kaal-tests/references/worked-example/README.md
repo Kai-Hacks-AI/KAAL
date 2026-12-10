@@ -12,6 +12,6 @@ Run the three scenarios of the corrected step, each in a temporary directory:
 | Failure | authorization without `distTag` | exit 1 (FAIL), no decision written |
 | Inconclusive | no authorization at all | exit 2 (UNKNOWN), no decision written; never a pass |
 
-Then run `defective.sh` with the successful environment. It fails with a `jq: error` and writes no decision. A Case that only checked that the file contains a `decision=` line would pass on the defective step; running it is what finds the slip.
+Then run `defective.sh` with the successful environment. It exits 3, ERROR, with a `jq: error` and writes no decision: a program that cannot run is an execution failure, not a verification FAIL (the evidence did not say no, the step never got to judge). A Case that only checked that the file contains a `decision=` line would pass on the defective step; running it is what finds the slip.
 
 The real instance is Engineering's TC613 for the publishing guard (CHG36).
