@@ -3,36 +3,26 @@ id: TC61
 guid: 88d5ab80-f6c9-491b-88dc-4b879c07db90
 verifies: [3dafb2c7-288d-4524-a9c2-4fbcca27918c]
 ---*/
-// Case of the release 0.0.1-rc.0, next to it: the release counts as delivered when every Case that verifies what it delivers is GREEN, succeeded and complete in the Observer report (kaal-tests/observer@1) the consumer passes in through BOOTS_RC0_REPORT. It runs no other Case and imports nothing outside node:*. Missing, malformed, incomplete or failed evidence is UNKNOWN (skipped), never GREEN.
+// Case of the release 0.0.1-rc.0, next to it. It holds no list of Cases: the release is judged by the two generic Tests of RELEASES, Started (a Change targets it) and Delivered (every Change that targets it is delivered), as the consumer composes them. The consumer runs `kaal-releases status` over the Change facts and passes its result (kaal-shares/result@1) in through BOOTS_RC0_STATUS. `closed` is GREEN, `open` and `not-started` are RED (not delivered), and a missing, unreadable or inconclusive result, or an `unknown` status, is UNKNOWN (skipped), never GREEN. It runs no other Case and imports nothing outside node:*.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const delivered = [
-  '8e7f1e64-f4cd-4466-a794-1a83a5138a52',
-  'bb90399e-38b8-42ce-b55c-4c36a497a0c9',
-  'cf9a88dd-b034-4c08-b4d8-b41b79a7c7fd',
-  '0aa522de-13a3-4ffc-92bb-eae7c7a26c5a',
-  'b2714b11-770d-46ba-8892-ecc058164657',
-  '5661365a-7d34-460c-8ec7-f2d0a4fef0b3',
-  '17bf4024-b411-45b9-bcc5-5e8ff9305715',
-  '45389f9e-b917-47e9-9983-1a40b7e7cd87',
-  '9a990da7-7842-4d05-883f-65435497774b',
-  'd0874e2c-f12e-4444-a587-09fc2d02c848',
-  '8cb2dcec-c99a-4789-a935-8339f865e60d',
-];
+const release = '0.0.1-rc.0';
 
-test('0.0.1-rc.0: every Case that verifies what the release delivers is GREEN', context => {
-  const path = process.env.BOOTS_RC0_REPORT;
-  if (!path || !existsSync(path)) return context.skip('UNKNOWN: no Observer report was passed in through BOOTS_RC0_REPORT');
-  let report: { schema?: unknown; complete?: unknown; cases?: Record<string, unknown>; execution?: Record<string, unknown> };
+test('rc.0: the release is delivered (Started and Delivered, derived)', context => {
+  const path = process.env.BOOTS_RC0_STATUS;
+  if (!path || !existsSync(path)) return context.skip('UNKNOWN: no release status was passed in through BOOTS_RC0_STATUS');
+  let result: { schema?: unknown; execution?: unknown; detail?: { releases?: unknown } };
   try {
-    report = JSON.parse(readFileSync(path, 'utf8'));
+    result = JSON.parse(readFileSync(path, 'utf8'));
   } catch {
-    return context.skip('UNKNOWN: the report is malformed or unreadable');
+    return context.skip('UNKNOWN: the status result is malformed or unreadable');
   }
-  if (report?.schema !== 'kaal-tests/observer@1' || report.complete !== true) return context.skip('UNKNOWN: the report has an unsupported schema or is incomplete');
-  const outcomes = delivered.map(guid => [report.cases?.[guid], report.execution?.[guid]]);
-  if (outcomes.some(([outcome, run]) => (outcome !== 'GREEN' && outcome !== 'RED') || run !== 'succeeded')) return context.skip('UNKNOWN: the report holds no succeeded outcome for every delivered Case');
-  assert.deepEqual(outcomes.map(([outcome]) => outcome).filter(outcome => outcome !== 'GREEN'), []);
+  // The detail shape follows RELEASES' status (REQ5); the DO adapts only this reading to it.
+  const rows = result?.detail?.releases;
+  const row = Array.isArray(rows) ? rows.find((candidate: { id?: unknown }) => candidate?.id === release) : undefined;
+  if (result?.schema !== 'kaal-shares/result@1' || result.execution !== 'COMPLETED' || !row) return context.skip('UNKNOWN: the status result does not state this release');
+  if (row.status !== 'closed' && row.status !== 'open' && row.status !== 'not-started') return context.skip('UNKNOWN: the status of this release is inconclusive');
+  assert.equal(row.status, 'closed');
 });

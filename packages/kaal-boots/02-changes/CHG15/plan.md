@@ -1,8 +1,3 @@
----
-id: CHG15
-release: 714a1af0-258a-4deb-bd90-c2144a2b9039
----
-
 # PLAN CHG15 - BOOTS rc.1: the registry of Capabilities
 
 ## Intent
@@ -11,7 +6,7 @@ Reach 0.0.1-rc.1, defined in CHG14. The registry lists the capabilities installe
 
 ## Gap and Cases
 
-REQ19 and GAP2: BOOTS cannot tell what is installed. TC54 (REQ19) is RED and TC56 (GAP2) tests the delta only. They need REQ18 (CHG14), the install into `.kaal`.
+REQ19 and GAP2: BOOTS cannot tell what is installed. TC54 (REQ19) checks the delivered digest and that removing a capability from `.kaal/` removes it from the registry, and is RED and TC56 (GAP2) tests the delta only. They need REQ18 (CHG14), the install into `.kaal`.
 
 ## Publication of rc.1
 
