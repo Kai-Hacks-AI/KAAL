@@ -11,14 +11,14 @@ Kai (12-10): open Changes come from kaal-changes machinery, open Releases from k
 
 ## The move
 
-Current truth: no public output lists the open Changes of a package. Intended truth: [REQ9](../../11-requirements/REQ9.md) and [the open component](../../12-architecture/components/open.md): `openChanges(pkg, report?)` returns `{ id, guid, folder, gaps, blocks, cases, outcome }` for every Change whose verifying Cases are not all GREEN, with the outcome derived from an Observer report and never declared.
+Current truth: no public output lists the open Changes of a package. Intended truth: [REQ9](../../11-requirements/REQ9.md) and [the open component](../../12-architecture/components/open.md): `changes(pkg, report?)` returns `{ id, guid, folder, release, gaps, blocks, cases, delivered }` for every Change, with `delivered` derived from an Observer report and never declared, and `openChanges` filters the ones not GREEN. `release` is the release a Change targets, named in its `plan.md` front matter, which is the minimum RELEASES reads per Change (RELEASES #4619).
 
 - [gaps/GAP1](gaps/GAP1-open-changes-are-not-listed.md) targets REQ9. The target Case [TC8](../../11-requirements/TC8.test.ts) sits beside REQ9 and is RED at this PLAN (the listing does not exist yet): the expected, planned RED. The change Case [TC9](gaps/TC9.test.ts) verifies the gap's own delta directly and dies with the Change.
 - No blocks: this needs nothing from any other capability.
 
-## What open means: derived, never declared
+## What open means: derived, never declared. And the release a Change targets
 
-Kai's rule (12-10): status is never declared, always derived from evidence; a thing is delivered when every Case that verifies it is GREEN. A Change is therefore open until every Case that verifies it is GREEN: the change Cases of its gaps and blocks, and the target Cases of its gaps' targets. The folder is not the evidence, and no marker is added to `plan.md`. CHANGES does not observe: the outcomes come from an Observer report that the consumer passes in, as every block Case already reads one. No report, an incomplete report or a Case missing from it leaves the Change open; a Change that no Case verifies is UNKNOWN and open. Nothing is read from Git or GitHub. Whether a delivered Change's folder is removed is a separate matter and does not decide delivery.
+Kai's rule (12-10): status is never declared, always derived from evidence; a thing is delivered when every Case that verifies it is GREEN. A Change is therefore open until every Case that verifies it is GREEN: the change Cases of its gaps and blocks, and the target Cases of its gaps' targets. The folder is not the evidence, and no marker is added to `plan.md`. CHANGES does not observe: the outcomes come from an Observer report that the consumer passes in, as every block Case already reads one. No report, an incomplete report or a Case missing from it leaves the Change open; a Change that no Case verifies is UNKNOWN and open. A Change states the release it targets as a relation (`release: <guid>`), not as a status; RELEASES aggregates the release status from `release` and `delivered` and CHANGES never states a release status. Nothing is read from Git or GitHub. Whether a delivered Change's folder is removed is a separate matter and does not decide delivery.
 
 ## Consequences, stated not swept
 

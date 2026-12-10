@@ -8,6 +8,6 @@ targets: [4aefddc9-28ff-4649-93d4-670f885af818]
 
 **Current (main):** A consumer finds a package's open Changes by walking `02-changes` itself; CHANGES exposes only `check`, which reports conformance facts.
 
-**Target:** `openChanges(pkg, report?)` lists the open Changes, derived from the outcomes of the Cases that verify them, and the component documents it.
+**Target:** `changes(pkg, report?)` lists every Change with the release it targets and its derived delivery, `openChanges` filters the open ones, and the component documents it.
 
 **Blocked by:** nothing
