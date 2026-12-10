@@ -20,7 +20,7 @@ test('GAP1: the Skill carries the reference and the authorization template', () 
 
 test('GAP1: the template is an authorization.json with the fields the contracts name, plus who and when', () => {
   const doc = JSON.parse(readFileSync(template, 'utf8'));
-  for (const key of ['name', 'version', 'integrity', 'distTag', 'registry', 'sourceRevision', 'firstPublication', 'authorizedBy', 'authorizedAt']) assert.ok(key in doc, `template field ${key}`);
+  for (const key of ['name', 'version', 'integrity', 'destination', 'distTag', 'registry', 'sourceRevision', 'firstPublication', 'authorizedBy', 'authorizedAt']) assert.ok(key in doc, `template field ${key}`);
   assert.equal(doc.firstPublication, true);
 });
 
