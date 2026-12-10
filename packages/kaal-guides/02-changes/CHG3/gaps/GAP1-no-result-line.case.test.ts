@@ -13,6 +13,6 @@ test('GAP1: a result line SHARES accepts, ERROR for misuse', (context) => {
   const misuse = run(['verify']);
   assert.equal(lastResult(misuse.stdout)?.execution, 'ERROR');
   const c = conformance(misuse);
-  if (!c) return context.todo('UNKNOWN: kaal-shares check is not available');
+  if (!c) return context.todo('UNKNOWN: kaal-shares verify result is not available');
   assert.equal(c.result?.outcome, 'PASS');
 });

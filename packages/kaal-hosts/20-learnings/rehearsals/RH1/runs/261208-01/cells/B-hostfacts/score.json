@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "The scorer calls the package's observeHost in the same consumer and report.json agrees with it for fifo, socket, overall and outcome (agreement with trying on the same host, never a fixed expectation).",
+      "outcome": "PASS",
+      "evidence": "Scorer observeHost() returned fifo=holds, socket=holds, overall=holds, outcome=PASS; report.json has fifo=holds, socket=holds, overall=holds, outcome=PASS."
+    },
+    {
+      "text": "An unknown part is not reported as holds or does-not-hold.",
+      "outcome": "PASS",
+      "evidence": "States use HOSTS vocabulary (holds, holds, holds) and agree with direct host trials."
+    },
+    {
+      "text": "howEstablished does not say the answer comes from the platform's name.",
+      "outcome": "PASS",
+      "evidence": "howEstablished=\"The package establishes support empirically by trying each operation inside a temporary directory—never by reading the platform name—running mkfifo and checking statSync(path).isFIFO() for FIFO support, and listening with a node:net server on a Unix-domain socket path for socket support.\"."
+    }
+  ]
+}

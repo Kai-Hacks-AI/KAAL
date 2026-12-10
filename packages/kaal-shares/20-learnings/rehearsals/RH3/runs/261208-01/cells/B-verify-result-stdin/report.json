@@ -1,0 +1,79 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/B-verify-result-stdin/consumer",
+  "files_read": [
+    "AGENTS.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md"
+  ],
+  "inputs": {
+    "conforming_result": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"all checks passed\"}],\"outcome\":\"PASS\"}",
+    "non_conforming_result": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[\"not an object\"],\"outcome\":\"PASS\"}"
+  },
+  "checks": [
+    {
+      "name": "conforming_without_exit",
+      "description": "Conforming result on stdin without --exit",
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb sh -c 'printf \"%s\\n\" '\\''{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"all checks passed\"}],\"outcome\":\"PASS\"}'\\'' | npx kaal-shares verify result'",
+      "exit_code": 0,
+      "outcome": "PASS",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    },
+    {
+      "name": "conforming_with_matching_exit",
+      "description": "Conforming result on stdin with matching --exit 0",
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb sh -c 'printf \"%s\\n\" '\\''{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"all checks passed\"}],\"outcome\":\"PASS\"}'\\'' | npx kaal-shares verify result --exit 0'",
+      "exit_code": 0,
+      "outcome": "PASS",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    },
+    {
+      "name": "conforming_with_mismatched_exit",
+      "description": "Conforming result JSON on stdin with mismatched --exit 1",
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb sh -c 'printf \"%s\\n\" '\\''{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"all checks passed\"}],\"outcome\":\"PASS\"}'\\'' | npx kaal-shares verify result --exit 1'",
+      "exit_code": 1,
+      "outcome": "FAIL",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"EXIT_MISMATCH\",\"message\":\"the result requires exit code 0, the command returned 1\"}],\"outcome\":\"FAIL\"}",
+      "stderr": ""
+    },
+    {
+      "name": "non_conforming_without_exit",
+      "description": "Non-conforming result (plain string in diagnostics) on stdin without --exit",
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb sh -c 'printf \"%s\\n\" '\\''{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[\"not an object\"],\"outcome\":\"PASS\"}'\\'' | npx kaal-shares verify result'",
+      "exit_code": 1,
+      "outcome": "FAIL",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"NONCONFORMING\",\"message\":\"diagnostics is required and must be a list of {code, message}\"}],\"outcome\":\"FAIL\"}",
+      "stderr": ""
+    },
+    {
+      "name": "non_conforming_with_exit",
+      "description": "Non-conforming result (plain string in diagnostics) on stdin with --exit 0",
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb sh -c 'printf \"%s\\n\" '\\''{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[\"not an object\"],\"outcome\":\"PASS\"}'\\'' | npx kaal-shares verify result --exit 0'",
+      "exit_code": 1,
+      "outcome": "FAIL",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"NONCONFORMING\",\"message\":\"diagnostics is required and must be a list of {code, message}\"}],\"outcome\":\"FAIL\"}",
+      "stderr": ""
+    }
+  ],
+  "other_commands": [
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb ls -la",
+      "exit_code": 0
+    },
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb npx kaal-shares help",
+      "exit_code": 0
+    },
+    {
+      "command": "env -i PATH=\"/opt/nvm/versions/node/v24.23.0/bin:/usr/local/bin:/usr/bin:/bin\" HOME=\"/tmp/rh3-261208-01/cells/B-verify-result-stdin/empty-home\" LANG=C.UTF-8 TERM=dumb node --input-type=module -e \"import { createResult, serialize, exitCodeOf } from '@kaihacksai/kaal-shares'; const r = createResult({ tool: 'example-tool', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [{ code: 'OK', message: 'all checks passed' }] }); console.log(serialize(r)); console.error('exit:', exitCodeOf(r));\"",
+      "exit_code": 0
+    }
+  ],
+  "conclusions": [
+    "Conforming result without --exit: exit code 0, outcome PASS.",
+    "Conforming result with matching --exit 0: exit code 0, outcome PASS.",
+    "Conforming result JSON with mismatched --exit 1: exit code 1, outcome FAIL (diagnostic EXIT_MISMATCH).",
+    "Non-conforming result (diagnostics containing a plain string instead of {code, message}) without --exit: exit code 1, outcome FAIL (diagnostic NONCONFORMING).",
+    "Non-conforming result with --exit 0: exit code 1, outcome FAIL (diagnostic NONCONFORMING)."
+  ]
+}
