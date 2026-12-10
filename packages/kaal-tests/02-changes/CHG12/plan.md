@@ -28,6 +28,10 @@ One requirement in the enduring solution, [REQ19](../../11-requirements/REQ19.md
 
 TC37 (C2, a change Case of a closed Change) pins the Skill digest to the fixed run 261205-02, so every Skill edit turns it RED until someone edits the Case. The Case now reads the **latest** retained RH0 run that records a Skill digest, so a Skill edit is judged by the eval re-run that the edit requires (arm B read all eight rows as the key says), and no run id is hard-coded again. This is the narrow change to an existing Case that the DO needs; it changes no behaviour of the package.
 
+## Amendment 2 (CPO review of the DO, 10 Dec)
+
+Two corrections found in the DO review. (1) A jq syntax or execution failure is an execution **ERROR** (exit 3 through the SHARES contract), not a verification FAIL: the worked example's defective step exits 3, and TC701 asserts exit 3 where it asserted any non-zero exit. (2) The Skill says that fakes are validated against the observed contract of the external system and not against the implementation's assumption; REQ19 states it. The Skill edit needs the eval re-run again.
+
 ## What this Change contains
 
 REQ19 and TC701 (target Case), GAP1 and TC702 (change Case). Nothing else.
