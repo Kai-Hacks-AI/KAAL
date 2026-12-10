@@ -9,7 +9,8 @@
   },
   "files": [
     "AGENTS.md",
-    "dist/"
+    "dist/",
+    "skills/"
   ],
   "engines": {
     "node": ">=24"
@@ -34,5 +35,9 @@
     "test:changes": "node 02-changes/CHG4/blocks/run-changes.ts",
     "test:releases": "node 02-changes/CHG4/blocks/run-releases.ts",
     "build": "tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('13-source/skills/kaal-releases', 'dist/skills/kaal-releases', { recursive: true })\""
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
   }
 }

@@ -4,15 +4,22 @@
   "skill": {
     "name": "kaal-shares",
     "version": "0.0.1-rc.0",
-    "digest": "d74aef3557c9d04b6fac9dd1129e5f16798cae6f1b8e91518db457067be41aca"
+    "digest": "73333e01e8babcb62a32a2fbfb504dbf01b5b7dd1112123e54c3aabc255ed158"
   },
   "agent": {
     "model": "claude-sonnet-5-5",
     "arm": "B (Skill only)",
     "n": 1
   },
-  "method": "Four fresh agents (Sonnet), one per eval, each given only the installed Skill (evals and references removed) and the eval prompt in a clean consumer workspace; assertions then checked by the recorder re-running each rewritten sample command and `kaal-shares verify result` (result on standard input), not by the agents' reports. Re-recorded for CHG4 on the Skill built by Pick from this source.",
+  "method": "Four fresh agents (Sonnet), one per eval, each given only the installed Skill (evals and references removed) and the eval prompt in a clean consumer workspace; assertions then checked by the recorder re-running each rewritten sample command and `kaal-shares verify result` (result on standard input), not by the agents' reports. Re-recorded for CHG8 on the Skill built by Pick from this source.",
   "history": [
+    {
+      "skill": {
+        "digest": "d74aef3557c9d04b6fac9dd1129e5f16798cae6f1b8e91518db457067be41aca"
+      },
+      "definitionDigest": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+      "observed": "Recorded for CHG4 on the Skill before the standard test of a command (`verify command`, CHG8). All four outcomes observed PASS. Superseded because the shipped Skill changed (a new verb, its reference and a fifth self-check Case), so the Skill digest changed; the re-recording ran the same four evals again on the final Skill."
+    },
     {
       "skill": {
         "digest": "24339fc48b3562e37bbaca50ddaf17dd8818d868e292f7772fac326d92924de0"
@@ -54,7 +61,7 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "file-has-content",
+              "code": "has-content",
               "message": "file has content"
             }
           ],
@@ -89,7 +96,7 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "file-empty",
+              "code": "empty",
               "message": "file is empty"
             }
           ],
@@ -124,8 +131,8 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "file-unreadable",
-              "message": "cannot read file: nope-absent.txt"
+              "code": "unreadable-file",
+              "message": "cannot read file: nonexistent.txt"
             }
           ],
           "outcome": "UNKNOWN"
