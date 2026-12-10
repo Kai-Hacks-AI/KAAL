@@ -1,0 +1,22 @@
+{
+  "name": "@kaihacksai/kaal-hosts",
+  "version": "0.0.1-rc.1",
+  "integrity": "sha512-I/Z5rc6/9YkPB7VqAPPBk8KoHShUlpyDRhnPLv5l8FyybdSGz759GYtAyMfuQ2KLJddkZStnCkulxjuHo5cSAw==",
+  "contentIntegrity": "sha512-LF+u/nn64J8p1q5Ep8UHXUo/IgxHBPq0MLkAvgtpn1yXswnZR5xrBmmHydY+cnjNwcfX/9JHOfteEBuX2T8TEg==",
+  "registry": "https://registry.npmjs.org/",
+  "destination": "https://registry.npmjs.org/",
+  "distTag": "next",
+  "sourceRevision": "beac57bdf099c7394283f8ed1c9d34d51c7a7923",
+  "firstPublication": false,
+  "trustedPublisher": {
+    "provider": "GitHub Actions",
+    "repository": "Kai-Hacks-AI/KAAL",
+    "workflow": "kaal-publishing.yml",
+    "stageOnly": true,
+    "directPublishing": "disabled",
+    "distTagManagement": "disabled",
+    "twoFactor": "required",
+    "tokenBypass": "disallowed",
+    "status": "configured by the Owner on npmjs; operational verification pending"
+  }
+}
