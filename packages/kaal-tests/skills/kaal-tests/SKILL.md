@@ -1,9 +1,24 @@
 ---
 name: kaal-tests
-description: Run one consumer-provided Node test and report GREEN, RED or UNKNOWN, and whether the run is complete.
+description: Verify an executable (a workflow step, script or guard) by running its real text with the environment faked, and read a test result as GREEN, RED or UNKNOWN. Use when checking that something works, when a check does not pass, or when running one consumer-provided Node test.
 ---
 
 # KAAL TESTS
+
+TESTS = Tracing Enabled Smart Testing System. Smart means knowing what was expected, what was executed and what was not.
+
+## Way of working
+
+1. **Run the real thing.** Run the actual text of the step, script or guard (the shell, the jq, the decision logic) and fake only the environment around it: files, variables, external systems and their answers. A Case that only shows that code is present is not evidence that it works. Example: [worked-example](references/worked-example/README.md), where one unclosed parenthesis in a jq program passes every check that reads the file and fails the first time it is run.
+2. **Three scenarios for every decision.** Success, failure and inconclusive. Inconclusive is its own outcome (UNKNOWN) and never passes.
+3. **Prove the stop.** When a prerequisite is unmet, show that what comes after does not run: no output written, later rows skipped. Do not assume it from the order of the steps.
+4. **UNKNOWN is never GREEN and never FAIL.** Missing or incomplete evidence is UNKNOWN. A failed assertion is RED and nothing else. Report completeness apart from outcomes.
+5. **One context per Case, beside its target.** A Case verifies targets of its own package only, tests through the public interface, and does not run or read another Case. Engineering owns the harness that runs workflow steps and the static gate; HOSTS and PACKAGES own the fakes of their behaviour. Look there before building one.
+6. **When a check does not pass, use the right Skill.** A failing row names the verdict and the Skill that applies. Open that Skill, reproduce the failure locally with it, and read the outcome as above. The pointer guides the investigation; it does not authorize remediation, and a change still goes through its own PLAN.
+
+Nothing below is required to follow this. The commands are a help for a consumer that wants one report of Case outcomes.
+
+## The command
 
 From the consumer root, run:
 
