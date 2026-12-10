@@ -54,3 +54,20 @@ test('GAP1: a conf that cannot be read as key = value lines is UNKNOWN, never a 
 test('GAP1: another capability\'s conf has no bearing', () => {
   assert.equal(resolve({ '.kaal/config/shares.conf': 'os = linux\n' }, ['a.ts'], 'hosts').decision.impact, false);
 });
+
+test('GAP1 (amendment 1): every changed path takes its own nearest conf, and all applicable configurations and targets are accounted for', () => {
+  const confs = { '.kaal/config/hosts.conf': 'os = linux windows\n', 'packages/a/.kaal/config/hosts.conf': 'os = linux\ngithub = fake\n', 'packages/b/.kaal/config/hosts.conf': 'os = macos\n' };
+  const d = resolve(confs, ['packages/a/x.ts', 'packages/b/y.ts', 'docs/z.md']).decision;
+  assert.equal(d.impact, true);
+  assert.deepEqual(d.configs.map((c: any) => c.folder).sort(), ['.', 'packages/a', 'packages/b'], 'every applicable conf is listed, not the first');
+  assert.deepEqual(d.configs.find((c: any) => c.folder === 'packages/a').paths, ['packages/a/x.ts']);
+  assert.deepEqual([...d.targets.os].sort(), ['linux', 'macos', 'windows'], 'the targets are the union per key');
+  assert.deepEqual(d.targets.github, ['fake']);
+});
+
+test('GAP1 (amendment 1): a path without a conf contributes nothing, so a delivery that no conf covers has no impact', () => {
+  const sub = { 'packages/a/.kaal/config/hosts.conf': 'os = linux\n' };
+  assert.equal(resolve(sub, ['packages/b/y.ts']).decision.impact, false);
+  const d = resolve(sub, ['packages/a/x.ts', 'packages/b/y.ts']).decision;
+  assert.deepEqual(d.configs.map((c: any) => c.folder), ['packages/a'], 'only the covering conf is listed');
+});
