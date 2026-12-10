@@ -6,8 +6,7 @@
   "type": "module",
   "files": [
     "AGENTS.md",
-    "skills/",
-    "dist/"
+    "skills/"
   ],
   "engines": {
     "node": ">=24"
@@ -15,6 +14,27 @@
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-changes",
+      "source": "13-source/skills/kaal-changes"
+    }
+  },
+  "bin": {
+    "kaal-changes": "skills/kaal-changes/scripts/kaal-changes.js"
+  },
+  "dependencies": {
+    "@kaihacksai/kaal-shares": "0.0.1-rc.0"
+  },
+  "bundleDependencies": [
+    "@kaihacksai/kaal-shares"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references']) require('node:fs').cpSync('13-source/skills/kaal-changes/' + d, 'dist/skills/kaal-changes/' + d, { recursive: true })\"",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
   }
 }

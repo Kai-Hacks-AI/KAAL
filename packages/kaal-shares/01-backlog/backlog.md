@@ -12,3 +12,5 @@ Held items. None is a Change until the Owner says so.
 - F2: arm A found the Skill in `node_modules` at N=1, with no A/B score difference.
 - F3: ten targets have no agent task and read UNKNOWN for arms A and B (only arm P observes them).
 - F4: environment notes (Node 24 needed for Pick, arm P `dist/` resolution).
+
+- CHG8 PLAN (12-10): target-agnostic standard test of the command contract (REQ20, `judgeCommand`, `verify command`). Ships in a later release, after the Owner's go; not part of rc.0.

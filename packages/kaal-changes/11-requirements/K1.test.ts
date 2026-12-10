@@ -8,9 +8,9 @@ verifies: [7385451f-fb02-42b7-82d7-941bf189ea0c, 8d149bb0-4873-4d7c-8d6d-b2afe27
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { k1, standard, target } from './conformance.ts';
+import { k1, standard, target } from '../13-source/skills/kaal-changes/libs/conformance.ts';
 
 test('K1: no Change content outside 02-changes and no change talk in the solution folders', () => {
-  assert.ok(existsSync(standard), 'the container standard exists: skills/kaal-changes/references/change.md');
+  assert.ok(existsSync(standard), 'the container standard exists: 13-source/skills/kaal-changes/references/change.md');
   assert.deepEqual(k1(), [], `${target} conforms`);
 });

@@ -1,0 +1,35 @@
+---
+name: kaal-releases
+description: Check that a delivery travels the route its paths declare, and split a mixed delivery. Use before opening or reshaping a pull request that touches a folder with a release.conf, for example .github.
+license: MIT
+---
+
+# KAAL RELEASES
+
+A folder declares the route its content ships on in `<folder>/.kaal/config/release.conf`: one line of branch steps ending at `main`, for example `any -> wire/* -> main`. The nearest config above a path wins, and a path with no config is ungoverned. Configs are read from a checkout of `main`, never from the delivery you are judging.
+
+## Check a delivery
+
+Run it with the source branch, the target branch and the changed paths, against a checkout of `main`:
+
+`kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...`
+
+The last line is a `kaal-shares/result@1` and the exit code follows the SHARES contract (`kaal-shares help`).
+
+- PASS (0): every path fits its route or is ungoverned.
+- FAIL (1): each refused path is listed with the reason, either that the branches are not a hop of its route or that a reserved step does not belong to it. Split the delivery as below.
+- UNKNOWN (2): a config cannot be read, a nested config weakens its ancestor, a config sits behind a symlink, or no path was given. Not a pass: fix the config or the input and run it again.
+- ERROR (3): the command was misused.
+
+Every step a route names besides `any` and `main` (for example `wire/*`) is reserved for the paths whose route includes it, going in and going out. An ungoverned path cannot ride a reserved step either.
+
+## Split a mixed delivery
+
+A mixed delivery carries paths with different routes, for example `.github/` and `packages/` in one pull request.
+
+1. Run `route` on the delivery and note every refused path.
+2. Make one delivery per route. Move each refused path onto the branch its route names (for `.github/`, a `wire/*` branch, then `main`) and keep the rest where it was.
+3. Run `route` on each resulting delivery, with its own `--from` and `--into`, until all of them PASS.
+4. If the route itself must change, ship the config change first, as a delivery of its own on the old route. The new rule applies once it is on `main`.
+
+Do not edit a config in the delivery that needs it, and do not point a config at a file outside the checkout. This Skill never ships, tags or publishes anything.
