@@ -37,3 +37,7 @@ It touches the command, the build list and the new Test Cases only. Status: not 
 ## Scope
 
 GUIDES only. No workflow, WIRE, ruleset, publication or eval run.
+
+## Amendment 1 - the placed copy resolves SHARES
+
+TC59's two Test Cases that work on a copy of the built Skill put the copy in a bare temporary folder, where the command cannot resolve `@kaihacksai/kaal-shares` (an installed package resolves it from its own `node_modules`, and so does the Skill CHANGES places). The copy now gets the package's `node_modules` linked beside it, as CHANGES' shipped self-check does. This changes no requirement and no target: it lets the Test Case reach the behaviour it was written to show. It stays RED today and gets its failure from `verify self`, not from a failed import.
