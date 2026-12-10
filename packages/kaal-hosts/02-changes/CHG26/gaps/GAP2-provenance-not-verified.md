@@ -4,10 +4,10 @@ guid: 1dbfdd6c-9f9f-4ba5-bd6f-2dc265df7bcc
 targets: [fbe9afe3-9506-43d2-b89c-9768558a4ca8]
 ---
 
-# GAP2 - HOSTS does not say whether the provenance is authentic
+# GAP2 - HOSTS does not say whether the provenance it read is authentic
 
 **Current:** Nothing verifies a signature, so a stated publisher cannot be trusted.
 
-**Target:** The result also states `authentic`: `true` only when npm's own verification reports the attestation verified for that package and version, `false` when npm reports it failed, `null` (and the result UNKNOWN) when it cannot be run or classified. HOSTS ships no Sigstore code, trust root or dependency. A publisher from an attestation that is not `authentic: true` is marked `unverified`.
+**Target:** The result states `authentic`, established by verifying the very attestation bundle HOSTS consumed. HOSTS reports the subject digest, the binding and the publisher from the statement the verifier returned. A bundle the verifier rejects, or whose verified statement differs from the one the bundle carries, is not authentic; a verifier that cannot run gives `null` and UNKNOWN. A separately retrieved copy of the attestations establishes nothing. A publisher from a bundle that is not authentic is marked `unverified`.
 
 A declaration only: no status and no Case pointer.
