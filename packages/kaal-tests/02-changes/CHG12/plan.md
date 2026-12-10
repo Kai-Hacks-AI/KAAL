@@ -24,6 +24,10 @@ One requirement in the enduring solution, [REQ19](../../11-requirements/REQ19.md
 - Engineering owns the workflow-step harness, the static gate and the Workflow Standard; HOSTS and PACKAGES own the fakes of their behaviour. The Skill names them as where to look and builds none of them.
 - Any Skill edit changes the Skill digest that an eval Case pins, so the DO re-runs the Skill eval (GUIDES owns eval creation, REVIEWS running) with arms P, A and B on the worked example, N=1, exploratory.
 
+## Amendment 1 (TC37 follows the latest run)
+
+TC37 (C2, a change Case of a closed Change) pins the Skill digest to the fixed run 261205-02, so every Skill edit turns it RED until someone edits the Case. The Case now reads the **latest** retained RH0 run that records a Skill digest, so a Skill edit is judged by the eval re-run that the edit requires (arm B read all eight rows as the key says), and no run id is hard-coded again. This is the narrow change to an existing Case that the DO needs; it changes no behaviour of the package.
+
 ## What this Change contains
 
 REQ19 and TC701 (target Case), GAP1 and TC702 (change Case). Nothing else.
