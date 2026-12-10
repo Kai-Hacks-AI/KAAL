@@ -9,4 +9,4 @@ GUIDES evaluates what it publishes. The package keeps one rehearsal of its own p
 
 A definition without a run is UNKNOWN to `kaal-guides verify eval`, never PASS and never FAIL. The run is made by the evaluator the Owner chooses, in its own results PR that touches only `runs/<id>/`, and is reviewed by the package thread and the CPO before the package's ACT. Whether a run is enough to publish is a release gate, not this requirement: it binds the run's pinned digest to the packed artifact the release states.
 
-[TC63](../02-changes/CHG16/gaps/GAP1-no-guides-eval.case.test.ts) shows the definition is there while the Change is open; the DO adds the permanent Test Case TC64.
+[TC63](../02-changes/CHG16/gaps/GAP1-no-guides-eval.case.test.ts) shows the definition is there while the Change is open; [TC64](test-cases/TC64-guides-eval.test.ts) is its permanent Test Case.
