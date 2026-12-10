@@ -1,0 +1,6 @@
+---
+id: REQ20
+guid: 26ba57f8-c8ff-4ac4-bafa-66f8c71bdb34
+---
+
+The command offers `kaal-changes list [<kind>] [--package <dir>] [--report <file>] [--open]`, the object list of CHANGES. The kinds it owns are `change` and `gap`. With a kind it lists that kind only, as `detail.changes` or `detail.gaps` of one `kaal-shares/result@1` result; with no kind it lists every kind it owns, grouped, in `detail.changes` and `detail.gaps`. A Change entry holds `id`, `guid`, `kind`, `folder`, `release`, `gaps`, `blocks`, `cases` and `delivered`, derived from the Observer report as before; a Gap entry holds `id`, `guid`, `kind`, `change` (the id of the Change that holds it), `folder` and `targets`. `--package` names the package folder (default: the current folder); `--open` filters the Changes to those not delivered and leaves the Gaps, which exist only in the folder of an open Change. A list is an observation and no judgement: exit 0 whenever a list was produced, an empty one included. A kind that is not `change` or `gap` is an ERROR (exit 3) whose diagnostic names the valid kinds, and `kaal-changes help` names them too; a package location that is not a readable folder is ERROR as well. The command never runs Git, GitHub or a Test Case.

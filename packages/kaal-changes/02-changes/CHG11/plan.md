@@ -1,0 +1,35 @@
+---
+id: PLN11
+guid: aee8a7b6-ab80-41aa-b1a1-4512c0808609
+---
+
+# PLAN CHG11 - kaal-changes: `list <kind>`, the object lists of CHANGES
+
+## Why
+
+Kai (12-10): every capability lists the objects it owns the same way, `kaal-<capability> list [<kind>]`. With no kind it lists every kind the capability owns, grouped by kind; an unknown kind is an ERROR that names the valid kinds; and, if the frontmatter is right, it is a simple lookup. A **kind** is the artifact class (change, gap, plan, block); a **type** is a variant inside one kind (a standard, normal or emergency change) and appears in frontmatter only where a kind has variants. CHANGES owns two kinds: Change and Gap (PLANS owns Plan and Block, RELEASES owns Release). The `list` of [CHG9](../CHG9/plan.md) takes the package as its positional argument and lists Changes only.
+
+## The move
+
+Current truth: there is no `list` on main; CHG9 delivers `list [package]` for Changes. Intended truth: [REQ20](../../11-requirements/REQ20.md) (the command and its kinds) and [REQ21](../../11-requirements/REQ21.md) (an element states its kind), and the command component.
+
+- [GAP1](gaps/GAP1-list-has-no-kind.md) targets REQ20, [GAP2](gaps/GAP2-elements-do-not-state-their-kind.md) targets REQ21. The target Test Cases [TC28](../../11-requirements/TC28.test.ts) and [TC29](../../11-requirements/TC29.test.ts) sit beside their requirements and are RED at this PLAN (the planned RED). The change Test Cases [TC30](gaps/TC30.test.ts) and [TC31](gaps/TC31.test.ts) verify each gap's own delta directly and die with the Change.
+- No blocks.
+
+## What is part of it, and what is not
+
+- **The standard.** `kaal-changes list [<kind>] [--package <dir>] [--report <file>] [--open]`: the package moves from the positional argument to `--package` (default: the current folder), so that the positional is the kind. The kinds are `change` and `gap`. No kind lists both, grouped in `detail.changes` and `detail.gaps`; a kind lists only its own. An unknown kind is ERROR (exit 3) and names the valid kinds; `help` names them too. Everything else of CHG9 stays: an empty list is a successful observation (exit 0), a location that is not a readable folder is ERROR, delivery of a Change is derived from the report.
+- **Gaps are listed with the Change that holds them.** A Gap entry has `id`, `guid`, `kind`, `change` (the id of its Change), `folder` and `targets`. A Gap exists only in the folder of an open Change, so `--open` filters Changes and leaves Gaps as they are.
+- **Kind in the frontmatter.** `change.md` carries `kind: change` and a Gap carries `kind: gap`. The listing reads it; where it is absent (every Change and Gap that exists today) the kind comes from the place, `change.md` or the legacy `plan.md` for a Change and `gaps/` for a Gap. No sweep of older elements. The check reports a fact (REQ21) only where `kind:` is present and names a kind other than the place does.
+- **Not a type.** No variant of a Change is introduced; `type` stays unused until a kind has variants.
+- **Needs, not decided here.** `kaal-boots` may later compose the lists of several capabilities (Kai: later, not now); `plan` and `block` kinds are listed by PLANS.
+
+## Reconciling CHG9
+
+REQ20 supersedes the `[package]` positional of REQ16. REQ16, its Test Case TC20 and the CHG9 command component name the old usage. The DO starts when CHG9 is on main; its first step is a narrow PLAN amendment 1 that retargets REQ16, TC20 and the command component to the new usage, so that no Test Case of the package is left asserting the superseded form.
+
+## Out of scope
+
+Listing Blocks, Plans or Releases, a combined list across capabilities, the active Change, any WIRE, ruleset or publication.
+
+## Status: READY for DO once this PLAN merges and CHG9 is on main
