@@ -27,6 +27,10 @@ PLAN only. The DO adds the two scripts to `package.json` and nothing else: no ch
 | --- | --- | --- |
 | [BLK1](blocks/BLK1-consumer-rows-for-plans.md) | The consumer's workflow shows the `KAAL plans` rows on a pull request: identify, the information rows, prepare, verify self, change and standard. | Engineering |
 
+## Amendment 1 (CPO review of the DO, #4787)
+
+A gap is not removed in the DO. Delivery is derived from gap verification evidence, so GAP1 and its change Case TC28 stay through the DO and are retired at the ACT, history kept. REQ2 is amended: a GREEN change Case means the gap is closed (delivered), no longer stale. New target Case TC30 (fixture `closedgap`) is RED until the DO changes the P2 check; it changes no existing Case text. The DO restores GAP1 and TC28 and carries the P2 check, no more.
+
 ## Because
 
 The rows read the package's own scripts. Without them the consumer cannot say PASS, and a missing declaration is UNKNOWN, never a pass.
