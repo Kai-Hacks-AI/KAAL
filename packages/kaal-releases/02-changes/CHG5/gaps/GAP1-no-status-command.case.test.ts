@@ -39,7 +39,8 @@ test('not started, open and closed come from the two Tests', () => {
   ]));
   assert.equal(r.code, 0);
   const d = JSON.parse(r.out).detail;
-  const by = (id: string) => JSON.stringify(d).match(new RegExp(`"${id.replace(/\./g, '\\.')}"[^}]*?"(not-started|open|closed|unknown)"`))?.[1];
+  const s = JSON.stringify(d);
+  const by = (id: string) => /"(not-started|open|closed|unknown)"/.exec(s.slice(s.indexOf(`"${id}"`)))?.[1];
   assert.equal(by('0.0.1-rc.0'), 'closed');
   assert.equal(by('0.0.1-rc.1'), 'open');
   assert.equal(by('0.0.1-rc.2'), 'not-started');
