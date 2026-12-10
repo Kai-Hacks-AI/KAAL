@@ -18,11 +18,15 @@ Engineering's `KAAL releases` workflow (WIRE #4598, held) runs `npm ci --ignore-
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-clean-build-fails.md) | `npm ci --ignore-scripts && npm run build` in a clean checkout exits 2. | REQ6 (guid `a32407ec-1a52-432a-baa1-2229d7d5daa5`, named by the gap): in a clean checkout of the package, `npm ci --ignore-scripts && npm run build` exits 0 and produces `dist/kaal-releases.js` and the Skill under `dist/skills/`. |
+| [GAP1](gaps/GAP1-clean-build-fails.md) | `npm ci --ignore-scripts && npm run build` in a clean checkout exits 2. | REQ6 (guid `a32407ec-1a52-432a-baa1-2229d7d5daa5`, named by the gap): in a clean checkout of the package, `npm ci --ignore-scripts && npm run build` exits 0 and produces `dist/kaal-releases.js` and the built Skill (`dist/skills/kaal-releases/SKILL.md`). |
 
 ## What the DO does
 
 Declares `typescript` and `@types/node` as devDependencies at the versions kaal-hosts already uses (5.9.3 and 24.19.4), with the lockfile, and removes the TS2534 error without changing what any command answers. It adds REQ6 and its permanent Case, which copies the package to a temp folder without `node_modules` and `dist` and runs the two commands. The existing Cases stay GREEN. It touches no command behaviour.
+
+## Order with the WIRE
+
+`test:source` is already on main (CHG4, TC9). What fails today is the step before it, the build, so this Change is what Engineering's WIRE #4598 waits for; the WIRE is not raised again until this DO is on main.
 
 ## Needs (stated, not placed)
 

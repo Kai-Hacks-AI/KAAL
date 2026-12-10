@@ -8,6 +8,6 @@ targets: [a32407ec-1a52-432a-baa1-2229d7d5daa5]
 
 **Current:** `npm ci --ignore-scripts && npm run build` exits 2 (missing type declarations and toolchain, one unreachable-end error).
 
-**Target:** REQ6: in a clean checkout the same commands exit 0 and produce the built command and the Skill.
+**Target:** REQ6: in a clean checkout the same commands exit 0 and produce the built command and the built Skill.
 
 A declaration only: no status and no Case pointer.
