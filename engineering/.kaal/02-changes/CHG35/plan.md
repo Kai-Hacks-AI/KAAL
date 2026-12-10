@@ -16,8 +16,8 @@ Owner guidance: cut the messages to the core, in all workflows. Today a step pri
 ## To
 
 1. `standard.md` gets one more rule: a step says one line, verdict first, reasons in brackets (`Pick kaal-releases: needs-fix (README missing)`). A failure names the row, the verdict and the cause in one line.
-2. No `run:` block of a KAAL workflow carries a `#` comment line. The explanation moves to a YAML comment above the step, which the log does not print.
-3. Each workflow moves in its own DO and its own WIRE (Owner's go on each exact pull request); the Case lists the workflows that have moved, so no existing row is forced red. This Change itself changes `standard.md` and the Case only. CHG34 stays narrow and is the first adopter for its Pick step.
+2. Explanation belongs in a YAML comment above the step, never inside a `run:` block, where the log prints it.
+3. **No sweep (Owner).** Existing workflows are not worked for the sake of it: a message is brought to the rule only when it is seen and triggers work. CHG34 is the first adopter, for its Pick step. This Change changes `standard.md` and its Case only; any WIRE of an adopter needs the Owner's own go on its exact pull request.
 
 ## Because
 
@@ -29,4 +29,4 @@ A short message is read; a long one is skipped.
 
 ## Out of scope
 
-The workflow edits and their WIREs, any ruleset or required check.
+Any sweep of existing workflows, their WIREs, any ruleset or required check.
