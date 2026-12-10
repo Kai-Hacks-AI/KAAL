@@ -8,9 +8,9 @@ verifies: [44399bc1-697d-4ab8-9681-415757825dae]
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { k3, standard, target } from './conformance.ts';
+import { k3, standard, target } from '../13-source/skills/kaal-changes/libs/conformance.ts';
 
 test('K3: every element has id and guid, and guids are unique', () => {
-  assert.ok(existsSync(standard), 'the container standard exists: skills/kaal-changes/references/change.md');
+  assert.ok(existsSync(standard), 'the container standard exists: 13-source/skills/kaal-changes/references/change.md');
   assert.deepEqual(k3(), [], `${target} conforms`);
 });

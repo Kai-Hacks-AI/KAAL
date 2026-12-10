@@ -2,19 +2,14 @@
   "compilerOptions": {
     "module": "NodeNext",
     "target": "ES2022",
+    "rootDir": "13-source",
     "strict": true,
-    "rootDir": ".",
-    "outDir": "dist",
+    "erasableSyntaxOnly": true,
     "rewriteRelativeImportExtensions": true,
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    "skipLibCheck": true,
-    "types": [
-      "node"
-    ]
+    "skipLibCheck": true
   },
   "include": [
-    "10-intent/*.ts",
-    "11-requirements/*.ts"
+    "13-source/**/*.ts"
   ]
 }

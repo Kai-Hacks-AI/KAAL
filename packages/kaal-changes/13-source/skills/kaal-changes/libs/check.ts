@@ -33,13 +33,14 @@ export function check(pkg = target): Fact[] {
     if (rel.includes('/') && /^\d{2}-/.test(top) && !LAYOUT.includes(top) && /\.(md|test\.ts)$/.test(rel)) out.push(fact('REQ6', rel, `a folder outside the package layout (${top}) holds files`, 'files only in the package layout'));
   }
   out.push(fact('REQ6', '02-changes', els.some((e) => e.kind === 'plan') ? 'a Change' : 'no Change found, nothing was observed', 'a Change'));
-  const reference = join(pkg, 'skills', 'kaal-changes', 'references', 'change.md');
+  const where = ['skills/kaal-changes/references/change.md', '13-source/skills/kaal-changes/references/change.md'].find((r) => existsSync(join(pkg, r))) ?? 'skills/kaal-changes/references/change.md';
+  const reference = join(pkg, where);
   const need = ['change-container', 'element-identity', 'case-placement'];
   const expected = 'the reference declaring ' + need.join(', ');
-  if (!existsSync(reference)) out.push(fact('REQ5', 'skills/kaal-changes/references/change.md', 'missing', expected));
+  if (!existsSync(reference)) out.push(fact('REQ5', where, 'missing', expected));
   else {
     const declared = (/^declares:\s*\[(.*)\]/m.exec(readFileSync(reference, 'utf8'))?.[1] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-    out.push(fact('REQ5', 'skills/kaal-changes/references/change.md', need.every((n) => declared.includes(n)) ? expected : 'the reference declaring ' + (declared.join(', ') || 'nothing'), expected));
+    out.push(fact('REQ5', where, need.every((n) => declared.includes(n)) ? expected : 'the reference declaring ' + (declared.join(', ') || 'nothing'), expected));
   }
   return out;
 }
