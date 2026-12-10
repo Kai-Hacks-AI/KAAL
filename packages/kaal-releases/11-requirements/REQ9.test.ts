@@ -6,7 +6,7 @@ verifies: [1ab50406-e1da-4a8f-bb9b-5e049dd41fdf]
 // Permanent requirement Case: `next` names the legal next versions from the release records' version fields only (never paths), UNKNOWN when none exist, ERROR on misuse. Runs the built command; reaches no other capability.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -59,6 +59,37 @@ test('a stable and a prerelease of one version: the stable is the highest', () =
 
 test('a version that cannot be read is UNKNOWN, never skipped', () => {
   assert.equal(next(root(['0.0.1-rc.0', 'next'])).status, 2);
+});
+
+test('an incomplete inventory is UNKNOWN with a diagnostic, never a candidate from partial history', () => {
+  const dir = root(['0.0.1-rc.0']);
+  const elsewhere = mkdtempSync(join(tmpdir(), 'elsewhere-'));
+  try {
+    symlinkSync(elsewhere, join(dir, '02-releases', 'linked'), 'dir');
+  } catch {
+    return; // symlinks are not available here
+  }
+  const r = run(['next', '--root', dir]);
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /INVENTORY_INCOMPLETE/);
+  assert.equal(JSON.parse(r.stdout).detail?.next, undefined);
+});
+
+test('a record or folder that cannot be read is UNKNOWN with a diagnostic', (t) => {
+  if (process.platform === 'win32' || process.getuid?.() === 0) return t.skip('permissions are not enforced here');
+  const dir = root(['0.0.1-rc.0', '0.0.1-rc.1']);
+  const record = join(dir, '02-releases', 'somewhere-1', 'release.md');
+  chmodSync(record, 0o000);
+  const r = run(['next', '--root', dir]);
+  chmodSync(record, 0o644);
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /RECORD_UNREADABLE/);
+  const folder = join(dir, '02-releases', 'somewhere-0');
+  chmodSync(folder, 0o000);
+  const f = run(['next', '--root', dir]);
+  chmodSync(folder, 0o755);
+  assert.equal(f.status, 2);
+  assert.match(f.stdout, /INVENTORY_INCOMPLETE/);
 });
 
 test('a missing --root is misuse, ERROR', () => {

@@ -233,19 +233,30 @@ function compareVersions(a: Version, b: Version): number {
 
 const show = (v: Version): string => `${v.major}.${v.minor}.${v.patch}${v.pre ? `-${v.pre.id}.${v.pre.n}` : ''}`;
 
-/** Every release.md under a folder, wherever it sits; a symlink is never followed. */
-function releaseRecords(dir: string): string[] {
+/** Every release.md under a folder, wherever it sits. Anything that cannot be listed or is a symlink (never followed) is named in `problems`: the inventory is only complete when it has none. */
+function releaseRecords(dir: string, problems: string[], top = true): string[] {
   let names: string[];
   try {
     names = readdirSync(dir);
-  } catch {
+  } catch (error) {
+    if (top && (error as NodeJS.ErrnoException).code === 'ENOENT') return []; // no 02-releases at all: no records
+    problems.push(`${dir}: cannot be listed`);
     return [];
   }
   return names.sort().flatMap((name) => {
     const path = join(dir, name);
-    const stat = lstatSync(path);
-    if (stat.isSymbolicLink()) return [];
-    return stat.isDirectory() ? releaseRecords(path) : name === 'release.md' ? [path] : [];
+    let stat;
+    try {
+      stat = lstatSync(path);
+    } catch {
+      problems.push(`${path}: cannot be inspected`);
+      return [];
+    }
+    if (stat.isSymbolicLink()) {
+      problems.push(`${path}: a symlink is not followed, so what it holds is not in the inventory`);
+      return [];
+    }
+    return stat.isDirectory() ? releaseRecords(path, problems, false) : name === 'release.md' ? [path] : [];
   });
 }
 
@@ -256,8 +267,17 @@ function next(argv: string[]): void {
   if (root === undefined) return emit({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: 'usage: kaal-releases next --root <package> (the folder that holds 02-releases)' }] });
   const versions: Version[] = [];
   const bad: Diagnostic[] = [];
-  for (const file of releaseRecords(join(root, '02-releases'))) {
-    const text = frontmatter(readFileSync(file, 'utf8')).version ?? '';
+  const problems: string[] = [];
+  const files = releaseRecords(join(root, '02-releases'), problems);
+  for (const message of problems) bad.push({ code: 'INVENTORY_INCOMPLETE', message });
+  for (const file of files) {
+    let text: string;
+    try {
+      text = frontmatter(readFileSync(file, 'utf8')).version ?? '';
+    } catch {
+      bad.push({ code: 'RECORD_UNREADABLE', message: `${file}: cannot be read` });
+      continue;
+    }
     const parsed = parseVersion(text);
     if (parsed) versions.push(parsed);
     else bad.push({ code: 'VERSION_UNREADABLE', message: `${file}: version "${text}" is not X.Y.Z or X.Y.Z-<id>.<n>` });
