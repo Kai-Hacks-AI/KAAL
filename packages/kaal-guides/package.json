@@ -17,9 +17,6 @@
   "dependencies": {
     "@kaihacksai/kaal-shares": "0.0.1-rc.0"
   },
-  "bundleDependencies": [
-    "@kaihacksai/kaal-shares"
-  ],
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
