@@ -91,21 +91,42 @@ test('GAP1: a missing or inconclusive observation is UNKNOWN and blocks', () => 
   assert.notEqual(noActor.status, 0); assert.equal(outcome(noActor, 'workflowOperational'), 'UNKNOWN', 'no dispatch actor recorded');
 });
 
-// The stage step keeps npm's raw output whether npmjs accepts or refuses, and a refusal is FAIL with no fallback.
-const stage = (npmExit: number, npmOut: string) => {
-  const dir = mkdtempSync(join(tmpdir(), 'chg32-s-')); mkdirSync(join(dir, 'bin'));
-  writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\necho "$@" >> "$NPM_LOG"\necho "' + npmOut + '"\nexit ' + npmExit + '\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
-  const r = spawnSync('bash', ['-e', '-c', cut('# stage-begin', '# stage-end')], { cwd: dir, encoding: 'utf8', env: { PATH: join(dir, 'bin') + ':' + process.env.PATH, NPM_LOG: join(dir, 'npm.log'), TARBALL: 'x.tgz', DIST_TAG: 'next', GITHUB_RUN_ID: '777', GITHUB_SHA: 'b'.repeat(40), GITHUB_STEP_SUMMARY: join(dir, 'sum') } });
-  let stageJson: any; try { stageJson = JSON.parse(readFileSync(join(dir, 'stage.json'), 'utf8')); } catch { /* none */ }
-  return { status: r.status, stageJson, calls: readFileSync(join(dir, 'npm.log'), 'utf8') };
+// The stage block is Ship's call (CHG30, amendment 2 of this Change). The stub stands in for PACKAGES at the place packages-tool.sh reaches it: it records what it is called with, writes the Ship receipt it is told to, and answers a canned result and exit code.
+const stage = (o: { exit: number; outcome: string; receipt?: object }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'chg32-s-'));
+  const wf = join(dir, 'engineering/.kaal/wiring/workflows'); mkdirSync(wf, { recursive: true });
+  writeFileSync(join(wf, 'packages-tool.sh'), readFileSync(new URL('../../../wiring/workflows/packages-tool.sh', import.meta.url)));
+  const scripts = join(dir, 'root/packages/kaal-packages/13-source/skills/kaal-packages/scripts'); mkdirSync(scripts, { recursive: true });
+  writeFileSync(join(scripts, 'kaal-packages.ts'), [
+    "import { appendFileSync, writeFileSync } from 'node:fs';",
+    "const a = process.argv.slice(2);",
+    "appendFileSync(process.env.PK_LOG, JSON.stringify(a) + '\\n');",
+    "if (process.env.PK_RECEIPT) writeFileSync(a[a.indexOf('--receipt') + 1], process.env.PK_RECEIPT);",
+    "console.log(JSON.stringify({ tool: 'kaal-packages', execution: 'COMPLETED', outcome: process.env.PK_OUTCOME, detail: { report: process.env.PK_OUTCOME } }));",
+    "process.exit(Number(process.env.PK_EXIT));",
+  ].join('\n'));
+  for (const d of ['kaal-publishing-handoff', 'kaal-publishing-release']) mkdirSync(join(dir, d));
+  writeFileSync(join(dir, 'kaal-publishing-handoff/pack.json'), JSON.stringify({ name: '@kaihacksai/kaal-x', version: '0.0.1-rc.1', tarballIntegrity: 'sha512-A' }));
+  for (const f of ['authorization', 'policy', 'protection']) writeFileSync(join(dir, `kaal-publishing-handoff/${f}.json`), '{}');
+  const r = spawnSync('bash', ['-e', '-c', cut('# stage-begin', '# stage-end')], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', KAAL_REPO_ROOT: join(dir, 'root'), PK_LOG: join(dir, 'pk.log'), PK_EXIT: String(o.exit), PK_OUTCOME: o.outcome, ...(o.receipt ? { PK_RECEIPT: JSON.stringify(o.receipt) } : {}), RUNNER_TEMP: dir, PACK_JSON: join(dir, 'kaal-publishing-handoff/pack.json'), HANDOFF: 'kaal-publishing-handoff', RELEASE_OUT: 'kaal-publishing-release', REGISTRY: 'https://registry.npmjs.org/', DIST_TAG: 'next', GITHUB_RUN_ID: '777', GITHUB_SHA: 'b'.repeat(40), GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum') } });
+  let stageJson: any; try { stageJson = JSON.parse(readFileSync(join(dir, 'kaal-publishing-release/stage.json'), 'utf8')); } catch { /* none */ }
+  const calls = readFileSync(join(dir, 'pk.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  return { status: r.status, stageJson, calls, out: r.stderr + r.stdout };
 };
 
-test('GAP1: staging keeps npm output in stage.json; a refusal is FAIL with the raw output and tries no other way to publish', () => {
-  const ok = stage(0, 'staged');
-  assert.equal(ok.status, 0); assert.match(ok.stageJson.npmOutput, /staged/); assert.equal(ok.stageJson.stageRun, '777');
-  const refused = stage(1, 'npm error 403 trusted publisher mismatch');
+test('GAP1: staging is Ship\'s call; npm\'s output is kept in stage.json for an acceptance, and a refusal is FAIL with the raw output and no other way to publish', () => {
+  const ok = stage({ exit: 0, outcome: 'PASS', receipt: { npm: { outcome: 'PASS', exitCode: 0, stdout: 'staged with id 0000', stderr: '' } } });
+  assert.equal(ok.status, 0, ok.out); assert.match(ok.stageJson.npmOutput, /staged with id/); assert.equal(ok.stageJson.stageRun, '777'); assert.equal(ok.stageJson.dispatchedRevision, 'b'.repeat(40));
+  assert.equal(ok.calls.length, 1, 'one call'); assert.equal(ok.calls[0][0], 'ship'); assert.ok(ok.calls[0].includes('--registry') && ok.calls[0].includes('--receipt'), 'to the registry, with a receipt');
+  const refused = stage({ exit: 1, outcome: 'FAIL', receipt: { npm: { outcome: 'FAIL', exitCode: 1, stdout: '', stderr: 'npm error 403 trusted publisher mismatch' } } });
   assert.notEqual(refused.status, 0, 'a refusal fails the step');
   assert.match(refused.stageJson.npmOutput, /403 trusted publisher mismatch/, 'the raw output is kept');
-  assert.equal(refused.calls.trim().split('\n').length, 1, 'one stage call, no other publish attempt');
-  assert.doesNotMatch(refused.calls, /^publish|dist-tag/m);
+  assert.equal(refused.calls.length, 1, 'one Ship call, no other publish attempt');
+  assert.doesNotMatch(JSON.stringify(refused.calls), /"publish"|dist-tag"?,"latest/);
+});
+
+test('GAP1: a staging that wrote no receipt has no stage.json and never counts as a pass', () => {
+  const none = stage({ exit: 3, outcome: 'ERROR' });
+  assert.notEqual(none.status, 0);
+  assert.equal(none.stageJson, undefined, 'no receipt, no stage.json');
 });

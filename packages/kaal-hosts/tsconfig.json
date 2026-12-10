@@ -31,6 +31,7 @@
     "11-requirements/TC83.test.ts",
     "11-requirements/TC84.test.ts",
     "11-requirements/TC85.test.ts",
+    "11-requirements/TC89.test.ts",
     "11-requirements/fixtures-archive/**/*.ts",
     "11-requirements/fixtures-run/**/*",
     "11-requirements/fixtures-github-apps/**/*.ts",

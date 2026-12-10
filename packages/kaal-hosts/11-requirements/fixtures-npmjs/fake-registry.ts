@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 
-export type Version = { bytes: Buffer; statedIntegrity?: string | null; statedShasum?: string | null; tarballOrigin?: string };
+export type Version = { bytes: Buffer; statedIntegrity?: string | null; statedShasum?: string | null; tarballOrigin?: string; extra?: Record<string, unknown>; attestations?: unknown };
 export type Options = {
   packages?: Record<string, { versions: Record<string, Version>; distTags?: Record<string, string>; time?: Record<string, string> }>;
   status?: Record<string, number>; // path -> forced status
@@ -34,7 +34,9 @@ export async function fakeRegistry(options: Options): Promise<Fake> {
     const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
     const versions = Object.fromEntries(Object.entries(pkg.versions).map(([v, x]) => [v, {
       name, version: v,
+      ...(x.extra ?? {}),
       dist: {
+        ...(x.attestations === undefined ? {} : { attestations: x.attestations }),
         tarball: `${x.tarballOrigin ?? origin}/-/${encodeURIComponent(name)}/${name.split('/').pop()}-${v}.tgz`,
         ...(x.statedIntegrity === null ? {} : { integrity: x.statedIntegrity ?? sri(x.bytes) }),
         ...(x.statedShasum === null ? {} : { shasum: x.statedShasum ?? createHash('sha1').update(x.bytes).digest('hex') }),
