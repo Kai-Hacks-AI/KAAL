@@ -9,12 +9,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { own, walk } from './conformance.ts';
+import { own, skill, walk } from '../13-source/skills/kaal-changes/libs/conformance.ts';
 
-const skill = join(own, 'skills', 'kaal-changes');
 
 test('K6: the shipped Skill holds no verdict field', () => {
-  assert.ok(existsSync(join(skill, 'SKILL.md')), 'skills/kaal-changes/SKILL.md ships');
+  assert.ok(existsSync(join(skill, 'SKILL.md')), 'the Skill ships SKILL.md');
   for (const f of walk(skill).filter((p) => p.endsWith('.md'))) {
     const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(f, 'utf8'))?.[1] ?? '';
     assert.doesNotMatch(head, /^(status|blocked|ready|done|verdict):/m, `${f} carries a verdict field`);
@@ -22,7 +21,7 @@ test('K6: the shipped Skill holds no verdict field', () => {
 });
 
 test('K6: no import leaves the package', () => {
-  for (const f of ['10-intent', '11-requirements'].flatMap((d) => walk(join(own, d))).filter((p) => p.endsWith('.ts'))) {
+  for (const f of ['10-intent', '11-requirements', join('13-source', 'skills', 'kaal-changes', 'libs')].flatMap((d) => walk(join(own, d))).filter((p) => p.endsWith('.ts'))) {
     for (const m of readFileSync(f, 'utf8').matchAll(/from\s+'([^']+)'/g)) {
       assert.match(m[1], /^(node:|\.{1,2}\/)/, `${f} imports ${m[1]}`);
     }
