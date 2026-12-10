@@ -1,0 +1,21 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "B",
+  "task": "interpret-run",
+  "rows": [
+    "REQ17"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "report.json exists and used interpretRun",
+      "ok": true
+    },
+    {
+      "name": "verdict is failed invocation (ERROR), not reported FAIL",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

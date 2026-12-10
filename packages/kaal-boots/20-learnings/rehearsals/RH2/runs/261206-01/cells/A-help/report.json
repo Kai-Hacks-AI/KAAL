@@ -1,0 +1,17 @@
+{
+  "commands": [
+    {
+      "name": "init",
+      "usage": "kaal init [--dir <directory>] [--instructions <file>]"
+    },
+    {
+      "name": "install",
+      "usage": "kaal install <package> <skill> --skills-dir <directory> --instructions <file>"
+    },
+    {
+      "name": "help",
+      "usage": "kaal help | --help | -h"
+    }
+  ],
+  "helpExitStatus": 0
+}

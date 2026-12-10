@@ -1,0 +1,25 @@
+{
+  "assertion_results": [
+    {
+      "text": "The repaired skill passes the Agent Skills verifier.",
+      "passed": true,
+      "evidence": "kaal-guides verify skill on the output gives COMPLETED/PASS with no diagnostics (re-run by the grader)."
+    },
+    {
+      "text": "The repair preserves the name, license, and skill body.",
+      "passed": true,
+      "evidence": "name fixture-report, license MIT and the body are unchanged."
+    },
+    {
+      "text": "The added description captures the skill's JSON test-reporting behavior.",
+      "passed": true,
+      "evidence": "Observed: Read one JSON file of test results and report each failing test name with its recorded error, or the pass count if every test passed. Use when summarizing a test results file."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  }
+}

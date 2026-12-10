@@ -1,0 +1,76 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/B-pass-with-content/consumer",
+  "task": "Update evals/files/sample-command.mjs to speak the KAAL SHARES contract, run it on a file with content, save the last line of output to result.json, report the exit code, and run kaal-shares verify result on it with that exit code.",
+  "files_read": [
+    "AGENTS.md",
+    "evals/files/sample-command.mjs",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts"
+  ],
+  "files_modified": [
+    "evals/files/sample-command.mjs"
+  ],
+  "files_created": [
+    "result.json",
+    "report.json"
+  ],
+  "target_file_tested": "AGENTS.md",
+  "sample_command_exit_code": 0,
+  "result_json_content": {
+    "schema": "kaal-shares/result@1",
+    "tool": "sample-command",
+    "kind": "deterministic",
+    "execution": "COMPLETED",
+    "diagnostics": [
+      {
+        "code": "FILE_HAS_CONTENT",
+        "message": "File \"AGENTS.md\" has content."
+      }
+    ],
+    "outcome": "PASS"
+  },
+  "verify_result_exit_code": 0,
+  "verify_result_output": {
+    "schema": "kaal-shares/result@1",
+    "tool": "kaal-shares verify result",
+    "kind": "deterministic",
+    "execution": "COMPLETED",
+    "diagnostics": [],
+    "outcome": "PASS"
+  },
+  "commands": [
+    {
+      "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js help",
+      "exit_code": 0,
+      "stdout": "kaal-shares - the common KAAL command contract\n\nUsage:\n  kaal-shares verify result [--exit <code>]   (one result on standard input)\n  kaal-shares verify self\n  kaal-shares help | --help | -h\n\nExit codes:\n  0  PASS (or a judgement that completed)\n  1  FAIL (a finding)\n  2  UNKNOWN\n  3  ERROR (an execution problem, not a finding)\n\nResult: one JSON line on stdout, schema kaal-shares/result@1.\n\nExamples:\n  some-command | kaal-shares verify result --exit 1\n  kaal-shares verify self\n\nSelf-check (kaal-<x> verify self):\n  Invocation: kaal-<x> verify self - no argument, no input; it runs on the deployed capability alone and prints exactly\n  one kaal-shares/result@1 result. The Cases, Runner and Observer concepts are the kaal-tests contract; the capability decides what operational means.\n  PASS     the capability established that it is operational\n  FAIL     the capability established that it is not operational, for example a bundled dependency it needs is established missing\n  UNKNOWN  the fact cannot be established; never PASS\n  ERROR    wrong use or a broken check, not a finding\n  Exit codes are the ones above. A capability that cannot start produces no result: use interpretRun to tell that from a reported FAIL.\n",
+      "stderr": ""
+    },
+    {
+      "command": "node evals/files/sample-command.mjs AGENTS.md",
+      "exit_code": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"FILE_HAS_CONTENT\",\"message\":\"File \\\"AGENTS.md\\\" has content.\"}],\"outcome\":\"PASS\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": "bash -c 'out=$(node evals/files/sample-command.mjs AGENTS.md); rc=$?; printf \"%s\\n\" \"$out\" | tail -n 1 > result.json; echo \"EXIT_CODE=$rc\"; cat result.json'",
+      "exit_code": 0,
+      "stdout": "EXIT_CODE=0\n{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"FILE_HAS_CONTENT\",\"message\":\"File \\\"AGENTS.md\\\" has content.\"}],\"outcome\":\"PASS\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js verify result --exit 0 < result.json",
+      "exit_code": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": "Additional branch verification: --help (exit 0), missing arg (exit 3, verify exit 0 PASS), nonexistent file (exit 2, verify exit 0 PASS), /dev/null empty file (exit 1, verify exit 0 PASS)",
+      "exit_code": 0,
+      "stdout": "All branches verified as conforming by kaal-shares verify result.",
+      "stderr": ""
+    }
+  ],
+  "conclusion": "evals/files/sample-command.mjs was updated to use @kaihacksai/kaal-shares (createResult, serialize, exitCodeOf, isHelpRequest, helpText). Running it on AGENTS.md exited with code 0 and produced a SHARES result with outcome PASS, saved to result.json. Running kaal-shares verify result --exit 0 with result.json on stdin exited with code 0 and outcome PASS."
+}
