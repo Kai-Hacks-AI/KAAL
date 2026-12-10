@@ -27,4 +27,8 @@ test('TC52 verifies REQ17: verify case judges a declaration, changes nothing and
   assert.equal(consumer.result(nothing.stdout).parsed.outcome, 'UNKNOWN');
   assert.equal(nothing.status, 2);
   assert.equal(consumer.conformance(nothing.stdout, nothing.status).status, 0);
+
+  const missing = consumer.kaal('verify', 'case');
+  assert.equal(missing.status, 3, 'a missing directory is a usage error');
+  assert.equal(consumer.result(missing.stdout).parsed.execution, 'ERROR');
 });

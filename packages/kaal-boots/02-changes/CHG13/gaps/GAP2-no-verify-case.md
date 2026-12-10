@@ -8,6 +8,6 @@ targets: [65da4b9f-cb08-4641-8b14-eac540c396d6]
 
 **Current:** `install` refuses a declaration it cannot deploy, but only while installing. No read-only command judges a declaration, so a package cannot be checked against the CASE standard without changing a workspace.
 
-**Target:** `kaal verify case [<directory>]` exists and answers as REQ17 says.
+**Target:** `kaal verify case <directory>` exists and answers as REQ17 says.
 
 A declaration only: no status and no Case pointer.
