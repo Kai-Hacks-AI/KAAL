@@ -36,3 +36,12 @@ The DO found two things the PLAN did not state. A Case changed during a DO needs
 - **The reader of the record.** [TC18](../../11-requirements/TC18.test.ts) read `release` through the listing of [CHG6](../CHG6/plan.md), which is only a PLAN and has no code yet; this Change does not depend on it. The record gets its own documented reader, `records(pkg)` in `libs/record.ts` (see [the record component](../../12-architecture/components/record.md)), shipped in `dist` beside `check`. TC18 reads `release` through it, and the CHG6 listing later takes `id`, `guid` and `release` from the same reader. The verified behaviour is unchanged: the release is carried as written, never validated or resolved, and `null` when absent.
 - **Where the pointer is defined.** `change.md`, REQ14, REQ15 and `records` are the definition of the pointer on main once this DO is promoted; a consumer (for example BOOTS) reads `release` from the record without any release capability.
 
+## Amendment 2: TC3 follows the record (narrow, before the DO)
+
+The DO found that reporting a Change folder without a record, which REQ14 requires of the check, changes what a fact of the public check can look like. [TC3](../../11-requirements/TC3.test.ts) verifies the shape of the facts (REQ8) and changes in two places, nothing else:
+
+- The rule of a fact may now also be `REQ14`, so the accepted rules are REQ4 to REQ7 and REQ14.
+- The conforming package of its last test is a Change with a record: `change.md` holds the Change id `CHG1`, and `plan.md` is PLANS' file with its own id (`PLN1`). A package with only a legacy `plan.md` now differs by one fact, the missing record, which is what REQ14 states.
+
+What TC3 verifies, that the check reports facts with exactly rule, element, found and expected and never a verdict, does not change. The requirement Cases K1 to K7 do not change.
+
