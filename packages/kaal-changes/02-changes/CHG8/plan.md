@@ -27,3 +27,12 @@ Current truth: the Change folder carries its identity in `plan.md`. Intended tru
 Wiring: filling `release`, composing deliveries into a release status, any Observer or CI row. That is Engineering's. PLANS' format of `plan.md`, the command surface, cross planning, any WIRE or publication.
 
 ## Status: READY for DO once this PLAN merges
+
+## Amendment 1: where the Cases import from, and the reader of the record (narrow, before the DO)
+
+The DO found two things the PLAN did not state. A Case changed during a DO needs a PLAN amendment first, so this is it. Nothing else changes.
+
+- **Path retarget.** CHG7 moved `check.ts` to `13-source/skills/kaal-changes/libs/`. [TC17](../../11-requirements/TC17.test.ts) imports it from there, by path only. What it verifies stays as it is.
+- **The reader of the record.** [TC18](../../11-requirements/TC18.test.ts) read `release` through the listing of [CHG6](../CHG6/plan.md), which is only a PLAN and has no code yet; this Change does not depend on it. The record gets its own documented reader, `records(pkg)` in `libs/record.ts` (see [the record component](../../12-architecture/components/record.md)), shipped in `dist` beside `check`. TC18 reads `release` through it, and the CHG6 listing later takes `id`, `guid` and `release` from the same reader. The verified behaviour is unchanged: the release is carried as written, never validated or resolved, and `null` when absent.
+- **Where the pointer is defined.** `change.md`, REQ14, REQ15 and `records` are the definition of the pointer on main once this DO is promoted; a consumer (for example BOOTS) reads `release` from the record without any release capability.
+
