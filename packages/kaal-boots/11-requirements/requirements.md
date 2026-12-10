@@ -10,3 +10,5 @@
 | [REQ9](req9.md) | BOOTS commands speak the SHARES command contract |
 | [REQ10](req10.md) | BOOTS help is answered through SHARES |
 | [REQ11](req11.md) | The amended BOOTS Skill is rehearsed |
+| [REQ18](req18.md) | A capability is installed into .kaal |
+| [REQ19](req19.md) | The registry lists the capabilities installed in .kaal |
