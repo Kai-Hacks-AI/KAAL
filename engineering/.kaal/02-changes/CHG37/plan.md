@@ -27,6 +27,10 @@ The confirm job cannot load the PACKAGES tool. No Case runs the confirm job as t
 
 The CHG30 Case TC603 (`CHG30/gaps/GAP2-confirm-knows-a-first-publication.case.test.ts`) answers `npm view <name>@<version> dist-tags --json` with the tags under a `dist-tags` key, which is the shape the workflow wrongly reads. With the `latest` read corrected (item 4), four of its tests go RED for that reason alone. The DO corrects that fake to answer the tag map as npm does (the tags at the top level) and keeps its `identities` field as the stand-in for BLK1. Not one expectation, outcome or message of that Case changes, and no Case is weakened or removed: only the environment it fakes becomes the real one. This is a Case change in the DO, so it is stated here first.
 
+## Amendment 2: the CHG30 Cases that put `latest` on `0.0.1-rc.0` follow the Owner's policy
+
+The Owner's policy (item 4: `latest` on a prerelease below 0.0.1 is no finding) makes three tests of the same CHG30 Case TC603 read a state that is no longer a finding: the ones that expect FAIL because `latest` points at `0.0.1-rc.0` with no first publication declared (lines 65 to 67 and 114 to 120 of the Case). The DO moves `latest` in those fixtures to `0.0.2-rc.0`, a prerelease from the floor on; every assertion stays as it is, and the tests that expect PASS or a stable `latest` do not change. A first publication, which sets `latest` on the release itself, is untouched. No Case is weakened or removed.
+
 ## Findings for the Owner (no decision taken here)
 
 - Decided by the Owner on this PR: `latest` pointing at a prerelease below 0.0.1 is irrelevant (rc.1 is not failed for `latest` pointing at `0.0.1-rc.0`); the policy is enforced from 0.0.1, and the authorized `next` is still verified. RELEASES owns the policy.
