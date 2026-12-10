@@ -32,21 +32,25 @@ const facts = (root: string) => check(root).filter((f) => f.rule === ('REQ19' as
 
 test('TC26: a plan Test Case beside a Block may name the supplier Change, and the check reports it as a fact that agrees', () => {
   const f = base();
-  put(f.root, '02-changes/CHG1/blocks/TCb.test.ts', tc('TCb', [f.b, foreign()]));
+  const supplier = foreign().toUpperCase(); // written in capitals: the check must not normalise it
+  put(f.root, '02-changes/CHG1/blocks/TCb.test.ts', tc('TCb', [f.b, supplier]));
   const got = facts(f.root);
   assert.equal(got.length, 1, 'the foreign guid is reported');
   assert.equal(got[0]!.found, got[0]!.expected);
-  assert.equal(got[0]!.found, 'a foreign Change guid beside a Block');
+  assert.equal(got[0]!.found, `foreign Change guid ${supplier} beside a Block`, 'the fact carries the guid as written');
+  assert.equal(got[0]!.element, '02-changes/CHG1/blocks/TCb.test.ts');
 });
 
 test('TC26: no other Test Case may name a guid outside its package: a solution Test Case, a gap Test Case and a plan Test Case with no Block', () => {
   const f = base();
-  put(f.root, '11-requirements/TCt.test.ts', tc('TCt', [f.req, foreign()]));
-  put(f.root, '02-changes/CHG1/gaps/TCg.test.ts', tc('TCg', [f.g, foreign()]));
-  put(f.root, '02-changes/CHG1/blocks/TCo.test.ts', tc('TCo', [foreign()]));
+  const [a, b, c] = [foreign(), foreign(), foreign()];
+  put(f.root, '11-requirements/TCt.test.ts', tc('TCt', [f.req, a]));
+  put(f.root, '02-changes/CHG1/gaps/TCg.test.ts', tc('TCg', [f.g, b]));
+  put(f.root, '02-changes/CHG1/blocks/TCo.test.ts', tc('TCo', [c]));
   const got = facts(f.root);
   assert.equal(got.length, 3);
-  for (const x of got) assert.deepEqual([x.found, x.expected], ['a guid outside the package', 'a guid of this package']);
+  assert.deepEqual(got.map((x) => x.found).sort(), [a, b, c].map((g) => `guid outside the package ${g}`).sort(), 'each fact carries its guid as written');
+  for (const x of got) assert.equal(x.expected, 'a guid of this package');
 });
 
 test('TC26: a package whose Test Cases name only their own elements yields no such fact, and a foreign guid is never resolved', () => {
