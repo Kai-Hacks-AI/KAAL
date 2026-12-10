@@ -1,5 +1,5 @@
 {
-  "definition": "skills/kaal-shares/evals/external.json",
+  "definition": "skills/kaal-shares/references/external-eval.json",
   "tasks": "skills/kaal-shares/evals/evals.json",
   "focal": "SHARES",
   "allowList": [

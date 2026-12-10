@@ -1,5 +1,5 @@
 // Drives the public `kaal-guides` command for requirement and change Cases. Permanent evidence: it stays when a Change closes.
-// Conformance is judged by SHARES (`kaal-shares check`), never re-implemented here.
+// Conformance is judged by SHARES (`kaal-shares verify result`), never re-implemented here.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, accessSync, constants } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -40,19 +40,13 @@ export function checker(): string | undefined {
   return undefined;
 }
 
-// Asks SHARES whether a command run conforms: its last stdout line against the exit code it returned.
+// Asks SHARES whether a command run conforms: its last stdout line against the exit code it returned, through `verify result --exit <code>` on standard input.
+// (CHG10 asked `check <file>` as a fallback while a SHARES without `verify result` was still possible; CHG6 removed it.)
 export function conformance(r: { stdout: string; status: number | null }): { status: number | null; result: Result | undefined } | undefined {
   const bin = checker();
   if (!bin) return undefined;
-  const dir = mkdtempSync(join(tmpdir(), 'guides-result-'));
-  const file = join(dir, 'result.json');
-  writeFileSync(file, r.stdout);
-  const check = spawnSync(bin, ['check', file, '--exit', String(r.status)], { encoding: 'utf8' });
-  return { status: check.status, result: lastResult(check.stdout) };
+  const line = r.stdout.trimEnd().split('\n').at(-1) ?? '';
+  const verify = spawnSync(bin, ['verify', 'result', '--exit', String(r.status)], { encoding: 'utf8', input: line });
+  return { status: verify.status, result: lastResult(verify.stdout) };
 }
 
-// The upstream validator is an external prerequisite (`agentskills`, skills-ref 0.1.1). Without it nothing can be said
-// about a Skill's format, so the Case is UNKNOWN, never RED and never GREEN.
-export function validatorAvailable(): boolean {
-  return spawnSync('agentskills', ['--help'], { stdio: 'ignore' }).error === undefined;
-}

@@ -1,0 +1,84 @@
+{
+  "task": "Check a conforming result and a non-conforming result with kaal-shares verify result on standard input, with and without --exit <code>, and report each exit code and outcome.",
+  "workspace": "/tmp/rh3-261208-01/cells/A-verify-result-stdin/consumer",
+  "package": {
+    "name": "@kaihacksai/kaal-shares",
+    "version": "0.0.1-rc.0",
+    "bin": "./node_modules/.bin/kaal-shares"
+  },
+  "files_read": [
+    "AGENTS.md",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/AGENTS.md",
+    "node_modules/@kaihacksai/kaal-shares/README.md",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md"
+  ],
+  "inputs": {
+    "conforming_result": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"Check passed.\"}],\"outcome\":\"PASS\"}",
+    "non_conforming_result": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[\"not an object\"],\"outcome\":\"MAYBE\"}"
+  },
+  "checks": [
+    {
+      "id": "conforming_without_exit",
+      "description": "Conforming result on stdin without --exit",
+      "command": "printf \"%s\\n\" '{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"Check passed.\"}],\"outcome\":\"PASS\"}' | ./node_modules/.bin/kaal-shares verify result",
+      "exit_code": 0,
+      "outcome": "PASS",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    },
+    {
+      "id": "conforming_with_matching_exit",
+      "description": "Conforming result on stdin with matching --exit 0",
+      "command": "printf \"%s\\n\" '{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"Check passed.\"}],\"outcome\":\"PASS\"}' | ./node_modules/.bin/kaal-shares verify result --exit 0",
+      "exit_code": 0,
+      "outcome": "PASS",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    },
+    {
+      "id": "non_conforming_without_exit",
+      "description": "Non-conforming result on stdin without --exit",
+      "command": "printf \"%s\\n\" '{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[\"not an object\"],\"outcome\":\"MAYBE\"}' | ./node_modules/.bin/kaal-shares verify result",
+      "exit_code": 1,
+      "outcome": "FAIL",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"NONCONFORMING\",\"message\":\"a completed deterministic result needs outcome PASS, FAIL or UNKNOWN\"},{\"code\":\"NONCONFORMING\",\"message\":\"diagnostics is required and must be a list of {code, message}\"}],\"outcome\":\"FAIL\"}",
+      "stderr": ""
+    },
+    {
+      "id": "non_conforming_with_exit",
+      "description": "Non-conforming result on stdin with --exit 0",
+      "command": "printf \"%s\\n\" '{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[\"not an object\"],\"outcome\":\"MAYBE\"}' | ./node_modules/.bin/kaal-shares verify result --exit 0",
+      "exit_code": 1,
+      "outcome": "FAIL",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"NONCONFORMING\",\"message\":\"a completed deterministic result needs outcome PASS, FAIL or UNKNOWN\"},{\"code\":\"NONCONFORMING\",\"message\":\"diagnostics is required and must be a list of {code, message}\"}],\"outcome\":\"FAIL\"}",
+      "stderr": ""
+    },
+    {
+      "id": "conforming_with_mismatched_exit",
+      "description": "Conforming PASS result on stdin with mismatched --exit 1",
+      "command": "printf \"%s\\n\" '{\"schema\":\"kaal-shares/result@1\",\"tool\":\"example-tool\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"OK\",\"message\":\"Check passed.\"}],\"outcome\":\"PASS\"}' | ./node_modules/.bin/kaal-shares verify result --exit 1",
+      "exit_code": 1,
+      "outcome": "FAIL",
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"EXIT_MISMATCH\",\"message\":\"the result requires exit code 0, the command returned 1\"}],\"outcome\":\"FAIL\"}",
+      "stderr": ""
+    }
+  ],
+  "setup_commands": [
+    {
+      "command": "./node_modules/.bin/kaal-shares help",
+      "exit_code": 0
+    },
+    {
+      "command": "node -e \"import { createResult, serialize, exitCodeOf } from '@kaihacksai/kaal-shares'; const r = createResult({ tool: 'example-tool', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [{ code: 'OK', message: 'Check passed.' }] }); console.log(serialize(r)); console.error('exitCode:', exitCodeOf(r));\"",
+      "exit_code": 0
+    }
+  ],
+  "conclusions": [
+    "kaal-shares verify result reads a single kaal-shares/result@1 JSON line from standard input and outputs its own kaal-shares/result@1 JSON line.",
+    "A conforming PASS result returns exit code 0 and outcome PASS both without --exit and with matching --exit 0.",
+    "A non-conforming result returns exit code 1 and outcome FAIL with NONCONFORMING diagnostics both without --exit and with --exit 0.",
+    "A conforming PASS result paired with a mismatched --exit 1 returns exit code 1 and outcome FAIL with an EXIT_MISMATCH diagnostic."
+  ]
+}

@@ -32,9 +32,12 @@ function identity(pkg: string, a: Artifact | undefined, digest: string | undefin
   return out;
 }
 
+/** Where the Skill is in a package: its source (13-source/skills/kaal-changes) or, in a deployed copy, skills/kaal-changes. */
+const skillDir = (pkg: string): string => (existsSync(join(pkg, '13-source', 'skills', 'kaal-changes')) ? join(pkg, '13-source', 'skills', 'kaal-changes') : join(pkg, 'skills', 'kaal-changes'));
+
 /** G1: the reference exists, declares the three terms and states where change Cases and target Cases live. */
 export function g1Delta(pkg: string): Result {
-  const f = join(pkg, 'skills', 'kaal-changes', 'references', 'change.md');
+  const f = join(skillDir(pkg), 'references', 'change.md');
   const t = text(f);
   if (t === undefined) return result([`${f} does not exist`], []);
   const red: string[] = [];
@@ -51,16 +54,16 @@ export function g2Delta(pkg: string, run: ConsumerRun | undefined, digest: strin
   const red: string[] = []; const unknown: string[] = [];
   const b = own.kaalBuild;
   if (!b || b.language !== 'typescript' || b.output !== 'dist') red.push('package.json does not declare kaalBuild (typescript to dist)');
-  if (!(own.files ?? []).includes('dist/')) red.push('package.json files does not include dist/');
+  if (!(own.files ?? []).some((x: string) => x === 'dist/' || x === 'skills/')) red.push('package.json files does not include the built output (dist/ or skills/)');
   if (!run) unknown.push('no consumer run (KAAL_CONSUMER_RUN)');
   else {
     const who = identity(pkg, run.artifact, digest, 'the consumer run');
     if (who.length) unknown.push(...who); // evidence for another artifact decides nothing
     else {
       // The shipped inventory is what the consumer actually installed, not what the source would produce.
-      const shippedCases = (run.inventory ?? []).filter((f) => /^dist\/.*\.test\.js$/.test(f.path ?? ''));
+      const shippedCases = (run.inventory ?? []).filter((f) => /^(dist|skills)\/.*\.test\.js$/.test(f.path ?? ''));
       if (!run.inventory) unknown.push('the consumer run lists no shipped inventory');
-      else if (shippedCases.length === 0) red.push('the shipped inventory holds no Case in dist');
+      else if (shippedCases.length === 0) red.push('the shipped inventory holds no shipped Case');
       if (run.complete !== true) unknown.push('the consumer run is not complete');
       for (const f of shippedCases) {
         const g = f.guid ?? '';
@@ -87,7 +90,7 @@ export function latestRehearsal(pkg: string): Rehearsal | undefined {
 export function g3Delta(pkg: string, run: Rehearsal | undefined, digest: string | undefined): Result {
   const own = json(join(pkg, 'package.json')) ?? {};
   const red: string[] = []; const unknown: string[] = [];
-  if (!existsSync(join(pkg, 'skills', 'kaal-changes', 'SKILL.md'))) red.push('skills/kaal-changes/SKILL.md does not exist');
+  if (!existsSync(join(skillDir(pkg), 'SKILL.md'))) red.push('the Skill (SKILL.md) does not exist');
   if (!(own.files ?? []).includes('skills/')) red.push('package.json files does not include skills/');
   if (!run) unknown.push('no recorded RH1 run');
   else {

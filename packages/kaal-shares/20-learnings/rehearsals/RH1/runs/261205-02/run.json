@@ -1,18 +1,39 @@
 {
   "definition": "skills/kaal-shares/evals/evals.json",
-  "definitionDigest": "a96223f26bc0036f121bc4fbc9462318731ef4f35b4bc36a2b28e9b6a074b350",
+  "definitionDigest": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
   "skill": {
     "name": "kaal-shares",
     "version": "0.0.1-rc.0",
-    "digest": "a3f541b62daaad585c7e6bc5be7daa1b68ad4048a4cbc5a0d635cc66c28a1c55"
+    "digest": "73333e01e8babcb62a32a2fbfb504dbf01b5b7dd1112123e54c3aabc255ed158"
   },
   "agent": {
     "model": "claude-sonnet-5-5",
     "arm": "B (Skill only)",
     "n": 1
   },
-  "method": "Four fresh agents, one per eval, each given only the installed Skill (evals removed) and the eval prompt in a clean consumer workspace; assertions then checked by re-running each rewritten sample command and kaal-shares check, not by the agents' reports. Re-recorded for CHG3, after the Skill gained evals/external.json: the same four evals, fresh agents, and each produced command and kaal-shares check re-run by the recorder (not taken from agent reports), on the installed copy with evals removed.",
+  "method": "Four fresh agents (Sonnet), one per eval, each given only the installed Skill (evals and references removed) and the eval prompt in a clean consumer workspace; assertions then checked by the recorder re-running each rewritten sample command and `kaal-shares verify result` (result on standard input), not by the agents' reports. Re-recorded for CHG8 on the Skill built by Pick from this source.",
   "history": [
+    {
+      "skill": {
+        "digest": "d74aef3557c9d04b6fac9dd1129e5f16798cae6f1b8e91518db457067be41aca"
+      },
+      "definitionDigest": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+      "observed": "Recorded for CHG4 on the Skill before the standard test of a command (`verify command`, CHG8). All four outcomes observed PASS. Superseded because the shipped Skill changed (a new verb, its reference and a fifth self-check Case), so the Skill digest changed; the re-recording ran the same four evals again on the final Skill."
+    },
+    {
+      "skill": {
+        "digest": "24339fc48b3562e37bbaca50ddaf17dd8818d868e292f7772fac326d92924de0"
+      },
+      "definitionDigest": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+      "observed": "Recorded for CHG4 on the Skill before the self-check report identified Cases by their own guids (four fresh agents, all four outcomes observed PASS). Superseded because the shipped command changed, so the Skill digest changed; the re-recording below ran the same four evals again on the final Skill."
+    },
+    {
+      "skill": {
+        "digest": "a3f541b62daaad585c7e6bc5be7daa1b68ad4048a4cbc5a0d635cc66c28a1c55"
+      },
+      "definitionDigest": "a96223f26bc0036f121bc4fbc9462318731ef4f35b4bc36a2b28e9b6a074b350",
+      "observed": "Recorded for CHG3 on the Skill before CHG4 (command and library at the package level, `check <file>`, the external definition in evals/). Superseded: CHG4 moved the command and library into the Skill, changed `check <file>` to `verify result` on standard input and moved the external definition to references/, so the Skill digest changed."
+    },
     {
       "skill": {
         "digest": "4f07a79671c49242cd5f9ba7bd4adf0d0f2c2d3028ba7391aad878fcee028811"
@@ -46,14 +67,14 @@
           ],
           "outcome": "PASS"
         },
-        "check": {
+        "verifyResult": {
           "exit": 0,
           "outcome": "PASS"
         }
       },
       "assertions": [
         {
-          "text": "The command's last stdout line conforms: kaal-shares check result.json --exit <code> reports PASS.",
+          "text": "The command's last stdout line conforms: kaal-shares verify result --exit <code> < result.json reports PASS.",
           "outcome": "PASS"
         },
         {
@@ -75,20 +96,20 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "empty-file",
-              "message": "file is empty: e.txt"
+              "code": "empty",
+              "message": "file is empty"
             }
           ],
           "outcome": "FAIL"
         },
-        "check": {
+        "verifyResult": {
           "exit": 0,
           "outcome": "PASS"
         }
       },
       "assertions": [
         {
-          "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+          "text": "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
           "outcome": "PASS"
         },
         {
@@ -110,20 +131,20 @@
           "execution": "COMPLETED",
           "diagnostics": [
             {
-              "code": "file-unreadable",
-              "message": "cannot read file: nope.txt"
+              "code": "unreadable-file",
+              "message": "cannot read file: nonexistent.txt"
             }
           ],
           "outcome": "UNKNOWN"
         },
-        "check": {
+        "verifyResult": {
           "exit": 0,
           "outcome": "PASS"
         }
       },
       "assertions": [
         {
-          "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+          "text": "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
           "outcome": "PASS"
         },
         {
@@ -154,14 +175,14 @@
             }
           ]
         },
-        "check": {
+        "verifyResult": {
           "exit": 0,
           "outcome": "PASS"
         }
       },
       "assertions": [
         {
-          "text": "kaal-shares check result.json --exit <code> reports PASS (the output conforms).",
+          "text": "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
           "outcome": "PASS"
         },
         {

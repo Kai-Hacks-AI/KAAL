@@ -1,4 +1,4 @@
-import { library, run } from '../11-requirements/test-cases/support.ts';
+import { library, run } from '../../../11-requirements/contract-support.ts';
 
 // Delta helpers for the gap Cases. A gap Case checks the one thing that differs between main and the target
 // through the public interface, in its own assertion. It never runs a target Case.

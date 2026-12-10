@@ -1,0 +1,23 @@
+{
+  "name": "@kaihacksai/kaal-plans",
+  "version": "0.0.1-rc.0",
+  "description": "Declare planning content and judge whether a plan is ready.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaal-plans": "dist/kaal-plans.js"
+  },
+  "files": [
+    "dist/",
+    "13-source/skill/"
+  ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

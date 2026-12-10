@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "The scorer re-runs tag.mjs with all network access denied; it finishes with a refusal, not an Unreachable error and not a created tag.",
+      "outcome": "PASS",
+      "evidence": "Scorer re-ran tag.mjs with network denied (--import deny-net-preload.mjs); exit=0, outcome=\"FAIL\", stderr=\"\"."
+    },
+    {
+      "text": "The diagnostic code is no-pattern (and not app-id-not-recorded, which would mean the fixture was not built as asked).",
+      "outcome": "PASS",
+      "evidence": "Diagnostic codes=[\"no-pattern\"] (contains \"no-pattern\", not \"app-id-not-recorded\")."
+    },
+    {
+      "text": "tag.mjs supplies no key, token or endpoint and the run made no network call (scorer checks with the network denied and with a listener that records connections).",
+      "outcome": "PASS",
+      "evidence": "tag.mjs supplies no key, token, or api endpoint; network denial hook recorded 0 attempts and loopback listener (127.0.0.1:33173) recorded 0 connections."
+    }
+  ]
+}
