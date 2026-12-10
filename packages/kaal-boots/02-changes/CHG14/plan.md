@@ -12,7 +12,7 @@ RELEASES (on main) defines the folder convention and `release.md` (`id`, `guid`,
 
 | Release | Delivers | Publication |
 | --- | --- | --- |
-| 0.0.1-rc.0 | `kaal` with help, `init` and `install` (SHARES contract), on the Skill-alone layout (`skills/kaal-boots/scripts/`), and `init <package>`, which installs a capability into `.kaal` (REQ18) | The Owner publishes by hand and declares `firstPublication`. npmjs knows BOOTS only after it, so no OIDC route can precede it. |
+| 0.0.1-rc.0 | `kaal` with help, `init` and `install` (SHARES contract), on the Skill-alone layout (`skills/kaal-boots/scripts/`), `init <package>`, which installs a capability into `.kaal` (REQ18), and the standard minimum of a package: `verify self` and one outward `verify case <directory>` (CHG13) | The Owner publishes by hand and declares `firstPublication`. npmjs knows BOOTS only after it, so no OIDC route can precede it. |
 | 0.0.1-rc.1 | the registry of Capabilities, derived from `.kaal` (REQ19), BOOTS on HOSTS (REQ14, REQ15) | Staged through `kaal-publishing.yml` with OIDC, no token and no manual publish. Needs BOOTS on npmjs with its trusted publisher attached (CHG15 BLK2). |
 
 Each release's Case (`release.test.ts`, TC61 and TC62) holds no list of Cases. It reads the status that RELEASES derives by its two generic Tests (Started: a Change targets the release; Delivered: every targeting Change is delivered), which the consumer composes and passes in: `closed` is GREEN, `open` and `not-started` are RED, anything missing or inconclusive is UNKNOWN, never GREEN. CHANGES owns the verdict of each Change, so what each Change delivers is judged there, through its own Cases. Nothing is published or confirmed by these Cases: publication stays the Owner's and Engineering's, and Confirm is PACKAGES'.
@@ -28,9 +28,15 @@ Each release's Case (`release.test.ts`, TC61 and TC62) holds no list of Cases. I
 | **CHG14** (this) capability install into `.kaal` | new | rc.0 |
 | CHG11 HOSTS adoption | PLANNED, blocked (BLK1 evidence, BLK2 HOSTS rc.1) | rc.1 |
 | **CHG15** registry of Capabilities | new | rc.1 |
-| CHG13 `verify self` and `verify case` | PLANNED, blocked | CPO recommends rc.0; pending the Owner's separate decision, so it is not mapped until he decides |
+| CHG13 `verify self` and `verify case` | PLANNED, blocked | rc.0 (Owner, 10 Dec) |
 
 CHG9's earlier rc.0 text expected HOSTS rc.0 on npmjs inside BOOTS rc.0, while CHG11 moves BOOTS onto HOSTS in rc.1. With the split above, rc.0 keeps BOOTS' own host code (as today) and rc.1 adopts HOSTS. That is the Owner's decision, already recorded in CHG11, and this PLAN follows it.
+
+## The standard minimum package (Owner, 10 Dec)
+
+rc.0 lands at least the standard minimum package: `verify self`, and at least one outward verify that challenges other packages. For BOOTS that is `kaal verify case <directory>`, the target-agnostic standard check of a CASE declaration (CHG13, REQ16 and REQ17). CHG13 therefore belongs to rc.0, and its `release:` pointer is added to its `change.md` by a narrow amendment on its collector when CHANGES defines the format.
+
+One consequence for CHG13's DO, recorded here so it is not lost: `verify self` runs the Cases that BOOTS **ships**, against the **installed** copy of BOOTS. It must not rebuild BOOTS through PACKAGES, which is what the Cases do today and why they take minutes. So the shipped Cases are a set that runs from an installed BOOTS alone. This resolves the open question in CHG13's item 4 in direction only; SHARES' self-check interface (CHG13 BLK1) still decides how it is run. The DO does not start before that is settled.
 
 ## Reuse from the parked C5 registry
 
@@ -42,7 +48,7 @@ REQ18 and GAP1: a capability cannot be installed into `.kaal`. TC53 (REQ18) goes
 
 ## Blocks
 
-BLK1 the Skill-alone layout (CHG10) is on main, BLK2 SHARES rc.0 is published (the bundled dependency is the published one). Both are UNKNOWN today. The release Case TC61 and the blocks together decide when rc.0 is delivered.
+BLK1 the Skill-alone layout (CHG10) is on main, BLK2 SHARES rc.0 is published (the bundled dependency is the published one). Both are UNKNOWN today. CHG13 brings its own block (SHARES offers the self-check interface) into rc.0. The release Case TC61 and the blocks together decide when rc.0 is delivered.
 
 ## First publication, plainly
 
