@@ -24,6 +24,13 @@ The Owner (12-10): a capability does not know the details of others, so its cont
 - The existing candidate-compatibility row stays until Engineering decides to fold it into per-package targets that call the standard. That is Engineering's own Change; this PLAN does not edit workflows or `.kaal/config/`.
 - No WIRE, no publication and no release authorization is requested.
 
+## Amendment (found in the DO): two existing Cases the new target and the new Skill content touch
+
+The DO's regression run shows two existing Cases going RED only because of this Change. Both are the consequences the CHG4 PLAN already named, made precise here, and neither Case is weakened.
+
+- **TC310 (REQ9, recorded rehearsal bound to the shipped Skill digest).** Adding the verb changes the Skill, so its digest changes. The rule stands: the DO re-records RH1 on the new Skill, with the same method as before (four fresh agents, one per eval, only the installed Skill, assertions checked by the recorder). No Case change.
+- **TC439 (CHG7, GAP22: one RH3 row per SHARES target).** REQ20 is a new target, but RH3 is the frozen definition of the rc.0 round (CHG7 is closed, ACT #4523) and must not be edited to add a target the evaluated artifact never had. TC439 is a Change Case of CHG7 and, by its own header, dies with CHG7. This amendment retires it: the Case file is removed; GAP22's document stays as history. RH3's definition, freeze and run record are unchanged.
+
 ## Risks
 
 - The three checks must stay few. More checks (for example help content) would read wording and become target-specific; they are out until two capabilities need them.
