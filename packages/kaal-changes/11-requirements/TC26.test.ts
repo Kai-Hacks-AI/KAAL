@@ -3,7 +3,7 @@ id: TC26
 guid: 4d8e5950-9e6d-4976-ab49-bfffd90b288e
 verifies: [6187fb48-afd7-4f87-8313-f7fa53eddce6]
 ---*/
-// Target Test Case of REQ19: cross planning is negotiation. A Block may name a Gap of another capability as written; every Test Case stays inside its package.
+// Target Test Case of REQ19: cross planning is negotiation. every Test Case stays inside its package, and the check reports a guid outside it as written.
 // RED at this PLAN: the check reports no REQ19 facts yet. It verifies through the public check and reads no internals.
 // Fixtures are built at run time. It runs no other Test Case.
 import assert from 'node:assert/strict';
@@ -29,17 +29,7 @@ function base(blockExtra = '') {
 }
 const facts = (root: string) => check(root).filter((f) => f.rule === ('REQ19' as never));
 
-test('TC26: a Block may name a Gap of another capability, and the check reports it as written, as a fact that agrees', () => {
-  const supplierGap = randomUUID().toUpperCase(); // written in capitals: the check must not normalise it
-  const f = base(`gap: ${supplierGap}\n`);
-  const got = facts(f.root);
-  assert.equal(got.length, 1, 'the foreign Gap is reported');
-  assert.equal(got[0]!.found, got[0]!.expected);
-  assert.equal(got[0]!.found, `foreign Gap guid ${supplierGap} referenced by a Block`, 'the fact carries the guid as written');
-  assert.equal(got[0]!.element, '02-changes/CHG1/blocks/BLK1-b.md');
-});
-
-test('TC26: no Test Case may name a guid outside its package: a solution, a gap and a plan Test Case beside a Block all stay inside', () => {
+test('TC26: no Test Case may name a guid outside its package: a solution, a gap and a Test Case of any other place all stay inside', () => {
   const f = base();
   const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
   put(f.root, '11-requirements/TCt.test.ts', tc('TCt', [f.req, a]));
@@ -47,14 +37,15 @@ test('TC26: no Test Case may name a guid outside its package: a solution, a gap 
   put(f.root, '02-changes/CHG1/blocks/TCb.test.ts', tc('TCb', [f.b, c]));
   const got = facts(f.root);
   assert.equal(got.length, 3);
-  assert.deepEqual(got.map((x) => x.found).sort(), [a, b, c].map((x) => `guid outside the package ${x}`).sort(), 'each fact carries its guid as written, a plan Test Case included');
+  assert.deepEqual(got.map((x) => x.found).sort(), [a, b, c].map((x) => `guid outside the package ${x}`).sort(), 'each fact carries its guid as written, whatever the place of the Test Case');
   for (const x of got) assert.equal(x.expected, 'a guid of this package');
 });
 
-test('TC26: a Block that names a Gap of its own package, and Test Cases that name only their own elements, yield no such fact', () => {
-  const own = randomUUID();
-  const f = base(`gap: ${own}\n`);
-  put(f.root, '02-changes/CHG1/gaps/GAP2-own.md', meta('GAP2', own));
-  put(f.root, '02-changes/CHG1/blocks/TCb.test.ts', tc('TCb', [f.b]));
+test('TC26: Test Cases that name only their own elements yield no such fact, and a capitalised foreign guid is carried as written', () => {
+  const f = base();
+  put(f.root, '02-changes/CHG1/gaps/TCg.test.ts', tc('TCg', [f.g]));
   assert.deepEqual(facts(f.root), []);
+  const foreign = randomUUID().toUpperCase();
+  put(f.root, '11-requirements/TCt.test.ts', tc('TCt', [f.req, foreign]));
+  assert.deepEqual(facts(f.root).map((x) => x.found), [`guid outside the package ${foreign}`]);
 });

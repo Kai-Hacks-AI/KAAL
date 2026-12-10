@@ -6,8 +6,8 @@ targets: [6187fb48-afd7-4f87-8313-f7fa53eddce6]
 
 # GAP1 - Cross planning has no place in the standard
 
-**Current (main):** a Block cannot name the missing capability of a supplier, and a Test Case that names a guid outside its package is neither refused nor reported.
+**Current (main):** a Test Case that names a guid outside its package is neither refused nor reported.
 
-**Target:** a Block may name a Gap of another capability as written, every Test Case stays inside its package, and the check reports each foreign guid.
+**Target:** every Test Case stays inside its package, and the check reports each guid outside it.
 
 **Blocked by:** nothing
