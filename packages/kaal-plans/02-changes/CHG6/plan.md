@@ -29,7 +29,7 @@ PLAN only. The DO adds the two scripts to `package.json` and nothing else: no ch
 
 ## Amendment 1 (CPO review of the DO, #4787)
 
-A gap is not removed in the DO. Delivery is derived from gap verification evidence, so GAP1 and its change Case TC28 stay through the DO and are retired at the ACT, history kept. REQ2 is amended: a GREEN change Case means the gap is closed (delivered), no longer stale. New target Case TC30 (fixture `closedgap`) is RED until the DO changes the P2 check; it changes no existing Case text. The DO restores GAP1 and TC28 and carries the P2 check, no more.
+A gap is not removed in the DO. GAP1 and its change Case TC28 stay through the DO and are retired at the ACT, history kept. What a closed gap or a delivered Change means is CHANGES' to define; PLANS does not restate it. REQ2 is amended to state only what PLANS does on the evidence: a GREEN change Case is not a finding, so P2 stops reporting the gap as stale and nothing else. New target Case TC30 (fixture `closedgap`) calls the check itself and is RED until the DO changes it. It changes no existing Case text. The DO restores GAP1 and TC28 and carries that check change, no more.
 
 ## Because
 
