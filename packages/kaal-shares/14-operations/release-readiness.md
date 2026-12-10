@@ -60,6 +60,27 @@ Published on npmjs as `@kaihacksai/kaal-shares@0.0.1-rc.0`, manually by Kai. See
 
 Chronology: the registry shows the publication at 2026-12-09T10:33:08Z. Kai's authorization of the exact tarball is recorded at 2026-12-09T10:48:01Z, about 15 minutes later (message cmsg_01Rm7j7LZSnurdg3KFfnH5czKnc1QYAvRtewxQuakvVERt: "its authorized"). So this record cannot show an authorization that preceded the publication; it records the Owner's authorization of the tarball as given after the fact. Whether an earlier authorization was given elsewhere is not evidenced here. The authorization does not widen: nothing beyond rc.0 is authorized (no rc.1, no registry, tag or dist-tag action). Publication itself is not disputed.
 
+### Publisher account (npmUser) declaration
+
+The Owner declares the npm account that published rc.0: `npmUser` = `kaihacksai`. Kai's own words, 2026-12-09T22:40:06Z (message cmsg_01Rm7j7LZSnurdg3KFfnH5czWBhVKoL55CU6Dmh9r4N2yq): "kaihacksai / My only account". It is Kai's declaration, not something observed by this record. It completes the authorization of the exact tarball, which until now named no publisher account; it does not change the chronology above (authorization recorded after publication) and the defect stays unwaived. The authorization as a whole:
+
+```json
+{
+  "name": "@kaihacksai/kaal-shares",
+  "version": "0.0.1-rc.0",
+  "integrity": "sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==",
+  "tarballSha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
+  "destination": "npmjs",
+  "distTag": "next",
+  "npmUser": "kaihacksai",
+  "firstPublication": true
+}
+```
+
+The Owner also declares `firstPublication: true` (Kai's own choice on the decision card "Declare firstPublication true in the SHARES rc.0 authorization for Confirm?", option "Yes, declare it", 2026-12-09T22:45:17Z). Kai's own words, 2026-12-09T22:45:47Z (message cmsg_01Rm7j7LZSnurdg3KFfnH5czHkkcrGhmWDXoVYipQafH5z): "Every 0.0.1-rc.0 is... but design", read as: every 0.0.1-rc.0 is a first, hand publication by design. It is his declaration, not an observation; the registry also holds `0.0.0-stage`, created 78 seconds before rc.0, which this record does not explain. Chronology and the unwaived defect are unchanged.
+
+The registry's own record of the publishing user is for Confirm to read; this declaration is what Confirm compares it with.
+
 ### Artifact identity
 
 The tarball digests were recomputed from the registry download on 2026-12-09. SHA-256 `6888600d…e501` equals the RH3 pin. SHA-512 base64 recomputed with `openssl dgst -sha512 -binary | base64` is `9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==`: it contains `XIKMl5zgk`, equal to the registry value, to the pin and to the table above. A local report spelling `XIKMlzgk` does not match the artifact and is taken to be a transcription slip; it is not a second digest.
