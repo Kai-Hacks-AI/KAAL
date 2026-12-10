@@ -4,5 +4,8 @@
   "github": {
     "repository": "Kai-Hacks-AI/KAAL",
     "releaseTagPattern": "refs/tags/@kaihacksai/kaal-*@*"
+  },
+  "firstPublication": {
+    "placeholderVersion": "0.0.0-stage"
   }
 }
