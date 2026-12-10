@@ -41,3 +41,12 @@ CHG7 moved the library of the package into the Skill, so the sentence above ("th
 - [TC8](../../11-requirements/TC8.test.ts) imports the listing from there, by path only. What it verifies is unchanged.
 - No command is added for the listing: a command surface for it is a later amendment of the command (CHG7).
 
+## Amendment 2: delivery needs every gap and block covered by a Test Case (narrow, before the DO continues)
+
+The CPO found a deficiency in this PLAN: [REQ9](../../11-requirements/REQ9.md) checked only that the set of discovered verifying Test Cases is non-empty and GREEN, so a Change with an uncovered gap or block could be GREEN. Ownership stays as it is: CHANGES owns the Change and the Gap and derives delivery from evidence; PLANS owns the Plan and the Block (the external need) and readiness; TESTS owns the Test Case; RELEASES owns the Release. This amendment adds no validation of plans.
+
+- **Coverage.** `delivered` is GREEN only when every gap and every block of the Change is covered by at least one verifying Test Case, and all verifying Test Cases are GREEN with valid, complete and successful evidence. A gap is covered by a Test Case whose `verifies` names the gap or one of its targets; a block by a Test Case whose `verifies` names the block. An uncovered gap or block is missing evidence: UNKNOWN, never GREEN. A Test Case observed RED is still RED.
+- **Executable coverage.** [TC8](../../11-requirements/TC8.test.ts) gains tests: a Change whose block has no Test Case, and one whose gap has none, are UNKNOWN even when every other Test Case is GREEN, and a Test Case that covers a gap through its target counts.
+- **Term.** Content touched by this amendment says Test Case, the canonical term, instead of Case. No repository-wide change is made.
+- The claim of the existing PLANS intent about gaps is PLANS' to reconcile with its owner; this amendment does not change PLANS content.
+
