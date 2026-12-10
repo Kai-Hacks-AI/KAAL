@@ -1,0 +1,5 @@
+Run: kaal-guides verify skill skills/report
+Validation failed for /work/skills/report:
+  - Directory name 'report' must match skill name 'reports'
+{"schema":"kaal-shares/result@1","tool":"kaal-guides","kind":"deterministic","execution":"COMPLETED","diagnostics":[{"code":"NOT_CONFORMING","message":"the upstream validator found the skill non-conforming"}],"outcome":"FAIL"}
+Error: Process completed with exit code 1.
