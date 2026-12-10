@@ -50,6 +50,7 @@ test('TC58 verifies CHG25/GAP2: the artifact Pack packs holds JavaScript and no 
   const entries = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
   const implementation = entries.filter(name => /\.[cm]?ts$/.test(name) && !/\.d\.[cm]?ts$/.test(name));
   assert.deepEqual(implementation, [], 'no TypeScript implementation source is distributed');
-  assert.deepEqual(entries.filter(name => name.includes('/13-source/')), [], 'the source folder is not distributed');
+  // A bundled dependency may use any folder name (HOSTS builds into dist/13-source): only the package's own paths are inspected.
+  assert.deepEqual(entries.filter(name => name.includes('/13-source/') && !name.includes('/node_modules/')), [], 'the source folder is not distributed');
   assert.ok(entries.includes('package/skills/kaal-packages/scripts/kaal-packages.js'), 'the command is distributed as JavaScript');
 });
