@@ -45,13 +45,13 @@ async function list(root: string, reportPath?: string): Promise<any[]> {
 }
 const green = (ids: string[]) => Object.fromEntries(ids.map((i) => [i, 'GREEN']));
 
-test('TC8: without a report a Change is open and UNKNOWN, with its id, folder, gaps, blocks and verifying Test Cases', async () => {
+test('TC8: without a report a Change is open and UNKNOWN, with its id, folder, gaps and verifying Test Cases, and a Block is no part of the listing', async () => {
   const f = fixture();
   const open = await list(f.root);
   assert.equal(open.length, 1);
-  assert.deepEqual(Object.keys(open[0]).sort(), ['blocks', 'cases', 'delivered', 'folder', 'gaps', 'guid', 'id', 'release']);
-  assert.deepEqual([open[0].id, open[0].guid, open[0].folder, open[0].gaps, open[0].blocks, open[0].delivered], ['CHG1', f.c, '02-changes/CHG1', [f.g], [f.b], 'UNKNOWN']);
-  assert.deepEqual([...open[0].cases].sort(), [...f.cases].sort(), 'the change Test Cases and the target Test Case of the gap verify the Change');
+  assert.deepEqual(Object.keys(open[0]).sort(), ['cases', 'delivered', 'folder', 'gaps', 'guid', 'id', 'release']);
+  assert.deepEqual([open[0].id, open[0].guid, open[0].folder, open[0].gaps, open[0].delivered], ['CHG1', f.c, '02-changes/CHG1', [f.g], 'UNKNOWN']);
+  assert.deepEqual([...open[0].cases].sort(), [...f.cases.slice(0, 2)].sort(), 'the change Test Case and the target Test Case of the gap verify the Change; the Test Case of the Block does not');
 });
 
 test('TC8: a Change is delivered (GREEN), and left out of the open list, only when every verifying Test Case is GREEN', async () => {
@@ -73,7 +73,7 @@ test('TC8: one Test Case not GREEN keeps the Change open: RED is RED, UNKNOWN is
   const f = fixture();
   assert.equal((await list(f.root, report(f.root, { ...green(f.cases), [f.cases[1]]: 'RED' })))[0].delivered, 'RED');
   assert.equal((await list(f.root, report(f.root, { ...green(f.cases), [f.cases[1]]: 'UNKNOWN' })))[0].delivered, 'UNKNOWN');
-  assert.equal((await list(f.root, report(f.root, green(f.cases.slice(0, 2)))))[0].delivered, 'UNKNOWN', 'a verifying Test Case absent from a complete report is missing evidence');
+  assert.equal((await list(f.root, report(f.root, green(f.cases.slice(0, 1)))))[0].delivered, 'UNKNOWN', 'a verifying Test Case absent from a complete report is missing evidence');
 });
 
 test('TC8: absent, incomplete or failed evidence never delivers a Change', async () => {
@@ -99,11 +99,21 @@ test('TC8: Changes are sorted by id, a package without a Change yields an empty 
   assert.deepEqual(await list(mkdtempSync(join(tmpdir(), 'tc8-'))), []);
 });
 
-test('TC8: a gap or a block that no Test Case covers is UNKNOWN even when every other Test Case is GREEN, and a Test Case on a gap target covers the gap', async () => {
-  // the block loses its Test Case: the rest is GREEN, the Change is not delivered
-  const noBlock = fixture();
-  rmSync(join(noBlock.root, '02-changes/CHG1/blocks/TCb.test.ts'));
-  assert.equal((await list(noBlock.root, report(noBlock.root, green(noBlock.cases))))[0].delivered, 'UNKNOWN', 'an uncovered block is missing evidence');
+test('TC8: a Change is delivered when all its Gaps are GREEN: a Block and its Test Case take no part, and a Change with no Gap is never delivered', async () => {
+  // the Test Case of the Block is absent, then RED: the Change is delivered all the same, the Block is PLANS'
+  const f = fixture();
+  rmSync(join(f.root, '02-changes/CHG1/blocks/TCb.test.ts'));
+  assert.deepEqual(await list(f.root, report(f.root, green(f.cases.slice(0, 2)))), [], 'a Block without a Test Case does not hold the Change back');
+  const withBlock = fixture();
+  assert.deepEqual(await list(withBlock.root, report(withBlock.root, { ...green(withBlock.cases), [withBlock.cases[2]]: 'RED' })), [], 'a RED Test Case of a Block is not a failure of the Change');
+  // no Gap, no Change: everything else GREEN and the Change is still UNKNOWN
+  const noGap = fixture();
+  rmSync(join(noGap.root, '02-changes/CHG1/gaps/GAP1-a.md'));
+  rmSync(join(noGap.root, '02-changes/CHG1/gaps/TCa.test.ts'));
+  assert.equal((await list(noGap.root, report(noGap.root, green(noGap.cases))))[0].delivered, 'UNKNOWN', 'a Change that closes no Gap is not delivered');
+});
+
+test('TC8: a gap that no Test Case covers is UNKNOWN even when every other Test Case is GREEN, and a Test Case on a gap target covers the gap', async () => {
   // the gap loses both its change Test Case and its target Test Case
   const noGap = fixture();
   rmSync(join(noGap.root, '02-changes/CHG1/gaps/TCa.test.ts'));
@@ -113,6 +123,7 @@ test('TC8: a gap or a block that no Test Case covers is UNKNOWN even when every 
   const viaTarget = fixture();
   rmSync(join(viaTarget.root, '02-changes/CHG1/gaps/TCa.test.ts'));
   assert.deepEqual(await list(viaTarget.root, report(viaTarget.root, green(viaTarget.cases))), [], 'the target Test Case covers the gap');
-  // an observed RED stays RED, uncovered or not
-  assert.equal((await list(noBlock.root, report(noBlock.root, { ...green(noBlock.cases), [noBlock.cases[1]]: 'RED' })))[0].delivered, 'RED');
+  // an observed RED stays RED
+  const red = fixture();
+  assert.equal((await list(red.root, report(red.root, { ...green(red.cases), [red.cases[1]]: 'RED' })))[0].delivered, 'RED');
 });
