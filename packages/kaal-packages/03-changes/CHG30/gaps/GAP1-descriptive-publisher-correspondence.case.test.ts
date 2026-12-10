@@ -31,7 +31,7 @@ async function confirmWith(context: any, declared: Record<string, unknown>, show
 
 // The positive scenario needs the observation BLK1 asks of HOSTS: the registry double serves a provenance that states the provider, the
 // repository and the workflow and names a subject digest. The double learns to serve it in the DO (a fixture change, not a requirement change).
-const provenance = (subject: string) => ({ attestations: { url: 'http://127.0.0.1:9/attestations', provenance: { predicateType: 'https://slsa.dev/provenance/v1', provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', subject } } });
+const provenance = (subject: string, authentic = true) => ({ attestations: { url: 'http://127.0.0.1:9/attestations', provenance: { predicateType: 'https://slsa.dev/provenance/v1', publisher: { repository: 'Kai-Hacks-AI/KAAL', path: '.github/workflows/kaal-publishing.yml', ref: 'refs/heads/main', builder: 'https://github.com/actions/runner' }, subject, authentic } } });
 
 const descriptive = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' };
 const registryStates = { trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' } };
@@ -59,4 +59,15 @@ test('TC74 verifies CHG30/GAP1: a complete correspondence passes, and only when 
 test('TC74 verifies CHG30/GAP1: matching descriptive fields alone are insufficient, so a registry that states nothing about the provenance is UNKNOWN, never PASS', async context => {
   const result = await confirmWith(context, descriptive, registryStates);
   assert.notEqual(result.outcome, 'PASS');
+});
+
+test('TC74 verifies CHG30/GAP1: a provenance whose authenticity is not established, or a provider the table does not name, is UNKNOWN, and the result lists every part', async context => {
+  const { toolTarball, command, pick } = setup(context);
+  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const unproven = await confirmWith(context, descriptive, { ...registryStates, ...provenance(receipt.tarballIntegrity, false) }, receipt);
+  assert.equal(unproven.outcome, 'UNKNOWN', 'every part agrees, but authenticity is only stated');
+  const other = await confirmWith(context, { ...descriptive, provider: 'some-other-target' }, { ...registryStates, ...provenance(receipt.tarballIntegrity) }, receipt);
+  assert.equal(other.outcome, 'UNKNOWN', 'a provider the table does not name is never guessed');
+  const parts = (await confirmWith(context, descriptive, { ...registryStates, ...provenance(receipt.tarballIntegrity) }, receipt)).detail.publisher;
+  for (const part of ['provider', 'repository', 'workflow']) assert.ok(parts.some((entry: any) => entry.part === part && 'declared' in entry && 'observed' in entry && entry.verdict), \`the result lists \${part}\`);
 });

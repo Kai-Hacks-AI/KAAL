@@ -25,6 +25,15 @@ The registry's own record of the publisher is only {id, oidcConfigId}. It does n
 
 If the Owner prefers to keep the authorization to the registry's own identifiers instead, no PACKAGES change is needed: that is the equality that exists today. This PLAN follows the CPO recommendation, and the Owner agrees (12-10): the authorization stays descriptive, and registry identifiers may supplement it.
 
+## Amendment 1 - the mechanism, per the Owner's GO on BLK2 (12-10)
+
+Owner: the authorization expresses intent and stays descriptive; PACKAGES Confirm establishes whether the registry evidence satisfies it, deterministically and auditably, not by interpreting descriptive text; PASS is established correspondence, FAIL is contradicting evidence, UNKNOWN is a correspondence that cannot be established. PACKAGES owns the comparison, HOSTS provides generic observations, and other publishing targets must stay possible. The mechanism is left to the CTO; this is it:
+
+- **Evidence.** HOSTS `observeProvenance` (HOSTS CHG26): per attestation the publisher as stated (`repository`, workflow `path`, `ref`, `builder`), whether the subject digest equals the artifact's (`bound`), and whether authenticity is established (`authentic`). PACKAGES adds no npmjs or Sigstore knowledge. The HOSTS rc.1 Confirm that ended FAIL because repository, workflow and commit could not be compared is the case this serves.
+- **Correspondence table.** One small table in PACKAGES, keyed by the provider the declaration names, says which observed field each declared part is compared with. For `github-actions`: `repository` with the observed repository, `workflow` with the observed workflow path (the declared file name is the last segment of `.github/workflows/<file>`), `ref` with the observed ref where the authorization declares one. Parts the table does not know, a provider it does not name, or a part HOSTS does not report (a declared commit today) are UNKNOWN and named. Another publishing target is another table entry; the authorization, HOSTS and the rest of Confirm do not change. No manifest key or convention is added: the declaration fields are the ones the rc.1 authorization already uses.
+- **Result.** The Confirm result lists every compared part with the declared value, the observed value and the verdict (`detail.publisher`), so the comparison can be audited. PASS needs every declared part to agree, the provenance `bound` and `authentic`. A contradicting part, or a provenance bound to another digest, is FAIL. Anything not established is UNKNOWN.
+- **Cases.** TC74 reads the observation in HOSTS' own shape and adds: authenticity not established is UNKNOWN even when every part agrees, an unnamed provider is UNKNOWN, and the result lists each part. The permanent Case promoted in the DO covers the same.
+
 ## Does not break current plans
 
 Only the `trustedPublisher` comparison in Confirm changes. CHG26, CHG27 and CHG29 are untouched. The Ship and Pack receipts, the lifecycle rules of CHG28 and the `npmUser` and `approver` comparisons keep their behaviour and Cases. No WIRE, permission, ruleset or publication is part of this Change.
