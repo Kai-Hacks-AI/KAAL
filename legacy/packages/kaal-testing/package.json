@@ -36,8 +36,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "c8": "12.0.0",
-    "@kaihacksai/kaal-hosting": "0.0.1"
+    "c8": "12.0.0"
   },
   "devDependencies": {
     "@kaihacksai/kaal-foundation": "0.0.1",
