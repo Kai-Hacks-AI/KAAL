@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // kaal-releases composition <release-dir>: is the declared composition of a Release well formed? Reads only release.md.
 // kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...: does a delivery fit the routes its paths declare? Reads only the release.conf files under the root.
+// kaal-releases next --root <package>: which versions may the next release have? Derived from the `version` fields of the release records under <package>/02-releases; reads files only.
 // The result, exit codes and help are the common KAAL command contract of SHARES; nothing else is imported.
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,8 +12,8 @@ type Diagnostic = { code: string; message: string };
 const SPEC = {
   command: 'kaal-releases',
   purpose: 'declare a Release: its identity, version and composition',
-  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...',
-  examples: ['kaal-releases composition release/', 'kaal-releases route --root . --from wire/x --into main .github/workflows/a.yml'],
+  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>... | kaal-releases next --root <package>',
+  examples: ['kaal-releases composition release/', 'kaal-releases next --root .', 'kaal-releases route --root . --from wire/x --into main .github/workflows/a.yml'],
 };
 
 type Deliverable = { name: string; version: string };
@@ -214,6 +215,65 @@ function route(argv: string[]): void {
   emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: refused.length === 0 ? 'PASS' : 'FAIL', diagnostics, detail: { from, into, reserved, paths: verdicts } });
 }
 
+// ---- next: the legal next versions, derived from the release records (REQ9) ----
+
+type Version = { major: number; minor: number; patch: number; pre: { id: string; n: number } | null };
+
+function parseVersion(text: string): Version | null {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([A-Za-z]+)\.(\d+))?$/.exec(text);
+  if (!m) return null;
+  return { major: +m[1], minor: +m[2], patch: +m[3], pre: m[4] === undefined ? null : { id: m[4], n: +m[5] } };
+}
+
+function compareVersions(a: Version, b: Version): number {
+  for (const k of ['major', 'minor', 'patch'] as const) if (a[k] !== b[k]) return a[k] - b[k];
+  if (a.pre === null || b.pre === null) return a.pre === b.pre ? 0 : a.pre === null ? 1 : -1; // a stable version is above its prereleases
+  return a.pre.id === b.pre.id ? a.pre.n - b.pre.n : a.pre.id < b.pre.id ? -1 : 1;
+}
+
+const show = (v: Version): string => `${v.major}.${v.minor}.${v.patch}${v.pre ? `-${v.pre.id}.${v.pre.n}` : ''}`;
+
+/** Every release.md under a folder, wherever it sits; a symlink is never followed. */
+function releaseRecords(dir: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return names.sort().flatMap((name) => {
+    const path = join(dir, name);
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) return [];
+    return stat.isDirectory() ? releaseRecords(path) : name === 'release.md' ? [path] : [];
+  });
+}
+
+function next(argv: string[]): void {
+  const tool = 'kaal-releases next';
+  const at = argv.indexOf('--root');
+  const root = at >= 0 && argv.length === 2 && at === 0 ? argv[1] : undefined;
+  if (root === undefined) return emit({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: 'usage: kaal-releases next --root <package> (the folder that holds 02-releases)' }] });
+  const versions: Version[] = [];
+  const bad: Diagnostic[] = [];
+  for (const file of releaseRecords(join(root, '02-releases'))) {
+    const text = frontmatter(readFileSync(file, 'utf8')).version ?? '';
+    const parsed = parseVersion(text);
+    if (parsed) versions.push(parsed);
+    else bad.push({ code: 'VERSION_UNREADABLE', message: `${file}: version "${text}" is not X.Y.Z or X.Y.Z-<id>.<n>` });
+  }
+  if (bad.length > 0) return emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', diagnostics: bad });
+  if (versions.length === 0) {
+    return emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', diagnostics: [{ code: 'NO_RELEASE_RECORD', message: 'no release record exists, so no next version is derived: ask the Owner for the first version' }] });
+  }
+  const top = versions.reduce((a, b) => (compareVersions(a, b) >= 0 ? a : b));
+  const first = (v: Version): Version => ({ ...v, pre: { id: 'rc', n: 0 } });
+  const candidates: Version[] = top.pre
+    ? [{ ...top, pre: { id: top.pre.id, n: top.pre.n + 1 } }, { ...top, pre: null }]
+    : [first({ ...top, patch: top.patch + 1 }), first({ ...top, minor: top.minor + 1, patch: 0 }), first({ ...top, major: top.major + 1, minor: 0, patch: 0 })];
+  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [], detail: { highest: show(top), next: candidates.map(show) } });
+}
+
 function usage(): never {
   return emit({ tool: 'kaal-releases', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `usage: ${SPEC.usage}` }] });
 }
@@ -225,4 +285,5 @@ if (isHelpRequest(args)) {
 }
 if (args[0] === 'composition' && args.length === 2) composition(args[1]);
 if (args[0] === 'route') route(args.slice(1));
+if (args[0] === 'next') next(args.slice(1));
 usage();

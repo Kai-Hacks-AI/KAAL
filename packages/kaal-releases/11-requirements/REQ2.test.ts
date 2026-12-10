@@ -25,9 +25,10 @@ test('REQ2: the package declares test:releases', () => {
   assert.ok(scripts['test:releases'], 'package.json declares no test:releases');
 });
 
-test('REQ2: every release sits at its SemVer path, its id equals that path, it has a guid, and no build metadata is a folder', () => {
+test('REQ2: every release is an object (id REL<n>, kind, guid, version) kept at its SemVer path, and no build metadata is a folder', () => {
   const found = releases(root);
   assert.ok(found.length > 0, 'the package keeps no release');
+  const ids = new Set<string>();
   for (const file of found) {
     const parts = relative(root, join(file, '..')).split(sep);
     const [major, minor, patch, ...pre] = parts;
@@ -35,7 +36,11 @@ test('REQ2: every release sits at its SemVer path, its id equals that path, it h
     assert.ok(pre.length <= 1, 'a prerelease is one subfolder');
     assert.ok(!parts.some((p) => p.includes('+')), 'build metadata is never a folder');
     const fm = Object.fromEntries([...(/^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'))?.[1] ?? '').matchAll(/^([A-Za-z]+):\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
-    assert.equal(fm.id, `${major}.${minor}.${patch}${pre.length ? '-' + pre[0] : ''}`, `the id of ${parts.join('/')} equals its path`);
+    assert.match(fm.id ?? '', /^REL[1-9]\d*$/, `the id of ${parts.join('/')} is REL<n>`);
+    assert.ok(!ids.has(fm.id), `the id ${fm.id} is unique`);
+    ids.add(fm.id);
+    assert.equal(fm.kind, 'release');
     assert.match(fm.guid ?? '', /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    assert.match(fm.version ?? '', /^\d+\.\d+\.\d+(-[A-Za-z]+\.\d+)?$/, 'the version is a SemVer');
   }
 });
