@@ -18,5 +18,7 @@
     "twoFactor": "required",
     "tokenBypass": "disallowed",
     "status": "configured by the Owner on npmjs; operational verification pending"
-  }
+  },
+  "npmUser": "kaihacksai",
+  "approver": "kaihacksai"
 }
