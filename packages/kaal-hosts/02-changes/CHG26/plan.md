@@ -44,7 +44,7 @@ Change Cases: [TC94](gaps/GAP1-no-provenance-observation.case.test.ts) and [TC95
 
 ## Standard check
 
-Checked on main: HOSTS already makes HTTP reads of the registry (`viewPackage`) and reads base64 JSON with `Buffer`. HOSTS has no runtime dependency today (Owner, 2026-12-07: HOSTS none). Three ways to authenticate were weighed: (1) delegate to `npm audit signatures`: rejected, it retrieves its own copy of the attestations, so a pass says nothing about the bytes HOSTS read (CPO review of this PLAN); (2) write verification in HOSTS: rejected, it would put cryptography and a trust root in HOSTS; (3) use the maintained Sigstore library on the consumed bundle: chosen here, at the price of one runtime dependency. The dependency is a decision for the Owner and the CPO, and the PLAN does not take it silently: it stays open on this PR until they decide.
+Checked on main: HOSTS already makes HTTP reads of the registry (`viewPackage`) and reads base64 JSON with `Buffer`. HOSTS has no runtime dependency today (Owner, 2026-12-07: HOSTS none). Three ways to authenticate were weighed: (1) delegate to `npm audit signatures`: rejected, it retrieves its own copy of the attestations, so a pass says nothing about the bytes HOSTS read (CPO review of this PLAN); (2) write verification in HOSTS: rejected, it would put cryptography and a trust root in HOSTS; (3) use the maintained Sigstore library on the consumed bundle: chosen here, at the price of one runtime dependency. The Owner decided on 2026-12-10 that HOSTS may take a Sigstore verification library as its first runtime dependency; its licence and maintenance remain for the CPO to accept in the DO.
 
 ## Not here
 
