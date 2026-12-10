@@ -14,3 +14,4 @@ Held items. None is a Change until the Owner says so.
 - F4: environment notes (Node 24 needed for Pick, arm P `dist/` resolution).
 
 - CHG8 PLAN (12-10): target-agnostic standard test of the command contract (REQ20, `judgeCommand`, `verify command`). Ships in a later release, after the Owner's go; not part of rc.0.
+- CHG9 PLAN (12-10): no retired verb in a shipped file (F1 and the Case, REQ21). Content of rc.1; the rc.1 release PLAN is separate.
