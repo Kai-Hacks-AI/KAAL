@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
-import { extname, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
@@ -30,8 +30,8 @@ type Diagnostic = { code: string; message: string };
 const HELP = {
   command: TOOL,
   purpose: 'verify that the Agent Skill in a folder is valid: the agentskills.io format plus the KAAL LASER rules',
-  usage: 'kaal-guides verify skill <location>...',
-  examples: ['kaal-guides verify skill skills/my-skill', 'kaal-guides verify skill skills/a skills/b'],
+  usage: 'kaal-guides verify skill <location>...\n  kaal-guides verify self',
+  examples: ['kaal-guides verify skill skills/my-skill', 'kaal-guides verify skill skills/a skills/b', 'kaal-guides verify self'],
 };
 
 // The result is the last stdout line. The command contract (envelope, exit codes, help) belongs to SHARES.
@@ -67,12 +67,52 @@ function checkRules(path: string): { error?: string; diagnostics?: Diagnostic[] 
   return { diagnostics: results.filter((l) => l.event === 'fail').map((l) => ({ code: l.name ?? 'UNNAMED', message: l.message })) };
 }
 
+// The Test Cases this Skill must ship and run. `verify self` is PASS only when every one of them is present and ran ok; a missing file,
+// a missing title, a skip or a cancel is incomplete evidence (UNKNOWN, exit 2), never PASS.
+const EXPECTED: Record<string, string[]> = {
+  'self.test': [
+    'SELF1: the command starts and prints its help',
+    'SELF1: a valid Skill is judged PASS with a conforming result',
+    'SELF1: an invalid Skill is judged FAIL',
+    'SELF1: a location that does not exist is an ERROR result, never PASS',
+  ],
+};
+
+function verifySelf(): number {
+  const directory = join(dirname(dirname(fileURLToPath(import.meta.url))), 'cases');
+  const present = existsSync(directory) ? readdirSync(directory).filter((f) => /\.test\.(js|ts)$/.test(f)) : [];
+  const files = present.filter((f) => f.replace(/\.test\.(js|ts)$/, '.test') in EXPECTED).map((f) => join(directory, f));
+  const missingFiles = Object.keys(EXPECTED).filter((k) => !present.some((f) => f.startsWith(k + '.')));
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT; // a nested run reports on its own
+  const run = files.length > 0 ? spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { encoding: 'utf8', env }) : undefined;
+  const out = run?.stdout ?? '';
+  const n = (name: string): number => Number(new RegExp(`^# ${name} (\\d+)`, 'm').exec(out)?.[1] ?? 0);
+  const [cases, passed, failed, skipped, cancelled] = [n('tests'), n('pass'), n('fail'), n('skipped'), n('cancelled')];
+  const okTitles = new Set([...out.matchAll(/^ok \d+ - (.+?)(?: # .*)?$/gm)].map((m) => m[1]!));
+  const missingCases = Object.values(EXPECTED).flat().filter((t) => !okTitles.has(t));
+  const complete = missingFiles.length === 0 && missingCases.length === 0 && cases > 0 && skipped === 0 && cancelled === 0 && run?.error === undefined;
+  const diagnostics: Diagnostic[] = [
+    ...(failed > 0 ? [{ code: 'CASE_FAILED', message: `${failed} shipped Test Case(s) failed` }] : []),
+    ...missingFiles.map((f) => ({ code: 'CASE_MISSING', message: `expected shipped Test Case file ${f} is not present` })),
+    ...missingCases.map((t) => ({ code: 'CASE_NOT_RUN_OK', message: `expected Test Case did not run ok: ${t}` })),
+  ];
+  const result = createResult({
+    tool: `${TOOL} verify self`, kind: 'deterministic', execution: 'COMPLETED', outcome: failed > 0 ? 'FAIL' : 'PASS',
+    evidence: { complete: failed > 0 ? true : complete }, diagnostics,
+    detail: { cases, passed, failed, skipped, cancelled, expected: Object.values(EXPECTED).flat().length, missing: missingFiles.length + missingCases.length },
+  });
+  process.stdout.write(serialize(result) + '\n');
+  return exitCodeOf(result);
+}
+
 function verify(args: string[]): number {
   if (isHelpRequest(args)) {
     process.stdout.write(helpText(HELP));
     return 0;
   }
   const [command, ...rest] = args;
+  if (command === 'verify' && rest.length === 1 && rest[0] === 'self') return verifySelf();
   const locations = rest[0] === 'skill' ? rest.slice(1) : rest.length === 1 ? rest : [];
   if (command !== 'verify' || locations.length === 0) return failed('USAGE', 'usage: kaal-guides verify skill <location>...; try kaal-guides help');
   // Each location is judged on its own; the command knows no target and reads no configuration. A location that cannot be judged
