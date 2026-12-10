@@ -9,7 +9,8 @@
   },
   "files": [
     "AGENTS.md",
-    "dist/"
+    "dist/",
+    "skills/"
   ],
   "engines": {
     "node": ">=24"
