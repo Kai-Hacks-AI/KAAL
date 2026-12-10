@@ -37,9 +37,9 @@ test('GAP1: stage mode runs Pick, Pack, then Ship to the registry with a receipt
   assert.doesNotMatch(y, /npm publish|npm stage|npm dist-tag|--tag latest|stage approve/, 'no direct publish, no inline staging, no dist-tag change, no approval by the workflow');
 });
 
-test('GAP1: confirm mode reads the registry and compares it with the Pack receipt', () => {
+test('GAP1: confirm mode runs PACKAGES\' Confirm on the Ship receipt and reads the registry for the release policy', () => {
+  assert.match(y, /packages-tool\.sh"? confirm|\"\$packages_sh\" confirm/);
   assert.match(y, /npm view/);
-  assert.match(y, /dist\.integrity/);
 });
 
 test('GAP1: the two inline npm calls are reads, marked as a stopgap for the HOSTS and PACKAGES layering', () => {
@@ -104,23 +104,21 @@ test('GAP1: staging is refused before any registry action unless it runs from ma
   }
 });
 
-test('GAP1: confirm is refused before the registry is read unless it holds the original Ship receipt, bound to its staging run and to every authorized field', () => {
+test('GAP1: confirm is refused before the registry is read unless it holds the original Ship receipt, stage.json and authorization, bound to its staging run, the registry and the dist-tag (the rest is PACKAGES\' Confirm)', () => {
   const check = cut('# confirm-check-begin', '# confirm-check-end');
   const { dir, run } = sandbox();
   mkdirSync(join(dir, 'staged'));
   const auth = { name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', integrity: 'sha512-A', distTag: 'next', registry: 'https://registry.npmjs.org/', sourceRevision: 'a'.repeat(40) };
-  // The Ship receipt of PACKAGES (CHG30 item 2): tarballIntegrity, and the authorization's declarations copied as given. The stage run is in stage.json, never in the receipt.
+  // The Ship receipt of PACKAGES (CHG30 item 2). The stage run is in stage.json, never in the receipt.
   const shipReceipt = { name: auth.name, version: auth.version, tarball: 'x.tgz', tarballIntegrity: auth.integrity, identity: { version: 1, digest: 'sha512-B' }, registry: auth.registry, distTag: auth.distTag, authorization: { digest: 'sha512-C', sourceRevision: auth.sourceRevision, firstPublication: false }, npm: { outcome: 'staged', npmVersion: '11.15.0', exitCode: 0 } };
   const put = (receipt: object, authorization: object, stage: object = { stageRun: '777', dispatchedRevision: 'b'.repeat(40) }) => { writeFileSync(join(dir, 'staged/receipt.json'), JSON.stringify(receipt)); writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization)); writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify(stage)); };
   const env = { STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/' };
   put(shipReceipt, auth);
-  assert.equal(run(check, env).status, 0, 'the original receipt and authorization agree, from the run that was named');
-  for (const field of Object.keys(auth)) {
-    put(shipReceipt, { ...auth, [field]: 'changed' });
-    const r = run(check, env);
-    assert.notEqual(r.status, 0, `a receipt that disagrees with its authorization on ${field} is refused`);
-    assert.equal(r.calls, '');
-  }
+  assert.equal(run(check, env).status, 0, 'the original receipt, authorization and stage.json agree, from the run that was named');
+  put(shipReceipt, { ...auth, distTag: 'latest' });
+  const tag = run(check, env);
+  assert.notEqual(tag.status, 0, 'a receipt and an authorization that name another dist-tag are refused');
+  assert.equal(tag.calls, '');
   put(shipReceipt, auth, { stageRun: '778', dispatchedRevision: 'b'.repeat(40) });
   assert.notEqual(run(check, env).status, 0, 'a receipt of another staging run than the one named is refused');
   put(shipReceipt, auth);
