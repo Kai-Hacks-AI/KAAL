@@ -24,7 +24,7 @@ test('GAP2: the script exists beside standard.md', () => assert.ok(existsSync(sc
 
 test('GAP2: a failed Pick is one line with the package, the verdict and the findings', () => {
   const r = run(JSON.stringify({ verdict: 'needs-fix', findings: ['The tarball is missing README.md', 'The tarball is missing skills/kaal-releases/SKILL.md'] }));
-  assert.equal(r.out, 'Pick kaal-releases: needs-fix (The tarball is missing README.md; The tarball is missing skills/kaal-releases/SKILL.md)');
+  assert.equal(r.out, 'Pick kaal-releases: needs-fix (The tarball is missing README.md; The tarball is missing skills/kaal-releases/SKILL.md) → skill kaal-packages');
   assert.equal(r.status, 1);
 });
 
@@ -37,7 +37,7 @@ test('GAP2: a ready Pick is one line and exit 0', () => {
 test('GAP2: no readable result is UNKNOWN, never ready', () => {
   for (const c of [null, 'not json', '{}']) {
     const r = run(c);
-    assert.equal(r.out, 'Pick kaal-releases: UNKNOWN (no readable result)');
+    assert.equal(r.out, 'Pick kaal-releases: UNKNOWN (no readable result) → skill kaal-packages');
     assert.equal(r.status, 1);
   }
 });
