@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { judgeEval } from './eval-rules.ts';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
 function reportLicense(path: string): void {
@@ -29,14 +30,14 @@ const TOOL = 'kaal-guides';
 type Diagnostic = { code: string; message: string };
 const HELP = {
   command: TOOL,
-  purpose: 'verify that the Agent Skill in a folder is valid: the agentskills.io format plus the KAAL LASER rules',
-  usage: 'kaal-guides verify skill <location>',
-  examples: ['kaal-guides verify skill skills/my-skill'],
+  purpose: 'verify that the Agent Skill in a folder is valid: the agentskills.io format plus the KAAL LASER rules, or that an eval folder conforms to the GUIDES eval standard (structure and consistency of its evidence, not the evaluator\'s judgement)',
+  usage: 'kaal-guides verify skill <location>... | kaal-guides verify eval <location>',
+  examples: ['kaal-guides verify skill skills/my-skill', 'kaal-guides verify skill skills/a skills/b', 'kaal-guides verify eval 20-learnings/rehearsals/RH1'],
 };
 
 // The result is the last stdout line. The command contract (envelope, exit codes, help) belongs to SHARES.
-function emit(execution: 'COMPLETED' | 'ERROR', outcome?: string, diagnostics: Diagnostic[] = []): number {
-  const result = createResult({ tool: TOOL, kind: 'deterministic', execution, ...(outcome ? { outcome } : {}), diagnostics });
+function emit(execution: 'COMPLETED' | 'ERROR', outcome?: string, diagnostics: Diagnostic[] = [], detail?: unknown): number {
+  const result = createResult({ tool: TOOL, kind: 'deterministic', execution, ...(outcome ? { outcome } : {}), diagnostics, ...(detail ? { detail } : {}) });
   process.stdout.write(serialize(result) + '\n');
   return exitCodeOf(result);
 }
@@ -73,14 +74,36 @@ function verify(args: string[]): number {
     return 0;
   }
   const [command, ...rest] = args;
-  const directory = rest.length === 2 && rest[0] === 'skill' ? rest[1] : rest.length === 1 ? rest[0] : undefined;
-  if (command !== 'verify' || !directory) return failed('USAGE', 'usage: kaal-guides verify skill <location>; try kaal-guides help');
-  const path = resolve(directory);
-  if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) return failed('NO_DIRECTORY', `skill location does not exist: ${path}`);
-  const { error, diagnostics } = checkRules(path);
-  if (error) return failed('VALIDATOR_UNAVAILABLE', error);
-  if (diagnostics && diagnostics.length) return emit('COMPLETED', 'FAIL', diagnostics);
-  reportLicense(path);
+  if (command === 'verify' && rest[0] === 'eval') {
+    if (rest.length !== 2) return failed('USAGE', 'usage: kaal-guides verify eval <location>; try kaal-guides help');
+    const folder = resolve(rest[1]);
+    if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) return failed('NO_DIRECTORY', `eval location does not exist: ${folder}`);
+    const judged = judgeEval(folder);
+    const detail = { id: judged.id, guid: judged.guid };
+    if (judged.fail.length) return emit('COMPLETED', 'FAIL', judged.fail, detail);
+    if (judged.unknown.length) return emit('COMPLETED', 'UNKNOWN', judged.unknown, detail);
+    return emit('COMPLETED', 'PASS', [], detail);
+  }
+  const locations = rest[0] === 'skill' ? rest.slice(1) : rest.length === 1 ? rest : [];
+  if (command !== 'verify' || locations.length === 0) return failed('USAGE', 'usage: kaal-guides verify skill <location>...; try kaal-guides help');
+  // Each location is judged on its own; the command knows no target and reads no configuration. A location that cannot be judged
+  // makes the answer an ERROR, so a Skill that was not looked at is never reported as a PASS. With one location the messages are unchanged.
+  const named = locations.length > 1;
+  const errors: Diagnostic[] = [];
+  const failures: Diagnostic[] = [];
+  const judged: string[] = [];
+  for (const location of locations) {
+    const path = resolve(location);
+    const label = (message: string): string => (named ? `${path}: ${message}` : message);
+    if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) { errors.push({ code: 'NO_DIRECTORY', message: label(`skill location does not exist: ${path}`) }); continue; }
+    const { error, diagnostics } = checkRules(path);
+    if (error) { errors.push({ code: 'VALIDATOR_UNAVAILABLE', message: label(error) }); continue; }
+    if (diagnostics && diagnostics.length) failures.push(...diagnostics.map((d) => ({ code: d.code, message: label(d.message) })));
+    else judged.push(path);
+  }
+  if (errors.length) return emit('ERROR', undefined, [...errors, ...failures]);
+  if (failures.length) return emit('COMPLETED', 'FAIL', failures);
+  for (const path of judged) reportLicense(path);
   return emit('COMPLETED', 'PASS');
 }
 

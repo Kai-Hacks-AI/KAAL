@@ -5,6 +5,8 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { readArchiveFile } from './archive.ts';
 import { HostsError } from './files.ts';
 import type { Done, Outcome } from './result.ts';
 
@@ -26,8 +28,19 @@ const checkName = (name: unknown): string => {
   return name;
 };
 
-export type VersionView = { version: string; integrity: string | null; shasum: string | null; tarball: string | null; time: string | null; state: 'published' };
+// What the package document states about one version. A field the document does not state is `null` (not stated): never `false`, never an inferred "not configured".
+// The attestations a version states in its `dist`: the address of the attestation bundle and the predicate type of its provenance, as stated.
+export type Attestations = { url: string | null; provenance: { predicateType: string | null } | null };
+export type TrustedPublisher = { id: string | null; oidcConfigId: string | null };
+export type VersionView = {
+  version: string; integrity: string | null; shasum: string | null; tarball: string | null; time: string | null; state: 'published';
+  stub: boolean | null; npmUser: string | null; trustedPublisher: TrustedPublisher | null; approver: unknown; attestations: Attestations | null;
+};
 export type PackageView = { name: string; registry: string; exists: boolean; distTags: Record<string, string>; time: Record<string, string>; versions: VersionView[]; stagedVersions: null };
+
+const str = (x: unknown): string | null => (typeof x === 'string' ? x : null);
+const statedAttestations = (x: any): Attestations | null => (typeof x === 'object' && x !== null ? { url: str(x.url), provenance: typeof x.provenance === 'object' && x.provenance !== null ? { predicateType: str(x.provenance.predicateType) } : null } : null);
+const stated = (x: any): TrustedPublisher | null => (typeof x === 'object' && x !== null ? { id: str(x.id), oidcConfigId: str(x.oidcConfigId) } : null);
 
 async function get(url: URL, timeoutMs: number): Promise<{ status: number; body: Uint8Array } | { problem: string }> {
   try {
@@ -57,8 +70,98 @@ export async function viewPackage(input: { name: string; registry?: string; time
     tarball: typeof v?.dist?.tarball === 'string' ? v.dist.tarball : null,
     time: typeof time[version] === 'string' ? time[version]! : null,
     state: 'published',
+    stub: typeof v?.stub === 'boolean' ? v.stub : null,
+    npmUser: typeof v?._npmUser?.name === 'string' ? v._npmUser.name : null,
+    trustedPublisher: stated(v?._npmUser?.trustedPublisher),
+    approver: v?._npmUser?.approver ?? null,
+    attestations: statedAttestations(v?.dist?.attestations),
   }));
   const detail: PackageView = { name, registry: base.origin, exists: true, distTags: typeof doc['dist-tags'] === 'object' && doc['dist-tags'] !== null ? doc['dist-tags'] : {}, time, versions, stagedVersions: null };
+  return { outcome: 'PASS', diagnostics: [], detail };
+}
+
+// observeProvenance (REQ22): what the registry says about where a published version came from, bound to the artifact the caller holds.
+// HOSTS reads the attestation document the version states and reports each attestation exactly as its statement states it. It ships no verifier and no cryptography: the caller injects `verifier`, HOSTS applies it to the very bundle it parsed and builds the result from the statement the verifier returned. What publisher is acceptable is the caller's.
+export type ProvenanceVerifier = (bundle: unknown) => Promise<{ verified: boolean; statement?: unknown }> | { verified: boolean; statement?: unknown };
+export type Publisher = { repository: string | null; path: string | null; ref: string | null; builder: string | null };
+export type ProvenanceSubject = { name: string | null; digest: Record<string, string> };
+export type ObservedAttestation = { predicateType: string | null; subjects: ProvenanceSubject[]; bound: boolean | null; publisher: Publisher | null; authentic: boolean | null; unverified: boolean };
+export type Provenance = { url: string; attestations: ObservedAttestation[] };
+
+const record = (x: unknown): Record<string, any> | null => (typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Record<string, any>) : null);
+function statementOf(bundle: unknown): Record<string, any> | null {
+  const payload = record(record(bundle)?.dsseEnvelope)?.payload;
+  if (typeof payload !== 'string') return null;
+  try { return record(JSON.parse(Buffer.from(payload, 'base64').toString('utf8'))); } catch { return null; }
+}
+function describeStatement(statement: Record<string, any>, hex: string): Pick<ObservedAttestation, 'predicateType' | 'subjects' | 'bound' | 'publisher'> {
+  const subjects: ProvenanceSubject[] = (Array.isArray(statement.subject) ? statement.subject : []).flatMap((s: unknown) => {
+    const r = record(s);
+    const digest = record(r?.digest);
+    if (r === null || digest === null) return [];
+    return [{ name: str(r.name), digest: Object.fromEntries(Object.entries(digest).filter(([, v]) => typeof v === 'string')) as Record<string, string> }];
+  });
+  const sha = subjects.filter((s) => typeof s.digest.sha512 === 'string');
+  const workflow = record(record(record(statement.predicate)?.buildDefinition)?.externalParameters)?.workflow;
+  const flow = record(workflow);
+  const builder = record(record(record(statement.predicate)?.runDetails)?.builder)?.id;
+  return {
+    predicateType: str(statement.predicateType),
+    subjects,
+    bound: sha.length === 0 ? null : sha.some((s) => s.digest.sha512 === hex),
+    publisher: flow === null && typeof builder !== 'string' ? null : { repository: str(flow?.repository), path: str(flow?.path), ref: str(flow?.ref), builder: str(builder) },
+  };
+}
+
+export async function observeProvenance(input: { name: string; version: string; integrity: string; registry?: string; verifier?: ProvenanceVerifier; timeoutMs?: number }): Promise<Done> {
+  const name = checkName(input.name);
+  if (typeof input.version !== 'string' || input.version === '') throw new HostsError('USAGE', 'a version is required');
+  if (typeof input.integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(input.integrity) || Buffer.from(input.integrity.slice('sha512-'.length), 'base64').length !== 64) throw new HostsError('USAGE', 'the artifact integrity must be a sha512 SRI string of a 64-byte digest');
+  if (input.verifier !== undefined && typeof input.verifier !== 'function') throw new HostsError('USAGE', 'the verifier must be a function');
+  const hex = Buffer.from(input.integrity.slice('sha512-'.length), 'base64').toString('hex');
+  const base = registryOf(input.registry);
+  const viewed = await viewPackage({ name, registry: base.href, timeoutMs: input.timeoutMs });
+  if (viewed.outcome !== 'PASS') return viewed;
+  const view = viewed.detail as PackageView;
+  if (!view.exists) return result('FAIL', 'package-absent', `the registry holds no package ${name}`);
+  const version = view.versions.find((v) => v.version === input.version);
+  if (!version) return result('FAIL', 'version-absent', `the registry holds no ${name}@${input.version}`);
+  const head = { name, version: input.version, registry: base.origin, integrity: input.integrity };
+  if (version.attestations === null || version.attestations.url === null) return result('PASS', 'provenance-not-stated', `${name}@${input.version} states no attestations`, { ...head, provenance: null });
+  let address: URL;
+  try { address = new URL(version.attestations.url); } catch { return result('UNKNOWN', 'attestations-address-invalid', `the attestations address ${version.attestations.url} is not an address`, { ...head, provenance: null }); }
+  if (address.origin !== base.origin) return result('UNKNOWN', 'attestations-other-origin', `the attestations are at ${address.origin}, not at the registry ${base.origin}; they were not fetched`, { ...head, provenance: null });
+  const got = await get(address, input.timeoutMs ?? 30_000);
+  if ('problem' in got) return result('UNKNOWN', 'registry-unreachable', `the attestations could not be fetched: ${got.problem}`, { ...head, provenance: null });
+  let doc: Record<string, any> | null = null;
+  try { doc = record(JSON.parse(Buffer.from(got.body).toString('utf8'))); } catch { /* handled below */ }
+  const entries: unknown[] | null = got.status === 200 && doc !== null && Array.isArray(doc.attestations) ? doc.attestations : null;
+  if (entries === null || entries.length === 0) return result('UNKNOWN', 'attestations-unclassified', `the registry answered ${got.status} and not an attestation document for ${name}@${input.version}`, { ...head, provenance: null });
+  const observed: ObservedAttestation[] = [];
+  const diagnostics: Done['diagnostics'] = [];
+  for (const entry of entries) {
+    const bundle = record(entry)?.bundle;
+    const statement = statementOf(bundle);
+    // An unreadable attestation is missing evidence: it is reported, and it never hides what another attestation established (a rejection stays a FAIL, in any order).
+    if (statement === null) {
+      diagnostics.push({ code: 'attestation-unreadable', message: `an attestation of ${name}@${input.version} carries no readable statement` });
+      observed.push({ predicateType: str(record(entry)?.predicateType), subjects: [], bound: null, publisher: null, authentic: null, unverified: true });
+      continue;
+    }
+    let authentic: boolean | null = null;
+    let reported = statement;
+    if (input.verifier !== undefined) {
+      try {
+        const verdict = await input.verifier(bundle);
+        if (verdict?.verified === true && isDeepStrictEqual(verdict.statement, statement)) { authentic = true; reported = record(verdict.statement)!; }
+        else authentic = false;
+      } catch (e) { authentic = null; diagnostics.push({ code: 'verifier-could-not-run', message: `the verifier could not run: ${e instanceof Error ? e.message : String(e)}` }); }
+    }
+    observed.push({ ...describeStatement(reported, hex), authentic, unverified: authentic !== true });
+  }
+  const detail = { ...head, provenance: { url: address.href, attestations: observed } as Provenance };
+  if (observed.some((a) => a.authentic === false)) return { outcome: 'FAIL', diagnostics: [...diagnostics, { code: 'provenance-not-authentic', message: 'the verifier rejected an attestation, or returned a statement other than the one the bundle carries' }], detail };
+  if (observed.some((a) => a.authentic === null)) return { outcome: 'UNKNOWN', diagnostics: [...diagnostics, { code: 'authenticity-not-established', message: input.verifier === undefined ? 'no verifier was given, so the authenticity of the attestations is not established' : 'the verifier could not establish the authenticity of every attestation' }], detail };
   return { outcome: 'PASS', diagnostics: [], detail };
 }
 
@@ -160,10 +263,19 @@ const atLeast = (version: string, floor: number[]): boolean => {
 };
 
 // stagePublish: stage exactly the given file under the dist-tag the caller names. There is no default tag and no direct publish.
+// The result is structured on success and on refusal: the stage id npm printed (null when none), the package name and version from the tarball's own package.json, the tag, the sha512 HOSTS computed from the file, the npm version, the exit code and the raw output.
+const STAGE_ID = /staged with id ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+export type StageResult = { npmVersion: string; file: string; tag: string; name: string; version: string; fileIntegrity: string; stageId: string | null; exitCode: number | null; stdout: string; stderr: string };
 export async function stagePublish(input: { file: string; tag: string; registry?: string; cwd?: string; npm?: Npm; env?: Record<string, string> }): Promise<Done> {
   if (typeof input.tag !== 'string' || input.tag.trim() === '' || /\s/.test(input.tag)) throw new HostsError('TAG_REQUIRED', 'a dist-tag is required, and HOSTS has no default');
   if (typeof input.file !== 'string' || !existsSync(input.file) || !statSync(input.file).isFile()) throw new HostsError('USAGE', `${String(input.file)} is not a file`);
   const registry = input.registry === undefined ? undefined : registryOf(input.registry).href.replace(/\/$/, '');
+  // The name and version are the tarball's own, read before npm runs: a file HOSTS cannot read as a package is not staged.
+  const manifest = readArchiveFile(input.file, 'package/package.json');
+  let name: unknown; let version: unknown;
+  try { ({ name, version } = JSON.parse(manifest?.toString('utf8') ?? '')); } catch { /* reported below */ }
+  if (typeof name !== 'string' || typeof version !== 'string') return result('UNKNOWN', 'tarball-unreadable', `${input.file} is not a package tarball HOSTS can read (no package/package.json with a name and a version); nothing was staged`);
+  const fileIntegrity = sha512(readFileSync(input.file));
   const launch = locateNpm(input.npm);
   if (!launch) return notFound();
   const cwd = input.cwd ?? dirname(input.file);
@@ -175,7 +287,9 @@ export async function stagePublish(input: { file: string; tag: string; registry?
   const args = ['stage', 'publish', input.file, '--tag', input.tag, ...(registry ? ['--registry', registry] : [])];
   const ran = await runProgram(launch, args, { cwd, env: input.env });
   if (!ran.started) return result('UNKNOWN', 'npm-not-started', ran.reason ?? 'npm did not start');
-  const detail = { npmVersion, file: input.file, tag: input.tag, exitCode: ran.exitCode ?? null, stdout: ran.stdout, stderr: ran.stderr };
+  const stageId = STAGE_ID.exec(`${ran.stdout}\n${ran.stderr}`)?.[1] ?? null;
+  const detail: StageResult = { npmVersion, file: input.file, tag: input.tag, name, version, fileIntegrity, stageId: ran.exitCode === 0 ? stageId : null, exitCode: ran.exitCode ?? null, stdout: ran.stdout, stderr: ran.stderr };
   if (ran.exitCode !== 0) return { outcome: 'FAIL', diagnostics: [{ code: 'npm-refused', message: `npm stage publish exited ${ran.exitCode}` }], detail };
+  if (stageId === null) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'stage-id-unrecognised', message: 'npm exited 0 but printed no stage id HOSTS can read; the raw output is kept' }], detail };
   return { outcome: 'PASS', diagnostics: [], detail };
 }

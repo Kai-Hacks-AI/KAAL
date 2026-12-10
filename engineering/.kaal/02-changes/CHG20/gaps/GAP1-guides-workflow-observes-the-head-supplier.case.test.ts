@@ -12,8 +12,8 @@ const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', impo
 
 test('GAP1: the head of SHARES is Picked and Packed with the same tool, only when the pull request changes SHARES', () => {
   assert.match(y, /git diff --quiet [^\n]*packages\/kaal-shares/, 'the job asks whether the head differs from the base in SHARES');
-  assert.match(y, /kaal-packages\.mjs pick packages\/kaal-shares/, 'the head SHARES is Picked from the checked-out head, not the base worktree');
-  assert.equal((y.match(/--tool-tarball/g) ?? []).length >= 2, true, 'both Packs verify the running PACKAGES tool');
+  assert.match(y, /packages-tool\.sh pick packages\/kaal-shares/, 'the head SHARES is Picked from the checked-out head, not the base worktree');
+  assert.equal((y.match(/packages-tool\.sh pack /g) ?? []).length >= 2, true, 'both Packs go through the one call place, which adds the running tool tarball');
 });
 
 test('GAP1: its report is kept on its own, and the base observation is untouched', () => {

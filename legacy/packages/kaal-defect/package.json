@@ -14,8 +14,5 @@
   },
   "engines": {
     "node": ">=24"
-  },
-  "dependencies": {
-    "@kaihacksai/kaal-hosting": "0.0.1"
   }
 }
