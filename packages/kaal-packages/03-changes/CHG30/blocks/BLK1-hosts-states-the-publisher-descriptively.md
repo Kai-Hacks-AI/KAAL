@@ -7,4 +7,4 @@ role: consumer
 
 # BLK1 - the publisher identity is observable descriptively
 
-Need only: no solution and no status. Origin: Engineering CHG37 BLK2 (#4697); the registry's own publisher record is only {id, oidcConfigId}.
+Need only: no solution and no status. HOSTS CHG26 (`observeProvenance`: publisher as stated, bound, authentic) is on main as source; PACKAGES consumes it through a HOSTS tarball built from main and pinned by digest (as CHG28 BLK2 did), so the DO waits for that tarball, not for another HOSTS Change. Origin: Engineering CHG37 BLK2 (#4697); the registry's own publisher record is only {id, oidcConfigId}.
