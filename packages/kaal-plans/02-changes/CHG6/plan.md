@@ -30,7 +30,3 @@ PLAN only. The DO adds the two scripts to `package.json` and nothing else: no ch
 ## Because
 
 The rows read the package's own scripts. Without them the consumer cannot say PASS, and a missing declaration is UNKNOWN, never a pass.
-
-## Status
-
-DO landed: `package.json` declares `test:source` and `test:changes`. GAP1 is closed and removed with its change Case TC28. The requirement Case TC27 (REQ13) now passes. BLK1 stays UNKNOWN: it is the consumer's own evidence and follows the DO.
