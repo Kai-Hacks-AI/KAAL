@@ -3,7 +3,7 @@ id: TC620
 guid: 2f760742-fdeb-4a87-b206-a7bfaaaacbfc
 verifies: [ee5b231f-f1f4-4bc7-ab79-70dc9fd95115]
 ---*/
-// Change Case of CHG39: it dies with the Change. impact.sh runs for real on this checkout as main; the workflow source is read.
+// Change Test Case of CHG39: it dies with the Change. impact.sh runs for real on this checkout as main; the workflow source is read.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -42,7 +42,7 @@ test('GAP2: the Engineering workflow has the rows of the shape with fixed names 
   const byName = (n: string) => Object.entries(j).find(([, v]) => v.name === n);
   for (const n of ['identify engineering impact', 'open engineering releases', 'open engineering changes', 'open engineering workflows', 'prepare engineering', 'verify engineering standard', 'active engineering change', 'verify engineering change']) assert.ok(byName(n), n + ' exists');
   assert.equal(Object.values(j).filter((v) => /\$\{\{/.test(v.name)).length, 0, 'no row takes its name from an expression');
-  assert.ok(!Object.values(j).some((v) => /^check (code|dependencies)/.test(v.name)), 'the GitHub-judged checks are not here');
+  assert.ok(!Object.values(j).some((v) => /^check (code|dependencies)/.test(v.name)), 'the GitHub-validated checks are not here');
   const id = byName('identify engineering impact')![0], prep = byName('prepare engineering')!;
   assert.ok(prep[1].needs.includes(id), 'prepare waits for identify');
   assert.ok(byName('verify engineering standard')![1].needs.includes(prep[0]), 'verify waits for prepare');

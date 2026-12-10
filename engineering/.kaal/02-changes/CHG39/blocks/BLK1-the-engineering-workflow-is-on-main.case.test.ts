@@ -3,7 +3,7 @@ id: TC618
 guid: 5305f9cc-b417-4100-b54f-022625b8d430
 verifies: [9081cd54-d825-4278-ba2e-86c1dadd73d7]
 ---*/
-// Block Case of CHG39: it dies with the Change. GREEN means the DO may start.
+// Block Test Case of CHG39: it dies with the Change. GREEN means the DO may start.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -26,6 +26,8 @@ const jobs = (src: string) => {
   return out;
 };
 
-test('BLK1: the KAAL Engineering workflow of CHG22 is on main', () => {
-  assert.ok(existsSync(wf + 'kaal-engineering.yml'), 'engineering/.kaal/wiring/workflows/kaal-engineering.yml exists');
+test('BLK1: the KAAL Engineering workflow of CHG22 is on main, not only in this checkout', () => {
+  const run = (...a: string[]) => spawnSync('git', a, { cwd: repo, encoding: 'utf8' });
+  if (run('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) assert.fail('UNKNOWN: origin/main is not available here, so the file cannot be shown to be on main');
+  assert.equal(run('cat-file', '-e', 'origin/main:engineering/.kaal/wiring/workflows/kaal-engineering.yml').status, 0, 'kaal-engineering.yml is on origin/main');
 });

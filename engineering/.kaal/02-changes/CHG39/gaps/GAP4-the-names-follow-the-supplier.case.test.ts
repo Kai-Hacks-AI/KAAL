@@ -3,7 +3,7 @@ id: TC622
 guid: 8590ed01-647e-4ea9-b5a8-a4b94731e67a
 verifies: [f9a537e6-1631-4b09-b157-806bd8391043]
 ---*/
-// Change Case of CHG39: it dies with the Change. It reads the workflow sources.
+// Change Test Case of CHG39: it dies with the Change. It reads the workflow sources.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';

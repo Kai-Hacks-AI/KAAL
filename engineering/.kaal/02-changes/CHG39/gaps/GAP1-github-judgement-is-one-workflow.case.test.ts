@@ -3,7 +3,7 @@ id: TC619
 guid: 656589e4-b995-4711-8883-5e4b45f7fc09
 verifies: [3928fb06-38b8-4314-ae59-8d2bd93754da]
 ---*/
-// Change Case of CHG39: it dies with the Change. It reads the workflow sources.
+// Change Test Case of CHG39: it dies with the Change. It reads the workflow sources.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
