@@ -20,3 +20,5 @@
 | [REQ21](req21.md) | PACKAGES is written in TypeScript and built by its own declared build | [T15](T15-builds-itself.test.ts) |
 | [REQ25](req25.md) | A delivery leaves a durable record | |
 | [REQ26](req26.md) | The evidence of a release lives in the package and is not shipped | |
+| [REQ27](req27.md) | Verification of a package source is separate from delivery, and PACKAGES knows no package | |
+| [REQ28](req28.md) | Verification of a distributable artifact is independent of the source | |
