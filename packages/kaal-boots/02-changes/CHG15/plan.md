@@ -1,3 +1,8 @@
+---
+id: PLN15
+guid: e8427e23-f2c0-4bbc-9de2-90f87efc2426
+---
+
 # PLAN CHG15 - BOOTS rc.1: the registry of Capabilities
 
 ## Intent

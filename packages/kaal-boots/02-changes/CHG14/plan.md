@@ -1,3 +1,8 @@
+---
+id: PLN14
+guid: 9d92e0af-8233-491e-b4fa-4fb9e9a49c5a
+---
+
 # PLAN CHG14 - BOOTS defines two releases, and the first is reachable
 
 ## Intent
