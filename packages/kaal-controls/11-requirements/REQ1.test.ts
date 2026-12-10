@@ -3,7 +3,7 @@ id: TC1
 guid: c9c8d842-d5b7-48e8-accd-f277cc061587
 verifies: [e96794de-0d80-46bd-a16f-7915ce22369d]
 ---*/
-// Permanent requirement Case (structure and the worked example run for real, never wording): the What through the public interface only. It stays when the architecture changes. Imports nothing outside node:*. RED today: kaal-controls does not exist.
+// Permanent requirement Test Case (structure and the worked example run for real, never wording): the What through the public interface only. It stays when the architecture changes. Imports nothing outside node:*. RED today: kaal-controls does not exist.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';

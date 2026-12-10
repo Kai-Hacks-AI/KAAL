@@ -6,7 +6,7 @@ targets: [cb3fb1eb-a2c9-4ac4-85f4-d21241c7cc63]
 
 # GAP3 - nothing detects required cases
 
-**Current (main):** Nothing validates an Observer report: TESTS observes and the consumer reads the Cases itself.
+**Current (main):** Nothing validates an Observer report: TESTS observes and the consumer reads the Test Cases itself.
 
 **Target:** REQ3: `kaal-controls detect required` validates the supplied report, GREEN only with a successful execution.
 

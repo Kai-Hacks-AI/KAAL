@@ -3,7 +3,7 @@ id: TC3
 guid: fab9bcfe-25b0-45fe-957b-55ca2d80db89
 verifies: [cb3fb1eb-a2c9-4ac4-85f4-d21241c7cc63]
 ---*/
-// Permanent requirement Case: the What through the public interface only. It stays when the architecture changes. Imports nothing outside node:*. RED today: kaal-controls does not exist.
+// Permanent requirement Test Case: the What through the public interface only. It stays when the architecture changes. Imports nothing outside node:*. RED today: kaal-controls does not exist.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';

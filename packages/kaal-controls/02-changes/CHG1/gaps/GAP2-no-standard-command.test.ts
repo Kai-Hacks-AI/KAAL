@@ -3,8 +3,8 @@ id: TC6
 guid: d2225853-9d38-443f-ad04-e805049a0b49
 verifies: [3c3d32c0-7cc6-4a7c-b492-2289933dca17]
 ---*/
-// Change Case of CHG1: it tests the delta and dies with the Change. It executes no Case: it reads the Observer's report (KAAL_OBSERVER_REPORT, `kaal-tests/observer@1`)
-// for the target Case TC2. GREEN (succeeded, complete report) closes the gap, an established RED keeps it open whatever else is incomplete, and an absent report or a TC2 missing from it is UNKNOWN (skipped), never closed.
+// Change Test Case of CHG1: it tests the delta and dies with the Change. It executes no Test Case: it reads the Observer's report (KAAL_OBSERVER_REPORT, `kaal-tests/observer@1`)
+// for the target Test Case TC2. GREEN (succeeded, complete report) closes the gap, an established RED keeps it open whatever else is incomplete, and an absent report or a TC2 missing from it is UNKNOWN (skipped), never closed.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
