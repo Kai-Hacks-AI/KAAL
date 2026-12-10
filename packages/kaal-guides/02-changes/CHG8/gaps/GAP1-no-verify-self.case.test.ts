@@ -62,3 +62,33 @@ test('GAP1: one expected Test Case missing while the file is present is UNKNOWN,
   assert.equal(result?.outcome, 'UNKNOWN', JSON.stringify(result));
   assert.equal(r.status, 2);
 });
+
+// Incomplete execution is missing evidence, never PASS; an observed failure is FAIL (amendment 2).
+function selfRun(edit: (text: string) => string) {
+  const copy = placedCopy();
+  const file = join(copy, 'cases', 'self.test.js');
+  writeFileSync(file, edit(readFileSync(file, 'utf8')));
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [join(copy, 'scripts', 'kaal-guides.js'), 'verify', 'self'], { encoding: 'utf8', env });
+  return { status: r.status, result: lastResult(r.stdout) };
+}
+
+test('GAP1: an expected Test Case marked todo is UNKNOWN, never PASS', () => {
+  const r = selfRun((t) => t.replace("test('SELF1: the command starts and prints its help', ", "test('SELF1: the command starts and prints its help', { todo: true }, "));
+  assert.equal(r.result?.execution, 'COMPLETED', JSON.stringify(r.result));
+  assert.equal(r.result?.outcome, 'UNKNOWN', JSON.stringify(r.result));
+  assert.equal(r.status, 2);
+});
+
+test('GAP1: a runner that ends abnormally with no observed failure is UNKNOWN, never PASS', () => {
+  const r = selfRun((t) => t + "\nprocess.on('exit', () => { process.exitCode = 1; });\n");
+  assert.equal(r.result?.execution, 'COMPLETED', JSON.stringify(r.result));
+  assert.equal(r.result?.outcome, 'UNKNOWN', JSON.stringify(r.result));
+  assert.equal(r.status, 2);
+});
+
+test('GAP1: an expected Test Case that fails is FAIL, never UNKNOWN', () => {
+  const r = selfRun((t) => t.replace("test('SELF1: the command starts and prints its help', () => {", "test('SELF1: the command starts and prints its help', () => {\n  throw new Error('observed failure');"));
+  assert.equal(r.result?.outcome, 'FAIL', JSON.stringify(r.result));
+  assert.equal(r.status, 1);
+});
