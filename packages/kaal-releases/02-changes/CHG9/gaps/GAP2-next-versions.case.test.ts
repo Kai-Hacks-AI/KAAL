@@ -3,7 +3,7 @@ id: TC18
 guid: 98bbd5b2-733a-47be-840c-d708e1ed86c6
 verifies: [b25abfc9-6822-47ef-8b4a-cd906477f718]
 ---*/
-// Change Case of CHG9 (dies with the Change): `list next` names the legal next versions from the records' version fields only, UNKNOWN when none exist, ERROR on misuse. Runs the built command. RED until the DO.
+// Change Case of CHG9 (dies with the Change): `next` names the legal next versions from the records' version fields only, UNKNOWN when none exist, ERROR on misuse. Runs the built command. RED until the DO.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const pkg = join(import.meta.dirname, '..', '..', '..');
 const cli = join(pkg, 'dist', 'skills', 'kaal-releases', 'scripts', 'kaal-releases.js');
 const run = (args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
 const root = (versions: string[]): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'list-next-'));
+  const dir = mkdtempSync(join(tmpdir(), 'next-'));
   versions.forEach((v, i) => {
     // The path is deliberately unrelated to the version: identity and version come from the record.
     const folder = join(dir, '02-releases', `somewhere-${i}`);
@@ -25,7 +25,7 @@ const root = (versions: string[]): string => {
   return dir;
 };
 const next = (dir: string) => {
-  const r = run(['list', 'next', '--root', dir]);
+  const r = run(['next', '--root', dir]);
   return { status: r.status, body: JSON.parse(r.stdout || '{}') };
 };
 
@@ -53,7 +53,7 @@ test('no records: UNKNOWN, the Owner is asked and nothing is guessed', () => {
 });
 
 test('a missing --root is misuse, ERROR', () => {
-  const r = run(['list', 'next']);
+  const r = run(['next']);
   assert.equal(r.status, 3);
   assert.match(r.stdout, /--root/, 'names the missing flag');
 });
