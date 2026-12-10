@@ -6,7 +6,7 @@ verifies: [455f592b-1263-4332-a07f-b91b5ec8a087]
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { run, lastResult } from './fixtures/command.ts';
-import { DIGESTS, GUID, RUN, benchmarkJson, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
+import { DIGESTS, GUID, PROMPT, RUN, benchmarkJson, complete, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
 
 // PASS is structural conformity (shape, evidence and its consistency), never an endorsement of the evaluator's judgement.
 type Verdict = { exit: number | null; outcome?: string; codes: string[]; guid?: unknown };
@@ -162,8 +162,8 @@ test('GAP4: complete:true with missing evidence is UNKNOWN (each expected arm an
 
 test('GAP4: a contradiction between the run and the definition is FAIL', () => {
   const bad: [string, Record<string, string | null>][] = [
-    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { ...DIGESTS, tarball: 'sha256:other' } }) }],
-    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MATCH' } }) }],
+    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { ...DIGESTS, tarball: 'sha256:' + 'c'.repeat(64) } }) }],
+    ['DIGEST_INVALID', { [`${RUN}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MATCH' } }) }],
     ['RUN_DEFINITION', { [`${RUN}/run.json`]: runJson({ definition: { guid: '00000000-0000-4000-8000-000000000000' } }) }],
     ['RUN_FILE_NAME', { [`${RUN}/results.json`]: '{}' }],
     ['RUN_FILE_NAME', { [`${RUN}/A/1/score.json`]: '{}' }],
@@ -195,4 +195,48 @@ test('GAP4: structurally valid adverse outcomes still pass (structure, not verdi
   assert.equal(v.exit, 0, JSON.stringify(v));
   assert.equal(v.outcome, 'PASS');
 });
+});
+
+const askedBoth = [{ assertion: 0, quote: 'prints PASS 3/3' }, { assertion: 1, quote: 'Create your own fixtures' }];
+const SHA512 = `sha512-${'A'.repeat(86)}==`;
+
+describe('REQ10 ids and digests', () => {
+  test('two tasks that share an id are a FAIL, not one cell counted twice', () => {
+    const def = definition();
+    (def.evals as any[]).push({ id: 1, prompt: PROMPT + ' Also print the version.', expected_output: 'x', files: [], assertions: ['The script prints PASS and the counts.', 'The script creates its own fixtures.'] });
+    (def.kaal as any).tasks = { 1: { asks: askedBoth, pilot: { reference: 'pilot/1/run.mjs', freshCopy: true, passed: 2, of: 2 } } };
+    const v = verify(evalFolder({ 'evals.json': JSON.stringify(def), ...complete(), [`${RUN}/benchmark.json`]: benchmarkJson(4, 0) }, false));
+    assert.equal(v.outcome, 'FAIL', JSON.stringify(v));
+    assert.ok(v.codes.includes('ID_DUPLICATE'), String(v.codes));
+  });
+
+  test('an empty or missing task id, and an empty or repeated arm id, are a FAIL', () => {
+    for (const id of ['', '  ', undefined]) {
+      const def = definition();
+      (def.evals as any[])[0].id = id;
+      assert.ok(verify(evalFolder({ 'evals.json': JSON.stringify(def) })).codes.includes('ID_INVALID'), String(id));
+    }
+    const blank = verify(evalFolder(withKaal({ arms: [{ id: '', couldShow: 'the README alone' }, { id: 'B', couldShow: 'the Skill added' }] })));
+    assert.ok(blank.codes.includes('ID_INVALID'), String(blank.codes));
+    const dup = verify(evalFolder(withKaal({ arms: [{ id: 'A', couldShow: 'the README alone' }, { id: 'A', couldShow: 'the Skill added' }] })));
+    assert.ok(dup.codes.includes('ID_DUPLICATE'), String(dup.codes));
+  });
+
+  test('a placeholder digest is a FAIL even when the pinned and observed values agree, and is reported as malformed', () => {
+    for (const word of ['MATCH', 'match', 'TBD', 'sha256:aaa', '']) {
+      const files = { ...withKaal({ digests: { content: word, tarball: word } }), ...complete(), [`${RUN}/run.json`]: runJson({ digests: { content: word, tarball: word } }) };
+      const v = verify(evalFolder(files, false));
+      assert.equal(v.outcome, 'FAIL', JSON.stringify(word));
+      assert.ok(v.codes.includes('DIGEST_INVALID'), `${JSON.stringify(word)}: ${v.codes}`);
+      assert.ok(!v.codes.includes('RUN_DIGEST'), 'malformed, not a mismatch');
+    }
+  });
+
+  test('real digests that agree pass, and real digests that differ are a mismatch', () => {
+    const digests = { content: SHA512, tarball: `sha256:${'a'.repeat(64)}` };
+    const same = verify(evalFolder({ ...withKaal({ digests }), ...complete(), [`${RUN}/run.json`]: runJson({ digests }) }, false));
+    assert.equal(same.outcome, 'PASS', JSON.stringify(same));
+    const other = verify(evalFolder({ ...withKaal({ digests }), ...complete(), [`${RUN}/run.json`]: runJson({ digests: { ...digests, tarball: `sha256:${'b'.repeat(64)}` } }) }, false));
+    assert.ok(other.codes.includes('RUN_DIGEST'), String(other.codes));
+  });
 });

@@ -51,8 +51,8 @@ test('GAP4: complete:true with missing evidence is UNKNOWN (each expected arm an
 
 test('GAP4: a contradiction between the run and the definition is FAIL', () => {
   const bad: [string, Record<string, string | null>][] = [
-    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { ...DIGESTS, tarball: 'sha256:other' } }) }],
-    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MATCH' } }) }],
+    ['RUN_DIGEST', { [`${RUN}/run.json`]: runJson({ digests: { ...DIGESTS, tarball: 'sha256:' + 'c'.repeat(64) } }) }],
+    ['DIGEST_INVALID', { [`${RUN}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MATCH' } }) }],
     ['RUN_DEFINITION', { [`${RUN}/run.json`]: runJson({ definition: { guid: '00000000-0000-4000-8000-000000000000' } }) }],
     ['RUN_FILE_NAME', { [`${RUN}/results.json`]: '{}' }],
     ['RUN_FILE_NAME', { [`${RUN}/A/1/score.json`]: '{}' }],

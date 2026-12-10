@@ -11,6 +11,18 @@ const BINARY_EXTENSIONS = /\.(tgz|tar|gz|zip|png|jpe?g|gif|exe|bin|node|wasm|so|
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const nonEmpty = (value: unknown): boolean => typeof value === 'string' && value.trim() !== '';
 
+// A digest is an algorithm and an encoded value of that algorithm's exact length: hex (`sha256:<64 hex>`) or SRI base64
+// (`sha512-<86 base64>==`). A word such as MATCH is not a digest, however many fields agree on it.
+const HEX = { sha256: 64, sha384: 96, sha512: 128 } as const;
+const BASE64 = { sha256: 44, sha384: 64, sha512: 88 } as const;
+export function isDigest(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const hex = /^(sha256|sha384|sha512):([0-9a-f]+)$/.exec(value);
+  if (hex) return hex[2].length === HEX[hex[1] as keyof typeof HEX];
+  const sri = /^(sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  return sri !== null && sri[2].length === BASE64[sri[1] as keyof typeof BASE64];
+}
+
 function files(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)]);
@@ -45,6 +57,17 @@ function judgeMarker(directory: string, fail: Diagnostic[], out: EvalJudgement):
   }
 }
 
+// Every task and every arm has a non-empty id of its own: a repeated id would be read as one cell and counted twice.
+function judgeIds(kind: string, ids: unknown[], fail: Diagnostic[]): void {
+  const seen = new Set<string>();
+  ids.forEach((id, index) => {
+    const text = typeof id === 'string' || typeof id === 'number' ? String(id).trim() : '';
+    if (text === '') return void fail.push({ code: 'ID_INVALID', message: `${kind} ${index} has no id` });
+    if (seen.has(text)) fail.push({ code: 'ID_DUPLICATE', message: `${kind} id ${text} is used more than once` });
+    seen.add(text);
+  });
+}
+
 type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[] }[] };
 
 function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): void {
@@ -56,6 +79,9 @@ function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): v
   const digests = isObject(kaal.digests) ? kaal.digests : {};
   facts.digests = digests;
   if (Object.keys(digests).length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.digests pins no digest' });
+  for (const [key, value] of Object.entries(digests)) {
+    if (!isDigest(value)) fail.push({ code: 'DIGEST_INVALID', message: `kaal.digests.${key} is not a digest (an algorithm and an encoded value of its length)` });
+  }
   if (!Array.isArray(kaal.arms) || kaal.arms.length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.arms is missing' });
   else if (kaal.arms.length > 1 && kaal.arms.some((arm) => !isObject(arm) || !nonEmpty(arm.couldShow))) {
     fail.push({ code: 'ARMS_UNEXPLAINED', message: 'with several arms each says what the pair could show (couldShow), or one arm stays' });
@@ -65,6 +91,8 @@ function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): v
     fail.push({ code: 'NOT_AGNOSTIC', message: 'the definition names no model' });
   }
   facts.arms = Array.isArray(kaal.arms) ? kaal.arms.filter(isObject).map((arm) => String(arm.id)) : [];
+  judgeIds('arm', Array.isArray(kaal.arms) ? kaal.arms.map((arm) => (isObject(arm) ? arm.id : undefined)) : [], fail);
+  judgeIds('eval', (definition.evals as unknown[]).map((item) => (isObject(item) ? item.id : undefined)), fail);
   const tasks = isObject(kaal.tasks) ? kaal.tasks : {};
   for (const item of definition.evals as unknown[]) {
     if (!isObject(item)) continue;
@@ -134,6 +162,8 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
     const observed = isObject(run.digests) ? run.digests : {};
     for (const [key, pinned] of Object.entries(facts.digests)) {
       if (observed[key] === undefined) unknown.push({ code: 'RUN_DIGEST_MISSING', message: `runs/${name} records no ${key} digest` });
+      else if (!isDigest(observed[key])) fail.push({ code: 'DIGEST_INVALID', message: `runs/${name}: the ${key} digest is not a digest` });
+      else if (!isDigest(pinned)) continue; // already reported against the definition, nothing to compare
       else if (observed[key] !== pinned) fail.push({ code: 'RUN_DIGEST', message: `runs/${name}: the ${key} digest differs from the pinned one` });
     }
     if (run.complete !== true) unknown.push({ code: 'RUN_INCOMPLETE', message: `runs/${name} is not complete` });
