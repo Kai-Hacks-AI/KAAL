@@ -41,3 +41,12 @@ GUIDES only. No workflow, WIRE, ruleset, publication or eval run.
 ## Amendment 1 - the placed copy resolves SHARES
 
 TC59's two Test Cases that work on a copy of the built Skill put the copy in a bare temporary folder, where the command cannot resolve `@kaihacksai/kaal-shares` (an installed package resolves it from its own `node_modules`, and so does the Skill CHANGES places). The copy now gets the package's `node_modules` linked beside it, as CHANGES' shipped self-check does. This changes no requirement and no target: it lets the Test Case reach the behaviour it was written to show. It stays RED today and gets its failure from `verify self`, not from a failed import.
+
+## Amendment 2 - incomplete execution is never PASS, and conformance is SHARES' own
+
+CPO review of the DO (#4748): the deployed self-check judged a result by a few envelope fields, which does not establish SHARES conformance, and `verify self` could PASS on a run that was not complete. Two additions to [REQ14](../../11-requirements/req14.md), and gap Test Cases for them in TC59:
+
+- The shipped Test Cases judge every result of the command with the authoritative SHARES contract (`interpretRun` of `@kaihacksai/kaal-shares`: one conforming result on the last line and the exit code that result requires), not with field assertions of their own.
+- `verify self` is PASS only when the runner ended normally with exit 0, no Test Case failed, none is a `todo` or skipped or cancelled, and every expected one ran ok. An observed failing Test Case is FAIL. Everything that only lacks evidence is UNKNOWN (exit 2): an expected Test Case marked `todo`, a runner that ended abnormally (a non-zero exit or a signal) with no observed failure, or an unreadable run. A todo Test Case never counts as having run ok.
+
+TC59 gains: an expected Test Case turned `todo` while the rest run ok is UNKNOWN; a file whose Test Cases all run ok but whose process then exits non-zero is UNKNOWN; an expected Test Case that fails is FAIL (exit 1). They are RED today (`verify self` does not exist; once it does, they fail on the first draft of it that trusts the title list alone). The permanent TC60 keeps the conformance check on the real answer.
