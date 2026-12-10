@@ -9,7 +9,7 @@ guid: 814187d2-7fe9-4a50-8af1-f618b9dbb081
 
 **Why:** Package-specific: a generic Pack cannot bypass it. Observed by the C1 Case TC6 (BLK5 of C1).
 
-**Role:** Builder
+**From:** Builder
 
 **Kind:** product
 

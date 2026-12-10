@@ -9,7 +9,7 @@ guid: c97b9468-57fa-471a-8822-9248db3e566e
 
 **Why:** No Case reads the Pack receipt of a given release yet.
 
-**Role:** PACKAGES
+**From:** PACKAGES
 
 **Kind:** release
 

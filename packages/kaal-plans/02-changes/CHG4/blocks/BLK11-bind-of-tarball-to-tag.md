@@ -9,7 +9,7 @@ guid: 1a66a4a4-164d-4b9a-8f07-b50d94a3953a
 
 **Why:** PACKAGES CHG10 plans `bind`; not on main, so its guid cannot be pinned.
 
-**Role:** PACKAGES
+**From:** PACKAGES
 
 **Kind:** release
 

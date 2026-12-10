@@ -9,7 +9,7 @@ guid: 70c5b672-f40c-4af1-9f12-89cf4f2b789f
 
 **Why:** Engineering TC8; a WIRE is the Owner's own go.
 
-**Role:** Engineering
+**From:** Engineering
 
 **Kind:** product
 
