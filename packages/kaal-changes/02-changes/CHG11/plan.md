@@ -14,7 +14,7 @@ Kai (12-10): every capability lists the objects it owns the same way, `kaal-<cap
 Current truth: there is no `list` on main; CHG9 delivers `list [package]` for Changes. Intended truth: [REQ20](../../11-requirements/REQ20.md) (the command and its kinds) and [REQ21](../../11-requirements/REQ21.md) (an element states its kind), and the command component.
 
 - [GAP1](gaps/GAP1-list-has-no-kind.md) targets REQ20, [GAP2](gaps/GAP2-elements-do-not-state-their-kind.md) targets REQ21. The target Test Cases [TC28](../../11-requirements/TC28.test.ts) and [TC29](../../11-requirements/TC29.test.ts) sit beside their requirements and are RED at this PLAN (the planned RED). The change Test Cases [TC30](gaps/TC30.test.ts) and [TC31](gaps/TC31.test.ts) verify each gap's own delta directly and die with the Change.
-- No blocks.
+- No Block belongs to this Change: a Gap has no intrinsic relationship to a Block, and Blocks are PLANS'.
 
 ## What is part of it, and what is not
 
@@ -24,6 +24,12 @@ Current truth: there is no `list` on main; CHG9 delivers `list [package]` for Ch
 - **Not a type.** No variant of a Change is introduced; `type` stays unused until a kind has variants.
 - **Needs, not decided here.** `kaal-boots` may later compose the lists of several capabilities (Kai: later, not now); `plan` and `block` kinds are listed by PLANS.
 
+## Invariants this PLAN keeps
+
+- A Change closes one to n Gaps: no Gap, no Change. A Test Case verifies Gaps (and their targets), never a Change. The delivery of a Change is derived when all its Gaps are GREEN in the evidence; it is never declared and never verified directly. `list` shows `delivered` as derived and states no status of its own.
+- A Gap states no readiness and no Block: it declares `id`, `guid`, `kind` and `targets` only. Cross-capability negotiation may reference a Gap from a Block, which is PLANS' to state, and implies no commitment.
+- The listing still carries what CHG6 gave it (REQ9); how a Change's `delivered` counts Blocks is the recorded semantic debt of CHG6 amendment 2, not changed here.
+
 ## Reconciling CHG9
 
 REQ20 supersedes the `[package]` positional of REQ16. REQ16, its Test Case TC20 and the CHG9 command component name the old usage. The DO starts when CHG9 is on main; its first step is a narrow PLAN amendment 1 that retargets REQ16, TC20 and the command component to the new usage, so that no Test Case of the package is left asserting the superseded form.
@@ -31,5 +37,3 @@ REQ20 supersedes the `[package]` positional of REQ16. REQ16, its Test Case TC20 
 ## Out of scope
 
 Listing Blocks, Plans or Releases, a combined list across capabilities, the active Change, any WIRE, ruleset or publication.
-
-## Status: READY for DO once this PLAN merges and CHG9 is on main

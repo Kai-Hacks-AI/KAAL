@@ -10,5 +10,3 @@ targets: [c6e2ef2f-00c3-499d-8b9d-28379044cc1a]
 **Current (main):** a Change record and a Gap carry id and guid only; their kind is known from where they sit.
 
 **Target:** they state `kind:`, the listing reads it, and the check reports a kind that disagrees with the place.
-
-**Blocked by:** nothing
