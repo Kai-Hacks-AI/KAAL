@@ -16,4 +16,4 @@ Presence of this teaching is structural and is not evidence that it works. The t
 
 The guides Skill states this standard and points to a reference that carries it. GUIDES' own Skill follows it for its own rows. The standard asks no other capability to change before it does so itself, and `verify skill` does not judge it (a later Change decides whether it should).
 
-The permanent Case that reads the Skill the agent reads is added by the Change that delivers it ([CHG14](../02-changes/CHG14/plan.md)).
+[TC53](test-cases/TC53-skill-teaches-failure-repair.test.ts) verifies it by reading the Skill the agent reads.
