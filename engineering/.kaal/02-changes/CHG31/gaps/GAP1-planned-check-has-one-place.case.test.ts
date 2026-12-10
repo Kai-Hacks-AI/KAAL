@@ -74,7 +74,6 @@ test('GAP1: the releases workflow has the row set of the standard, skips quietly
   assert.match(w, /^name: KAAL releases$/m);
   assert.match(w, /pull_request:/); assert.match(w, /merge_group:/);
   for (const name of ['identify releases change', 'prepare releases', 'verify releases', 'planned releases changes', 'planned releases releases']) assert.ok(w.includes('name: ' + name), 'row ' + name);
-  assert.doesNotMatch(w, /name: route/, 'no route row in this Change');
   assert.doesNotMatch(w, /matrix:/);
   assert.match(w, /ref: \$\{\{ github\.sha \}\}/, 'every row checks out the merge result');
   assert.match(w, /needs\.identify[\w-]*\.outputs\.changed == 'true'/, 'the package rows run only when the package changed');

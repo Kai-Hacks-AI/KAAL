@@ -18,7 +18,8 @@ const workflow = readFileSync(join(repo, 'engineering/.kaal/wiring/workflows/kaa
 // A temporary "main checkout": the package as installed here, and the route configs under judgement.
 const mainCheckout = (configs: Record<string, string>) => {
   const root = mkdtempSync(join(tmpdir(), 'chg41-'));
-  cpSync(join(repo, 'packages/kaal-releases'), join(root, 'packages/kaal-releases'), { recursive: true, filter: (s) => !s.includes('/dist') });
+  const pkg = join(repo, 'packages/kaal-releases');
+  cpSync(pkg, join(root, 'packages/kaal-releases'), { recursive: true, filter: (s) => s !== join(pkg, 'dist') });
   for (const [path, text] of Object.entries(configs)) { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), text); }
   return root;
 };
