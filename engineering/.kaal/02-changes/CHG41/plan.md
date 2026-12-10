@@ -1,0 +1,35 @@
+---
+id: CHG41
+guid: b2489950-4724-45bd-b2ab-95a0301ee3f1
+---
+
+# PLAN - the `route` row: a delivery is checked against the routes its paths declare
+
+## Why
+
+RELEASES already answers the question (`kaal-releases route`, REQ3): does a delivery from one branch into another fit the routes its paths declare in `release.conf`? Nothing asks it yet. The Owner's sequence is 1 the route row, 2 the `release.conf` WIRE (`any -> wire/* -> main`), 3 route verification, 4 ruleset installation. This Change is step 1. `engineering/CHG31` item 3 left the row out on purpose ("there is no `route` row in this workflow") until the package command existed; it does now, on main.
+
+## From
+
+`kaal-releases.yml` has no `route` row. A pull request that touches `.github/` from a branch that is not a `wire/*` branch is not noticed by anything.
+
+## To
+
+1. **A row `route` in `kaal-releases.yml`** (domain RELEASES, shown as `KAAL releases / route`), a job of its own, independent of `identify releases change` and `prepare releases`: it asks about any pull request, not only one that touches kaal-releases. It runs on `pull_request` only. On a merge group it is skipped: the queue branch has no source branch, so the question has no honest answer there. Whether the row can be made required in the queue is a question for the ruleset step (step 4), not decided here.
+2. **The row is quiet and not required.** A pass is one line, verdict first, in the job summary: `route: PASS (n paths, m governed)`. A refusal is one line naming each refused path and its reason, with the Skill that fixes it: `route: FAIL (<path>: <reason>; ...) → skill kaal-releases`. A configuration that cannot be read, or no result, is `route: UNKNOWN (...)`, never PASS and never FAIL (UNKNOWN stays distinct). A misused command is `route: ERROR (...)`. The row fails on anything but PASS; making it required is step 4 and needs the Owner's go.
+3. **The tool and the line are read from main, never from the delivery** (REQ3: configs are read from a checkout of `main`). The row checks out the base revision (`BASE_SHA`) beside the merge result, installs the package there (`npm ci --ignore-scripts --prefix packages/kaal-releases`), and runs the package's own command from that checkout. A delivery that edits the command, the line script or `release.conf` cannot change its own verdict. `--from` is the pull request's head branch, `--into` its base branch, and the paths are the files the pull request changes.
+4. **One new script, `engineering/.kaal/wiring/workflows/route-line.sh`**, next to `pick-line.sh`: it runs the command, forms the line above and exits 0 only on PASS. The row calls it from the base checkout. It decides nothing itself: the verdict is the package's, the script only states it.
+5. **The comment in `kaal-releases.yml` that says there is no `route` row is replaced** by what the row is.
+6. No WIRE, no `release.conf`, no ruleset and no required-check change is part of this Change: the file is changed under `engineering/.kaal/wiring/workflows/` only. `.github/workflows/kaal-releases.yml` stays as it is until the WIRE, which needs the Owner's go.
+
+## Because
+
+The route is only worth installing if it is first shown to judge: the row gives the verification of step 3 something to read, and it can run beside the old rules without blocking any existing WIRE (it is not required). Reading the command from main keeps the judgement outside the delivery it judges.
+
+## Test Cases
+
+[TC624](gaps/GAP1-a-delivery-is-checked-against-its-route.case.test.ts) verifies [GAP1](gaps/GAP1-a-delivery-is-checked-against-its-route.md). RED today: there is no `route-line.sh` and no `route` row. It runs the real package command and the real line script against a temporary main checkout: a governed delivery that fits passes; one that does not fit fails with the Skill pointer; an unreadable configuration is UNKNOWN and an exit that is not PASS; no result and a misused command are never PASS; an ungoverned delivery passes. It also reads the workflow: the row exists, runs on pull requests only, takes the base revision, and calls the script from that checkout and never from the delivery.
+
+## Out of scope
+
+The `release.conf` file (step 2), the verification test pull request (step 3), the ruleset (step 4), the `hotfix` route and `wire` instead of `wire/*` (follow-ups the Owner named for after the route lands), and any change to the package command.

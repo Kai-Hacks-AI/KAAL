@@ -1,0 +1,79 @@
+/*---
+id: TC624
+guid: 9a422bd3-cae9-4e70-8d51-28fcf49651fb
+verifies: [f9e2296f-8e12-4d6a-9822-86d33a9f2e2c]
+---*/
+// Change Test Case of CHG41: it dies with the Change. The real RELEASES command and the real line script run against a temporary main checkout.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const repo = new URL('../../../../../', import.meta.url).pathname;
+const line = join(repo, 'engineering/.kaal/wiring/workflows/route-line.sh');
+const workflow = readFileSync(join(repo, 'engineering/.kaal/wiring/workflows/kaal-releases.yml'), 'utf8');
+
+// A temporary "main checkout": the package as installed here, and the route configs under judgement.
+const mainCheckout = (configs: Record<string, string>) => {
+  const root = mkdtempSync(join(tmpdir(), 'chg41-'));
+  cpSync(join(repo, 'packages/kaal-releases'), join(root, 'packages/kaal-releases'), { recursive: true, filter: (s) => !s.includes('/dist') });
+  for (const [path, text] of Object.entries(configs)) { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), text); }
+  return root;
+};
+const WIRE = { '.github/.kaal/config/release.conf': 'any -> wire/* -> main\n' };
+const ask = (root: string, from: string, into: string, paths: string[]) => {
+  const list = join(root, 'changed.txt');
+  writeFileSync(list, paths.join('\n') + '\n');
+  return spawnSync('bash', [line, root, from, into, list], { encoding: 'utf8' });
+};
+const first = (r: { stdout: string }) => r.stdout.split('\n').filter((l) => l.startsWith('route:'));
+
+test('GAP1: a governed delivery that fits passes in one line', () => {
+  const r = ask(mainCheckout(WIRE), 'wire/x', 'main', ['.github/workflows/a.yml']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(first(r).length, 1);
+  assert.match(first(r)[0], /^route: PASS \(1 path, 1 governed\)$/);
+});
+
+test('GAP1: an ungoverned delivery passes', () => {
+  const r = ask(mainCheckout(WIRE), 'feature/x', 'main', ['packages/kaal-hosts/README.md']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(first(r)[0], /^route: PASS \(1 path, 0 governed\)$/);
+});
+
+test('GAP1: a delivery that does not fit fails, names the path and the Skill', () => {
+  const r = ask(mainCheckout(WIRE), 'feature/x', 'main', ['.github/workflows/a.yml', 'packages/kaal-hosts/README.md']);
+  assert.notEqual(r.status, 0);
+  assert.equal(first(r).length, 1);
+  assert.match(first(r)[0], /^route: FAIL \(.*\.github\/workflows\/a\.yml: .*\) → skill kaal-releases$/);
+  assert.ok(!/UNKNOWN/.test(first(r)[0]));
+});
+
+test('GAP1: a configuration that cannot be read is UNKNOWN, not FAIL and not PASS', () => {
+  const r = ask(mainCheckout({ '.github/.kaal/config/release.conf': 'any -> wire/*\n' }), 'wire/x', 'main', ['.github/workflows/a.yml']);
+  assert.notEqual(r.status, 0);
+  assert.match(first(r)[0], /^route: UNKNOWN \(/);
+});
+
+test('GAP1: no changed path and a misused command are never PASS', () => {
+  assert.ok(existsSync(line), 'route-line.sh exists');
+  const none = ask(mainCheckout(WIRE), 'wire/x', 'main', []);
+  assert.notEqual(none.status, 0);
+  assert.match(first(none)[0] ?? '', /^route: UNKNOWN \(/, 'no path states UNKNOWN');
+  const missing = spawnSync('bash', [line, join(tmpdir(), 'chg41-does-not-exist'), 'wire/x', 'main', '/dev/null'], { encoding: 'utf8' });
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stdout, /^route: (UNKNOWN|ERROR) \(/m, 'a command that cannot run is stated, never PASS');
+});
+
+test('GAP1: the row is a pull request job that takes the command and the line from the base revision', () => {
+  assert.ok(existsSync(line), 'route-line.sh exists');
+  const job = workflow.split(/^  (?=[a-z-]+:\n)/m).find((j) => /name: route\n/.test(j)) ?? '';
+  assert.ok(job.length > 0, 'a job named route exists');
+  assert.match(job, /github\.event_name == 'pull_request'/, 'it runs on pull requests only');
+  assert.match(job, /ref: \$\{\{ env\.BASE_SHA \}\}/, 'it checks out the base revision');
+  assert.match(job, /bash main-checkout\/engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/, 'it calls the line from the base checkout');
+  assert.ok(!/bash engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/.test(job), 'never from the delivery');
+  assert.ok(!/There is no `route` row/.test(workflow), 'the comment that denies the row is replaced');
+});
