@@ -15,17 +15,26 @@ package="$(basename "$dir")"
 cd "$dir"
 has_script=$(node -p "Boolean((require('./package.json').scripts || {})['test:$kind'])")
 rc=0
+# An absent scope folder is an established empty scope; a folder that exists and cannot be searched is not: the discovery is then failed, and the row is ERROR (never a manufactured PASS).
 # The scope is a whole folder of the layout, never sorted by gaps or blocks. Change Cases and solution Cases are distinct: a solution Case never lives inside it.
-if [ "$kind" = changes ]; then scope_files=$(find 02-changes 03-changes -type f -name '*.test.*' 2> /dev/null | wc -l); else scope_files=$(find 02-releases -type f -name '*.test.*' 2> /dev/null | wc -l); fi
+scope_files=0; discovery=ok
+if [ "$kind" = changes ]; then
+  if [ -d 02-changes ] && [ -d 03-changes ]; then scope_files=$(find 02-changes 03-changes -type f -name '*.test.*' | wc -l) || discovery=failed
+  else for f in 02-changes 03-changes; do [ -d "$f" ] || continue; n=$(find "$f" -type f -name '*.test.*' | wc -l) || discovery=failed; scope_files=$((scope_files + ${n:-0})); done; fi
+else
+  if [ -d 02-releases ]; then scope_files=$(find 02-releases -type f -name '*.test.*' | wc -l) || discovery=failed; fi
+fi
 planned_xml="$RUNNER_TEMP/planned.xml"
-if [ "$has_script" = true ] && [ "$scope_files" -gt 0 ]; then npm run "test:$kind" -- --test-reporter=junit > "$planned_xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$planned_xml"; fi
+if [ "$discovery" = ok ] && [ "$has_script" = true ] && [ "$scope_files" -gt 0 ]; then npm run "test:$kind" -- --test-reporter=junit > "$planned_xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$planned_xml"; fi
 # planned-check-begin
 # The row name comes from the package: planned <package without kaal-> <kind>.
 row="planned ${package#kaal-} $kind"
 # The report must reconcile with the runner's own totals; anything malformed, incomplete or unexplained is ERROR, never PASS.
 outcome=PASS; reason=""; rows="[]"; xml="$RUNNER_TEMP/planned.xml"
 tot() { sed -n "s/^[[:space:]]*<!-- $1 \([0-9][0-9]*\) -->\$/\1/p" "$xml" | tail -n 1; }
-if [ "$has_script" != true ]; then
+if [ "$discovery" = failed ]; then
+  outcome=ERROR; reason="the $kind scope exists but could not be searched, so its Case files are not established"
+elif [ "$has_script" != true ]; then
   outcome=UNKNOWN; reason="the package declares no test:$kind, so its $kind are not reported"
 elif [ "$scope_files" -eq 0 ]; then
   # The workflow itself found no Case file in this scope (no script marker is asked of a package): an established empty scope is not an error. A scope that holds files but yields no report is ERROR below.

@@ -3,6 +3,7 @@ name: KAAL publishing
 # Order: prepare publishing (guard, Pick, Pack, Ship verification, the fail-fast gate), then stage publishing (mode stage) or confirm publishing (mode confirm).
 # No token and no secret: the registry accepts the staging run through the identity token of the one job that stages. The trusted publisher on npmjs is stage-only.
 # Release mechanics (the version, the tag and the dist-tag rules) are provisionally Engineering's and are read from engineering/.kaal/config/publishing.json and from the authorization.
+# engineering/CHG30: the authorization names a source revision, Ship (PACKAGES) stages and writes the receipt, and Confirm knows a first publication and keeps its evidence per release.
 # engineering/CHG28, standard.md: every row has a fixed name and states its result in a job summary and in a JSON job output, from one value. There is no identify row: the workflow starts by hand on a named package, so the decision is stated by prepare.
 on:
   workflow_dispatch:
@@ -34,7 +35,8 @@ jobs:
     name: prepare publishing
     runs-on: ubuntu-latest
     outputs:
-      decision: ${{ steps.guard.outputs.decision }}
+      decision: ${{ steps.preflight.outputs.decision || steps.guard.outputs.decision }}
+      release_folder: ${{ steps.guard.outputs.release_folder }}
       result: ${{ steps.pack.outputs.result }}
     env:
       MODE: ${{ inputs.mode }}
@@ -44,67 +46,143 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+      # Nothing that can write to the registry has run yet. Each refusal is a FAIL and says which condition failed.
+      # Staging is judged at the authorized revision. Confirm is not: main may have moved on, and what it judges is the original authorization kept with the staging run, never the one at the current revision.
+      # The authorization names the source revision it authorizes, never the commit that holds it: main descends from it and the package is unchanged since.
+      # The release's place is derived from the version here, in one place (RELEASES CHG2): 02-releases/<major>/<minor>/<patch>/<prerelease>/, a stable release's files sit in the patch folder.
+      # The dist-tag rule (provisionally Engineering's): a prerelease version is staged only under the prerelease dist-tag, so latest never points at an rc.
       - name: Refuse unless this runs from main at the authorized revision, and state the decision
         id: guard
         run: |
           # guard-begin
-          # Nothing that can write to the registry has run yet. Each refusal is a FAIL and says which condition failed.
           fail() { echo "FAIL: $1" >&2; echo "### prepare publishing: FAIL" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
           [ "${GITHUB_REF:-}" = "refs/heads/main" ] || fail "this runs from ${GITHUB_REF:-no ref}, and only refs/heads/main may stage or confirm"
           case "${PACKAGE:-}" in packages/[a-z0-9-]*) ;; *) fail "the package ${PACKAGE:-none} is not a folder under packages/" ;; esac
           case "$PACKAGE" in *[!a-z0-9/-]*) fail "the package ${PACKAGE} is not a plain folder under packages/" ;; esac
           [ -d "$PACKAGE" ] || fail "the package folder $PACKAGE does not exist"
-          # Staging is judged at the authorized revision. Confirm is not: main may have moved on, and what it judges is the original authorization kept with the staging run, never the one at the current revision.
           if [ "${MODE:-stage}" = stage ]; then
             head_rev="${HEAD_REV:-$(git rev-parse HEAD)}"
             [ "$head_rev" = "${GITHUB_SHA:-none}" ] || fail "the checkout $head_rev is not the dispatched revision ${GITHUB_SHA:-none}"
             [ -n "${AUTHORIZATION:-}" ] && [ -f "$AUTHORIZATION" ] || fail "the authorization file ${AUTHORIZATION:-none} does not exist at this revision"
-            auth_rev=$(jq -r '.revision // empty' "$AUTHORIZATION" 2>/dev/null || true)
-            [ "$auth_rev" = "${GITHUB_SHA:-none}" ] || fail "the authorization names the revision ${auth_rev:-none}, not the dispatched ${GITHUB_SHA:-none}"
+            source_rev=$(jq -r '.sourceRevision // empty' "$AUTHORIZATION" 2>/dev/null || true)
+            printf '%s' "$source_rev" | grep -Eq '^[0-9a-f]{40}$' || fail "the authorization names no source revision that is a 40-character SHA (${source_rev:-none})"
+            git cat-file -e "${source_rev}^{commit}" 2>/dev/null || fail "the source revision $source_rev is not a commit of this repository"
+            git merge-base --is-ancestor "$source_rev" "${GITHUB_SHA:-none}" || fail "main at ${GITHUB_SHA:-none} does not descend from the source revision $source_rev"
+            git diff --quiet "$source_rev" "${GITHUB_SHA:-none}" -- "$PACKAGE" ":(exclude)$PACKAGE/02-releases" || fail "the package $PACKAGE changed after the source revision $source_rev: the authorization authorized other content"
           fi
           # guard-end
           name=$(jq -r .name "$PACKAGE/package.json")
           if [ "$MODE" = stage ]; then
             version=$(jq -r .version "$PACKAGE/package.json")
+            core="${version%%-*}"; pre=""; case "$version" in *-*) pre="${version#*-}" ;; esac
+            release_folder="$PACKAGE/02-releases/${core//./\/}${pre:+/$pre}"
+            [ "$AUTHORIZATION" = "$release_folder/authorization.json" ] || fail "the authorization $AUTHORIZATION is not at the place of version $version: $release_folder/authorization.json"
             dist_tag=$(jq -r '.distTag // empty' "$AUTHORIZATION")
             prerelease_tag=$(jq -r .prereleaseDistTag engineering/.kaal/config/publishing.json)
-            # The dist-tag rule (provisionally Engineering's): a prerelease version is staged only under the prerelease dist-tag, so latest never points at an rc.
             case "$version" in *-*) [ "$dist_tag" = "$prerelease_tag" ] || fail "the prerelease version $version may only be staged under $prerelease_tag, not under ${dist_tag:-no dist-tag} (never latest)" ;; esac
             [ -n "$dist_tag" ] || fail "the authorization names no dist-tag"
             [ "$(jq -r '.registry // empty' "$AUTHORIZATION")" = "$(jq -r .registry engineering/.kaal/config/publishing.json)" ] || fail "the authorization names a registry that publishing.json does not"
+            [ "$(jq -r '.destination // empty' "$AUTHORIZATION")" = "$(jq -r '.registry // empty' "$AUTHORIZATION")" ] || fail "the authorization destination is not its registry: Ship compares the destination it is given"
           else
-            version="the version of the staged receipt"; dist_tag="that of the staged receipt"
+            version="the version of the staged receipt"; dist_tag="that of the staged receipt"; release_folder=""
           fi
           decision=$(jq -nc --arg mode "$MODE" --arg package "$PACKAGE" --arg name "$name" --arg version "$version" --arg tag "$dist_tag" --arg sha "$GITHUB_SHA" '
             {changed: true, mode: $mode, files: [$package], name: $name, version: $version, distTag: $tag, verified: $sha,
              rows: [{name: "prepare publishing", runs: true, reason: "guard, Pick, Pack and Ship verification"},
-                    {name: "stage publishing", runs: ($mode == "stage"), reason: (if $mode == "stage" then "stages the verified tarball on npmjs" else "mode confirm: nothing is staged") end)},
-                    {name: "confirm publishing", runs: ($mode == "confirm"), reason: (if $mode == "confirm" then "reads the registry against the original staged receipt" else "mode stage: confirmed by a later run") end)}]}')
+                    {name: "stage publishing", runs: ($mode == "stage"), reason: (if $mode == "stage" then "stages the verified tarball on npmjs" else "mode confirm: nothing is staged" end)},
+                    {name: "confirm publishing", runs: ($mode == "confirm"), reason: (if $mode == "confirm" then "reads the registry against the original staged receipt" else "mode stage: confirmed by a later run" end)}]}')
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "release_folder=$release_folder" >> "$GITHUB_OUTPUT"
           {
             echo "### publishing decision: $MODE $name@$version under $dist_tag"
             echo "Package \`$PACKAGE\`, run at revision \`$GITHUB_SHA\` on main, authorization \`$AUTHORIZATION\` (stage mode)."
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Pick, Pack and verify the artifact against the authorization (Ship), once
+      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
+        if: inputs.mode == 'stage'
+        run: npm ci --ignore-scripts --prefix packages/kaal-packages
+      - name: Preflight, before Pick and before anything can stage; a fact that is not PASS blocks
+        id: preflight
+        if: inputs.mode == 'stage'
+        env:
+          DECISION: ${{ steps.guard.outputs.decision }}
+          GUARD_PASSED: "1"
+        run: |
+          set -euo pipefail
+          # The registry observation is HOSTS' (viewPackage, reached through the installed PACKAGES dependencies): the workflow interprets it and obtains nothing itself. If HOSTS cannot read the registry, no file is written and the answer is UNKNOWN.
+          export REGISTRY_OBSERVATION="$RUNNER_TEMP/registry.json"; rm -f "$REGISTRY_OBSERVATION"
+          PKG_NAME=$(jq -r .name "$PACKAGE/package.json") ASKED_REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)" OBSERVATION_FILE="$REGISTRY_OBSERVATION" \
+            bash -c 'cd packages/kaal-packages && exec node --input-type=module -e "$0"' "
+              import { viewPackage } from '@kaihacksai/kaal-hosts';
+              import { writeFileSync } from 'node:fs';
+              const done = await viewPackage({ name: process.env.PKG_NAME, registry: process.env.ASKED_REGISTRY });
+              if (done.outcome === 'PASS') writeFileSync(process.env.OBSERVATION_FILE, JSON.stringify({ exists: done.detail.exists, versions: (done.detail.versions ?? []).map((v) => v.version), distTags: done.detail.distTags ?? {}, registry: process.env.ASKED_REGISTRY, stagedVersions: null }));
+              else console.error('registry observation: ' + done.outcome + ' ' + done.diagnostics.map((d) => d.message).join('; '));
+            " 2>&1 || true
+          # preflight-begin
+          # Each public fact has its own outcome. FAIL and UNKNOWN block staging before Pick; the trusted publisher is never PASS here, because npmjs offers no read of it.
+          [ "${MODE:-stage}" = stage ] || exit 0
+          cfg=engineering/.kaal/config/publishing.json
+          auth_ok=0; [ -f "${AUTHORIZATION:-}" ] && jq -e . "$AUTHORIZATION" > /dev/null 2>&1 && auth_ok=1
+          obs_ok=0; [ -f "${REGISTRY_OBSERVATION:-}" ] && jq -e . "$REGISTRY_OBSERVATION" > /dev/null 2>&1 && obs_ok=1
+          fact() { jq -nc --arg o "$1" --arg r "$2" '{outcome: $o, reason: $r}'; }
+          if [ "$auth_ok" -eq 0 ]; then
+            unk=$(fact UNKNOWN "the authorization cannot be read")
+            facts=$(jq -nc --argjson u "$unk" '{packageExists: $u, versionNotPublished: $u, registryAndDistTag: $u, workflowOperational: $u}')
+          else
+            version=$(jq -r '.version // empty' "$AUTHORIZATION"); tag=$(jq -r '.distTag // empty' "$AUTHORIZATION"); a_reg=$(jq -r '.registry // empty' "$AUTHORIZATION")
+            if [ "$obs_ok" -eq 0 ]; then
+              unk=$(fact UNKNOWN "the registry observation is missing or unreadable: nothing established whether the package exists or what it publishes")
+              exists=$unk; published=$unk; match=$unk
+            else
+              if [ "$(jq -r '.exists' "$REGISTRY_OBSERVATION")" = true ]; then exists=$(fact PASS "the package exists on the registry")
+              elif [ "$(jq -r '.exists' "$REGISTRY_OBSERVATION")" = false ]; then exists=$(fact FAIL "the package does not exist on the registry: a first publication of a new package is manual and is not this workflow")
+              else exists=$(fact UNKNOWN "the observation does not say whether the package exists"); fi
+              if ! jq -e '.versions | type == "array"' "$REGISTRY_OBSERVATION" > /dev/null 2>&1; then published=$(fact UNKNOWN "the observation lists no published versions")
+              elif jq -e --arg v "$version" '.versions | index($v) != null' "$REGISTRY_OBSERVATION" > /dev/null; then published=$(fact FAIL "$version is already published")
+              else published=$(fact PASS "$version is not among the published versions (staged versions are not observable and are not asked)"); fi
+              o_reg=$(jq -r '.registry // empty' "$REGISTRY_OBSERVATION"); c_reg=$(jq -r .registry "$cfg"); pre=$(jq -r .prereleaseDistTag "$cfg")
+              if [ "$o_reg" != "$a_reg" ] || [ "$a_reg" != "$c_reg" ]; then match=$(fact FAIL "the registry of the observation ($o_reg), of the authorization ($a_reg) and of publishing.json ($c_reg) are not one")
+              else match=$(fact PASS "the registry agrees"); fi
+              case "$version" in *-*) [ "$tag" = "$pre" ] || match=$(fact FAIL "the prerelease $version may only be staged under $pre, not under ${tag:-no dist-tag}") ;; esac
+            fi
+            if [ -z "${GITHUB_ACTOR:-}" ]; then op=$(fact UNKNOWN "no dispatch actor is recorded")
+            elif [ "${GUARD_PASSED:-}" != 1 ]; then op=$(fact UNKNOWN "the dispatch guard has not been shown to pass in this run")
+            else op=$(fact PASS "the guard passed in this run, dispatched by $GITHUB_ACTOR"); fi
+            facts=$(jq -nc --argjson e "$exists" --argjson p "$published" --argjson m "$match" --argjson o "$op" '{packageExists: $e, versionNotPublished: $p, registryAndDistTag: $m, workflowOperational: $o}')
+          fi
+          declared=null; [ "$auth_ok" -eq 1 ] && declared=$(jq -c '.trustedPublisher // null' "$AUTHORIZATION")
+          # The Owner's declaration is authorization, never verification: it is recorded beside the fact, and neither is an observation.
+          facts=$(echo "$facts" | jq -c --argjson d "$declared" '. + {trustedPublisher: {outcome: "AT_STAGE", reason: "trustedPublisher: established by npmjs at stage; npmjs offers no read of it", declared: $d}}')
+          echo "$facts" > facts.json
+          blocked=$(echo "$facts" | jq -r '[.packageExists, .versionNotPublished, .registryAndDistTag, .workflowOperational] | map(select(.outcome != "PASS")) | length')
+          echo "preflight=$facts" >> "${GITHUB_OUTPUT:-/dev/null}"
+          if [ -n "${DECISION:-}" ]; then echo "decision=$(echo "$DECISION" | jq -c --argjson f "$facts" '. + {preflight: $f}')" >> "${GITHUB_OUTPUT:-/dev/null}"; fi
+          {
+            echo "### preflight: $([ "$blocked" -eq 0 ] && echo clear || echo BLOCKED)"
+            echo "$facts" | jq -r 'to_entries[] | "- " + .key + ": " + .value.outcome + " - " + .value.reason'
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          [ "$blocked" -eq 0 ] || { echo "BLOCKED: a gating fact is not PASS, so nothing is staged" >&2; exit 1; }
+          # preflight-end
+      - name: Pick and Pack once, and check the protection evidence; Ship verifies and stages in the stage job
         id: pack
         if: inputs.mode == 'stage'
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts --prefix packages/kaal-packages
           bash engineering/.kaal/wiring/workflows/packages-tool.sh pick "$PACKAGE" > "$RUNNER_TEMP/pick.json"
           bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           INTEGRITY="$(node -p "require(process.argv[1]).tarballIntegrity" "$RUNNER_TEMP/pack.json")"
           DIST_TAG="$(jq -r .distTag "$AUTHORIZATION")"
-          # Ship verifies the Pack receipt against the authorization (name, version, integrity, destination, dist-tag) and the protection evidence of the consumer's policy. Its local delivery lands in a disposable folder and is never the registry.
-          mkdir -p ship-area
-          jq -nc '{destination: "ship-area", mechanism: "local", release: "staged", protections: ["release-tag-immutability"]}' > "$RUNNER_TEMP/policy.json"
+          REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)"
+          # Fail fast, before the job that can write an identity token: the authorization must name the artifact Pack made.
+          [ "$(jq -r .integrity "$AUTHORIZATION")" = "$INTEGRITY" ] || { echo "FAIL: the authorization names another artifact than the one Pack made" >&2; exit 1; }
           # The protection evidence is read from the live tag ruleset that covers the release tags, and must establish coverage and immutability, not only an active ruleset.
           export RELEASE_TAG_PATTERN="$(jq -r .github.releaseTagPattern engineering/.kaal/config/publishing.json)"
           export RULESET_FILE="$RUNNER_TEMP/ruleset.json"; rm -f "$RULESET_FILE"
@@ -121,31 +199,28 @@ jobs:
             and ((.conditions.ref_name.include // []) | index($p) != null)
             and ([.rules[].type] as $t | (["update", "deletion", "non_fast_forward"] | all(. as $r | $t | index($r) != null)))' "$RULESET_FILE" > /dev/null || { echo "FAIL: the tag ruleset does not establish coverage and immutability of the release tags" >&2; exit 1; }
           # protection-end
-          jq -nc '{destination: "ship-area", protection: "release-tag-immutability", verified: true}' > "$RUNNER_TEMP/protection.json"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh ship "$RUNNER_TEMP/pack.json" --destination ship-area --dist-tag "$DIST_TAG" --authorization "$AUTHORIZATION" --policy "$RUNNER_TEMP/policy.json" --protection "$RUNNER_TEMP/protection.json" > "$RUNNER_TEMP/ship.json"
           NAME=$(jq -r .name "$PACKAGE/package.json"); VERSION=$(jq -r .version "$PACKAGE/package.json")
-          # The kept receipt: the original Pack receipt, the authorization and the Ship result, and the tarball itself. Confirm reads these, never a rebuilt receipt.
-          mkdir -p kaal-publishing-receipt
-          cp "$TARBALL" kaal-publishing-receipt/package.tgz
-          cp "$RUNNER_TEMP/pack.json" kaal-publishing-receipt/pack.json
-          cp "$RUNNER_TEMP/ship.json" kaal-publishing-receipt/ship.json
-          cp "$AUTHORIZATION" kaal-publishing-receipt/authorization.json
-          # Every field the authorization authorized and Ship verified is kept, with the staging run, so that Confirm binds to them and not to anything rebuilt.
-          jq -c --arg run "$GITHUB_RUN_ID" '{name, version, integrity, distTag, destination, registry, revision, stageRun: $run}' "$AUTHORIZATION" > kaal-publishing-receipt/receipt.json
+          # What Ship (PACKAGES) needs in the stage job: the Pack receipt, the tarball it names, the consumer policy, the protection evidence and the authorization.
+          mkdir -p kaal-publishing-handoff
+          cp "$TARBALL" kaal-publishing-handoff/package.tgz
+          cp "$RUNNER_TEMP/pack.json" kaal-publishing-handoff/pack.json
+          cp "$AUTHORIZATION" kaal-publishing-handoff/authorization.json
+          jq -nc --arg r "$REGISTRY" '{destination: $r, mechanism: "npmjs", release: "staged", protections: ["release-tag-immutability"]}' > kaal-publishing-handoff/policy.json
+          jq -nc --arg r "$REGISTRY" '{destination: $r, protection: "release-tag-immutability", verified: true}' > kaal-publishing-handoff/protection.json
           result=$(jq -nc --arg digest "$INTEGRITY" --arg name "$NAME" --arg version "$VERSION" --arg tag "$DIST_TAG" --arg sha "$GITHUB_SHA" \
             '{row: "prepare publishing", outcome: "PASS", counts: {packed: 1}, failed: [], os: "Linux", artifact: $digest, package: $name, version: $version, distTag: $tag, verified: $sha}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### prepare publishing: PASS"
-            echo "Packed and Ship-verified $NAME $VERSION under \`$DIST_TAG\`. Integrity: \`$INTEGRITY\`. Receipt artifact: kaal-publishing-receipt."
+            echo "Picked and packed $NAME $VERSION for \`$DIST_TAG\`. Integrity: \`$INTEGRITY\`. Ship verifies the authorization and stages in the next row. Release folder: \`${{ steps.guard.outputs.release_folder }}\`."
           } >> "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.mode == 'stage'
         with:
-          name: kaal-publishing-receipt
-          path: kaal-publishing-receipt
+          name: kaal-publishing-handoff
+          path: kaal-publishing-handoff
           if-no-files-found: error
 
   stage-publishing:
@@ -158,34 +233,64 @@ jobs:
       id-token: write
     outputs:
       result: ${{ steps.stage.outputs.result }}
+    env:
+      AUTHORIZATION: ${{ inputs.authorization }}
+      RELEASE_FOLDER: ${{ needs.prepare-publishing.outputs.release_folder }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: kaal-publishing-receipt
-          path: kaal-publishing-receipt
-      - name: Stage the verified tarball, with provenance, for the Owner to approve on npmjs
+          name: kaal-publishing-handoff
+          path: kaal-publishing-handoff
+      - name: Ship verifies and stages the packed tarball on npmjs; the Owner approves it there
         id: stage
         run: |
-          set -euo pipefail
-          # Staged publishing needs a recent npm; an older one is UNKNOWN, never a fallback to another command.
-          major=$(npm --version | cut -d. -f1); minor=$(npm --version | cut -d. -f2)
-          if [ "$major" -lt 11 ] || { [ "$major" -eq 11 ] && [ "$minor" -lt 15 ]; }; then echo "UNKNOWN: npm $(npm --version) cannot stage" >&2; exit 1; fi
-          TARBALL="$PWD/kaal-publishing-receipt/package.tgz"
-          DIST_TAG=$(jq -r .distTag kaal-publishing-receipt/receipt.json)
-          # The tarball is exactly the one Pack made and Ship verified: its integrity is checked once more before the registry is called.
-          [ "sha512-$(openssl dgst -sha512 -binary "$TARBALL" | base64 -w0)" = "$(jq -r .integrity kaal-publishing-receipt/receipt.json)" ] || { echo "FAIL: the tarball differs from the receipt" >&2; exit 1; }
-          # STOPGAP: HOSTS npmjs abstraction, PACKAGES Ship/Confirm
-          npm stage publish "$TARBALL" --provenance --tag "$DIST_TAG"
-          result=$(jq -nc --slurpfile r kaal-publishing-receipt/receipt.json '{row: "stage publishing", outcome: "PASS", counts: {staged: 1}, failed: [], os: "Linux", artifact: $r[0].integrity, package: $r[0].name, version: $r[0].version, distTag: $r[0].distTag}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
+          set -uo pipefail
+          npm ci --ignore-scripts --prefix packages/kaal-packages
+          export REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)"
+          export HANDOFF=kaal-publishing-handoff RELEASE_OUT=kaal-publishing-release
+          export DIST_TAG=$(jq -r .distTag "$HANDOFF/authorization.json")
+          # The Pack receipt names the tarball by a path of the prepare job: this copy points at the downloaded file. Ship still verifies the bytes against tarballIntegrity.
+          export PACK_JSON="$RUNNER_TEMP/pack.json"
+          jq --arg t "$PWD/$HANDOFF/package.tgz" '.tarball = $t' "$HANDOFF/pack.json" > "$PACK_JSON"
+          mkdir -p "$RELEASE_OUT"
+          # Provenance is asked for through the environment, which HOSTS passes on to npm.
+          export NPM_CONFIG_PROVENANCE=true
+          # stage-begin
+          # Ship (PACKAGES) verifies the authorization, the policy and the protection evidence, then stages through HOSTS, and writes the Ship receipt as soon as npm has answered. Whether npmjs accepts or refuses, npm's raw output is kept; a refusal is FAIL, and no other way to publish is tried.
+          status=0
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh ship "$PACK_JSON" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization kaal-publishing-handoff/authorization.json --policy kaal-publishing-handoff/policy.json --protection kaal-publishing-handoff/protection.json --receipt kaal-publishing-release/receipt.json > "$RUNNER_TEMP/ship.json" || status=$?
+          outcome=$(jq -r '.outcome // "ERROR"' "$RUNNER_TEMP/ship.json" 2>/dev/null || echo ERROR)
+          # The facts only this workflow knows are its own metadata, beside the receipt and never inside it. A staging that wrote no receipt has no stage.json and never counts as a pass.
+          if [ -f "$RELEASE_OUT/receipt.json" ]; then
+            jq -nc --arg run "${GITHUB_RUN_ID:-}" --arg rev "${GITHUB_SHA:-}" --slurpfile r "$RELEASE_OUT/receipt.json" '{stageRun: $run, dispatchedRevision: $rev, npmOutput: (($r[0].npm.stdout // "") + ($r[0].npm.stderr // ""))}' > "$RELEASE_OUT/stage.json"
+            cp "$HANDOFF/authorization.json" "$RELEASE_OUT/authorization.json"
+          fi
+          NAME=$(jq -r .name "$HANDOFF/pack.json"); VERSION=$(jq -r .version "$HANDOFF/pack.json")
+          INTEGRITY=$(jq -r .tarballIntegrity "$HANDOFF/pack.json")
+          reason=$(jq -r '(.detail.report // .detail.refused // .detail.message // "")' "$RUNNER_TEMP/ship.json" 2>/dev/null || true)
+          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --arg name "$NAME" --arg version "$VERSION" --arg tag "$DIST_TAG" --arg digest "$INTEGRITY" '{row: "stage publishing", outcome: $outcome, counts: {staged: (if $outcome == "PASS" then 1 else 0 end)}, failed: (if $outcome == "PASS" then [] else [$reason] end), os: "Linux", artifact: $digest, package: $name, version: $version, distTag: $tag}')
+          echo "result=$result" >> "${GITHUB_OUTPUT:-/dev/null}"
           {
-            echo "### stage publishing: PASS"
-            echo "Staged $(jq -r '.name + " " + .version' kaal-publishing-receipt/receipt.json) under \`$DIST_TAG\`. It is not on the registry until the Owner approves it on npmjs. Then dispatch this workflow with mode confirm and stage_run $GITHUB_RUN_ID."
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "### stage publishing: $outcome"
+            echo "$reason"
+            echo "Release folder for the evidence pull request: \`${RELEASE_FOLDER:-}\` (artifact kaal-publishing-release: receipt.json and stage.json, never conditional on Confirm). The staged version is not on the registry until the Owner approves it on npmjs. Then dispatch this workflow with mode confirm and stage_run ${GITHUB_RUN_ID:-}."
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          [ "$status" -eq 0 ] && [ "$outcome" = PASS ]
+          # stage-end
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: kaal-publishing-release
+          path: kaal-publishing-release
+          if-no-files-found: ignore
 
   confirm-publishing:
     name: confirm publishing
@@ -215,38 +320,92 @@ jobs:
           [ "$run" = ".github/workflows/kaal-publishing.yml main success" ] || { echo "FAIL: run $STAGE_RUN is not a successful KAAL publishing run on main ($run)" >&2; exit 1; }
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: kaal-publishing-receipt
+          name: kaal-publishing-release
           path: staged
           run-id: ${{ inputs.stage_run }}
           github-token: ${{ github.token }}
-      - name: Confirm the registry against the original staged receipt and authorization
+      - name: Confirm the registry against the Ship receipt, the authorization and the staging run
         id: confirm
         run: |
-          set -euo pipefail
+          set -uo pipefail
           export STAGED=staged
           export REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)"
+          export PLACEHOLDER_VERSION="$(jq -r '.firstPublication.placeholderVersion // empty' engineering/.kaal/config/publishing.json)"
+          export EXPECTED_REPOSITORY="$(jq -r .github.repository engineering/.kaal/config/publishing.json)"
+          export NAME=$(jq -r .name staged/receipt.json) VERSION=$(jq -r .version staged/receipt.json) INTEGRITY=$(jq -r .tarballIntegrity staged/receipt.json) DIST_TAG=$(jq -r .distTag staged/receipt.json)
+          # registry-judge-begin
+          # Confirm is PACKAGES' (CHG30 amendment 4): the original Ship receipt and authorization go to `confirm` through the one place that reaches the tool. PACKAGES observes the registry, rehashes the published tarball and compares the receipt, the authorization and the identities.
+          # This block adds only what is the workflow's own: the staging-run binding, the registry and dist-tag agreement, the provenance and the first-publication policy. It keeps PACKAGES' result whole and never turns its UNKNOWN or FAIL into PASS.
+          digest() { if [ -f "$1" ]; then echo "sha512-$(openssl dgst -sha512 -binary "$1" | base64 -w0)"; else echo ""; fi; }
+          rank() { case "$1" in ERROR) echo 3 ;; FAIL) echo 2 ;; UNKNOWN) echo 1 ;; *) echo 0 ;; esac; }
+          finish() {
+            local outcome="$1" reason="$2"
+            jq -n --arg outcome "$outcome" --arg reason "$reason" --arg name "${NAME:-}" --arg version "${VERSION:-}" --arg tag "${DIST_TAG:-}" \
+              --arg receipt "$(digest "$STAGED/receipt.json")" --arg authorization "$(digest "$STAGED/authorization.json")" --arg stage "$(digest "$STAGED/stage.json")" \
+              --argjson packages "${PACKAGES_RESULT:-null}" --argjson unobserved "${UNOBSERVED:-[]}" --argjson findings "${FINDINGS:-[]}" --argjson identities "${IDENTITIES:-null}" \
+              '{schema: "kaal-publishing/confirm@2", outcome: $outcome, reason: $reason, name: $name, version: $version, distTag: $tag, trace: {receipt: $receipt, authorization: $authorization, stage: $stage}, packages: $packages, findings: $findings, unobserved: $unobserved, identities: $identities}' > confirm.json
+            result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --arg name "${NAME:-}" --arg version "${VERSION:-}" --arg digest "${INTEGRITY:-}" '{row: "confirm publishing", outcome: $outcome, counts: {confirmed: (if $outcome == "PASS" then 1 else 0 end)}, failed: (if $outcome == "PASS" then [] else [$reason] end), os: "Linux", artifact: $digest, package: $name, version: $version}')
+            echo "result=$result" >> "${GITHUB_OUTPUT:-/dev/null}"
+            { echo "### confirm publishing: $outcome"; echo "$reason"; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            [ "$outcome" = PASS ] && exit 0
+            echo "$outcome: $reason" >&2; exit 1
+          }
           # confirm-check-begin
-          fail() { echo "FAIL: $1" >&2; exit 1; }
-          [ -f "$STAGED/receipt.json" ] && [ -f "$STAGED/authorization.json" ] || fail "the staged receipt and authorization are missing: nothing is rebuilt in their place"
-          [ "$(jq -r .stageRun "$STAGED/receipt.json")" = "${STAGE_RUN:-none}" ] || fail "the receipt is not that of the staging run ${STAGE_RUN:-none}"
-          for field in name version integrity distTag destination registry revision; do
-            [ "$(jq -r ".$field" "$STAGED/receipt.json")" = "$(jq -r ".$field" "$STAGED/authorization.json")" ] || fail "the receipt and the authorization disagree on $field"
-          done
+          fail() { echo "FAIL: $1" >&2; if declare -F finish > /dev/null; then finish FAIL "$1"; fi; exit 1; }
+          [ -f "$STAGED/receipt.json" ] && [ -f "$STAGED/authorization.json" ] && [ -f "$STAGED/stage.json" ] || fail "the staged receipt, authorization and stage.json are missing: nothing is rebuilt in their place"
+          [ "$(jq -r .stageRun "$STAGED/stage.json")" = "${STAGE_RUN:-none}" ] || fail "the receipt is not that of the staging run ${STAGE_RUN:-none}"
           [ "$(jq -r .registry "$STAGED/receipt.json")" = "${REGISTRY:-none}" ] || fail "the registry of the receipt is not the one publishing.json names"
+          [ "$(jq -r .distTag "$STAGED/receipt.json")" = "$(jq -r .distTag "$STAGED/authorization.json")" ] || fail "the receipt and the authorization name another dist-tag"
           # confirm-check-end
-          NAME=$(jq -r .name staged/receipt.json); VERSION=$(jq -r .version staged/receipt.json)
-          INTEGRITY=$(jq -r .integrity staged/receipt.json); DIST_TAG=$(jq -r .distTag staged/receipt.json)
-          # STOPGAP: HOSTS npmjs abstraction, PACKAGES Ship/Confirm
-          rc=0; seen=$(npm view "$NAME@$VERSION" dist.integrity dist-tags --json --registry "$REGISTRY" 2>"$RUNNER_TEMP/view.err") || rc=$?
-          [ "$rc" -eq 0 ] || seen='{}'
-          reg_integrity=$(echo "$seen" | jq -r '.["dist.integrity"] // empty')
-          reg_tag=$(echo "$seen" | jq -r --arg t "$DIST_TAG" '(.["dist-tags"] // {})[$t] // empty')
-          if [ "$rc" -ne 0 ] && ! grep -q E404 "$RUNNER_TEMP/view.err"; then outcome=ERROR; reason="the registry could not be read: $(head -n 1 "$RUNNER_TEMP/view.err")"
-          elif [ -z "$reg_integrity" ]; then outcome=UNKNOWN; reason="$NAME@$VERSION is not on the registry yet: the Owner has not approved it"
-          elif [ "$reg_integrity" != "$INTEGRITY" ]; then outcome=FAIL; reason="the registry integrity $reg_integrity differs from the staged receipt $INTEGRITY"
-          elif [ "$reg_tag" != "$VERSION" ]; then outcome=FAIL; reason="the dist-tag $DIST_TAG points at ${reg_tag:-nothing}, not $VERSION"
-          else outcome=PASS; reason="version, dist-tag and integrity agree with the staged receipt"; fi
-          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --arg name "$NAME" --arg version "$VERSION" --arg digest "$INTEGRITY" '{row: "confirm publishing", outcome: $outcome, counts: {confirmed: (if $outcome == "PASS" then 1 else 0 end)}, failed: (if $outcome == "PASS" then [] else [$reason] end), os: "Linux", artifact: $digest, package: $name, version: $version}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          { echo "### confirm publishing: $outcome"; echo "$reason"; } >> "$GITHUB_STEP_SUMMARY"
-          [ "$outcome" = PASS ]
+          FIRST=$(jq -r '.firstPublication // false' "$STAGED/authorization.json")
+          # PACKAGES' Confirm, on the original receipt and authorization, unchanged.
+          packages_sh="${PACKAGES_TOOL_SH:-engineering/.kaal/wiring/workflows/packages-tool.sh}"
+          tmp="${RUNNER_TEMP:-/tmp}"
+          prc=0; bash "$packages_sh" confirm "$STAGED/receipt.json" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization "$STAGED/authorization.json" > "$tmp/packages-confirm.json" 2> "$tmp/packages-confirm.err" || prc=$?
+          PACKAGES_RESULT=$(jq -c . "$tmp/packages-confirm.json" 2>/dev/null || echo null)
+          pk_outcome=$(echo "$PACKAGES_RESULT" | jq -r '.outcome // empty' 2>/dev/null || true)
+          pk_report=$(echo "$PACKAGES_RESULT" | jq -r '(.detail.report // .detail.refused // ((.diagnostics // [])[0].message) // "")' 2>/dev/null || true)
+          case "$prc:$pk_outcome" in 0:PASS|1:FAIL|2:UNKNOWN) ;; *) pk_report="PACKAGES Confirm answered exit $prc with ${pk_outcome:-no readable result}: $(head -n 1 "$tmp/packages-confirm.err" 2>/dev/null)"; pk_outcome=ERROR ;; esac
+          export PACKAGES_RESULT
+          # The workflow's own reads (STOPGAP: HOSTS npmjs abstraction, PACKAGES Ship/Confirm): the dist-tags with the provenance the registry states, and the version list. Both only when PACKAGES found the release on the registry.
+          findings='[]'; unobserved='[]'; ids=null; eng=PASS
+          add() { findings=$(echo "$findings" | jq -c --arg m "$2" '. + [$m]'); [ "$(rank "$1")" -le "$(rank "$eng")" ] || eng="$1"; }
+          if [ "$pk_outcome" = PASS ] || [ "$pk_outcome" = FAIL ]; then
+            # STOPGAP: HOSTS npmjs abstraction, PACKAGES Ship/Confirm
+            rc=0; seen=$(npm view "$NAME@$VERSION" dist-tags --json --registry "$REGISTRY" 2>"$tmp/view.err") || rc=$?
+            if [ "$rc" -ne 0 ]; then seen='{}'; if ! grep -q E404 "$tmp/view.err"; then add ERROR "the registry could not be read: $(head -n 1 "$tmp/view.err")"; fi; fi
+            # STOPGAP: HOSTS npmjs abstraction, PACKAGES Ship/Confirm
+            vrc=0; listed=$(npm view "$NAME" versions --json --registry "$REGISTRY" 2>"$tmp/versions.err") || vrc=$?
+            if [ "$vrc" -ne 0 ]; then listed='[]'; if ! grep -q E404 "$tmp/versions.err"; then add ERROR "the versions could not be read: $(head -n 1 "$tmp/versions.err")"; fi; fi
+            versions=$(echo "$listed" | jq -c 'if type == "array" then . else [.] end')
+            latest=$(echo "$seen" | jq -r '(.["dist-tags"] // {}).latest // empty')
+            if [ "$FIRST" = true ]; then
+              # The bounded release policy of publishing.json: declared in the authorization, agreed by the receipt (PACKAGES compares them), nothing on the registry beyond the placeholder and the release, latest and the named dist-tag on the release.
+              echo "$versions" | jq -e --arg p "${PLACEHOLDER_VERSION:-none}" --arg v "$VERSION" 'all(.[]; . == $p or . == $v)' > /dev/null || add FAIL "a first publication was declared, but the registry holds versions beyond the placeholder ${PLACEHOLDER_VERSION:-none} and $VERSION: the claim was false"
+              [ "$latest" = "$VERSION" ] || add FAIL "a first publication was declared, but latest points at ${latest:-nothing}, not $VERSION"
+            else
+              case "$latest" in *-*) add FAIL "latest points at the prerelease $latest and no first publication was declared" ;; esac
+            fi
+            # The repository, the workflow and the commit are public only through a provenance attestation: without one they are unobserved (UNKNOWN), never PASS.
+            pv=$(echo "$seen" | jq -c '(.identities.provenance // null)')
+            if [ "$pv" = null ]; then unobserved='["provenance"]'; add UNKNOWN "the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared"
+            else
+              [ "$(echo "$pv" | jq -r .repository)" = "${EXPECTED_REPOSITORY:-${GITHUB_REPOSITORY:-Kai-Hacks-AI/KAAL}}" ] || add FAIL "the provenance names another repository"
+              [ "$(echo "$pv" | jq -r .workflow)" = kaal-publishing.yml ] || add FAIL "the provenance names another workflow"
+              [ "$(echo "$pv" | jq -r .commit)" = "$(jq -r .dispatchedRevision "$STAGED/stage.json")" ] || add FAIL "the provenance names another commit than the staging run"
+            fi
+            ids=$(jq -nc --argjson pv "$pv" '{provenance: $pv}')
+          fi
+          export FINDINGS="$findings" UNOBSERVED="$unobserved" IDENTITIES="$ids"
+          # The overall outcome is the worst of PACKAGES' and the workflow's own; PACKAGES' UNKNOWN or FAIL stays.
+          final="$pk_outcome"; [ "$(rank "$eng")" -le "$(rank "$final")" ] || final="$eng"
+          reason="PACKAGES Confirm: $pk_outcome${pk_report:+ ($(echo "$pk_report" | head -n 1))}"
+          [ "$findings" = '[]' ] || reason="$reason; workflow: $(echo "$findings" | jq -r 'join("; ")')"
+          finish "$final" "$reason"
+          # registry-judge-end
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: kaal-publishing-confirm
+          path: confirm.json
+          if-no-files-found: ignore
