@@ -2,7 +2,7 @@
 
 ## Intent
 
-Kai (2026-12-10): "a failing CI is a pointer to use the agent WITH the correct skill to run it", valid for all KAAL capabilities and the workflows. A red check should not need a human to explain it: it names the capability, and the capability's Skill tells an agent how to reproduce the failure locally and fix it. GUIDES owns the Skill standard, so this Change adds the principle to the standard and to GUIDES' own Skill. Engineering adds the workflow side separately: the failure line of a row names the Skill.
+Kai (2026-12-10): "a failing CI is a pointer to use the agent WITH the correct skill to run it", valid for all KAAL capabilities and the workflows. A red check should not need a human to explain it: it names the capability, and the capability's Skill tells an agent how to reproduce the failure locally and fix it. GUIDES owns the Skill standard, so this Change adds the principle to the standard and to GUIDES' own Skill. Per the Workflow Standard the Skill a row points to need not belong to the row's owner (RELEASES Pick may point to the PACKAGES Skill), so REQ12 speaks of the Skill a failing row points to. Engineering adds the workflow side separately: the failure line of a row names the Skill.
 
 ## What GUIDES decides and what it does not
 
@@ -27,7 +27,7 @@ GUIDES decides what a Skill must teach about its own failures (REQ12). It does n
 
 ## Case
 
-TC52 (GAP1) builds the Skill and reads it as an agent does: `SKILL.md` links `references/failing-ci.md`, that file exists in the built Skill and names the four things (the row's command, setup first, the SHARES outcomes including UNKNOWN and ERROR, the fix loop that edits the source and never the check or its evidence). It checks the presence of the teaching, not its wording quality; quality is judged by evals. RED today: the reference does not exist.
+TC52 (GAP1) builds the Skill and reads it as an agent does: `SKILL.md` links `references/failing-ci.md`, that file exists in the built Skill and names the four things (the row's command, setup first, the SHARES outcomes including UNKNOWN and ERROR, the fix loop that edits the source and never the check or its evidence). It checks only the structural presence of the teaching. That is not functional evidence: the teaching is claimed effective only after an agent rehearsal (an agent given the failure line and the Skill reproduces and fixes a seeded failure). The rehearsal is a separate step that needs the Owner's go and is not run here; until then the Change states presence, not effect. RED today: the reference does not exist.
 
 ## Not decided here (parked)
 
