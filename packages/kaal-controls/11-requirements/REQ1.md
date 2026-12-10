@@ -7,7 +7,7 @@ kaal-controls ships its way of working as a Skill an agent can follow without an
 
 - **direct**: tell what must be so, before the work (a standard, a rule, an instruction);
 - **prevent**: stop what must not happen, at the point it would happen (a refused step);
-- **detect**: find what is not as it must be, after the fact, from observed evidence (a judgement of a report);
+- **detect**: find what is not as it must be, after the fact, from observed evidence (a deterministic validation of a report against explicit rules);
 - **correct**: put right what was found, and show it is put right.
 
-It says that CONTROLS judges what it is given and never runs, observes or fixes, that missing or incomplete evidence is UNKNOWN and never a pass, and that an established failure is not hidden by unrelated missing evidence. It says that a failing row names the verdict and points to this Skill, and that the pointer guides the investigation and never authorizes remediation. It names `detect` as the one command of this minimum and the other three types as later.
+It says that CONTROLS directs, prevents, detects and corrects, and is not a judge: where it validates, it does so deterministically against explicit rules, never by discretion. It acts on what it is given and never runs or observes; GREEN evidence needs a successful execution; missing or incomplete evidence is UNKNOWN and never a pass, and that an established failure is not hidden by unrelated missing evidence. It says that a failing row names the verdict and points to this Skill, and that the pointer guides the investigation and never authorizes remediation. It names `detect` as the one command of this minimum and the other three types as later.

@@ -29,8 +29,10 @@ function expect(r: ReturnType<typeof run>, outcome: string, exit: number, why: s
   assert.equal(r.result?.outcome, outcome, why);
 }
 
-test('TC3: detect required judges the supplied Observer report and never passes on missing evidence', () => {
+test('TC3: detect required validates the supplied Observer report and never passes on missing evidence', () => {
   expect(detect([A, B], report({ [A]: 'GREEN', [B]: 'GREEN' }, { [A]: 'succeeded', [B]: 'succeeded' })), 'PASS', 0, 'all required GREEN and complete');
+  expect(detect([A], report({ [A]: 'GREEN' }, { [A]: 'failed' })), 'UNKNOWN', 2, 'GREEN evidence without a successful execution is not GREEN');
+  expect(detect([A], report({ [A]: 'GREEN' }, { [A]: 'not-run' })), 'UNKNOWN', 2, 'GREEN evidence for a Case that did not run');
   const red = detect([A, B], report({ [A]: 'GREEN', [B]: 'RED' }, { [A]: 'succeeded', [B]: 'succeeded' }));
   expect(red, 'FAIL', 1, 'an established RED fails');
   assert.match(JSON.stringify(red.result?.detail), new RegExp(B), 'the failing Case is named');

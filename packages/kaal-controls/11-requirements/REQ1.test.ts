@@ -20,6 +20,9 @@ test('TC1: the Skill teaches the four control types, when each applies, and the 
   for (const type of ['direct', 'prevent', 'detect', 'correct']) {
     assert.match(text, new RegExp(`\\*\\*${type}\\*\\*`, 'i'), `the Skill teaches ${type}`);
   }
+  assert.doesNotMatch(text, /\bjudg/i, 'CONTROLS is not defined as a judge');
+  assert.match(text, /deterministic/i, 'validation is deterministic against explicit rules');
+  assert.match(text, /successful execution/i, 'GREEN evidence needs a successful execution');
   assert.match(text, /UNKNOWN/, 'missing evidence is UNKNOWN');
   assert.match(text, /never a pass|never PASS/i, 'UNKNOWN is never a pass');
   assert.match(text, /does not authorize remediation|never authorizes remediation/i, 'a pointer to the Skill never authorizes remediation');

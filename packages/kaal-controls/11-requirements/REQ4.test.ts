@@ -15,7 +15,7 @@ const src = join(import.meta.dirname, '..', '13-source');
 test('TC4: CONTROLS imports no other capability, no file or process module, and starts no command', () => {
   assert.ok(existsSync(src), 'the source exists');
   const files = (readdirSync(src, { recursive: true, encoding: 'utf8' }) as string[]).filter((f) => /\.(ts|js|mjs)$/.test(f) && !/\.test\./.test(f));
-  assert.ok(files.length > 0, 'there is source to judge');
+  assert.ok(files.length > 0, 'there is source to inspect');
   for (const f of files) {
     const text = readFileSync(join(src, f), 'utf8');
     assert.doesNotMatch(text.replace(/kaal-tests\/observer@1/g, ''), /kaal-(tests|guards|hosts|changes|plans|packages|releases|reviews|guides|boots)/, `${f} imports no other capability`);

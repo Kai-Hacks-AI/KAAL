@@ -6,8 +6,8 @@ targets: [491b379b-f6c0-4b53-871b-8de41c902259]
 
 # GAP4 - independence undeclared
 
-**Current (main):** No CONTROLS source exists whose dependencies can be judged.
+**Current (main):** No CONTROLS source exists whose dependencies can be inspected.
 
-**Target:** REQ4: CONTROLS judges supplied data and imports no other capability.
+**Target:** REQ4: CONTROLS acts on supplied data, imports no other capability and consumes the published SHARES.
 
 **Blocked by:** nothing
