@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
-import { fakeNpm, startRegistry, type State } from './double.ts';
+import { fakeNpm, startRegistry, type State } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
 // The contract belongs to SHARES; without the library this observation is UNKNOWN (skipped), never GREEN.
 let shares: any;

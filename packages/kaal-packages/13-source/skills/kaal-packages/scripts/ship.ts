@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fetchTarball, stagePublish, viewPackage, type Npm, type PackageView } from '@kaihacksai/kaal-hosts';
+import { fetchTarball, observeProvenance, stagePublish, viewPackage, type Npm, type ObservedAttestation, type PackageView, type ProvenanceVerifier } from '@kaihacksai/kaal-hosts';
+import { correspond, type Part } from './publisher.ts';
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest, type Manifest, type Outcome } from './content.ts';
 
@@ -72,11 +73,11 @@ async function run(fn: () => Promise<Outcome> | Outcome): Promise<number> {
 // The library entries return the outcome, and take the npm program as HOSTS' stagePublish does, so a Case can pass a double.
 // The command entries wrap them in the SHARES result and answer an exit code. A refusal is an outcome; anything that stops
 // the command from judging is thrown.
-type Extra = { npm?: Npm };
+type Extra = { npm?: Npm; verifier?: ProvenanceVerifier };
 export const ship = (receiptPath: string, args: string[], extra: Extra = {}): Promise<Outcome> => settled(() => deliver(receiptPath, args, extra));
-export const confirm = (receiptPath: string, args: string[]): Promise<Outcome> => settled(() => verify(receiptPath, args));
+export const confirm = (receiptPath: string, args: string[], extra: Extra = {}): Promise<Outcome> => settled(() => verify(receiptPath, args, extra));
 export const shipCommand = (receiptPath: string, args: string[]) => run(() => deliver(receiptPath, args, {}));
-export const confirmCommand = (receiptPath: string, args: string[]) => run(() => verify(receiptPath, args));
+export const confirmCommand = (receiptPath: string, args: string[]) => run(() => verify(receiptPath, args, {}));
 export { run, Refusal, readReceipt, readJson };
 
 async function settled(fn: () => Promise<Outcome>): Promise<Outcome> {
@@ -203,13 +204,13 @@ async function stage(receipt: Manifest, authorization: Manifest, input: { author
   return { outcome: done.outcome, detail: { report, name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, distTag, stageId: npm.stageId, ...(receiptPath !== undefined && npm.exitCode !== null && { receipt: receiptPath }), diagnostics: done.diagnostics } };
 }
 
-async function verify(receiptPath: string, args: string[]): Promise<Outcome> {
+async function verify(receiptPath: string, args: string[], extra: Extra): Promise<Outcome> {
   // The observation options select the verification of destination observations, even with no observation at all: the
   // result is then UNKNOWN for every expected destination and never the local verification of a destination directory.
   const given = options(args);
   if (given.registry !== undefined) {
     if (['destination', 'policy', 'channel', 'observation'].some(name => given[name] !== undefined)) throw new Error('Confirm verifies one of a registry (--registry), a local destination (--destination) or observations, not several');
-    return verifyRegistry(receiptPath, readReceipt(receiptPath), given);
+    return verifyRegistry(receiptPath, readReceipt(receiptPath), given, extra);
   }
   if (['observation', 'policy', 'channel'].some(name => given[name] !== undefined)) {
     if (['destination', 'dist-tag'].some(name => given[name] !== undefined)) throw new Error('Confirm verifies either a local destination (--destination, --dist-tag) or observations (--policy, --observation, --channel), not both');
@@ -285,7 +286,7 @@ async function verify(receiptPath: string, args: string[]): Promise<Outcome> {
 const IDENTITIES = ['npmUser', 'trustedPublisher', 'approver'] as const;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Options): Promise<Outcome> {
+async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Options, extra: Extra): Promise<Outcome> {
   const { registry, 'dist-tag': distTag, expect = 'published' } = given;
   if (!['published', 'staged'].includes(expect)) throw new Error('--expect is published or staged');
   if (!distTag) throw new Error('Confirm requires --dist-tag');
@@ -297,7 +298,8 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
   // A first publication made by hand has no Ship receipt and never will. The authorization's declaration is the Owner's, not
   // independent proof of a first publication nor retroactive proof of an earlier authorization: Confirm marks it and claims no staging.
   const manual = kind === 'pack' && authorization?.firstPublication === true;
-  const outcome = (result: string, report: string, extra: Manifest = {}): Outcome => ({ outcome: result, detail: { report: manual ? `${report}\nmanual publication: no Ship evidence; the declared firstPublication is the Owner's declaration, not independent proof, and no staging is claimed` : report, trace, receiptKind: kind, ...(manual && { manualPublication: true }), ...extra } });
+  let publisher: Part[] | undefined;
+  const outcome = (result: string, report: string, more: Manifest = {}): Outcome => ({ outcome: result, detail: { report: manual ? `${report}\nmanual publication: no Ship evidence; the declared firstPublication is the Owner's declaration, not independent proof, and no staging is claimed` : report, trace, receiptKind: kind, ...(manual && { manualPublication: true }), ...(publisher && { publisher }), ...more } });
   const found: string[] = [];
   const unknown: string[] = [];
   if (kind === 'ship' && receipt.shipIntegrity !== receipt.tarballIntegrity) found.push('integrity: the Ship receipt records another digest of the tarball than the packed one');
@@ -341,6 +343,24 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
       for (const identity of IDENTITIES) {
         const declared = authorization?.[identity];
         const shown = version[identity];
+        if (identity === 'trustedPublisher' && typeof declared === 'object' && declared !== null) {
+          // The declaration is descriptive; the registry states identifiers (CHG30, REQ29): each part is compared by correspondence.
+          const wanted = declared as Record<string, unknown>;
+          let provenance: { outcome: string; attestations: ObservedAttestation[] | null; reason: string } | undefined;
+          if (['repository', 'workflow', 'ref', 'provider'].some(key => wanted[key] !== undefined)) {
+            const observed = await observeProvenance({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, ...(extra.verifier !== undefined && { verifier: extra.verifier }) });
+            const detail = observed.detail as { provenance?: { attestations?: ObservedAttestation[] } | null } | undefined;
+            provenance = { outcome: observed.outcome, attestations: detail?.provenance?.attestations ?? null, reason: observed.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'the version states no provenance' };
+          }
+          publisher = correspond(wanted, { npmUser: typeof version.npmUser === 'string' ? version.npmUser : null, trustedPublisher: version.trustedPublisher ?? null, ...(provenance && { provenance }) });
+          for (const part of publisher) {
+            const line = `trustedPublisher.${part.part}: declared ${JSON.stringify(part.declared)}, observed ${JSON.stringify(part.observed)}: ${part.reason}`;
+            if (part.verdict === 'FAIL') found.push(line);
+            else if (part.verdict === 'UNKNOWN') unknown.push(line);
+          }
+          if (shown === null || shown === undefined) { if (!publisher.length) unknown.push(`${identity}: declared by the authorization and not shown by the registry`); }
+          continue;
+        }
         if (declared !== undefined && shown !== null && shown !== undefined) {
           if (!same(declared, shown)) found.push(`${identity}: the registry shows ${JSON.stringify(shown)}, the authorization declares ${JSON.stringify(declared)}`);
         } else if (declared !== undefined) unknown.push(`${identity}: declared by the authorization and not shown by the registry`);

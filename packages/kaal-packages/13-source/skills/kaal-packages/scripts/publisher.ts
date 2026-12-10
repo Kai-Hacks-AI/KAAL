@@ -1,0 +1,93 @@
+import type { ObservedAttestation, TrustedPublisher } from '@kaihacksai/kaal-hosts';
+
+// The correspondence between a descriptive declaration of the trusted publisher and what is observed (CHG30, REQ29). The authorization
+// stays descriptive; this table is the one place that says how a provider's description corresponds to observations, and a provider is
+// one entry. The evidence is HOSTS': who published the version (`npmUser`), the identifiers npmjs states, and the provenance
+// (`observeProvenance`). No free text is interpreted, and the declared provider never selects what counts as evidence for it: the
+// evidence is identified first, and the declaration is compared with what it establishes.
+type Provider = { npmUser: string; builder: (builder: string) => boolean; workflow: (path: string, declared: string) => boolean };
+const PROVIDERS: Record<string, Provider> = {
+  'github-actions': {
+    npmUser: 'GitHub Actions',
+    builder: builder => builder === 'https://github.com/actions/runner' || builder.startsWith('https://github.com/actions/runner/'),
+    workflow: (path, declared) => path === `.github/workflows/${declared}`,
+  },
+};
+
+export type Part = { part: string; declared: unknown; observed: unknown; verdict: 'AGREE' | 'FAIL' | 'UNKNOWN'; reason: string };
+export type Evidence = {
+  npmUser: string | null;
+  trustedPublisher: TrustedPublisher | null;
+  // What observeProvenance returned: absent when it was not asked, `attestations` null when the version states none.
+  provenance?: { outcome: string; attestations: ObservedAttestation[] | null; reason: string };
+};
+
+const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+
+function providerPart(declared: string, evidence: Evidence, builder: string | null): Part {
+  const present = [['npmUser', evidence.npmUser], ['builder', builder]].filter((item): item is [string, string] => item[1] !== null);
+  const shown = present.map(([source, value]) => `${source} ${value}`).join(', ');
+  const base = { part: 'provider', declared, observed: shown === '' ? null : shown };
+  if (present.length === 0) return { ...base, verdict: 'UNKNOWN', reason: 'no observation states who published it' };
+  const identify = (source: string, value: string) => Object.entries(PROVIDERS).filter(([, entry]) => (source === 'npmUser' ? entry.npmUser === value : entry.builder(value))).map(([name]) => name);
+  const entry = PROVIDERS[declared];
+  if (entry !== undefined) {
+    const off = present.filter(([source, value]) => !identify(source, value).includes(declared));
+    return off.length === 0
+      ? { ...base, verdict: 'AGREE', reason: 'every observation of the publisher corresponds to the declared provider' }
+      : { ...base, verdict: 'FAIL', reason: `${off.map(([source, value]) => `${source} ${value}`).join(', ')} does not correspond to the declared provider` };
+  }
+  const other = [...new Set(present.flatMap(([source, value]) => identify(source, value)))];
+  return other.length > 0
+    ? { ...base, verdict: 'FAIL', reason: `the observations establish ${other.join(', ')}, not the declared provider` }
+    : { ...base, verdict: 'UNKNOWN', reason: 'the declared provider is not one the correspondence knows, and no observation names a known one' };
+}
+
+export function correspond(declared: Record<string, unknown>, evidence: Evidence): Part[] {
+  const parts: Part[] = [];
+  for (const key of ['id', 'oidcConfigId'] as const) {
+    if (declared[key] === undefined) continue;
+    const observed = evidence.trustedPublisher?.[key] ?? null;
+    parts.push({ part: key, declared: declared[key], observed, verdict: observed === null ? 'UNKNOWN' : observed === declared[key] ? 'AGREE' : 'FAIL', reason: observed === null ? 'not shown by the registry' : observed === declared[key] ? 'equal' : 'differs' });
+  }
+  const provenance = evidence.provenance;
+  const attestations = provenance?.attestations ?? [];
+  const stated = attestations.filter(attestation => attestation.publisher !== null);
+  // The attestation that is bound to the published artifact is the one that speaks for it; one bound to another artifact is a contradiction.
+  const bound = stated.find(attestation => attestation.bound === true);
+  const chosen = bound ?? stated[0];
+  const builder = text(chosen?.publisher?.builder);
+  const needsProvenance = ['repository', 'workflow', 'ref'].some(key => declared[key] !== undefined);
+  if (typeof declared.provider === 'string') parts.push(providerPart(declared.provider, evidence, builder));
+  if (needsProvenance || (typeof declared.provider === 'string' && chosen !== undefined)) {
+    const none = provenance === undefined || provenance.attestations === null || chosen === undefined;
+    if (needsProvenance) {
+      if (none) parts.push({ part: 'provenance', declared: 'bound to the published artifact', observed: null, verdict: 'UNKNOWN', reason: provenance?.reason ?? 'the version states no provenance that names its publisher' });
+      else parts.push(chosen.bound === true
+        ? { part: 'provenance', declared: 'bound to the published artifact', observed: 'bound', verdict: 'AGREE', reason: 'a subject digest equals the digest of the artifact' }
+        : chosen.bound === false
+          ? { part: 'provenance', declared: 'bound to the published artifact', observed: 'another artifact', verdict: 'FAIL', reason: 'the provenance names another digest than the published artifact' }
+          : { part: 'provenance', declared: 'bound to the published artifact', observed: null, verdict: 'UNKNOWN', reason: 'the provenance names no digest to compare' });
+    }
+    if (!none) {
+      const authentic = attestations.every(attestation => attestation.authentic === true);
+      const rejected = provenance?.outcome === 'FAIL' || attestations.some(attestation => attestation.authentic === false);
+      parts.push({ part: 'authenticity', declared: 'established by a verifier the caller supplies', observed: authentic ? 'established' : rejected ? 'rejected' : null, verdict: authentic ? 'AGREE' : rejected ? 'FAIL' : 'UNKNOWN', reason: authentic ? 'the verifier verified every attestation' : rejected ? 'the verifier rejected the attestation' : 'no verifier established it (none was given, or it could not run)' });
+    }
+  }
+  const publisher = chosen?.publisher;
+  const table = typeof declared.provider === 'string' ? PROVIDERS[declared.provider] : undefined;
+  const compare = (key: 'repository' | 'workflow' | 'ref', observed: string | null, agrees: (observed: string) => boolean) => {
+    if (declared[key] === undefined) return;
+    if (observed === null) parts.push({ part: key, declared: declared[key], observed: null, verdict: 'UNKNOWN', reason: 'no observation states it' });
+    else parts.push({ part: key, declared: declared[key], observed, verdict: agrees(observed) ? 'AGREE' : 'FAIL', reason: agrees(observed) ? 'corresponds' : 'differs' });
+  };
+  compare('repository', text(publisher?.repository), observed => observed === declared.repository);
+  compare('ref', text(publisher?.ref), observed => observed === declared.ref);
+  if (declared.workflow !== undefined) {
+    const path = text(publisher?.path);
+    if (table === undefined && path !== null) parts.push({ part: 'workflow', declared: declared.workflow, observed: path, verdict: 'UNKNOWN', reason: 'the declared provider has no correspondence for a workflow' });
+    else compare('workflow', path, observed => table !== undefined && typeof declared.workflow === 'string' && table.workflow(observed, declared.workflow));
+  }
+  return parts;
+}

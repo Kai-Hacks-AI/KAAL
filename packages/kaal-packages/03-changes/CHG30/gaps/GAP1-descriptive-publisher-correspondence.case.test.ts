@@ -10,14 +10,15 @@ import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { confirm } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
-import { startRegistry } from '../../CHG28/gaps/double.ts';
+import { startRegistry } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
 const resultOf = (run: { stdout: string }) => JSON.parse(run.stdout.trim().split('\n').pop() ?? '');
 
 // The caller supplies the verifier (Owner, 12-10): HOSTS ships none and PACKAGES knows no Sigstore. A stand-in verifier tests the property:
 // the verdict is built from what the injected verifier returns, and with none the result is UNKNOWN. The CLI takes no verifier, so a run with
 // one goes through the library entry `confirm(receipt, args, { verifier })`.
-const verifiers = { verified: () => ({ verified: true }), refused: () => ({ verified: false }) };
+const statementOf = (bundle: any) => JSON.parse(Buffer.from(bundle.dsseEnvelope.payload, 'base64').toString('utf8'));
+const verifiers = { verified: (bundle: any) => ({ verified: true, statement: statementOf(bundle) }), refused: () => ({ verified: false }) };
 
 // The first publication made by hand has no Ship receipt, so it is the shortest way to put an authorization in front of Confirm.
 async function confirmWith(context: any, declared: Record<string, unknown>, shown: Record<string, unknown>, given?: any, verifier?: keyof typeof verifiers) {
@@ -30,8 +31,10 @@ async function confirmWith(context: any, declared: Record<string, unknown>, show
     versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, npmUser: { name: 'GitHub Actions' }, ...shown }],
   });
   context.after(() => registry.stop());
+  // The authorization declares the user the registry shows, so that the part under test is the publisher and not the user.
+  const npmUser = ('npmUser' in shown ? (shown.npmUser as { name?: string } | null)?.name : 'GitHub Actions');
   const authorization = join(work, 'authorization.json');
-  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', firstPublication: true, npmUser: 'GitHub Actions', trustedPublisher: declared }));
+  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', firstPublication: true, ...(npmUser && { npmUser }), trustedPublisher: declared }));
   const args = ['--registry', registry.url, '--dist-tag', 'next', '--authorization', authorization];
   if (verifier === undefined) return resultOf(command('confirm', receiptFile, ...args));
   return await confirm(receiptFile, args, { verifier: verifiers[verifier] }) as any;
@@ -39,7 +42,7 @@ async function confirmWith(context: any, declared: Record<string, unknown>, show
 
 // The positive scenario needs the observation BLK1 asks of HOSTS: the registry double serves a provenance that states the repository, the
 // workflow and the builder and names a subject digest. The double learns to serve it in the DO (a fixture change, not a requirement change).
-const provenance = (subject: string, builder: string | null = 'https://github.com/actions/runner') => ({ attestations: { url: 'http://127.0.0.1:9/attestations', provenance: { predicateType: 'https://slsa.dev/provenance/v1', publisher: { repository: 'Kai-Hacks-AI/KAAL', path: '.github/workflows/kaal-publishing.yml', ref: 'refs/heads/main', builder }, subject } } });
+const provenance = (subject: string, builder: string | null = 'https://github.com/actions/runner') => ({ provenance: { subject, publisher: { repository: 'Kai-Hacks-AI/KAAL', path: '.github/workflows/kaal-publishing.yml', ref: 'refs/heads/main', builder } } });
 
 const descriptive = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' };
 const registryStates = { trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' } };
