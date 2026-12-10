@@ -12,10 +12,10 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { k2, standard, target } from './conformance.ts';
+import { k2, standard, target } from '../13-source/skills/kaal-changes/libs/conformance.ts';
 
 test('K2: target Cases sit beside their target, change-only Cases in the Change', () => {
-  assert.ok(existsSync(standard), 'the container standard exists: skills/kaal-changes/references/change.md');
+  assert.ok(existsSync(standard), 'the container standard exists: 13-source/skills/kaal-changes/references/change.md');
   assert.deepEqual(k2(), [], `${target} conforms`);
 });
 

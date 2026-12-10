@@ -163,3 +163,46 @@ export function interpretRun(run: { exit: number | null; stdout: string; kind?: 
   if (run.exit !== required) return failed(`the exit code ${run.exit} differs from the ${required} that the result requires`);
   return { invocation: 'REPORTED', outcome: outcomeOfExit(run.exit, result.kind), problems: [], result };
 }
+
+export type RunRecord = { exit: number | null; stdout: string };
+export type CommandRuns = { kind: Kind; help?: RunRecord; result?: RunRecord; misuse?: RunRecord };
+
+const COMMAND_TOOL = 'kaal-shares verify command';
+const isRunRecord = (v: unknown): v is RunRecord => {
+  const r = v as Record<string, unknown> | null;
+  return !!r && typeof r === 'object' && !Array.isArray(r) && (r.exit === null || typeof r.exit === 'number') && typeof r.stdout === 'string';
+};
+
+// The standard test of a command's contract (REQ20). It names no capability and starts no process: a consumer runs the target's
+// help, one result-producing invocation and one wrong use, and hands the captured runs over. All three are required; a missing
+// or unreadable run is UNKNOWN, never PASS. It reads no wording of any help text.
+export function judgeCommand(input: unknown): Result {
+  const i = input as Record<string, unknown> | null;
+  if (!i || typeof i !== 'object' || Array.isArray(i) || (i.kind !== 'deterministic' && i.kind !== 'judgement')) {
+    return createResult({ tool: COMMAND_TOOL, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: 'expected { kind, help, result, misuse }, with kind deterministic or judgement' }] });
+  }
+  const kind = i.kind as Kind;
+  const findings: Diagnostic[] = [];
+  const missing: Diagnostic[] = [];
+  const need = (name: 'help' | 'result' | 'misuse'): RunRecord | undefined => {
+    const v = i[name];
+    if (v === undefined) missing.push({ code: 'RUN_MISSING', message: `the ${name} run was not supplied, so it cannot be established` });
+    else if (!isRunRecord(v)) missing.push({ code: 'RUN_UNREADABLE', message: `the ${name} run is not { exit, stdout }, so it cannot be established` });
+    else return v;
+    return undefined;
+  };
+  const help = need('help');
+  if (help && (help.exit !== 0 || help.stdout.trim() === '')) findings.push({ code: 'HELP_NOT_CONFORMING', message: 'the help run must exit 0 and print something' });
+  const result = need('result');
+  if (result) {
+    const r = interpretRun({ exit: result.exit, stdout: result.stdout, kind });
+    if (r.invocation !== 'REPORTED') findings.push(...r.problems.map((message): Diagnostic => ({ code: 'RESULT_NOT_REPORTED', message })));
+  }
+  const misuse = need('misuse');
+  if (misuse) {
+    const r = interpretRun({ exit: misuse.exit, stdout: misuse.stdout });
+    if (r.invocation !== 'REPORTED' || r.outcome !== 'ERROR' || misuse.exit !== 3) findings.push({ code: 'MISUSE_NOT_ERROR', message: 'a wrong use must be a reported ERROR with exit 3' });
+  }
+  const outcome = findings.length > 0 ? 'FAIL' : missing.length > 0 ? 'UNKNOWN' : 'PASS';
+  return createResult({ tool: COMMAND_TOOL, kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics: [...findings, ...missing] });
+}
