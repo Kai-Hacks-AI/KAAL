@@ -13,3 +13,7 @@ The DO is on the CHG9 PLAN amendment 2 [#4739](https://github.com/Kai-Hacks-AI/K
 ## Verified
 
 `test:source` 45 of 45 and `test:changes` 53 pass, 0 fail, 1 todo (TC16), on this tree. After removing `dist`, the first `test:source` run failed once on TC12's symlink Test Case and passed on two re-runs. This is the second sighting of a failure right after `dist` is rebuilt (the first was on CHG13); the likely cause is parallel Test Case files building `dist` at the same time. It is recorded, not yet established.
+
+## Correction after CPO review
+
+SRI digests were checked by encoded string length only, so `sha512-` plus 88 `A` characters (66 decoded bytes) passed. `isDigest()` now decodes the base64 and requires the algorithm's exact byte length (32, 48, 64) and the canonical padded encoding (re-encoding gives the same text). New permanent test in TC43: right character length with wrong decoded length, and non-canonical trailing bits, are `DIGEST_INVALID`. `test:source` 46/46, `test:changes` 53 pass, 0 fail, 1 todo.
