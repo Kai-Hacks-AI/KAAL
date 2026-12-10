@@ -26,7 +26,7 @@ Current truth: there is no `list` on main; CHG9 delivers `list [package]` for Ch
 
 ## Invariants this PLAN keeps
 
-- A Change closes one to n Gaps: no Gap, no Change. A Test Case verifies Gaps (and their targets), never a Change. The delivery of a Change is derived when all its Gaps are GREEN in the evidence; it is never declared and never verified directly. `list` shows `delivered` as derived and states no status of its own.
+- A Change closes one to n Gaps: no Gap, no Change. A Test Case verifies Gaps, never a Change, and a requirement Test Case is no substitute for the Gap's own. The delivery of a Change is derived when all its Gaps are GREEN in the evidence; it is never declared and never verified directly. `list` shows `delivered` as derived and states no status of its own.
 - A Gap states no readiness and no Block: it declares `id`, `guid`, `kind` and `targets` only. Cross-capability negotiation may reference a Gap from a Block, which is PLANS' to state, and implies no commitment.
 - The listing still carries what CHG6 gave it (REQ9); how a Change's `delivered` counts Blocks is the recorded semantic debt of CHG6 amendment 2, not changed here.
 
