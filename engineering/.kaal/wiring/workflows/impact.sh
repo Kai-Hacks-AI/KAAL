@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Engineering, STD1 item 9 (CHG33): the impact decision of a capability, from a conf per package.
 #   impact.sh --main <main-checkout> --capability <cap> <changed-path>...
-# Prints one JSON line {capability, impact, reason, conf, targets, rows}; exit 0 = decided, 2 = UNKNOWN (impact null).
+# Prints one JSON line {capability, impact, reason, configs, targets, changes, rows}; exit 0 = decided, 2 = UNKNOWN (impact null).
 # The conf is `<folder>/.kaal/config/<cap>.conf`, `key = value` lines (space-separated lists, `#` comments). The nearest conf
-# above a changed path wins. It is read from the main checkout only, never from the delivery being judged, and never through
+# above each changed path wins, and every applicable conf is listed (configs): the targets are their union per key. It is read from the main checkout only, never from the delivery being judged, and never through
 # a symlink. A conf at the repository root means always on; a conf in a subfolder means the changed paths decide.
 set -uo pipefail
 
@@ -48,56 +48,73 @@ parse() {
   printf '%s' "$out"
 }
 
-rows() { # $1 = impact true|false, $2 = targets json, $3 = whether the delivery carries a Change
-  jq -nc --argjson impact "$1" --argjson targets "$2" --argjson change "$3" --arg cap "$cap" '
+rows() { # $1 = impact true|false, $2 = targets json, $3 = changes json (the contexts of the delivery)
+  jq -nc --argjson impact "$1" --argjson targets "$2" --argjson changes "$3" --arg cap "$cap" '
     def row($n; $runs; $why): {name: $n, runs: $runs, reason: $why};
     def stopped: "no impact: the workflow stopped at identify";
-    [ row("identify \($cap) impact"; true; "decides impact from the conf of \($cap)"),
-      (row("open \($cap) releases"; $impact; (if $impact then "information only, never required" else stopped end)) + {required: false}),
-      (row("open \($cap) changes"; $impact; (if $impact then "information only, never required" else stopped end)) + {required: false}),
-      row("prepare \($cap)"; $impact; (if $impact then "the fail-fast gate" else stopped end)),
-      row("active \($cap) change"; ($impact and $change); (if ($impact | not) then stopped elif $change then "the delivery carries a Change" else "no active Change in this delivery" end)),
-      row("verify \($cap) change"; ($impact and $change); (if ($impact | not) then stopped elif $change then "judges the active Change" else "no active Change in this delivery" end)),
-      row("verify \($cap) standard"; $impact; (if $impact then "the standard Tests and Controls for every target of the conf: \($targets | to_entries | map("\(.key)=\(.value | join(","))") | join("; "))" else stopped end))
-    ]'
+    ($changes | map(select(.relevant))) as $active
+    | ($active | map(.id) | join(", ")) as $ids
+    | ($changes | map(select(.relevant | not))) as $other
+    | (if ($impact | not) then stopped
+       elif ($active | length) > 0 then "the active Change contexts of the delivery: \($ids)"
+       elif ($other | length) > 0 then "the delivery carries a Change that no conf of \($cap) covers: not relevant"
+       else "no active Change in this delivery" end) as $why
+    | [ row("identify \($cap) impact"; true; "decides impact from the conf of \($cap)"),
+        (row("open \($cap) releases"; $impact; (if $impact then "information only, never required" else stopped end)) + {required: false}),
+        (row("open \($cap) changes"; $impact; (if $impact then "information only, never required" else stopped end)) + {required: false}),
+        row("prepare \($cap)"; $impact; (if $impact then "the fail-fast gate" else stopped end)),
+        row("active \($cap) change"; ($impact and ($active | length) > 0); $why),
+        row("verify \($cap) change"; ($impact and ($active | length) > 0); $why),
+        row("verify \($cap) standard"; $impact; (if $impact then "the standard Tests and Controls for every target of every applicable conf: \($targets | to_entries | map("\(.key)=\(.value | join(","))") | join("; "))" else stopped end))
+      ]'
 }
 
-decide() { # impact(json) reason conf targets rows
-  jq -nc --arg cap "$cap" --argjson impact "$1" --arg reason "$2" --arg conf "$3" --argjson targets "$4" --argjson rows "$5" \
-    '{capability: $cap, impact: $impact, reason: $reason, conf: (if $conf == "" then null else $conf end), targets: $targets, rows: $rows}'
+decide() { # impact(json) reason configs targets changes rows
+  jq -nc --arg cap "$cap" --argjson impact "$1" --arg reason "$2" --argjson configs "$3" --argjson targets "$4" --argjson changes "$5" --argjson rows "$6" \
+    '{capability: $cap, impact: $impact, reason: $reason, configs: $configs, targets: $targets, changes: $changes, rows: $rows}'
 }
 
-# Does the delivery carry a Change? (its own folder under a package or under engineering)
-change=false
+# The Change contexts of the delivery: one per Change folder a changed path lies in (zero, one or several). A context is
+# relevant to the capability when a conf of the capability covers its folder. Prototype mechanics: which capability a Change
+# belongs to is for CHANGES to define; until then the conf coverage stands in.
+changes='[]'
+declare -A seen=()
 for p in "${paths[@]+"${paths[@]}"}"; do
-  case "$p" in */02-changes/*|*/03-changes/*|02-changes/*|03-changes/*) change=true ;; esac
+  if [[ "$p" =~ ^((.*)/)?(0[23]-changes)/([A-Za-z]+[0-9]+)(/|$) ]]; then
+    scope="${BASH_REMATCH[2]}"; folder="${scope:+$scope/}${BASH_REMATCH[3]}/${BASH_REMATCH[4]}"; id="${BASH_REMATCH[4]}"
+    [ -n "${seen[$folder]+x}" ] && continue; seen[$folder]=1
+    rel=false; [ -n "$(nearest "$folder/x")" ] && rel=true
+    changes="$(jq -c --arg id "$id" --arg f "$folder" --arg s "${scope:-.}" --argjson r "$rel" '. + [{id: $id, folder: $f, scope: $s, relevant: $r}]' <<<"$changes")"
+  fi
 done
 
-unknown() { decide null "$1" "${2:-}" '{}' "$(rows false '{}' false | jq -c 'map(if .name | startswith("identify") then . else .runs = false | .reason = "UNKNOWN: the impact could not be decided" end)')"; exit 2; }
+unknown() { decide null "$1" '[]' '{}' "$changes" "$(rows false '{}' '[]' | jq -c 'map(if .name | startswith("identify") then . else .runs = false | .reason = "UNKNOWN: the impact could not be decided" end)')"; exit 2; }
 
-root_conf=""; [ -e "$main/$(conf_file .)" ] || [ -L "$main/$(conf_file .)" ] && root_conf="."
-
-chosen=""; impact=false; reason=""
+# Every changed path takes its nearest conf; the applicable confs are the distinct ones, each with the paths it covers.
+declare -A covers=(); order=()
 if [ "${#paths[@]}" -eq 0 ]; then
-  if [ -n "$root_conf" ]; then chosen="."; impact=true; reason="the conf at the repository root: always on"; fi
+  [ -e "$main/$(conf_file .)" ] || [ -L "$main/$(conf_file .)" ] && { covers["."]=""; order+=("."); }
 else
   for p in "${paths[@]}"; do
-    n="$(nearest "$p")"
-    [ -z "$n" ] && continue
-    if [ "$n" = "." ]; then
-      [ -z "$chosen" ] && chosen="."; impact=true; reason="the conf at the repository root: always on"
-    else
-      chosen="$n"; impact=true; reason="a changed path lies under $n, which has its own conf"; break
-    fi
+    n="$(nearest "$p")"; [ -z "$n" ] && continue
+    [ -z "${covers[$n]+x}" ] && order+=("$n")
+    covers["$n"]+="${covers[$n]:+$'\n'}$p"
   done
-  # a root conf is always on, even for paths no folder conf takes
-  if [ "$impact" = false ] && [ -n "$root_conf" ]; then chosen="."; impact=true; reason="the conf at the repository root: always on"; fi
 fi
 
-if [ "$impact" = false ]; then
-  decide false "no conf of $cap covers the changed paths" "" '{}' "$(rows false '{}' false)"
+if [ "${#order[@]}" -eq 0 ]; then
+  decide false "no conf of $cap covers the changed paths" '[]' '{}' "$changes" "$(rows false '{}' "$changes")"
   exit 0
 fi
 
-targets="$(parse "$(conf_file "$chosen")")" || unknown "the conf $(conf_file "$chosen") cannot be read as key = value lines" "$(conf_file "$chosen")"
-decide true "$reason" "$(conf_file "$chosen")" "$targets" "$(rows true "$targets" "$change")"
+configs='[]'; targets='{}'
+for n in "${order[@]}"; do
+  f="$(conf_file "$n")"
+  one="$(parse "$f")" || unknown "the conf $f cannot be read as key = value lines" 
+  cp="$(printf '%s' "${covers[$n]}" | jq -Rsc 'split("\n") | map(select(length > 0))')"
+  configs="$(jq -c --arg f "$n" --arg c "$f" --argjson p "$cp" --argjson t "$one" '. + [{folder: $f, conf: $c, paths: $p, targets: $t}]' <<<"$configs")"
+  targets="$(jq -c --argjson t "$one" '. as $a | reduce ($t | to_entries[]) as $e ($a; .[$e.key] = ((.[$e.key] // []) + $e.value | reduce .[] as $x ([]; if index([$x]) then . else . + [$x] end)))' <<<"$targets")"
+done
+reason="${#order[@]} applicable conf(s) of $cap cover the changed paths"
+[ "${order[0]}" = "." ] && [ "${#paths[@]}" -eq 0 ] && reason="the conf at the repository root: always on"
+decide true "$reason" "$configs" "$targets" "$changes" "$(rows true "$targets" "$changes")"
