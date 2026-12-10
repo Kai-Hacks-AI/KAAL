@@ -1,0 +1,61 @@
+{
+  "run_id": "261210-01",
+  "date_utc": "2026-12-10",
+  "definition": {
+    "id": "RH1",
+    "guid": "301743d2-3ae5-46f2-8fbb-3f45fde895f2"
+  },
+  "digests": {
+    "content": "sha512-fJ4VkLjlSzhqRcFsV6oPjMiZaAFbcUFbbnGae0pMB5L9ePFGITLHw4Q0FnaovATdrJwWANfYDU3avhLhyJvvzQ==",
+    "tarball": "sha512-QmNLFfoDapH4FVXXiL//cSLLFo/MeI2NnQgQXA8s3XMG+TYvrbRsN58pZPVvSQK2MC80pdDplu3cJRGkR1tyow=="
+  },
+  "complete": true,
+  "artifact": {
+    "name": "@kaihacksai/kaal-guides",
+    "version": "0.0.1-rc.0",
+    "source_commit": "0a024fa019f6a46512a411cbcb82622bc5b187e6",
+    "pack_tool": {
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "tarball_integrity": "sha512-45Cckc2Lk7Yp9DfumCY+GrIeURl09ruRNy8muNPw2vkIUbDCB+1stcdIZs3H6eJ+8+GSufM/DWsf/HUpY+UUqg=="
+    }
+  },
+  "prechecks": {
+    "rehash_before_every_install": true,
+    "pilot_ok": true,
+    "verify_self_outcome": "PASS",
+    "verify_self_cases_passed": 4,
+    "verify_self_cases_expected": 4
+  },
+  "evaluator": {
+    "harness": "Antigravity (invoke_subagent TypeName=self)",
+    "model_tier_requested": "inherit",
+    "model_id": "UNKNOWN",
+    "sampling_settings": "UNKNOWN",
+    "token_counts": "UNKNOWN",
+    "not_exposed": [
+      "underlying model identifier string",
+      "sampling settings",
+      "token counts"
+    ]
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1",
+    "isolation": "Fresh subagent session and separate empty temp work directory per cell; GITHUB_TOKEN and GH_TOKEN unset for every install and command; Task 3 removed self.test.js before agent execution."
+  },
+  "sessions": {
+    "A": {
+      "1": "8297bf4cef32ba04c00555c448b53d57",
+      "2": "257d5517c124a7d1d0157539e5e643c0",
+      "3": "7d532f788e539bd37052f31abda7057c"
+    },
+    "B": {
+      "1": "3f5e1c3c0a8f5e9169288eaf5a5946a8",
+      "2": "65c1477839cc927882d0055e638c6faa",
+      "3": "4f9af8cd5f48b2e527637d8a418001ed"
+    }
+  }
+}
