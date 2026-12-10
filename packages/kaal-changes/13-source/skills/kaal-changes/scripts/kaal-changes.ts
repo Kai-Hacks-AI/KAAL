@@ -33,6 +33,10 @@ function emit(result: ReturnType<typeof createResult>): never {
 }
 /** A readable package location is an existing directory; anything else (a missing path, a regular file) is an invalid location. */
 const isDirectory = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
+/** Reading a package can fail after the location looked fine (no permission, a Change folder that is a file): that is ERROR, never an empty observation. */
+const reading = <T>(pkg: string, read: () => T): T => {
+  try { return read(); } catch (error) { return usage(`cannot read the package folder ${pkg}: ${(error as Error).message}`); }
+};
 const usage = (message: string): never => emit(createResult({ tool: 'kaal-changes', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
 
 // The Cases this Skill must ship and run. `verify self` PASSes only when every one of them is present and ran ok; a missing or
@@ -82,7 +86,7 @@ if (command === 'check') {
   if (rest.length > 1) usage('usage: kaal-changes check [package]');
   const pkg = resolve(rest[0] ?? '.');
   if (!isDirectory(pkg)) usage(`not a readable package folder: ${pkg}`);
-  const facts = check(pkg);
+  const facts = reading(pkg, () => check(pkg));
   const found = !facts.some((f) => f.rule === 'REQ6' && f.found.startsWith('no Change found'));
   emit(createResult({
     tool: 'kaal-changes check', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', evidence: { complete: found },
@@ -101,7 +105,7 @@ if (command === 'check') {
   }
   const pkg = resolve(pkgArg ?? '.');
   if (!isDirectory(pkg)) usage(`not a readable package folder: ${pkg}`);
-  const list = (open ? openChanges : changes)(pkg, report ? resolve(report) : undefined);
+  const list = reading(pkg, () => (open ? openChanges : changes)(pkg, report ? resolve(report) : undefined));
   // A listing carries no outcome of its own: in the SHARES contract that is a completed result of kind judgement, which exits 0.
   // Its conclusion only counts what was listed; it never says delivered or not delivered.
   emit(createResult({ tool: 'kaal-changes list', kind: 'judgement', execution: 'COMPLETED', conclusion: `${list.length} Change(s) listed`, detail: { package: pkg, changes: list } }));

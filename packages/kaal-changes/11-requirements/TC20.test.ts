@@ -8,7 +8,7 @@ verifies: [3b7a540f-496f-48b9-9f77-7fb02bee06e4]
 // reads no internals. Fixtures are built at run time. It runs no other Test Case.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -72,4 +72,18 @@ test('TC20: a readable package folder with no Change is a success, but a locatio
   const r = run('list', file);
   assert.equal(r.code, 3, 'a regular file is not a package');
   assert.equal(JSON.parse(r.out).execution, 'ERROR');
+});
+
+test('TC20: a package folder that cannot be read, or whose enumeration fails, is ERROR and never an empty observation', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tc20-'));
+  writeFileSync(join(root, '02-changes'), 'a file where the Change folder should be'); // enumeration fails with ENOTDIR
+  const r = run('list', root);
+  assert.equal(r.code, 3, 'a failed enumeration is ERROR');
+  assert.equal(JSON.parse(r.out).execution, 'ERROR');
+  if (typeof process.getuid === 'function' && process.getuid() !== 0) { // a root user can read anything
+    const locked = mkdtempSync(join(tmpdir(), 'tc20-'));
+    mkdirSync(join(locked, '02-changes'));
+    chmodSync(join(locked, '02-changes'), 0o000);
+    try { for (const command of ['list', 'check']) assert.equal(run(command, locked).code, 3, `${command}: an unreadable directory is ERROR`); } finally { chmodSync(join(locked, '02-changes'), 0o755); }
+  }
 });
