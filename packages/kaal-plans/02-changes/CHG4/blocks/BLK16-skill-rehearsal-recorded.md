@@ -9,7 +9,7 @@ guid: 164f6bf8-704d-4e9a-a6f2-fd1615744fcd
 
 **Why:** Package-specific (C1 GAP3). No Case reads a recorded RH1 run yet.
 
-**Role:** Evaluation
+**From:** Evaluation
 
 **Kind:** product
 

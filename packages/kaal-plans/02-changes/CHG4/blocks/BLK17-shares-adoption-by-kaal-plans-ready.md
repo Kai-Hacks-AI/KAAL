@@ -9,7 +9,7 @@ guid: 6d320d0f-5cbb-4163-98fc-a5a64d175fa8
 
 **Why:** Package-specific. Its own Change, taken in turn, amends REQ4 first. No Case exists yet.
 
-**Role:** SHARES
+**From:** SHARES
 
 **Kind:** product
 
