@@ -35,6 +35,15 @@ Owner: the authorization expresses intent and stays descriptive; PACKAGES Confir
 - **Result.** The Confirm result lists every compared part with the declared value, the observed value and the verdict (`detail.publisher`), so the comparison can be audited. PASS needs every declared part to agree, the provenance `bound` and `authentic`. A contradicting part, or a provenance bound to another digest, is FAIL. Anything not established is UNKNOWN.
 - **Cases.** TC74 reads the observation in HOSTS' own shape and adds: authenticity not established is UNKNOWN even when every part agrees; a matching repository and workflow with provider evidence that contradicts is FAIL, and with provider evidence that is missing or unknown to the table is UNKNOWN; and the result lists each part with the evidence the provider was established from. The permanent Case promoted in the DO covers the same.
 
+## Amendment 2 - the verifier comes from the caller (Owner GO on B, 12-10)
+
+HOSTS `observeProvenance` ships no verifier and no cryptography; `authentic` is true only when the caller injects a `verifier`. The Owner decides: Engineering injects it. HOSTS observes provenance and exposes the verification interface; PACKAGES establishes the correspondence and derives the verdict; Engineering composes the capabilities with a trusted verifier. Authenticity stays mandatory for PASS. PACKAGES gains no Sigstore knowledge and no dependency on one, and HOSTS keeps its zero runtime dependencies.
+
+- **Interface.** The library entry `confirm(receipt, args, { verifier })` takes an optional `verifier` of HOSTS' own type (`ProvenanceVerifier`) and passes it to `observeProvenance` unchanged, like the `npm` it already takes for Ship. PACKAGES never inspects, wraps or supplies one.
+- **No verifier, or a verifier that does not verify: UNKNOWN**, even when every declared part agrees and the provenance is bound. The command line takes no verifier (a function cannot be passed on a command line, and no option or convention is invented for it), so the command-line Confirm cannot reach PASS on a provenance-bearing publisher. Engineering reaches PASS by calling the library entry from its composition. Which means the verifier is part of that composition.
+- **The verifier is an explicit, versioned dependency of the composition**, not something the workflow environment happens to provide. That is Engineering's to meet: BLK2.
+- **Cases.** TC74 injects a stand-in verifier to test the property (the verdict is built from what the injected verifier returns), not Sigstore. It covers PASS with a verifier that verifies, UNKNOWN with none and with one that does not verify, and the existing provider, binding and listing cases. The permanent Case covers the same.
+
 ## Does not break current plans
 
 Only the `trustedPublisher` comparison in Confirm changes. CHG26, CHG27 and CHG29 are untouched. The Ship and Pack receipts, the lifecycle rules of CHG28 and the `npmUser` and `approver` comparisons keep their behaviour and Cases. No WIRE, permission, ruleset or publication is part of this Change.
@@ -42,3 +51,4 @@ Only the `trustedPublisher` comparison in Confirm changes. CHG26, CHG27 and CHG2
 ## Needs
 
 - [BLK1](blocks/BLK1-hosts-states-the-publisher-descriptively.md): HOSTS states the publisher descriptively. The DO waits for it on main.
+- [BLK2](blocks/BLK2-engineering-injects-a-versioned-verifier.md): Engineering injects a verifier that is a versioned dependency of its composition. Without it a real Confirm ends UNKNOWN; it gates a real PASS and not this Change's own Cases, which use a stand-in.
