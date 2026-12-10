@@ -63,3 +63,13 @@ test('TC20: an empty listing is a successful observation (exit 0), and a wrong i
   assert.equal(run('list', '--nonsense').code, 3);
   assert.equal(run('list', join(tmpdir(), 'tc20-does-not-exist')).code, 3);
 });
+
+test('TC20: a readable package folder with no Change is a success, but a location that is not a folder is ERROR, an existing regular file included', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tc20-'));
+  assert.equal(run('list', root).code, 0, 'an empty folder is a successful, empty observation');
+  const file = join(root, 'a-file.md');
+  writeFileSync(file, 'not a package');
+  const r = run('list', file);
+  assert.equal(r.code, 3, 'a regular file is not a package');
+  assert.equal(JSON.parse(r.out).execution, 'ERROR');
+});

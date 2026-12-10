@@ -18,3 +18,8 @@ A living record, not a plan and not a status. It declares no delivery status of 
 ## Gates referenced
 
 Packing and shipping (PACKAGES), release tag protection (Engineering), CI evidence, and the Owner's publish go. None is repeated here.
+
+## Known debt
+
+SHARES has no result kind for a pure observation. `kaal-changes list` uses a completed result of kind `judgement`, which has no outcome and exits 0, with a conclusion that only counts what was listed. This is temporary and is SHARES product debt: an observation result kind is SHARES' to define, and `list` moves to it when it exists.
+

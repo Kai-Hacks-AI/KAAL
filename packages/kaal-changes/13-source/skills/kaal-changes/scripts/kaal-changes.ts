@@ -2,7 +2,7 @@
 // The command of CHANGES (REQ10, REQ16): `help`, `check [pkg]`, `verify self` and `list [pkg]`, speaking the SHARES contract.
 // It reads files and runs nothing but the Cases this Skill ships. Facts only: `check` never carries a verdict (REQ11).
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 import { check } from '../libs/check.ts';
@@ -31,6 +31,8 @@ function emit(result: ReturnType<typeof createResult>): never {
   process.stdout.write(serialize(result) + '\n');
   process.exit(exitCodeOf(result));
 }
+/** A readable package location is an existing directory; anything else (a missing path, a regular file) is an invalid location. */
+const isDirectory = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
 const usage = (message: string): never => emit(createResult({ tool: 'kaal-changes', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
 
 // The Cases this Skill must ship and run. `verify self` PASSes only when every one of them is present and ran ok; a missing or
@@ -79,7 +81,7 @@ const [command, ...rest] = args;
 if (command === 'check') {
   if (rest.length > 1) usage('usage: kaal-changes check [package]');
   const pkg = resolve(rest[0] ?? '.');
-  if (!existsSync(pkg)) usage(`no such folder: ${pkg}`);
+  if (!isDirectory(pkg)) usage(`not a readable package folder: ${pkg}`);
   const facts = check(pkg);
   const found = !facts.some((f) => f.rule === 'REQ6' && f.found.startsWith('no Change found'));
   emit(createResult({
@@ -98,7 +100,7 @@ if (command === 'check') {
     else usage('usage: kaal-changes list [package] [--report <file>] [--open]');
   }
   const pkg = resolve(pkgArg ?? '.');
-  if (!existsSync(pkg)) usage(`no such folder: ${pkg}`);
+  if (!isDirectory(pkg)) usage(`not a readable package folder: ${pkg}`);
   const list = (open ? openChanges : changes)(pkg, report ? resolve(report) : undefined);
   // A listing carries no outcome of its own: in the SHARES contract that is a completed result of kind judgement, which exits 0.
   // Its conclusion only counts what was listed; it never says delivered or not delivered.
