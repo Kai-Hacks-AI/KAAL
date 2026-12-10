@@ -77,11 +77,34 @@ test('GAP1: a collector whose own policy would allow the delivery is judged by m
   assert.match(first(r)[0] ?? '', /^route: FAIL \(/);
 });
 
-test('GAP1: the row is a pull request job that takes the command, the line and the policy from main', () => {
+const source = join(repo, 'engineering/.kaal/wiring/workflows/route-source.sh');
+const fakeGh = (answer: string) => {
+  const bin = mkdtempSync(join(tmpdir(), 'chg41-gh-'));
+  writeFileSync(join(bin, 'gh'), '#!/usr/bin/env bash\n' + answer + '\n', { mode: 0o755 });
+  return bin;
+};
+const queue = (ref: string, gh: string) => spawnSync('bash', [source, ref], { encoding: 'utf8', env: { ...process.env, PATH: gh + ':' + process.env.PATH, GITHUB_REPOSITORY: 'o/r' } });
+
+test('GAP1: the pull request behind a merge queue branch is recovered, and anything else is UNKNOWN', () => {
+  assert.ok(existsSync(source), 'route-source.sh exists');
+  const ok = queue('gh-readonly-queue/main/pr-123-0123abcd', fakeGh('echo "wire/x main"'));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(ok.stdout.trim(), 'wire/x main');
+  const noNumber = queue('gh-readonly-queue/main/nothing', fakeGh('echo "wire/x main"'));
+  assert.notEqual(noNumber.status, 0);
+  assert.match(noNumber.stdout, /^route: UNKNOWN \(/m);
+  const unreadable = queue('gh-readonly-queue/main/pr-123-0123abcd', fakeGh('exit 1'));
+  assert.notEqual(unreadable.status, 0);
+  assert.match(unreadable.stdout, /^route: UNKNOWN \(/m);
+});
+
+test('GAP1: the row is a job that takes the command, the line and the policy from main and judges pull requests and merge groups', () => {
   assert.ok(existsSync(line), 'route-line.sh exists');
   const job = workflow.split(/^  (?=[a-z-]+:\n)/m).find((j) => /name: route\n/.test(j)) ?? '';
   assert.ok(job.length > 0, 'a job named route exists');
-  assert.match(job, /github\.event_name == 'pull_request'/, 'it runs on pull requests only');
+  assert.match(job, /pull-requests: read/, 'it reads the pull request behind a queue branch with a read-only token');
+  assert.equal((workflow.match(/pull-requests: read/g) ?? []).length, 1, 'no other job holds it');
+  assert.doesNotMatch(job, /github\.event_name == 'pull_request'\s*$/m, 'it is not limited to pull requests: the queue is judged too');
   assert.match(job, /ref: main\n/, 'it checks out main itself');
   assert.ok(!/BASE_SHA/.test(job), 'never the base of the pull request, which for a collector may carry another policy');
   assert.match(job, /bash main-checkout\/engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/, 'it calls the line from the base checkout');
