@@ -14,9 +14,9 @@ import { startRegistry } from '../../CHG28/gaps/double.ts';
 const resultOf = (run: { stdout: string }) => JSON.parse(run.stdout.trim().split('\n').pop() ?? '');
 
 // The first publication made by hand has no Ship receipt, so it is the shortest way to put an authorization in front of Confirm.
-async function confirmWith(context: any, declared: Record<string, unknown>, shown: Record<string, unknown>) {
+async function confirmWith(context: any, declared: Record<string, unknown>, shown: Record<string, unknown>, given?: any) {
   const { work, toolTarball, command, pick } = setup(context);
-  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const receipt = given ?? output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, 'pack.json');
   writeFileSync(receiptFile, JSON.stringify(receipt));
   const registry = await startRegistry(work, receipt.tarball, {
@@ -28,6 +28,10 @@ async function confirmWith(context: any, declared: Record<string, unknown>, show
   writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', firstPublication: true, npmUser: 'GitHub Actions', trustedPublisher: declared }));
   return resultOf(command('confirm', receiptFile, '--registry', registry.url, '--dist-tag', 'next', '--authorization', authorization));
 }
+
+// The positive scenario needs the observation BLK1 asks of HOSTS: the registry double serves a provenance that states the provider, the
+// repository and the workflow and names a subject digest. The double learns to serve it in the DO (a fixture change, not a requirement change).
+const provenance = (subject: string) => ({ attestations: { url: 'http://127.0.0.1:9/attestations', provenance: { predicateType: 'https://slsa.dev/provenance/v1', provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', subject } } });
 
 const descriptive = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' };
 const registryStates = { trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' } };
@@ -43,4 +47,16 @@ test('TC74 verifies CHG30/GAP1: a descriptive declaration is not a disagreement 
 test('TC74 verifies CHG30/GAP1: a part that contradicts is FAIL, and identifiers the authorization declares compare equal', async context => {
   assert.equal((await confirmWith(context, { ...descriptive, provider: 'gitlab-ci' }, registryStates)).outcome, 'FAIL', 'another provider');
   assert.equal((await confirmWith(context, { ...descriptive, id: 'github', oidcConfigId: 'oidc:2' }, registryStates)).outcome, 'FAIL', 'another oidcConfigId');
+});
+
+test('TC74 verifies CHG30/GAP1: a complete correspondence passes, and only when the provenance is bound to the published artifact', async context => {
+  const { toolTarball, command, pick } = setup(context);
+  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  assert.equal((await confirmWith(context, descriptive, { ...registryStates, ...provenance(receipt.tarballIntegrity) }, receipt)).outcome, 'PASS', 'every declared part is established and bound to this artifact');
+  assert.equal((await confirmWith(context, descriptive, { ...registryStates, ...provenance('sha512-AAAA') }, receipt)).outcome, 'FAIL', 'a provenance of another artifact');
+});
+
+test('TC74 verifies CHG30/GAP1: matching descriptive fields alone are insufficient, so a registry that states nothing about the provenance is UNKNOWN, never PASS', async context => {
+  const result = await confirmWith(context, descriptive, registryStates);
+  assert.notEqual(result.outcome, 'PASS');
 });

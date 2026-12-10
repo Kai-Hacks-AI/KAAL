@@ -10,17 +10,20 @@ Engineering CHG37 (#4697) has BLK2 on PACKAGES Confirm, STOP 1 for publishing: t
 | --- | --- | --- |
 | [GAP1](gaps/GAP1-descriptive-publisher-correspondence.md) | `trustedPublisher` declared and shown are compared by equality, so a descriptive declaration always FAILs. | Compared part by part (REQ29): agree, contradict (FAIL), or not stated by any observation (UNKNOWN, named). Declared identifiers compare equal. |
 
-Change Case: [TC74](gaps/GAP1-descriptive-publisher-correspondence.case.test.ts), RED until the DO. Requirement [REQ29](../../11-requirements/req29.md).
+Change Case: [TC74](gaps/GAP1-descriptive-publisher-correspondence.case.test.ts), RED until the DO: the complete positive scenario (PASS only when every declared part is established by independent evidence bound to the artifact), a provenance of another artifact (FAIL), contradictions (FAIL) and missing evidence (UNKNOWN, named). Requirement [REQ29](../../11-requirements/req29.md).
+
+Permanent Case: the DO promotes the scenarios of TC74 to an enduring Case that verifies REQ29 (as CHG25 did for REQ21), registered on the requirement's row in `requirements.md`; TC74 dies with the Change.
 
 ## What can and cannot be established (stated limit)
 
 The registry's own record of the publisher is only {id, oidcConfigId}. It does not say which repository or workflow they stand for, and that mapping is not public. So by correspondence:
 
 - The **provider** can be compared: `_npmUser` states GitHub Actions. How npmjs words that is HOSTS' knowledge (BLK1), not PACKAGES'.
-- The **repository** and **workflow** can be compared only against an observation that states them, such as the content of the provenance. Until HOSTS can observe it (BLK1; the same ground as Engineering CHG37 BLK1), they stay UNKNOWN and are named. A rc.1 Confirm therefore ends UNKNOWN, not FAIL, and not PASS: the declaration is never proof, and an unobservable part is never reported as agreement.
+- The **repository** and **workflow** can be compared only against an observation that states them, such as the content of the provenance. Until HOSTS can observe it (BLK1; the same ground as Engineering CHG37 BLK1), they stay UNKNOWN and are named. An rc.1 Confirm therefore ends UNKNOWN until then, not FAIL, and not PASS: the declaration is never proof, and an unobservable part is never reported as agreement.
+- **Binding to the artifact.** Matching descriptive fields alone are insufficient (Owner, 12-10). PASS needs HOSTS evidence that independently establishes the publisher and binds the provenance to the published artifact: the digest the provenance names is the digest of the artifact the receipt records. Provenance that names another digest is FAIL; provenance that cannot be observed is UNKNOWN.
 - **Identifiers** the authorization chooses to add (`id`, `oidcConfigId`) are compared for equality.
 
-If the Owner prefers to keep the authorization to the registry's own identifiers instead, no PACKAGES change is needed: that is the equality that exists today. This PLAN follows the CPO recommendation.
+If the Owner prefers to keep the authorization to the registry's own identifiers instead, no PACKAGES change is needed: that is the equality that exists today. This PLAN follows the CPO recommendation, and the Owner agrees (12-10): the authorization stays descriptive, and registry identifiers may supplement it.
 
 ## Does not break current plans
 
