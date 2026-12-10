@@ -4,11 +4,22 @@ guid: 14c627dc-5889-4004-892b-99fead507d53
 verifies: [ff3a430c-b074-40bc-a0fc-9ad44221d4e7]
 ---*/
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+
+// A copy of the built Skill sits in a throwaway folder, as a placed Skill does. The command imports SHARES, which the installed package
+// resolves from its own node_modules, so the copy gets that folder linked beside it (the shipped self-check of CHANGES does the same).
+function placedCopy(): string {
+  const parent = mkdtempSync(join(tmpdir(), 'guides-self-'));
+  const copy = join(parent, 'kaal-guides');
+  cpSync(builtSkill(), copy, { recursive: true });
+  const packages = join(dirname(builtSkill()), '..', 'node_modules');
+  symlinkSync(existsSync(packages) ? packages : new URL('../../../node_modules', import.meta.url).pathname, join(parent, 'node_modules'));
+  return copy;
+}
 import { run, lastResult, conformance } from '../../../11-requirements/test-cases/fixtures/command.ts';
 import { builtSkill } from '../../../11-requirements/test-cases/fixtures/built.ts';
 
@@ -24,8 +35,7 @@ test('GAP1: verify self passes on the built Skill with a conforming result', (co
 });
 
 test('GAP1: a missing self Test Case file is UNKNOWN, never PASS', () => {
-  const copy = join(mkdtempSync(join(tmpdir(), 'guides-self-')), 'kaal-guides');
-  cpSync(builtSkill(), copy, { recursive: true });
+  const copy = placedCopy();
   const cases = join(copy, 'cases');
   for (const f of readdirSync(cases).filter((n) => /\.test\.js$/.test(n))) rmSync(join(cases, f));
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
@@ -37,8 +47,7 @@ test('GAP1: a missing self Test Case file is UNKNOWN, never PASS', () => {
 });
 
 test('GAP1: one expected Test Case missing while the file is present is UNKNOWN, never PASS', () => {
-  const copy = join(mkdtempSync(join(tmpdir(), 'guides-self-')), 'kaal-guides');
-  cpSync(builtSkill(), copy, { recursive: true });
+  const copy = placedCopy();
   const file = join(copy, 'cases', 'self.test.js');
   assert.ok(existsSync(file), 'the built Skill ships its self Test Case file');
   const text = readFileSync(file, 'utf8');
