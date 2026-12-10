@@ -10,4 +10,4 @@ targets: [13256c1f-1ab3-4651-a524-20c90fcf521e]
 
 **Current (main):** SHARES judges one result, a failed invocation and itself, but offers no single, target-agnostic test of a capability's command. A consumer composes its own, per target.
 
-**Target:** `judgeCommand` and `kaal-shares verify command` exist and judge the captured runs of any target (help, a result run, optionally a misuse run) by the three checks of REQ20, PASS, FAIL, UNKNOWN or ERROR as there.
+**Target:** `judgeCommand` and `kaal-shares verify command` exist and judge the captured runs of any target (help, a result run and a misuse run, all mandatory; a missing one is UNKNOWN) by the three checks of REQ20, PASS, FAIL, UNKNOWN or ERROR as there.

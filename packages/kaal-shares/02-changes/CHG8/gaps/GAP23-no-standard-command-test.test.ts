@@ -13,8 +13,9 @@ test('GAP23: judgeCommand and verify command exist and agree', async () => {
   assert.ok(root, 'the built package exists');
   const s = await library(root);
   assert.equal(typeof s?.judgeCommand, 'function', 'the library exposes judgeCommand');
-  const ok = { kind: 'deterministic', help: { exit: 0, stdout: 'usage\n' }, result: { exit: 0, stdout: s.serialize(s.createResult({ tool: 'x', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS' })) + '\n' } };
+  const ok = { kind: 'deterministic', help: { exit: 0, stdout: 'usage\n' }, result: { exit: 0, stdout: s.serialize(s.createResult({ tool: 'x', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS' })) + '\n' }, misuse: { exit: 3, stdout: s.serialize(s.createResult({ tool: 'x', kind: 'deterministic', execution: 'ERROR' })) + '\n' } };
   assert.equal(s.judgeCommand(ok).outcome, 'PASS');
+  assert.equal(s.judgeCommand({ ...ok, misuse: undefined }).outcome, 'UNKNOWN', 'the misuse run is mandatory');
   const viaCommand = run(root, ['verify', 'command']);
   assert.notEqual(viaCommand.status, 127, 'the verb is known');
   assert.ok(viaCommand.result?.schema === 'kaal-shares/result@1', 'the verb prints one result');
