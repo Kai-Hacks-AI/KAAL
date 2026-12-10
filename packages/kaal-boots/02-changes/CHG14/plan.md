@@ -53,7 +53,7 @@ REQ18 and GAP1: a capability cannot be installed into `.kaal`. TC53 (REQ18) goes
 
 ## Blocks
 
-BLK1 the Skill-alone layout (CHG10) is on main, BLK2 SHARES rc.0 is published (the bundled dependency is the published one). Both are UNKNOWN today. CHG13 brings its own block (SHARES offers the self-check interface) into rc.0. The release Case TC61 and the blocks together decide when rc.0 is delivered.
+BLK1 the Skill-alone layout (CHG10) is on main, BLK2 SHARES rc.0 is published and BOOTS depends on that published version, not a vendored tarball: a hard block for the publication, by the Owner's standing rule that a HOSTS or SHARES dependency not on npmjs blocks any publication of any KAAL package. rc.0 uses no HOSTS, so it has no HOSTS block. Both are UNKNOWN today. CHG13 brings its own block (SHARES offers the self-check interface) into rc.0. The release Case TC61 and the blocks together decide when rc.0 is delivered.
 
 ## First publication, plainly
 

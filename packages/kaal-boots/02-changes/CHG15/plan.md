@@ -19,7 +19,7 @@ Through the staged OIDC route of `kaal-publishing.yml`: no token, no manual publ
 
 ## Blocks
 
-BLK1 HOSTS tells where an installed package's files are (the same need as CHG11's BLK2, HOSTS rc.1, PLAN #4494). BLK2 BOOTS exists on npmjs with its trusted publisher attached: an Owner action, shown only by the Confirm record of rc.0, UNKNOWN until then. CHG11 (HOSTS adoption) is the other Change of this release.
+BLK1 HOSTS tells where an installed package's files are (the same need as CHG11's BLK2, HOSTS rc.1, PLAN #4494). BLK2 BOOTS exists on npmjs with its trusted publisher attached: an Owner action, shown only by the Confirm record of rc.0, UNKNOWN until then. BLK3 SHARES is on npmjs and BOOTS depends on it. By the Owner's standing rule (10 Dec) a HOSTS or SHARES dependency not on npmjs hard-blocks the publication, and a bundled or vendored tarball does not count: so HOSTS rc.1 (BLK1) must be the published one too, and BOOTS depends on the npmjs versions. CHG11 (HOSTS adoption) is the other Change of this release.
 
 ## Scope
 
