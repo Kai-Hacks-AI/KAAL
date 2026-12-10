@@ -18,7 +18,7 @@ The Owner/CPO decision (12-10): prepare the move of the executable into the Skil
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-command-outside-skill.md) | Source `13-source/kaal-releases.ts`; `bin` is `dist/kaal-releases.js`; `files` ships `dist/`; every Case calls `dist/kaal-releases.js`. | REQ8 (guid `109cca55-6957-4498-9220-153eb4e0a075`, named by the gap): the command is part of the Skill: its source sits in `13-source/skills/kaal-releases/scripts/`, `bin` names `skills/kaal-releases/scripts/kaal-releases.js`, and nothing the package ships lies outside `skills/` and its own docs. |
+| [GAP1](gaps/GAP1-command-outside-skill.md) | Source `13-source/kaal-releases.ts`; `bin` is `dist/kaal-releases.js`; `files` ships `dist/`; every Case calls `dist/kaal-releases.js`. | REQ8 (states that the built Skill alone can run its command; guid `109cca55-6957-4498-9220-153eb4e0a075`, named by the gap): the command is part of the Skill: its source sits in `13-source/skills/kaal-releases/scripts/`, `bin` names `skills/kaal-releases/scripts/kaal-releases.js`, and nothing the package ships lies outside `skills/` and its own docs. |
 
 ## What the DO does
 
@@ -26,7 +26,7 @@ The Owner/CPO decision (12-10): prepare the move of the executable into the Skil
 - Sets `bin` to the shipped path, drops `dist/` from `files`, and adjusts `tsconfig.json` and the `build` script so a build puts the command and the Skill at the same relative paths the tarball has (`dist/skills/kaal-releases/...`).
 - Points every Case at the built command at that path. They keep running the real command; only the path changes. This touches the Cases of closed Changes, as a correction on touch, with no change to what they assert.
 - Updates the Skill text, `AGENTS.md` and the README where they name the old path. No new dependency.
-- Adds REQ8 and its permanent Case. A Pick of the package is then expected to report nothing outside the Skill; that is PACKAGES' check, witnessed by Engineering's `prepare releases`, not run by a Case here.
+- Adds REQ8 and its permanent Case, which demonstrates function and not only structure: it builds the package in a clean copy, takes the built Skill folder alone (`dist/skills/kaal-releases`, with the bundled SHARES dependency placed inside it as the Distribution standard has it) into an empty folder, and runs the command from that new shipped location, from another working directory, expecting the SHARES result and exit codes (`help` exits 0; a missing argument answers UNKNOWN, never a pass). The Case reaches no other capability. That a Pick then reports nothing outside the Skill stays PACKAGES' check, witnessed by Engineering's `prepare releases`.
 
 ## Needs (stated, not placed)
 
