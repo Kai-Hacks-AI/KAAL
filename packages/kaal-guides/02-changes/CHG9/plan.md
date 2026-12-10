@@ -35,3 +35,12 @@ Add `verify eval` to the command and its rules (one place for the rules, like `v
 ## Scope
 
 The standard and its check. Running an eval is the evaluator's; REVIEWS owns running as a capability. HOSTS' RH1 stays as it is and is converted by HOSTS when it next touches it. The package defects RH1 found (F4: `.d.ts`, README shapes, AGENTS.md pointer) are a HOSTS rc.1 item, not GUIDES.
+
+## Amendment 2 - ids are unique and digests are digests (Owner review of the promotion, 2026-12-10)
+
+The Owner reproduced two false PASSes of `verify eval`, and asked for narrow Test Cases:
+
+1. Two tasks with distinct prompts but the same id reuse one grading and timing cell per arm, and the benchmark counts that cell twice. With distinct ids the same missing cells come back UNKNOWN. Target: task ids and arm ids are non-empty and unique; a blank id is `ID_INVALID`, a repeated id is `ID_DUPLICATE`, both FAIL. [GAP5](gaps/GAP5-ids-are-not-unique.md), Test Case TC61.
+2. A literal `MATCH` in both the pinned and the observed digest passes the equality check and identifies no artifact. Target: a digest is validated for its format before the two values are compared: an algorithm (`sha256`, `sha384` or `sha512`) and an encoded value of that algorithm's exact length (SRI base64 `sha512-...==`, or hex `sha256:...`). A value that is not one is `DIGEST_INVALID`, FAIL, in the definition and in a run, even when both fields agree, and it is reported as malformed, not as a mismatch. [GAP6](gaps/GAP6-digest-is-not-checked.md), Test Case TC62.
+
+REQ10's text changes accordingly (guid unchanged). This is structural: no agent eval is rerun. The existing Test Cases (TC38 to TC41, TC43) used placeholder digests (`sha256:aaa`); the DO replaces them with real-form values, since the standard now rejects the placeholder. The DO moves TC61 and TC62 into the permanent TC43 and removes the gap files with the ACT.
