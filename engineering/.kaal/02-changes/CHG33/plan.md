@@ -13,7 +13,7 @@ Kai (12-10, in chat): a capability's workflow should bother about its plans (Cha
 
 For a capability `<cap>`:
 
-- `identify <cap>`: decides impact. No impact: the workflow stops, and every later row is skipped and says why.
+- `identify <cap> impact`: decides impact. No impact: the workflow stops, and every later row is skipped and says why.
 - `open <cap> releases` and `open <cap> changes`: information only, **never required**. What is open comes from the machinery of kaal-releases and kaal-changes; Engineering prototypes it until they supply it.
 - `prepare <cap>`: the fail-fast gate, with two branches under it:
   - `active <cap> change` (only a Change the pull request is carrying or that is active is relevant; an open Change that is not active is information): `verify <cap> change`, then `verify OS` (matrix) and `verify GitHub (fake)` under it.
@@ -34,10 +34,11 @@ For a capability `<cap>`:
 4. **Open rows come from the machinery when it exists.** Until then `open <cap> changes|releases` is the prototype of `planned-check.sh`, restricted to information, with the active Change told apart from the open ones by the Changes the pull request carries (`identify`'s `changes`, STD1 item 2).
 5. **Changes the workflow standard and the resolver only.** No WIRE, no ruleset, no required check, no change of an existing workflow.
 
-## Decisions asked of Kai
+## Decided (Owner/CPO, 12-10)
 
 - The conf syntax in item 1 (`key = value`, space-separated lists) and the conf name per capability (`<cap>.conf`).
 - The fixed-name aggregate for a target matrix (STD1 item 1 already requires one for anything required): `verify <cap> standard` as the aggregate of its matrix.
+- The impact row is named `identify <cap> impact` everywhere: this PLAN, `standard.md` and the Cases (TC607, TC608 already use it).
 
 ## Needs
 
