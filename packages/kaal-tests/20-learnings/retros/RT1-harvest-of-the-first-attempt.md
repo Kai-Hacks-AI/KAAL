@@ -28,11 +28,11 @@ TESTS = Tracing Enabled Smart Testing System still reads true for the new minimu
 
 - **T**racing: a Case names what it verifies.
 - **E**nabled: ordinary test files work without KAAL markup.
-- **S**mart: knows what it did not execute or observe; presence of code is not evidence that it works (new emphasis).
+- **S**mart: knows what was expected, what was executed and what was not; presence of code is not evidence that it works (Owner 10 Dec).
 - **T**esting: observes GREEN, RED or UNKNOWN, no verdicts.
 - **S**ystem: the way of working, the Skill, with libraries and commands only when a consumer needs them.
 
-Proposal: keep it, and read "Smart" as above. Owner to confirm.
+Decided (Owner and CPO, 10 Dec): kept, with "Smart" read as above.
 
 ## Evidence
 
