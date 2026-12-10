@@ -50,3 +50,15 @@ The CPO found a deficiency in this PLAN: [REQ9](../../11-requirements/REQ9.md) c
 - **Term.** Content touched by this amendment says Test Case, the canonical term, instead of Case. No repository-wide change is made.
 - The claim of the existing PLANS intent about gaps is PLANS' to reconcile with its owner; this amendment does not change PLANS content.
 
+
+### Remaining semantic debt, recorded (CPO review of Amendment 2)
+
+The coverage rule above is an intermediate step, not the final semantics. Three different claims are made by three different Test Cases, and this PLAN does not yet keep them apart:
+
+- A Test Case that verifies a **Block** establishes **Plan readiness** (PLANS).
+- A Test Case that verifies a **Gap** establishes **Change delivery** (CHANGES).
+- A Test Case that verifies a **Requirement** establishes **product verification** (the capability that owns the requirement).
+
+A Requirement Test Case is not inherently a substitute for a Gap Test Case. Today a gap counts as covered by a Test Case that verifies one of its targets, which lets a requirement Test Case stand in for the Gap's own; and a block is covered by a Test Case that verifies it, which is evidence of readiness read as delivery. Both are accepted for now so that an uncovered gap or block can no longer be GREEN.
+
+This debt is carried forward, not resolved here: it evolves incrementally through later Changes and deterministic CI structure (for example, a Test Case for a Gap that verifies the Gap itself, and a separation of readiness evidence from delivery evidence), and no wholesale restructuring is done. Nothing in this amendment changes PLANS or TESTS content.
