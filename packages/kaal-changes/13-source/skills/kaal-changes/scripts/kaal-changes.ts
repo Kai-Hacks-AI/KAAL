@@ -28,22 +28,40 @@ function emit(result: ReturnType<typeof createResult>): never {
 }
 const usage = (message: string): never => emit(createResult({ tool: 'kaal-changes', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
 
+// The Cases this Skill must ship and run. `verify self` PASSes only when every one of them is present and ran ok; a missing or
+// skipped Case is incomplete evidence (UNKNOWN), never PASS.
+const EXPECTED: Record<string, string[]> = {
+  'self.test': [
+    'SELF1: the command starts and prints its help',
+    'SELF1: check returns facts for a fixture as a result',
+    'SELF1: an unknown command is an ERROR result, never PASS',
+    'SELF1: verify self is UNKNOWN when the expected Case file is missing',
+    'SELF1: verify self is UNKNOWN when an expected Case is absent from the file',
+  ],
+};
+
 function verifySelf(): never {
   const dir = join(dirname(import.meta.dirname), 'cases');
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /\.test\.(js|ts)$/.test(f)).map((f) => join(dir, f)) : [];
-  if (files.length === 0) {
-    return emit(createResult({ tool: 'kaal-changes verify self', kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', evidence: { complete: false }, diagnostics: [{ code: 'NO_CASES', message: `no shipped Case found in ${dir}` }], detail: { cases: 0, passed: 0, failed: 0, skipped: 0 } }));
-  }
+  const present = existsSync(dir) ? readdirSync(dir).filter((f) => /\.test\.(js|ts)$/.test(f)) : [];
+  const files = present.filter((f) => f.replace(/\.test\.(js|ts)$/, '.test') in EXPECTED).map((f) => join(dir, f));
+  const missingFiles = Object.keys(EXPECTED).filter((k) => !present.some((f) => f.startsWith(k + '.')));
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT; // a nested run must report on its own
-  const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { encoding: 'utf8', env });
-  const n = (name: string) => Number(new RegExp(`^# ${name} (\\d+)`, 'm').exec(run.stdout)?.[1] ?? 0);
+  const run = files.length > 0 ? spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { encoding: 'utf8', env }) : undefined;
+  const out = run?.stdout ?? '';
+  const n = (name: string) => Number(new RegExp(`^# ${name} (\\d+)`, 'm').exec(out)?.[1] ?? 0);
   const [cases, passed, failed, skipped, cancelled] = [n('tests'), n('pass'), n('fail'), n('skipped'), n('cancelled')];
-  const complete = cases > 0 && skipped === 0 && cancelled === 0 && run.error === undefined;
+  const okTitles = new Set([...out.matchAll(/^ok \d+ - (.+?)(?: # .*)?$/gm)].map((m) => m[1]!));
+  const missingCases = Object.values(EXPECTED).flat().filter((t) => !okTitles.has(t));
+  const complete = missingFiles.length === 0 && missingCases.length === 0 && cases > 0 && skipped === 0 && cancelled === 0 && run?.error === undefined;
+  const diagnostics = [
+    ...(failed > 0 ? [{ code: 'CASE_FAILED', message: `${failed} shipped Case(s) failed` }] : []),
+    ...missingFiles.map((f) => ({ code: 'CASE_MISSING', message: `expected shipped Case file ${f} is not present` })),
+    ...missingCases.map((t) => ({ code: 'CASE_NOT_RUN_OK', message: `expected Case did not run ok: ${t}` })),
+  ];
   emit(createResult({
     tool: 'kaal-changes verify self', kind: 'deterministic', execution: 'COMPLETED', outcome: failed > 0 ? 'FAIL' : 'PASS', evidence: { complete: failed > 0 ? true : complete },
-    diagnostics: failed > 0 ? [{ code: 'CASE_FAILED', message: `${failed} shipped Case(s) failed` }] : complete ? [] : [{ code: 'NOT_ALL_RAN', message: 'the shipped Cases did not all run' }],
-    detail: { cases, passed, failed, skipped, cancelled },
+    diagnostics, detail: { cases, passed, failed, skipped, cancelled, expected: Object.values(EXPECTED).flat().length, missing: missingFiles.length + missingCases.length },
   }));
 }
 
