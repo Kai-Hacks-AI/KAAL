@@ -14,6 +14,8 @@ Not a gap, and not done here: `"private": true` stays until the Owner's publicat
 
 ## Blocks (the DO starts when all three are met)
 
+BLK1 is already met: SHARES `0.0.1-rc.0` has been on npmjs since 2026-12-09 (registry packument read 2026-12-10: versions `0.0.0-stage` and `0.0.1-rc.0`, dist-tags `latest` and `next` on `0.0.1-rc.0`; TC55 is GREEN on it). It stays as a Case so the dependency is evidence, not memory. The DO pins `@kaihacksai/kaal-shares@0.0.1-rc.0` as a plain dependency. BLK2 and BLK3 are open.
+
 | Block | Need | Role | What the Case reads |
 | --- | --- | --- | --- |
 | [BLK1](blocks/BLK1-shares-on-npmjs.md) | `@kaihacksai/kaal-shares@0.0.1-rc.0` exists on npmjs, with the authoritative type declarations | SHARES (published by the Owner) | a supplied registry packument for the package; no packument is UNKNOWN |
