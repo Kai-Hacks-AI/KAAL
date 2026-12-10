@@ -4,14 +4,14 @@ How the first npmjs publication of a **new** package is done and recorded. The r
 
 ## When this applies
 
-Only to a package that does not exist on npmjs yet. A trusted publisher can be configured only on a package that exists, so nothing else can do the first publication. rc.1 and every later release of an existing package go through the staging workflow, with no manual fallback. Missing or inconclusive preflight evidence blocks staging; supply the evidence, never publish by hand.
+Only to a package that does not exist on npmjs yet. A trusted publisher can be configured only on a package that exists, so nothing else can do the first publication. rc.1 and every later release of an existing package go through the staging workflow and its Ship receipt, with no manual fallback and no locally initiated publish. Missing or inconclusive preflight evidence blocks staging; supply the evidence, never publish by hand.
 
 ## Order
 
 1. **Pack at a named main commit.** The Owner publishes the exact tarball Pack produced from that commit. Nothing is rebuilt.
 2. **Authorization first.** Copy `assets/first-publication-authorization.json` to `authorization.json` in the release folder `packages/<name>/02-releases/<major>/<minor>/<patch>/<prerelease>/`, fill every field (the tarball integrity, the `sourceRevision`, `firstPublication: true`, who and when), and commit it on main before anything is tagged or published. Chat is not a record.
-3. **Tag and publish by hand** from that tarball, with the dist-tag the authorization names. No credential or token is kept afterwards.
-4. **Record.** Add `receipt.json` and `confirm.json` beside the authorization, whatever Confirm said, with every discrepancy and the Owner's disposition. PACKAGES' Ship writes the receipt and Confirm the result; the release folder is where they live.
+3. **Publish by a locally initiated npm command.** "Manual" means exactly this: the Owner, or a local agent the Owner authorized for this one command, runs `npm publish` on the authorized tarball from a local machine, with the dist-tag the authorization names, and tags the release. It is not Ship and it is not the staging workflow. No credential or token is kept afterwards.
+4. **Record, without a second publication and without invented evidence.** Ship is not run: it only stages, so running it would be a second publication, and its receipt (`receipt.json`) is Ship's and immutable, so none is written for a publication Ship did not perform. Instead, Confirm (PACKAGES) runs read-only against the registry from the Pack receipt and the authorization and writes `confirm.json` beside `authorization.json`; its trace names the Pack receipt and the authorization by digest, so the three are linked by content. The command's own output is kept verbatim in the pull request that commits the release record, because nothing on main names a file for it; if a file is wanted, naming it is for PACKAGES and RELEASES. Every discrepancy and the Owner's disposition go in the same pull request.
 5. **Configure the trusted publisher** (stage-only) on npmjs only after the package exists and Confirm accepted the first publication. The Owner's declaration that it is configured is an authorization; verifying the configuration is a separate act. A successful stage shows only that npmjs accepted the OIDC identity for that operation, not the whole configuration.
 
 ## Expected state after the first publication
