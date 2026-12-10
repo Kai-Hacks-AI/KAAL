@@ -1,8 +1,8 @@
-# PLAN - GUIDES 0.0.1-rc.0 can go to npmjs: it uses the published SHARES, and its blocks are met first
+# PLAN - GUIDES 0.0.1-rc.0 can go to npmjs: it uses the published SHARES now, the eval and verify self gate the publication
 
 ## Intent
 
-Kai (2026-12-10): GUIDES is allowed toward npmjs, because he will use `kaal-guides` in other repositories. It uses the **published** SHARES, not the vendored tarball, and its own eval **must run before rc.0**. This Change is the rc.0 readiness PLAN: it states what the package has to be, and it blocks the DO on the three things that are not GUIDES' to claim today. Publication stays the Owner's separate go; nothing here publishes, wires, configures a trusted publisher or runs an eval.
+Kai (2026-12-10): GUIDES is allowed toward npmjs, because he will use `kaal-guides` in other repositories. It uses the **published** SHARES, not the vendored tarball, and its own eval **must run before rc.0**. This Change is the rc.0 readiness PLAN: it states what the package has to be, and it separates what blocks the DO (the published SHARES, already met) from what blocks only the publication (the eval run and `verify self`). Publication stays the Owner's separate go; nothing here publishes, wires, configures a trusted publisher or runs an eval.
 
 ## Current and target
 
@@ -12,30 +12,27 @@ Kai (2026-12-10): GUIDES is allowed toward npmjs, because he will use `kaal-guid
 
 Not a gap, and not done here: `"private": true` stays until the Owner's publication go. Removing it is one line in the release PR, not a Case.
 
-## Blocks (the DO starts when all three are met)
+## What blocks the DO, and what blocks only the publication
 
-BLK1 is already met: SHARES `0.0.1-rc.0` has been on npmjs since 2026-12-09 (registry packument read 2026-12-10: versions `0.0.0-stage` and `0.0.1-rc.0`, dist-tags `latest` and `next` on `0.0.1-rc.0`; TC55 is GREEN on it). It stays as a Case so the dependency is evidence, not memory. The DO pins `@kaihacksai/kaal-shares@0.0.1-rc.0` as a plain dependency. BLK2 and BLK3 are open.
+Two different things, kept apart (CPO review of this PLAN):
 
-| Block | Need | Role | What the Case reads |
-| --- | --- | --- | --- |
-| [BLK1](blocks/BLK1-shares-on-npmjs.md) | `@kaihacksai/kaal-shares@0.0.1-rc.0` exists on npmjs, with the authoritative type declarations | SHARES (published by the Owner) | a supplied registry packument for the package; no packument is UNKNOWN |
-| [BLK2](blocks/BLK2-guides-eval-run.md) | GUIDES' own eval has run, and its run record conforms to the eval standard | GUIDES eval Change, run by the evaluator the Owner chooses | `kaal-guides verify eval` on the supplied eval folder: PASS means structure and evidence conform, no run is UNKNOWN |
-| [BLK3](blocks/BLK3-verify-self.md) | `kaal-guides verify self` exists and passes | GUIDES CHG8 | the built command's `verify self`: not yet a command is UNKNOWN |
+- **DO prerequisite (a block).** Only [BLK1](blocks/BLK1-shares-on-npmjs.md): the published SHARES resolves from npmjs. It is already met (see below), so **SHARES adoption proceeds now**, ahead of the eval and `verify self`.
+- **Publication prerequisites (release gates, not blocks).** The GUIDES eval run and `verify self` do not stop any DO: they stop the Owner's publication go. They are stated here as needs and become release Cases next to the release, in the place RELEASES CHG2 defines (`02-releases/0/0/1/rc.0/release.test.ts`, run by `test:releases`), written by the release-record step. GUIDES does not invent a second mechanism, and they do not sit in `test:changes` or `test:source`, so they never turn the package's own Cases red.
 
-All three Cases read supplied or durable facts and never launch what they depend on. They are not bound to a commit. Missing or unreadable evidence is UNKNOWN, a contradiction is RED.
+### BLK1 is already met, and shown by an actual resolution
 
-## Dependencies that are not blocks
+SHARES `0.0.1-rc.0` has been on npmjs since 2026-12-09. Read on 2026-12-10: the registry packument lists `0.0.0-stage` and `0.0.1-rc.0` (dist-tags `latest` and `next` on `0.0.1-rc.0`), and a clean `npm install @kaihacksai/kaal-shares@0.0.1-rc.0 --package-lock-only` in an empty folder resolves it from `https://registry.npmjs.org/...` with integrity `sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==`, equal to the published one and to the vendored tarball GUIDES carries today (the same artifact). TC55 reads exactly those two supplied files and is GREEN on them; without them it is UNKNOWN. The DO pins `@kaihacksai/kaal-shares@0.0.1-rc.0` as a plain dependency, and TC54 also requires that GUIDES' own lockfile resolves SHARES from `registry.npmjs.org`, not from a file.
 
-- BLK2 uses `verify eval`, the eval standard (CHG9, on collector `kaal/engineering/kaal-guides-eval-collector`). It has to be on main before the Case can drive it; until then the Case is UNKNOWN. Promoting owns that promotion.
-- BLK2 itself needs a **GUIDES eval Change** (proposed as CHG16: the definition, pilot and `kaal/eval/guides` PR), then a DO that the eval agent runs, then the evidence review by the CPO. The evaluator is the Owner's choice and is not asked. No eval is authorised to run until that DO.
-- BLK3 is CHG8's PLAN, written next.
+### Release gates for the rc.0 publication (needs, bound to the product)
 
-## What the DO does (when the blocks are met)
+| Gate | What it must show | Bound to |
+| --- | --- | --- |
+| The GUIDES eval has run | `kaal-guides verify eval` PASS on the GUIDES eval folder (a complete run, evidence reconciled), where the eval's definition names **`@kaihacksai/kaal-guides`** as its subject and pins the digest of the **packed rc.0 artifact** (the tarball integrity the release record states). An eval of another package, or of another digest, does not satisfy it. | the intended product |
+| `verify self` | `kaal-guides verify self` PASS (CHG8) | the same artifact |
 
-- Makes SHARES a plain dependency at the published version, drops `bundleDependencies` and `vendor/`, refreshes the lockfile from the registry, and keeps the Cases green.
-- Removes the local `shares.d.ts` if, and only if, the published SHARES carries the authoritative declarations and strict compilation is demonstrated. If it does not, the DO keeps the declarations and says so; rc.1 stays gated (Owner disposition, 2026-12-08).
-- Adds the permanent requirement Case for REQ13 and produces the packed artifact with its integrity (sha512) as the input to the release record.
-- Does not remove `private`, publish, tag or configure npmjs.
+- The eval standard (CHG9) has to be on main for `verify eval` to exist: Promoting owns that (its collector is being merged with main in #4725).
+- The eval itself is a separate GUIDES Change (proposed CHG16: definition, pilot, `kaal/eval/guides`), then a DO that the evaluator the Owner chooses runs, then the CPO's evidence review. None of it is authorised to run yet.
+- `"private": true` is removed only in the release PR under the Owner's publication go.
 
 ## After the DO (not this Change)
 
@@ -43,7 +40,7 @@ The release record at `02-releases/0/0/1/rc.0/`, the Owner's `authorization.json
 
 ## Cases
 
-TC54 (GAP1) reads `package.json` and the `vendor/` folder; RED today. TC55 to TC57 are the block Cases for BLK1 to BLK3.
+TC54 (GAP1) reads `package.json` and the `vendor/` folder; RED today. TC55 is the BLK1 block Case.
 
 ## Scope
 

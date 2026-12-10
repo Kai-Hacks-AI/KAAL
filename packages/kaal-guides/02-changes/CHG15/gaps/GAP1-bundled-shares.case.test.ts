@@ -20,3 +20,12 @@ test('GAP1: nothing is bundled and no SHARES tarball is vendored', () => {
   const vendored = existsSync(new URL('vendor/', root)) ? readdirSync(new URL('vendor/', root)).filter((f) => /kaal-shares.*\.tgz$/.test(f)) : [];
   assert.deepEqual(vendored, [], 'no vendored SHARES tarball');
 });
+
+test('GAP1: the lockfile resolves SHARES from npmjs', () => {
+  const lock = JSON.parse(readFileSync(new URL('package-lock.json', root), 'utf8'));
+  const entry = lock.packages?.['node_modules/@kaihacksai/kaal-shares'];
+  assert.ok(entry, 'the lockfile holds SHARES');
+  assert.equal(new URL(entry.resolved, 'file:///').protocol, 'https:', 'resolved from a registry URL, not a local file');
+  assert.equal(new URL(entry.resolved).host, 'registry.npmjs.org');
+  assert.notEqual(entry.inBundle, true, 'not bundled');
+});
