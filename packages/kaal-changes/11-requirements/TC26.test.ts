@@ -25,7 +25,7 @@ function base(blockExtra = '') {
   put(root, '02-changes/CHG1/plan.md', meta('PLN1', randomUUID()));
   put(root, '02-changes/CHG1/gaps/GAP1-a.md', meta('GAP1', g, `targets: [${req}]\n`));
   put(root, '02-changes/CHG1/blocks/BLK1-b.md', meta('BLK1', b, blockExtra));
-  return { root, g, b, req };
+  return { root, g, b, req, change: c };
 }
 const facts = (root: string) => check(root).filter((f) => f.rule === ('REQ19' as never));
 
@@ -48,4 +48,13 @@ test('TC26: Test Cases that name only their own elements yield no such fact, and
   const foreign = randomUUID().toUpperCase();
   put(f.root, '11-requirements/TCt.test.ts', tc('TCt', [f.req, foreign]));
   assert.deepEqual(facts(f.root).map((x) => x.found), [`guid outside the package ${foreign}`]);
+});
+
+test('TC26: a Test Case that names a Change of its own package is reported too: a Change is never a verification target', () => {
+  const f = base();
+  const chgGuid = f.change;
+  put(f.root, '02-changes/CHG1/gaps/TCg.test.ts', tc('TCg', [f.g, chgGuid]));
+  const got = facts(f.root);
+  assert.equal(got.length, 1);
+  assert.deepEqual([got[0]!.element, got[0]!.found, got[0]!.expected], ['02-changes/CHG1/gaps/TCg.test.ts', `Change ${chgGuid} as a verification target`, 'a Gap of this package']);
 });
