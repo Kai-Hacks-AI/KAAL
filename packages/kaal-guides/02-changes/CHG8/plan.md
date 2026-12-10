@@ -24,7 +24,7 @@ Every package has `kaal-<name> verify self` (Kai, 2026-12-08), and the standard 
 
 ## Test Case
 
-TC59 (GAP1) runs the built command: `verify self` is PASS with exit 0 and a conforming result; with the self Test Case file removed from a copy it is UNKNOWN with exit 2; with an expected Test Case absent from the file it is UNKNOWN too. RED today: `verify self` is a usage ERROR.
+TC59 (GAP1) runs the built command: `verify self` is PASS with exit 0 and a conforming result; with the self Test Case file removed from a copy it is UNKNOWN with exit 2; with one expected Test Case absent from a file that is still present (its title renamed away, the rest running ok) it is UNKNOWN too, never PASS. RED today: `verify self` is a usage ERROR.
 
 ## Not decided here
 
