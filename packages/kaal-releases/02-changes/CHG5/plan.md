@@ -31,13 +31,15 @@ Started and not all delivered = **Open**. All delivered = **Closed**. Missing or
 
 Adds the `status` command. It reads every `<root>/02-releases/**/release.md` (REQ2 layout) and the Change facts the consumer passes in with `--changes`: for each Change, the release it targets and its delivery verdict (GREEN delivered, RED not delivered, UNKNOWN). It imports no other capability, and a report that does not fit is the consumer's transform. Per release it answers `not-started`, `open`, `closed` or `unknown` in `detail`, with the Changes that decided it. PASS when every release has a status (an `open` release is not a failure; the row reads `detail`), UNKNOWN when the input is missing or unreadable, a release.md cannot be read, or its id differs from its folder path, ERROR on misuse. Files only: no Git, registry or other capability. Adds REQ5 and its permanent Case; the Skill gets one line.
 
-## Input shape (defined by RELEASES)
+## Pointer and input (Kai, 12-10: the general dependency concept)
 
-RELEASES accepts one passed-in file and defines its shape, nothing more: `{ "changes": [ { "id": "<Change id>", "release": "<release id>", "delivered": "GREEN" | "RED" | "UNKNOWN" } ] }`. It does not produce the file, read CHANGES, or know where the facts come from.
+A Change points at its release through an opaque `release:` pointer in its `change.md`. CHANGES owns that format and does not know what the pointer means; a consumer may point at another release capability's records. RELEASES is a richer way to manage the pointed-at release, not a dependency of CHANGES, and RELEASES never reads CHANGES. Only the consumer composes the two, so the dependency problem sits with the consumer, who may swap either side.
+
+What RELEASES accepts is therefore one passed-in file of the facts it needs from that composition, nothing more: `{ "changes": [ { "id": "<Change id>", "release": "<pointer value>", "delivered": "GREEN" | "RED" | "UNKNOWN" } ] }`. The command resolves a pointer value to one of its own releases by the release `id` (REQ2); the `release` field is read as the value of CHANGES' pointer, not a format RELEASES defines for Changes. A pointer that resolves to none of its releases is ignored (it belongs to another release capability); it never makes a release Closed. The DO checks the shape against CHANGES' own `release:` pointer format once that exists on main, and adapts only the reading, never CHANGES.
 
 ## Needs (stated, not placed)
 
-Engineering, as the composer (wiring capabilities together is Engineering's scope, not a capability's): produce that file from what CHANGES supplies about its own Changes (which release a Change targets, its delivery verdict), transforming where the formats differ, call `status`, and choose the check name and wiring for the info row. CHANGES: nothing beyond supplying its own output as facts an Observer can report; it is not asked to know RELEASES. Until the file is produced the real row answers UNKNOWN, never Closed; the DO's permanent Case runs on fixtures.
+Engineering, as the composer (wiring capabilities together is Engineering's scope, not a capability's): produce that file from CHANGES' output (the `release:` pointer and each Change's delivery verdict), transforming where the formats differ, call `status`, and choose the check name and wiring for the info row. CHANGES: define the opaque `release:` pointer in `change.md` and its delivery verdict as facts an Observer can report; it is not asked to know RELEASES. Until those exist the real row answers UNKNOWN, never Closed; the DO's permanent Case runs on fixtures.
 
 ## Optional, not in this PLAN
 
