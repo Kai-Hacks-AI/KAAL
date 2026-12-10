@@ -1,6 +1,6 @@
 # Is this Skill valid?
 
-`kaal-guides verify skill <location>` judges the one folder it is given, wherever it sits. When the path is `<place>/skills/<name>` under `.kaal`, `.claude` or `.agents`, it also checks the Skill against that place's rules. It returns a `kaal-shares/result@1` line (the contract belongs to SHARES). Each violated rule is one diagnostic.
+`kaal-guides verify skill <location>...` judges each folder it is given, wherever it sits, and answers once: PASS when every one passes, FAIL naming the location of each violation, ERROR when a location cannot be judged. It decides no location and reads no configuration. When the path is `<place>/skills/<name>` under `.kaal`, `.claude` or `.agents`, it also checks the Skill against that place's rules. It returns a `kaal-shares/result@1` line (the contract belongs to SHARES). Each violated rule is one diagnostic.
 
 | Rule | Code |
 |---|---|
