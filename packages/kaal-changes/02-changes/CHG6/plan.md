@@ -32,3 +32,12 @@ Phase (plan or do) and strategy (standard or emergency) per Change: a separate n
 ## Status: READY for DO once this PLAN merges
 
 The DO adds `11-requirements/open.ts` (reading the report as the block Cases do) (shipped as `dist/11-requirements/open.js`) with the Cases passing, and nothing else.
+
+## Amendment 1: where the listing lives (narrow, before the DO)
+
+CHG7 moved the library of the package into the Skill, so the sentence above ("the DO adds `11-requirements/open.ts`") no longer holds, and a Case changed during a DO needs a PLAN amendment first. Nothing else changes.
+
+- The listing is `13-source/skills/kaal-changes/libs/open.ts`, beside `check` and the record reader, and ships in `dist/skills/kaal-changes/libs/open.js` with them. It exposes `changes` and `openChanges` as documented in [the open component](../../12-architecture/components/open.md), and takes `id`, `guid` and `release` from `records` (the reader of [CHG8](../CHG8/plan.md)), so that a Change with a record and a legacy Change are read in one place.
+- [TC8](../../11-requirements/TC8.test.ts) imports the listing from there, by path only. What it verifies is unchanged.
+- No command is added for the listing: a command surface for it is a later amendment of the command (CHG7).
+

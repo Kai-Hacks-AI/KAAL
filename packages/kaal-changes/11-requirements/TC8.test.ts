@@ -34,12 +34,12 @@ function report(root: string, delivereds: Record<string, string>, over: Record<s
   return path;
 }
 async function all(root: string, reportPath?: string): Promise<any[]> {
-  const mod: any = await import('./open.ts');
+  const mod: any = await import('../13-source/skills/kaal-changes/libs/open.ts');
   assert.equal(typeof mod.changes, 'function', 'the package exposes changes');
   return mod.changes(root, reportPath);
 }
 async function list(root: string, reportPath?: string): Promise<any[]> {
-  const mod: any = await import('./open.ts');
+  const mod: any = await import('../13-source/skills/kaal-changes/libs/open.ts');
   assert.equal(typeof mod.openChanges, 'function', 'the package exposes openChanges');
   return mod.openChanges(root, reportPath);
 }
