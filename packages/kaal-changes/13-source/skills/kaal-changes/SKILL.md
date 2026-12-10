@@ -10,7 +10,7 @@ metadata:
 
 A Change moves a package from its current truth (main) to its intended truth (the solution folders). Place it by the standard in [the Change container](references/change.md):
 
-1. Create `02-changes/CHG<n>/` with `plan.md`, `gaps/` and `blocks/`. Keep Change content nowhere else.
+1. Create `02-changes/CHG<n>/` with `change.md` (id `CHG<n>`, guid, optional `release`), `plan.md`, `gaps/` and `blocks/`. Keep Change content nowhere else.
 2. Write the intended truth into the solution folders (`10-intent` to `15-defects`) as it will be, with no Change ids or change talk. The Change folder holds only the delta.
 3. Give every element an `id` and a random UUID `guid` in its frontmatter. Link by guid. A Change is `CHG<n>`, a gap `GAP<n>` and a block `BLK<n>`.
 4. A gap says what differs and declares `targets` (guids of the requirements or intent it closes). A block names a need on another capability, with no status and no owner.

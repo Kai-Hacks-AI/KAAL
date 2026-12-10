@@ -13,7 +13,7 @@ export const skill = dirname(import.meta.dirname);
 export const standard = join(skill, 'references', 'change.md');
 
 export type Meta = Record<string, string | string[]>;
-export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'plan' | 'case' | 'solution' | 'change-other' }
+export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'plan' | 'record' | 'case' | 'solution' | 'change-other' }
 
 export const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const LAYOUT = ['00-strategy', '01-backlog', '02-changes', '10-intent', '11-requirements', '12-architecture', '13-source', '14-operations', '15-defects', '20-learnings'];
@@ -50,7 +50,7 @@ export function read(path: string, rel: string): Element {
   const inChange = parts[0] === '02-changes';
   const kind = !inChange ? 'solution'
     : parts[2] === 'gaps' ? 'gap' : parts[2] === 'blocks' && path.endsWith('.md') ? 'block'
-    : path.endsWith('.test.ts') ? 'case' : parts[2] === 'plan.md' ? 'plan' : 'change-other';
+    : path.endsWith('.test.ts') ? 'case' : parts[2] === 'plan.md' ? 'plan' : parts[2] === 'change.md' ? 'record' : 'change-other';
   return { path, rel, meta, body, kind: path.endsWith('.test.ts') && parts[0] !== '02-changes' ? 'case' : kind };
 }
 
@@ -111,5 +111,5 @@ export function k3(pkg = target): string[] {
 
 /** UNKNOWN (REQ6): a package where no element is found has nothing to judge, so it is never conformant. Empty means a Change was found. */
 export function unknownChange(pkg = target): string[] {
-  return elements(pkg).some((e) => e.kind === 'plan') ? [] : ['no Change found: no 02-changes/CHG<n>/plan.md, so nothing was observed (UNKNOWN, not conformant)'];
+  return elements(pkg).some((e) => e.kind === 'plan' || e.kind === 'record') ? [] : ['no Change found: no 02-changes/CHG<n>/change.md or plan.md, so nothing was observed (UNKNOWN, not conformant)'];
 }
