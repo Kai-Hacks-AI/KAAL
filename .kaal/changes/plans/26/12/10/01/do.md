@@ -1,0 +1,3 @@
+# DO - kaal-plans CHG5: the readiness script checks a plan's own identity
+
+Implements the [CHG5 PLAN](../../../../../../../packages/kaal-plans/02-changes/CHG5/plan.md) ([#4634](https://github.com/Kai-Hacks-AI/KAAL/pull/4634)). `kaal-plans ready` now flags a plan beside `change.md` that has no id and guid of its own, carries the Change's id or guid, or holds `status` or `release`. The planning reference states the rule (REQ12). GAP1 is closed and removed with its change Case (TC26); TC25 passes. Delivered in [#4685](https://github.com/Kai-Hacks-AI/KAAL/pull/4685). No Case text was changed in the DO.

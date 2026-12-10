@@ -21,6 +21,6 @@ test('a clean checkout installs and builds the command and the Skill', () => {
   assert.equal(ci.status, 0, ci.stderr);
   const build = run(['run', 'build']);
   assert.equal(build.status, 0, build.stdout + build.stderr);
-  assert.ok(existsSync(join(work, 'dist', 'kaal-releases.js')), 'the built command');
+  assert.ok(existsSync(join(work, 'dist', 'skills', 'kaal-releases', 'scripts', 'kaal-releases.js')), 'the built command');
   assert.ok(existsSync(join(work, 'dist', 'skills', 'kaal-releases', 'SKILL.md')), 'the built Skill');
 });

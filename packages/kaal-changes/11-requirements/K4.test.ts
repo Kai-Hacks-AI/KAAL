@@ -12,10 +12,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { k2, standard } from './conformance.ts';
+import { k2, standard } from '../13-source/skills/kaal-changes/libs/conformance.ts';
 
 test('K4: references/change.md exists and declares change-container and case-placement', () => {
-  assert.ok(existsSync(standard), 'the reference exists: skills/kaal-changes/references/change.md');
+  assert.ok(existsSync(standard), 'the reference exists: 13-source/skills/kaal-changes/references/change.md');
   const head = readFileSync(standard, 'utf8').slice(0, 600);
   assert.match(head, /^declares:\s*\[[^\]]*change-container/m, 'frontmatter declares change-container');
   assert.match(head, /^declares:\s*\[[^\]]*case-placement/m, 'frontmatter declares case-placement');
