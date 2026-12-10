@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-const reference = join(pkg, 'skills', 'kaal-changes', 'references', 'change.md');
+const reference = join(pkg, '13-source', 'skills', 'kaal-changes', 'references', 'change.md');
 const change = join(import.meta.dirname, '..');
 
 test('TC2: the reference states the three id forms', () => {
