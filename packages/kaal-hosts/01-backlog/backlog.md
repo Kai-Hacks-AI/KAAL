@@ -14,11 +14,11 @@ Every item stays inside the HOSTS boundary (Owner 12-08): generic machinery, no 
 - **W6 No secret handling in the adapter.** The module imports no `fs`, `http` or environment; the caller passes the key and the transport, HOSTS holds the token privately. Source: legacy F102, F103; kept in REQ4.
 - **W7 Fake the environment, not the behaviour.** Legacy fixtures that hand the library fake transports (`fetch`, `gh`) and real files proved more than structure. Same as the TESTS W1. Source: legacy `C210` to `C214`.
 - **W8 Do not build a code-shape scanner for a rule a list can state.** Ten defects (D5 to D14) in one family came from one scanner trying to see "platform logic" in source. The declared list and the standard Test (CHG24, `findMachinery`) say the same thing without parsing. Source: `06-defects/`.
-- **W9 A heavy dependency tree shows up as alerts and as probing.** Pinned vulnerable runtime dependencies are inherited by every consumer and may draw automated installs (legacy 0.0.1, deprecated by Kai 12-10). HOSTS keeps zero runtime dependencies; Sigstore stays a dev dependency (CHG26). See the retro.
+- **W9 Runtime dependencies are inherited by every consumer.** Observed: seven open Dependabot alerts trace to legacy (`cross-spawn` and one `minimatch`), and the published legacy 0.0.1 showed a download peak of about 200,000 and was deprecated by Kai on 12-10. Hypothesis, not confirmed: automated probing of packages that pin vulnerable dependencies. HOSTS keeps zero runtime dependencies; Sigstore stays a dev dependency (CHG26). See the retro.
 
 ## Ideas that may become part of HOSTS later (not decided)
 
-Each needs its own PLAN, red Cases and three-OS proof. "Today" is `kaal-hosts` on main.
+Each needs its own PLAN, red Test Cases and three-OS proof. "Today" is `kaal-hosts` on main.
 
 - **L1 `reconcile`: guarded multi-file change of an existing directory.** Write, replace, remove with an expectation per path (a digest or `absent`), stale paths refused before anything is touched, links refused, rollback on observed failure, `expect` for files only relied on. Today: `placeTree` and `withLock`, no per-file guarded change. Source: legacy I1 to I4, F1 to F14.
 - **L2 Read helpers.** `read(dir)` (every file, exact bytes, portable names), `readFile`, `list(dir, { skip, links })` including empty directories, `kind`, `within` by canonical path, `digest(bytes)`. Today: `readText`, `pathKind`, `realPath`, `sameTree`. Several are PACKAGES' recorded needs. Source: legacy F45 to F48, F63, F72, F90.
@@ -28,8 +28,8 @@ Each needs its own PLAN, red Cases and three-OS proof. "Today" is `kaal-hosts` o
 - **L6 Classify a platform failure.** `classifyPlatformFailure(answer, { asked, place })` gives `rate-limited`, `forbidden`, `not-found`, `network`, `setting`, `other`, what it rests on, and never states a setting it could not corroborate; a call counter keeps the budget GitHub last stated. Today: UNKNOWN with a diagnostic. Source: legacy F115, F116, `C210`, `C211`.
 - **L7 Cheap process starts and a prepared fixture.** `executeSync`, start `npm`/`npx` without `cmd.exe`, `isolatedEnvironment(dir)`, `prepare(build)` that builds once and copies. Today: `runCommand`, `runArgv`, `runNode`, `npmEntry`. Saving stated by counts, never by the clock. Source: legacy F75 to F79, N11.
 - **L8 Verification evidence in the package.** The delivered run names package, version, real install path, platform, Node and the digest of what ran; it compares the consumer's content before and after (intact consumer) and declares coverage per identifier. Today: `verify self` (REQ13). Candidates: intact consumer, declared coverage. Source: legacy F19 to F25, N4.
-- **L9 Declared applicability per host with reasons.** A Case that does not apply on a host says why, from a host fact HOSTS established by trying (FIFO, socket), and the audit lists every exception for review. Today: REQ8 host facts and REQ12 target selection. Source: legacy F36 to F41.
-- **L10 Operation selection table for agents.** One table: need, operation, boundary to keep (`operations.md`). Reuse it as the HOSTS Skill's `references/` content in the rc.2 reorganisation. Source: legacy `05-src/skills/kaal-hosting/references/operations.md`.
+- **L9 Declared applicability per host with reasons.** A Test Case that does not apply on a host says why, from a host fact HOSTS established by trying (FIFO, socket), and the audit lists every exception for review. Today: REQ8 host facts and REQ12 target selection. Source: legacy F36 to F41.
+- **L10 Operation selection table for agents.** One table: need, operation, boundary to keep (`operations.md`). A candidate for the rc.2 Skill reorganisation (CTO owns that design); not an authorized commitment. Source: legacy `05-src/skills/kaal-hosting/references/operations.md`.
 
 ## Left in the legacy package on purpose
 
