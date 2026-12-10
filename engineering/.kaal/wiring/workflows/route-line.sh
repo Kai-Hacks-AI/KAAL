@@ -26,6 +26,7 @@ say() {
 }
 if [ "${1:-}" = "--stated" ]; then say "${2:-route: ERROR (no verdict was stated)}" 1; fi
 root="${1:-}"; from="${2:-}"; into="${3:-}"; list="${4:-}"
+[ -n "$root" ] && [ -n "$from" ] && [ -n "$into" ] && [ -n "$list" ] || say "route: ERROR (usage: route-line.sh <main-checkout> <from> <into> <changed-paths-file>)" 1
 tool="$root/packages/kaal-releases/13-source/skills/kaal-releases/scripts/kaal-releases.ts"
 [ -f "$tool" ] || say "route: UNKNOWN (the RELEASES command is not in the main checkout $root)" 1
 [ -f "$list" ] || say "route: UNKNOWN (no list of changed paths)" 1
