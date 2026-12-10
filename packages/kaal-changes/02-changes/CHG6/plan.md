@@ -11,19 +11,19 @@ Kai (12-10): open Changes come from kaal-changes machinery, open Releases from k
 
 ## The move
 
-Current truth: no public output lists the open Changes of a package. Intended truth: [REQ9](../../11-requirements/REQ9.md) and [the open component](../../12-architecture/components/open.md): `openChanges(pkg)` returns `{ id, guid, folder, gaps, blocks }` for every Change not yet delivered, as facts, with no verdict.
+Current truth: no public output lists the open Changes of a package. Intended truth: [REQ9](../../11-requirements/REQ9.md) and [the open component](../../12-architecture/components/open.md): `openChanges(pkg, report?)` returns `{ id, guid, folder, gaps, blocks, cases, outcome }` for every Change whose verifying Cases are not all GREEN, with the outcome derived from an Observer report and never declared.
 
 - [gaps/GAP1](gaps/GAP1-open-changes-are-not-listed.md) targets REQ9. The target Case [TC8](../../11-requirements/TC8.test.ts) sits beside REQ9 and is RED at this PLAN (the listing does not exist yet): the expected, planned RED. The change Case [TC9](gaps/TC9.test.ts) verifies the gap's own delta directly and dies with the Change.
 - No blocks: this needs nothing from any other capability.
 
-## What open means
+## What open means: derived, never declared
 
-A Change is open while its folder `02-changes/CHG<n>/` exists. The ACT that closes a Change removes the folder and with it its change Cases, as already ruled (change Cases die with the Change). Nothing is read from Git or GitHub, and no marker is added to `plan.md`.
+Kai's rule (12-10): status is never declared, always derived from evidence; a thing is delivered when every Case that verifies it is GREEN. A Change is therefore open until every Case that verifies it is GREEN: the change Cases of its gaps and blocks, and the target Cases of its gaps' targets. The folder is not the evidence, and no marker is added to `plan.md`. CHANGES does not observe: the outcomes come from an Observer report that the consumer passes in, as every block Case already reads one. No report, an incomplete report or a Case missing from it leaves the Change open; a Change that no Case verifies is UNKNOWN and open. Nothing is read from Git or GitHub. Whether a delivered Change's folder is removed is a separate matter and does not decide delivery.
 
 ## Consequences, stated not swept
 
-- C1, C2, C3 and CHG4 still have their folders, so the listing reports them as open. C1 really is open (its GAP2 and GAP3 await real evidence). C2, C3 and CHG4 are delivered but not yet removed. The Owner ruling (12-04) stands: no blanket migration, each is assessed individually and retired when next touched. The listing tells the truth about the folders, and that is the finding.
-- CHG5 (the release blocks supplier, on its collector) is open until its own ACT.
+- C1, C2, C3 and CHG4 are judged by their Cases like any Change. Without a report all four are listed UNKNOWN (open), which is true: no evidence has been passed in. With a report, a delivered Change drops out by itself. The Owner ruling (12-04) stands: no blanket migration of historical Changes.
+- CHG5 (on its collector) is open until its own Cases are GREEN.
 
 ## Not here
 
@@ -31,4 +31,4 @@ Phase (plan or do) and strategy (standard or emergency) per Change: a separate n
 
 ## Status: READY for DO once this PLAN merges
 
-The DO adds `11-requirements/open.ts` (shipped as `dist/11-requirements/open.js`) with the Cases passing, and nothing else.
+The DO adds `11-requirements/open.ts` (reading the report as the block Cases do) (shipped as `dist/11-requirements/open.js`) with the Cases passing, and nothing else.
