@@ -45,3 +45,9 @@ test('TC95 verifies GAP2: a verifier that cannot run gives authentic null and UN
   assert.equal(r.outcome, 'UNKNOWN');
   assert.ok(r.detail.provenance.attestations.every((a: any) => a.authentic === null));
 });
+
+test('TC95 verifies GAP2: with no verifier given, authentic is null and the result is UNKNOWN, never PASS', async () => {
+  const r = await run(undefined);
+  assert.equal(r.outcome, 'UNKNOWN');
+  assert.ok(r.detail.provenance.attestations.every((a: any) => a.authentic === null));
+});
