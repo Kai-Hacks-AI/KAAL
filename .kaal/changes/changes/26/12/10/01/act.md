@@ -4,7 +4,7 @@ This retrospective covers [CHANGES CHG6](../../../../../../../packages/kaal-chan
 
 ## Liked
 
-The listing is small and carries what RELEASES reads per Change: `release` (the opaque pointer of the record, through the CHG8 reader) and a derived `delivered`. Delivery needs no marker in any file: it comes from the Observer report the consumer passes in, and a missing, incomplete or failed report is UNKNOWN, never GREEN and never RED. The Owner/CPO evidence rule (RED is an observed failure only; a verifying Test Case absent from a complete report is UNKNOWN) is one function and one Test Case, TC8.
+The listing is small and carries what RELEASES reads per Change: `release` (the opaque pointer of the record, through the CHG8 reader) and a derived `delivered`. Delivery needs no marker in any file: it comes from the Observer report the consumer passes in. An established RED, a verifying Test Case reported RED with successful execution in valid evidence, stays RED despite unrelated missing or incomplete evidence. Otherwise insufficient evidence (no report, an unreadable or other-schema report, a failed execution, a verifying Test Case absent from the report, an uncovered gap or block, an incomplete report) is UNKNOWN, never GREEN, and an incomplete report alone is never RED. The Owner/CPO evidence rule (RED is an observed failure only; GREEN needs all verifying Test Cases GREEN with valid, complete and successful evidence) is one function and one Test Case, TC8.
 
 ## Learned
 
