@@ -10,3 +10,5 @@
 | [REQ9](req9.md) | BOOTS commands speak the SHARES command contract |
 | [REQ10](req10.md) | BOOTS help is answered through SHARES |
 | [REQ11](req11.md) | The amended BOOTS Skill is rehearsed |
+| [REQ16](req16.md) | BOOTS checks itself |
+| [REQ17](req17.md) | BOOTS checks a CASE declaration |
