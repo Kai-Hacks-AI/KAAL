@@ -8,9 +8,24 @@
 #   route: ERROR (<why>)                                        exit 1
 # The verdict is the package's; this script only states it. UNKNOWN stays distinct from FAIL and is never PASS. The Skill pointer guides and authorizes no remediation.
 set -u
+# One value for both readers (CHG26 items 6 and 7): the line goes to the job summary, the same verdict goes to the job output `result` as JSON.
+emit() { # <outcome> <line> <reason> <paths> <governed> <failed-json>
+  local result
+  result=$(jq -nc --arg outcome "$1" --arg reason "$3" --argjson paths "${4:-0}" --argjson governed "${5:-0}" --argjson failed "${6:-[]}" --arg head "${GITHUB_SHA_HEAD:-${GITHUB_SHA:-}}" \
+    '{row: "route", outcome: $outcome, reason: $reason, counts: {paths: $paths, governed: $governed}, failed: $failed, os: "Linux", artifact: $head}')
+  echo "$2"
+  [ -z "${GITHUB_OUTPUT:-}" ] || echo "result=$result" >> "$GITHUB_OUTPUT"
+  [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "### $2" >> "$GITHUB_STEP_SUMMARY"
+}
+# say <line> <exit> [outcome] [reason] [paths] [governed] [failed-json]
+say() {
+  local outcome="${3:-}"
+  [ -n "$outcome" ] || outcome=$(printf '%s' "$1" | sed -n 's/^route: \([A-Z]*\).*/\1/p')
+  emit "${outcome:-ERROR}" "$1" "${4:-${1#route: }}" "${5:-0}" "${6:-0}" "${7:-[]}"
+  [ "$2" = 0 ] && exit 0; exit 1
+}
+if [ "${1:-}" = "--stated" ]; then say "${2:-route: ERROR (no verdict was stated)}" 1; fi
 root="${1:-}"; from="${2:-}"; into="${3:-}"; list="${4:-}"
-say() { echo "$1"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "### $1" >> "$GITHUB_STEP_SUMMARY"; [ "$2" = 0 ] && exit 0; exit 1; }
-[ -n "$root" ] && [ -n "$from" ] && [ -n "$into" ] && [ -n "$list" ] || say "route: ERROR (usage: route-line.sh <main-checkout> <from> <into> <changed-paths-file>)" 1
 tool="$root/packages/kaal-releases/13-source/skills/kaal-releases/scripts/kaal-releases.ts"
 [ -f "$tool" ] || say "route: UNKNOWN (the RELEASES command is not in the main checkout $root)" 1
 [ -f "$list" ] || say "route: UNKNOWN (no list of changed paths)" 1
@@ -23,8 +38,10 @@ case "$outcome" in
   PASS)
     [ "$code" = 0 ] || say "route: UNKNOWN (the command exited $code on a PASS)" 1
     n=$(printf '%s' "$out" | jq '(.detail.paths // []) | length'); m=$(printf '%s' "$out" | jq '[(.detail.paths // [])[] | select(.verdict == "fits")] | length')
-    say "route: PASS ($n path$([ "$n" = 1 ] || echo s), $m governed)" 0 ;;
-  FAIL) say "route: FAIL (${why:-no reason given}) → skill kaal-releases" 1 ;;
+    say "route: PASS ($n path$([ "$n" = 1 ] || echo s), $m governed)" 0 PASS "" "$n" "$m" ;;
+  FAIL)
+    bad=$(printf '%s' "$out" | jq -c '[(.detail.paths // [])[] | select(.verdict == "refused") | .path] | map(select(type == "string"))' 2>/dev/null) || bad="[]"
+    say "route: FAIL (${why:-no reason given}) → skill kaal-releases" 1 FAIL "${why:-no reason given}" 0 0 "$bad" ;;
   UNKNOWN) say "route: UNKNOWN (${why:-no reason given})" 1 ;;
   *) say "route: ERROR (${why:-the command reported $outcome})" 1 ;;
 esac

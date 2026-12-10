@@ -269,6 +269,8 @@ jobs:
   route:
     name: route
     runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.route.outputs.result }}
     permissions:
       contents: read
       pull-requests: read
@@ -288,6 +290,7 @@ jobs:
         with:
           node-version: 24
       - name: Ask whether the delivery fits the routes its paths declare
+        id: route
         env:
           GH_TOKEN: ${{ github.token }}
           GROUP_BASE: ${{ github.event.merge_group.base_sha }}
@@ -297,7 +300,8 @@ jobs:
         run: |
           # One line, verdict first (engineering/CHG41). Everything it runs is read from main-checkout. A group of more than one pull request, or anything unreadable, is UNKNOWN and fails this row, never a pass.
           set -uo pipefail
-          fail() { echo "$1"; echo "### $1" >> "$GITHUB_STEP_SUMMARY"; echo "::error::$1"; exit 1; }
+          # A verdict stated before the line script runs is written by the same writer: one summary line and one `result` output.
+          fail() { bash main-checkout/engineering/.kaal/wiring/workflows/route-line.sh --stated "$1" || true; echo "::error::$1"; exit 1; }
           if [ "$EVENT_NAME" = merge_group ]; then
             base="$GROUP_BASE"
             src=$(bash main-checkout/engineering/.kaal/wiring/workflows/route-source.sh "$QUEUE_REF" "$base" HEAD) || fail "$src"
