@@ -11,6 +11,7 @@ import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { interpretRun } from '@kaihacksai/kaal-shares';
 
 const skill = join(import.meta.dirname, '..');
 const script = join(skill, 'scripts', import.meta.filename.endsWith('.ts') ? 'kaal-guides.ts' : 'kaal-guides.js');
@@ -21,10 +22,12 @@ const run = (...args: string[]) => {
   let result: any; try { result = JSON.parse(last); } catch { result = undefined; }
   return { code: r.status, out: r.stdout, result };
 };
-const conforms = (result: any) => {
-  assert.equal(result?.schema, 'kaal-shares/result@1', JSON.stringify(result));
-  assert.equal(result.tool, 'kaal-guides');
-  assert.ok(['COMPLETED', 'ERROR'].includes(result.execution));
+// Conformance is the authoritative SHARES judgement of a run: one conforming result on the last line and the exit code it requires.
+const conforms = (r: { out: string; code: number | null }) => {
+  const reported = interpretRun({ stdout: r.out, exit: r.code, kind: 'deterministic' });
+  assert.equal(reported.invocation, 'REPORTED', reported.problems.join('; '));
+  assert.equal(reported.result?.tool, 'kaal-guides');
+  return reported;
 };
 
 test('SELF1: the command starts and prints its help', () => {
@@ -39,8 +42,7 @@ test('SELF1: a valid Skill is judged PASS with a conforming result', () => {
   const copy = join(root, 'kaal-guides');
   cpSync(skill, copy, { recursive: true, filter: (source) => !/[\\/](cases|node_modules)$/.test(source) });
   const r = run('verify', 'skill', copy);
-  conforms(r.result);
-  assert.equal(r.result.outcome, 'PASS', JSON.stringify(r.result));
+  assert.equal(conforms(r).outcome, 'PASS', JSON.stringify(r.result));
   assert.equal(r.code, 0);
 });
 
@@ -50,14 +52,13 @@ test('SELF1: an invalid Skill is judged FAIL', () => {
   mkdirSync(bad);
   writeFileSync(join(bad, 'SKILL.md'), '---\nname: wrong-name\n---\n');
   const r = run('verify', 'skill', bad);
-  conforms(r.result);
-  assert.equal(r.result.outcome, 'FAIL', JSON.stringify(r.result));
+  assert.equal(conforms(r).outcome, 'FAIL', JSON.stringify(r.result));
   assert.equal(r.code, 1);
 });
 
 test('SELF1: a location that does not exist is an ERROR result, never PASS', () => {
   const r = run('verify', 'skill', join(tmpdir(), 'self-no-such-location'));
-  conforms(r.result);
+  assert.equal(conforms(r).outcome, 'ERROR');
   assert.equal(r.result.execution, 'ERROR');
   assert.equal(r.code, 3);
 });

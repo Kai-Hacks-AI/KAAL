@@ -88,19 +88,29 @@ function verifySelf(): number {
   const run = files.length > 0 ? spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { encoding: 'utf8', env }) : undefined;
   const out = run?.stdout ?? '';
   const n = (name: string): number => Number(new RegExp(`^# ${name} (\\d+)`, 'm').exec(out)?.[1] ?? 0);
-  const [cases, passed, failed, skipped, cancelled] = [n('tests'), n('pass'), n('fail'), n('skipped'), n('cancelled')];
-  const okTitles = new Set([...out.matchAll(/^ok \d+ - (.+?)(?: # .*)?$/gm)].map((m) => m[1]!));
+  const [cases, passed, skipped, cancelled, todo] = [n('tests'), n('pass'), n('skipped'), n('cancelled'), n('todo')];
+  // The runner also reports a file whose process ended with a non-zero exit as a failed entry named by its path. That is an abnormal end,
+  // not an observed failure of a Test Case: only a failed Test Case counts as failed.
+  const notOk = [...out.matchAll(/^not ok \d+ - (.+?)(?: # .*)?$/gm)].map((m) => m[1]!);
+  const failed = notOk.filter((title) => !/\.test\.(js|ts)$/.test(title)).length;
+  const fileFailed = notOk.length - failed;
+  // A title counts as having run ok only when it carries no TODO or SKIP directive.
+  const okTitles = new Set([...out.matchAll(/^ok \d+ - (.+?)(?: # (.*))?$/gm)].filter((m) => !/^(TODO|SKIP)/i.test(m[2] ?? '')).map((m) => m[1]!));
   const missingCases = Object.values(EXPECTED).flat().filter((t) => !okTitles.has(t));
-  const complete = missingFiles.length === 0 && missingCases.length === 0 && cases > 0 && skipped === 0 && cancelled === 0 && run?.error === undefined;
+  // The runner must have ended normally: exit 0, no signal. An abnormal end with no observed failure is missing evidence, never PASS.
+  const abnormal = run !== undefined && (run.error !== undefined || run.signal !== null || run.status !== 0 || fileFailed > 0) && failed === 0;
+  const complete = missingFiles.length === 0 && missingCases.length === 0 && cases > 0 && skipped === 0 && cancelled === 0 && todo === 0 && !abnormal;
   const diagnostics: Diagnostic[] = [
     ...(failed > 0 ? [{ code: 'CASE_FAILED', message: `${failed} shipped Test Case(s) failed` }] : []),
     ...missingFiles.map((f) => ({ code: 'CASE_MISSING', message: `expected shipped Test Case file ${f} is not present` })),
+    ...(todo > 0 ? [{ code: 'CASE_TODO', message: `${todo} shipped Test Case(s) are marked todo` }] : []),
+    ...(abnormal ? [{ code: 'RUNNER_ABNORMAL', message: `the Test Case runner did not end normally (${run?.signal ?? `exit ${run?.status}`})` }] : []),
     ...missingCases.map((t) => ({ code: 'CASE_NOT_RUN_OK', message: `expected Test Case did not run ok: ${t}` })),
   ];
   const result = createResult({
     tool: `${TOOL} verify self`, kind: 'deterministic', execution: 'COMPLETED', outcome: failed > 0 ? 'FAIL' : 'PASS',
     evidence: { complete: failed > 0 ? true : complete }, diagnostics,
-    detail: { cases, passed, failed, skipped, cancelled, expected: Object.values(EXPECTED).flat().length, missing: missingFiles.length + missingCases.length },
+    detail: { cases, passed, failed, skipped, cancelled, todo, expected: Object.values(EXPECTED).flat().length, missing: missingFiles.length + missingCases.length },
   });
   process.stdout.write(serialize(result) + '\n');
   return exitCodeOf(result);
