@@ -56,6 +56,17 @@ function judge(changeDir: string, report: Record<string, unknown>): Report {
   const cases = elements.filter((e) => /\.test\.(ts|mjs|js)$/.test(e.rel));
   const findings: string[] = [];
 
+  const changeFile = join(change, 'change.md');
+  const planFile = join(change, 'plan.md');
+  if (existsSync(changeFile) && existsSync(planFile)) {
+    const own = read(root, changeFile)?.meta ?? {};
+    const plan = read(root, planFile)?.meta ?? {};
+    if (!plan.id || !plan.guid) findings.push('plan.md: no id and guid of its own');
+    if (plan.id && plan.id === own.id) findings.push('plan.md: carries the id of the Change');
+    if (plan.guid && plan.guid === own.guid) findings.push('plan.md: carries the guid of the Change');
+    for (const key of ['status', 'release']) if (key in plan) findings.push(`plan.md: holds ${key}, which belongs to the Change or is derived`);
+  }
+
   for (const gap of gaps) {
     if (!gap.meta.guid) findings.push(`${gap.rel}: no guid`);
     const targets = list(gap.meta.targets);
