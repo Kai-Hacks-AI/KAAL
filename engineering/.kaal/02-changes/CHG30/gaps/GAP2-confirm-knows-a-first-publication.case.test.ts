@@ -20,7 +20,7 @@ const cut = (begin: string, end: string) => {
 };
 
 const defaultIdentities = { approver: { name: 'kai', email: 'k@example.com' }, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, provenance: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', commit: 'b'.repeat(40) } };
-// Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and dist-tags) and a `view` of the version list from canned files.
+// Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and the dist-tags map, with the tags at the top level as npm gives them; `identities` stands in for the provenance read, BLK1 of CHG37) and a `view` of the version list from canned files.
 const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; stageRun?: string; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown; packages?: { outcome: string; exit: number; envelope?: string } }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
@@ -31,7 +31,7 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   const receiptBefore = readFileSync(join(dir, 'staged/receipt.json'), 'utf8');
   if (!opts.noAuthorization) writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
   writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify({ stageRun: opts.stageRun ?? '777', dispatchedRevision: 'b'.repeat(40) }));
-  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', 'dist-tags': opts.tags, ...(opts.identities === null ? {} : { identities: opts.identities ?? defaultIdentities }) }));
+  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', ...opts.tags, ...(opts.identities === null ? {} : { identities: opts.identities ?? defaultIdentities }) }));
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   // PACKAGES' Confirm is stubbed at the place packages-tool.sh reaches it: the stub records what it was given and answers a canned result and exit code.
@@ -56,6 +56,8 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   return { status: r.status, out: r.stderr + r.stdout, confirm, receiptBefore, receiptAfter, pkCalls, given: { receipt: sha('staged/receipt.json'), authorization: sha('staged/authorization.json') } };
 };
 const rc = '0.0.1-rc.0';
+// A prerelease from the floor of the latest policy (0.0.1) on: a prerelease below it is no finding (CHG37 amendment 2).
+const later = '0.0.2-rc.0';
 
 test('GAP2: a declared first publication is accepted with latest and next on the release and the placeholder version beside it', () => {
   const r = judge({ first: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] });
@@ -63,7 +65,7 @@ test('GAP2: a declared first publication is accepted with latest and next on the
 });
 
 test('GAP2: the same registry state without the declaration is FAIL, because latest points at a prerelease', () => {
-  assert.notEqual(judge({ tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0);
+  assert.notEqual(judge({ tags: { latest: later, next: rc }, versions: ['0.0.0-stage', rc] }).status, 0);
 });
 
 test('GAP2: a declared first publication is FAIL when the registry holds any other version, because the claim was false', () => {
@@ -75,7 +77,7 @@ test('GAP2: an ordinary release still passes, with a stable latest of its own', 
 });
 
 test('GAP2: whatever the outcome, Confirm writes confirm.json that names the receipt, the authorization and stage.json by digest and carries no workflow metadata', () => {
-  for (const [why, o] of [['PASS', { first: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }], ['FAIL', { tags: { latest: rc, next: rc }, versions: [rc] }], ['UNKNOWN', { tags: {}, versions: [], packages: { outcome: 'UNKNOWN', exit: 2 } }]] as const) {
+  for (const [why, o] of [['PASS', { first: true, tags: { latest: rc, next: rc }, versions: ['0.0.0-stage', rc] }], ['FAIL', { tags: { latest: later, next: rc }, versions: [rc] }], ['UNKNOWN', { tags: {}, versions: [], packages: { outcome: 'UNKNOWN', exit: 2 } }]] as const) {
     const r = judge(o);
     assert.ok(r.confirm, `${why}: confirm.json is written`);
     assert.equal(r.confirm.outcome, why, `${why}: the outcome is recorded`);
@@ -112,10 +114,10 @@ test('GAP2: a PACKAGES FAIL or UNKNOWN is never upgraded, and the workflow\'s ow
 });
 
 test('GAP2: the outcome is the worst of PACKAGES\' and the workflow\'s own, and the workflow\'s findings are kept', () => {
-  const bad = judge({ tags: { latest: rc, next: rc }, versions: [rc], packages: { outcome: 'PASS', exit: 0 } });
+  const bad = judge({ tags: { latest: later, next: rc }, versions: [rc], packages: { outcome: 'PASS', exit: 0 } });
   assert.equal(bad.confirm.outcome, 'FAIL', 'PACKAGES passes, the release policy does not');
   assert.match(JSON.stringify(bad.confirm.findings), /latest points at the prerelease/);
-  const both = judge({ tags: { latest: rc, next: rc }, versions: [rc], packages: { outcome: 'UNKNOWN', exit: 2 } });
+  const both = judge({ tags: { latest: later, next: rc }, versions: [rc], packages: { outcome: 'UNKNOWN', exit: 2 } });
   assert.equal(both.confirm.outcome, 'UNKNOWN', 'PACKAGES UNKNOWN, and nothing of the registry is read on top of it');
 });
 
