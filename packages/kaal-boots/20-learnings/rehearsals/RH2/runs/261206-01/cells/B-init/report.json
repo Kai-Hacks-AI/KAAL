@@ -1,0 +1,5 @@
+{
+  "command": "node node_modules/@kaihacksai/kaal-boots/dist/kaal.js init --instructions AGENTS.md",
+  "exitStatus": 0,
+  "outcome": "PASS"
+}
