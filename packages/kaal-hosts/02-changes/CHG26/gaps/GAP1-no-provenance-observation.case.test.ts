@@ -30,7 +30,7 @@ test('TC94 verifies GAP1: the subject digest, the binding and the publisher are 
   const fake = await serve();
   try {
     const r = await observe({ registry: fake.origin, name: 'sigstore', version: '2.3.1', integrity: sri(hex) });
-    assert.equal(r.outcome, 'PASS');
+    assert.equal(r.outcome, 'UNKNOWN', 'no verifier is given here, so authenticity is not established (GAP2); the observed facts are still reported');
     const slsa = r.detail.provenance.attestations.find((a: any) => a.predicateType === 'https://slsa.dev/provenance/v1');
     assert.equal(slsa.bound, true);
     assert.deepEqual(slsa.publisher, { repository: 'https://github.com/sigstore/sigstore-js', path: '.github/workflows/release.yml', ref: 'refs/heads/main', builder: 'https://github.com/actions/runner/github-hosted' });

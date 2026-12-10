@@ -45,8 +45,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@kaihacksai/kaal-foundation": "0.0.1",
-    "@kaihacksai/kaal-hosting": "0.0.1"
+    "@kaihacksai/kaal-foundation": "0.0.1"
   },
   "peerDependencies": {
     "kaal-graph": "0.0.1"
