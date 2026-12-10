@@ -14,13 +14,17 @@ const nonEmpty = (value: unknown): boolean => typeof value === 'string' && value
 // A digest is an algorithm and an encoded value of that algorithm's exact length: hex (`sha256:<64 hex>`) or SRI base64
 // (`sha512-<86 base64>==`). A word such as MATCH is not a digest, however many fields agree on it.
 const HEX = { sha256: 64, sha384: 96, sha512: 128 } as const;
-const BASE64 = { sha256: 44, sha384: 64, sha512: 88 } as const;
+const BYTES = { sha256: 32, sha384: 48, sha512: 64 } as const;
 export function isDigest(value: unknown): boolean {
   if (typeof value !== 'string') return false;
   const hex = /^(sha256|sha384|sha512):([0-9a-f]+)$/.exec(value);
   if (hex) return hex[2].length === HEX[hex[1] as keyof typeof HEX];
   const sri = /^(sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})$/.exec(value);
-  return sri !== null && sri[2].length === BASE64[sri[1] as keyof typeof BASE64];
+  if (sri === null) return false;
+  // The decoded value has the algorithm's exact byte length, and the text is its canonical padded encoding
+  // (a right length of characters can still decode to the wrong number of bytes, or carry stray trailing bits).
+  const bytes = Buffer.from(sri[2], 'base64');
+  return bytes.length === BYTES[sri[1] as keyof typeof BYTES] && bytes.toString('base64') === sri[2];
 }
 
 function files(directory: string): string[] {

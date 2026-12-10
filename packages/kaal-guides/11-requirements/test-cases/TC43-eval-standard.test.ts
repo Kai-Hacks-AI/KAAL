@@ -232,6 +232,16 @@ describe('REQ10 ids and digests', () => {
     }
   });
 
+  test('an SRI digest of the right character length but the wrong decoded length, or a non-canonical encoding, is malformed', () => {
+    const wrong = [`sha512-${'A'.repeat(88)}`, `sha256-${'A'.repeat(43)}B=`, `sha512-${'A'.repeat(85)}B==`, `sha256-${'A'.repeat(42)}==`, `sha384-${'A'.repeat(65)}`];
+    for (const word of wrong) {
+      const files = { ...withKaal({ digests: { content: word, tarball: word } }), ...complete(), [`${RUN}/run.json`]: runJson({ digests: { content: word, tarball: word } }) };
+      const v = verify(evalFolder(files, false));
+      assert.equal(v.outcome, 'FAIL', word);
+      assert.ok(v.codes.includes('DIGEST_INVALID'), `${word}: ${v.codes}`);
+    }
+  });
+
   test('real digests that agree pass, and real digests that differ are a mismatch', () => {
     const digests = { content: SHA512, tarball: `sha256:${'a'.repeat(64)}` };
     const same = verify(evalFolder({ ...withKaal({ digests }), ...complete(), [`${RUN}/run.json`]: runJson({ digests }) }, false));
