@@ -1,0 +1,34 @@
+---
+id: CHG6
+guid: 9720c7c9-fcbf-4acf-b194-23588d3414df
+---
+
+# PLAN CHG6 - kaal-changes: list the open Changes of a package
+
+## Why
+
+Kai (12-10): open Changes come from kaal-changes machinery, open Releases from kaal-releases machinery, Engineering may prototype, and the new CI concept reads both as info rows ("open changes", "open releases") before it prepares. Today a consumer can only find a package's open Changes by walking the folder itself, which re-states what a Change is in every consumer. CHANGES owns what a Change is, so it owns what open means and the listing of it.
+
+## The move
+
+Current truth: no public output lists the open Changes of a package. Intended truth: [REQ9](../../11-requirements/REQ9.md) and [the open component](../../12-architecture/components/open.md): `changes(pkg, report?)` returns `{ id, guid, folder, release, gaps, blocks, cases, delivered }` for every Change, with `delivered` derived from an Observer report and never declared, and `openChanges` filters the ones not GREEN. `release` is the release a Change targets, carried as an opaque pointer in its record `change.md` (CHG8), which is the minimum RELEASES reads per Change (RELEASES #4619).
+
+- [gaps/GAP1](gaps/GAP1-open-changes-are-not-listed.md) targets REQ9. The target Case [TC8](../../11-requirements/TC8.test.ts) sits beside REQ9 and is RED at this PLAN (the listing does not exist yet): the expected, planned RED. The change Case [TC9](gaps/TC9.test.ts) verifies the gap's own delta directly and dies with the Change.
+- No blocks: this needs nothing from any other capability.
+
+## What open means: derived, never declared. And the release a Change targets
+
+Kai's rule (12-10): status is never declared, always derived from evidence; a thing is delivered when every Case that verifies it is GREEN. A Change is therefore open until every Case that verifies it is GREEN: the change Cases of its gaps and blocks, and the target Cases of its gaps' targets. The folder is not the evidence, and no marker is added to `plan.md`. CHANGES does not observe: the outcomes come from an Observer report that the consumer passes in, as every block Case already reads one. RED is an observed verification failure; missing or inconclusive evidence is UNKNOWN, including no report, an incomplete report and a verifying Case absent from an otherwise complete report, never RED and never GREEN. Both RED and UNKNOWN leave the Change open; a Change that no Case verifies is UNKNOWN and open. A Change states the release it targets as an opaque pointer (`release`), not as a status, and CHANGES neither validates nor resolves it; RELEASES aggregates the release status from `release` and `delivered` and CHANGES never states a release status. Nothing is read from Git or GitHub. Whether a delivered Change's folder is removed is a separate matter and does not decide delivery.
+
+## Consequences, stated not swept
+
+- C1, C2, C3 and CHG4 are judged by their Cases like any Change. Without a report all four are listed UNKNOWN (open), which is true: no evidence has been passed in. With a report, a delivered Change drops out by itself. The Owner ruling (12-04) stands: no blanket migration of historical Changes.
+- CHG5 (on its collector) is open until its own Cases are GREEN.
+
+## Not here
+
+Phase (plan or do) and strategy (standard or emergency) per Change: a separate need, not answered by this listing, and no field is added for it. The list of Releases (kaal-releases), impact, `prepare` and `verify`, any CLI (CHANGES has none and none is added), any WIRE or publication. Engineering may prototype the info row first; this PLAN adopts the contract, not its prototype, and a prototype that proves a different shape is a reason for a PLAN amendment, not a conflict.
+
+## Status: READY for DO once this PLAN merges
+
+The DO adds `11-requirements/open.ts` (reading the report as the block Cases do) (shipped as `dist/11-requirements/open.js`) with the Cases passing, and nothing else.
