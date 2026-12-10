@@ -12,6 +12,7 @@ Deliver the KAAL CASE standard (Capability, Agent, Skill, Exchange) and register
 
 ```sh
 kaal init [--dir .kaal] [--instructions AGENTS.md]
+kaal init <package> [--dir .kaal]
 ```
 
 Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h` and `kaal` without arguments).
@@ -19,6 +20,8 @@ Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h
 Every command except `help` answers with the common command contract of [`@kaihacksai/kaal-shares`](https://www.npmjs.com/package/@kaihacksai/kaal-shares), which BOOTS bundles: one `kaal-shares/result@1` line on stdout and the exit status that contract defines. The contract itself, including its exit statuses and `help` convention, is documented by SHARES; check a result with `kaal-shares check <result.json>`. `help` is the exception: it prints usage text, not a structured result, as the SHARES help convention defines.
 
 BOOTS owns the standard. A capability applies it without depending on BOOTS.
+
+`kaal init <package>` installs a package that npm installed in the workspace into `.kaal/capabilities/<package>` as a capability, exactly as the package delivers it and without touching the agent instructions. `.kaal` is the installed truth: the capability stays there when the package leaves `node_modules`. A package that is not installed is refused, a repeat with the same content changes nothing, and different content already at the destination is refused.
 
 `kaal init` writes the standard once. Repeating it with the same standard changes nothing. If the destination already holds a different standard, `kaal init` refuses and changes nothing. An explicit upgrade is outside this release (BOOTS C4); until it exists, the consumer removes the old `.kaal/case/` itself or chooses another `--dir`.
 
