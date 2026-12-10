@@ -116,7 +116,7 @@ function describeStatement(statement: Record<string, any>, hex: string): Pick<Ob
 export async function observeProvenance(input: { name: string; version: string; integrity: string; registry?: string; verifier?: ProvenanceVerifier; timeoutMs?: number }): Promise<Done> {
   const name = checkName(input.name);
   if (typeof input.version !== 'string' || input.version === '') throw new HostsError('USAGE', 'a version is required');
-  if (typeof input.integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(input.integrity)) throw new HostsError('USAGE', 'the artifact integrity must be a sha512 SRI string');
+  if (typeof input.integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(input.integrity) || Buffer.from(input.integrity.slice('sha512-'.length), 'base64').length !== 64) throw new HostsError('USAGE', 'the artifact integrity must be a sha512 SRI string of a 64-byte digest');
   if (input.verifier !== undefined && typeof input.verifier !== 'function') throw new HostsError('USAGE', 'the verifier must be a function');
   const hex = Buffer.from(input.integrity.slice('sha512-'.length), 'base64').toString('hex');
   const base = registryOf(input.registry);
@@ -142,7 +142,12 @@ export async function observeProvenance(input: { name: string; version: string; 
   for (const entry of entries) {
     const bundle = record(entry)?.bundle;
     const statement = statementOf(bundle);
-    if (statement === null) return result('UNKNOWN', 'attestation-unreadable', `an attestation of ${name}@${input.version} carries no readable statement`, { ...head, provenance: null });
+    // An unreadable attestation is missing evidence: it is reported, and it never hides what another attestation established (a rejection stays a FAIL, in any order).
+    if (statement === null) {
+      diagnostics.push({ code: 'attestation-unreadable', message: `an attestation of ${name}@${input.version} carries no readable statement` });
+      observed.push({ predicateType: str(record(entry)?.predicateType), subjects: [], bound: null, publisher: null, authentic: null, unverified: true });
+      continue;
+    }
     let authentic: boolean | null = null;
     let reported = statement;
     if (input.verifier !== undefined) {

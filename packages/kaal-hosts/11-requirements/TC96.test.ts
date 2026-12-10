@@ -75,5 +75,21 @@ test('REQ22: no attestations is PASS with provenance null; an unreadable documen
   assert.deepEqual([none.outcome, none.detail.provenance], ['PASS', null]);
   assert.equal((await observe('not json')).outcome, 'UNKNOWN');
   assert.equal((await observe(JSON.stringify({ attestations: [] }))).outcome, 'UNKNOWN');
-  await assert.rejects(() => observe(text, { integrity: 'sha1-abc' }), (e: any) => e.code === 'USAGE');
+  for (const integrity of ['sha1-abc', 'sha512-abc', `sha512-${Buffer.alloc(63).toString('base64')}`, `sha512-${Buffer.alloc(65).toString('base64')}`, '']) {
+    await assert.rejects(() => observe(text, { integrity }), (e: any) => e.code === 'USAGE', `${integrity} is not a SHA-512 digest`);
+  }
+});
+
+test('REQ22: an unreadable attestation is missing evidence and never hides an established rejection, in either order', { skip }, async () => {
+  const bad = { predicateType: 'https://example.invalid/unreadable', bundle: { dsseEnvelope: { payload: 'not base64 json' } } };
+  const altered = JSON.parse(alter());
+  for (const attestations of [[bad, ...altered.attestations], [...altered.attestations, bad]]) {
+    const r = await observe(JSON.stringify({ attestations }), { verifier: sigstoreVerifier() });
+    assert.equal(r.outcome, 'FAIL', 'the verifier rejected one attestation; another unreadable one does not turn that into UNKNOWN');
+    assert.equal(r.diagnostics.some((d: any) => d.code === 'attestation-unreadable'), true);
+    assert.equal(r.detail.provenance.attestations.length, 3);
+  }
+  const alone = await observe(JSON.stringify({ attestations: [bad, ...JSON.parse(text).attestations] }), { verifier: sigstoreVerifier() });
+  assert.equal(alone.outcome, 'UNKNOWN', 'nothing was rejected, and one attestation could not be read');
+  assert.equal(alone.detail.provenance.attestations.filter((a: any) => a.authentic === true).length, 2, 'what was established stays established');
 });
