@@ -18,15 +18,15 @@ Kai (12-10): "open Releases should come from kaal-releases machinery", as the in
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-no-open-command.md) | A package's releases sit in `02-releases/`, but nothing says which are not yet delivered. | REQ5 (guid `0f65a503-e83f-4204-a51d-2c6194909879`, named by the gap): `kaal-releases open --root <checkout>` lists the releases of a package that are not yet delivered, under the SHARES contract. |
+| [GAP1](gaps/GAP1-no-open-command.md) | A package's releases sit in `02-releases/`, but nothing says which are not yet delivered. | REQ5 (guid `0f65a503-e83f-4204-a51d-2c6194909879`, named by the gap): `kaal-releases open --root <checkout> --report <file>` lists the releases of a package that are not yet delivered (delivered = every verifying Case GREEN in the passed Observer report), under the SHARES contract. |
 
 ## What the DO does
 
-Adds the `open` command: reads `<root>/02-releases/**/release.md` (REQ2 layout) and lists each release whose frontmatter does not carry `delivered:`. Answers PASS with the list in `detail` (empty list is still PASS), UNKNOWN when a release.md cannot be read or its id does not equal its folder path, ERROR on misuse. It reads files only: no Git, registry or other capability. Adds REQ5 and its permanent Case; the Skill gets one line.
+Adds the `open` command: `kaal-releases open --root <checkout> --report <observer-report.json>`. It reads every `<root>/02-releases/**/release.md` (REQ2 layout) and the Test Cases next to it whose frontmatter `verifies` names the release guid. The consumer runs the observation and passes the report in (`kaal-tests/observer@1`, `cases` by Case guid; the command imports no other capability, a report that does not fit is the consumer's transform, as in the observe pattern). A release is delivered when it has at least one verifying Case and every one is GREEN in the report; any other state is open. Answers PASS with the open releases in `detail` (an empty list is still PASS), UNKNOWN when the report is missing or unreadable, a release.md cannot be read, or its id differs from its folder path (never a silent "delivered"), ERROR on misuse. Files only: no Git, registry or other capability. Adds REQ5 and its permanent Case; the Skill gets one line.
 
-## Decision for the Owner (stated, not assumed)
+## Decision (Kai, 12-10)
 
-"Delivered" needs a source of truth. The minimum that invents nothing outside this package is an Owner-declared `delivered:` key in the release's own frontmatter, written when the delivery is confirmed (the same way a release record already carries Owner declarations). Reading the npm registry or a PACKAGES receipt would couple RELEASES to PACKAGES and HOSTS. If the Owner prefers another source, only the one rule in REQ5 changes.
+Delivery status is derived, not declared: release <-verifies- Test Cases, and if all are green the release is delivered (the same evidence-decides rule as for an open Defect). There is no `delivered:` key. A release with no verifying Case counts as open, since nothing evidences delivery; the Owner can say otherwise.
 
 ## Optional, not in this PLAN
 

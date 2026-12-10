@@ -8,6 +8,6 @@ targets: [0f65a503-e83f-4204-a51d-2c6194909879]
 
 **Current:** releases exist as `02-releases/.../release.md`, with no way to list the ones not yet delivered.
 
-**Target:** REQ5: `kaal-releases open --root <checkout>` lists the open releases of a package under the SHARES contract.
+**Target:** REQ5: `kaal-releases open --root <checkout> --report <observer-report>` lists the releases whose verifying Cases are not all GREEN, under the SHARES contract.
 
 A declaration only: no status and no Case pointer.
