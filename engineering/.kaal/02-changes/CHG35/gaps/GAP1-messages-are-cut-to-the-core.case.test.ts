@@ -13,4 +13,5 @@ const standard = readFileSync(new URL('standard.md', dir), 'utf8');
 test('GAP1: the standard states the short-message rule', () => {
   assert.match(standard, /one line, verdict first, reasons in brackets/i);
   assert.match(standard, /never inside a `run:` block/i);
+  assert.match(standard, /touch(ed|es|ing)? a workflow.*checked against (this|the) rule/is);
 });

@@ -17,7 +17,8 @@ Owner guidance: cut the messages to the core, in all workflows. Today a step pri
 
 1. `standard.md` gets one more rule: a step says one line, verdict first, reasons in brackets (`Pick kaal-releases: needs-fix (README missing)`). A failure names the row, the verdict and the cause in one line.
 2. Explanation belongs in a YAML comment above the step, never inside a `run:` block, where the log prints it.
-3. **No sweep (Owner).** Existing workflows are not worked for the sake of it: a message is brought to the rule only when it is seen and triggers work. CHG34 is the first adopter, for its Pick step. This Change changes `standard.md` and its Case only; any WIRE of an adopter needs the Owner's own go on its exact pull request.
+3. **Touching a workflow triggers a sanity check (Owner).** Whenever a workflow is touched, in a DO or in a WIRE, its messages are checked against the rule, and the DO or WIRE body states the result in one line (\`Messages: follow the standard\` or the lines it moved). The trigger is the touch, never a sweep.
+4. **No sweep (Owner).** Existing workflows are not worked for the sake of it: a message is brought to the rule only when it is seen and triggers work. CHG34 is the first adopter, for its Pick step. This Change changes `standard.md` and its Case only; any WIRE of an adopter needs the Owner's own go on its exact pull request.
 
 ## Because
 
