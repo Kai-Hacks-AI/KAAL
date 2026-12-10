@@ -14,7 +14,7 @@ Every item stays inside the HOSTS boundary (Owner 12-08): generic machinery, no 
 - **W6 No secret handling in the adapter.** The module imports no `fs`, `http` or environment; the caller passes the key and the transport, HOSTS holds the token privately. Source: legacy F102, F103; kept in REQ4.
 - **W7 Fake the environment, not the behaviour.** Legacy fixtures that hand the library fake transports (`fetch`, `gh`) and real files proved more than structure. Same as the TESTS W1. Source: legacy `C210` to `C214`.
 - **W8 Do not build a code-shape scanner for a rule a list can state.** Ten defects (D5 to D14) in one family came from one scanner trying to see "platform logic" in source. The declared list and the standard Test (CHG24, `findMachinery`) say the same thing without parsing. Source: `06-defects/`.
-- **W9 A heavy dependency tree shows up as alerts.** See the retro; HOSTS keeps zero runtime dependencies, Sigstore stays a dev dependency (CHG26).
+- **W9 A heavy dependency tree shows up as alerts and as probing.** Pinned vulnerable runtime dependencies are inherited by every consumer and may draw automated installs (legacy 0.0.1, deprecated by Kai 12-10). HOSTS keeps zero runtime dependencies; Sigstore stays a dev dependency (CHG26). See the retro.
 
 ## Ideas that may become part of HOSTS later (not decided)
 
