@@ -134,13 +134,37 @@ function init(workspace: string, values: Record<string, string | undefined>): st
   return relative(workspace, join(target, 'CASE.md'));
 }
 
-const usage = `kaal init [--dir <directory>] [--instructions <file>]
+// A capability is a package installed by npm in the workspace. Installing it puts the package, as delivered, into `.kaal`, which is the
+// installed truth: npm only transports it. Nothing is restructured and the agent instructions are not touched.
+function installCapability(workspace: string, name: string, values: Record<string, string | undefined>): string {
+  if (!packageName.test(name)) throw new Misuse('Provide an installed npm package name.');
+  const target = workspacePath(workspace, `${values.dir ?? '.kaal'}/capabilities/${name}`);
+  const source = join(workspace, 'node_modules', name);
+  if (!lstatSync(join(source, 'package.json'), { throwIfNoEntry: false })?.isFile()) {
+    throw new Refusal(`Package ${name} is not installed in this workspace.`);
+  }
+  mkdirSync(dirname(target), { recursive: true });
+  const lock = `${target}.kaal-install-lock`;
+  mkdirSync(lock);
+  try {
+    if (lstatSync(target, { throwIfNoEntry: false })) {
+      if (!sameTree(source, target)) throw new Refusal(`A different capability already exists at ${relative(workspace, target).split(sep).join('/')}.`);
+    } else {
+      deploy(source, target);
+    }
+  } finally {
+    rmdirSync(lock);
+  }
+  return relative(workspace, target).split(sep).join('/');
+}
+
+const usage = `kaal init [<package>] [--dir <directory>] [--instructions <file>]
   kaal install <package> <skill> --skills-dir <directory> --instructions <file>`;
 
 // Help is answered through the SHARES help convention, which supplies the exit-code and result contract.
 const help = helpText({
   command: 'kaal',
-  purpose: 'KAAL BOOTS: init writes the CASE standard and registers it, install copies a Skill from an installed npm package and registers it',
+  purpose: 'KAAL BOOTS: init writes the CASE standard and registers it, init <package> installs an installed npm package into .kaal as a capability, install copies a Skill from an installed npm package and registers it',
   usage,
   examples: ['kaal init', 'kaal install <package> <skill> --skills-dir .agents/skills --instructions AGENTS.md'],
 });
@@ -167,6 +191,8 @@ try {
     process.stdout.write(help);
   } else if (command === 'init' && !name && !extra.length) {
     pass(init(workspace, values));
+  } else if (command === 'init' && name && !skill && !extra.length) {
+    pass(installCapability(workspace, name, values));
   } else if (command === 'install' && !extra.length) {
     pass(install(workspace, name, skill, values));
   } else if (command !== 'init' && command !== 'install') {
