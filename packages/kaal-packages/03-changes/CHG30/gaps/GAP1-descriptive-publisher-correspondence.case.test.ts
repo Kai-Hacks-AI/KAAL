@@ -1,0 +1,46 @@
+/*---
+id: TC74
+guid: cdebd57b-2010-4252-83cb-ca9ad8b70e5a
+verifies: [3dafdc5f-dbc0-4dbe-8162-117dc732488b]
+---*/
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { startRegistry } from '../../CHG28/gaps/double.ts';
+
+const resultOf = (run: { stdout: string }) => JSON.parse(run.stdout.trim().split('\n').pop() ?? '');
+
+// The first publication made by hand has no Ship receipt, so it is the shortest way to put an authorization in front of Confirm.
+async function confirmWith(context: any, declared: Record<string, unknown>, shown: Record<string, unknown>) {
+  const { work, toolTarball, command, pick } = setup(context);
+  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const receiptFile = join(work, 'pack.json');
+  writeFileSync(receiptFile, JSON.stringify(receipt));
+  const registry = await startRegistry(work, receipt.tarball, {
+    name: receipt.name, distTags: { next: receipt.version },
+    versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, npmUser: { name: 'GitHub Actions' }, ...shown }],
+  });
+  context.after(() => registry.stop());
+  const authorization = join(work, 'authorization.json');
+  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', firstPublication: true, npmUser: 'GitHub Actions', trustedPublisher: declared }));
+  return resultOf(command('confirm', receiptFile, '--registry', registry.url, '--dist-tag', 'next', '--authorization', authorization));
+}
+
+const descriptive = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml' };
+const registryStates = { trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' } };
+
+test('TC74 verifies CHG30/GAP1: a descriptive declaration is not a disagreement with the registry\'s identifiers, and what no observation states is UNKNOWN and named', async context => {
+  const result = await confirmWith(context, descriptive, registryStates);
+  assert.equal(result.outcome, 'UNKNOWN', 'the registry does not state the repository or the workflow');
+  assert.match(result.detail.report, /repository/);
+  assert.match(result.detail.report, /workflow/);
+  assert.doesNotMatch(result.detail.report, /provider/, 'the provider is stated by the registry and agrees');
+});
+
+test('TC74 verifies CHG30/GAP1: a part that contradicts is FAIL, and identifiers the authorization declares compare equal', async context => {
+  assert.equal((await confirmWith(context, { ...descriptive, provider: 'gitlab-ci' }, registryStates)).outcome, 'FAIL', 'another provider');
+  assert.equal((await confirmWith(context, { ...descriptive, id: 'github', oidcConfigId: 'oidc:2' }, registryStates)).outcome, 'FAIL', 'another oidcConfigId');
+});

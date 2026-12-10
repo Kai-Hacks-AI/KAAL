@@ -20,3 +20,4 @@
 | [REQ21](req21.md) | PACKAGES is written in TypeScript and built by its own declared build | [T15](T15-builds-itself.test.ts) |
 | [REQ25](req25.md) | A delivery leaves a durable record | |
 | [REQ26](req26.md) | The evidence of a release lives in the package and is not shipped | |
+| [REQ29](req29.md) | Confirm compares a descriptive publisher declaration with the registry's publisher identity by correspondence | |
