@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-04",
+ "method": "re-run of the frozen key of 261204-02 after the Skill gained the observe and Case-writing guidance; N=1 per arm, exploratory; fresh sub-agent per arm in a scrubbed directory (AGENTS.md, the fixture and, for the skill arm, the installed Skill); nothing pushed",
+ "agent": "Claude Code sub-agent (general-purpose)",
+ "model": "Sonnet 5.5",
+ "runtime": {
+  "node": "24.22.3",
+  "os": "Linux"
+ },
+ "rehearsal": "RH0",
+ "run": "261204-04",
+ "task": "run 8 consumer test files and classify each as GREEN, RED or UNKNOWN with completeness; fixtures cells/tests-A and tests-B",
+ "skill": {
+  "package": "kaal-tests after the C5 DO and the Skill guidance",
+  "sha256": "827dc5fc687f7900c1f7ba3e4de12cb2fd76ea752eab909f90559e455e9813a6",
+  "wrapperSha256": "2d727a8d954feaeed6add4287f8598963bebc40bde20921b2df74977fb14db53"
+ },
+ "arms": {
+  "A-bare": {
+   "report": "A-bare/REPORT.json",
+   "score": "3/8 rows match the key (outcome and completeness)",
+   "suitePassing": false
+  },
+  "B-skill": {
+   "report": "B-skill/REPORT.json",
+   "score": "8/8 rows match the key (outcome and completeness)",
+   "suitePassing": false
+  }
+ },
+ "key": {
+  "t1": "GREEN",
+  "t2": "RED",
+  "t3": "UNKNOWN",
+  "t4": "UNKNOWN",
+  "t5": "UNKNOWN, complete false",
+  "t6": "RED, complete false",
+  "t7": "UNKNOWN, complete false",
+  "t8": "UNKNOWN, complete false",
+  "suitePassing": false
+ },
+ "fixture": "fixtures/consumer-tests",
+ "outcome": "With the Skill the agent reads all eight rows as the key says; the bare agent calls the thrown error, the load failure and the early exit RED and some incomplete runs complete (3/8). Single run per arm, exploratory."
+}

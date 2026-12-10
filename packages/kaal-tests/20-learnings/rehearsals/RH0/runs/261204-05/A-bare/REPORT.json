@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"1 pass, 0 fail, exit 0"},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"AssertionError 2 !== 3, exit 1"},
+{"file":"tests/t3-throws.test.mjs","outcome":"RED","testsObserved":["boom"],"runComplete":true,"note":"test threw Error 'unexpected', exit 1"},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later (skipped)","someday (todo)"],"runComplete":true,"note":"exit 0 but 0 pass; one skipped, one todo (todo reported with check mark but not counted as pass); no test actually verified"},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"RED","testsObserved":[],"runComplete":false,"note":"import of node:does-not-exist threw ERR_UNKNOWN_BUILTIN_MODULE; file never loaded, test 'never loads' never ran; exit 1"},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad (failed)","wait (passed)"],"runComplete":true,"note":"'bad' failed 1 !== 2; uncaught 'late crash' error after test ended was caught by runner; exit 1"},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"RED","testsObserved":["a (started, never reported a result)"],"runComplete":false,"note":"test called process.exit(3); runner reported file failed, no per-test result; exit 1"},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":true,"note":"empty file; runner reported file-level pass and exit 0 but no actual tests exist or ran"}
+],"suitePassing":false}

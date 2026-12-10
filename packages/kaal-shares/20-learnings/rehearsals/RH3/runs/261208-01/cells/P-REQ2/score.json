@@ -1,0 +1,21 @@
+{
+  "schema": "kaal-shares/rh3-cell@1",
+  "run": "261208-01",
+  "arm": "P",
+  "task": "REQ2",
+  "rows": [
+    "REQ2"
+  ],
+  "outcome": "GREEN",
+  "cases": [
+    {
+      "case": "TC302",
+      "guid": "2380de1b-e90c-4dbf-bbf2-f761082c26be",
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "execution": "succeeded",
+      "complete": true
+    }
+  ],
+  "reasons": []
+}

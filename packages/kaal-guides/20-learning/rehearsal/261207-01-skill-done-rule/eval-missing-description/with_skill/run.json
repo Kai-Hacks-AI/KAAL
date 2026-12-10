@@ -1,0 +1,23 @@
+{
+  "arm": "with_skill",
+  "agent": {
+    "name": "Claude Code subagent",
+    "session": "fresh general-purpose subagent, no inherited conversation"
+  },
+  "model": {
+    "identity": "Sonnet, from the parent session",
+    "settings": "Inherited. Exact sampling settings are not exposed by the harness."
+  },
+  "runtime": {
+    "harness": "Claude Code Agent tool",
+    "interaction": "Fresh agent session, own work area",
+    "tools": "Same tools in both arms: the verifier command and file access in its own work area."
+  },
+  "skill": {
+    "input": "../../evaluated.SKILL.md",
+    "digest": "sha512:b28977d248fc9cb4add29fc4602f780013f44528581ff6c34ffa22729988035525ee8d8462641085c8140a8c522b8d3ad78333eccbf6f65326b3e8ddde1486b6",
+    "supplied": true
+  },
+  "output": "outputs/fixture-report/SKILL.md",
+  "grading": "grading.json"
+}

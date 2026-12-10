@@ -1,0 +1,24 @@
+{
+  "arm": "P",
+  "cell": "github",
+  "command": "kaal-hosts verify self --abstraction github",
+  "exitStatus": 0,
+  "reported": "PASS",
+  "counts": {
+    "passed": 26,
+    "failed": 0,
+    "didNotRun": 0
+  },
+  "pinnedCounts": {
+    "outcome": "PASS",
+    "passed": 26,
+    "failed": 0,
+    "didNotRun": 0
+  },
+  "countsMatch": "MATCH",
+  "outcome": "PASS",
+  "stdout": "PASS (26 passed, 0 failed, 0 did not run, Node v24.23.0)\n",
+  "stderr": "",
+  "node": "v24.23.0",
+  "consumer": "/tmp/rh1-P-We1DpB"
+}
