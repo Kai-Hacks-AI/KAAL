@@ -1,0 +1,30 @@
+{
+  "schema": "kaal-boots/rh2-cell@1",
+  "run": "261206-01",
+  "arm": "A",
+  "task": "help",
+  "rows": [
+    "REQ8",
+    "REQ10"
+  ],
+  "outcome": "GREEN",
+  "checks": [
+    {
+      "name": "names init",
+      "ok": true
+    },
+    {
+      "name": "names install",
+      "ok": true
+    },
+    {
+      "name": "help exit status 0",
+      "ok": true
+    },
+    {
+      "name": "workspace unchanged",
+      "ok": true
+    }
+  ],
+  "reasons": []
+}

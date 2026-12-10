@@ -1,12 +1,22 @@
 # Requirements
 
-| ID | Requirement | Verifier |
-| --- | --- | --- |
-| [REQ1](req1.md) | Repeatable selection | [T1](test-cases/T1-repeatable-pick.test.mjs) |
-| [REQ2](req2.md) | Verified tarball | [T2](test-cases/T2-pack-dist.test.mjs) |
-| [REQ3](req3.md) | Reject a broken handoff | [T3](test-cases/T3-pack-verifies-handoff.test.mjs) |
-| REQ4 | Delivery requires the verified artifact, authorization, destination, delivery mechanism and evidence of required protections. | [T4](test-cases/T4-ship-gate.md) |
-| REQ5 | Confirmation requires observed identity and integrity at the destination, plus the requested channel where applicable. | [T5](test-cases/T5-confirm-delivery.md) |
-| [NFR1](nfr1.md) | Standalone installation | [T6](test-cases/T6-independent-install.test.mjs) |
-| [REQ6](req6.md) | Legacy Pick receipts | [T7](test-cases/T7-legacy-receipt.test.mjs) |
-| [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.mjs) |
+| ID | Requirement |
+| --- | --- |
+| [REQ1](req1.md) | Repeatable selection |
+| [REQ2](req2.md) | Verified tarball |
+| [REQ3](req3.md) | Reject a broken handoff |
+| [REQ4](req4.md) | Delivery gate |
+| [REQ5](req5.md) | Confirm delivery |
+| [NFR1](nfr1.md) | Standalone installation |
+| [REQ6](req6.md) | A Pick receipt in the prior format is refused | [T7](T7-legacy-receipt.test.ts) |
+| [REQ8](req8.md) | Case standard |
+| [REQ9](req9.md) | Node declarations for declared builds |
+| [REQ7](req7.md) | Execute declared builds | [T8](test-cases/T8-declared-typescript-build.test.ts) |
+| [REQ10](req10.md) | Declared build carries a Skill | [T13](T13-skill-only-build.test.ts) |
+| [REQ11](req11.md) | A package has one version identity | |
+| [REQ12](req12.md) | A released version agrees with its release tag (deferred) | |
+| [REQ13](req13.md) | The exact evaluated content stays retrievable (deferred) | |
+| [REQ17](req17.md) | A single-Skill package distributes its content inside the Skill | [T14](T14-single-skill-distribution.test.ts) |
+| [REQ21](req21.md) | PACKAGES is written in TypeScript and built by its own declared build | [T15](T15-builds-itself.test.ts) |
+| [REQ25](req25.md) | A delivery leaves a durable record | |
+| [REQ26](req26.md) | The evidence of a release lives in the package and is not shipped | |

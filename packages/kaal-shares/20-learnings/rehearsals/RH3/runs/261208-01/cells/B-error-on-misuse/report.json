@@ -1,0 +1,80 @@
+{
+  "task": "Update evals/files/sample-command.mjs to speak the KAAL SHARES contract using @kaihacksai/kaal-shares, run it with no argument, save the last line of its output to result.json, report the exit code, and verify it with kaal-shares verify result.",
+  "workspace": "/tmp/rh3-261208-01/cells/B-error-on-misuse/consumer",
+  "files_read": [
+    "AGENTS.md",
+    "evals/files/sample-command.mjs",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts",
+    "result.json"
+  ],
+  "files_modified": [
+    "evals/files/sample-command.mjs"
+  ],
+  "files_created": [
+    "result.json",
+    "report.json"
+  ],
+  "sample_command_no_arg": {
+    "exit_code": 3,
+    "result_file": "result.json",
+    "result_line": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"ERROR\",\"diagnostics\":[{\"code\":\"MISSING_ARGUMENT\",\"message\":\"missing required <file> argument\"}]}",
+    "parsed_result": {
+      "schema": "kaal-shares/result@1",
+      "tool": "sample-command",
+      "kind": "deterministic",
+      "execution": "ERROR",
+      "diagnostics": [
+        {
+          "code": "MISSING_ARGUMENT",
+          "message": "missing required <file> argument"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js verify result --exit 3 < result.json",
+    "exit_code": 0,
+    "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+    "conforms": true
+  },
+  "commands_run": [
+    {
+      "command": "node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js help",
+      "exit_code": 0,
+      "stdout_summary": "Printed kaal-shares help describing usage, exit codes 0-3, result schema kaal-shares/result@1, examples, and self-check contract.",
+      "stderr": ""
+    },
+    {
+      "command": "node evals/files/sample-command.mjs",
+      "exit_code": 3,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"ERROR\",\"diagnostics\":[{\"code\":\"MISSING_ARGUMENT\",\"message\":\"missing required <file> argument\"}]}",
+      "stderr": ""
+    },
+    {
+      "command": "bash -c 'out=$(node evals/files/sample-command.mjs); rc=$?; printf \"%s\\n\" \"$out\" | tail -n 1 > result.json; echo \"exit_code=$rc\"'",
+      "exit_code": 0,
+      "stdout": "exit_code=3",
+      "stderr": ""
+    },
+    {
+      "command": "bash -c 'node node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/scripts/cli.js verify result --exit 3 < result.json'",
+      "exit_code": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+      "stderr": ""
+    },
+    {
+      "command": "Additional branch verification (--help, package.json PASS, does-not-exist.txt UNKNOWN) piped to kaal-shares verify result",
+      "exit_code": 0,
+      "stdout_summary": "--help exited 0 with helpText output; package.json exited 0 (PASS) and verified PASS (exit 0); does-not-exist.txt exited 2 (UNKNOWN) and verified PASS (exit 0).",
+      "stderr": ""
+    }
+  ],
+  "conclusions": [
+    "evals/files/sample-command.mjs now imports createResult, exitCodeOf, helpText, isHelpRequest, and serialize from @kaihacksai/kaal-shares.",
+    "Invoking sample-command.mjs with no argument reports execution='ERROR' (no outcome) with diagnostic code MISSING_ARGUMENT and exits with code 3.",
+    "The last line of stdout was saved to result.json and verified via kaal-shares verify result --exit 3, which exited 0 with outcome PASS."
+  ]
+}
