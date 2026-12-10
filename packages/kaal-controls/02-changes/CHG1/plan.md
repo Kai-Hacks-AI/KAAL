@@ -18,7 +18,7 @@ Current truth: no `packages/kaal-controls` on main. Intended truth: [10-intent](
 - [GAP3](gaps/GAP3-nothing-detects-required-cases.md), `detect required`. Target REQ3.
 - [GAP4](gaps/GAP4-independence-undeclared.md), independence. Target REQ4.
 
-The four target Test Cases are RED today (the Skill and the command do not exist). The four change Test Cases read the Observer report: an established RED target Test Case (RED and executed) keeps the gap open even when other evidence in the report is incomplete; GREEN closes it only with a successful execution and a complete report; anything else is UNKNOWN (skipped).
+The four target Test Cases are RED today (the Skill and the command do not exist). The change Test Cases read the Observer report and validate its schema first (`kaal-tests/observer@1`, `complete`, `cases`, `execution`): a foreign or unreadable report establishes neither GREEN nor RED and the Test Case is UNKNOWN (skipped). in a valid report an established RED target Test Case (RED and executed) keeps the gap open even when other evidence in the report is incomplete; GREEN closes it only with a successful execution and a complete report; anything else is UNKNOWN (skipped).
 
 ## The minimum
 
@@ -42,6 +42,10 @@ The four target Test Cases are RED today (the Skill and the command do not exist
 
 Nothing is closed by this PLAN. The [backlog](../../01-backlog/backlog.md) lists every old collector and PR as an S-item with its recorded commit and the idea it carries, so no idea is lost. Closing them needs the Owner's yes.
 
+## Blocks
+
+[BLK1](blocks/BLK1-shares-published.md), from SHARES: the published `@kaihacksai/kaal-shares` is available on npmjs (rc.0, dist-tag `next`) and its availability is shown by publication evidence (a PACKAGES Confirm result read as an Observer report); presence on main is not publication evidence. The block names the need only. Its change Test Case stays UNKNOWN until PACKAGES names the Confirm Test Case, and the Change is blocked as a whole, so the DO is not ready, while the block Test Case is not GREEN.
+
 ## Status
 
-PLAN only. No block: the Test Cases need nothing from a supplier (SHARES is on main). The DO needs this PLAN merged on main and a go; the Skill eval after the DO follows the pattern of TESTS CHG12 (GUIDES owns eval creation, REVIEWS running). Not here: the DO, any workflow or WIRE, any ruleset, release or publication.
+PLAN only. The DO needs this PLAN merged on main and a go; the Skill eval after the DO follows the pattern of TESTS CHG12 (GUIDES owns eval creation, REVIEWS running). Not here: the DO, any workflow or WIRE, any ruleset, release or publication.

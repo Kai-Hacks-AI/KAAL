@@ -10,8 +10,15 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const TARGET_CASE = 'fab9bcfe-25b0-45fe-957b-55ca2d80db89';
-const file = process.env.KAAL_OBSERVER_REPORT;
-const report = file ? (JSON.parse(readFileSync(file, 'utf8')) as { complete?: boolean; cases?: Record<string, string>; execution?: Record<string, string> }) : undefined;
+type Report = { schema?: unknown; complete?: unknown; cases?: Record<string, string>; execution?: Record<string, string> };
+/** Evidence is read and its schema validated before anything is accepted: an unreadable or foreign report establishes neither GREEN nor RED. */
+function read(): Report | undefined {
+  const file = process.env.KAAL_OBSERVER_REPORT;
+  if (!file) return undefined;
+  try { return JSON.parse(readFileSync(file, 'utf8')) as Report; } catch { return undefined; }
+}
+const raw = read();
+const report = raw?.schema === 'kaal-tests/observer@1' && typeof raw.complete === 'boolean' && typeof raw.cases === 'object' && raw.cases !== null && typeof raw.execution === 'object' && raw.execution !== null ? raw : undefined;
 const seen = report?.cases?.[TARGET_CASE];
 const executed = report?.execution?.[TARGET_CASE] === 'succeeded';
 // An established RED (RED and executed) is kept even when unrelated evidence in the report is incomplete; GREEN counts only with a successful execution in a complete report.
