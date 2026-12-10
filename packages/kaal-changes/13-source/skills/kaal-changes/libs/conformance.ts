@@ -8,7 +8,9 @@ import { dirname, join, relative } from 'node:path';
 function root(dir: string): string { return existsSync(join(dir, 'package.json')) || dirname(dir) === dir ? dir : root(dirname(dir)); }
 export const own = root(import.meta.dirname);
 export const target = process.env.KAAL_CHANGES_TARGET ?? own;
-export const standard = join(own, 'skills', 'kaal-changes', 'references', 'change.md');
+// The Skill folder: the same from the source (13-source/skills/kaal-changes) and from the deployed Skill (skills/kaal-changes).
+export const skill = dirname(import.meta.dirname);
+export const standard = join(skill, 'references', 'change.md');
 
 export type Meta = Record<string, string | string[]>;
 export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'plan' | 'case' | 'solution' | 'change-other' }
