@@ -5,11 +5,11 @@ guid: 3309bf4e-3a1e-477d-bd6a-19aa658f4f87
 
 # BLK2 - SHARES rc.0 is published
 
-**Need:** `@kaihacksai/kaal-shares@0.0.1-rc.0` is published on npmjs, and BOOTS depends on that published version. Standing rule (Owner, 10 Dec): any publication is hard-blocked while a HOSTS or SHARES dependency is not on npmjs, whichever KAAL package it is, and a bundled or vendored tarball does not count. The dependency BOOTS carries inside its Skill is therefore the npmjs one, never a local tarball (`file:` or `vendor/`).
+**Need:** `@kaihacksai/kaal-shares@0.0.1-rc.0` is published and confirmed on npmjs (the earlier requirement of a Confirm stays; the standing rule below is the stricter on where BOOTS resolves it), and BOOTS depends on that published version. Standing rule (Owner, 10 Dec): any publication is hard-blocked while a HOSTS or SHARES dependency is not on npmjs, whichever KAAL package it is, and a bundled or vendored tarball does not count. The dependency BOOTS carries inside its Skill is therefore the npmjs one, never a local tarball (`file:` or `vendor/`).
 
 **Role:** SHARES (Owner publication)
 
-**Kind:** product
+**Kind:** product (supplier publication; the consumer side, what BOOTS actually resolves, is REQ20 with TC64 and GAP2 with TC65, which read BOOTS' own manifest and lockfile)
 
 **Blocks:** CHG14 (rc.0)
 
