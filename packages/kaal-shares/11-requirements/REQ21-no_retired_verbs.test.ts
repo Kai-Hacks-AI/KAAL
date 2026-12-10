@@ -17,10 +17,18 @@ test('REQ21: no shipped file names a retired verb', () => {
   const root = builtRoot();
   assert.ok(root, 'the built package exists');
   const found: string[] = [];
-  for (const rel of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
-    let text: string;
-    try { text = readFileSync(join(root, rel), 'utf8'); } catch { continue; }
+  const inspected: string[] = [];
+  // Directories are skipped deliberately (a directory has no text). A file that cannot be read is NOT skipped: the read throws and the
+  // Case fails, so missing inspection evidence can never pass.
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (entry.isDirectory()) continue;
+    const rel = join(entry.parentPath, entry.name).slice(root.length + 1);
+    const text = readFileSync(join(root, rel), 'utf8');
+    inspected.push(rel);
     for (const verb of RETIRED) if (new RegExp('kaal-shares\\s+' + verb + '\\b').test(text)) found.push(rel + ' names ' + verb);
+  }
+  for (const must of ['skills/kaal-shares/SKILL.md', 'skills/kaal-shares/references/external-eval.json', 'package.json']) {
+    assert.ok(inspected.includes(must), must + ' was inspected');
   }
   assert.deepEqual(found, [], 'no shipped file sends a reader to a retired verb');
 });

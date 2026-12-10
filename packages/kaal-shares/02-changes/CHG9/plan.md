@@ -6,7 +6,7 @@ The independent evaluation of rc.0 (RH3, run 261208-01) found one thing in the s
 
 ## What
 
-- **REQ21** (solution tree, `11-requirements/REQ21.md`): no file SHARES ships names a retired verb. The Case reads every shipped text file of the built package, root documents included, and fails on `kaal-shares check`. The retired verbs are listed in the Case, named by the requirement that retires them (REQ19 retired `check`).
+- **REQ21** (solution tree, `11-requirements/REQ21.md`): no file SHARES ships names a retired verb. The Case reads every shipped text file of the built package, root documents included, and fails on `kaal-shares check`. The inspection must be complete (CPO review): directories are skipped deliberately, a file that cannot be read fails the Case instead of being skipped, and the Case fails unless it shows that the Skill's own files and the manifest were inspected. The retired verbs are listed in the Case, named by the requirement that retires them (REQ19 retired `check`).
 - **The fix**: `13-source/skills/kaal-shares/references/external-eval.json` names `kaal-shares verify result` where it says `kaal-shares check`. Nothing else in the Skill changes in this Change.
 - **Cases.** Target Case `REQ21-no_retired_verbs.test.ts` (TC322) beside its requirement, RED today. Change Case TC441 verifies GAP24 (the definition names `verify result`), in this Change; it dies with CHG9.
 
