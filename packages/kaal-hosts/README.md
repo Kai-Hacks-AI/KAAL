@@ -9,6 +9,7 @@ Every function behaves the same on Linux, Windows and macOS. What differs betwee
 - Self test: `verifySelf`.
 - Host: `observeHost`, `hostFacts`, `runCommand`.
 - Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
+- npmjs provenance: `observeProvenance({ name, version, integrity, registry?, verifier? })` reads the attestations a published version states and reports, per attestation, its subjects, whether one names your artifact digest (`bound`), the publisher it states and `authentic`. HOSTS ships no verifier and no dependency: you inject `verifier(bundle)`, which HOSTS applies to the very bundle it read. No verifier, or one that cannot run, is UNKNOWN (REQ22, TC96).
 - Programs: `runArgv(program, args, {cwd, env, input})` (no shell; stdout and stderr as bytes; a missing program is `started: false`), `runNode(script, args, opts)`, `npmEntry()`.
 - Temporary folders, move, links, inspection: `systemTempDir`, `makeTempDir(prefix)`, `removeTree(path)` (forced; Windows retry), `moveEntry(from, to)`, `makeLink(kind, target, path)` (`hard`, `symbolic`, `junction`), `inspectPath(path)` (the entry itself, never a link's target; `realPath` resolves).
 - Git reads: `gitResolve(repo, revision)`, `gitTagsAt(repo, revision)`, `gitExport(repo, revision, file, {prefix})` (committed tree as a gzip tarball). Reads only; a missing git, repository or revision is UNKNOWN with a `GitUnavailable` in `detail`.
@@ -179,6 +180,14 @@ export declare function npmPack(input: {
     npm?: Npm;
     env?: Record<string, string>;
 }): Promise<Done>;
+export declare function observeProvenance(input: {
+    name: string;
+    version: string;
+    integrity: string;
+    registry?: string;
+    verifier?: ProvenanceVerifier;
+    timeoutMs?: number;
+}): Promise<Done>;
 export declare function stagePublish(input: {
     file: string;
     tag: string;
@@ -202,6 +211,14 @@ export type Attestations = {
         predicateType: string | null;
     } | null;
 };
+export type ObservedAttestation = {
+    predicateType: string | null;
+    subjects: ProvenanceSubject[];
+    bound: boolean | null;
+    publisher: Publisher | null;
+    authentic: boolean | null;
+    unverified: boolean;
+};
 export type PackageView = {
     name: string;
     registry: string;
@@ -210,6 +227,27 @@ export type PackageView = {
     time: Record<string, string>;
     versions: VersionView[];
     stagedVersions: null;
+};
+export type Provenance = {
+    url: string;
+    attestations: ObservedAttestation[];
+};
+export type ProvenanceSubject = {
+    name: string | null;
+    digest: Record<string, string>;
+};
+export type ProvenanceVerifier = (bundle: unknown) => Promise<{
+    verified: boolean;
+    statement?: unknown;
+}> | {
+    verified: boolean;
+    statement?: unknown;
+};
+export type Publisher = {
+    repository: string | null;
+    path: string | null;
+    ref: string | null;
+    builder: string | null;
 };
 export type StageResult = {
     npmVersion: string;

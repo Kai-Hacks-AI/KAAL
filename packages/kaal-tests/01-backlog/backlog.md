@@ -31,7 +31,16 @@ Held items. None is a Change until the Owner says so. Each line is one idea harv
 - **L9 Composition by piping.** observe | judge | wire, JSON in and out; the consumer composes and interprets, packages only supply output. Source: Kai 12-04 17:40.
 - **L10 Skill eval and pin.** An eval of the Skill with and without it (RH0), and a Case that pins the Skill digest (TC37). Source: REQ5, `20-learnings/rehearsals/RH0`.
 
+## Closed as superseded, not delivered (Owner go 10 Dec; CPO recommendation)
+
+Three Changes were planned or done on collectors and never promoted. The Owner closed them: Skill first, machinery returns on demonstrated consumer need. Their work stays recoverable at the recorded commit; the ideas stay here.
+
+- **S1 CHG9, the report names its subject** (PLAN #4117, DO and ACT #4122, collector `kaal/engineering/kaal-tests-chg9` at `2632b81a`). Additive `subject: { revision, artifact }` declared by the consumer, strict forms, never discovered. **Early candidate:** evidence bound to a revision and an artifact digest, so a GREEN report cannot be mistaken for one about another revision (BOOTS release finding F7).
+- **S2 CHG10, `run` and the other commands exit through SHARES** (PLAN #4207, DO #4234, ACT #4238, collector `kaal/engineering/kaal-tests-chg10` at `e9356ba5`). Exit codes follow the SHARES command contract: 2 UNKNOWN, 3 ERROR (evaluation 261205-02).
+- **S3 CHG11, verify a target folder, concurrently** (PLAN #4334, collector `kaal/engineering/kaal-tests-chg11` at `5abdc6df`). Verify only the folder a station needs, with concurrency instead of scheduling of our own (PACKAGES took about 15 minutes serially).
+
 ## Held from before
 
 - **H1 BL1 (#4253):** Antigravity 261207-01 findings. Held, no Change without the Owner's go.
 - **H2 Mnemonic.** TESTS = Tracing Enabled Smart Testing System; the proposal to keep it is in RT1.
+- **H3 `test/consumer.test.mjs` fails on main (cause found 10 Dec).** Run through `npm test`, the install step succeeds and the installed copy then fails: `Cannot find package '@kaihacksai/kaal-shares' imported from .../node_modules/@kaihacksai/kaal-tests/...`. The bundled dependency declared in `package.json` (`bundleDependencies`, tarball under `vendor/`) is not in the packed tarball, so any command that loads SHARES (`verify`, `help`) fails in a consumer; `run` and `init` do not load it. Run as `node --test` without npm, it fails earlier on an undefined `npm_execpath`, a test harness slip. The bundling of a verified dependency belongs to PACKAGES (Pick and Pack). Not a TESTS fix and not a Case change; it matters before any publication of kaal-tests and while its machinery stays held. Recorded in RT2 as F1 without the cause.
