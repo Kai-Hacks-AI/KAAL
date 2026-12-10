@@ -64,12 +64,12 @@ test('TC74 verifies CHG30/GAP1: a complete correspondence passes with a verifier
   assert.equal((await confirmWith(context, descriptive, { ...registryStates, ...provenance('sha512-AAAA') }, receipt, 'verified')).outcome, 'FAIL', 'a provenance of another artifact');
 });
 
-test('TC74 verifies CHG30/GAP1: authenticity is mandatory for PASS, so with no verifier, or one that does not verify, the result is UNKNOWN even when every part agrees', async context => {
+test('TC74 verifies CHG30/GAP1: authenticity is mandatory for PASS: no verifier is UNKNOWN even when every part agrees, and a verifier that rejects the attestation is FAIL', async context => {
   const { toolTarball, command, pick } = setup(context);
   const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
   const shown = { ...registryStates, ...provenance(receipt.tarballIntegrity) };
   assert.equal((await confirmWith(context, descriptive, shown, receipt)).outcome, 'UNKNOWN', 'no verifier: the CLI path');
-  assert.equal((await confirmWith(context, descriptive, shown, receipt, 'refused')).outcome, 'UNKNOWN', 'a verifier that does not verify');
+  assert.equal((await confirmWith(context, descriptive, shown, receipt, 'refused')).outcome, 'FAIL', 'a verifier that rejects the attestation');
 });
 
 test('TC74 verifies CHG30/GAP1: provider evidence that contradicts is FAIL, evidence that is missing or unknown to the table is UNKNOWN, and the result lists every part', async context => {
