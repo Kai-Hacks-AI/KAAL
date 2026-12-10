@@ -9,7 +9,7 @@ guid: 844dc89e-e5b4-4252-bdd1-1a89ac57f457
 
 **Why:** A release is a run, not only a mechanism. No Case reads the Pick receipt of a given release yet.
 
-**From:** PACKAGES
+**Role:** PACKAGES
 
 **Kind:** release
 

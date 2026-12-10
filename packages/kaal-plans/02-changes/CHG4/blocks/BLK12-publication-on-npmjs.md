@@ -9,7 +9,7 @@ guid: 0253e563-cc5c-45ad-b7df-dde916049253
 
 **Why:** The publication has no Case of its own; Confirm is its evidence.
 
-**From:** Owner
+**Role:** Owner
 
 **Kind:** release
 

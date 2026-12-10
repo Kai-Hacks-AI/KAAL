@@ -9,7 +9,7 @@ guid: 814e34ae-6d3c-475c-9f70-f15db2df12c7
 
 **Why:** The release is shipped and confirmed by them. PACKAGES TC4, TC5, TC22, TC23.
 
-**From:** PACKAGES
+**Role:** PACKAGES
 
 **Kind:** product
 

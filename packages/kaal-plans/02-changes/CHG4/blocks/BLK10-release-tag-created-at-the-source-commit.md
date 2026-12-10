@@ -9,7 +9,7 @@ guid: fdc05b07-ee4b-41eb-9f7d-bbf23063171d
 
 **Why:** No Case observes the tag; the observation belongs to the consumer, Engineering.
 
-**From:** Owner with HOSTS
+**Role:** Owner with HOSTS
 
 **Kind:** release
 

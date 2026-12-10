@@ -9,7 +9,7 @@ guid: 88e44caf-e03f-44e8-9f6d-c40f6cbd3954
 
 **Why:** PACKAGES CHG10 plans `confirm --registry`; not on main, so its guid cannot be pinned.
 
-**From:** PACKAGES
+**Role:** PACKAGES
 
 **Kind:** release
 

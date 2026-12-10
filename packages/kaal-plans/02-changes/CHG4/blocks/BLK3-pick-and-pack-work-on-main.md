@@ -9,7 +9,7 @@ guid: 27423a8f-4ae7-483b-a784-15a74235bc0e
 
 **Why:** The release is produced by Pick and Pack. PACKAGES TC8, TC2, TC20.
 
-**From:** PACKAGES
+**Role:** PACKAGES
 
 **Kind:** product
 

@@ -9,7 +9,7 @@ guid: b07cc959-bc34-43bd-9a03-f79f35693abf
 
 **Why:** No Case reads the authorization of this release.
 
-**From:** Owner
+**Role:** Owner
 
 **Kind:** release
 

@@ -9,7 +9,7 @@ guid: 0927715b-e5b6-4416-91d6-8662c192042e
 
 **Why:** The release rests on what PLANS already verifies (P1 to P10, TC3 to TC5). The C1 DO is on its collector, not yet on main.
 
-**From:** PLANS
+**Role:** PLANS
 
 **Kind:** product
 

@@ -9,7 +9,7 @@ guid: d4f10917-8a5c-476b-9886-bd2d1121875f
 
 **Why:** No Case ties an evaluation run to the digest of the tarball. The PLANS Skill rehearsal RH1 is still open (C1 GAP3).
 
-**From:** Evaluation
+**Role:** Evaluation
 
 **Kind:** release
 
