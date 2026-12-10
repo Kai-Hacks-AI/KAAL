@@ -16,6 +16,7 @@ Held items. None is a Change until the Owner says so. Each line is one idea harv
 - **W10 A Case defines verification and executes nothing else.** It does not run or read another Case; a Runner executes, an Observer reports. Source: CPO model 12-04, `check-test-cases` rules.
 - **W11 Supplier readiness is not consumer success; the consumer owns the interface it needs.** Source: [RV1](../20-learnings/reviews/RV1-supplier-readiness-not-consumer-success.md), [RV2](../20-learnings/reviews/RV2-consumer-owns-the-interface.md).
 - **W12 Malformed Case metadata must never make a Case vanish silently.** Report an explicit finding. Source: CPO 12-07 on BL1 #4253.
+- **W13 A failing CI row is a pointer to the agent with the right Skill.** The one-line failure names the verdict and which Skill applies; the agent then reproduces and fixes it locally using that Skill, never by re-running CI blindly. Goes into the new Skill (step 3). Source: Kai 12-10 11:51.
 
 ## Ideas that may become a library or a command later (not decided)
 
