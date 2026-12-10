@@ -3,6 +3,6 @@ id: command
 guid: dc066ab4-f48f-4d09-940c-e0193d288ad6
 ---
 
-The command `kaal-changes`, shipped in the Skill: `skills/kaal-changes/scripts/kaal-changes.js` (source `13-source/skills/kaal-changes/scripts/kaal-changes.ts`), named by `bin`. `help` and `check [pkg]` and `verify self`, each a `kaal-shares/result@1` result with the SHARES exit codes. `check` is the library `check(pkg)` of [the check component](check.md), moved into the Skill's `libs/`; the command only prints what it returns. SHARES is a bundled dependency from the verified local tarball, as GUARDS and GUIDES consume it, replaced by the npmjs dependency once published.
+The command `kaal-changes`, shipped in the Skill: `skills/kaal-changes/scripts/kaal-changes.js` (source `13-source/skills/kaal-changes/scripts/kaal-changes.ts`), named by `bin`. `help`, `check [pkg]`, `verify self` and `kaal-changes list [pkg] [--report <file>] [--open]`, each a `kaal-shares/result@1` result with the SHARES exit codes. `check` is the library `check(pkg)` of [the check component](check.md), moved into the Skill's `libs/`; the command only prints what it returns. `list` prints the listing of Changes (`changes`, and `openChanges` with `--open`) as `detail.changes` of one result with no outcome of its own: exit 0 when produced, 2 when no Change is found, 3 for a wrong invocation. Delivery in it is derived from the Observer report passed with `--report` or `KAAL_CHANGES_REPORT`; the command runs no Test Case. SHARES is a bundled dependency from the verified local tarball, as GUARDS and GUIDES consume it, replaced by the npmjs dependency once published.
 
-**Places:** REQ10, REQ11, REQ12, REQ13
+**Places:** REQ10, REQ11, REQ12, REQ13, REQ16
