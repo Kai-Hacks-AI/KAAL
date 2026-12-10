@@ -49,8 +49,17 @@ test('TC20: list prints the listing as one SHARES result, with the release as wr
   assert.deepEqual(JSON.parse(run('list', f.root, '--open', '--report', report).out).detail.changes, [], '--open leaves out the delivered Change');
 });
 
-test('TC20: no Change is UNKNOWN (exit 2) and a wrong invocation is ERROR (exit 3), never PASS', () => {
-  assert.equal(run('list', mkdtempSync(join(tmpdir(), 'tc20-'))).code, 2);
+test('TC20: an empty listing is a successful observation (exit 0), and a wrong invocation is ERROR (exit 3), never PASS', () => {
+  const empty = run('list', mkdtempSync(join(tmpdir(), 'tc20-')));
+  assert.equal(empty.code, 0, 'a package with no Change lists nothing and succeeds');
+  assert.deepEqual(JSON.parse(empty.out).detail.changes, []);
+  const f = fixture();
+  const report = join(f.root, 'report.json');
+  writeFileSync(report, JSON.stringify({ schema: 'kaal-tests/observer@1', complete: true, execution: { [f.tcase]: 'succeeded' }, cases: { [f.tcase]: 'GREEN' } }));
+  const none = run('list', f.root, '--open', '--report', report);
+  assert.equal(none.code, 0, 'an empty open list succeeds');
+  assert.deepEqual(JSON.parse(none.out).detail.changes, []);
+  assert.equal(JSON.parse(run('list', f.root, '--report', join(f.root, 'missing.json')).out).detail.changes[0].delivered, 'UNKNOWN', 'a missing report leaves delivery UNKNOWN, no error');
   assert.equal(run('list', '--nonsense').code, 3);
   assert.equal(run('list', join(tmpdir(), 'tc20-does-not-exist')).code, 3);
 });

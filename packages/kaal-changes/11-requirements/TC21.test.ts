@@ -24,8 +24,11 @@ test('TC21: the release readiness record exists with an id and a guid and names 
   assert.ok(text.includes(version), `it names the next version ${version}`);
 });
 
-test('TC21: the record claims no publication that has not happened', () => {
+test('TC21: the record is never a second status: no status field, no publication claimed, and it points to the evidence', () => {
   const file = join(pkgRoot, '14-operations', 'release-readiness.md');
-  assert.ok(existsSync(file));
-  assert.doesNotMatch(readFileSync(file, 'utf8'), /\bis published\b|\bwas published\b|\bhas been published\b/i);
+  assert.ok(existsSync(file), '14-operations/release-readiness.md exists');
+  const text = readFileSync(file, 'utf8');
+  assert.doesNotMatch(text, /^status:/m, 'it declares no status');
+  assert.doesNotMatch(text, /\bis published\b|\bwas published\b|\bhas been published\b/i, 'it claims no publication');
+  assert.ok(text.includes('kaal-changes list'), 'it points to the listing as the evidence of delivery');
 });

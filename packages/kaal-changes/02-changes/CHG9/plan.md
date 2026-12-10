@@ -7,7 +7,7 @@ guid: b9fe2229-52d9-434b-8ab8-ef0b4267eec2
 
 ## Why
 
-Kai (12-10): kaal-changes needs a minimum base, compliance with the package structure and alignment with the GitHub UI concept. The base ([CHG7](../CHG7/plan.md)) and the record ([CHG8](../CHG8/plan.md)) are in; the listing of Changes with their release and derived delivery is a library ([CHG6](../../12-architecture/components/open.md) states it) that a consumer can only call from code. What remains of the structure is small and stated here: a command for the listing, the release readiness record that every package keeps at `14-operations/release-readiness.md`, and the two indexes of the package (`requirements.md` and `architecture.md`), which no longer name what the package holds.
+Kai (12-10): kaal-changes needs a minimum base, compliance with the package structure and alignment with the GitHub UI concept. The base ([CHG7](../CHG7/plan.md)) and the record ([CHG8](../CHG8/plan.md)) are in; the listing of Changes with their release and derived delivery is a library ([CHG6](../../12-architecture/components/open.md) states it) that a consumer can only call from code. What remains of the structure is small and stated here: a command for the listing, the release readiness record that every package keeps at `14-operations/release-readiness.md` (a pointer to the evidence from which status is derived, never a second declared status), and the two indexes of the package (`requirements.md` and `architecture.md`), which no longer name what the package holds.
 
 ## The move
 
@@ -18,7 +18,7 @@ Current truth: the listing has no command; the package has no release readiness 
 
 ## What is part of it, and what is not
 
-- **The command.** `kaal-changes list [package] [--report <file>] [--open]` prints the listing as one `kaal-shares/result@1` result. A listing is an observation, not a judgement: it carries the derived `delivered` of each Change as data and no outcome of its own, so exit 0 means the listing was produced, 2 means no Change was found, and 3 means a wrong invocation. Delivery stays derived from the report the consumer passes in; the command never runs a Test Case.
+- **The command.** `kaal-changes list [package] [--report <file>] [--open]` prints the listing as one `kaal-shares/result@1` result. A listing is an observation, not a judgement: it carries the derived `delivered` of each Change as data and no outcome of its own, so exit 0 means the listing was produced, an empty one included (a package with no Change, an open list with nothing open: successful observations), and 3 means a wrong invocation or a package that cannot be read. Missing or unreadable evidence leaves `delivered` UNKNOWN and is no error of the command. Delivery stays derived from the report the consumer passes in; the command never runs a Test Case.
 - **No `check` against `engineering/.kaal`, no index form.** The `.kaal/changes` index is Engineering's, form included, and CHANGES defines nothing for it. A consumer composes what the listing says with what its index says.
 - **Old ids.** C1 to C3 keep their ids until each is next touched; no sweep.
 
