@@ -69,11 +69,11 @@ test('TC8: the release a Change targets is the opaque pointer of its record, or 
   assert.equal((await all(f.root))[0].release, release);
 });
 
-test('TC8: one Case not GREEN keeps the Change open: RED is RED, UNKNOWN is UNKNOWN, a Case missing from a complete report is RED', async () => {
+test('TC8: one Case not GREEN keeps the Change open: RED is RED, UNKNOWN is UNKNOWN, a Case missing from a complete report is UNKNOWN, never RED', async () => {
   const f = fixture();
   assert.equal((await list(f.root, report(f.root, { ...green(f.cases), [f.cases[1]]: 'RED' })))[0].delivered, 'RED');
   assert.equal((await list(f.root, report(f.root, { ...green(f.cases), [f.cases[1]]: 'UNKNOWN' })))[0].delivered, 'UNKNOWN');
-  assert.equal((await list(f.root, report(f.root, green(f.cases.slice(0, 2)))))[0].delivered, 'RED');
+  assert.equal((await list(f.root, report(f.root, green(f.cases.slice(0, 2)))))[0].delivered, 'UNKNOWN', 'a verifying Case absent from a complete report is missing evidence');
 });
 
 test('TC8: absent, incomplete or failed evidence never delivers a Change', async () => {
