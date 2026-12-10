@@ -33,6 +33,16 @@ Give the command's last output line to `verify result` on standard input (it rea
 
 `verify result` is itself a SHARES command: exit 0 means the result conforms, 1 means it does not, 2 means there was nothing to read (unknown), 3 means `verify result` was misused. Read its diagnostics and fix what it names. If `verify result` is UNKNOWN or ERROR, report that. Do not call the command conforming.
 
+## Judge any command against the contract
+
+`kaal-shares verify command` is the standard test of a command's contract. It is target agnostic: SHARES starts nothing and names no capability. You (or the consumer that wires many capabilities) run the target three ways and hand the captured runs over on standard input, as one JSON object `{ kind, help, result, misuse }`, each run `{ exit, stdout }`:
+
+- `help`: the target's own help invocation.
+- `result`: one invocation that produces a result (you choose it, for example the target's `verify self`).
+- `misuse`: one wrong use of the target.
+
+All three are required; a run that is missing is UNKNOWN, never PASS. See `references/command-standard.md` for the checks and for how to wire it.
+
 `kaal-shares verify self` tests the installed SHARES itself: it runs the Cases the Skill ships and reports one result (PASS, FAIL, UNKNOWN or ERROR). A capability that cannot start produces no result, so a consumer runs a capability with `interpretRun({ exit, stdout })` to tell a failed invocation (ERROR) from a reported FAIL.
 
 `problemsOf(value)` lists, in code, why a value does not conform.
