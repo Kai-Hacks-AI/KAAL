@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const cli = join(import.meta.dirname, '..', '..', '..', '..', '..', 'dist', 'kaal-releases.js');
+const cli = join(import.meta.dirname, '..', '..', '..', '..', '..', 'dist', 'skills', 'kaal-releases', 'scripts', 'kaal-releases.js');
 
 test('0.0.1-rc.0: the declared composition is well formed (PASS, exit 0)', () => {
   const r = spawnSync('node', [cli, 'composition', import.meta.dirname], { encoding: 'utf8' });
