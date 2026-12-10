@@ -83,7 +83,20 @@ const fakeGh = (answer: string) => {
   writeFileSync(join(bin, 'gh'), '#!/usr/bin/env bash\n' + answer + '\n', { mode: 0o755 });
   return bin;
 };
-const queue = (ref: string, gh: string) => spawnSync('bash', [source, ref], { encoding: 'utf8', env: { ...process.env, PATH: gh + ':' + process.env.PATH, GITHUB_REPOSITORY: 'o/r' } });
+// A temporary repository whose group is `n` squash-style commits on top of the group base.
+const group = (n: number) => {
+  const dir = mkdtempSync(join(tmpdir(), 'chg41-group-'));
+  const g = (...a: string[]) => spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: dir, encoding: 'utf8' });
+  g('init', '-q', '-b', 'main');
+  writeFileSync(join(dir, 'a'), '0'); g('add', '-A'); g('commit', '-q', '-m', 'base');
+  const base = g('rev-parse', 'HEAD').stdout.trim();
+  for (let i = 1; i <= n; i++) { writeFileSync(join(dir, 'a'), String(i)); g('commit', '-q', '-am', 'pr ' + i + ' (#' + i + ')'); }
+  return { dir, base, head: g('rev-parse', 'HEAD').stdout.trim() };
+};
+const queue = (ref: string, gh: string, n = 1) => {
+  const { dir, base, head } = group(n);
+  return spawnSync('bash', [source, ref, base, head], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: gh + ':' + process.env.PATH, GITHUB_REPOSITORY: 'o/r' } });
+};
 
 test('GAP1: the pull request behind a merge queue branch is recovered, and anything else is UNKNOWN', () => {
   assert.ok(existsSync(source), 'route-source.sh exists');
@@ -96,6 +109,13 @@ test('GAP1: the pull request behind a merge queue branch is recovered, and anyth
   const unreadable = queue('gh-readonly-queue/main/pr-123-0123abcd', fakeGh('exit 1'));
   assert.notEqual(unreadable.status, 0);
   assert.match(unreadable.stdout, /^route: UNKNOWN \(/m);
+});
+
+test('GAP1: a merge group of more than one pull request is ambiguous and is never PASS', () => {
+  const two = queue('gh-readonly-queue/main/pr-2-0123abcd', fakeGh('echo "wire/x main"'), 2);
+  assert.notEqual(two.status, 0);
+  assert.match(two.stdout, /^route: UNKNOWN \(.*2 pull requests/m, 'the number found is named');
+  assert.ok(!/wire\/x main/.test(two.stdout), 'no source is guessed from the last pull request');
 });
 
 test('GAP1: the row is a job that takes the command, the line and the policy from main and judges pull requests and merge groups', () => {
