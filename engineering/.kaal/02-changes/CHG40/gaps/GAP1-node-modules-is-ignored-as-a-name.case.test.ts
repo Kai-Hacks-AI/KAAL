@@ -1,7 +1,7 @@
 /*---
 id: TC623
-guid: 
-verifies: []
+guid: 5ed467ef-7a1d-42e9-bdca-066886dfbb03
+verifies: [4d0ba9cd-ff62-45cd-aa49-682d115df4ab]
 ---*/
 // Change Test Case of CHG40: it dies with the Change. Real Git decides, in a temporary repository that carries the repository's own .gitignore.
 import assert from 'node:assert/strict';
