@@ -15,8 +15,9 @@ package="$(basename "$dir")"
 cd "$dir"
 has_script=$(node -p "Boolean((require('./package.json').scripts || {})['test:$kind'])")
 rc=0
+# A package without the folder of the scope has an empty scope (find exits non-zero on a missing path, which pipefail would turn into an abort).
 # The scope is a whole folder of the layout, never sorted by gaps or blocks. Change Cases and solution Cases are distinct: a solution Case never lives inside it.
-if [ "$kind" = changes ]; then scope_files=$(find 02-changes 03-changes -type f -name '*.test.*' 2> /dev/null | wc -l); else scope_files=$(find 02-releases -type f -name '*.test.*' 2> /dev/null | wc -l); fi
+if [ "$kind" = changes ]; then scope_files=$(find 02-changes 03-changes -type f -name '*.test.*' 2> /dev/null | wc -l || true); else scope_files=$(find 02-releases -type f -name '*.test.*' 2> /dev/null | wc -l || true); fi
 planned_xml="$RUNNER_TEMP/planned.xml"
 if [ "$has_script" = true ] && [ "$scope_files" -gt 0 ]; then npm run "test:$kind" -- --test-reporter=junit > "$planned_xml" 2> "$RUNNER_TEMP/planned.err" || rc=$?; cat "$RUNNER_TEMP/planned.err" "$planned_xml"; fi
 # planned-check-begin
