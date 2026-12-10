@@ -18,6 +18,7 @@ import { test } from 'node:test';
 import { HostsError, fetchTarball, npmPack, stagePublish, viewPackage } from '@kaihacksai/kaal-hosts';
 import { registry, unknownBecause } from './fixtures-npmjs/target.ts';
 import { sri } from './fixtures-npmjs/fake-registry.ts';
+import { tarball } from './fixtures-archive/tar.ts';
 
 const target = process.env.HOSTS_TARGET_NPMJS;
 const skip = unknownBecause(['fake'], target);
@@ -169,7 +170,7 @@ test('TC80 verifies REQ15: stage passes exactly the file and the explicit dist-t
   const dir = work();
   try {
     const file = join(dir, 'x-1.0.0.tgz');
-    writeFileSync(file, bytes);
+    writeFileSync(file, tarball([{ path: 'package/package.json', data: '{"name":"x","version":"1.0.0"}' }]));
     const record = join(dir, 'record.jsonl');
     const npm = { program: process.execPath, args: [fakeNpm] };
     const env = { FAKE_NPM_RECORD: record };
@@ -188,7 +189,7 @@ test('TC80 verifies REQ15: stage refuses a call without a tag, and an npm too ol
   const dir = work();
   try {
     const file = join(dir, 'x-1.0.0.tgz');
-    writeFileSync(file, bytes);
+    writeFileSync(file, tarball([{ path: 'package/package.json', data: '{"name":"x","version":"1.0.0"}' }]));
     const record = join(dir, 'record.jsonl');
     const npm = { program: process.execPath, args: [fakeNpm] };
     for (const tag of [undefined, '', '  ']) {
