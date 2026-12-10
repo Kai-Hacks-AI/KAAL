@@ -61,11 +61,11 @@ test('TC8: a Change is delivered (GREEN), and left out of the open list, only wh
   assert.deepEqual((await all(f.root, rep)).map((c) => [c.id, c.delivered]), [['CHG1', 'GREEN']], 'changes still lists it, as delivered');
 });
 
-test('TC8: the release a Change targets is the release guid of its plan, or null', async () => {
+test('TC8: the release a Change targets is the opaque pointer of its record, or null', async () => {
   const f = fixture();
   assert.equal((await all(f.root))[0].release, null);
-  const release = randomUUID();
-  put(f.root, '02-changes/CHG1/plan.md', meta('CHG1', f.c, `release: ${release}\n`));
+  const release = 'anything the consumer wrote';
+  put(f.root, '02-changes/CHG1/change.md', meta('CHG1', f.c, `release: ${release}\n`));
   assert.equal((await all(f.root))[0].release, release);
 });
 
