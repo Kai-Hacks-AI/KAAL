@@ -33,3 +33,9 @@ A mixed delivery carries paths with different routes, for example `.github/` and
 4. If the route itself must change, ship the config change first, as a delivery of its own on the old route. The new rule applies once it is on `main`.
 
 Do not edit a config in the delivery that needs it, and do not point a config at a file outside the checkout. This Skill never ships, tags or publishes anything.
+
+## Name the next release version
+
+`kaal-releases next --root <package>`
+
+Reads the `version` fields of the release records under `<package>/02-releases`, wherever they sit, and names the legal next versions in `detail.next` (after a prerelease: its next prerelease and its stable version; after a stable version: the next patch, minor and major, each as `rc.0`). PASS (0) names candidates. UNKNOWN (2) means no record exists, the inventory is incomplete (an unlistable folder, an unreadable record, a symlink) or a version cannot be read: ask the Owner, and never guess a first version. A missing `--root` is ERROR (3). The Owner chooses; the command stamps nothing.

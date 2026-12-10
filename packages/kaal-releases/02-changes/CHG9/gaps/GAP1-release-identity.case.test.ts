@@ -3,7 +3,7 @@ id: TC17
 guid: 2a095bcc-c3c2-4584-821b-a93e9df25bc3
 verifies: [a75f12e8-35a2-47eb-ba8c-56fc9a8fa454]
 ---*/
-// Change Case of CHG9 (dies with the Change): every release record is an object with id REL<n>, kind release, a guid and a version; identity never comes from its path. RED until the DO.
+// Change Case of CHG9 (dies with the Change): every release record is an object with id REL<n>, kind release, a guid and a version; identity never comes from its path. Green since the DO.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
