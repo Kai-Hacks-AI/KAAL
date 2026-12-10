@@ -17,7 +17,9 @@ HOSTS plans `kaal-hosts verify self` (HOSTS CHG16 GAP2) and SHARES owns the self
 
 ## Standard BOOTS offers
 
-**`kaal verify case [<directory>]`** (REQ17, GAP2, TC49 and TC52): it judges the CASE declaration of a package against the CASE standard BOOTS ships, and changes nothing. BOOTS already holds this knowledge, because `install` refuses a declaration it cannot deploy, but only while installing. As a standard it is target-agnostic: any directory, and any package can be checked without being installed. Engineering would list the targets. **This is a proposal:** if the Owner does not want a second command, drop GAP2 and REQ17; nothing else depends on it.
+**`kaal verify case <directory>`** (REQ17, GAP2, TC49 and TC52), decided by the Owner/CPO on this PLAN (10 Dec): BOOTS' target-agnostic standard verification of a package's CASE declaration against the BOOTS contract, read-only and independent of installation. It verifies the declaration, not an installed registry. Compliance is not a runtime dependency: the verified package need not import or invoke BOOTS. Engineering consumes BOOTS and supplies the explicit target directory. BOOTS already holds this knowledge, because `install` refuses a declaration it cannot deploy, but only while installing.
+
+The shipped self-check execution question (item 4 above) blocks the DO, not this PLAN.
 
 ## Does not break the current PLANs
 
