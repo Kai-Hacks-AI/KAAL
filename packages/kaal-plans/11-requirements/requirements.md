@@ -18,6 +18,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ9](REQ9.md) a Case points at several targets only in one context (why, what, where, or change) and only in its own package.
 - [REQ10](REQ10.md) a Case sits beside every target it verifies; moving it changes no id or guid.
 - [REQ11](REQ11.md) a requirement Case tests only through the public interface, never the internals; Skill guidance and review, not a scan.
+- [REQ12](REQ12.md) a plan in a Change folder carries its own id and guid, holds no Change identity and no status.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
 The conformance Cases P1 to P10, TC3, TC4 and TC5 sit beside the requirement they verify. They read the gaps and prerequisites of a package and check them against the planning standard.
