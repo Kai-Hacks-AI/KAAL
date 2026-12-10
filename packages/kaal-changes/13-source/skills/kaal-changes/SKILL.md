@@ -19,3 +19,5 @@ A Change moves a package from its current truth (main) to its intended truth (th
 Check a package against the standard with `kaal-changes check [package]`: it reports facts (`rule`, `element`, `found`, `expected`) and never a verdict. A package in which no Change is found is UNKNOWN (exit 2), not conformant. `kaal-changes verify self` runs the self-check Cases this Skill ships and shows that the command works where it is installed. `kaal-changes help` lists both.
 
 kaal-changes declares the container. It does not run your Cases, judge whether a Change is blocked, ready or done, or say what a gap states.
+
+Cross planning: a plan Test Case beside a Block may name the supplier's Change guid in `verifies`; `check` reports it as a REQ19 fact, with the guid as written and never resolved. No other Test Case may name a guid outside its package. See `references/change.md`.

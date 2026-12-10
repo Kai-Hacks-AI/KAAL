@@ -1,10 +1,10 @@
-// The documented public check (REQ8): it reads a package and reports conformance facts for REQ4 to REQ7, and never a verdict.
+// The documented public check (REQ8): it reads a package and reports conformance facts for REQ4 to REQ7, REQ14 and REQ19, and never a verdict.
 // A fact is { rule, element, found, expected }. It reads files only: it never runs Git, GitHub or a Case, and imports nothing outside node:* and the fixture beside it.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GUID, LAYOUT, elements, target, walk } from './conformance.ts';
 
-export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14'; element: string; found: string; expected: string }
+export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14' | 'REQ19'; element: string; found: string; expected: string }
 
 const fact = (rule: Fact['rule'], element: string, found: string, expected: string): Fact => ({ rule, element, found, expected });
 
@@ -30,6 +30,17 @@ export function check(pkg = target): Fact[] {
       const parts = e.rel.split('/');
       if (holder || /^CHG\d+$/.test(id)) out.push(fact('REQ7', e.rel, `the folder ${parts[1]}`, `the folder ${id}`));
       if (!holder) out.push(fact('REQ7', e.rel, (parts[3] ?? '').startsWith(id + '-') || parts[3] === `${id}.md` ? 'a file name from the id' : `the file name ${parts[3]}`, 'a file name from the id'));
+    }
+  }
+  // REQ19: a guid in `verifies` that is no element of this package is reported as written, never resolved. Only a plan Test Case beside a Block that also verifies a Block of its own Change may name a foreign Change.
+  const own = new Set(els.map((e) => String(e.meta.guid ?? '')));
+  for (const e of els.filter((x) => x.rel.endsWith('.test.ts'))) {
+    const verifies = Array.isArray(e.meta.verifies) ? e.meta.verifies : [];
+    const parts = e.rel.split('/');
+    const beside = parts[0] === '02-changes' && parts[2] === 'blocks'
+      && verifies.some((g) => els.some((b) => b.kind === 'block' && b.rel.split('/')[1] === parts[1] && String(b.meta.guid) === g));
+    for (const g of verifies.filter((v) => !own.has(v))) {
+      out.push(beside ? fact('REQ19', e.rel, `foreign Change guid ${g} beside a Block`, `foreign Change guid ${g} beside a Block`) : fact('REQ19', e.rel, `guid outside the package ${g}`, 'a guid of this package'));
     }
   }
   for (const p of walk(pkg)) {
