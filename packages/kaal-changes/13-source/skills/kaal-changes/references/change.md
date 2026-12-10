@@ -8,7 +8,8 @@ declares: [change-container, element-identity, case-placement]
 
 A Change lives in one folder, `02-changes/CHG<n>/`, inside the package it changes. The folder holds:
 
-- `plan.md`, the plan of the Change,
+- `change.md`, the record of the Change: `id`, `guid` and an optional `release`, an opaque pointer that is carried as written and never validated or resolved (a folder without one is a legacy Change, read from its `plan.md`),
+- `plan.md`, the plan of the Change (its content belongs to the planning capability and it carries its own id),
 - `gaps/`, one file per gap between the current truth (main) and the intended truth,
 - `blocks/`, one file per need on another capability.
 
