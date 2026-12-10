@@ -17,12 +17,22 @@
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-releases",
+      "source": "13-source/skills/kaal-releases"
+    }
   },
   "dependencies": {
     "@kaihacksai/kaal-shares": "file:vendor/kaihacksai-kaal-shares-0.0.1-rc.0.tgz"
   },
   "bundleDependencies": [
     "@kaihacksai/kaal-shares"
-  ]
+  ],
+  "scripts": {
+    "test:source": "node 02-changes/CHG4/blocks/run-source.ts",
+    "test:changes": "node 02-changes/CHG4/blocks/run-changes.ts",
+    "test:releases": "node 02-changes/CHG4/blocks/run-releases.ts",
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('13-source/skills/kaal-releases', 'dist/skills/kaal-releases', { recursive: true })\""
+  }
 }

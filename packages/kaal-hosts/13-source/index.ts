@@ -12,7 +12,7 @@ export type { Report, Stage } from './run-command.ts';
 export { HostsError, appendLineOnce, ensureDirectory, packageResource, pathKind, placeTree, readText, realPath, relativeLink, resolveWorkspacePath, sameTree, withLock } from './files.ts';
 export type { PathKind } from './files.ts';
 export { fetchTarball, npmPack, stagePublish, viewPackage } from './npmjs.ts';
-export type { Npm, PackageView, VersionView } from './npmjs.ts';
+export type { Npm, Attestations, PackageView, StageResult, TrustedPublisher, VersionView } from './npmjs.ts';
 export { installedPackagePath } from './installed-package.ts';
 export { npmEntry, runArgv, runNode } from './commands.ts';
 export type { RunDetail, RunOptions } from './commands.ts';

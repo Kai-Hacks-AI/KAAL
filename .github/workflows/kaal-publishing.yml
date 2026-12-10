@@ -97,9 +97,8 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pick "$PACKAGE" > "$RUNNER_TEMP/pick.json"
-          (cd "$RUNNER_TEMP" && npm pack "$GITHUB_WORKSPACE/packages/kaal-packages" --silent > /dev/null)
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" --tool-tarball "$(ls "$RUNNER_TEMP"/kaihacksai-kaal-packages-*.tgz)" > "$RUNNER_TEMP/pack.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick "$PACKAGE" > "$RUNNER_TEMP/pick.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           INTEGRITY="$(node -p "require(process.argv[1]).tarballIntegrity" "$RUNNER_TEMP/pack.json")"
           DIST_TAG="$(jq -r .distTag "$AUTHORIZATION")"
@@ -123,7 +122,7 @@ jobs:
             and ([.rules[].type] as $t | (["update", "deletion", "non_fast_forward"] | all(. as $r | $t | index($r) != null)))' "$RULESET_FILE" > /dev/null || { echo "FAIL: the tag ruleset does not establish coverage and immutability of the release tags" >&2; exit 1; }
           # protection-end
           jq -nc '{destination: "ship-area", protection: "release-tag-immutability", verified: true}' > "$RUNNER_TEMP/protection.json"
-          node packages/kaal-packages/skills/kaal-packages/scripts/kaal-packages.mjs ship "$RUNNER_TEMP/pack.json" --destination ship-area --dist-tag "$DIST_TAG" --authorization "$AUTHORIZATION" --policy "$RUNNER_TEMP/policy.json" --protection "$RUNNER_TEMP/protection.json" > "$RUNNER_TEMP/ship.json"
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh ship "$RUNNER_TEMP/pack.json" --destination ship-area --dist-tag "$DIST_TAG" --authorization "$AUTHORIZATION" --policy "$RUNNER_TEMP/policy.json" --protection "$RUNNER_TEMP/protection.json" > "$RUNNER_TEMP/ship.json"
           NAME=$(jq -r .name "$PACKAGE/package.json"); VERSION=$(jq -r .version "$PACKAGE/package.json")
           # The kept receipt: the original Pack receipt, the authorization and the Ship result, and the tarball itself. Confirm reads these, never a rebuilt receipt.
           mkdir -p kaal-publishing-receipt
