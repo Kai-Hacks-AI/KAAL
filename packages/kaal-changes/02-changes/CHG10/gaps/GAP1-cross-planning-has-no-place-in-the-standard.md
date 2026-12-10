@@ -9,5 +9,3 @@ targets: [6187fb48-afd7-4f87-8313-f7fa53eddce6]
 **Current (main):** a Test Case that names a guid outside its package is neither refused nor reported.
 
 **Target:** every Test Case stays inside its package, and the check reports each guid outside it.
-
-**Blocked by:** nothing

@@ -31,8 +31,6 @@ TESTS: a Test Case whose `verifies` names a guid outside its package must be acc
 
 A field in the listing for the foreign guids, resolving a guid, any WIRE, ruleset or publication, and the active Change.
 
-## Status: READY for DO once this PLAN merges
-
 ## Amendment 1: cross planning is negotiation, not cross-verification (narrow, before the DO)
 
 The Owner/CPO corrected the semantics on the DO [#4774](https://github.com/Kai-Hacks-AI/KAAL/pull/4774): cross planning is negotiation, not cross-verification. The chain "Block <-verifies- plan Test Case -verifies-> the supplier's Change" above is withdrawn.
