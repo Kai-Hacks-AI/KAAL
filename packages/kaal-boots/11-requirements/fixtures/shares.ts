@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildBoots, install, pack } from './boots-build.ts';
@@ -8,7 +8,7 @@ import { buildBoots, install, pack } from './boots-build.ts';
 const skillFixture = fileURLToPath(new URL('./skill-package/', import.meta.url));
 
 // A clean consumer with only BOOTS installed. The SHARES library that BOOTS bundles is reached only to check the
-// conformance of what BOOTS prints, through SHARES' own `check` command; no result shape is restated here.
+// conformance of what BOOTS prints, through SHARES' own `verify result` command; no result shape is restated here.
 export function sharesConsumer(context: { after: (fn: () => void) => void }, options: { skill?: boolean } = {}) {
   const { work, tarball } = buildBoots(context);
   const consumer = join(work, 'consumer');
@@ -21,10 +21,8 @@ export function sharesConsumer(context: { after: (fn: () => void) => void }, opt
   const kaal = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { cwd: consumer, encoding: 'utf8' });
   // SHARES' conformance check of one printed line together with the exit code it came with.
   const conformance = (stdout: string, status: number | null) => {
-    mkdirSync(join(work, 'checks'), { recursive: true });
-    const file = join(work, 'checks', `result-${Math.abs(stdout.length)}-${status}.json`);
-    writeFileSync(file, stdout);
-    return spawnSync(process.execPath, [sharesBin, 'check', file, '--exit', String(status)], { cwd: consumer, encoding: 'utf8' });
+    // The published SHARES reads the result on standard input.
+    return spawnSync(process.execPath, [sharesBin, 'verify', 'result', '--exit', String(status)], { cwd: consumer, encoding: 'utf8', input: stdout });
   };
   // Exactly one line, parsed.
   const result = (stdout: string) => {

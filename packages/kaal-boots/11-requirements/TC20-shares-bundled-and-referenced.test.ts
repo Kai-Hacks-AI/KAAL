@@ -28,7 +28,17 @@ test('TC20 verifies REQ10: BOOTS bundles the verified SHARES artifact itself and
   const fetched = join(work, 'fetched-shares');
   mkdirSync(fetched);
   const pack = spawnSync('npm', ['pack', entry.resolved, '--pack-destination', fetched, '--silent'], { encoding: 'utf8' });
-  assert.equal(pack.status, 0, pack.stderr);
+  // Three different things, kept apart. Unavailable evidence (the registry cannot be reached) is UNKNOWN: the Test Case is skipped, never RED.
+  // An established failure (the package or tarball is not there, or its integrity differs) is a finding about BOOTS' lockfile: RED.
+  // Anything else is an execution problem of this Test Case (npm cannot run): it fails with the reason and is not read as either.
+  if (pack.error) assert.fail(`npm could not be run: ${pack.error.message}`);
+  if (pack.status !== 0) {
+    const reason = `${pack.stderr}`;
+    if (/E(NOTFOUND|AI_AGAIN|CONNREFUSED|CONNRESET|TIMEDOUT|NETUNREACH)|ETIMEDOUT|FETCH_ERROR|network|proxy|getaddrinfo|socket hang up|\b5\d\d\b/i.test(reason) && !/E404|EINTEGRITY|E403/.test(reason)) {
+      return context.skip('UNKNOWN: the registry could not be reached to fetch the published SHARES tarball');
+    }
+    assert.fail(`npm pack of the lockfile's tarball failed with an established result, not an unavailable registry: ${reason.trim().split('\n')[0]}`);
+  }
   const [tarball] = readdirSync(fetched);
   assert.equal('sha512-' + createHash('sha512').update(readFileSync(join(fetched, tarball))).digest('base64'), entry.integrity, 'the fetched tarball is the one the lockfile names');
   const unpacked = join(work, 'verified-shares');
