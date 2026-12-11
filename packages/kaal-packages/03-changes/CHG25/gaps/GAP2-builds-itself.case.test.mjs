@@ -17,7 +17,7 @@ const source = join(packageRoot, '13-source', 'skills', 'kaal-packages', 'script
 function pick(tool, context) {
   const result = spawnSync(process.execPath, [tool, 'pick', packageRoot], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
   assert.equal(result.status, 0, result.stderr);
-  const receipt = JSON.parse(result.stdout);
+  const receipt = JSON.parse(result.stdout).detail.report;
   context.after(() => rmSync(dirname(receipt.handoff), { recursive: true, force: true }));
   return receipt;
 }
@@ -46,7 +46,7 @@ test('TC58 verifies CHG25/GAP2: the artifact Pack packs holds JavaScript and no 
   const toolTarball = join(work, JSON.parse(tool.stdout)[0].filename);
   const packed = spawnSync(process.execPath, [built, 'pack', first.handoff, '--tool-tarball', toolTarball], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
   assert.equal(packed.status, 0, packed.stderr);
-  const tarball = JSON.parse(packed.stdout).tarball;
+  const tarball = JSON.parse(packed.stdout).detail.report.tarball;
   const entries = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
   const implementation = entries.filter(name => /\.[cm]?ts$/.test(name) && !/\.d\.[cm]?ts$/.test(name));
   assert.deepEqual(implementation, [], 'no TypeScript implementation source is distributed');

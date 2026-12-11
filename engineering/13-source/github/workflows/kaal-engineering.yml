@@ -48,9 +48,9 @@ jobs:
           base=$([ "$EVENT_NAME" = merge_group ] && echo "$BASE_SHA" || git rev-parse HEAD^1)
           git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt" || { echo "ERROR: the changed paths could not be read"; exit 1; }
           mapfile -t paths < "$RUNNER_TEMP/changed.txt"
-          impact=$(bash main-checkout/engineering/.kaal/wiring/workflows/impact.sh --main main-checkout --capability engineering "${paths[@]+"${paths[@]}"}") && code=0 || code=$?
+          impact=$(bash main-checkout/.github/scripts/impact.sh --main main-checkout --capability engineering "${paths[@]+"${paths[@]}"}") && code=0 || code=$?
           # Only the filters may answer "no": an impact that could not be decided (exit 2) is UNKNOWN and fails this row.
-          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then echo "ERROR: impact.sh exited $code"; exit 1; fi
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then echo "ERROR: the impact script exited $code"; exit 1; fi
           changed=$(echo "$impact" | jq -r 'if .impact == true then "true" else "false" end')
           change_runs=$(echo "$impact" | jq -r '[.rows[] | select(.name == "verify engineering change") | .runs] | any')
           verified=$(git rev-parse HEAD)
@@ -175,7 +175,7 @@ jobs:
           # Engineering is not a package: nothing is packed. Positive evidence: every source of the wiring folder is read as YAML.
           set -uo pipefail
           failed='[]'; n=0
-          for f in engineering/.kaal/wiring/workflows/*.yml; do
+          for f in engineering/13-source/github/workflows/*.yml; do
             n=$((n+1))
             ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$f" 2>/dev/null || failed=$(echo "$failed" | jq -c --arg f "$f" '. + [$f]')
           done
