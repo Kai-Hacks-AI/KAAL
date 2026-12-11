@@ -52,3 +52,11 @@ test('GAP5: nothing is widened: pinned actions, security events written only whe
   assert.doesNotMatch(dependenciesJob, /security-events/, 'its call grants no security events');
   assert.doesNotMatch(all, /continue-on-error|\|\|\s*true/);
 });
+
+test('GAP5: the replacement is a permanent Case beside the sources, and TC41 is retired', () => {
+  const permanent = read('github.case.test.ts');
+  assert.ok(permanent, 'github.case.test.ts exists beside the workflow sources');
+  for (const held of ['engineering/.kaal/config/dependency-review.json', 'Vulnerabilities', 'Licenses', 'Packages', 'OpenSSF', 'security-events: write', 'sarif', 'github/codeql-action/init@24c54180a607b1449ed407dd24f251e4e9147c8d', 'actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294', 'merge_group', 'schedule'])
+    assert.ok(permanent.toLowerCase().includes(held.toLowerCase()), 'the permanent Case holds: ' + held);
+  assert.ok(!existsSync(repo + 'engineering/.kaal/02-changes/CHG22/gaps/GAP1-engineering-checks-are-one-workflow.case.test.ts'), 'TC41 is retired');
+});
