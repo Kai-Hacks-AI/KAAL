@@ -91,3 +91,12 @@ test('TC33: a base or a head that cannot be read is UNKNOWN, a misused call is E
   assert.equal(wrong.code, 3); assert.equal(wrong.json.execution, 'ERROR');
   assert.equal(world(() => {}).code, 0, 'nothing changed, nothing new');
 });
+
+test('TC33: a type or a template that has no verifier is UNKNOWN for a delivery, never PASS and never an error of the command', () => {
+  const head = tree(MAIN); const base = tree(MAIN);
+  for (const args of [['emergency'], ['standard', 'plan']]) {
+    const r = run('verify', ...args, '--base', base, '--head', head);
+    assert.equal(r.code, 2, args.join(' ')); assert.equal(r.json.outcome, 'UNKNOWN');
+    assert.match(JSON.stringify(r.json.diagnostics), /no verifier/);
+  }
+});
