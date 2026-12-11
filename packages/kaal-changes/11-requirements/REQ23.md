@@ -1,0 +1,6 @@
+---
+id: REQ23
+guid: 30a6c79f-d53c-465b-9187-8e06ef80c469
+---
+
+The command offers `kaal-changes verify standard wire --base <dir> --head <dir>`, which judges the delivery of a WIRE, the standard change `wire`: a WIRE contains only byte copies, with the same mode, of files that already exist on main, from anywhere on main, and nothing new. `<dir>` is a checked-out tree: the base is the tree of main and the head the tree of the delivery. The command reads the two trees only and runs no Git, GitHub or Test Case, and it knows no branch. Every file that the head adds or changes against the base must equal, in content and in executable bit, some file of the base; a rename is an add; a file the head deletes is not new content and is reported, not refused. The result is one `kaal-shares/result@1` result of kind deterministic: PASS (exit 0) when every added or changed file is such a copy, each copy naming the path of its source in `detail`; FAIL (exit 1) when one is not, `detail` naming the path of each; UNKNOWN (exit 2), never PASS, when a symlink or a submodule is among the changes, or the base or the head cannot be read; ERROR (exit 3) for a wrong invocation. A delivery that changes nothing passes with no copy.
