@@ -19,5 +19,6 @@ test('GAP6: the shipped eval guide teaches where tasks come from, how quality is
     ['quality is declared before the run', /quality[\s\S]{0,200}before/i],
     ['each cell is repeated', /repeat/i],
     ['the agents\' work is kept with the run', /work\//],
+    ['a citation is traceability, and the tasks are still reviewed qualitatively against the intent', /qualitative/i],
   ] as [string, RegExp][]) assert.match(guide, pattern, `the guide teaches that ${what}`);
 });
