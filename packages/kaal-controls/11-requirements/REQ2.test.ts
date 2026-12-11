@@ -9,11 +9,18 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+/** The command runs in its own process: a test runner's context must not leak into it. */
+function cleanEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  return env;
+}
+
 
 const pkg = join(import.meta.dirname, '..');
 const cli = join(pkg, 'dist', 'skills', 'kaal-controls', 'scripts', 'kaal-controls.js');
 function run(args: string[], input?: string) {
-  const r = spawnSync('node', [cli, ...args], { encoding: 'utf8', input });
+  const r = spawnSync('node', [cli, ...args], { encoding: 'utf8', input, env: cleanEnv() });
   let result: any;
   try { result = JSON.parse(r.stdout.trim().split('\n').pop() ?? ''); } catch { /* not a result */ }
   return { status: r.status, result, out: r.stdout };
@@ -35,6 +42,6 @@ test('TC2: help, verify self and wrong use follow the SHARES command contract', 
   for (const args of [[], ['nonsense'], ['detect']]) {
     const bad = run(args);
     assert.equal(bad.status, 3, `wrong use ${JSON.stringify(args)} is exit 3`);
-    assert.equal(bad.result?.outcome, 'ERROR');
+    assert.equal(bad.result?.execution, 'ERROR', 'wrong use is an execution ERROR (SHARES vocabulary)');
   }
 });
