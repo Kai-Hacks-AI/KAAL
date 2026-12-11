@@ -20,4 +20,4 @@ Check a package against the standard with `kaal-changes check [package]`: it rep
 
 kaal-changes declares the container. It does not run your Cases, judge whether a Change is blocked, ready or done, or say what a gap states.
 
-Cross planning: a plan Test Case beside a Block may name the supplier's Change guid in `verifies`; `check` reports it as a REQ19 fact, with the guid as written and never resolved. No other Test Case may name a guid outside its package. See `references/change.md`.
+Cross planning is negotiation, not verification: a Block may reference a Gap of another capability, which commits neither side. A Test Case verifies a Gap, a Block or a Plan of its own package only; `check` reports a guid outside the package, or a Change used as a verification target, as a REQ19 fact (guid as written, never resolved). See `references/change.md`.

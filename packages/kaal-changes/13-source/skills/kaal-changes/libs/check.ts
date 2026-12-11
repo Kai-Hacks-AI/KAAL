@@ -32,15 +32,14 @@ export function check(pkg = target): Fact[] {
       if (!holder) out.push(fact('REQ7', e.rel, (parts[3] ?? '').startsWith(id + '-') || parts[3] === `${id}.md` ? 'a file name from the id' : `the file name ${parts[3]}`, 'a file name from the id'));
     }
   }
-  // REQ19: a guid in `verifies` that is no element of this package is reported as written, never resolved. Only a plan Test Case beside a Block that also verifies a Block of its own Change may name a foreign Change.
+  // REQ19: a Test Case verifies elements of its own package only. A guid outside the package is reported as written, never resolved; a guid that is a Change of this package is no verification target (a Plan with its own identity is).
   const own = new Set(els.map((e) => String(e.meta.guid ?? '')));
+  const changeGuids = new Set(els.filter((x) => x.kind === 'record' || (x.kind === 'plan' && !recorded.has(x.rel.split('/')[1]))).map((x) => String(x.meta.guid ?? '')));
   for (const e of els.filter((x) => x.rel.endsWith('.test.ts'))) {
     const verifies = Array.isArray(e.meta.verifies) ? e.meta.verifies : [];
-    const parts = e.rel.split('/');
-    const beside = parts[0] === '02-changes' && parts[2] === 'blocks'
-      && verifies.some((g) => els.some((b) => b.kind === 'block' && b.rel.split('/')[1] === parts[1] && String(b.meta.guid) === g));
-    for (const g of verifies.filter((v) => !own.has(v))) {
-      out.push(beside ? fact('REQ19', e.rel, `foreign Change guid ${g} beside a Block`, `foreign Change guid ${g} beside a Block`) : fact('REQ19', e.rel, `guid outside the package ${g}`, 'a guid of this package'));
+    for (const g of verifies) {
+      if (!own.has(g)) out.push(fact('REQ19', e.rel, `guid outside the package ${g}`, 'a guid of this package'));
+      else if (changeGuids.has(g)) out.push(fact('REQ19', e.rel, `Change ${g} as a verification target`, 'a Gap of this package'));
     }
   }
   for (const p of walk(pkg)) {
