@@ -26,9 +26,13 @@ Each capability states its intent in `10-intent/` of the package (an `intent.md`
 | [GAP6](gaps/GAP6-guide-teaches-good-evals.md) | The guide teaches arms, outcome tasks, snapshot and latest run. | REQ10: `references/evaluating-skills.md` also teaches that tasks derive from the intent files and cite them, are hard and representative of what the capability promises, never trivial or random, never shown the intent; quality declared before the run; repeats; the work kept. |
 | [GAP7](gaps/GAP7-guides-has-intent.md) | GUIDES has no `10-intent/`. | REQ15: GUIDES states its intent in `10-intent/intent.md`, each intent with an `id` and a `guid`; the folder is not in `files`. |
 
+## What a citation shows, and what it does not
+
+A cited intent establishes **traceability**: which promise a task is about. It does not show that the task is a meaningful, hard or representative test of that promise, and `INTENT_UNCOVERED` being absent does not show that the eval covers the capability well. The quality of the tasks stays a **qualitative review** (the package thread, the CPO and the Owner read the tasks against the intent before any run), and the guide (GAP6) says so.
+
 ## What the DO does
 
-- **`eval-rules.ts` and the command** (GAP1 to GAP5): the definition rules (`intent`, `repeats`, `kind: authoring`, `quality`) and the run rules (repeat layout, `work/`), in `--definition` where the definition alone decides. A rule for a field the definition does not use is not applied.
+- **`eval-rules.ts` and the command** (GAP1 to GAP5): the definition rules (`intent`, `repeats`, `kind: authoring`, `quality`) and the run rules (repeat layout, `work/`), in `--definition` where the definition alone decides. The intent citation is mandatory for every task of every eval (GAP1). Only the optional fields are applied when the definition uses them: `requirements`, `repeats`, `kind: authoring` with its `quality`, and `work/`. A citation of a known architecture or source guid is `TASK_SOURCE` in whatever field it stands, `requirements` included, and never `REQUIREMENT_UNKNOWN`.
 - **The guide** (GAP6) is rewritten for any package: the order is intent, then tasks that exercise it at a level where the arms can differ, then the criteria, then the pilot (a reference and a deliberately poor solution that the criteria tell apart), then the run.
 - **GUIDES' intent** (GAP7) is drafted from what GUIDES promises (README, REQ1 to REQ16, the Skill) and goes to the Owner for the words; it is the input the next eval is derived from. The DO does not write the eval.
 - **Fixtures** (`11-requirements/test-cases/fixtures/eval-folder.ts`): the default definition gains `intent` and its folder an intent file, so the existing eval Cases (TC43 and the rest) keep judging what they judged. That is a change to Cases' support by this PLAN.

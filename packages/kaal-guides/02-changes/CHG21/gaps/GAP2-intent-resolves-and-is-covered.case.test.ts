@@ -95,7 +95,8 @@ test('GAP2: architecture, source or anything below is never a task source: citin
     architecture(folder, ARCH_A);
     const v = verify(folder);
     assert.equal(v.exit, 1, JSON.stringify({ field, ...v }));
-    assert.ok(v.codes.some((c) => c === 'TASK_SOURCE' || c === 'REQUIREMENT_UNKNOWN'), `${field}: ${v.codes}`);
-    if (field !== 'requirements') assert.ok(v.codes.includes('TASK_SOURCE'), `${field}: ${v.codes}`);
+    // A known architecture guid is TASK_SOURCE whatever field it is cited in, requirements included: it is not an unknown requirement.
+    assert.ok(v.codes.includes('TASK_SOURCE'), `${field}: ${v.codes}`);
+    assert.ok(!v.codes.includes('REQUIREMENT_UNKNOWN'), `${field}: ${v.codes}`);
   }
 });
