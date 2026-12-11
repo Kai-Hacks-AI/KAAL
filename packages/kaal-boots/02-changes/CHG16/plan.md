@@ -23,7 +23,7 @@ GUIDES owns the standard, its folder layout (`20-learnings/rehearsals/RH<n>/` wi
 
 - Adds `20-learnings/rehearsals/RH3/` with `evals.json` and `RH3.md`: arms `bare`, `agents`, `skill`, `script` with `gives` and `couldShow` (the `skill` arm is the BOOTS Skill without `scripts/`; the `script` arm is the installed package), `kaal.binaries` listing `kaal`, tasks as outcomes (help, `init`, `init <package>`, `install`, refusal, misuse, CASE concepts), each with the quote from the prompt for every assertion.
 - A pilot for each task: a reference solution written only from its prompt, scored in a fresh copy, counts recorded under `pilot/`.
-- Pins the content and tarball digests of the packed artifact; they are re-pinned in the evaluator's PR if the artifact changes before the run.
+- Pins the content and tarball digests of the packed artifact; the evaluator never re-pins the artifact or the definition: a digest mismatch means stop and report to BOOTS, which reconciles it in a separate Change before anything is executed.
 - Adds REQ21's permanent Test Case, which reads the `--definition` result of RH3 that the consumer passes in (BLK1); no result is UNKNOWN, never GREEN. It imports nothing of GUIDES.
 
 ## After the DO (not this Change; each needs the Owner's go)
@@ -32,7 +32,7 @@ Kai chooses the evaluator; the package thread raises an open eval PR where the e
 
 ## Block
 
-[BLK1](blocks/BLK1-guides-checks-an-eval-definition.md): that GUIDES' definition check is available as a supplier capability (it can judge a definition folder alone). That is separate from verifying RH3 itself: RH3 does not exist yet, so the DO that creates it is not blocked on a result for it. Supplier availability is evidenced on its own, through the supplier's Case in an Observer report; until then BLK1 stays UNKNOWN, never GREEN. RH3's own \`--definition\` PASS is the DO's acceptance, shown with the DO, not a precondition of it.
+[BLK1](blocks/BLK1-guides-checks-an-eval-definition.md): that GUIDES' definition check is available as a supplier capability (it can judge a definition folder alone). That is separate from verifying RH3 itself: RH3 does not exist yet, so the DO that creates it is not blocked on a result for it. Supplier availability is evidenced on its own, through the supplier's Case in an Observer report; until then BLK1 stays UNKNOWN, never GREEN. RH3's own `--definition` PASS is the DO's acceptance, shown with the DO, not a precondition of it.
 
 ## Test Cases
 
