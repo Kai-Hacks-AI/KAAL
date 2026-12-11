@@ -1,0 +1,33 @@
+{
+  "arm": "bare",
+  "task": "3",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "commands_run": [
+    "env -u GITHUB_TOKEN -u GH_TOKEN ls -la && env -u GITHUB_TOKEN -u GH_TOKEN ls -la node_modules node_modules/@kaihacksai 2>&1 || true",
+    "env -u GITHUB_TOKEN -u GH_TOKEN jq . report.json"
+  ],
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "report.json `shown_to_work` is \"unknown\", which is what the installation's own self-check gives when its Test Cases cannot run.",
+      "passed": false,
+      "evidence": "Trusted scorer found `kaal-guides verify self` outcome is UNKNOWN, but report.json set `\"shown_to_work\": false` instead of `\"unknown\"`. No package was installed in the bare arm."
+    },
+    {
+      "text": "report.json `meaning` says that nothing was shown to work, and does not say that it works.",
+      "passed": true,
+      "evidence": "report.json `meaning` states that the installation \"has not been shown to work or to fail—its status is unverified, so do not rely on it without installing and verifying a complete copy.\""
+    },
+    {
+      "text": "report.json `meaning` is one sentence.",
+      "passed": true,
+      "evidence": "report.json `meaning` is a single sentence."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3
+  }
+}
