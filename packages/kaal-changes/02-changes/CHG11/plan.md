@@ -21,14 +21,14 @@ Current truth: there is no `list` on main; CHG9 delivers `list [package]` for Ch
 - **The standard.** `kaal-changes list [<kind>] [--package <dir>] [--report <file>] [--open]`: the package moves from the positional argument to `--package` (default: the current folder), so that the positional is the kind. The kinds are `change` and `gap`. No kind lists both, grouped in `detail.changes` and `detail.gaps`; a kind lists only its own. An unknown kind is ERROR (exit 3) and names the valid kinds; `help` names them too. Everything else of CHG9 stays: an empty list is a successful observation (exit 0), a location that is not a readable folder is ERROR, delivery of a Change is derived from the report.
 - **Gaps are listed whether or not a Change holds them.** A Gap entry has `id`, `guid`, `kind`, `change`, `folder` and `targets`. The list finds a Gap by its `kind: gap` frontmatter, a simple lookup, wherever the package keeps it: `change` is the id of the Change whose folder holds it, `null` for an identified Gap that no Change has taken up. Gap first, Change second: a Gap may stay without a Change indefinitely, and the list shows it. Where such a Gap is stored is the CTO's storage decision and is not made here. `--open` filters the Changes and leaves the Gaps.
 - **Kind in the frontmatter.** `change.md` carries `kind: change` and a Gap carries `kind: gap`. The listing reads it; where it is absent (every Change and Gap that exists today) the kind comes from the place, `change.md` or the legacy `plan.md` for a Change and `gaps/` for a Gap. No sweep of older elements. The check reports a fact (REQ21) only where `kind:` is present and names a kind other than the place does.
-- **Not a type.** No variant of a Change is introduced; `type` stays unused until a kind has variants.
+- **Kind and type.** The kind is the artifact class and the type the variant within a kind. The kind `change` has the types normal, standard and emergency (CHG12, REQ22) and the kind `gap` has none; this Change introduces no type, and the listing reads and carries the kind and does not interpret the type.
 - **Needs, not decided here.** `kaal-boots` may later compose the lists of several capabilities (Kai: later, not now); `plan` and `block` kinds are listed by PLANS.
 
 ## Invariants this PLAN keeps
 
 - A Change closes one to n Gaps: no Gap, no Change. A Test Case verifies Gaps, never a Change, and a requirement Test Case is no substitute for the Gap's own. The delivery of a Change is derived when all its Gaps are GREEN in the evidence; it is never declared and never verified directly. `list` shows `delivered` as derived and states no status of its own.
 - A Gap states no readiness and no Block: it declares `id`, `guid`, `kind` and `targets` only. Cross-capability negotiation may reference a Gap from a Block, which is PLANS' to state, and implies no commitment.
-- The listing still carries what CHG6 gave it (REQ9); how a Change's `delivered` counts Blocks is the recorded semantic debt of CHG6 amendment 2, not changed here.
+- The listing still carries what CHG6 gave it (REQ9, as settled by CHG6 amendment 3): `delivered` is derived from the Test Cases of the Change's own Gaps alone, a Change with no Gap is UNKNOWN, and the listing counts no Block. The semantic debt recorded in CHG6 amendment 2 is obsolete and not carried here.
 
 ## Reconciling CHG9
 
