@@ -11,13 +11,15 @@ import { lastResult, run } from './fixtures/command.ts';
 
 const rehearsal = new URL('../../20-learnings/rehearsals/RH1', import.meta.url).pathname;
 
-test('REQ15: the GUIDES rehearsal conforms to the eval standard: a missing run is UNKNOWN, a contradiction is FAIL', () => {
+test('REQ15: the GUIDES rehearsal conforms to the eval standard: not yet run under its definition is UNKNOWN, a contradiction is FAIL', () => {
   const r = run(['verify', 'eval', rehearsal]);
   const result = lastResult(r.stdout);
   assert.equal(result?.execution, 'COMPLETED', JSON.stringify(result));
   assert.notEqual(result?.outcome, 'FAIL', JSON.stringify(result));
   const codes = (result?.diagnostics ?? []).map((d) => d.code);
-  assert.ok(codes.every((code) => code === 'RUN_MISSING'), `only a missing run may be missing: ${codes}`);
+  // UNKNOWN only because no run was made under the current definition; PASS only with no diagnostics at all, once such a run exists.
+  if (result?.outcome === 'PASS') assert.deepEqual(codes, [], JSON.stringify(result));
+  else assert.ok(codes.length > 0 && codes.every((code) => code === 'RUN_MISSING' || code === 'RUN_DEFINITION_CHANGED'), `only a run under the current definition may be missing: ${codes}`);
 });
 
 test('REQ15: the eval names its subject, pins the packed artifact and names no evaluator or model', () => {
