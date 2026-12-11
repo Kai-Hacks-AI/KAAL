@@ -107,3 +107,31 @@ test('TC7: the package ships a Skill that tells how to split a mixed delivery wi
   assert.match(skill, /mixed delivery/i);
   assert.match(skill, /split/i);
 });
+
+test('TC7: a config may hold a SYNC route beside its shipping route; --sync makes the source main and never falls back', () => {
+  const root = main({ [conf]: 'any -> wire/* -> main\nmain -> kaal/**\n' });
+  const governed = ['.github/workflows/a.yml'];
+  assertOutcome(route(root, 'wire/x', 'main', governed), 'PASS', 0);
+  assertOutcome(route(root, 'main', 'kaal/x', governed), 'PASS', 0);
+  assertOutcome(route(root, 'feature/x', 'kaal/x', governed), 'FAIL', 1);
+  assertOutcome(route(root, 'feature/x', 'kaal/x', ['packages/p/file.ts']), 'PASS', 0);
+  const sync = (from: string, into: string) => {
+    const r = spawnSync('node', [cli, 'route', '--root', root, '--from', from, '--into', into, '--sync', ...governed], { encoding: 'utf8' });
+    return { status: r.status, result: JSON.parse(r.stdout) };
+  };
+  const ok = sync('claude/x-sync', 'kaal/x');
+  assert.equal(ok.status, 0);
+  assert.equal(ok.result.detail.sync, true);
+  assert.equal(sync('wire/x', 'main').status, 1);
+  assertOutcome(route(main({ [conf]: 'any -> kaal/** -> wire/*\n' }), 'any', 'kaal/x', governed), 'UNKNOWN', 2);
+});
+
+test('TC7: an explicit SYNC is judged against SYNC routes only, and a nested config may not add a more permissive route', () => {
+  const root = main({ [conf]: 'any -> wire/* -> main\nmain -> kaal/**\n' });
+  const governed = ['.github/workflows/a.yml'];
+  assertOutcome(route(root, 'main', 'wire/x', governed), 'PASS', 0);
+  const sync = spawnSync('node', [cli, 'route', '--root', root, '--from', 'claude/x-sync', '--into', 'wire/x', '--sync', ...governed], { encoding: 'utf8' });
+  assert.equal(sync.status, 1);
+  const nested = main({ [conf]: 'any -> wire/* -> main\n', '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\nany -> main\n' });
+  assertOutcome(route(nested, 'wire/x', 'main', governed), 'UNKNOWN', 2);
+});

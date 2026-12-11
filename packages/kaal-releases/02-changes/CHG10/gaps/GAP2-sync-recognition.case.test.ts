@@ -3,7 +3,7 @@ id: TC21
 guid: bf00d55a-6194-43b9-8604-cb26cfe94ec1
 verifies: [bf3a9d7e-2e0b-4a84-9336-04fdbee19513]
 ---*/
-// Change Case of CHG10 (dies with the Change): `--sync` makes a head branch a SYNC from main for the hop, is recorded in the result, never turns a shipping hop into a pass, and is refused into main. RED until the DO.
+// Change Case of CHG10 (dies with the Change): `--sync` makes a head branch a SYNC from main for the hop, is recorded in the result, never turns a shipping hop into a pass, and is refused into main. Green since the DO.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -42,4 +42,11 @@ test('an explicit SYNC never falls back to a permitted shipping route', () => {
   const sync = route(['--from', 'wire/x', '--into', 'main', '--sync']);
   assert.equal(sync.status, 1);
   assert.equal(sync.result.outcome, 'FAIL');
+});
+
+test('an explicit SYNC is judged against SYNC routes only: a shipping route cannot answer main -> wire/x', () => {
+  // `any -> wire/* -> main` matches main -> wire/x as a shipping hop; an explicit SYNC must not use it.
+  assert.equal(route(['--from', 'main', '--into', 'wire/x']).status, 0, 'without the fact the hop main -> wire/x is a shipping hop');
+  const sync = route(['--from', 'claude/x-sync', '--into', 'wire/x', '--sync']);
+  assert.equal(sync.status, 1);
 });
