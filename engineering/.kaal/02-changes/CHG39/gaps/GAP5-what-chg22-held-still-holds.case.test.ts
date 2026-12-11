@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const wf = repo + 'engineering/.kaal/wiring/workflows/';
+const wf = repo + 'engineering/13-source/github/workflows/';
 const read = (f: string) => (existsSync(wf + f) ? readFileSync(wf + f, 'utf8') : '');
 const caller = read('github.yml'), codeql = read('github-codeql.yml'), review = read('github-dependency-review.yml');
 const all = caller + codeql + review;

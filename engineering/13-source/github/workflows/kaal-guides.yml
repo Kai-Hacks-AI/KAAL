@@ -55,8 +55,8 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
           git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick "$RUNNER_TEMP/base/packages/kaal-shares" > "$RUNNER_TEMP/pick.json"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
+          bash .github/scripts/packages-tool.sh pick "$RUNNER_TEMP/base/packages/kaal-shares" > "$RUNNER_TEMP/pick.json"
+          bash .github/scripts/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           npm install --no-save --no-package-lock --ignore-scripts --prefix packages/kaal-guides "$TARBALL"
           mkdir "$RUNNER_TEMP/shares" && tar -xzf "$TARBALL" -C "$RUNNER_TEMP/shares"
@@ -105,8 +105,8 @@ jobs:
           # A failed Pick, Pack or extraction fails the job and leaves the head evidence UNKNOWN; its Cases are observed as they are, nothing is skipped or weakened.
           set -euo pipefail
           mkdir -p kaal-reports-head
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-shares > "$RUNNER_TEMP/pick-head.json"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick-head.json")" > "$RUNNER_TEMP/pack-head.json"
+          bash .github/scripts/packages-tool.sh pick packages/kaal-shares > "$RUNNER_TEMP/pick-head.json"
+          bash .github/scripts/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick-head.json")" > "$RUNNER_TEMP/pack-head.json"
           HEAD_TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack-head.json")"
           mkdir "$RUNNER_TEMP/shares-head" && tar -xzf "$HEAD_TARBALL" -C "$RUNNER_TEMP/shares-head"
           git worktree add --detach "$RUNNER_TEMP/head" HEAD
