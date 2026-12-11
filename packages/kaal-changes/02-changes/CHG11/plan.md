@@ -37,3 +37,7 @@ REQ20 supersedes the `[package]` positional of REQ16. REQ16, its Test Case TC20 
 ## Out of scope
 
 Listing Blocks, Plans or Releases, a combined list across capabilities, the active Change, any WIRE, ruleset or publication.
+
+## Amendment 1 (narrow, before the DO)
+
+CHG9 delivered `list [package]`; the standard moves the package to `--package`. The Cases and texts that name the old usage follow it: [REQ16](../../11-requirements/REQ16.md) names `list [<kind>] [--package <dir>] ...`, [TC20](../../11-requirements/TC20.test.ts) and CHG9's change Test Case TC23 call `list --package <dir>` instead of `list <dir>`, and the readiness record shows the new call; the command component already states it. Nothing else about what these Cases verify changes: the same observations, the same exits. They are RED at this amendment (the command still takes the package as a positional argument) and the DO turns them GREEN with TC28 to TC31. The DO also inherits the delivery semantics of CHG6 amendment 3 and counts no Block.
