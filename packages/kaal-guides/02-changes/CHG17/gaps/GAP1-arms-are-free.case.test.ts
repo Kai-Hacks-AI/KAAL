@@ -16,7 +16,7 @@ const verify = (arms: unknown[]) => {
   return { exit: r.status, outcome: result?.outcome, codes: (result?.diagnostics ?? []).map((d) => d.code) };
 };
 
-test('GAP1: arms that are not Bare, Agents, Skill, Script in that order are FAIL ARMS_ESCALATION', () => {
+test('GAP1: arms that are not Bare, Agents, Skill, Script in that order are FAIL ARMS_BASS', () => {
   const bad: unknown[][] = [
     [{ id: 'A', couldShow: 'x' }, { id: 'B', couldShow: 'y' }],
     ARMS.slice(1).map(arm),
@@ -26,18 +26,18 @@ test('GAP1: arms that are not Bare, Agents, Skill, Script in that order are FAIL
   for (const arms of bad) {
     const v = verify(arms);
     assert.equal(v.exit, 1, JSON.stringify(arms));
-    assert.ok(v.codes.includes('ARMS_ESCALATION'), `${v.codes}`);
+    assert.ok(v.codes.includes('ARMS_BASS'), `${v.codes}`);
   }
 });
 
-test('GAP1: an arm that does not say what the agent receives (gives) is FAIL ARMS_ESCALATION', () => {
+test('GAP1: an arm that does not say what the agent receives (gives) is FAIL ARMS_BASS', () => {
   const v = verify(ARMS.map((id) => ({ id, couldShow: `what ${id} adds` })));
   assert.equal(v.exit, 1);
-  assert.ok(v.codes.includes('ARMS_ESCALATION'), `${v.codes}`);
+  assert.ok(v.codes.includes('ARMS_BASS'), `${v.codes}`);
 });
 
 test('GAP1: the four arms in order raise no arm diagnostic', () => {
   const v = verify(ARMS.map(arm));
-  assert.ok(!v.codes.includes('ARMS_ESCALATION'), `${v.codes}`);
+  assert.ok(!v.codes.includes('ARMS_BASS'), `${v.codes}`);
   assert.ok(definition().kaal);
 });

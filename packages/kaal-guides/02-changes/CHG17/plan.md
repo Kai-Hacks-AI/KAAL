@@ -1,4 +1,4 @@
-# PLAN - Every eval climbs four arms: Bare, Agents, Skill, Script
+# PLAN - Every eval climbs BASS: Bare, Agents, Skill, Script
 
 ## Intent
 
@@ -15,15 +15,16 @@ GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Scri
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-arms-are-free.md) | `kaal.arms` is any list of two or more arms (or one), each saying what the pair could show. | [REQ10](../../11-requirements/req10.md): `kaal.arms` is exactly `bare`, `agents`, `skill`, `script`, in that order, each with `couldShow` and `gives` (what the agent receives). Any other set or order is FAIL `ARMS_ESCALATION`. |
+| [GAP1](gaps/GAP1-arms-are-free.md) | `kaal.arms` is any list of two or more arms (or one), each saying what the pair could show. | [REQ10](../../11-requirements/req10.md): `kaal.arms` is exactly `bare`, `agents`, `skill`, `script`, in that order, each with `couldShow` and `gives` (what the agent receives). Any other set or order is FAIL `ARMS_BASS`. |
 | [GAP2](gaps/GAP2-every-run-is-judged.md) | `verify eval` judges every run folder, so a run made under an older definition keeps the eval UNKNOWN or FAIL for ever; and a run does not say which definition it ran under. | REQ10: `verify eval` judges the **latest** run (highest `<YYMMDD-NN>`), which must be made under the current definition (snapshot `runs/<id>/evals.json`, digest in `run.json`), else UNKNOWN. Earlier runs stay attributable to their own definition (a recorded digest must match its snapshot, else FAIL) and are not judged against the current one. |
 | [GAP3](gaps/GAP3-rh1-has-two-arms.md) | RH1 defines arms `A` and `B`, both at the Script step, and its prompts and assertions require running `kaal-guides` commands (task 2 names the command, task 3 asserts what the command prints). | [REQ15](../../11-requirements/req15.md): RH1 defines the four arms, and every task measures one outcome in all four: prompts and assertions state the outcome, never that a `kaal-guides` command was run. |
 | [GAP4](gaps/GAP4-skill-names-few-scripts.md) | The body of `SKILL.md` requires a binary (`verify skill`); `scripts/` has no `AGENTS.md`; `help` gives one description line for all commands. | [REQ16](../../11-requirements/req16.md): `SKILL.md` stands on its own and names no command; its last section only points at `scripts/`; `scripts/AGENTS.md` says which script serves which job; each command's help says what it is for and when to use it. |
 | [GAP5](gaps/GAP5-guide-teaches-old-arms.md) | The shipped eval guide teaches free arms; another package cannot follow the new standard from it. | REQ10: the guide teaches the four arms, outcome tasks, the run snapshot and digest and the latest-run rule, so any package thread can write and verify its own eval. |
+| [GAP6](gaps/GAP6-definition-not-checkable-alone.md) | `verify eval` always reads the runs, so a definition with no run is UNKNOWN and cannot be a check of its own; nothing checks that a task states an outcome. | REQ10: `verify eval <location> --definition` judges the definition alone (files, digests, **BASS**, quotes, pilot, `TASK_ROUTE`: no prompt or assertion names a command listed in `kaal.binaries`); PASS or FAIL, reads no `runs/`. |
 
 ## What the DO does
 
-- **`eval-rules.ts` and the command**: the arm rule (GAP1) and the latest-run rule (GAP2). A run lacking a cell of any of the four arms is UNKNOWN (missing evidence), never PASS.
+- **`eval-rules.ts` and the command**: the `--definition` mode (GAP6), where Engineering can later wire it as a check with its own go; and the arm rule (GAP1) and the latest-run rule (GAP2). A run lacking a cell of any of the four arms is UNKNOWN (missing evidence), never PASS.
 - **TC43 and its fixtures** change from arms `A`/`B` to the four arms (a Test Case change by this PLAN).
 - **Outcome tasks.** RH1's three tasks are rewritten as outcomes the scorer checks with its own trusted installation, whatever route the agent took: a valid Skill that keeps its name; a repaired Skill with the check and its answer untouched, and what was wrong said in notes; a report on an installation whose own self-check cases are missing, saying that nothing was shown to work. The agent's route (which command it ran, if any) is recorded as evidence, not asserted.
 - **RH1** (`evals.json`, `RH1.md`, `pilot/`): arms `bare` (prompt only; no package, no `AGENTS.md`), `agents` (the package's `AGENTS.md` placed, no Skill, no binaries), `skill` (`skills/kaal-guides` placed, its `scripts/` and the package's `dist` withheld) and `script` (the installed package: binaries and libraries). The scorer must score a cell with no installed command (a bare agent cannot run `kaal-guides`): the scorer's own trusted installation re-runs the check, as today, and a task the agent could not do honestly scores as not done. The pilot extends to four arms, with a negative pilot where it applies. Digests are re-pinned to the packed artifact at the run.
@@ -46,7 +47,7 @@ The eval standard is on main (CHG9) and RH1 exists (CHG16). Not blocked.
 
 ## Test Cases
 
-TC65 (GAP1), TC66 (GAP2), TC67 (GAP3), TC68 (GAP4) and TC69 (GAP5) are RED today.
+TC65 (GAP1), TC66 (GAP2), TC67 (GAP3), TC68 (GAP4), TC69 (GAP5) and TC70 (GAP6) are RED today.
 
 ## Scope
 

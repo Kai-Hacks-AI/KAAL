@@ -17,6 +17,11 @@ test('GAP3: RH1 defines Bare, Agents, Skill and Script, in that order, each sayi
   }
 });
 
+test('GAP3: RH1 lists the commands its package ships, kaal.binaries, for the definition check', () => {
+  const kaal = JSON.parse(readFileSync(`${rehearsal}/evals.json`, 'utf8')).kaal;
+  assert.ok(Array.isArray(kaal.binaries) && kaal.binaries.includes('kaal-guides'), 'kaal.binaries names kaal-guides');
+});
+
 test('GAP3: every task states an outcome: no prompt or assertion requires that a kaal-guides command was run', () => {
   const tasks = JSON.parse(readFileSync(`${rehearsal}/evals.json`, 'utf8')).evals as { prompt: string; assertions: string[] }[];
   for (const [index, task] of tasks.entries()) {
