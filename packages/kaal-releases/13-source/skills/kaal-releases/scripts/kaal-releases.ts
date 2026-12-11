@@ -347,16 +347,16 @@ function status(argv: string[]): void {
       problems.push({ code: 'RECORD_UNREADABLE', message: `${file}: cannot be read` });
       continue;
     }
-    if (!/^REL[1-9]\d*$/.test(fm.id ?? '') || fm.kind !== 'release') {
-      problems.push({ code: 'NOT_A_RELEASE_OBJECT', message: `${file}: is not a release object (id REL<n> and kind release)` });
+    if (fm.kind !== 'release' || !fm.id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(fm.guid ?? '')) {
+      problems.push({ code: 'NOT_A_RELEASE_OBJECT', message: `${file}: is not a release object (kind release, an id and a guid)` });
       continue;
     }
-    releases.push({ id: fm.id, guid: fm.guid ?? '', version: fm.version ?? '' });
+    releases.push({ id: fm.id, guid: fm.guid, version: fm.version ?? '' });
   }
   const seen = new Set<string>();
   for (const r of releases) {
-    if (seen.has(r.id)) problems.push({ code: 'DUPLICATE_ID', message: `the release id ${r.id} is carried by more than one record, so a pointer to it is ambiguous` });
-    seen.add(r.id);
+    if (seen.has(r.guid)) problems.push({ code: 'DUPLICATE_GUID', message: `the release guid ${r.guid} is carried by more than one record, so a pointer to it is ambiguous` });
+    seen.add(r.guid);
   }
 
   // The Change facts: the consumer's file, with an explicit completeness contract.
@@ -383,7 +383,7 @@ function status(argv: string[]): void {
   const answers = releases
     .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
     .map((r) => {
-      const targeting = (facts ?? []).filter((c) => c.release === r.id);
+      const targeting = facts.filter((c) => c.release === r.guid); // the guid is the reference; the id is only narrative order
       let state: ReleaseStatus;
       if (targeting.some((c) => c.delivered === 'RED')) state = 'open';
       else if (targeting.length === 0) state = complete ? 'not-started' : 'unknown';
