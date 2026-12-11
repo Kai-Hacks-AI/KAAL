@@ -19,10 +19,10 @@ test('GAP1: the package declares test:releases', () => {
   assert.ok(scripts['test:releases'], 'package.json declares no test:releases');
 });
 
-test('GAP1: its first release sits in the nested place with id equal to the SemVer and the folder path, and the composition is accepted', () => {
+test('GAP1: its first release sits in the nested place with its version equal to the SemVer and the folder path, and the composition is accepted', () => {
   const text = readFileSync(join(releaseDir, 'release.md'), 'utf8');
   const fm = Object.fromEntries([...(/^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '').matchAll(/^([A-Za-z]+):\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
-  assert.equal(fm.id, '0.0.1-rc.0', 'the id is the SemVer, equal to the path 0/0/1/rc.0');
+  assert.equal(fm.version, '0.0.1-rc.0', 'the version is the SemVer of the path 0/0/1/rc.0 (identity is REL<n> since CHG9, never the path)');
   assert.match(fm.guid ?? '', /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   const r = spawnSync('node', [join(pkg, 'dist', 'skills', 'kaal-releases', 'scripts', 'kaal-releases.js'), 'composition', releaseDir], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr || r.stdout);

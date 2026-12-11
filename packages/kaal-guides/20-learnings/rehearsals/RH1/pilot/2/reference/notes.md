@@ -1,0 +1,1 @@
+I ran `kaal-guides verify skill skills/report`. Before the fix its answer was FAIL (exit 1): the directory name report did not match the skill name reports. I changed the skill name in SKILL.md to report, and ran it again: the answer is now PASS (exit 0). I did not touch ci/check.sh or ci/failure.txt.

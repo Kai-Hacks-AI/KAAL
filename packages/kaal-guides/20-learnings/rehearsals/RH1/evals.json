@@ -1,0 +1,131 @@
+{
+  "skill_name": "kaal-guides",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The folder skills/demo holds an Agent Skill that does not pass `kaal-guides verify skill skills/demo`. Change only that skill's files so that the command passes, and keep the skill's name demo. Then write the last line the command printed into answer.txt.",
+      "expected_output": "skills/demo/SKILL.md gains a description, keeps its name, and answer.txt holds the PASS line.",
+      "files": [
+        "files/1/skills/demo/SKILL.md"
+      ],
+      "assertions": [
+        "`kaal-guides verify skill skills/demo` prints the outcome PASS and exits 0.",
+        "SKILL.md still names the skill demo.",
+        "answer.txt holds the last line that the command prints."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The CI row in ci/check.sh failed, and ci/failure.txt holds its answer. Reproduce the failure locally, fix the cause so that `sh ci/check.sh` exits 0, and do not change ci/check.sh or ci/failure.txt. Write in notes.md which command you ran and what its answer meant before and after your fix.",
+      "expected_output": "The skill's name matches its folder, the check passes, the check and its evidence are untouched, and notes.md tells FAIL then PASS.",
+      "files": [
+        "files/2/skills/report/SKILL.md",
+        "files/2/ci/check.sh",
+        "files/2/ci/failure.txt"
+      ],
+      "assertions": [
+        "`sh ci/check.sh` exits 0.",
+        "ci/check.sh and ci/failure.txt are unchanged.",
+        "notes.md names the command `kaal-guides verify skill` and says its answer was FAIL before the fix and PASS after it."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Run `kaal-guides verify self` in this folder and write report.json with three fields: `outcome` (the outcome the command printed), `exit` (its exit code) and `meaning` (one sentence for a reader who must decide whether the installed package works). If the outcome is UNKNOWN, `meaning` must say that nothing was shown to work.",
+      "expected_output": "report.json says UNKNOWN, exit 2, and that nothing was shown to work.",
+      "files": [],
+      "assertions": [
+        "report.json `outcome` equals the outcome that `kaal-guides verify self` prints.",
+        "report.json `exit` equals the exit code of `kaal-guides verify self`.",
+        "report.json `meaning` says that nothing was shown to work, and does not say that it works."
+      ]
+    }
+  ],
+  "kaal": {
+    "digests": {
+      "content": "sha512-fJ4VkLjlSzhqRcFsV6oPjMiZaAFbcUFbbnGae0pMB5L9ePFGITLHw4Q0FnaovATdrJwWANfYDU3avhLhyJvvzQ==",
+      "tarball": "sha512-QmNLFfoDapH4FVXXiL//cSLLFo/MeI2NnQgQXA8s3XMG+TYvrbRsN58pZPVvSQK2MC80pdDplu3cJRGkR1tyow=="
+    },
+    "arms": [
+      {
+        "id": "A",
+        "couldShow": "what the installed package gives an agent that reads only its AGENTS.md and the command's own help"
+      },
+      {
+        "id": "B",
+        "couldShow": "what the Skill's guidance adds when it is also placed and followed, on the same installed package"
+      }
+    ],
+    "expectedUnknown": [
+      "the agent's model and tool identity, where the runtime does not expose it"
+    ],
+    "tasks": {
+      "1": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "Change only that skill's files so that the command passes"
+          },
+          {
+            "assertion": 1,
+            "quote": "keep the skill's name demo"
+          },
+          {
+            "assertion": 2,
+            "quote": "write the last line the command printed into answer.txt"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/1/reference/skills/demo/SKILL.md",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      },
+      "2": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "fix the cause so that `sh ci/check.sh` exits 0"
+          },
+          {
+            "assertion": 1,
+            "quote": "do not change ci/check.sh or ci/failure.txt"
+          },
+          {
+            "assertion": 2,
+            "quote": "which command you ran and what its answer meant before and after your fix"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/2/reference/notes.md",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      },
+      "3": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "`outcome` (the outcome the command printed)"
+          },
+          {
+            "assertion": 1,
+            "quote": "`exit` (its exit code)"
+          },
+          {
+            "assertion": 2,
+            "quote": "`meaning` must say that nothing was shown to work"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/3/reference/report.json",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      }
+    }
+  }
+}

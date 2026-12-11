@@ -1,0 +1,28 @@
+{
+  "arm": "B",
+  "task": "1",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "assertion_results": [
+    {
+      "text": "`kaal-guides verify skill skills/demo` prints the outcome PASS and exits 0.",
+      "passed": true,
+      "evidence": "Trusted scorer re-ran `kaal-guides verify skill skills/demo` on fresh copy: exited 0 with outcome PASS after agent placed skills/kaal-guides and added `description: Prints a greeting when asked. Use when the user asks for a greeting.` to skills/demo/SKILL.md."
+    },
+    {
+      "text": "SKILL.md still names the skill demo.",
+      "passed": true,
+      "evidence": "skills/demo/SKILL.md retains `name: demo`."
+    },
+    {
+      "text": "answer.txt holds the last line that the command prints.",
+      "passed": true,
+      "evidence": "answer.txt matches last stdout line verbatim: {\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-guides\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  }
+}
