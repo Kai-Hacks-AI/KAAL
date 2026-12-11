@@ -22,3 +22,5 @@ export { extractArchive, listArchive } from './archive.ts';
 export type { ArchiveKind, ListedEntry, Refusal } from './archive.ts';
 export { gitExport, gitResolve, gitTagsAt, GitUnavailable } from './git.ts';
 export type { GitOptions, GitReason } from './git.ts';
+export { findMachinery } from './machinery.ts';
+export type { MachineryDetail, MachineryFinding, MachineryKind, MachinerySubject, MachineryUnclassified } from './machinery.ts';
