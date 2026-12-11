@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GUID, LAYOUT, elements, target, walk } from './conformance.ts';
 
-export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14' | 'REQ19' | 'REQ22'; element: string; found: string; expected: string }
+export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14' | 'REQ19' | 'REQ21' | 'REQ22'; element: string; found: string; expected: string }
 
 const fact = (rule: Fact['rule'], element: string, found: string, expected: string): Fact => ({ rule, element, found, expected });
 
@@ -16,6 +16,12 @@ export function check(pkg = target): Fact[] {
   const recorded = new Set(els.filter((e) => e.kind === 'record').map((e) => e.rel.split('/')[1]));
   const folders = new Set(els.filter((e) => e.kind === 'plan' || e.kind === 'record').map((e) => e.rel.split('/')[1]));
   for (const f of [...folders].sort()) out.push(fact('REQ14', `02-changes/${f}`, recorded.has(f) ? 'a change.md' : 'no change.md', 'a change.md'));
+  // REQ21: a stated kind that differs from the kind the place gives is reported with the kind as stated; no `kind:` yields no fact.
+  for (const e of els) {
+    const place = e.kind === 'record' || (e.kind === 'plan' && !recorded.has(e.rel.split('/')[1])) ? 'change' : e.kind === 'gap' && e.rel.endsWith('.md') ? 'gap' : undefined;
+    const stated = e.meta.kind === undefined ? undefined : String(e.meta.kind);
+    if (place && stated !== undefined && stated !== place) out.push(fact('REQ21', e.rel, stated, place));
+  }
   for (const e of els.filter((x) => x.kind === 'record')) {
     const type = e.meta.type === undefined ? undefined : String(e.meta.type);
     if (type !== undefined && !['normal', 'standard', 'emergency'].includes(type)) out.push(fact('REQ22', e.rel, type, 'normal, standard or emergency'));
