@@ -87,10 +87,10 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
           if [ -f packages/kaal-releases/package-lock.json ]; then npm ci --ignore-scripts --prefix packages/kaal-releases; fi
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-releases > "$RUNNER_TEMP/pick.json" && pick_rc=0 || pick_rc=$?
+          bash .github/scripts/packages-tool.sh pick packages/kaal-releases > "$RUNNER_TEMP/pick.json" && pick_rc=0 || pick_rc=$?
           # One line, verdict first, with the Skill to use when it fails (Workflow Standard): the step stops on it.
-          line=$(bash engineering/.kaal/wiring/workflows/pick-line.sh kaal-releases "$RUNNER_TEMP/pick.json" "$pick_rc") || { echo "::error::$line"; echo "### prepare releases: $line" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
+          line=$(bash .github/scripts/pick-line.sh kaal-releases "$RUNNER_TEMP/pick.json" "$pick_rc") || { echo "::error::$line"; echo "### prepare releases: $line" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          bash .github/scripts/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           mkdir -p releases-tarball
           cp "$TARBALL" releases-tarball/kaal-releases.tgz
@@ -204,7 +204,7 @@ jobs:
           GITHUB_SHA_HEAD: ${{ github.sha }}
         run: |
           # A planned row (standard.md, item 8): not required, never a gate. The check is planned-check.sh, the one place that runs it (engineering/CHG31).
-          bash "$GITHUB_WORKSPACE/engineering/.kaal/wiring/workflows/planned-check.sh" "$GITHUB_WORKSPACE/packages/kaal-releases" changes
+          bash "$GITHUB_WORKSPACE/.github/scripts/planned-check.sh" "$GITHUB_WORKSPACE/packages/kaal-releases" changes
 
   planned-releases-releases:
     name: planned releases releases
@@ -242,7 +242,7 @@ jobs:
             fi
             # The status of the check is kept and read together with its result: no failure of the script is discarded.
             status=0
-            GITHUB_OUTPUT="$out" bash $GITHUB_WORKSPACE/engineering/.kaal/wiring/workflows/planned-check.sh "$p" releases || status=$?
+            GITHUB_OUTPUT="$out" bash $GITHUB_WORKSPACE/.github/scripts/planned-check.sh "$p" releases || status=$?
             one=$(sed -n 's/^result=//p' "$out" | tail -n 1)
             problem=""
             if [ -z "$one" ]; then problem="the check wrote no result (exit status $status)"
@@ -301,10 +301,10 @@ jobs:
           # One line, verdict first (engineering/CHG41). Everything it runs is read from main-checkout. A group of more than one pull request, or anything unreadable, is UNKNOWN and fails this row, never a pass.
           set -uo pipefail
           # A verdict stated before the line script runs is written by the same writer: one summary line and one `result` output.
-          fail() { bash main-checkout/engineering/.kaal/wiring/workflows/route-line.sh --stated "$1" || true; echo "::error::$1"; exit 1; }
+          fail() { bash main-checkout/.github/scripts/route-line.sh --stated "$1" || true; echo "::error::$1"; exit 1; }
           if [ "$EVENT_NAME" = merge_group ]; then
             base="$GROUP_BASE"
-            src=$(bash main-checkout/engineering/.kaal/wiring/workflows/route-source.sh "$QUEUE_REF" "$base" HEAD) || fail "$src"
+            src=$(bash main-checkout/.github/scripts/route-source.sh "$QUEUE_REF" "$base" HEAD) || fail "$src"
             read -r from into <<< "$src"
           else
             base=$(git rev-parse HEAD^1)
@@ -312,4 +312,4 @@ jobs:
           fi
           git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt" || fail "route: ERROR (the changed paths could not be read)"
           npm ci --ignore-scripts --prefix main-checkout/packages/kaal-releases || fail "route: ERROR (the RELEASES command could not be installed from main)"
-          bash main-checkout/engineering/.kaal/wiring/workflows/route-line.sh main-checkout "$from" "$into" "$RUNNER_TEMP/changed.txt" || exit 1
+          bash main-checkout/.github/scripts/route-line.sh main-checkout "$from" "$into" "$RUNNER_TEMP/changed.txt" || exit 1

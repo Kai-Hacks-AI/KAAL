@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
 const hosts = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
 
 test('GAP1: the OS rows have fixed names, not a matrix name', () => {
@@ -79,7 +79,7 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
 
 test('GAP1: the planned rows report every Change and release, reconcile with the runner, and fail only when they cannot report', () => {
   // engineering/CHG31: the planned check lives in one script, planned-check.sh. It is cut out of the script and run on synthetic JUnit output of test:changes and test:releases. No workflow carries it inline; the script carries it once.
-  const script = readFileSync(new URL('planned-check.sh', dir), 'utf8');
+  const script = readFileSync(new URL('../scripts/planned-check.sh', dir), 'utf8');
   assert.equal([...hosts.matchAll(/# planned-check-begin/g)].length, 0, 'no workflow carries the planned check inline');
   assert.equal([...script.matchAll(/# planned-check-begin[\s\S]*?# planned-check-end/g)].length, 1, 'the script carries the check once');
   assert.equal([...hosts.matchAll(/planned-check\.sh/g)].length, 2, 'planned hosts changes and planned hosts releases each call the script');
@@ -142,7 +142,7 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   noReport('files in scope but nothing printed (exit 0)', run('', { files: '3' }));
   noReport('files in scope but only a prose message (exit 0)', run('no test files found\n', { files: '3' }));
   assert.equal(run('', { has: 'false', files: '0' }).result.outcome, 'UNKNOWN', 'a missing script is still UNKNOWN, even with an empty scope');
-  const scope = readFileSync(new URL('planned-check.sh', dir), 'utf8');
+  const scope = readFileSync(new URL('../scripts/planned-check.sh', dir), 'utf8');
   assert.ok((scope.match(/scope_files=\$\(find /g) ?? []).length === 2, 'both rows count the Case files of their folder');
   const missing = run('', { has: 'false' });
   assert.equal(missing.status, 0, 'a package without the script does not fail the job');

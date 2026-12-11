@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const src = readFileSync(new URL('../../../wiring/workflows/kaal-releases.yml', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../../../../13-source/github/workflows/kaal-releases.yml', import.meta.url), 'utf8');
 
 test('GAP1: the package is installed before Pick', () => {
   const install = src.indexOf('npm ci --ignore-scripts --prefix packages/kaal-releases');

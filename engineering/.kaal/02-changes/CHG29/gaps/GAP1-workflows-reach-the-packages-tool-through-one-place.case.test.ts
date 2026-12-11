@@ -12,8 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
-const script = new URL('packages-tool.sh', dir).pathname;
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
+const script = new URL('../scripts/packages-tool.sh', dir).pathname;
 
 test('GAP1: the script exists, and no workflow names a PACKAGES file or packs PACKAGES itself', () => {
   assert.ok(existsSync(script), 'packages-tool.sh exists beside standard.md');
