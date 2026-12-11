@@ -57,3 +57,7 @@ No eval is written or run, no evaluator chosen, no WIRE, no ruleset, no publicat
 ## No block
 
 CHG17 and CHG18 are on main. Not blocked.
+
+## Amendment 3: the intent field too (CPO note on #4919)
+
+TC77 gains a test: a known architecture or source guid cited in the `intent` field is FAIL `TASK_SOURCE`, never `INTENT_UNKNOWN`. A guid that lives in architecture or source is a forbidden task source whichever field cites it. RED today (no such check).
