@@ -35,3 +35,11 @@ test('a SYNC head fits the SYNC route and says so; the same delivery without the
 test('--sync into main fits no route and is refused', () => {
   assert.equal(route(['--from', 'claude/x-sync', '--into', 'main', '--sync']).status, 1);
 });
+
+test('an explicit SYNC never falls back to a permitted shipping route', () => {
+  // wire/x -> main is a permitted shipping hop of the same path; with --sync the source is main, so only a SYNC route can fit.
+  assert.equal(route(['--from', 'wire/x', '--into', 'main']).status, 0);
+  const sync = route(['--from', 'wire/x', '--into', 'main', '--sync']);
+  assert.equal(sync.status, 1);
+  assert.equal(sync.result.outcome, 'FAIL');
+});
