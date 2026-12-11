@@ -10,6 +10,4 @@ from: SHARES
 
 **Why:** CONTROLS consumes the published SHARES, never a vendored tarball. SHARES on main is not publication evidence.
 
-**The need, stated precisely:** a Confirm result of the supplier's own (PACKAGES Confirm of the published artifact) that a consumer can read as an Observer report. The block names the need only; it carries no status and no evidence. A Test Case that `verifies` this guid provides the evidence, and an absent or unconfirmed report is UNKNOWN, never satisfied.
-
-**Supplier Test Case guid:** none named yet (null). The Test Case below stays UNKNOWN until PACKAGES names the Confirm Test Case for SHARES rc.0.
+**The need, stated precisely:** the Confirm result of PACKAGES for the published artifact (`kaal-shares/result@1`, a COMPLETED PASS for dist-tag `next`), handed to the consumer. The block names the need only; it carries no status and no evidence. A Test Case that `verifies` this guid provides the evidence, and an absent or unconfirmed record is UNKNOWN, never satisfied.

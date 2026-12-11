@@ -44,7 +44,7 @@ Nothing is closed by this PLAN. The [backlog](../../01-backlog/backlog.md) lists
 
 ## Blocks
 
-[BLK1](blocks/BLK1-shares-published.md), from SHARES: the published `@kaihacksai/kaal-shares` is available on npmjs (rc.0, dist-tag `next`) and its availability is shown by publication evidence (a PACKAGES Confirm result read as an Observer report); presence on main is not publication evidence. The block names the need only. Its change Test Case stays UNKNOWN until PACKAGES names the Confirm Test Case, and the Change is blocked as a whole, so the DO is not ready, while the block Test Case is not GREEN.
+[BLK1](blocks/BLK1-shares-published.md), from SHARES: the published `@kaihacksai/kaal-shares` is available on npmjs (rc.0, dist-tag `next`) and its availability is shown by publication evidence (the Confirm result of PACKAGES, `kaal-shares/result@1`, handed in by the consumer); presence on main is not publication evidence. The block names the need only. Its block Test Case validates the supplied Confirm result and stays UNKNOWN until one is supplied, and the Change is blocked as a whole, so the DO is not ready, while the block Test Case is not GREEN.
 
 ## Status
 
