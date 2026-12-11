@@ -26,11 +26,11 @@ Isolating each change (Owner) gives clean signals, and a WIRE that copies main n
 
 ## Blocks
 
-[TC631](blocks/BLK1-a-route-can-start-at-main-and-end-at-a-collector.case.test.ts) verifies [BLK1](blocks/BLK1-a-route-can-start-at-main-and-end-at-a-collector.md): RELEASES. [TC632](blocks/BLK2-the-changes-conf-has-a-format-and-standard-sync.case.test.ts) verifies [BLK2](blocks/BLK2-the-changes-conf-has-a-format-and-standard-sync.md): CHANGES. The DO does not start before both are GREEN. How the row recognises a SYNC pull request (its head branch is not named `main`) is for RELEASES to state; this Change calls whatever RELEASES provides and invents no recognition.
+[TC631](blocks/BLK1-a-route-can-start-at-main-and-end-at-a-collector.case.test.ts) verifies [BLK1](blocks/BLK1-a-route-can-start-at-main-and-end-at-a-collector.md): RELEASES. [TC632](blocks/BLK2-the-changes-conf-has-a-format-and-standard-sync.case.test.ts) verifies [BLK2](blocks/BLK2-the-changes-conf-has-a-format-and-standard-sync.md): CHANGES. It establishes the supplier's capability by running the real CHANGES command extracted from `origin/main` (its help names `standard sync` and `verify standard sync` is a verb it answers with a verdict, not an unknown-verb ERROR); a mention in a document or a PLAN cannot satisfy it. The DO does not start before both are GREEN. How the row recognises a SYNC pull request (its head branch is not named `main`) is for RELEASES to state; this Change calls whatever RELEASES provides and invents no recognition.
 
 ## Test Cases
 
-[TC633](gaps/GAP1-the-routes-and-types-have-sources-on-main.case.test.ts) verifies [GAP1](gaps/GAP1-the-routes-and-types-have-sources-on-main.md). RED today: neither source exists. It checks that the release source holds the wire route and the sync route, that the real RELEASES command reads it (a copy placed as the root conf of a temporary main) and judges a delivery from `main` into a collector as fitting and any other source into `kaal/**` as refused, and that the changes source names the three types.
+[TC633](gaps/GAP1-the-routes-and-types-have-sources-on-main.case.test.ts) verifies [GAP1](gaps/GAP1-the-routes-and-types-have-sources-on-main.md). RED today: neither source exists. It reads the ACTIVE entries of each source (a comment, whole line or tail, never counts): the release source holds exactly the wire route and the sync route and the real RELEASES command reads it (a copy placed as the conf of a temporary main) and judges a delivery from `main` into a collector as fitting and any other source into `kaal/**` as refused; the changes source has exactly the three types as active entries.
 
 ## Out of scope
 

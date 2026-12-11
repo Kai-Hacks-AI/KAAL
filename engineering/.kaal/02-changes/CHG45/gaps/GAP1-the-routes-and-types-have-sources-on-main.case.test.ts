@@ -15,12 +15,13 @@ const repo = new URL('../../../../../', import.meta.url).pathname;
 const dir = join(repo, 'engineering/.kaal/wiring/config');
 const line = join(repo, 'engineering/.kaal/wiring/workflows/route-line.sh');
 const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '');
+// The active entries of a conf: a comment (a whole line or the tail of a line) is never an entry.
+const active = (text: string) => text.split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean);
 
 test('GAP1: the release source holds the wire route and the sync route and the real command reads it', () => {
   const conf = read('release.github.conf');
   assert.ok(conf, 'release.github.conf exists');
-  const routes = conf.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'));
-  assert.deepEqual(routes.map((l) => l.trim()), ['any -> wire/* -> main', 'main -> kaal/**']);
+  assert.deepEqual(active(conf), ['any -> wire/* -> main', 'main -> kaal/**'], 'exactly these active routes, nothing else');
   const root = mkdtempSync(join(tmpdir(), 'chg45-'));
   const pkg = join(repo, 'packages/kaal-releases');
   cpSync(pkg, join(root, 'packages/kaal-releases'), { recursive: true, filter: (s) => s !== join(pkg, 'dist') });
@@ -37,5 +38,7 @@ test('GAP1: the release source holds the wire route and the sync route and the r
 test('GAP1: the changes source names the three types', () => {
   const conf = read('changes.github.conf');
   assert.ok(conf, 'changes.github.conf exists');
-  for (const t of ['standard:wire', 'standard:sync', 'emergency']) assert.ok(conf.includes(t), 'names ' + t);
+  const tokens = active(conf).flatMap((l) => l.split(/[=,\s]+/)).filter(Boolean);
+  for (const t of ['standard:wire', 'standard:sync', 'emergency']) assert.ok(tokens.includes(t), 'an active entry names ' + t + ' (a comment does not count)');
+  assert.deepEqual(tokens.filter((t) => /^(standard|emergency|normal)/.test(t)).sort(), ['emergency', 'standard:sync', 'standard:wire'], 'no other type is active');
 });
