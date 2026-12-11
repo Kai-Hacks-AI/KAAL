@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const cli = join(import.meta.dirname, '..', 'dist', 'kaal-releases.js');
+const cli = join(import.meta.dirname, '..', 'dist', 'skills', 'kaal-releases', 'scripts', 'kaal-releases.js');
 
 /** A fixture Release directory holding the given release.md, or none. */
 function fixture(releaseMd: string | undefined): string {

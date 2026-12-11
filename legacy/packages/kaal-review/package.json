@@ -18,9 +18,6 @@
   "engines": {
     "node": ">=24"
   },
-  "dependencies": {
-    "@kaihacksai/kaal-hosting": "0.0.1"
-  },
   "devDependencies": {
     "kaal-core": "0.0.1",
     "kaal-engineer-skill": "0.0.1",

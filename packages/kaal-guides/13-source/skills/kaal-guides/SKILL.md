@@ -11,6 +11,10 @@ When developing a KAAL skill, propose the default in the [KAAL license policy](r
 
 To evaluate guidance quality, follow the [skill evaluation guide](references/evaluating-skills.md).
 
+For the manual first publication of a new package, follow the [first-publication runbook](references/first-publication.md).
+
+When a CI row fails, the check points to the Skill that teaches how to run and repair it. To write that teaching, or to repair a failing `verify skill` row, follow [when a CI row fails](references/failing-ci.md).
+
 ## Done
 
 A skill is done only when verification passes. Build it first (the Pick step), then verify the skill that is actually prepared, the assembled one in `dist`, never the source folder:

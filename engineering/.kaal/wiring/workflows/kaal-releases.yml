@@ -86,7 +86,10 @@ jobs:
           # The artifact is made the way rc.0 is made, through the one place that reaches PACKAGES (engineering/CHG29): a failed Pick or Pack fails this job and every row waits for it.
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-releases > "$RUNNER_TEMP/pick.json"
+          if [ -f packages/kaal-releases/package-lock.json ]; then npm ci --ignore-scripts --prefix packages/kaal-releases; fi
+          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-releases > "$RUNNER_TEMP/pick.json" && pick_rc=0 || pick_rc=$?
+          # One line, verdict first, with the Skill to use when it fails (Workflow Standard): the step stops on it.
+          line=$(bash engineering/.kaal/wiring/workflows/pick-line.sh kaal-releases "$RUNNER_TEMP/pick.json" "$pick_rc") || { echo "::error::$line"; echo "### prepare releases: $line" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
           bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           mkdir -p releases-tarball
