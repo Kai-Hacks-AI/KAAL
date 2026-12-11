@@ -1,10 +1,10 @@
-// The documented public check (REQ8): it reads a package and reports conformance facts for REQ4 to REQ7, and never a verdict.
+// The documented public check (REQ8): it reads a package and reports conformance facts for REQ4 to REQ7, REQ14 and REQ19, and never a verdict.
 // A fact is { rule, element, found, expected }. It reads files only: it never runs Git, GitHub or a Case, and imports nothing outside node:* and the fixture beside it.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GUID, LAYOUT, elements, target, walk } from './conformance.ts';
 
-export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14'; element: string; found: string; expected: string }
+export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14' | 'REQ19' | 'REQ22'; element: string; found: string; expected: string }
 
 const fact = (rule: Fact['rule'], element: string, found: string, expected: string): Fact => ({ rule, element, found, expected });
 
@@ -16,6 +16,11 @@ export function check(pkg = target): Fact[] {
   const recorded = new Set(els.filter((e) => e.kind === 'record').map((e) => e.rel.split('/')[1]));
   const folders = new Set(els.filter((e) => e.kind === 'plan' || e.kind === 'record').map((e) => e.rel.split('/')[1]));
   for (const f of [...folders].sort()) out.push(fact('REQ14', `02-changes/${f}`, recorded.has(f) ? 'a change.md' : 'no change.md', 'a change.md'));
+  for (const e of els.filter((x) => x.kind === 'record')) {
+    const type = e.meta.type === undefined ? undefined : String(e.meta.type);
+    if (type !== undefined && !['normal', 'standard', 'emergency'].includes(type)) out.push(fact('REQ22', e.rel, type, 'normal, standard or emergency'));
+    else if (type === 'standard' && e.meta.template !== 'wire') out.push(fact('REQ22', e.rel, e.meta.template === undefined ? 'none' : String(e.meta.template), 'a template of CHANGES (wire)'));
+  }
   for (const e of els) {
     const id = String(e.meta.id ?? ''); const guid = String(e.meta.guid ?? '');
     out.push(fact('REQ4', e.rel, id ? 'an id' : 'no id', 'an id'));
@@ -30,6 +35,16 @@ export function check(pkg = target): Fact[] {
       const parts = e.rel.split('/');
       if (holder || /^CHG\d+$/.test(id)) out.push(fact('REQ7', e.rel, `the folder ${parts[1]}`, `the folder ${id}`));
       if (!holder) out.push(fact('REQ7', e.rel, (parts[3] ?? '').startsWith(id + '-') || parts[3] === `${id}.md` ? 'a file name from the id' : `the file name ${parts[3]}`, 'a file name from the id'));
+    }
+  }
+  // REQ19: a Test Case verifies elements of its own package only. A guid outside the package is reported as written, never resolved; a guid that is a Change of this package is no verification target (a Plan with its own identity is).
+  const own = new Set(els.map((e) => String(e.meta.guid ?? '')));
+  const changeGuids = new Set(els.filter((x) => x.kind === 'record' || (x.kind === 'plan' && !recorded.has(x.rel.split('/')[1]))).map((x) => String(x.meta.guid ?? '')));
+  for (const e of els.filter((x) => x.rel.endsWith('.test.ts'))) {
+    const verifies = Array.isArray(e.meta.verifies) ? e.meta.verifies : [];
+    for (const g of verifies) {
+      if (!own.has(g)) out.push(fact('REQ19', e.rel, `guid outside the package ${g}`, 'a guid of this package'));
+      else if (changeGuids.has(g)) out.push(fact('REQ19', e.rel, `Change ${g} as a verification target`, 'a Gap of this package'));
     }
   }
   for (const p of walk(pkg)) {
