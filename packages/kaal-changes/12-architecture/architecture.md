@@ -9,10 +9,13 @@ guid: 33dd716d-f63a-4c30-8caf-7563d6c67fd8
 
 Each is a file in [components/](components/), with `id` and `guid`.
 
-- **guide** is the Skill: how an agent places a Change (REQ1 to REQ4).
-- **reference** is `skills/kaal-changes/references/change.md`: the container standard, in one page. Its frontmatter declares `change-container`, `element-identity` and `case-placement` so others can find it (REQ1 to REQ4, NFR1).
-- **check** is the documented public check that reports conformance facts, for any consumer or Case to read (REQ8).
-- **conformance** is the Cases K1 to K4 with their shared fixture (REQ1 to REQ4).
+- [guide](components/guide.md) is the Skill: how an agent places a Change (REQ1 to REQ4).
+- [reference](components/reference.md) is `references/change.md` of the Skill: the container standard, in one page (REQ1 to REQ4, NFR1).
+- [check](components/check.md) is the documented public check that reports conformance facts, for any consumer or Test Case to read (REQ8).
+- [conformance](components/conformance.md) is the Test Cases K1 to K4 with their shared fixture (REQ1 to REQ4).
+- [command](components/command.md) is the command `kaal-changes` with `help`, `check`, `verify self` and `list` (REQ10 to REQ13, REQ16).
+- [record](components/record.md) is the Change record `change.md` and its reader (REQ14, REQ15).
+- [open](components/open.md) is the documented public listing of Changes, with delivery derived from evidence (REQ9).
 
 ## Dependencies (named, hard)
 
