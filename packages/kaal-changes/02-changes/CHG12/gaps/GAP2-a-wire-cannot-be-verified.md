@@ -7,6 +7,6 @@ targets: [30a6c79f-d53c-465b-9187-8e06ef80c469]
 
 # GAP2 - A WIRE cannot be verified
 
-**Current (main):** nothing compares a delivery with main; whether a WIRE brings only what main already holds is a reviewer's reading.
+**Current (main):** nothing compares a delivery with main; whether a WIRE only copies content of main into its space, or removes content from it, and changes nothing else, is a reviewer's reading.
 
-**Target:** `kaal-changes verify standard wire --base <dir> --head <dir>` passes only when every added or changed file is a byte copy, with the same mode, of a file on main.
+**Target:** `kaal-changes verify standard wire --base <dir> --head <dir>` passes only when every change lies in a governed space and is a byte copy of a file on main or a removal.
