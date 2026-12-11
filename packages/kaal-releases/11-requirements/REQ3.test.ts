@@ -125,3 +125,13 @@ test('TC7: a config may hold a SYNC route beside its shipping route; --sync make
   assert.equal(sync('wire/x', 'main').status, 1);
   assertOutcome(route(main({ [conf]: 'any -> kaal/** -> wire/*\n' }), 'any', 'kaal/x', governed), 'UNKNOWN', 2);
 });
+
+test('TC7: an explicit SYNC is judged against SYNC routes only, and a nested config may not add a more permissive route', () => {
+  const root = main({ [conf]: 'any -> wire/* -> main\nmain -> kaal/**\n' });
+  const governed = ['.github/workflows/a.yml'];
+  assertOutcome(route(root, 'main', 'wire/x', governed), 'PASS', 0);
+  const sync = spawnSync('node', [cli, 'route', '--root', root, '--from', 'claude/x-sync', '--into', 'wire/x', '--sync', ...governed], { encoding: 'utf8' });
+  assert.equal(sync.status, 1);
+  const nested = main({ [conf]: 'any -> wire/* -> main\n', '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\nany -> main\n' });
+  assertOutcome(route(nested, 'wire/x', 'main', governed), 'UNKNOWN', 2);
+});

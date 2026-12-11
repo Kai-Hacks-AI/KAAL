@@ -178,8 +178,8 @@ function tightens(outer: string[], inner: string[]): boolean {
   return at === outer.length;
 }
 
-/** A nested config keeps every route of its ancestor: each ancestor route is tightened by a route of the nested config. */
-const tightensAll = (outer: string[][], inner: string[][]): boolean => outer.every((o) => inner.some((i) => tightens(o, i)));
+/** A nested config only tightens: each ancestor route is tightened by a route of the nested config, and each nested route tightens a route of the ancestor, so an added route can never be more permissive. */
+const tightensAll = (outer: string[][], inner: string[][]): boolean => outer.every((o) => inner.some((i) => tightens(o, i))) && inner.every((i) => outer.some((o) => tightens(o, i)));
 
 function route(argv: string[]): void {
   const tool = 'kaal-releases route';
@@ -223,7 +223,8 @@ function route(argv: string[]): void {
     const own = new Set(shipping(config).flat());
     const foreign = touched.filter((s) => !own.has(s));
     if (foreign.length > 0) return { path, config: config.file, route: config.routes, verdict: 'refused', reason: `reserved step ${foreign.join(', ')} does not belong to its route` };
-    const hop = config.routes.some((steps) => steps.some((s, i) => i < steps.length - 1 && stepMatches(s, from) && stepMatches(steps[i + 1], into)));
+    // An explicit SYNC is judged against SYNC routes only: a shipping route (`any -> wire/* -> main`) can never answer it.
+    const hop = config.routes.filter((steps) => !sync || kindOf(steps) === 'sync').some((steps) => steps.some((s, i) => i < steps.length - 1 && stepMatches(s, from) && stepMatches(steps[i + 1], into)));
     return hop
       ? { path, config: config.file, route: config.routes, verdict: 'fits' }
       : { path, config: config.file, route: config.routes, verdict: 'refused', reason: `${sync ? 'a SYNC from main' : `${from}`} -> ${into} is not a hop of ${config.routes.map((r) => r.join(' -> ')).join(' | ')}` };

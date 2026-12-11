@@ -43,3 +43,10 @@ test('an explicit SYNC never falls back to a permitted shipping route', () => {
   assert.equal(sync.status, 1);
   assert.equal(sync.result.outcome, 'FAIL');
 });
+
+test('an explicit SYNC is judged against SYNC routes only: a shipping route cannot answer main -> wire/x', () => {
+  // `any -> wire/* -> main` matches main -> wire/x as a shipping hop; an explicit SYNC must not use it.
+  assert.equal(route(['--from', 'main', '--into', 'wire/x']).status, 0, 'without the fact the hop main -> wire/x is a shipping hop');
+  const sync = route(['--from', 'claude/x-sync', '--into', 'wire/x', '--sync']);
+  assert.equal(sync.status, 1);
+});

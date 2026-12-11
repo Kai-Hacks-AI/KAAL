@@ -52,3 +52,8 @@ test('a nested config that drops the ancestor SYNC route is UNKNOWN', () => {
   const root = main({ [conf]: both, '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\n' });
   assert.equal(route(root, 'main', 'kaal/x', ['.github/workflows/a.yml']).status, 2);
 });
+
+test('a nested config may not add a route more permissive than its ancestor', () => {
+  const root = main({ [conf]: 'any -> wire/* -> main\n', '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\nany -> main\n' });
+  assert.equal(route(root, 'wire/x', 'main', ['.github/workflows/a.yml']).status, 2);
+});
