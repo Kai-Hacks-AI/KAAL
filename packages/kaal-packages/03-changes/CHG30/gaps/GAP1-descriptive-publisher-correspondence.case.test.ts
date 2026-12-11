@@ -12,6 +12,19 @@ import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { confirm } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { startRegistry } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
+// One packed tool and one install serve every confirmation of a test; the registry and the authorization are made again for each.
+const environments = new WeakMap<object, ReturnType<typeof setup>>();
+const environment = (context: any) => environments.get(context) ?? (environments.set(context, setup(context)), environments.get(context)!);
+
+const receipts = new WeakMap<object, any>();
+const receiptOf = (context: any) => {
+  if (!receipts.has(context)) {
+    const { toolTarball, command, pick } = environment(context);
+    receipts.set(context, output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball)));
+  }
+  return receipts.get(context);
+};
+
 const resultOf = (run: { stdout: string }) => JSON.parse(run.stdout.trim().split('\n').pop() ?? '');
 
 // The caller supplies the verifier (Owner, 12-10): HOSTS ships none and PACKAGES knows no Sigstore. A stand-in verifier tests the property:
@@ -22,8 +35,8 @@ const verifiers = { verified: (bundle: any) => ({ verified: true, statement: sta
 
 // The first publication made by hand has no Ship receipt, so it is the shortest way to put an authorization in front of Confirm.
 async function confirmWith(context: any, declared: Record<string, unknown>, shown: Record<string, unknown>, given?: any, verifier?: keyof typeof verifiers) {
-  const { work, toolTarball, command, pick } = setup(context);
-  const receipt = given ?? output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const { work, command } = environment(context);
+  const receipt = given ?? receiptOf(context);
   const receiptFile = join(work, 'pack.json');
   writeFileSync(receiptFile, JSON.stringify(receipt));
   const registry = await startRegistry(work, receipt.tarball, {
@@ -61,23 +74,20 @@ test('TC74 verifies CHG30/GAP1: a part that contradicts is FAIL, and identifiers
 });
 
 test('TC74 verifies CHG30/GAP1: a complete correspondence passes with a verifier the caller injects, and only when the provenance is bound to the published artifact', async context => {
-  const { toolTarball, command, pick } = setup(context);
-  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const receipt = receiptOf(context);
   assert.equal((await confirmWith(context, descriptive, { ...registryStates, ...provenance(receipt.tarballIntegrity) }, receipt, 'verified')).outcome, 'PASS', 'every declared part is established, authentic and bound to this artifact');
   assert.equal((await confirmWith(context, descriptive, { ...registryStates, ...provenance('sha512-AAAA') }, receipt, 'verified')).outcome, 'FAIL', 'a provenance of another artifact');
 });
 
 test('TC74 verifies CHG30/GAP1: authenticity is mandatory for PASS: no verifier is UNKNOWN even when every part agrees, and a verifier that rejects the attestation is FAIL', async context => {
-  const { toolTarball, command, pick } = setup(context);
-  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const receipt = receiptOf(context);
   const shown = { ...registryStates, ...provenance(receipt.tarballIntegrity) };
   assert.equal((await confirmWith(context, descriptive, shown, receipt)).outcome, 'UNKNOWN', 'no verifier: the CLI path');
   assert.equal((await confirmWith(context, descriptive, shown, receipt, 'refused')).outcome, 'FAIL', 'a verifier that rejects the attestation');
 });
 
 test('TC74 verifies CHG30/GAP1: provider evidence that contradicts is FAIL, evidence that is missing or unknown to the table is UNKNOWN, and the result lists every part', async context => {
-  const { toolTarball, command, pick } = setup(context);
-  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const receipt = receiptOf(context);
   const contradicting = await confirmWith(context, descriptive, { ...registryStates, npmUser: { name: 'GitLab CI' }, ...provenance(receipt.tarballIntegrity, 'https://gitlab.com/runner') }, receipt, 'verified');
   assert.equal(contradicting.outcome, 'FAIL', 'repository and workflow match, but the observed provider is another one');
   const missing = await confirmWith(context, descriptive, { ...registryStates, npmUser: null, ...provenance(receipt.tarballIntegrity, null) }, receipt, 'verified');
@@ -89,8 +99,7 @@ test('TC74 verifies CHG30/GAP1: provider evidence that contradicts is FAIL, evid
 });
 
 test('TC74 verifies CHG30/GAP1: no trusted-publisher declaration is PASS without authentic provenance bound to the artifact, whatever it names', async context => {
-  const { toolTarball, command, pick } = setup(context);
-  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const receipt = receiptOf(context);
   const declarations: Record<string, Record<string, unknown>> = { 'a provider only': { provider: 'github-actions' }, 'identifiers only': { id: 'github', oidcConfigId: 'oidc:1' }, 'an empty declaration': {}, 'a complete description': descriptive };
   const bound = { ...registryStates, ...provenance(receipt.tarballIntegrity) };
   const evidence: [string, Record<string, unknown>, keyof typeof verifiers | undefined, string][] = [
