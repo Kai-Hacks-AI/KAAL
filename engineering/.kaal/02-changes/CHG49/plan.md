@@ -15,7 +15,7 @@ The Owner (12-11): the missing `--sync` is an existing route defect. Fix it now,
 
 ## To
 
-1. A new script `sync-fact.sh <base> <head> <main>` (Engineering, beside the six, run from main's checkout) establishes the fact from Git alone: it prints `sync` and exits 0 only when the head commit has exactly two parents, the first is the base tip, the second is an ancestor of main's tip, and the head tree is exactly the tree of the conflict-free merge of those two parents (nothing hand-resolved, nothing added). Anything else prints `not-sync (<why>)` and exits 1; an unreadable revision prints `UNKNOWN (<why>)` and exits 2. It never guesses and never turns UNKNOWN into a yes.
+1. A new script `sync-fact.sh <base> <head> <main>` (Engineering, beside the six, run from main's checkout) establishes the fact from Git alone: it prints `sync` and exits 0 only when the head commit has exactly two parents, the first is the base tip, the second is main's tip or an ancestor of it (main moves on while a SYNC waits, so a SYNC taken at an older main commit is still a pure SYNC of main's content; the tip itself is not required), and the head tree is exactly the tree of the conflict-free merge of those two parents (nothing hand-resolved, nothing added). Anything else prints `not-sync (<why>)` and exits 1; an unreadable revision prints `UNKNOWN (<why>)` and exits 2. It never guesses and never turns UNKNOWN into a yes.
 2. `route-line.sh` accepts `--sync` as its first argument and passes it to `kaal-releases route`; without it nothing changes. The verdict stays the package's: with `--sync` a delivery into `main` is still refused by RELEASES.
 3. The `route` row of `kaal-releases.yml` (source) runs `sync-fact.sh` on a pull request event (base tip, PR head, main) and passes `--sync` only on `sync`. UNKNOWN fails the row; `not-sync` runs the row exactly as today. A merge group has no SYNC to establish and is unchanged.
 4. Route and type stay independent: this Change touches no `.github/.kaal/config`, no CHANGES command and nothing of CHG44.
@@ -30,7 +30,7 @@ The fact is Engineering's to establish (the supplier states it as the consumer's
 
 ## Order
 
-The collector is cut from main. The DO waits until CHG46 is promoted and one SYNC has brought it in: the scripts then sit at `engineering/13-source/github/scripts/` (`route-line.sh` changes identically at the old path while both copies exist, `sync-fact.sh` is new at the new home only), and the source calls `.github/scripts/sync-fact.sh`, so W1 of CHG46 must carry it as the seventh script. The Cases read the new home when it exists and the old one before.
+The collector is cut from main. The DO waits until CHG46 is promoted and one SYNC has brought it in: the scripts then sit at `engineering/13-source/github/scripts/` (`route-line.sh` changes identically at the old path while both copies exist, `sync-fact.sh` is new at the new home only), and the source calls `.github/scripts/sync-fact.sh`, so W1 of CHG46 carries whichever of the six or seven scripts are on main when W1 is raised. **W1 does not depend on CHG49's promotion:** if CHG49 is promoted first, W1 carries seven; if W1 goes first with six, this Change's own WIRE (one WIRE, so its effect shows alone) carries the rest together: `.github/scripts/sync-fact.sh`, the changed `.github/scripts/route-line.sh` and the corrected `kaal-releases.yml`. No order of the two is required, and neither WIRE waits for the other. The Cases read the new home when it exists and the old one before.
 
 ## Out of scope
 

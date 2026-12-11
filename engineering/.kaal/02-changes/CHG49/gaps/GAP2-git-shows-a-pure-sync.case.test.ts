@@ -32,6 +32,12 @@ test('GAP2: main merged in and nothing else is a sync', () => {
   const r = ask(w.d, w.base, head, w.main); assert.equal(r.out, 'sync'); assert.equal(r.code, 0);
 });
 
+test('GAP2: main taken at an older commit, not its tip, is still a sync', () => {
+  const w = world(); const older = git(w.d, 'rev-parse', 'main~0'); commit(w.d, 'noop.txt', 'n'); git(w.d, 'checkout', '-q', 'main'); const tip = commit(w.d, 'm2.txt', 'm2'); git(w.d, 'checkout', '-q', 'collector');
+  git(w.d, 'reset', '-q', '--hard', w.base); git(w.d, 'merge', '-q', '--no-edit', older); const r = ask(w.d, w.base, git(w.d, 'rev-parse', 'HEAD'), tip);
+  assert.equal(r.out, 'sync'); assert.equal(r.code, 0);
+});
+
 test('GAP2: a merge that also carries a hand-added change is not a sync', () => {
   const w = world(); git(w.d, 'merge', '-q', '--no-commit', '--no-ff', 'main'); writeFileSync(join(w.d, 'extra.txt'), 'x'); git(w.d, 'add', '-A'); git(w.d, 'commit', '-qm', 'merge plus extra');
   const r = ask(w.d, w.base, git(w.d, 'rev-parse', 'HEAD'), w.main); assert.match(r.out, /^not-sync \(/); assert.equal(r.code, 1);
