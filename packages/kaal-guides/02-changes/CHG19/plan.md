@@ -27,6 +27,10 @@ This Change defines that eval and adds to the eval standard what such an eval ne
 - **Retained evidence**: each cell keeps `work/`; a second grader reads `work/` without knowing the arm (blind) and its scores sit in `grading.json` beside the scorer's, with who graded recorded. Model, sampling and tokens are recorded where exposed, else UNKNOWN.
 - **Digests** of the packed artifact are re-pinned at the run, as for RH1.
 
+## Amendment 1: TC71 is RED on main, and is retired
+
+When run 261211-01 reached main (#4889), RH1 began to read PASS under its definition, so TC71 (CHG18 GAP1), whose first test expects UNKNOWN, turned RED on main: this is the intended state, not a defect of the product, and a change Case that outlives the state it described. TC71 is its own RED proof (run on main: expected UNKNOWN, actual PASS). It is retired in this Change as TC63 was in CHG18 ([retired.md](retired.md)); the permanent TC64 and TC66 already cover what it proved. Owner GUIDES, now: it keeps `verify kaal-guides` RED on main for no product reason.
+
 ## Not this Change
 
 No run, no evaluator, no WIRE, no ruleset, no publication. RH1, its run 261211-01 and its ACT are not touched. `verify kaal-guides` stays red by design (TC46, TC47, TC55 UNKNOWN); no RED or UNKNOWN is waived. How many repeats are enough, and whether the run needs a second grader, are the CPO's to confirm on this PLAN; they are written here as the proposal (3 repeats, a blind second grader).
@@ -42,6 +46,7 @@ Gap Cases live in [gaps/](gaps/). Each was run against the main build before thi
 - **TC72 (GAP1)**: RED: an authoring eval with `repeats` 1, 2 or none is not FAIL `REPEATS_TOO_FEW`; and a run missing repeat 3 of a cell is not reported naming that repeat. GREEN already and kept as a guard: an authoring eval with three repeats passes the definition check.
 - **TC73 (GAP2)**: RED: an authoring task with no criteria, or an incomplete one, is not FAIL `QUALITY_UNDECLARED`. A task that is not authoring raises none, as today.
 - **TC74 (GAP3)**: RED: a run whose authoring cells keep no `work/` is not UNKNOWN `RUN_WORK_MISSING`. GREEN already: a binary kept as work is FAIL (`BINARY_IN_DEFINITION`), as is a run that keeps all the work.
+- **TC71 (CHG18 GAP1), retired**: RED on main today (RH1 reads PASS, the Case expects UNKNOWN); the DO removes its file.
 - **TC75 (GAP4)**: RED: there is no RH2 (no definition, so none passes `--definition`, none has authoring tasks with the three criteria and repeats of at least 3, none has the four arms).
 
 ## Scope
