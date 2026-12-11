@@ -67,6 +67,10 @@ Codex reviewed the DO and left three findings. Kai (2026-12-11): a finding is no
 
 REQ10 and the other Test Cases are unchanged; an earlier run whose snapshot is missing or contradicts its digest stays as REQ10 says.
 
+## Amendment 4: `--definition` does not enumerate `runs/` (CPO re-review of the DO, #4845)
+
+Finding F3 (amendment 3) is fixed only in part: the binary scan skips `runs/` files after listing them, so a `runs/` folder the check cannot read still breaks the definition check. The CPO asks that `runs/` is excluded before the recursive listing, with a regression that shows no traversal, not only that a binary is ignored. Owner GUIDES, decision now (the same defect, F3, against REQ10: "reads no `runs/` folder"). TC70 gets one scenario: with `runs/` and the run folders under it sealed (mode 000), the definition check is PASS. It needs an unprivileged user (a privileged one reads any folder), which CI is; elsewhere the scenario is skipped, never passed. REQ10 and the other Test Cases are unchanged.
+
 ## No block
 
 The eval standard is on main (CHG9) and RH1 exists (CHG16). Not blocked.
