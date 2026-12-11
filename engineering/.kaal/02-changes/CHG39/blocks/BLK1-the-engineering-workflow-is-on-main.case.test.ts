@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const wf = repo + 'engineering/.kaal/wiring/workflows/';
+const wf = repo + 'engineering/13-source/github/workflows/';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 // The jobs of a workflow source: id, name and needs, read from the text (no matrix names are accepted anywhere).
 const jobs = (src: string) => {
@@ -29,5 +29,7 @@ const jobs = (src: string) => {
 test('BLK1: the KAAL Engineering workflow of CHG22 is on main, not only in this checkout', () => {
   const run = (...a: string[]) => spawnSync('git', a, { cwd: repo, encoding: 'utf8' });
   if (run('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) assert.fail('UNKNOWN: origin/main is not available here, so the file cannot be shown to be on main');
-  assert.equal(run('cat-file', '-e', 'origin/main:engineering/.kaal/wiring/workflows/kaal-engineering.yml').status, 0, 'kaal-engineering.yml is on origin/main');
+  // The source moved with CHG46: main holds it at its old home until the promotion of CHG46 and at the new home after it.
+  const onMain = ['engineering/.kaal/wiring/workflows/kaal-engineering.yml', 'engineering/13-source/github/workflows/kaal-engineering.yml'].some((p) => run('cat-file', '-e', 'origin/main:' + p).status === 0);
+  assert.equal(onMain, true, 'kaal-engineering.yml is on origin/main');
 });

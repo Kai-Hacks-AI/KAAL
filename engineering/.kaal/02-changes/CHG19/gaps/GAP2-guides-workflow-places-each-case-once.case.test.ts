@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 
 test('GAP2: the placed artifact is not altered: nothing is deleted, renamed or edited after it is placed', () => {
   const place = y.search(/cp -r [^\n]*shares\/package/);
