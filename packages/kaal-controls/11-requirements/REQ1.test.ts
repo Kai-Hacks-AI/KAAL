@@ -10,6 +10,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+/** The command runs in its own process: a test runner's context must not leak into it. */
+function cleanEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  return env;
+}
+
 
 const root = join(import.meta.dirname, '..');
 const skillDir = join(root, '13-source', 'skills', 'kaal-controls');
@@ -31,7 +38,7 @@ test('TC1: the Skill is well formed, has a section for each of the four control 
   const expected: Array<[string, string, number]> = [['pass.json', 'PASS', 0], ['fail.json', 'FAIL', 1], ['unknown.json', 'UNKNOWN', 2]];
   for (const [file, outcome, exit] of expected) {
     assert.ok(existsSync(join(example, file)), `${file} exists`);
-    const r = spawnSync('node', [cli, 'detect', 'required'], { encoding: 'utf8', input: readFileSync(join(example, file), 'utf8') });
+    const r = spawnSync('node', [cli, 'detect', 'required'], { encoding: 'utf8', input: readFileSync(join(example, file), 'utf8'), env: cleanEnv() });
     assert.equal(r.status, exit, `${file} exits ${exit}`);
     assert.equal(JSON.parse(r.stdout.trim()).outcome, outcome, `${file} is ${outcome}`);
   }

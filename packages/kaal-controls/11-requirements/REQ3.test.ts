@@ -9,11 +9,18 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+/** The command runs in its own process: a test runner's context must not leak into it. */
+function cleanEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  return env;
+}
+
 
 const pkg = join(import.meta.dirname, '..');
 const cli = join(pkg, 'dist', 'skills', 'kaal-controls', 'scripts', 'kaal-controls.js');
 function run(args: string[], input?: string) {
-  const r = spawnSync('node', [cli, ...args], { encoding: 'utf8', input });
+  const r = spawnSync('node', [cli, ...args], { encoding: 'utf8', input, env: cleanEnv() });
   let result: any;
   try { result = JSON.parse(r.stdout.trim().split('\n').pop() ?? ''); } catch { /* not a result */ }
   return { status: r.status, result, out: r.stdout };
@@ -22,11 +29,12 @@ function run(args: string[], input?: string) {
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
 const report = (cases: Record<string, string>, execution: Record<string, string>, complete = true, schema = 'kaal-tests/observer@1') => ({ schema, cases, execution, complete });
 const detect = (required: unknown, rep: unknown) => run(['detect', 'required'], JSON.stringify({ required, report: rep }));
-function expect(r: ReturnType<typeof run>, outcome: string, exit: number, why: string) {
+function expect(r: ReturnType<typeof run>, outcome: string, exit: number, why: string, tool = 'kaal-controls detect required') {
   assert.equal(r.status, exit, why);
   assert.equal(r.result?.schema, 'kaal-shares/result@1', why);
-  assert.equal(r.result?.tool, 'kaal-controls detect required', why);
-  assert.equal(r.result?.outcome, outcome, why);
+  assert.equal(r.result?.tool, tool, why);
+  const reported = r.result?.execution === 'ERROR' ? 'ERROR' : r.result?.outcome; // an ERROR is the execution, per the SHARES vocabulary
+  assert.equal(reported, outcome, why);
 }
 
 test('TC3: detect required validates the supplied Observer report and never passes on missing evidence', () => {
@@ -45,5 +53,5 @@ test('TC3: detect required validates the supplied Observer report and never pass
   expect(detect([], report({ [A]: 'GREEN' }, { [A]: 'succeeded' })), 'UNKNOWN', 2, 'nothing required');
   expect(detect('x', report({ [A]: 'GREEN' }, { [A]: 'succeeded' })), 'UNKNOWN', 2, 'required is no list');
   expect(run(['detect', 'required'], 'not json'), 'ERROR', 3, 'input that is no JSON object');
-  expect(run(['detect', 'nothing'], '{}'), 'ERROR', 3, 'an unknown subject');
+  expect(run(['detect', 'nothing'], '{}'), 'ERROR', 3, 'an unknown subject', 'kaal-controls');
 });
