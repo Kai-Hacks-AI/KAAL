@@ -37,7 +37,11 @@ Owner go (12-11): a SYNC gets an explicit route, `main -> kaal/**`, alongside `a
 
 Engineering: computing the `--sync` fact from Git for a pull request into `kaal/**`, passing it to `route`, and the `release.conf` content (`any -> wire/* -> main` and `main -> kaal/**` as two lines) and the WIRE that installs it, each with the Owner's own go. Nothing for CHANGES: `standard:sync` stays where it is.
 
-## Decision for the Owner
+## Owner decisions (12-11)
+
+Both decisions below were agreed by the Owner. A SYNC lands as a merge commit, never squash or rebase, because the `--sync` fact relies on main's tip staying in the history; the merge method belongs to the consumer's merge settings (Engineering), not to `route`.
+
+## Decisions agreed
 
 1. Recognition by a passed fact (`--sync`) and not by a naming convention: a head name proves nothing, and the command must stay Git-free. If the Owner prefers a convention, the flag is replaced by a pattern in the config; that is a different gap.
 2. The SYNC destination is not reserved (above). If the Owner wants collectors reserved for SYNC deliveries of governed paths only, that is a stricter second rule for a later Change; this one stays the smallest that lets the route be stated and judged.
