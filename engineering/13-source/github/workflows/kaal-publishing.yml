@@ -175,8 +175,8 @@ jobs:
         if: inputs.mode == 'stage'
         run: |
           set -euo pipefail
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick "$PACKAGE" > "$RUNNER_TEMP/pick.json"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
+          bash .github/scripts/packages-tool.sh pick "$PACKAGE" > "$RUNNER_TEMP/pick.json"
+          bash .github/scripts/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           INTEGRITY="$(node -p "require(process.argv[1]).tarballIntegrity" "$RUNNER_TEMP/pack.json")"
           DIST_TAG="$(jq -r .distTag "$AUTHORIZATION")"
@@ -266,7 +266,7 @@ jobs:
           # stage-begin
           # Ship (PACKAGES) verifies the authorization, the policy and the protection evidence, then stages through HOSTS, and writes the Ship receipt as soon as npm has answered. Whether npmjs accepts or refuses, npm's raw output is kept; a refusal is FAIL, and no other way to publish is tried.
           status=0
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh ship "$PACK_JSON" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization kaal-publishing-handoff/authorization.json --policy kaal-publishing-handoff/policy.json --protection kaal-publishing-handoff/protection.json --receipt kaal-publishing-release/receipt.json > "$RUNNER_TEMP/ship.json" || status=$?
+          bash .github/scripts/packages-tool.sh ship "$PACK_JSON" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization kaal-publishing-handoff/authorization.json --policy kaal-publishing-handoff/policy.json --protection kaal-publishing-handoff/protection.json --receipt kaal-publishing-release/receipt.json > "$RUNNER_TEMP/ship.json" || status=$?
           outcome=$(jq -r '.outcome // "ERROR"' "$RUNNER_TEMP/ship.json" 2>/dev/null || echo ERROR)
           # The facts only this workflow knows are its own metadata, beside the receipt and never inside it. A staging that wrote no receipt has no stage.json and never counts as a pass.
           if [ -f "$RELEASE_OUT/receipt.json" ]; then
@@ -361,7 +361,7 @@ jobs:
           # confirm-check-end
           FIRST=$(jq -r '.firstPublication // false' "$STAGED/authorization.json")
           # PACKAGES' Confirm, on the original receipt and authorization, unchanged.
-          packages_sh="${PACKAGES_TOOL_SH:-engineering/.kaal/wiring/workflows/packages-tool.sh}"
+          packages_sh="${PACKAGES_TOOL_SH:-.github/scripts/packages-tool.sh}"
           tmp="${RUNNER_TEMP:-/tmp}"
           prc=0; bash "$packages_sh" confirm "$STAGED/receipt.json" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization "$STAGED/authorization.json" > "$tmp/packages-confirm.json" 2> "$tmp/packages-confirm.err" || prc=$?
           PACKAGES_RESULT=$(jq -c . "$tmp/packages-confirm.json" 2>/dev/null || echo null)

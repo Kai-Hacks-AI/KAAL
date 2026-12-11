@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const dir = join(repo, 'engineering/.kaal/wiring/config');
+const dir = join(repo, 'engineering/13-source/github/config');
 const run = (cwd: string, cmd: string, ...a: string[]) => spawnSync(cmd, a, { cwd, encoding: 'utf8' });
 // The CHANGES package exactly as origin/main holds it, extracted into a temporary folder. Its command bundles SHARES, taken from the installed copy beside the checkout; without it nothing can run: UNKNOWN, never a pass.
 const mainCommand = () => {
@@ -33,7 +33,7 @@ const verify = (bin: string, kind: string, base: string, head: string) => {
   return { code: r.status, out: r.stdout + r.stderr };
 };
 
-const line = join(repo, 'engineering/.kaal/wiring/workflows/route-line.sh');
+const line = join(repo, 'engineering/13-source/github/scripts/route-line.sh');
 const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '');
 // The active entries of a conf: a comment (a whole line or the tail of a line) is never an entry.
 const active = (text: string) => text.split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean);
