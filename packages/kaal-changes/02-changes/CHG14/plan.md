@@ -46,4 +46,4 @@ The evaluator never re-pins and on a digest mismatch stops and reports to CHANGE
 
 ## Amendment 2 (the DO found a defect in TC40, narrow, before the DO continues)
 
-The marker check of TC40 requires a newline before `id:`, which the first line of the frontmatter lacks, so TC40 could not pass for a correct marker. The pattern is corrected to accept `id: RH2` and a `guid:` line anywhere inside the frontmatter, as REQ26 says. Nothing else in TC40, TC41 or REQ26 changes; TC40 stays RED until RH2 exists.
+The marker check of TC40 requires a newline before `id:`, which the first line of the frontmatter lacks, so TC40 could not pass for a correct marker. The check now reads the frontmatter itself (the lines between the first `---` and the next `---`) and looks for `id: RH2` and a `guid:` there only, so an identifier in the body of the marker is not accepted (CPO review of the amendment). TC40 gains one scenario that shows a valid first-line marker accepted and identifiers found only outside the frontmatter rejected, as REQ26 says. Nothing else in TC40, TC41 or REQ26 changes; TC40 stays RED until RH2 exists.
