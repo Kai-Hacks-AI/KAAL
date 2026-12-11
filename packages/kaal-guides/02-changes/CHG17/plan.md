@@ -51,6 +51,10 @@ Re-running RH1 as four arms is a new run, `runs/<YYMMDD-NN>/`, made by the evalu
 
 The DO found that [REQ5](../../11-requirements/req5.md) and its Test Case TC17 require `SKILL.md` to name `kaal-guides verify skill` and `kaal-packages verify dist`, which REQ16 rules out. REQ5 keeps what done means in `SKILL.md` (a PASS on the prepared Skill in `dist`, UNKNOWN is not done, the rules linked, the same check in CI) and moves the two commands to `scripts/AGENTS.md`. TC17 reads both files. TC17 is RED today (no `scripts/AGENTS.md`). TC18 (the `## Done` section) is unchanged.
 
+## Amendment 2: REQ6, TC19 and CHG9's change Cases
+
+The DO found two more conflicts. [REQ6](../../11-requirements/req6.md) and TC19 allow only TypeScript in `scripts/`; REQ16 puts `scripts/AGENTS.md` there. REQ6 now allows the scripts' `AGENTS.md`, and TC19 allows it and asserts it exists (RED today). And the six gap Cases of the closed CHG9 (TC38 to TC41, TC61, TC62) test the first standard's two arms with their own fixture, which the amended REQ10 contradicts; TC43 verifies REQ10 and carries the same checks, so they are retired as a change Case dies with its Change ([retired.md](retired.md); the DO removes them).
+
 ## No block
 
 The eval standard is on main (CHG9) and RH1 exists (CHG16). Not blocked.
