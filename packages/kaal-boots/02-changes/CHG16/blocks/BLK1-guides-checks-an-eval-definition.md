@@ -5,7 +5,7 @@ guid: 37792bc5-5354-4442-ad25-70c6e9c23d56
 
 # BLK1 - GUIDES can check an eval definition alone
 
-**Need:** `kaal-guides verify eval <folder> --definition` exists, judges a definition with no run, and its result for the RH3 folder can be passed to BOOTS.
+**Need:** the supplier capability exists: `kaal-guides verify eval <folder> --definition` is available and judges a definition folder with no run. This is availability of the check, not a verification of RH3, which is not created yet and whose PASS belongs to the DO's acceptance.
 
 **Role:** GUIDES
 

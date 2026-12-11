@@ -32,7 +32,7 @@ Kai chooses the evaluator; the package thread raises an open eval PR where the e
 
 ## Block
 
-[BLK1](blocks/BLK1-guides-checks-an-eval-definition.md): GUIDES' definition check. It is on main as source; its Case is UNKNOWN until the supplier names it, so the DO starts when Kai says the block is met or accepts it as UNKNOWN.
+[BLK1](blocks/BLK1-guides-checks-an-eval-definition.md): that GUIDES' definition check is available as a supplier capability (it can judge a definition folder alone). That is separate from verifying RH3 itself: RH3 does not exist yet, so the DO that creates it is not blocked on a result for it. Supplier availability is evidenced on its own, through the supplier's Case in an Observer report; until then BLK1 stays UNKNOWN, never GREEN. RH3's own \`--definition\` PASS is the DO's acceptance, shown with the DO, not a precondition of it.
 
 ## Test Cases
 
