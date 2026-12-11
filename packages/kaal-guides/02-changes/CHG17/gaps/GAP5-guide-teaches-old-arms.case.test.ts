@@ -14,5 +14,6 @@ test('GAP5: the shipped eval guide teaches the four arms, outcome tasks, the run
   for (const arm of ['bare', 'agents', 'skill', 'script']) assert.match(guide, new RegExp(`\\b${arm}\\b`), `the guide names the ${arm} arm`);
   assert.match(guide, /definition\.digest/, 'the guide names the run\'s definition digest');
   assert.match(guide, /latest run/i, 'the guide states the latest-run rule');
+  assert.match(guide, /higher arm/i, 'the guide says to record a lower arm\'s use of a higher arm\'s capability as a finding');
   assert.match(guide, /outcome/i, 'the guide says tasks state an outcome');
 });
