@@ -21,7 +21,8 @@ function pkg(files: Record<string, string>): string {
   }
   return root;
 }
-const rel = (id: string, version = '0.0.1-rc.0') => `---\nid: ${id}\nkind: release\nguid: 00000000-0000-4000-8000-000000000000\nversion: ${version}\n---\n`;
+const guidOf = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const rel = (id: string, version = '0.0.1-rc.0', guid = guidOf(Number(id.replace(/\D/g, '')) || 9)) => `---\nid: ${id}\nkind: release\nguid: ${guid}\nversion: ${version}\n---\n`;
 const changes = (list: Array<{ id: string; release: string; delivered: string }>, complete = true) => JSON.stringify({ complete, changes: list });
 function status(root: string, input?: string) {
   const args = [cli, 'status', '--root', root];
@@ -36,9 +37,9 @@ const releases = (out: string): Record<string, { status: string; changes: string
 
 test('not started, open and closed come from the two Tests', () => {
   const r = status(root(), changes([
-    { id: 'CHG1', release: 'REL1', delivered: 'GREEN' },
-    { id: 'CHG2', release: 'REL2', delivered: 'GREEN' },
-    { id: 'CHG3', release: 'REL2', delivered: 'RED' },
+    { id: 'CHG1', release: guidOf(1), delivered: 'GREEN' },
+    { id: 'CHG2', release: guidOf(2), delivered: 'GREEN' },
+    { id: 'CHG3', release: guidOf(2), delivered: 'RED' },
     { id: 'CHG4', release: 'another-capability:7', delivered: 'GREEN' },
   ]));
   assert.equal(r.code, 0);
@@ -50,13 +51,13 @@ test('not started, open and closed come from the two Tests', () => {
 });
 
 test('an UNKNOWN verdict never makes a release closed', () => {
-  const r = status(root(), changes([{ id: 'CHG1', release: 'REL1', delivered: 'UNKNOWN' }]));
+  const r = status(root(), changes([{ id: 'CHG1', release: guidOf(1), delivered: 'UNKNOWN' }]));
   assert.equal(releases(r.out).REL1.status, 'unknown');
 });
 
-test('no Change input, a duplicate id and an incomplete inventory are UNKNOWN, never a pass', () => {
+test('no Change input, a duplicate guid and an incomplete inventory are UNKNOWN, never a pass', () => {
   assert.equal(status(root()).code, 2);
-  const dup = pkg({ '02-releases/a/release.md': rel('REL1'), '02-releases/b/release.md': rel('REL1', '0.0.1-rc.1') });
+  const dup = pkg({ '02-releases/a/release.md': rel('REL1'), '02-releases/b/release.md': rel('REL2', '0.0.1-rc.1', guidOf(1)) });
   assert.equal(status(dup, changes([])).code, 2);
   const linked = root();
   symlinkSync(tmpdir(), join(linked, '02-releases', 'linked'), 'dir');
@@ -73,9 +74,21 @@ test('a Change list without the completeness contract never gives not-started or
   assert.equal(missing.code, 2);
   assert.equal(releases(missing.out).REL1.status, 'unknown');
   // All known Changes delivered but the inventory not complete: unknown, never closed; a known RED one still makes it open.
-  const partial = status(root(), changes([{ id: 'CHG1', release: 'REL1', delivered: 'GREEN' }, { id: 'CHG2', release: 'REL2', delivered: 'RED' }], false));
+  const partial = status(root(), changes([{ id: 'CHG1', release: guidOf(1), delivered: 'GREEN' }, { id: 'CHG2', release: guidOf(2), delivered: 'RED' }], false));
   const o = releases(partial.out);
   assert.equal(o.REL1.status, 'unknown');
   assert.equal(o.REL2.status, 'open');
   assert.equal(partial.code, 2);
+});
+
+test('a pointer is the release guid: changing the release id does not break the reference', () => {
+  const facts = changes([{ id: 'CHG1', release: guidOf(1), delivered: 'GREEN' }]);
+  assert.equal(releases(status(root(), facts).out).REL1.status, 'closed');
+  // The same release renumbered (id changed, guid and place unchanged) is still the one the Change points at.
+  const renumbered = pkg({ '02-releases/a/release.md': rel('REL7', '0.0.1-rc.0', guidOf(1)), '02-releases/b/c/release.md': rel('REL2', '0.0.1-rc.1') });
+  const r = status(renumbered, facts);
+  assert.equal(releases(r.out).REL7.status, 'closed');
+  // A pointer written as the old REL<n> narrative id resolves to nothing: the release stays not started.
+  const byId = status(root(), changes([{ id: 'CHG1', release: 'REL1', delivered: 'GREEN' }]));
+  assert.equal(releases(byId.out).REL1.status, 'not-started');
 });
