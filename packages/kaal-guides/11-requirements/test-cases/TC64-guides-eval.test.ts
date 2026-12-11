@@ -15,11 +15,14 @@ test('REQ15: the GUIDES rehearsal conforms to the eval standard: not yet run und
   const r = run(['verify', 'eval', rehearsal]);
   const result = lastResult(r.stdout);
   assert.equal(result?.execution, 'COMPLETED', JSON.stringify(result));
-  assert.notEqual(result?.outcome, 'FAIL', JSON.stringify(result));
   const codes = (result?.diagnostics ?? []).map((d) => d.code);
-  // UNKNOWN only because no run was made under the current definition; PASS only with no diagnostics at all, once such a run exists.
-  if (result?.outcome === 'PASS') assert.deepEqual(codes, [], JSON.stringify(result));
-  else assert.ok(codes.length > 0 && codes.every((code) => code === 'RUN_MISSING' || code === 'RUN_DEFINITION_CHANGED'), `only a run under the current definition may be missing: ${codes}`);
+  // Exactly one of two answers: PASS with no diagnostics at all (a run under the current definition exists), or UNKNOWN because that run is what is missing.
+  if (result?.outcome === 'PASS') {
+    assert.deepEqual(codes, [], JSON.stringify(result));
+  } else {
+    assert.equal(result?.outcome, 'UNKNOWN', JSON.stringify(result));
+    assert.ok(codes.length > 0 && codes.every((code) => code === 'RUN_MISSING' || code === 'RUN_DEFINITION_CHANGED'), `only a run under the current definition may be missing: ${codes}`);
+  }
 });
 
 test('REQ15: the eval names its subject, pins the packed artifact and names no evaluator or model', () => {
