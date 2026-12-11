@@ -13,8 +13,8 @@ const repo = new URL('../../../../../', import.meta.url).pathname;
 const at = (...p: string[]) => join(repo, ...p);
 const text = (f: string) => readFileSync(f, 'utf8');
 const scripts = ['impact', 'pick-line', 'planned-check', 'route-line', 'route-source', 'packages-tool'];
-// The only reaches into engineering/ that stay (data, a follow-up Change): exactly these and nothing else.
-const dataReaches = [/^engineering\/\.kaal\/config\/publishing\.json$/, /^engineering\/\.kaal\/ci\//];
+// The only reaches into engineering/ that stay (data and Engineering's own sources, a follow-up Change): exactly these and nothing else.
+const dataReaches = [/^engineering\/\.kaal\/config\/publishing\.json$/, /^engineering\/\.kaal\/ci\//, /^engineering\/\.kaal\/config\/dependency-review\.json$/, /^engineering\/\.kaal\/config\/engineering\.conf$/, /^engineering\/13-source\/github\/workflows\//];
 const dir = at('engineering/13-source/github/workflows');
 const sources = () => {
   assert.ok(existsSync(dir), 'UNKNOWN: engineering/13-source/github/workflows does not exist, so no source can be read');
