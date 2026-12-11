@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const wf = repo + 'engineering/.kaal/wiring/workflows/';
+const wf = repo + 'engineering/13-source/github/workflows/';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 // The jobs of a workflow source: id, name and needs, read from the text (no matrix names are accepted anywhere).
 const jobs = (src: string) => {
