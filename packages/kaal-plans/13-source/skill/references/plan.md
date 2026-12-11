@@ -18,4 +18,6 @@ One relationship carries all verification: a Case verifies a target guid by `ver
 
 A Case points at several targets only in one context, why (intent), what (requirements), where (architecture) or change (a gap or a block), and only in its own package. A requirement Case sits beside every requirement it verifies, with its fixtures. A requirement Case tests the What through the public interface only, never the internals, so it stays stable when the architecture changes: for kaal-plans the public interface is this reference and the `kaal-plans` command. A change Case tests the delta itself and does not execute another Case.
 
+**Plan inside a Change folder.** Where a Change folder holds `change.md` (the Change itself, CHANGES' format: `id`, `guid`, an optional release pointer), `plan.md` is the plan. It carries an `id` and `guid` of its own (for example PLN1 inside CHG1), never the Change's, and holds no Change identity, release pointer or status. A legacy Change folder without `change.md` keeps its identity in `plan.md` until it is next touched.
+
 A plan with no gaps and no blocks has nothing to judge, so its readiness verdict is UNKNOWN, never ready.

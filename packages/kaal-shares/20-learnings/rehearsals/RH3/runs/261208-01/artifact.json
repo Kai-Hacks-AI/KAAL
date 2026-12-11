@@ -1,0 +1,41 @@
+{
+  "schema": "kaal-shares/rh3-artifact@1",
+  "package": "@kaihacksai/kaal-shares",
+  "version": "0.0.1-rc.0",
+  "source": {
+    "commit": "68816c59193a4180968bbf47dae97caf262ca202",
+    "packagesCommit": "68816c59193a4180968bbf47dae97caf262ca202"
+  },
+  "contentIntegrity": "sha512-X46rkoof6cc351D4AnCZ+34J2SKLZk8ZRgJ/3XBzPbEp47fDJkUksebeU5Yvj52Nl3Z+1QndAhXib9rZkNAqqg==",
+  "tarball": {
+    "file": "kaihacksai-kaal-shares-0.0.1-rc.0.tgz",
+    "sha256": "6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501",
+    "integrity": "sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==",
+    "matchesPin": true
+  },
+  "skill": {
+    "name": "kaal-shares",
+    "digest": "c56a52ae11cae85cb18118b39311c175acc291e379a984a1d47d1fe8a3930f19",
+    "method": "sha256 over the files of package/skills/kaal-shares in the packed tarball, in sorted relative-path order, each as its relative path followed by its bytes",
+    "matchesPin": true
+  },
+  "taskSources": {
+    "externalEval": {
+      "file": "skills/kaal-shares/references/external-eval.json (the shipped external eval definition, reused as the task source)",
+      "sha256": "7f472bbd8c8a5d4a5871099b8f6361ac324faebc41971383f8eca50e6b1bd2f2",
+      "matchesPin": true
+    },
+    "evals": {
+      "file": "skills/kaal-shares/evals/evals.json (the four task prompts and assertions)",
+      "sha256": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+      "matchesPin": true
+    }
+  },
+  "tool": {
+    "file": "kaihacksai-kaal-packages-0.0.1-rc.0.tgz",
+    "sha256": "5bddaa3b53522c994d77ac67a0754b0012446c78f9d1fbc642b6fdcc2b4c96b1",
+    "integrity": "sha512-UqLg0qisRsCx/1SCzluYKP+aB1JXFhUnxbHKRoWIG1qOchiPNKHiAYssHoGFFWVUE+nbRJ7yyqJZhlLaSlTy5A=="
+  },
+  "node": "v24.23.0",
+  "npm": "11.21.3"
+}

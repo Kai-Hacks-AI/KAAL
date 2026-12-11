@@ -1,0 +1,12 @@
+{
+  "name": "@kaihacksai/<package>",
+  "version": "<version>",
+  "integrity": "sha512-<tarball integrity from Pack>",
+  "destination": "https://registry.npmjs.org/",
+  "registry": "https://registry.npmjs.org/",
+  "distTag": "<next for a prerelease>",
+  "sourceRevision": "<40-character commit of main that holds the package>",
+  "firstPublication": true,
+  "authorizedBy": "<Owner>",
+  "authorizedAt": "<UTC time>"
+}

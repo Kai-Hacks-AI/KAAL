@@ -13,7 +13,7 @@ export type SelfDetail = { node: string; cases: number; pass: number; fail: numb
 
 const count = (tap: string, name: string): number => Number(new RegExp(`^# ${name} (\\d+)$`, 'm').exec(tap)?.[1] ?? 0);
 
-export const abstractions = ['os', 'github'] as const;
+export const abstractions = ['os', 'github', 'npmjs'] as const;
 export type Abstraction = (typeof abstractions)[number];
 
 // A shipped Case says which abstraction it touches in its own front matter (REQ12), and the compiler keeps it.
@@ -33,9 +33,9 @@ export async function verifySelf(options: { abstraction?: string } = {}): Promis
   const files = wanted === undefined ? shipped : shipped.filter((f) => labelOf(f) === wanted);
   if (files.length === 0) return { outcome: 'UNKNOWN', diagnostics: [{ code: 'no-cases', message: wanted === undefined ? `no shipped Cases were found in ${cases}` : `no shipped Case carries the abstraction ${wanted}` }] };
 
-  // The run is the caller of the Cases: it chooses the GitHub target. A self test needs nothing but this machine, so it is the fake.
+  // The run is the caller of the Cases: it chooses the GitHub and npmjs targets. A self test needs nothing but this machine, so they are the fake.
   const { NODE_TEST_CONTEXT, ...inherited } = process.env;
-  const env = { ...inherited, HOSTS_TARGET_GITHUB: inherited.HOSTS_TARGET_GITHUB ?? 'fake' };
+  const env = { ...inherited, HOSTS_TARGET_GITHUB: inherited.HOSTS_TARGET_GITHUB ?? 'fake', HOSTS_TARGET_NPMJS: inherited.HOSTS_TARGET_NPMJS ?? 'fake' };
   const done = await new Promise<{ status: number | null; stdout: string; stderr: string; error?: string }>((resolve) => {
     let stdout = '';
     let stderr = '';

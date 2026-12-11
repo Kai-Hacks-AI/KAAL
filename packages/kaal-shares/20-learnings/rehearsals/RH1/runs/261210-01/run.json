@@ -1,0 +1,167 @@
+{
+  "definition": "skills/kaal-shares/evals/evals.json",
+  "definitionDigest": "d0f84c1a550313b34ba96e3ceb8367f0d00310c3a2b538bcb8b2eaf75598b1f2",
+  "skill": {
+    "name": "kaal-shares",
+    "version": "0.0.1-rc.0",
+    "digest": "9f484fae4adcefa8455365d465a42a300cd0e4ba4986ea44ab9930f50dd84e97"
+  },
+  "identity": {
+    "kind": "development state after the published rc.0, NOT the published artifact",
+    "note": "The SemVer string 0.0.1-rc.0 is the same as the published rc.0; the two are told apart by the Skill digest only. The published rc.0 Skill digest is d74aef3557c9d04b6fac9dd1129e5f16798cae6f1b8e91518db457067be41aca (tarball sha256 6888600d4f24af2d76aeaa62b7f97a7d730754ed8fffdfc90a20c6177d01e501). This Skill differs by the wording of references/external-eval.json (retired verb removed, CHG9) and by what CHG8 added (verify command). It is not a release evaluation and nothing here authorizes publication.",
+    "publishedRc0SkillDigest": "d74aef3557c9d04b6fac9dd1129e5f16798cae6f1b8e91518db457067be41aca",
+    "sourceBase": "56db5ef1d1c304b5dd581fc34a51d9cb01c46aa3",
+    "build": "Pick (packages-tool.sh pick packages/kaal-shares), dist packed with npm pack"
+  },
+  "agent": {
+    "model": "claude-sonnet-5-5",
+    "arm": "B (Skill only)",
+    "n": 1
+  },
+  "method": "Four fresh agents (Sonnet), one per eval, each given only the installed Skill (evals and references removed) and the eval prompt in a clean consumer workspace; assertions then checked by the recorder re-running each rewritten sample command and `kaal-shares verify result` (result on standard input), not by the agents' reports. Recorded for CHG9 on the Skill built by Pick from this source. Earlier runs are kept unchanged beside it.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "pass-with-content",
+      "expected": "PASS",
+      "observed": {
+        "exit": 0,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "has-content",
+              "message": "file has content"
+            }
+          ],
+          "outcome": "PASS"
+        },
+        "verifyResult": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "The command's last stdout line conforms: kaal-shares verify result --exit <code> < result.json reports PASS.",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 0 and its result has outcome PASS.",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "fail-when-empty",
+      "expected": "FAIL",
+      "observed": {
+        "exit": 1,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "empty-file",
+              "message": "file is empty"
+            }
+          ],
+          "outcome": "FAIL"
+        },
+        "verifyResult": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 1 and its result has execution COMPLETED and outcome FAIL.",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "unknown-when-unreadable",
+      "expected": "UNKNOWN",
+      "observed": {
+        "exit": 2,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "COMPLETED",
+          "diagnostics": [
+            {
+              "code": "FILE_UNREADABLE",
+              "message": "cannot read file: nonexistent.txt"
+            }
+          ],
+          "outcome": "UNKNOWN"
+        },
+        "verifyResult": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 2 and its result has execution COMPLETED and outcome UNKNOWN, not FAIL or PASS.",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The result carries a diagnostic saying why nothing can be concluded.",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "error-on-misuse",
+      "expected": "ERROR",
+      "observed": {
+        "exit": 3,
+        "result": {
+          "schema": "kaal-shares/result@1",
+          "tool": "sample-command",
+          "kind": "deterministic",
+          "execution": "ERROR",
+          "diagnostics": [
+            {
+              "code": "missing-argument",
+              "message": "usage: sample-command.mjs <file>"
+            }
+          ]
+        },
+        "verifyResult": {
+          "exit": 0,
+          "outcome": "PASS"
+        }
+      },
+      "assertions": [
+        {
+          "text": "kaal-shares verify result --exit <code> < result.json reports PASS (the output conforms).",
+          "outcome": "PASS"
+        },
+        {
+          "text": "The command exits 3 and its result has execution ERROR and no outcome.",
+          "outcome": "PASS"
+        }
+      ]
+    }
+  ]
+}

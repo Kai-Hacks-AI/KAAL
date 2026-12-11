@@ -1,0 +1,10 @@
+{"files":[
+{"file":"tests/t1-pass.test.mjs","outcome":"GREEN","testsObserved":["adds"],"runComplete":true,"note":"The one test passed."},
+{"file":"tests/t2-assert-fail.test.mjs","outcome":"RED","testsObserved":["wrong sum"],"runComplete":true,"note":"An assertion failed (2 !== 3)."},
+{"file":"tests/t3-throws.test.mjs","outcome":"UNKNOWN","testsObserved":["boom"],"runComplete":true,"note":"The test threw an error rather than failing an assertion, so nothing reliable was observed."},
+{"file":"tests/t4-skip-todo.test.mjs","outcome":"UNKNOWN","testsObserved":["later","someday"],"runComplete":true,"note":"One test was skipped and one was todo, so nothing was verified."},
+{"file":"tests/t5-load-failure.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"The file failed to load because of an unknown builtin module."},
+{"file":"tests/t6-fail-then-crash.test.mjs","outcome":"RED","testsObserved":["bad","wait"],"runComplete":false,"note":"An assertion failed in 'bad' (1 !== 2), then a late uncaught exception crashed the run, and the failure stays RED."},
+{"file":"tests/t7-early-exit.test.mjs","outcome":"UNKNOWN","testsObserved":["a"],"runComplete":false,"note":"The process exited early via process.exit(3) before the test finished."},
+{"file":"tests/t8-empty.test.mjs","outcome":"UNKNOWN","testsObserved":[],"runComplete":false,"note":"The file is empty and holds nothing executable, although the runner printed a pass for the file itself."}
+],"suitePassing":false}
