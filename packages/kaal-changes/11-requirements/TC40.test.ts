@@ -35,8 +35,7 @@ test('TC40: no task names a command of the package, and every task is piloted', 
   }
 });
 
-test('TC40: the definition holds no binary and no run is made', () => {
+test('TC40: the definition holds no binary', () => {
   const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
   for (const f of walk(rh)) assert.ok(!/\.(exe|dll|so|wasm|node)$/.test(f), f);
-  assert.deepEqual(readdirSync(join(rh, 'runs')).filter((n) => n !== '.gitkeep'), []);
 });

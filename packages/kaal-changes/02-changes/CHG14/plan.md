@@ -22,7 +22,7 @@ Current truth: RH1 is a stub. Intended truth: [REQ26](../../11-requirements/REQ2
 - **Three outcome tasks**, none naming a command: (1) given a stated move, leave a Change folder (`change.md`, `plan.md`, a Gap with its `kind` and target) that the scorer's own trusted installation finds with no conformance fact; (2) given a Change whose Gap Case verifies a Change guid, repair the Case so it verifies the Gap and say why (REQ19); (3) given a package with Changes and a partial Observer report, say which Changes are open and which are not delivered, naming absent evidence as UNKNOWN, never delivered.
 - **Pilot.** A reference solution per task, written only from the prompt, scored in a fresh copy; the counts are recorded in `pilot/`.
 - **Skill.** If the `skill` arm cannot stand without a binary, the DO reports it as a finding; a Skill change would be its own amendment first.
-- `kaal.digests` pins the content; the evaluator re-pins at the run.
+- `kaal.digests` pins the content. The evaluator never re-pins the definition or the artifact: on a digest mismatch it stops and reports to CHANGES, which reconciles separately (as in GUIDES RH1).
 
 ## Needs, not decided here
 
@@ -32,6 +32,14 @@ GUIDES owns the standard and `kaal-guides verify eval <folder> --definition`; th
 
 The standard is on main (#4888). Not blocked.
 
+## Scope of this Change
+
+This Change makes no run: `runs/` stays empty until it merges, and TC41 (which dies with the Change) holds that. It is a condition of this definition-only Change, not of the product: REQ26 and TC40 permit later runs.
+
 ## Scope
 
 `packages/kaal-changes` only. No eval run, evaluator choice, WIRE, ruleset or publication.
+
+## Amendment 1 (CPO review of #4896, before the DO)
+
+The evaluator never re-pins and on a digest mismatch stops and reports to CHANGES (REQ26, above). REQ26 and TC40 permit later evaluation runs; the empty `runs/` moves from TC40 to TC41, the Change Case.
