@@ -8,23 +8,28 @@ import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@k
 import { check } from '../libs/check.ts';
 import { changes, openChanges } from '../libs/open.ts';
 import { verifySync } from '../libs/sync.ts';
+import { gaps } from '../libs/gaps.ts';
+import { records } from '../libs/record.ts';
 import { verifyWire } from '../libs/wire.ts';
 
 const TOP = {
   command: 'kaal-changes',
   purpose: 'where a Change lives and how its elements are identified: reports conformance facts, never a verdict',
-  usage: 'kaal-changes check [package]\n  kaal-changes list [package] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes verify standard wire --base <dir> --head <dir>\n  kaal-changes verify standard sync --base <dir> --head <dir> --main <dir> [--ancestor <dir>]\n  kaal-changes help',
-  examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes list --report observer.json --open', 'kaal-changes verify self', 'kaal-changes verify standard wire --base main-tree --head delivery-tree'],
+  usage: 'kaal-changes check [package]\n  kaal-changes list [<kind>] [--package <dir>] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes verify standard wire --base <dir> --head <dir>\n  kaal-changes verify standard sync --base <dir> --head <dir> --main <dir> [--ancestor <dir>]\n  kaal-changes help',
+  examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes list gap', 'kaal-changes list --package packages/kaal-changes --report observer.json --open', 'kaal-changes verify self', 'kaal-changes verify standard wire --base main-tree --head delivery-tree'],
 };
 const EXTRA = `
 Commands:
   check [package]  Reports the conformance facts of the package (default: the current folder) as { rule, element, found, expected }
                    in detail.facts. A fact whose found differs from expected is a fact, not a failure. A package in which no Change
                    was found is UNKNOWN (exit 2): nothing was observed.
-  list [package]   Lists the Changes of the package as { id, guid, folder, release, gaps, blocks, cases, delivered } in detail.changes.
+  list [<kind>]    Lists the objects CHANGES owns: the kinds change and gap. With no kind both, grouped, as detail.changes and
+                   detail.gaps; with a kind only that one. A Change is { id, guid, kind, folder, release, gaps, cases, delivered };
                    delivered is derived from the Observer report named by --report (or KAAL_CHANGES_REPORT), never declared: with no
-                   usable report it is UNKNOWN. --open lists the Changes not GREEN. A listing is an observation: exit 0 whenever it is
-                   produced, an empty one included.
+                   usable report, or no Gap, it is UNKNOWN. A Gap is { id, guid, kind, change, folder, targets }, found by its
+                   "kind: gap" frontmatter wherever it is kept; change is null for a Gap no Change holds. --package names the package
+                   folder (default: the current folder); --open lists the Changes not GREEN. Any other kind is ERROR (exit 3) naming
+                   change and gap. A listing is an observation: exit 0 whenever it is produced, an empty one included.
   verify self      Runs the self-check Cases this Skill ships, on the deployed Skill alone, with Node's test runner. PASS when they all
                    passed, FAIL when one failed, UNKNOWN when none was found or not all ran. It does not judge a package: use check.
   verify standard wire --base <dir> --head <dir>
@@ -110,21 +115,28 @@ if (command === 'check') {
     detail: { package: pkg, facts },
   }));
 } else if (command === 'list') {
-  let pkgArg: string | undefined; let report: string | undefined; let open = false;
+  const KINDS = ['change', 'gap'];
+  let kind: string | undefined; let pkgArg: string | undefined; let report: string | undefined; let open = false;
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]!;
     if (a === '--open') open = true;
+    else if (a === '--package') { pkgArg = rest[++i]; if (!pkgArg) usage('--package needs a folder'); }
     else if (a === '--report') { report = rest[++i]; if (!report) usage('--report needs a file'); }
     else if (a.startsWith('--')) usage(`unknown option ${a}; run kaal-changes help`);
-    else if (pkgArg === undefined) pkgArg = a;
-    else usage('usage: kaal-changes list [package] [--report <file>] [--open]');
+    else if (kind === undefined) kind = a;
+    else usage('usage: kaal-changes list [<kind>] [--package <dir>] [--report <file>] [--open]');
   }
+  if (kind !== undefined && !KINDS.includes(kind)) usage(`unknown kind ${kind}; the kinds CHANGES owns are ${KINDS.join(' and ')}`);
   const pkg = resolve(pkgArg ?? '.');
   if (!isDirectory(pkg)) usage(`not a readable package folder: ${pkg}`);
-  const list = reading(pkg, () => (open ? openChanges : changes)(pkg, report ? resolve(report) : undefined));
+  const detail: Record<string, unknown> = { package: pkg };
+  if (kind === undefined || kind === 'change') detail.changes = reading(pkg, () => { const kinds = new Map(records(pkg).map((r) => [r.folder, r.kind])); return (open ? openChanges : changes)(pkg, report ? resolve(report) : undefined).map((c) => ({ ...c, kind: kinds.get(c.folder) ?? 'change' })); });
+  if (kind === undefined || kind === 'gap') detail.gaps = reading(pkg, () => gaps(pkg));
+  const count = (k: string) => (Array.isArray(detail[k]) ? (detail[k] as unknown[]).length : undefined);
   // A listing carries no outcome of its own: in the SHARES contract that is a completed result of kind judgement, which exits 0.
   // Its conclusion only counts what was listed; it never says delivered or not delivered.
-  emit(createResult({ tool: 'kaal-changes list', kind: 'judgement', execution: 'COMPLETED', conclusion: `${list.length} Change(s) listed`, detail: { package: pkg, changes: list } }));
+  const conclusion = [count('changes') !== undefined ? `${count('changes')} Change(s)` : '', count('gaps') !== undefined ? `${count('gaps')} Gap(s)` : ''].filter(Boolean).join(', ') + ' listed';
+  emit(createResult({ tool: 'kaal-changes list', kind: 'judgement', execution: 'COMPLETED', conclusion, detail }));
 } else if (command === 'verify' && rest.length === 1 && rest[0] === 'self') {
   verifySelf();
 } else if (command === 'verify' && rest[0] === 'standard' && rest[1] === 'wire') {
