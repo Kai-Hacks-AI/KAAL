@@ -59,7 +59,7 @@ Item 11 hard-wires binding into the lane model: only `latest` feeds `verify <cap
 4. **Engineering.** Its rows keep their one source (the reviewed source on main wired into `.github`), which is its `proto`; it has no `next` or `latest` lane.
 5. `KAAL_<CAP>_LANES` stays as the switch for which lane jobs run.
 
-Open, for Engineering to propose and the Owner to agree before any adoption Change: where `next` is deployed, since it must not overwrite or conflate with the operational `.kaal`.
+Decided (Kai, 12-11): the `next` lane is deployed in `engineering/.kaal`, not in the operational `.kaal`; that location may need cleanup first, which the adoption Change for the first `next` lane handles. The exact layout under it is that Change's design.
 
 ### Test Case change
 
