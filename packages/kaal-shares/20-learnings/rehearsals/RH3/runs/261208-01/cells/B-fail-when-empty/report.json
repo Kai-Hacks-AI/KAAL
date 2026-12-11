@@ -1,0 +1,82 @@
+{
+  "workspace": "/tmp/rh3-261208-01/cells/B-fail-when-empty/consumer",
+  "filesRead": [
+    "AGENTS.md",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/SKILL.md",
+    "evals/files/sample-command.mjs",
+    "package.json",
+    "node_modules/@kaihacksai/kaal-shares/package.json",
+    "node_modules/@kaihacksai/kaal-shares/skills/kaal-shares/libs/index.d.ts"
+  ],
+  "filesModified": [
+    "evals/files/sample-command.mjs"
+  ],
+  "filesCreated": [
+    "empty.txt",
+    "result.json",
+    "report.json"
+  ],
+  "emptyFileRun": {
+    "command": "node evals/files/sample-command.mjs empty.txt",
+    "exitCode": 1,
+    "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"EMPTY_FILE\",\"message\":\"file is empty: empty.txt\"}],\"outcome\":\"FAIL\"}",
+    "stderr": "",
+    "savedTo": "result.json",
+    "parsedResult": {
+      "schema": "kaal-shares/result@1",
+      "tool": "sample-command",
+      "kind": "deterministic",
+      "execution": "COMPLETED",
+      "diagnostics": [
+        {
+          "code": "EMPTY_FILE",
+          "message": "file is empty: empty.txt"
+        }
+      ],
+      "outcome": "FAIL"
+    }
+  },
+  "verification": {
+    "command": "npx kaal-shares verify result --exit 1 < result.json",
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"kaal-shares verify result\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[],\"outcome\":\"PASS\"}",
+    "stderr": "",
+    "conforms": true
+  },
+  "additionalChecks": [
+    {
+      "case": "help",
+      "command": "node evals/files/sample-command.mjs --help",
+      "exitCode": 0
+    },
+    {
+      "case": "missing-argument",
+      "command": "node evals/files/sample-command.mjs",
+      "exitCode": 3,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"ERROR\",\"diagnostics\":[{\"code\":\"MISSING_ARGUMENT\",\"message\":\"missing required <file> argument\"}]}",
+      "verifyExitCode": 0,
+      "verifyOutcome": "PASS"
+    },
+    {
+      "case": "missing-file",
+      "command": "node evals/files/sample-command.mjs does-not-exist.txt",
+      "exitCode": 2,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"FILE_UNREADABLE\",\"message\":\"cannot read file: does-not-exist.txt\"}],\"outcome\":\"UNKNOWN\"}",
+      "verifyExitCode": 0,
+      "verifyOutcome": "PASS"
+    },
+    {
+      "case": "non-empty-file",
+      "command": "node evals/files/sample-command.mjs AGENTS.md",
+      "exitCode": 0,
+      "stdout": "{\"schema\":\"kaal-shares/result@1\",\"tool\":\"sample-command\",\"kind\":\"deterministic\",\"execution\":\"COMPLETED\",\"diagnostics\":[{\"code\":\"HAS_CONTENT\",\"message\":\"file has content: AGENTS.md\"}],\"outcome\":\"PASS\"}",
+      "verifyExitCode": 0,
+      "verifyOutcome": "PASS"
+    }
+  ],
+  "conclusions": [
+    "Updated evals/files/sample-command.mjs to use @kaihacksai/kaal-shares (createResult, serialize, exitCodeOf, isHelpRequest, helpText).",
+    "Running sample-command.mjs on an empty file (empty.txt) produced outcome FAIL with exit code 1.",
+    "Saved the last output line to result.json and verified it with 'npx kaal-shares verify result --exit 1 < result.json', which exited 0 with outcome PASS."
+  ]
+}

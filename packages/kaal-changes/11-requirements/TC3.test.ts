@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import * as publicCheck from './check.ts';
+import * as publicCheck from '../13-source/skills/kaal-changes/libs/check.ts';
 
 const reference = '---\nid: change\nguid: ' + randomUUID() + '\ndeclares: [change-container, element-identity, case-placement]\n---\n';
 const md = (id: string) => `---\nid: ${id}\nguid: ${randomUUID()}\n---\n`;
@@ -26,7 +26,7 @@ test('TC3: each fact names rule, element, found and expected, and carries no ver
   assert.ok(facts.length > 0, 'a non-conforming Change yields facts');
   for (const f of facts) {
     assert.deepEqual(Object.keys(f).sort(), ['element', 'expected', 'found', 'rule'], 'a fact has exactly these fields');
-    assert.match(f.rule, /^REQ[4-7]$/);
+    assert.match(f.rule, /^REQ(?:[4-7]|14)$/);
   }
 });
 
@@ -47,7 +47,7 @@ test('TC3: a reference that declares too little is reported as a fact', () => {
 });
 
 test('TC3: a conforming package yields no fact that differs', () => {
-  const root = pkg({ '02-changes/CHG1/plan.md': 'CHG1', '02-changes/CHG1/gaps/GAP1-a.md': 'GAP1' });
+  const root = pkg({ '02-changes/CHG1/change.md': 'CHG1', '02-changes/CHG1/plan.md': 'PLN1', '02-changes/CHG1/gaps/GAP1-a.md': 'GAP1' });
   mkdirSync(join(root, 'skills', 'kaal-changes', 'references'), { recursive: true });
   writeFileSync(join(root, 'skills', 'kaal-changes', 'references', 'change.md'), reference);
   const facts = publicCheck.check(root);

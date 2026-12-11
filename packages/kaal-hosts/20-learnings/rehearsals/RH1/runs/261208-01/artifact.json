@@ -1,0 +1,24 @@
+{
+  "name": "@kaihacksai/kaal-hosts",
+  "version": "0.0.1-rc.0",
+  "sourceCommit": "3f788cb7378060e613d9f29c494af63f2e544a67",
+  "tarball": "/tmp/kaal-pick-qu10Pt/kaihacksai-kaal-hosts-0.0.1-rc.0.tgz",
+  "node": "v24.23.0",
+  "digests": {
+    "contentIntegrity": {
+      "expected": "sha512-WHV/IRLA6vHgx5SO4PrO6nKulGGp7x2OQ3e5WjI3gF5uBJwlKL14FpTOfwf9NIQS+ruZG40HcVXr9GjsyQ7XJg==",
+      "found": "sha512-WHV/IRLA6vHgx5SO4PrO6nKulGGp7x2OQ3e5WjI3gF5uBJwlKL14FpTOfwf9NIQS+ruZG40HcVXr9GjsyQ7XJg==",
+      "outcome": "MATCH"
+    },
+    "tarballIntegrity": {
+      "expected": "sha512-6VoFrVnu8gNYd6EB3LZqEMMqq783lCzMGxvaUBgYOjPxkVFzhl+RKaZ8Myaj+BXHRRe0rQ37q8OxxdhChN1Iag==",
+      "found": "sha512-6VoFrVnu8gNYd6EB3LZqEMMqq783lCzMGxvaUBgYOjPxkVFzhl+RKaZ8Myaj+BXHRRe0rQ37q8OxxdhChN1Iag==",
+      "outcome": "MATCH"
+    },
+    "packagesToolTarballIntegrity": {
+      "expected": "sha512-ecK1PZo05OjpqYCnqAcA6MVU3W9ONfOvDa9k6Slv9TxUg5DXloaQmkePTYybIkwhn1q/LLPA8DWK0ZwkXH4zzg==",
+      "found": "sha512-ecK1PZo05OjpqYCnqAcA6MVU3W9ONfOvDa9k6Slv9TxUg5DXloaQmkePTYybIkwhn1q/LLPA8DWK0ZwkXH4zzg==",
+      "outcome": "MATCH"
+    }
+  }
+}

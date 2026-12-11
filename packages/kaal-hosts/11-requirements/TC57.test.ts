@@ -39,9 +39,9 @@ test('TC57 verifies REQ13: kaal-hosts help says the commands and the exit codes,
   assert.equal(run('verify').status, 3);
 });
 
-test('TC57 verifies REQ13: the shipped Cases are the operating-system and GitHub Cases, and not the repository Cases', { skip }, () => {
+test('TC57 verifies REQ13: the shipped Cases are the operating-system, GitHub and npmjs Cases, and not the repository Cases', { skip }, () => {
   const shipped = readdirSync(new URL('../dist/11-requirements/', import.meta.url)).filter((n) => /^TC\d+\.test\.js$/.test(n)).sort();
-  assert.deepEqual(shipped, ['TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8'].map((n) => `${n}.test.js`).sort());
+  assert.deepEqual(shipped, ['TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8', 'TC80', 'TC81', 'TC82', 'TC83', 'TC84', 'TC85', 'TC89'].map((n) => `${n}.test.js`).sort());
 });
 
 test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own label, and a selection that cannot be made is not a pass', { skip }, () => {
@@ -49,10 +49,12 @@ test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own 
   const all = run('verify', 'self');
   const os = run('verify', 'self', '--abstraction', 'os');
   const github = run('verify', 'self', '--abstraction', 'github');
+  const npmjs = run('verify', 'self', '--abstraction', 'npmjs');
+  assert.equal(npmjs.status, 0, npmjs.stdout + npmjs.stderr);
   assert.equal(os.status, 0, os.stdout + os.stderr);
   assert.equal(github.status, 0, github.stdout + github.stderr);
-  assert.ok(count(os.stdout) > 0 && count(github.stdout) > 0);
-  assert.ok(count(os.stdout) + count(github.stdout) < count(all.stdout), 'the Cases that touch neither abstraction carry no label and run only when nothing is selected');
+  assert.ok(count(os.stdout) > 0 && count(github.stdout) > 0 && count(npmjs.stdout) > 0);
+  assert.ok(count(os.stdout) + count(github.stdout) + count(npmjs.stdout) < count(all.stdout), 'the Cases that touch neither abstraction carry no label and run only when nothing is selected');
   assert.equal(run('verify', 'self', '--abstraction', 'git').status, 3, 'an abstraction HOSTS does not have is a wrong invocation');
   assert.equal(run('verify', 'self', '--abstraction').status, 3);
 });

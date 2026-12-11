@@ -1,0 +1,1 @@
+{"schema":"kaal-shares/result@1","tool":"sample-command","kind":"deterministic","execution":"ERROR","diagnostics":[{"code":"INVALID_ARGUMENTS","message":"usage: sample-command.mjs <file>"}]}

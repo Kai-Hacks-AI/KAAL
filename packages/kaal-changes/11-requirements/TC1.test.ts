@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import * as publicCheck from './check.ts';
+import * as publicCheck from '../13-source/skills/kaal-changes/libs/check.ts';
 
 const md = (id: string) => `---\nid: ${id}\nguid: ${randomUUID()}\n---\n`;
 function pkg(files: Record<string, string>): string {
