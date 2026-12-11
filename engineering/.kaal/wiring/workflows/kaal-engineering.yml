@@ -230,13 +230,19 @@ jobs:
     needs: identify-engineering-impact
     if: needs.identify-engineering-impact.outputs.change_runs == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.active.outputs.result }}
     env:
       DECISION: ${{ needs.identify-engineering-impact.outputs.decision }}
     steps:
       - name: Say which Change contexts of the delivery are relevant to Engineering (information only, never required)
+        id: active
         run: |
+          # One value for both readers: the JSON result is built first, the summary is written from it.
+          result=$(echo "$DECISION" | jq -c '{row: "active engineering change", outcome: "PASS", counts: {relevant: ([.changes[] | select(.relevant)] | length)}, failed: [], os: "Linux", artifact: .verified, changes: [.changes[] | select(.relevant) | .id]}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
           {
-            echo "### active engineering change: $(echo "$DECISION" | jq '[.changes[] | select(.relevant)] | length') relevant Change context(s)"
+            echo "### active engineering change: PASS (information only), $(echo "$result" | jq -r '.counts.relevant') relevant Change context(s)"
             echo "$DECISION" | jq -r '.changes[] | select(.relevant) | "- " + .id + " (" + .folder + ")"'
           } >> "$GITHUB_STEP_SUMMARY"
 

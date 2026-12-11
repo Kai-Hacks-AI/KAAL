@@ -45,7 +45,7 @@ test('GAP4: the prototype row is fixed, never required and never waited for', ()
 
 test('GAP4: every reporting row states its result for a person and an agent from one value', () => {
   const src = read(wf + 'kaal-engineering.yml');
-  for (const row of ['open engineering releases', 'open engineering changes', 'open engineering workflows', 'proto engineering']) {
+  for (const row of ['open engineering releases', 'open engineering changes', 'open engineering workflows', 'proto engineering', 'active engineering change']) {
     const at = src.indexOf('name: ' + row);
     assert.ok(at >= 0, row + ' exists');
     const rest = src.slice(at + 1);
