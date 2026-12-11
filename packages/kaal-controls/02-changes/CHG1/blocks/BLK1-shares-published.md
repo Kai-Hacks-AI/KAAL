@@ -10,4 +10,4 @@ from: SHARES
 
 **Why:** CONTROLS consumes the published SHARES, never a vendored tarball. SHARES on main is not publication evidence.
 
-**The need, stated precisely:** the Confirm result of PACKAGES for the published artifact (`kaal-shares/result@1`, a COMPLETED PASS for dist-tag `next`), handed to the consumer. The block names the need only; it carries no status and no evidence. A Test Case that `verifies` this guid provides the evidence, and an absent or unconfirmed record is UNKNOWN, never satisfied.
+**The need, stated precisely:** the Confirm result of PACKAGES for the published artifact (`kaal-shares/result@1`, a COMPLETED PASS for dist-tag `next` of exactly `@kaihacksai/kaal-shares@0.0.1-rc.0`, not any other version), handed to the consumer. The block names the need only; it carries no status and no evidence. A Test Case that `verifies` this guid provides the evidence, and an absent or unconfirmed record is UNKNOWN, never satisfied.
