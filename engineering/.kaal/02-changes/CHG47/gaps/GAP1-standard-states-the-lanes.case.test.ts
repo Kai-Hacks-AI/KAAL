@@ -17,10 +17,23 @@ test('GAP1: the standard has an item 11 about lanes', () => {
   assert.ok(item11, 'item 11 exists');
 });
 
-test('GAP1: the three lanes and the one required summary fed only by latest', () => {
+test('GAP1: the three lanes, sourced from unpublished development and the npm dist-tags', () => {
   for (const lane of ['proto', 'next', 'latest']) assert.match(item11, new RegExp('verify <cap> \\(' + lane + '\\)'), 'lane ' + lane);
-  assert.match(item11, /`verify <cap>`[^.]*only by[^.]*`latest`/, 'the summary is fed only by latest');
-  assert.match(item11, /advisory/, 'proto and next are advisory');
+  assert.match(item11, /unpublished/, 'proto is unpublished development');
+  assert.match(item11, /dist-tag/, 'next and latest come from dist-tags');
+  assert.match(item11, /advisory/, 'a non-binding lane is advisory');
+});
+
+test('GAP1: binding is a separate policy, default latest, feeding the summary', () => {
+  assert.match(item11, /KAAL_<CAP>_BINDING/, 'the binding variable');
+  assert.match(item11, /`verify <cap>`[^.]*binding lanes/, 'the summary is fed by binding lanes');
+  assert.match(item11, /unset[^.]*`latest`/, 'default binding is latest');
+  assert.doesNotMatch(item11, /only by[^.]*`latest`/, 'latest-only is not an invariant of the model');
+});
+
+test('GAP1: an unavailable or off lane is shown, never omitted, never PASS', () => {
+  assert.match(item11, /never omitted/, 'never omitted');
+  assert.match(item11, /binding lane[^.]*UNKNOWN|UNKNOWN[^.]*binding lane/, 'a missing binding lane is UNKNOWN');
 });
 
 test('GAP1: flags are repository variables, off lanes are skipped, no WIRE to flip', () => {
@@ -29,12 +42,11 @@ test('GAP1: flags are repository variables, off lanes are skipped, no WIRE to fl
   assert.match(item11, /no WIRE/);
 });
 
-test('GAP1: a disabled latest lane makes the summary UNKNOWN, never PASS', () => {
-  assert.match(item11, /UNKNOWN[^.]*latest[^.]*disabled|latest[^.]*disabled[^.]*UNKNOWN/, 'a disabled latest is UNKNOWN');
+test('GAP1: a disabled binding lane makes the summary UNKNOWN, never PASS', () => {
   assert.match(item11, /never PASS/, 'never PASS');
 });
 
-test("GAP1: Engineering's own rows are outside the lanes, and adoption is one WIRE per Change", () => {
-  assert.match(item11, /Engineering[^.]*outside the lanes/);
+test("GAP1: Engineering's own rows are its proto, and adoption is one WIRE per Change", () => {
+  assert.match(item11, /Engineering[^.]*`proto`/);
   assert.match(item11, /one WIRE per Change/);
 });

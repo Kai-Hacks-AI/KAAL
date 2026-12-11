@@ -42,3 +42,25 @@ The collector is cut from main, where the standard still sits at the old path. T
 ## Out of scope
 
 Any change of an installed or source workflow, any WIRE, any ruleset or variable; the lane implementation per capability (adoption Changes); githooks (own Change); the wording of summaries.
+
+## Amendment 1 - the lanes are a model; binding is a policy
+
+Requested by the Owner/CPO on #4956 and confirmed by Kai (12-11 22:35: keep all three permanent lanes; absence must be visible, never silently omitted). Narrow: it changes TC638 and item 11's wording only; no workflow, WIRE, ruleset or variable.
+
+### From
+
+Item 11 hard-wires binding into the lane model: only `latest` feeds `verify <cap>`, lane meanings are mine (`latest` = deployed `.kaal` of main), and Engineering's rows are "outside the lanes".
+
+### To
+
+1. **Lane meaning (sourcing).** `proto` is the current unpublished development state of the package (for Engineering, its prototype before capability adoption); it exists as soon as development diverges from the published artifact, with no release step. `next` and `latest` are sourced from the npmjs `next` and `latest` dist-tag pointers (KAAL convention: release candidate and stable release; not an npm-enforced rule). The three run side by side against equivalent verification, each in its own deployment, never overwriting or conflating each other or the operational `.kaal`. Deployment mechanics belong to the adoption Changes.
+2. **Permanent and visible.** All three lanes are permanent and always shown in the audit. A lane whose artifact is unavailable (no dist-tag, nothing published) or that is off by flag reports that fact as its outcome (UNKNOWN or skipped with the reason); it is never omitted and never PASS.
+3. **Binding is a separate policy.** A repository variable `KAAL_<CAP>_BINDING` names the binding lanes (any, or all); unset or unreadable means `latest`, the current policy and not an invariant of the model. `verify <cap>` is fed only by the binding lanes; the others are advisory and reported. A binding lane that is off, absent or silent makes the summary UNKNOWN, never PASS. Flipping the variable needs no WIRE and needs the Owner's own go.
+4. **Engineering.** Its rows keep their one source (the reviewed source on main wired into `.github`), which is its `proto`; it has no `next` or `latest` lane, and its hardness stays WIRE plus ruleset.
+5. `KAAL_<CAP>_LANES` stays as the switch for which lane jobs run.
+
+Remaining Owner decision, not this amendment's: the default binding set while no stable release exists (`latest` alone yields UNKNOWN until the first one). The amendment proposes `latest`.
+
+### Test Case change
+
+TC638 drops the assertion that `verify <cap>` is fed "only by `latest`" and the "outside the lanes" wording, and adds: the dist-tag sourcing of `next` and `latest`; `proto` as unpublished development; `KAAL_<CAP>_BINDING` with default `latest` and the summary fed by binding lanes only; an unavailable or off lane shown, never omitted; a missing binding lane UNKNOWN. RED against the merged item 11 (no `BINDING`, no dist-tags).
