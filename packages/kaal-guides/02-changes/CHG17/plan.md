@@ -9,7 +9,7 @@ Kai (2026-12-11): an eval is a four-step escalation, always. The arms are:
 3. **Skill**: one of the package's Skills **without** its binaries.
 4. **Script**: the Skill **with** its binaries and libraries, i.e. the installed package.
 
-GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Script step (the installed package with its `AGENTS.md`, and the same with the Skill placed), so it cannot show what any step adds, and both read 9 of 9. The eval standard ([REQ10](../../11-requirements/req10.md)) leaves arms free, so nothing stopped it. Kai adds: the step from Agents to Skill is simple, but the step from Skill to Script needs the Skill to be smart about the scripts, i.e. `SKILL.md` has to guide the agent on which scripts to use and when. Today it names only `verify skill`. This Change moves the four steps into the standard and into GUIDES' own eval. It runs nothing and picks no evaluator.
+GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Script step (the installed package with its `AGENTS.md`, and the same with the Skill placed), so it cannot show what any step adds, and both read 9 of 9. The eval standard ([REQ10](../../11-requirements/req10.md)) leaves arms free, so nothing stopped it. Kai adds: the step from Agents to Skill is simple, but at the Skill arm there are no binaries, so `SKILL.md` must stand on its own, written outside in, and end with only a small pointer to the binaries, which explain themselves through `<name> help`. Today its body requires running `kaal-guides verify skill`. This Change moves the four steps into the standard and into GUIDES' own eval. It runs nothing and picks no evaluator.
 
 ## Current and target
 
@@ -18,14 +18,14 @@ GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Scri
 | [GAP1](gaps/GAP1-arms-are-free.md) | `kaal.arms` is any list of two or more arms (or one), each saying what the pair could show. | [REQ10](../../11-requirements/req10.md): `kaal.arms` is exactly `bare`, `agents`, `skill`, `script`, in that order, each with `couldShow` and `gives` (what the agent receives). Any other set or order is FAIL `ARMS_ESCALATION`. |
 | [GAP2](gaps/GAP2-every-run-is-judged.md) | `verify eval` judges every run folder, so a run made under an older definition keeps the eval UNKNOWN or FAIL for ever. | REQ10: `verify eval` judges the **latest** run (highest `<YYMMDD-NN>`); earlier runs are history and are not judged. |
 | [GAP3](gaps/GAP3-rh1-has-two-arms.md) | RH1 defines arms `A` and `B`, both at the Script step. | [REQ15](../../11-requirements/req15.md): RH1 defines the four arms, with what each gives for GUIDES, and its tasks and scorer still apply to each. |
-| [GAP4](gaps/GAP4-skill-names-few-scripts.md) | `SKILL.md` names `verify skill`; `verify self` and `verify eval` are only in `help`. | [REQ16](../../11-requirements/req16.md): `SKILL.md` names every command `help` lists and says what each is for and when to use it. |
+| [GAP4](gaps/GAP4-skill-names-few-scripts.md) | The body of `SKILL.md` requires a binary (`verify skill`); `help` gives one description line for all commands. | [REQ16](../../11-requirements/req16.md): `SKILL.md` stands on its own; only its last section points, in a few lines, at `kaal-guides help`; `help` says per command what it is for and when to use it. |
 
 ## What the DO does
 
 - **`eval-rules.ts` and the command**: the arm rule (GAP1) and the latest-run rule (GAP2). A run lacking a cell of any of the four arms is UNKNOWN (missing evidence), never PASS.
 - **TC43 and its fixtures** change from arms `A`/`B` to the four arms (a Test Case change by this PLAN).
 - **RH1** (`evals.json`, `RH1.md`, `pilot/`): arms `bare` (prompt only; no package, no `AGENTS.md`), `agents` (the package's `AGENTS.md` placed, no Skill, no binaries), `skill` (`skills/kaal-guides` placed, its `scripts/` and the package's `dist` withheld) and `script` (the installed package: binaries and libraries). The scorer must score a cell with no installed command (a bare agent cannot run `kaal-guides`): the scorer's own trusted installation re-runs the check, as today, and a task the agent could not do honestly scores as not done. The pilot extends to four arms, with a negative pilot where it applies. Digests are re-pinned to the packed artifact at the run.
-- **`SKILL.md`** (GAP4): add the places to use `verify self` and `verify eval`, and what their answers mean, without making the Skill long (details in a reference).
+- **`SKILL.md` and `help`** (GAP4): rewrite `SKILL.md` outside in so its body (done means, the rules, how to read a result) needs no binary, with the pointer to `kaal-guides help` as its last section; make `help` explain each command (what for, when, what the answer means).
 - Nothing in `runs/261210-01` is changed or moved: it stays as the pre-escalation record under the old definition.
 
 ## Needs Kai's go (not this Change)

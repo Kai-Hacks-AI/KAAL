@@ -4,6 +4,6 @@ guid: 6e1d3b9a-2f47-4c58-8a0b-5d7c9e413f26
 targets: [9781ea62-f590-494d-80e2-e1ef236dcdb3]
 ---
 
-# GAP4 - SKILL.md names one of the three scripts
+# GAP4 - The Skill needs the binaries in its body, and `help` does not explain each command
 
-`help` lists `verify skill`, `verify eval` and `verify self`. `SKILL.md` names only `verify skill` (and the references name `verify skill` and the CI row). An agent at the Skill step is not told that `verify self` reads an installation or that `verify eval` checks an eval folder, so the Script step can add nothing the Skill does not already point to.
+`SKILL.md`'s "Done" section tells the agent to run `npm exec --offline -- kaal-guides verify skill`, so at the Skill arm (no binaries) the body cannot be followed on its own, and nothing at its end points to `kaal-guides help`. `help` lists three commands under Usage in a single description line and examples, but does not say, per command, what it is for and when to use it.
