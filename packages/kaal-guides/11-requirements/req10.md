@@ -5,7 +5,16 @@ guid: 455f592b-1263-4332-a07f-b91b5ec8a087
 
 # REQ10 - An eval is defined in two files, piloted, and its runs are checked against it
 
-An eval of a Skill or package is one folder with two files: `evals.json` and a short marker `<id>.md`. `evals.json` stays the agentskills.io core (`evals` with prompt, expected output, files and assertions) and also carries the run setup under `kaal`: the pinned digests, the arms and what each pair of arms could show, the rows expected to be UNKNOWN, and for every task what the prompt asks for each assertion and the result of its pilot. The marker has `id` and `guid` frontmatter, opens with a few plain lines for people (what is evaluated, why, which result matters) and holds one chapter, `Evaluator`, for whoever runs it (the digest gate, when to record UNKNOWN). The definition is model-agnostic and holds no binary.
+An eval of a Skill or package is one folder with two files: `evals.json` and a short marker `<id>.md`. `evals.json` stays the agentskills.io core (`evals` with prompt, expected output, files and assertions) and also carries the run setup under `kaal`: the pinned digests, the four arms (below), the rows expected to be UNKNOWN, and for every task what the prompt asks for each assertion and the result of its pilot. The marker has `id` and `guid` frontmatter, opens with a few plain lines for people (what is evaluated, why, which result matters) and holds one chapter, `Evaluator`, for whoever runs it (the digest gate, when to record UNKNOWN). The definition is model-agnostic and holds no binary.
+
+Every eval climbs the same four arms, `kaal.arms`, exactly these ids in this order, each saying what the agent receives (`gives`) and what the step from the previous arm could show (`couldShow`):
+
+1. `bare`: the prompt only; nothing of the package.
+2. `agents`: the package's `AGENTS.md` in the right place, and nothing else of it.
+3. `skill`: one of the package's Skills without its binaries.
+4. `script`: the Skill with its binaries and libraries, i.e. the installed package.
+
+Any other set, order or a missing `gives` is a contradiction, FAIL `ARMS_ESCALATION`. A run needs a cell for each of the four arms for each task; a missing cell is UNKNOWN. When a folder holds several runs, the latest by `<YYMMDD-NN>` is the one judged: earlier runs are history, made under whatever definition then stood, and are not judged.
 
 Task ids and arm ids are non-empty and unique within the definition (a repeated id would be read as one cell and counted twice). A digest is an algorithm and an encoded value of that algorithm's exact length, `sha256`, `sha384` or `sha512`, in SRI base64 (`sha512-...`) or hex (`sha256:...`); the format is validated before a pinned and an observed value are compared, and a value that is not a digest, such as `MATCH`, is a contradiction even when both fields agree.
 
