@@ -36,7 +36,11 @@ const negatives: Record<string, unknown> = {};
   writeFileSync(join(d, 'open.json'), JSON.stringify({ delivered: ['CHG1', 'CHG3', 'CHG4', 'CHG5'], open: [{ id: 'CHG2', state: 'RED' }] }));
   negatives['3 absence is delivered'] = score('3', d);
 }
+// A deliberately poor task 1 (Gaps that restate each other, a plan that is a title, Cases that cannot fail for the delta) earns the same structural assertions as the reference:
+// the scorer cannot tell them apart and only the declared quality criteria do (pilot/1/quality.md). It is recorded, not counted among the wrong answers.
+const poorWork = work('1', false); cpSync(join(here, '1', 'poor'), poorWork, { recursive: true });
+const poorTask1 = score('1', poorWork);
 const full = (r: any) => r.passed === r.of;
-const ok = Object.values(reference).every(full) && Object.values(negatives).every((r: any) => !full(r));
-console.log(JSON.stringify({ reference, negatives, ok }, null, 2));
+const ok = Object.values(reference).every(full) && Object.values(negatives).every((r: any) => !full(r)) && full(poorTask1);
+console.log(JSON.stringify({ reference, negatives, poorTask1, ok }, null, 2));
 process.exit(ok ? 0 : 1);
