@@ -9,7 +9,7 @@ target: [real]
 // REQ20, through the public library and the built command: hostile and benign subjects made here, the exit codes, and the same answer whatever the working directory holds.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +45,39 @@ test('REQ20: a mention in a comment or a string that is no machinery is not a fi
   const dir = subject({ 'ok.ts': "// we never call git or process.platform or require('child_process') here\n/* import os from 'node:os'; */\nimport { join } from 'node:path';\nexport const answer = join('a', 'git');\n" });
   const r = findMachinery(dir);
   assert.deepEqual([r.outcome, kinds(r)], ['PASS', []]);
+});
+
+test('REQ20: documentation that mentions an address, a module, a program or the platform is not machinery', () => {
+  const dir = subject({ 'doc.ts': [
+    "export const help = 'Fetch https://api.github.com/repos or see https://registry.npmjs.org for the registry';",
+    "export const example = `import { spawnSync } from 'node:child_process'; spawnSync('git', ['status']); process.platform`;",
+    "export const note = \"run exec('npm view x') or require('tar') to see\";",
+    "export const link = 'https://example.com/github.com/page';",
+    "/** https://github.com/org/repo, import os from 'node:os' */",
+    '',
+  ].join('\n') });
+  const r = findMachinery(dir);
+  assert.deepEqual([r.outcome, kinds(r)], ['PASS', []]);
+  const request = findMachinery(subject({ 'call.ts': "const answer = await fetch('https://api.github.com/repos/x/y');\n" }));
+  assert.deepEqual(kinds(request), ['github:call.ts:1'], 'an address that is the whole string is a request target');
+});
+
+test('REQ20: a directory that cannot be read is UNKNOWN, and the findings elsewhere in the subject are kept (FAIL)', (t) => {
+  const dir = subject({ 'real.ts': "import os from 'node:os';\n", 'locked/x.ts': 'export {};\n' });
+  const locked = join(dir, 'locked');
+  chmodSync(locked, 0o000);
+  t.after(() => chmodSync(locked, 0o755));
+  let readable = true;
+  try { readdirSync(locked); } catch { readable = false; }
+  if (readable) { t.skip('this host lets the directory be read anyway (an administrator, or no permission bits), so it cannot be made unreadable here'); return; }
+  const r = findMachinery(dir) as any;
+  assert.equal(r.outcome, 'FAIL', 'the finding in real.ts is established');
+  assert.deepEqual(kinds(r), ['os:real.ts:1']);
+  assert.equal(r.diagnostics.some((d: any) => d.code === 'subject-unreadable' && d.message.includes('locked')), true, 'and the unreadable directory is named');
+  const alone = subject({ 'ok.ts': 'export {};\n', 'locked/x.ts': 'export {};\n' });
+  chmodSync(join(alone, 'locked'), 0o000);
+  t.after(() => chmodSync(join(alone, 'locked'), 0o755));
+  assert.equal(findMachinery(alone).outcome, 'UNKNOWN', 'with no finding, the unreadable directory makes it UNKNOWN');
 });
 
 test('REQ20: what cannot be read or classified is UNKNOWN, and never hides a finding', () => {
