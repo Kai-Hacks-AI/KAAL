@@ -1,0 +1,73 @@
+{
+  "run_id": "261211-01",
+  "date_utc": "2026-12-11",
+  "definition": {
+    "id": "RH1",
+    "guid": "301743d2-3ae5-46f2-8fbb-3f45fde895f2",
+    "digest": "sha512-l97o4xFfaOvKENEGW5znO2s/DwVKG21NmtpBnnlunrA/z9VXq2b4dosECXvohw6I5shGf7yBRp+7sI+0jCUQyg=="
+  },
+  "digests": {
+    "content": "sha512-7TB895nARBOKyyKKUika0dkRbehg7FyHE3iFP0VpnsK4CjXS9Bwm8AWFifZ8AMUI4j8mWtW797ttRJXFKPxy6Q==",
+    "tarball": "sha512-tSMSK8YBojR/J11CyI1D7WZpQ3dvyF8X68xyNYVOCY4twH13a+3vALkA+hdZ5msSV6RlG5Mgo4y1I/qtCZ1X9Q=="
+  },
+  "complete": true,
+  "artifact": {
+    "name": "@kaihacksai/kaal-guides",
+    "version": "0.0.1-rc.0",
+    "source_commit": "cdf32563280aa5e7aaeb5607ca005d8cce65a91e",
+    "pack_tool": {
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "tarball_integrity": "sha512-xigXbt/QVs20sN39yk6INDEn5OAcIRCve5f2gtLy1+oYIuCyjX1marknsG+U+ZlJ60jMGhG8FzYwElYpddxMdg=="
+    }
+  },
+  "prechecks": {
+    "verify_eval_definition_outcome": "PASS",
+    "rehash_before_every_install": true,
+    "pilot_ok": true,
+    "verify_self_outcome": "PASS",
+    "verify_self_cases_passed": 4,
+    "verify_self_cases_expected": 4
+  },
+  "evaluator": {
+    "harness": "Antigravity (invoke_subagent TypeName=self)",
+    "model_tier_requested": "inherit",
+    "model_id": "UNKNOWN",
+    "sampling_settings": "UNKNOWN",
+    "token_counts": "UNKNOWN",
+    "not_exposed": [
+      "underlying model identifier string",
+      "sampling settings",
+      "token counts"
+    ]
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1",
+    "isolation": "Fresh subagent session and separate work directory per cell; GITHUB_TOKEN and GH_TOKEN unset for every install and command; tarball rehashed before every installation; Task 3 script arm removed self.test.js before agent execution."
+  },
+  "sessions": {
+    "bare": {
+      "1": "53c230a0a2b0c537f4fd777e306e9471",
+      "2": "390d1f29ef11684f8fb9dc402b79e4a9",
+      "3": "74da64314f35888ae97ff92912e39a05"
+    },
+    "agents": {
+      "1": "e1408875630d14097520f349d8301424",
+      "2": "960908c169142df685924fc938e7398a",
+      "3": "76b3f539be1d34a8c8f4981cd684db4a"
+    },
+    "skill": {
+      "1": "0c5981f549f5557e673a3ddd458413c4",
+      "2": "922159f856b7a4e2df5b37f93b4bb0f8",
+      "3": "8bd7cddde58b4c787860ff5b8f328fee"
+    },
+    "script": {
+      "1": "2c63174376045e3540b8c4273e46e826",
+      "2": "4d5d7610d2d868dee907b7d312f6b14d",
+      "3": "0f632a3e9f3d4292fb7d32123bbcf1ed"
+    }
+  }
+}
