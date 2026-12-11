@@ -15,6 +15,10 @@ Both arms scored 9 of 9 and the run cannot say whether the guidance helps. Four 
 3. **Model identity, sampling settings and token counts are UNKNOWN.** The harness did not expose them, and the run records them as UNKNOWN, as the standard asks. The run is neither reproducible nor comparable on that basis.
 4. **The arms were not the four steps.** Arm A was the installed package with its binaries plus `AGENTS.md`; arm B added the Skill. Both were already at the Script step, so Bare, Agents and Skill were never tried. The Owner's standard is a four-step escalation on every eval: Bare (the prompt), Agents (`AGENTS.md` in the right place), Skill (a Skill without its binaries) and Script (with the binaries and libraries). Run 261210-01 stays as it is, as the record of a pre-escalation run.
 
+## Attribution of the run
+
+Run 261210-01 predates the rule that a run carries a snapshot of its definition, so it is attributed here. It ran against `packages/kaal-guides/20-learnings/rehearsals/RH1/evals.json` as committed in `4b24a818` (the run's own commit; `evals.json` is unchanged from `3869fd0f`), whose SHA-512 is `%s`, with marker `RH1.md` guid 301743d2-3ae5-46f2-8fbb-3f45fde895f2, arms `A` and `B`, and tasks 1 to 3 as then worded (each prompt and assertion names a `kaal-guides` command, which the Owner's standard rules out for the first three arms). Any later definition is a different definition; this run is not evidence for it.
+
 ## Lacked
 
 | Observation | Outcome | Evidence still needed |
