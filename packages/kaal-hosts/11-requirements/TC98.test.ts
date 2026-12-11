@@ -32,7 +32,7 @@ test('REQ20: each kind of direct machinery is found with its file, line and kind
     'a.ts': "import { spawnSync } from 'node:child_process';\nconst p = process.platform;\n",
     'b.mjs': "import { execFileSync } from 'node:child_process';\nexecFileSync('git', ['status']);\nexecFileSync('gh', ['pr', 'list']);\n",
     'sub/c.js': "const { exec } = require('child_process');\nexec('npm view x');\nexec('tar -xf a.tgz');\n",
-    'sub/d.cts': "const url = 'https://api.github.com/repos';\nconst reg = 'https://registry.npmjs.org';\n",
+    'sub/d.cts': "fetch('https://api.github.com/repos');\nhttps.get('https://registry.npmjs.org');\n",
     'e.ts': "import * as tar from 'tar';\nimport simpleGit from 'simple-git';\nimport { Octokit } from '@octokit/rest';\n",
   });
   const r = findMachinery(dir) as any;
@@ -53,13 +53,15 @@ test('REQ20: documentation that mentions an address, a module, a program or the 
     "export const example = `import { spawnSync } from 'node:child_process'; spawnSync('git', ['status']); process.platform`;",
     "export const note = \"run exec('npm view x') or require('tar') to see\";",
     "export const link = 'https://example.com/github.com/page';",
+    "export const stored = 'https://api.github.com/repos';",
+    "export const shown = { docs: 'https://registry.npmjs.org', print: console.log('https://github.com/org/repo') };",
     "/** https://github.com/org/repo, import os from 'node:os' */",
     '',
   ].join('\n') });
   const r = findMachinery(dir);
   assert.deepEqual([r.outcome, kinds(r)], ['PASS', []]);
   const request = findMachinery(subject({ 'call.ts': "const answer = await fetch('https://api.github.com/repos/x/y');\n" }));
-  assert.deepEqual(kinds(request), ['github:call.ts:1'], 'an address that is the whole string is a request target');
+  assert.deepEqual(kinds(request), ['github:call.ts:1'], 'an address that is the target of a request call is machinery');
 });
 
 test('REQ20: a directory that cannot be read is UNKNOWN, and the findings elsewhere in the subject are kept (FAIL)', (t) => {

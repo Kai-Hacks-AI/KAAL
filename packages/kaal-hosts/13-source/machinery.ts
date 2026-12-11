@@ -82,8 +82,8 @@ export function scanSource(text: string): { findings: Omit<MachineryFinding, 'fi
     if (/(?:\bfrom|\bimport\s*\(?|\brequire\s*\()\s*$/.test(before)) { const kind = kindOfModule(lit.value); if (kind) add(lit.index, kind); continue; }
     // A program named right after a call that starts one.
     if (/\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync)\s*\(\s*$/.test(before)) { const kind = kindOfProgram(lit.value); if (kind) add(lit.index, kind); continue; }
-    // An address counts only when it is the whole string (no space in it): prose or example code that mentions an address is documentation, not a request.
-    if (/^https?:\/\/\S+$/.test(lit.value)) {
+    // An address counts only when it is the target of a call that makes a request. An address that is merely stored, shown or passed on is a mention, not use.
+    if (/\b(?:fetch|request|get|post|put|patch|head|axios|got|ky)\s*\(\s*$/.test(before) && /^https?:\/\/\S+$/.test(lit.value)) {
       if (/^https?:\/\/(?:[\w-]+\.)?github(?:usercontent)?\.com(?:[/:?#]|$)/.test(lit.value)) add(lit.index, 'github');
       else if (/^https?:\/\/registry\.npm(?:js)?\.(?:org|com)(?:[/:?#]|$)/.test(lit.value)) add(lit.index, 'npm');
     }
