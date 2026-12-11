@@ -1,21 +1,27 @@
-// The scorer of RH2: `node score.ts <task id> <work folder> <skill folder>`. It never trusts what the agent could have changed: it checks the Skill folder
-// against the content digest the definition pins (a mismatch stops it, exit 2; it never re-pins), and judges with that trusted copy of `kaal-changes`
-// (`scripts/kaal-changes.ts`), never with anything in the work folder. It reads from the work folder only what the task asks the agent to leave behind.
+// The scorer of RH2: `node score.ts <task id> <work folder> <tarball>`. It never trusts what the agent could have changed: it checks the packed tarball
+// against the integrity the definition pins (a mismatch stops it, exit 2; it never re-pins), installs it into a folder of its own and judges with that
+// installation's `kaal-changes`, never with anything in the work folder. It reads from the work folder only what the task asks the agent to leave behind.
 // The assertions state outcomes, never that a command was run, so the same scorer serves every BASS arm. It prints { passed, of, results }, one result per assertion in the order of evals.json.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { skillDigest } from './digest.ts';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
-const [task, work, skill] = process.argv.slice(2) as [string, string, string];
+const [task, work, tarball] = process.argv.slice(2) as [string, string, string];
 const here = import.meta.dirname;
 const definition = JSON.parse(readFileSync(join(here, '..', 'evals.json'), 'utf8'));
 const bail = (message: string): never => { console.log(JSON.stringify({ task, error: message })); process.exit(2); };
-if (skillDigest(skill) !== definition.kaal.digests.content) bail('the Skill folder is not the pinned content; stop and report to CHANGES, never re-pin');
+const integrity = `sha512-${createHash('sha512').update(readFileSync(tarball)).digest('base64')}`;
+if (integrity !== definition.kaal.digests.tarball) bail(`the tarball is not the pinned artifact (${integrity}); stop and report to CHANGES, never re-pin`);
+const trusted = mkdtempSync(join(tmpdir(), 'rh2-trusted-'));
+writeFileSync(join(trusted, 'package.json'), '{"name":"rh2-trusted","private":true}\n');
+if (spawnSync('npm', ['install', '--silent', '--no-audit', '--no-fund', tarball], { cwd: trusted, encoding: 'utf8' }).status !== 0) bail('the tarball did not install');
 
 const tool = (...args: string[]): any => {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
-  const run = spawnSync(process.execPath, [join(skill, 'scripts', 'kaal-changes.ts'), ...args], { encoding: 'utf8', env });
+  env.PATH = `${dirname(process.execPath)}:${process.env.PATH}`;
+  const run = spawnSync(join(trusted, 'node_modules', '.bin', 'kaal-changes'), args, { encoding: 'utf8', env });
   try { return JSON.parse(run.stdout); } catch { return bail('the trusted command gave no result: ' + run.stderr.slice(0, 200)); }
 };
 const read = (path: string): string | undefined => (existsSync(join(work, path)) ? readFileSync(join(work, path), 'utf8') : undefined);

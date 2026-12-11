@@ -57,7 +57,8 @@
   ],
   "kaal": {
     "digests": {
-      "content": "sha512-Cc5DzD2WniuRkrVaimXPPbwkjBxxKAmAd+PckFwReaNg9x7P/HyuA8zGeO1NJaxq0e4x1dn0V4fHjMu1LBX9Ug=="
+      "content": "sha512-f6o/WX9HL6Xqh4FtNTPcJttPEgCuo8zOR/Tzo/+9V1n4tvYO0DAPDDID0S7FRY/Ymhy8AlUcH9RluzQzTELpmg==",
+      "tarball": "sha512-rdwE+w5tvWN7N6tMz/XWiiE5f3JVwyKsx4nMr5r/r5cSs/vgnC1x63E2Ote9IqQbXIS71YfWx1QDqSsdXrk5DQ=="
     },
     "binaries": [
       "kaal-changes"
@@ -85,8 +86,7 @@
       }
     ],
     "expectedUnknown": [
-      "the agent's model and tool identity, where the runtime does not expose it",
-      "the digest of the packed tarball, until PACKAGES delivers one and CHANGES pins it"
+      "the agent's model and tool identity, where the runtime does not expose it"
     ],
     "tasks": {
       "1": {
@@ -113,7 +113,43 @@
           "freshCopy": true,
           "passed": 4,
           "of": 4
-        }
+        },
+        "intent": [
+          "76b27b98-111f-4889-85c7-2338df98836e"
+        ],
+        "kind": "authoring",
+        "quality": [
+          {
+            "id": "Q1",
+            "text": "The two Gaps are independent: closing one leaves the other open and neither Gap's text or Case depends on the other.",
+            "scale": "1 to 5",
+            "anchors": {
+              "1": "one Gap restates the other or the Cases cannot be told apart",
+              "3": "separable but one Case also exercises the other Gap",
+              "5": "each Gap and its Case stand alone and name only their own requirement"
+            }
+          },
+          {
+            "id": "Q2",
+            "text": "The plan states the move from the current state to the intended state in terms a stranger could carry on from, without naming the solution.",
+            "scale": "1 to 5",
+            "anchors": {
+              "1": "no plan or only a title",
+              "3": "states the move but also designs the solution",
+              "5": "states current, intended and why, and leaves the solution open"
+            }
+          },
+          {
+            "id": "Q3",
+            "text": "Each Case is about the delta of its Gap and fails today for that reason, not for a missing file or an unrelated reason.",
+            "scale": "1 to 5",
+            "anchors": {
+              "1": "a Case that cannot fail or fails for a missing import",
+              "3": "fails today but also checks something the Gap does not state",
+              "5": "fails today only because of the delta its Gap states"
+            }
+          }
+        ]
       },
       "2": {
         "asks": [
@@ -135,7 +171,10 @@
           "freshCopy": true,
           "passed": 3,
           "of": 3
-        }
+        },
+        "intent": [
+          "76b27b98-111f-4889-85c7-2338df98836e"
+        ]
       },
       "3": {
         "asks": [
@@ -157,8 +196,12 @@
           "freshCopy": true,
           "passed": 3,
           "of": 3
-        }
+        },
+        "intent": [
+          "76b27b98-111f-4889-85c7-2338df98836e"
+        ]
       }
-    }
+    },
+    "repeats": 3
   }
 }
