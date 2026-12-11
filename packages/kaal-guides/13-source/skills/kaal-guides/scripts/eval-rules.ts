@@ -2,7 +2,7 @@
 // They judge structure and the consistency of the evidence, never the evaluator's scoring or the product's verdict.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 export type Diagnostic = { code: string; message: string };
 export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[] };
@@ -158,18 +158,29 @@ function judgeGrading(grading: Record<string, unknown>, assertions: string[], wh
 }
 
 // A run is attributable to the definition it was made under: its snapshot (`runs/<id>/evals.json`) matches the digest it records.
-function judgeSnapshot(base: string, name: string, run: Record<string, unknown>, current: string | undefined, latest: boolean, fail: Diagnostic[], unknown: Diagnostic[]): void {
+// Returns whether the latest run is attributable to the current definition; when it is not, nothing else of it is judged (the current definition has not been run).
+// A snapshot that is absent is missing evidence (UNKNOWN for the latest run); one that contradicts its digest is a contradiction (FAIL).
+function judgeSnapshot(base: string, name: string, run: Record<string, unknown>, current: string | undefined, latest: boolean, fail: Diagnostic[], unknown: Diagnostic[]): boolean {
   const recorded = isObject(run.definition) ? run.definition.digest : undefined;
   const snapshot = join(base, 'evals.json');
   if (recorded === undefined) {
     if (latest) unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} records no definition.digest: it is not attributable to the current definition` });
-    return;
+    return false;
   }
-  if (!isDigest(recorded) || !existsSync(snapshot) || sri(readFileSync(snapshot)) !== recorded) {
-    fail.push({ code: 'RUN_SNAPSHOT', message: `runs/${name}: its snapshot of the definition is missing or does not match the digest it records` });
-    return;
+  if (!existsSync(snapshot)) {
+    if (latest) unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} holds no snapshot of the definition it ran under: it is not attributable to the current definition` });
+    else fail.push({ code: 'RUN_SNAPSHOT', message: `runs/${name}: it records a definition digest but holds no snapshot of the definition` });
+    return false;
   }
-  if (latest && recorded !== current) unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} was made under another definition than the current evals.json` });
+  if (!isDigest(recorded) || sri(readFileSync(snapshot)) !== recorded) {
+    fail.push({ code: 'RUN_SNAPSHOT', message: `runs/${name}: its snapshot of the definition does not match the digest it records` });
+    return false;
+  }
+  if (latest && recorded !== current) {
+    unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} was made under another definition than the current evals.json` });
+    return false;
+  }
+  return true;
 }
 
 function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
@@ -194,8 +205,9 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
       judgeSnapshot(base, name, run, current, false, fail, unknown);
       continue;
     }
-    judgeSnapshot(base, name, run, current, true, fail, unknown);
     if (!isObject(run.definition) || run.definition.guid !== guid) fail.push({ code: 'RUN_DEFINITION', message: `runs/${name} does not point at the marker's guid` });
+    // A latest run that is not attributable to the current definition is UNKNOWN: it is not compared with the current pins or assertions.
+    if (!judgeSnapshot(base, name, run, current, true, fail, unknown)) continue;
     // Identity is the digest value the run observed, equal to the pinned one; a word like MATCH is not a digest.
     const observed = isObject(run.digests) ? run.digests : {};
     for (const [key, pinned] of Object.entries(facts.digests)) {
@@ -247,6 +259,7 @@ export function judgeEval(directory: string, options: { definitionOnly?: boolean
   const facts: Facts = { digests: {}, arms: [], tasks: [] };
   if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, facts);
   for (const file of files(directory)) {
+    if (options.definitionOnly && relative(directory, file).split(sep)[0] === 'runs') continue; // the definition check reads no run
     if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
       out.fail.push({ code: 'BINARY_IN_DEFINITION', message: `${relative(directory, file)}: no binary goes in git` });
     }
