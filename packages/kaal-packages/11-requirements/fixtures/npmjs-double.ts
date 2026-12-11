@@ -15,15 +15,22 @@ const server = createServer((request, response) => {
   const s = JSON.parse(readFileSync(state, 'utf8'));
   if (s.down) return response.writeHead(503).end();
   const base = 'http://127.0.0.1:' + server.address().port;
+  if (request.url.startsWith('/attestations/')) {
+    const v = s.versions.find(candidate => candidate.version === request.url.slice('/attestations/'.length));
+    if (!v || !v.provenance) return response.writeHead(404).end();
+    const q = v.provenance;
+    const statement = { _type: 'https://in-toto.io/Statement/v1', subject: [{ name: s.name, digest: { sha512: Buffer.from(q.subject.slice('sha512-'.length), 'base64').toString('hex') } }], predicateType: 'https://slsa.dev/provenance/v1', predicate: { buildDefinition: { externalParameters: { workflow: { repository: q.publisher.repository, path: q.publisher.path, ref: q.publisher.ref } } }, runDetails: { builder: { id: q.publisher.builder } } } };
+    return response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ attestations: [{ predicateType: 'https://slsa.dev/provenance/v1', bundle: { dsseEnvelope: { payload: Buffer.from(JSON.stringify(statement)).toString('base64') } } }] }));
+  }
   if (request.url.startsWith('/-/')) return response.writeHead(200).end(readFileSync(tarball));
   if (s.absent) return response.writeHead(404).end();
-  const versions = Object.fromEntries(s.versions.map(v => [v.version, { name: s.name, version: v.version, _npmUser: v.npmUser === undefined ? undefined : { ...v.npmUser, trustedPublisher: v.trustedPublisher, approver: v.approver }, dist: { integrity: v.integrity, shasum: v.shasum, tarball: base + '/-/' + v.version + '.tgz' } }]));
+  const versions = Object.fromEntries(s.versions.map(v => [v.version, { name: s.name, version: v.version, _npmUser: v.npmUser === undefined ? undefined : { ...v.npmUser, trustedPublisher: v.trustedPublisher, approver: v.approver }, dist: { integrity: v.integrity, shasum: v.shasum, tarball: base + '/-/' + v.version + '.tgz', ...(v.provenance && { attestations: { url: base + '/attestations/' + v.version, provenance: { predicateType: 'https://slsa.dev/provenance/v1' } } }) } }]));
   response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: s.name, 'dist-tags': s.distTags, versions }));
 });
 server.listen(0, '127.0.0.1', () => console.log(server.address().port));
 `;
 
-export type State = { name: string; absent?: boolean; down?: boolean; distTags: Record<string, string>; versions: { version: string; integrity: string; shasum?: string; npmUser?: { name: string }; trustedPublisher?: unknown; approver?: unknown }[] };
+export type State = { name: string; absent?: boolean; down?: boolean; distTags: Record<string, string>; versions: { version: string; integrity: string; shasum?: string; npmUser?: { name: string }; trustedPublisher?: unknown; approver?: unknown; provenance?: { subject: string; publisher: { repository: string; path: string; ref: string; builder: string | null } } }[] };
 
 export async function startRegistry(work: string, tarball: string, state: State) {
   const file = join(work, 'registry-state.json');
