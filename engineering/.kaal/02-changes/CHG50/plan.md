@@ -25,6 +25,10 @@ A Case that moves with its sources must find what it reads; a path constant is n
 
 [TC641](gaps/GAP1-cases-beside-the-sources-find-their-scripts.case.test.ts) verifies [GAP1](gaps/GAP1-cases-beside-the-sources-find-their-scripts.md): every `new URL('<name>.sh', ...)` of a Case file in `engineering/13-source/github/workflows/` resolves to an existing file. RED today (two unresolvable reads in `kaal-hosts.case.test.ts`). The existing GAP1 Case of that file, now failing, turns GREEN with the DO.
 
+## Amendment 1
+
+The path of TC641 to the workflows folder was one level short, so its first RED was a read error (ENOENT on the folder), not the defect. Corrected to `../../../../13-source/github/workflows/`; the RED is now the real one (two unresolvable reads of `planned-check.sh` in `kaal-hosts.case.test.ts`). Nothing else changes.
+
 ## Order
 
 The DO needs no SYNC: the collector is cut from main after CHG46 is on main. No WIRE, no ruleset, nothing under `.github` is touched.
