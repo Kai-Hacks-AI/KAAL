@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { setup } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { setup } from '../../../11-requirements/fixtures/source.ts';
 
 let shares: any;
 try {
@@ -25,7 +25,7 @@ function smallPackage(root: string) {
 }
 
 test('TC61 verifies CHG26/GAP2: Pick and Pack print one conforming result and keep their report in detail.report', { skip: !shares }, context => {
-  const { work, command } = setup(context);
+  const { work, command, toolTarball } = setup(context);
   const source = join(work, 'result-source');
   smallPackage(source);
 
@@ -38,7 +38,7 @@ test('TC61 verifies CHG26/GAP2: Pick and Pack print one conforming result and ke
   assert.equal(picked.status, 0, picked.stderr);
   assert.equal(typeof pick.detail.report.handoff, 'string', 'the previous Pick report, unchanged, is in detail.report');
 
-  const packed = command('pack', pick.detail.report.handoff);
+  const packed = command('pack', pick.detail.report.handoff, '--tool-tarball', toolTarball);
   assert.equal(packed.stdout.trim().split('\n').length, 1, 'stdout holds the result and nothing else');
   const pack = JSON.parse(packed.stdout.trim());
   assert.deepEqual(shares.problemsOf(pack), []);

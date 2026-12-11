@@ -5,7 +5,7 @@ verifies: [3b0f6c52-71a4-4e0d-8c19-6e2d9a7f4b11]
 ---*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { setup } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { setup } from '../../../11-requirements/fixtures/source.ts';
 
 // The contract belongs to SHARES: the library says what conforms and which exit code a result has. Without it this
 // observation is UNKNOWN (skipped), never GREEN. Written against the TypeScript baseline of CHG25, so it fails at the import before that.

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { setup } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { setup } from '../../../11-requirements/fixtures/source.ts';
 
 // The contract belongs to SHARES; without the library this observation is UNKNOWN (skipped), never GREEN.
 let shares: any;
