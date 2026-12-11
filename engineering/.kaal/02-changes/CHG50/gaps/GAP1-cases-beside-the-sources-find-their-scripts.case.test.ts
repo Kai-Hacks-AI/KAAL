@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
-const dir = new URL('../../../13-source/github/workflows/', import.meta.url);
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
 
 test('GAP1: every script a Case beside the workflow sources reads by name exists', () => {
   const cases = readdirSync(dir).filter((f) => /\.case\.test\.ts$/.test(f));
