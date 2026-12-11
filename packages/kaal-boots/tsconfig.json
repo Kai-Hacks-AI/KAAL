@@ -6,5 +6,6 @@
     "strict": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["13-source/**/*.ts"]
+  "include": ["13-source/**/*.ts"],
+  "exclude": ["13-source/skills"]
 }

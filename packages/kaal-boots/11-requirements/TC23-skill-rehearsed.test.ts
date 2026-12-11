@@ -7,12 +7,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { packageRoot } from './fixtures/boots-build.ts';
+import { buildBoots, install, packageRoot } from './fixtures/boots-build.ts';
 import { treeDigest } from './fixtures/shares.ts';
 
-// The digest of the shipped Skill (sorted paths and contents, as in SHARES' rehearsal) until PACKAGES' digest contract is used.
-test('TC23 verifies REQ11: a recorded rehearsal ran against the digest of the Skill BOOTS ships', () => {
-  const shipped = `sha256:${treeDigest(join(packageRoot, 'skills', 'kaal-boots'))}`;
+// The digest of the Skill BOOTS ships, as an agent finds it once the packed BOOTS is installed (sorted paths and contents, as in
+// SHARES' rehearsal) until PACKAGES' digest contract is used. It covers the compiled script and the library the Skill carries.
+test('TC23 verifies REQ11: a recorded rehearsal ran against the digest of the Skill BOOTS ships', context => {
+  const { work, tarball } = buildBoots(context);
+  const consumer = join(work, 'consumer');
+  install(consumer, work, [tarball]);
+  const shipped = `sha256:${treeDigest(join(consumer, 'node_modules', '@kaihacksai', 'kaal-boots', 'skills', 'kaal-boots'))}`;
   const runs = join(packageRoot, '20-learnings', 'rehearsals');
   const records = existsSync(runs)
     ? readdirSync(runs, { recursive: true }).map(String).filter(path => path.endsWith('run.json')).map(path => JSON.parse(readFileSync(join(runs, path), 'utf8')))
