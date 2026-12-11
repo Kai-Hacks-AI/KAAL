@@ -1,12 +1,16 @@
 // The rules of the GUIDES eval standard (REQ10): one folder, `evals.json` plus a marker, tasks piloted, runs checked.
 // They judge structure and the consistency of the evidence, never the evaluator's scoring or the product's verdict.
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export type Diagnostic = { code: string; message: string };
 export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[] };
 
-const RESULT_FILES = new Set(['run.json', 'benchmark.json', 'grading.json', 'timing.json']);
+const RESULT_FILES = new Set(['run.json', 'benchmark.json', 'grading.json', 'timing.json', 'evals.json']);
+// BASS: every eval climbs the same four arms, in this order (REQ10).
+const BASS = ['bare', 'agents', 'skill', 'script'];
+const sri = (bytes: Buffer): string => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 const BINARY_EXTENSIONS = /\.(tgz|tar|gz|zip|png|jpe?g|gif|exe|bin|node|wasm|so|dll)$/i;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const nonEmpty = (value: unknown): boolean => typeof value === 'string' && value.trim() !== '';
@@ -27,8 +31,9 @@ export function isDigest(value: unknown): boolean {
   return bytes.length === BYTES[sri[1] as keyof typeof BYTES] && bytes.toString('base64') === sri[2];
 }
 
-function files(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+// Every file under a folder. `skip` names entries of the top folder that are not listed at all (not read, so not enumerated).
+function files(directory: string, skip: string[] = []): string[] {
+  return readdirSync(directory, { withFileTypes: true }).filter((entry) => !skip.includes(entry.name)).flatMap((entry) =>
     entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)]);
 }
 
@@ -86,10 +91,11 @@ function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): v
   for (const [key, value] of Object.entries(digests)) {
     if (!isDigest(value)) fail.push({ code: 'DIGEST_INVALID', message: `kaal.digests.${key} is not a digest (an algorithm and an encoded value of its length)` });
   }
-  if (!Array.isArray(kaal.arms) || kaal.arms.length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.arms is missing' });
-  else if (kaal.arms.length > 1 && kaal.arms.some((arm) => !isObject(arm) || !nonEmpty(arm.couldShow))) {
-    fail.push({ code: 'ARMS_UNEXPLAINED', message: 'with several arms each says what the pair could show (couldShow), or one arm stays' });
-  }
+  const arms = Array.isArray(kaal.arms) ? kaal.arms : [];
+  const bass = arms.length === BASS.length && arms.every((arm, index) => isObject(arm) && arm.id === BASS[index] && nonEmpty(arm.couldShow) && nonEmpty(arm.gives));
+  if (!bass) fail.push({ code: 'ARMS_BASS', message: 'kaal.arms is BASS: bare, agents, skill, script in this order, each saying what it gives and what the step could show' });
+  const binaries = Array.isArray(kaal.binaries) ? kaal.binaries.filter((name) => nonEmpty(name)).map(String) : undefined;
+  if (!binaries) fail.push({ code: 'SETUP_MISSING', message: 'kaal.binaries lists the commands the package ships (it may be empty)' });
   if (!Array.isArray(kaal.expectedUnknown)) fail.push({ code: 'SETUP_MISSING', message: 'kaal.expectedUnknown is missing' });
   if ('model' in kaal || (Array.isArray(kaal.arms) && kaal.arms.some((arm) => isObject(arm) && 'model' in arm))) {
     fail.push({ code: 'NOT_AGNOSTIC', message: 'the definition names no model' });
@@ -104,6 +110,11 @@ function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): v
     const prompt = typeof item.prompt === 'string' ? item.prompt : '';
     const assertions = Array.isArray(item.assertions) ? item.assertions : [];
     facts.tasks.push({ id, assertions: assertions.map(String) });
+    // A task states an outcome, never the route: no prompt or assertion names a command that the first arms do not have.
+    for (const text of [prompt, ...assertions.map(String)]) {
+      const named = (binaries ?? []).find((name) => text.includes(name));
+      if (named) { fail.push({ code: 'TASK_ROUTE', message: `eval ${id}: "${named}" is named in the prompt or an assertion; a task states the outcome, not the command` }); break; }
+    }
     const task = isObject(tasks[id]) ? tasks[id] : {};
     const asks = Array.isArray(task.asks) ? task.asks.filter(isObject) : [];
     assertions.forEach((_, index) => {
@@ -147,11 +158,40 @@ function judgeGrading(grading: Record<string, unknown>, assertions: string[], wh
   return { passed, failed: results.length - passed };
 }
 
+// A run is attributable to the definition it was made under: its snapshot (`runs/<id>/evals.json`) matches the digest it records.
+// Returns whether the latest run is attributable to the current definition; when it is not, nothing else of it is judged (the current definition has not been run).
+// A snapshot that is absent is missing evidence (UNKNOWN for the latest run); one that contradicts its digest is a contradiction (FAIL).
+function judgeSnapshot(base: string, name: string, run: Record<string, unknown>, current: string | undefined, latest: boolean, fail: Diagnostic[], unknown: Diagnostic[]): boolean {
+  const recorded = isObject(run.definition) ? run.definition.digest : undefined;
+  const snapshot = join(base, 'evals.json');
+  if (recorded === undefined) {
+    if (latest) unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} records no definition.digest: it is not attributable to the current definition` });
+    return false;
+  }
+  if (!existsSync(snapshot)) {
+    if (latest) unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} holds no snapshot of the definition it ran under: it is not attributable to the current definition` });
+    else fail.push({ code: 'RUN_SNAPSHOT', message: `runs/${name}: it records a definition digest but holds no snapshot of the definition` });
+    return false;
+  }
+  if (!isDigest(recorded) || sri(readFileSync(snapshot)) !== recorded) {
+    fail.push({ code: 'RUN_SNAPSHOT', message: `runs/${name}: its snapshot of the definition does not match the digest it records` });
+    return false;
+  }
+  if (latest && recorded !== current) {
+    unknown.push({ code: 'RUN_DEFINITION_CHANGED', message: `runs/${name} was made under another definition than the current evals.json` });
+    return false;
+  }
+  return true;
+}
+
 function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
   const runsDirectory = join(directory, 'runs');
   const runs = existsSync(runsDirectory) ? readdirSync(runsDirectory).filter((name) => statSync(join(runsDirectory, name)).isDirectory()) : [];
   if (runs.length === 0) return void unknown.push({ code: 'RUN_MISSING', message: 'no run is recorded under runs/' });
-  for (const name of runs) {
+  const current = existsSync(join(directory, 'evals.json')) ? sri(readFileSync(join(directory, 'evals.json'))) : undefined;
+  const newest = [...runs].sort().at(-1);
+  for (const name of [...runs].sort()) {
+    const latest = name === newest;
     const base = join(runsDirectory, name);
     for (const file of files(base)) {
       const leaf = file.slice(file.lastIndexOf('/') + 1);
@@ -160,8 +200,15 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
       }
     }
     const run = readJson(join(base, 'run.json'));
-    if (!isObject(run)) { unknown.push({ code: 'RUN_MISSING', message: `runs/${name} has no readable run.json` }); continue; }
+    if (!isObject(run)) { if (latest) unknown.push({ code: 'RUN_MISSING', message: `runs/${name} has no readable run.json` }); continue; }
+    if (!latest) {
+      // History: attributable to its own definition, and not judged against the current one.
+      judgeSnapshot(base, name, run, current, false, fail, unknown);
+      continue;
+    }
     if (!isObject(run.definition) || run.definition.guid !== guid) fail.push({ code: 'RUN_DEFINITION', message: `runs/${name} does not point at the marker's guid` });
+    // A latest run that is not attributable to the current definition is UNKNOWN: it is not compared with the current pins or assertions.
+    if (!judgeSnapshot(base, name, run, current, true, fail, unknown)) continue;
     // Identity is the digest value the run observed, equal to the pinned one; a word like MATCH is not a digest.
     const observed = isObject(run.digests) ? run.digests : {};
     for (const [key, pinned] of Object.entries(facts.digests)) {
@@ -200,7 +247,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
   }
 }
 
-export function judgeEval(directory: string): EvalJudgement {
+export function judgeEval(directory: string, options: { definitionOnly?: boolean } = {}): EvalJudgement {
   const out: EvalJudgement = { fail: [], unknown: [] };
   const top = readdirSync(directory, { withFileTypes: true });
   for (const entry of top) {
@@ -212,11 +259,12 @@ export function judgeEval(directory: string): EvalJudgement {
   judgeMarker(directory, out.fail, out);
   const facts: Facts = { digests: {}, arms: [], tasks: [] };
   if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, facts);
-  for (const file of files(directory)) {
+  // The definition check reads no run: runs/ is not even enumerated.
+  for (const file of files(directory, options.definitionOnly ? ['runs'] : [])) {
     if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
       out.fail.push({ code: 'BINARY_IN_DEFINITION', message: `${relative(directory, file)}: no binary goes in git` });
     }
   }
-  judgeRuns(directory, out.guid, facts, out.fail, out.unknown);
+  if (!options.definitionOnly) judgeRuns(directory, out.guid, facts, out.fail, out.unknown);
   return out;
 }

@@ -27,7 +27,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','evals']) require('node:fs').cpSync('13-source/skills/kaal-guides/' + d, 'dist/skills/kaal-guides/' + d, { recursive: true })\"",
+    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','evals','scripts/AGENTS.md']) require('node:fs').cpSync('13-source/skills/kaal-guides/' + d, 'dist/skills/kaal-guides/' + d, { recursive: true })\"",
     "test": "node --test",
     "test:source": "node 02-changes/CHG7/blocks/run-source.ts",
     "test:changes": "node 02-changes/CHG7/blocks/run-changes.ts",
