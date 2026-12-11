@@ -24,16 +24,16 @@ test('GAP1: the three lanes, sourced from unpublished development and the npm di
   assert.match(item11, /advisory/, 'a non-binding lane is advisory');
 });
 
-test('GAP1: binding is a separate policy, default latest, feeding the summary', () => {
-  assert.match(item11, /KAAL_<CAP>_BINDING/, 'the binding variable');
-  assert.match(item11, /`verify <cap>`[^.]*binding lanes/, 'the summary is fed by binding lanes');
-  assert.match(item11, /unset[^.]*`latest`/, 'default binding is latest');
-  assert.doesNotMatch(item11, /only by[^.]*`latest`/, 'latest-only is not an invariant of the model');
+test('GAP1: two lanes first, next introduced after the stable baseline', () => {
+  assert.match(item11, /two lanes/i, 'starts with two lanes');
+  assert.match(item11, /packages\//, 'proto is development in packages/');
+  assert.match(item11, /`next`[^.]*(introduced|after)[^.]*(0\.0\.1|stable baseline)/, 'next comes after the stable baseline');
 });
 
-test('GAP1: an unavailable or off lane is shown, never omitted, never PASS', () => {
+test('GAP1: binding is independent of the lane model; an unavailable lane is never omitted', () => {
+  assert.match(item11, /binding[^.]*independent/i, 'binding is independent');
+  assert.doesNotMatch(item11, /only by[^.]*`latest`/, 'latest-only is not an invariant of the model');
   assert.match(item11, /never omitted/, 'never omitted');
-  assert.match(item11, /binding lane[^.]*UNKNOWN|UNKNOWN[^.]*binding lane/, 'a missing binding lane is UNKNOWN');
 });
 
 test('GAP1: flags are repository variables, off lanes are skipped, no WIRE to flip', () => {
@@ -42,7 +42,7 @@ test('GAP1: flags are repository variables, off lanes are skipped, no WIRE to fl
   assert.match(item11, /no WIRE/);
 });
 
-test('GAP1: a disabled binding lane makes the summary UNKNOWN, never PASS', () => {
+test('GAP1: a lane the summary depends on that is disabled is never PASS', () => {
   assert.match(item11, /never PASS/, 'never PASS');
 });
 
