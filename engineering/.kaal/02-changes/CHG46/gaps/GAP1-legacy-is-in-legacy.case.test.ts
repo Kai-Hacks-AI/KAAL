@@ -28,6 +28,6 @@ test('GAP1: no live reference names engineering/github, and every legacy path a 
   for (const f of live) {
     const t = text(f);
     assert.ok(!/engineering\/github\//.test(t), f.slice(repo.length) + ' still names engineering/github/');
-    for (const m of t.matchAll(/legacy\/engineering-github\/[\w.\-]+/g)) assert.ok(existsSync(at(m[0])), f.slice(repo.length) + ' names ' + m[0] + ' which does not exist');
+    for (const m of t.matchAll(/legacy\/engineering-github\/[\w.\-]*[\w\-]/g)) assert.ok(existsSync(at(m[0])), f.slice(repo.length) + ' names ' + m[0] + ' which does not exist');
   }
 });

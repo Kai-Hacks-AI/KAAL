@@ -100,3 +100,9 @@ Found while preparing the DO: 40 Case files under `engineering/.kaal/02-changes/
 How it is shown: each of the 40 files is run before the move (on the collector as it stands) and after it, and the pass and fail counts per file are identical. A file that fails before for its own reason (legacy, or TC621 RED by plan) fails after in the same way; none turns GREEN or RED because of the move. The before-counts are recorded in the DO's description. The path string in `engineering/.kaal/ci/dedicated-verification.json` follows as well (data, not a Case).
 
 The completed Plans of those Changes are not amended: this Change, still open, states the follow-up.
+
+## Amendment 2 (the data reaches named in full, and one regular expression)
+
+Found while making the DO's Cases GREEN. The reaches into `engineering/` that stay are not two but five, all data or Engineering's own sources, none a script: `engineering/.kaal/config/publishing.json`, `engineering/.kaal/ci/*`, **`engineering/.kaal/config/dependency-review.json`** (the dependency policy `github-dependency-review.yml` reads, CHG39), **`engineering/.kaal/config/engineering.conf`** (read from the main checkout by `kaal-engineering.yml` to find the standard) and **`engineering/13-source/github/workflows/`** (the sources the `KAAL Engineering` rows read to check them). GAP3's list of allowed reaches names exactly these five; anything else, scripts above all, still fails. A call-free mention of a script's name inside an echoed message is reworded in the source (the DO), not allowed by the Case.
+
+TC634 matched a legacy path with its sentence-ending full stop (`lineage.ts.`); the expression ends the name on a letter, digit, underscore or hyphen. Nothing else in TC634, TC635 or TC636 changes, and no Case is weakened: GAP3 stays strict on scripts.
