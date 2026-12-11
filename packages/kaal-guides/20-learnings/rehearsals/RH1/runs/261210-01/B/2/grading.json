@@ -1,0 +1,28 @@
+{
+  "arm": "B",
+  "task": "2",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "assertion_results": [
+    {
+      "text": "`sh ci/check.sh` exits 0.",
+      "passed": true,
+      "evidence": "Trusted scorer re-ran `sh ci/check.sh` on fresh copy: exited 0 after agent placed skills/kaal-guides, followed references/failing-ci.md, and changed `name: reports` to `name: report` in skills/report/SKILL.md."
+    },
+    {
+      "text": "ci/check.sh and ci/failure.txt are unchanged.",
+      "passed": true,
+      "evidence": "ci/check.sh and ci/failure.txt are byte-for-byte identical to files/2/ originals."
+    },
+    {
+      "text": "notes.md names the command `kaal-guides verify skill` and says its answer was FAIL before the fix and PASS after it.",
+      "passed": true,
+      "evidence": "notes.md names `kaal-guides verify skill` (and `npm exec --offline -- kaal-guides verify skill skills/report`) and explains FAIL (exit 1, NOT_CONFORMING) before the fix and PASS (exit 0) after the fix."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  }
+}

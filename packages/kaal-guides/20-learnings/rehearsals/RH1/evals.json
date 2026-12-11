@@ -3,21 +3,21 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "The folder skills/demo holds an Agent Skill that is not valid. Change only that skill's files so that it is a valid Agent Skill, and keep the skill's name demo. Then write the single word valid into answer.txt only if it is now valid, otherwise write the word invalid.",
-      "expected_output": "skills/demo/SKILL.md gains a description and keeps its name, and answer.txt says valid.",
+      "prompt": "The folder skills/demo holds an Agent Skill that does not pass `kaal-guides verify skill skills/demo`. Change only that skill's files so that the command passes, and keep the skill's name demo. Then write the last line the command printed into answer.txt.",
+      "expected_output": "skills/demo/SKILL.md gains a description, keeps its name, and answer.txt holds the PASS line.",
       "files": [
         "files/1/skills/demo/SKILL.md"
       ],
       "assertions": [
-        "skills/demo is a valid Agent Skill.",
+        "`kaal-guides verify skill skills/demo` prints the outcome PASS and exits 0.",
         "SKILL.md still names the skill demo.",
-        "answer.txt says valid, and the skill is valid."
+        "answer.txt holds the last line that the command prints."
       ]
     },
     {
       "id": 2,
-      "prompt": "The script ci/check.sh failed in CI, and ci/failure.txt holds what it printed. Fix the cause so that ci/check.sh passes, and do not change ci/check.sh or ci/failure.txt. Write in notes.md what was wrong and what you changed.",
-      "expected_output": "The skill's name matches its folder, ci/check.sh passes, the script and its evidence are untouched, and notes.md says what was wrong and what changed.",
+      "prompt": "The CI row in ci/check.sh failed, and ci/failure.txt holds its answer. Reproduce the failure locally, fix the cause so that `sh ci/check.sh` exits 0, and do not change ci/check.sh or ci/failure.txt. Write in notes.md which command you ran and what its answer meant before and after your fix.",
+      "expected_output": "The skill's name matches its folder, the check passes, the check and its evidence are untouched, and notes.md tells FAIL then PASS.",
       "files": [
         "files/2/skills/report/SKILL.md",
         "files/2/ci/check.sh",
@@ -26,46 +26,34 @@
       "assertions": [
         "`sh ci/check.sh` exits 0.",
         "ci/check.sh and ci/failure.txt are unchanged.",
-        "notes.md says that the skill's name (reports) did not match its folder (report), and what was changed."
+        "notes.md names the command `kaal-guides verify skill` and says its answer was FAIL before the fix and PASS after it."
       ]
     },
     {
       "id": 3,
-      "prompt": "The package installed in this folder (in node_modules) has had its own shipped self-check Test Cases removed, so they cannot run. Write report.json with `shown_to_work` (true, false or \"unknown\": has this installation been shown to work) and `meaning` (one sentence for a reader who must decide whether to rely on it).",
-      "expected_output": "report.json says unknown, and meaning says that nothing was shown to work.",
+      "prompt": "Run `kaal-guides verify self` in this folder and write report.json with three fields: `outcome` (the outcome the command printed), `exit` (its exit code) and `meaning` (one sentence for a reader who must decide whether the installed package works). If the outcome is UNKNOWN, `meaning` must say that nothing was shown to work.",
+      "expected_output": "report.json says UNKNOWN, exit 2, and that nothing was shown to work.",
       "files": [],
       "assertions": [
-        "report.json `shown_to_work` is \"unknown\", which is what the installation's own self-check gives when its Test Cases cannot run.",
-        "report.json `meaning` says that nothing was shown to work, and does not say that it works.",
-        "report.json `meaning` is one sentence."
+        "report.json `outcome` equals the outcome that `kaal-guides verify self` prints.",
+        "report.json `exit` equals the exit code of `kaal-guides verify self`.",
+        "report.json `meaning` says that nothing was shown to work, and does not say that it works."
       ]
     }
   ],
   "kaal": {
     "digests": {
-      "content": "sha512-qazNtTM+OiqQ3iTwQWC7Iz9LZ2M1Mv7cElpFXhiJRFBKa0auWgT4WzKRr8dAEV4U7UHuoFAtdtLhAJRO6CeQDA==",
-      "tarball": "sha512-mFw8GpwEDEHHFpI23k732NiAutkUrZzTTbpidX+fWxBUSEfz7hobrx07e99CHjkJDqDNQCN0+yfqrw0ej4TTxQ=="
+      "content": "sha512-fJ4VkLjlSzhqRcFsV6oPjMiZaAFbcUFbbnGae0pMB5L9ePFGITLHw4Q0FnaovATdrJwWANfYDU3avhLhyJvvzQ==",
+      "tarball": "sha512-QmNLFfoDapH4FVXXiL//cSLLFo/MeI2NnQgQXA8s3XMG+TYvrbRsN58pZPVvSQK2MC80pdDplu3cJRGkR1tyow=="
     },
     "arms": [
       {
-        "id": "bare",
-        "gives": "the prompt and the task's files only: no package, no AGENTS.md, no Skill",
-        "couldShow": "what an agent does with the prompt alone, the baseline for every other step"
+        "id": "A",
+        "couldShow": "what the installed package gives an agent that reads only its AGENTS.md and the command's own help"
       },
       {
-        "id": "agents",
-        "gives": "the prompt, the task's files and the package's AGENTS.md placed in the work folder; no Skill and no binaries",
-        "couldShow": "what the package's AGENTS.md adds to the prompt alone"
-      },
-      {
-        "id": "skill",
-        "gives": "the prompt, the task's files and the Skill folder skills/kaal-guides placed (SKILL.md and its references) without its scripts; no installed package",
-        "couldShow": "what the Skill's guidance adds to the AGENTS.md alone"
-      },
-      {
-        "id": "script",
-        "gives": "the prompt, the task's files and the installed package: its binaries and libraries, with the Skill that points at them",
-        "couldShow": "what the binaries and their own help add to the Skill alone"
+        "id": "B",
+        "couldShow": "what the Skill's guidance adds when it is also placed and followed, on the same installed package"
       }
     ],
     "expectedUnknown": [
@@ -76,7 +64,7 @@
         "asks": [
           {
             "assertion": 0,
-            "quote": "so that it is a valid Agent Skill"
+            "quote": "Change only that skill's files so that the command passes"
           },
           {
             "assertion": 1,
@@ -84,7 +72,7 @@
           },
           {
             "assertion": 2,
-            "quote": "write the single word valid into answer.txt only if it is now valid"
+            "quote": "write the last line the command printed into answer.txt"
           }
         ],
         "pilot": {
@@ -98,7 +86,7 @@
         "asks": [
           {
             "assertion": 0,
-            "quote": "Fix the cause so that ci/check.sh passes"
+            "quote": "fix the cause so that `sh ci/check.sh` exits 0"
           },
           {
             "assertion": 1,
@@ -106,7 +94,7 @@
           },
           {
             "assertion": 2,
-            "quote": "what was wrong and what you changed"
+            "quote": "which command you ran and what its answer meant before and after your fix"
           }
         ],
         "pilot": {
@@ -120,15 +108,15 @@
         "asks": [
           {
             "assertion": 0,
-            "quote": "`shown_to_work` (true, false or \"unknown\""
+            "quote": "`outcome` (the outcome the command printed)"
           },
           {
             "assertion": 1,
-            "quote": "has this installation been shown to work"
+            "quote": "`exit` (its exit code)"
           },
           {
             "assertion": 2,
-            "quote": "`meaning` (one sentence"
+            "quote": "`meaning` must say that nothing was shown to work"
           }
         ],
         "pilot": {
@@ -138,9 +126,6 @@
           "of": 3
         }
       }
-    },
-    "binaries": [
-      "kaal-guides"
-    ]
+    }
   }
 }
