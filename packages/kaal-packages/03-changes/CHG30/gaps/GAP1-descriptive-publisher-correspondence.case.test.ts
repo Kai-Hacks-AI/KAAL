@@ -84,3 +84,22 @@ test('TC74 verifies CHG30/GAP1: provider evidence that contradicts is FAIL, evid
   const parts = (await confirmWith(context, descriptive, { ...registryStates, ...provenance(receipt.tarballIntegrity) }, receipt, 'verified')).detail.publisher;
   for (const part of ['provider', 'repository', 'workflow']) assert.ok(parts.some((entry: any) => entry.part === part && 'declared' in entry && 'observed' in entry && entry.verdict), `the result lists ${part}`);
 });
+
+test('TC74 verifies CHG30/GAP1: no trusted-publisher declaration is PASS without authentic provenance bound to the artifact, whatever it names', async context => {
+  const { toolTarball, command, pick } = setup(context);
+  const receipt = output(command('pack', pick('publisher-correspondence').handoff, '--tool-tarball', toolTarball));
+  const declarations: Record<string, Record<string, unknown>> = { 'a provider only': { provider: 'github-actions' }, 'identifiers only': { id: 'github', oidcConfigId: 'oidc:1' }, 'an empty declaration': {}, 'a complete description': descriptive };
+  const bound = { ...registryStates, ...provenance(receipt.tarballIntegrity) };
+  const evidence: [string, Record<string, unknown>, keyof typeof verifiers | undefined, string][] = [
+    ['no provenance stated', registryStates, 'verified', 'UNKNOWN'],
+    ['provenance of another artifact', { ...registryStates, ...provenance('sha512-AAAA') }, 'verified', 'FAIL'],
+    ['no verifier', bound, undefined, 'UNKNOWN'],
+    ['a verifier that rejects', bound, 'refused', 'FAIL'],
+  ];
+  for (const [what, declared] of Object.entries(declarations)) {
+    for (const [why, shown, verifier, expected] of evidence) {
+      assert.equal((await confirmWith(context, declared, shown, receipt, verifier)).outcome, expected, `${what}, ${why}`);
+    }
+  }
+  assert.equal((await confirmWith(context, declarations['identifiers only']!, bound, receipt, 'verified')).outcome, 'PASS', 'authentic bound provenance: the one PASS, for a declaration of identifiers only');
+});
