@@ -100,3 +100,13 @@ test('GAP2: architecture, source or anything below is never a task source: citin
     assert.ok(!v.codes.includes('REQUIREMENT_UNKNOWN'), `${field}: ${v.codes}`);
   }
 });
+
+test('GAP2: a known architecture or source guid cited in the intent field is FAIL TASK_SOURCE too, not an unknown intent', () => {
+  const folder = evalFolder(withKaal({ tasks: { 1: task({ intent: [INTENT_A, ARCH_A] }) } }));
+  intents(folder, INTENT_A);
+  architecture(folder, ARCH_A);
+  const v = verify(folder);
+  assert.equal(v.exit, 1, JSON.stringify(v));
+  assert.ok(v.codes.includes('TASK_SOURCE'), `${v.codes}`);
+  assert.ok(!v.codes.includes('INTENT_UNKNOWN'), `${v.codes}`);
+});
