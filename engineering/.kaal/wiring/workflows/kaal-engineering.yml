@@ -123,7 +123,7 @@ jobs:
         id: report
         run: |
           # engineering/CHG39 item 5: `KAAL <name>` for what KAAL judges, `GitHub` or `GitHub <product>` for what GitHub judges. One line each, verdict first. It judges nothing else.
-          ok=0; off=0; lines=""
+          ok=0; off=0; found='[]'
           for f in .github/workflows/*.yml; do
             [ -f "$f" ] || continue
             name=$(sed -n 's/^name: *//p' "$f" | head -1)
@@ -132,12 +132,15 @@ jobs:
               github*) if echo "$name" | grep -Eq '^GitHub( [A-Za-z ]+)?$'; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
               *) v="UNKNOWN (predates the rule)"; off=$((off+1)) ;;
             esac
-            lines="$lines- $v: $(basename "$f") is named \`$name\`"$'\n'
+            found=$(echo "$found" | jq -c --arg f "$(basename "$f")" --arg n "$name" --arg v "$v" '. + [{file: $f, name: $n, verdict: $v}]')
           done
-          # One value for both readers: the JSON result is built first, the summary is written from it.
-          result=$(jq -nc --argjson ok "$ok" --argjson off "$off" --arg artifact "$(git rev-parse HEAD)" '{row: "open engineering workflows", outcome: "PASS", counts: {follow: $ok, not_following: $off}, failed: [], os: "Linux", artifact: $artifact}')
+          # One value for both readers: the JSON result carries every finding, and the summary is rendered from it.
+          result=$(jq -nc --argjson ok "$ok" --argjson off "$off" --argjson found "$found" --arg artifact "$(git rev-parse HEAD)" '{row: "open engineering workflows", outcome: "PASS", counts: {follow: $ok, not_following: $off}, failed: [], os: "Linux", artifact: $artifact, workflows: $found}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
-          { echo "### open engineering workflows: $(echo "$result" | jq -r '.counts.follow') follow the naming rule, $(echo "$result" | jq -r '.counts.not_following') do not (information only)"; printf '%s' "$lines"; } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### open engineering workflows: $(echo "$result" | jq -r '.counts.follow') follow the naming rule, $(echo "$result" | jq -r '.counts.not_following') do not (information only)"
+            echo "$result" | jq -r '.workflows[] | "- " + .verdict + ": " + .file + " is named `" + .name + "`"'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   proto-engineering:
     name: proto engineering
@@ -239,11 +242,11 @@ jobs:
         id: active
         run: |
           # One value for both readers: the JSON result is built first, the summary is written from it.
-          result=$(echo "$DECISION" | jq -c '{row: "active engineering change", outcome: "PASS", counts: {relevant: ([.changes[] | select(.relevant)] | length)}, failed: [], os: "Linux", artifact: .verified, changes: [.changes[] | select(.relevant) | .id]}')
+          result=$(echo "$DECISION" | jq -c '{row: "active engineering change", outcome: "PASS", counts: {relevant: ([.changes[] | select(.relevant)] | length)}, failed: [], os: "Linux", artifact: .verified, changes: [.changes[] | select(.relevant) | {id: .id, folder: .folder}]}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
             echo "### active engineering change: PASS (information only), $(echo "$result" | jq -r '.counts.relevant') relevant Change context(s)"
-            echo "$DECISION" | jq -r '.changes[] | select(.relevant) | "- " + .id + " (" + .folder + ")"'
+            echo "$result" | jq -r '.changes[] | "- " + .id + " (" + .folder + ")"'
           } >> "$GITHUB_STEP_SUMMARY"
 
   verify-engineering-change:
