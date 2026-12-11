@@ -38,3 +38,7 @@ PLAN only. The public command surface this Change makes conform is Pick, Pack, S
 ## Amendment 1 - TC61 hands Pack the tool tarball
 
 Pack has required `--tool-tarball` since the CHG25 layout (a Pick handoff that carries a layout is packed with the tool tarball of the run, `pack <pick.json> --tool-tarball <file>`). TC61 as written calls `pack <handoff>` without it, so the command answers ERROR before the result shape the Case observes can be seen: the Case, not the target, is wrong. The Case now passes the tool tarball that `setup` already makes for the run. What TC61 verifies does not change: stdout holds one conforming result, the previous Pack report is in `detail.report`, and the exit code is the one the library gives. No requirement, target or other Case changes.
+
+The same amendment moves the three Change Cases to the source tier setup. TC54 (CHG23) lets only the end to end Cases run the real setup, and the real setup is `fixtures/pick-pack.ts`. TC60 to TC62 import `setup` from there, so the DO would turn TC54 RED. They import it from `fixtures/source.ts` instead, which has the same shape (`work`, `command`, `toolTarball`, `pick`). What the Cases observe does not change.
+
+Two paths the DO touches are named here so no one finds them in the diff: the Change folder moves from `02-changes/CHG26` to `03-changes/CHG26` (TC53, CHG23: the Change folders are under `03-changes`), and the other Cases that read Pick or Pack output (listed in the DO) read `detail.report`, as the PLAN section on consumers says.
