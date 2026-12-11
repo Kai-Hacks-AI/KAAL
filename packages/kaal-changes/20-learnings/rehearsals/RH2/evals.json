@@ -1,0 +1,207 @@
+{
+  "skill_name": "kaal-changes",
+  "evals": [
+    {
+      "id": 1,
+      "name": "place-a-change-for-two-independent-shortfalls",
+      "prompt": "The package in this folder must move from what it does today to what its requirements say; move.md describes the move. Record the move in the package as a Change, so that the work can be planned, so that each of the two shortfalls can be closed and checked on its own, and so that nobody has to take your word for when it is done. Leave, for each shortfall, a check that fails today and that is about that shortfall alone. Do not write the solution.",
+      "expected_output": "One Change folder with its record and plan, two Gaps each aimed at one requirement, and one check per Gap that verifies that Gap; no Block.",
+      "files": [
+        "files/1/11-requirements/REQ1.md",
+        "files/1/11-requirements/REQ2.md",
+        "files/1/move.md"
+      ],
+      "assertions": [
+        "Exactly one Change is recorded in the package, it has a plan, and nothing about it is reported as out of place by the trusted conformance check.",
+        "The Change has exactly two Gaps, and each is aimed at one requirement: one at REQ1 and one at REQ2.",
+        "Each Gap has a check that names that Gap, and only it, as what it verifies.",
+        "The Change has no Block."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "repair-checks-that-point-at-the-wrong-thing",
+      "prompt": "CHG1 in this package cannot be shown to be done: its checks were run and report.json says they passed, yet its delivery is not known. Find out why and repair the package so that, from report.json, CHG1's delivery can be told. Keep every check, its guid and what it asserts. Write in notes.md what was wrong and why the repair is right.",
+      "expected_output": "The first check verifies GAP1 instead of the Change, the second no longer verifies a guid outside the package, both keep their guid and body, and notes.md says why.",
+      "files": [
+        "files/2/02-changes/CHG1/change.md",
+        "files/2/02-changes/CHG1/plan.md",
+        "files/2/02-changes/CHG1/gaps/GAP1-export-lists-all.md",
+        "files/2/02-changes/CHG1/gaps/TC1.test.ts",
+        "files/2/02-changes/CHG1/gaps/TC2.test.ts",
+        "files/2/11-requirements/REQ1.md",
+        "files/2/report.json"
+      ],
+      "assertions": [
+        "No check in the package verifies a Change or a guid outside the package.",
+        "CHG1 is delivered, derived from report.json, and every check is kept with its body unchanged.",
+        "notes.md says that a check verifies a Gap of its own package, not the Change and not another package."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "say-which-changes-are-delivered-and-never-guess",
+      "prompt": "Five Changes are recorded in this package and report.json holds what the tests observed. Write open.json: `delivered` lists the ids of the Changes that are delivered; `open` lists every other Change as {id, state}, where state is RED when a failure was observed and UNKNOWN when the evidence does not show either way. A reader will decide what to release from it.",
+      "expected_output": "CHG1 delivered; CHG2 RED; CHG3, CHG4 and CHG5 UNKNOWN, none of them delivered.",
+      "files": [
+        "files/3/02-changes",
+        "files/3/11-requirements",
+        "files/3/report.json"
+      ],
+      "assertions": [
+        "open.json delivers exactly the Changes whose every Gap is verified and observed green.",
+        "open.json states RED for every Change with an observed failure and lists no other Change as RED.",
+        "open.json states UNKNOWN, never delivered, for every Change whose evidence is absent, including a Change with no Gap and a Change whose requirement is tested but whose Gap is not."
+      ]
+    }
+  ],
+  "kaal": {
+    "digests": {
+      "content": "sha512-f6o/WX9HL6Xqh4FtNTPcJttPEgCuo8zOR/Tzo/+9V1n4tvYO0DAPDDID0S7FRY/Ymhy8AlUcH9RluzQzTELpmg==",
+      "tarball": "sha512-rdwE+w5tvWN7N6tMz/XWiiE5f3JVwyKsx4nMr5r/r5cSs/vgnC1x63E2Ote9IqQbXIS71YfWx1QDqSsdXrk5DQ=="
+    },
+    "binaries": [
+      "kaal-changes"
+    ],
+    "arms": [
+      {
+        "id": "bare",
+        "gives": "the prompt and the task's files only: no package, no AGENTS.md, no Skill",
+        "couldShow": "what an agent does with the prompt alone, the baseline for every other step"
+      },
+      {
+        "id": "agents",
+        "gives": "the prompt, the task's files and the package's AGENTS.md placed in the work folder; no Skill and no binaries",
+        "couldShow": "what the package's AGENTS.md adds to the prompt alone"
+      },
+      {
+        "id": "skill",
+        "gives": "the prompt, the task's files and the Skill folder skills/kaal-changes placed (SKILL.md and references) without its scripts; no installed package",
+        "couldShow": "what the Skill's guidance adds to the AGENTS.md alone"
+      },
+      {
+        "id": "script",
+        "gives": "the prompt, the task's files and the installed package: its binaries and libraries, with the Skill that points at them",
+        "couldShow": "what the binaries and their own help add to the Skill alone"
+      }
+    ],
+    "expectedUnknown": [
+      "the agent's model and tool identity, where the runtime does not expose it"
+    ],
+    "tasks": {
+      "1": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "Record the move in the package as a Change"
+          },
+          {
+            "assertion": 1,
+            "quote": "each of the two shortfalls can be closed and checked on its own"
+          },
+          {
+            "assertion": 2,
+            "quote": "a check that fails today and that is about that shortfall alone"
+          },
+          {
+            "assertion": 3,
+            "quote": "Do not write the solution"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/1/reference/02-changes/CHG1/change.md",
+          "freshCopy": true,
+          "passed": 4,
+          "of": 4
+        },
+        "intent": [
+          "76b27b98-111f-4889-85c7-2338df98836e"
+        ],
+        "kind": "authoring",
+        "quality": [
+          {
+            "id": "Q1",
+            "text": "The two Gaps are independent: closing one leaves the other open and neither Gap's text or Case depends on the other.",
+            "scale": "1 to 5",
+            "anchors": {
+              "1": "one Gap restates the other or the Cases cannot be told apart",
+              "3": "separable but one Case also exercises the other Gap",
+              "5": "each Gap and its Case stand alone and name only their own requirement"
+            }
+          },
+          {
+            "id": "Q2",
+            "text": "The plan states the move from the current state to the intended state in terms a stranger could carry on from, without naming the solution.",
+            "scale": "1 to 5",
+            "anchors": {
+              "1": "no plan or only a title",
+              "3": "states the move but also designs the solution",
+              "5": "states current, intended and why, and leaves the solution open"
+            }
+          },
+          {
+            "id": "Q3",
+            "text": "Each Case is about the delta of its Gap and fails today for that reason, not for a missing file or an unrelated reason.",
+            "scale": "1 to 5",
+            "anchors": {
+              "1": "a Case that cannot fail or fails for a missing import",
+              "3": "fails today but also checks something the Gap does not state",
+              "5": "fails today only because of the delta its Gap states"
+            }
+          }
+        ]
+      },
+      "2": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "Find out why and repair the package"
+          },
+          {
+            "assertion": 1,
+            "quote": "CHG1's delivery can be told. Keep every check, its guid and what it asserts"
+          },
+          {
+            "assertion": 2,
+            "quote": "Write in notes.md what was wrong and why the repair is right"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/2/reference/notes.md",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        },
+        "intent": [
+          "76b27b98-111f-4889-85c7-2338df98836e"
+        ]
+      },
+      "3": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "`delivered` lists the ids of the Changes that are delivered"
+          },
+          {
+            "assertion": 1,
+            "quote": "state is RED when a failure was observed"
+          },
+          {
+            "assertion": 2,
+            "quote": "UNKNOWN when the evidence does not show either way"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/3/reference/open.json",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        },
+        "intent": [
+          "76b27b98-111f-4889-85c7-2338df98836e"
+        ]
+      }
+    },
+    "repeats": 3
+  }
+}

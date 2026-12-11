@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
 
 test('GAP1: the three operating systems run the package install, build and test, in the package', () => {
   for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) assert.match(y, new RegExp(os), os + ' is in the matrix');

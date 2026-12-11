@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const line = join(repo, 'engineering/.kaal/wiring/workflows/route-line.sh');
+const line = join(repo, 'engineering/13-source/github/scripts/route-line.sh');
 const checkout = (conf: string) => {
   const root = mkdtempSync(join(tmpdir(), 'chg45-'));
   const pkg = join(repo, 'packages/kaal-releases');

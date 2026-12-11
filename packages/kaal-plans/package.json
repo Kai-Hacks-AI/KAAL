@@ -9,13 +9,18 @@
     "kaal-plans": "dist/kaal-plans.js"
   },
   "files": [
+    "AGENTS.md",
     "dist/",
-    "13-source/skill/"
+    "skills/kaal-plans/"
   ],
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-plans",
+      "source": "13-source/skill"
+    }
   },
   "engines": {
     "node": ">=24"

@@ -44,7 +44,9 @@ function readJson(path: string, what: string, outcome?: string): Manifest {
 
 // The Pack receipt is the only description of the artifact. Ship and Confirm never repack.
 function readReceipt(path: string): Manifest {
-  const receipt = readJson(resolve(path), 'Pack receipt');
+  let receipt = readJson(resolve(path), 'Pack receipt');
+  // Pack prints its receipt as the report of the common result; a caller that kept that output hands it over as it is.
+  if (receipt.schema === 'kaal-shares/result@1' && receipt.detail?.report && typeof receipt.detail.report === 'object') receipt = receipt.detail.report;
   for (const field of ['name', 'version', 'tarball', 'tarballIntegrity']) {
     if (typeof receipt[field] !== 'string' || !receipt[field]) throw new Error(`The Pack receipt has no ${field}`);
   }
