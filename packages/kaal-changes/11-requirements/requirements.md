@@ -25,6 +25,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ16](REQ16.md) `list` prints the listing as one result: an observation, never a judgement.
 - [REQ17](REQ17.md) the release readiness record points to evidence and is never a second status.
 - [REQ18](REQ18.md) each index names everything its folder holds.
+- [REQ25](REQ25.md) `verify standard sync` passes only when every path a SYNC changes ends up exactly as on main.
 - [NFR1](NFR1.md) declare the container only.
 
 The conformance Test Cases K1 to K6 sit beside the requirements here, with the target Test Cases of the requirements; K7 sits beside the intent in [10-intent](../10-intent/).
