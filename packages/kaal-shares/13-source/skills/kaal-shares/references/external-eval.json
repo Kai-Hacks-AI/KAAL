@@ -35,7 +35,7 @@
     "checks": [
       {
         "id": "result-line",
-        "observation": "Every command of the package prints exactly one kaal-shares/result@1 line that passes kaal-shares check with the command's exit code.",
+        "observation": "Every command of the package prints exactly one kaal-shares/result@1 line that passes kaal-shares verify result with the command's exit code.",
         "outcomes": ["PASS", "FAIL", "UNKNOWN"]
       },
       {
