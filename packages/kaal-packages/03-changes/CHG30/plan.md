@@ -44,9 +44,16 @@ HOSTS `observeProvenance` ships no verifier and no cryptography; `authentic` is 
 - **The verifier is an explicit, versioned dependency of the composition**, not something the workflow environment happens to provide. That is Engineering's to meet: BLK2.
 - **Cases.** TC74 injects a stand-in verifier to test the property (the verdict is built from what the injected verifier returns), not Sigstore. It covers PASS with a verifier that verifies, UNKNOWN with none, FAIL with one that rejects, and the existing provider, binding and listing cases. The permanent Case covers the same.
 
+## Amendment 4 - authenticity and artifact binding are mandatory for every trusted-publisher declaration (CPO finding on #4819)
+
+Whatever a declared `trustedPublisher` names (a provider only, identifiers only, parts of a description, or nothing at all), PASS needs provenance that HOSTS observes, that is bound to the published artifact and that a verifier supplied by the caller has established. Unavailable evidence (no provenance stated, none observable, no verifier, a verifier that cannot run) is UNKNOWN, a rejection is FAIL, and provenance bound to another artifact is FAIL. A declaration that is not a description (a string, an array) is UNKNOWN. An authorization that declares no `trustedPublisher` is unchanged, and so is the manual first publication of CHG28 (it declares the user, not a trusted publisher): those semantics are kept separate.
+
+- **Consequence for CHG28's TC68.** Its scenario that declares `{id, oidcConfigId}` and expects PASS from identifiers alone now ends UNKNOWN, because nothing establishes the publisher authentically; its FAIL scenarios and the UNKNOWN for a declared identity that is not shown are unchanged. The PASS that TC68 asserted for a trusted publisher moves to TC74 and the permanent Case, which serve authentic provenance. TC68 changes that one expectation and nothing else.
+- **Regression Case.** TC74 (and the permanent Case) run every declaration shape (provider only, identifiers only, empty, complete) against every evidence shape (no provenance, provenance of another artifact, no verifier, a rejecting verifier) and assert that none of them is PASS: unavailable is UNKNOWN, rejection and another artifact are FAIL. A complete declaration with authentic bound provenance is the one PASS.
+
 ## Does not break current plans
 
-Only the `trustedPublisher` comparison in Confirm changes. CHG26, CHG27 and CHG29 are untouched. The Ship and Pack receipts, the lifecycle rules of CHG28 and the `npmUser` and `approver` comparisons keep their behaviour and Cases. No WIRE, permission, ruleset or publication is part of this Change.
+Only the `trustedPublisher` comparison in Confirm changes (Amendment 4 names the one CHG28 expectation that follows). CHG26, CHG27 and CHG29 are untouched. The Ship and Pack receipts, the lifecycle rules of CHG28 and the `npmUser` and `approver` comparisons keep their behaviour and Cases. No WIRE, permission, ruleset or publication is part of this Change.
 
 ## Needs
 

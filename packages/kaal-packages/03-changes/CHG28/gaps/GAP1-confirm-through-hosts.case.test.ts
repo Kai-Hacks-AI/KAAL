@@ -93,7 +93,8 @@ test('TC68 verifies CHG28/GAP1: the identities the registry shows must agree wit
   const serve = (shown: Record<string, unknown>) => registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, ...shown, ...(typeof shown.npmUser === 'string' && { npmUser: { name: shown.npmUser } }) }] });
   serve(declared);
   const passed = resultOf(confirm('--authorization', authorization));
-  assert.equal(passed.outcome, 'PASS', 'every declared identity is shown and equal');
+  // A declared trusted publisher needs authentic provenance bound to the artifact for PASS (CHG30, REQ29): identifiers that are shown and equal are not enough.
+  assert.equal(passed.outcome, 'UNKNOWN', 'every declared identity is shown and equal, but no authentic provenance establishes the publisher');
   assert.equal(passed.detail.receiptKind, 'ship');
   for (const [what, shown, outcome] of [
     ['another trusted publisher', { ...declared, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:2' } }, 'FAIL'],

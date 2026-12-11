@@ -343,16 +343,15 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
       for (const identity of IDENTITIES) {
         const declared = authorization?.[identity];
         const shown = version[identity];
-        if (identity === 'trustedPublisher' && typeof declared === 'object' && declared !== null) {
-          // The declaration is descriptive; the registry states identifiers (CHG30, REQ29): each part is compared by correspondence.
-          const wanted = declared as Record<string, unknown>;
-          let provenance: { outcome: string; attestations: ObservedAttestation[] | null; reason: string } | undefined;
-          if (['repository', 'workflow', 'ref', 'provider'].some(key => wanted[key] !== undefined)) {
-            const observed = await observeProvenance({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, ...(extra.verifier !== undefined && { verifier: extra.verifier }) });
-            const detail = observed.detail as { provenance?: { attestations?: ObservedAttestation[] } | null } | undefined;
-            provenance = { outcome: observed.outcome, attestations: detail?.provenance?.attestations ?? null, reason: observed.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'the version states no provenance' };
-          }
-          publisher = correspond(wanted, { npmUser: typeof version.npmUser === 'string' ? version.npmUser : null, trustedPublisher: version.trustedPublisher ?? null, ...(provenance && { provenance }) });
+        if (identity === 'trustedPublisher' && declared !== undefined) {
+          // The declaration is descriptive; the registry states identifiers (CHG30, REQ29): each part is compared by correspondence, and
+          // PASS needs authentic provenance bound to the artifact whatever the declaration names, so it is always observed.
+          const wanted = typeof declared === 'object' && declared !== null && !Array.isArray(declared) ? declared as Record<string, unknown> : {};
+          const observed = await observeProvenance({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, ...(extra.verifier !== undefined && { verifier: extra.verifier }) });
+          const detail = observed.detail as { provenance?: { attestations?: ObservedAttestation[] } | null } | undefined;
+          const provenance = { outcome: observed.outcome, attestations: detail?.provenance?.attestations ?? null, reason: observed.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'the version states no provenance' };
+          publisher = correspond(wanted, { npmUser: typeof version.npmUser === 'string' ? version.npmUser : null, trustedPublisher: version.trustedPublisher ?? null, provenance });
+          if (wanted !== declared) publisher.unshift({ part: 'declaration', declared, observed: null, verdict: 'UNKNOWN', reason: 'the trusted publisher is not declared as a description, so it cannot be compared' });
           for (const part of publisher) {
             const line = `trustedPublisher.${part.part}: declared ${JSON.stringify(part.declared)}, observed ${JSON.stringify(part.observed)}: ${part.reason}`;
             if (part.verdict === 'FAIL') found.push(line);

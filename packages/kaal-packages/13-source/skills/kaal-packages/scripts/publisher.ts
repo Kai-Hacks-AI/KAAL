@@ -57,24 +57,19 @@ export function correspond(declared: Record<string, unknown>, evidence: Evidence
   const bound = stated.find(attestation => attestation.bound === true);
   const chosen = bound ?? stated[0];
   const builder = text(chosen?.publisher?.builder);
-  const needsProvenance = ['repository', 'workflow', 'ref'].some(key => declared[key] !== undefined);
+  // Whatever the declaration says, PASS needs provenance that is bound to the published artifact and authentic (REQ29): a declaration
+  // that names only a provider, only identifiers, or nothing is not an exemption. Unavailable evidence is UNKNOWN, a rejection is FAIL.
+  const none = provenance === undefined || provenance.attestations === null || chosen === undefined;
   if (typeof declared.provider === 'string') parts.push(providerPart(declared.provider, evidence, builder));
-  if (needsProvenance || (typeof declared.provider === 'string' && chosen !== undefined)) {
-    const none = provenance === undefined || provenance.attestations === null || chosen === undefined;
-    if (needsProvenance) {
-      if (none) parts.push({ part: 'provenance', declared: 'bound to the published artifact', observed: null, verdict: 'UNKNOWN', reason: provenance?.reason ?? 'the version states no provenance that names its publisher' });
-      else parts.push(chosen.bound === true
-        ? { part: 'provenance', declared: 'bound to the published artifact', observed: 'bound', verdict: 'AGREE', reason: 'a subject digest equals the digest of the artifact' }
-        : chosen.bound === false
-          ? { part: 'provenance', declared: 'bound to the published artifact', observed: 'another artifact', verdict: 'FAIL', reason: 'the provenance names another digest than the published artifact' }
-          : { part: 'provenance', declared: 'bound to the published artifact', observed: null, verdict: 'UNKNOWN', reason: 'the provenance names no digest to compare' });
-    }
-    if (!none) {
-      const authentic = attestations.every(attestation => attestation.authentic === true);
-      const rejected = provenance?.outcome === 'FAIL' || attestations.some(attestation => attestation.authentic === false);
-      parts.push({ part: 'authenticity', declared: 'established by a verifier the caller supplies', observed: authentic ? 'established' : rejected ? 'rejected' : null, verdict: authentic ? 'AGREE' : rejected ? 'FAIL' : 'UNKNOWN', reason: authentic ? 'the verifier verified every attestation' : rejected ? 'the verifier rejected the attestation' : 'no verifier established it (none was given, or it could not run)' });
-    }
-  }
+  if (none) parts.push({ part: 'provenance', declared: 'bound to the published artifact', observed: null, verdict: 'UNKNOWN', reason: provenance?.reason ?? 'the version states no provenance that names its publisher' });
+  else parts.push(chosen.bound === true
+    ? { part: 'provenance', declared: 'bound to the published artifact', observed: 'bound', verdict: 'AGREE', reason: 'a subject digest equals the digest of the artifact' }
+    : chosen.bound === false
+      ? { part: 'provenance', declared: 'bound to the published artifact', observed: 'another artifact', verdict: 'FAIL', reason: 'the provenance names another digest than the published artifact' }
+      : { part: 'provenance', declared: 'bound to the published artifact', observed: null, verdict: 'UNKNOWN', reason: 'the provenance names no digest to compare' });
+  const authentic = !none && attestations.length > 0 && attestations.every(attestation => attestation.authentic === true);
+  const rejected = provenance?.outcome === 'FAIL' || attestations.some(attestation => attestation.authentic === false);
+  parts.push({ part: 'authenticity', declared: 'established by a verifier the caller supplies', observed: authentic ? 'established' : rejected ? 'rejected' : null, verdict: authentic ? 'AGREE' : rejected ? 'FAIL' : 'UNKNOWN', reason: authentic ? 'the verifier verified every attestation' : rejected ? 'the verifier rejected the attestation' : 'no verifier established it (none was given, or it could not run), or no provenance is stated' });
   const publisher = chosen?.publisher;
   const table = typeof declared.provider === 'string' ? PROVIDERS[declared.provider] : undefined;
   const compare = (key: 'repository' | 'workflow' | 'ref', observed: string | null, agrees: (observed: string) => boolean) => {
