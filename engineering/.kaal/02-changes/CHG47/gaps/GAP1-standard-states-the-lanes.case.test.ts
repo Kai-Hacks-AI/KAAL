@@ -29,6 +29,11 @@ test('GAP1: flags are repository variables, off lanes are skipped, no WIRE to fl
   assert.match(item11, /no WIRE/);
 });
 
+test('GAP1: a disabled latest lane makes the summary UNKNOWN, never PASS', () => {
+  assert.match(item11, /UNKNOWN[^.]*latest[^.]*disabled|latest[^.]*disabled[^.]*UNKNOWN/, 'a disabled latest is UNKNOWN');
+  assert.match(item11, /never PASS/, 'never PASS');
+});
+
 test("GAP1: Engineering's own rows are outside the lanes, and adoption is one WIRE per Change", () => {
   assert.match(item11, /Engineering[^.]*outside the lanes/);
   assert.match(item11, /one WIRE per Change/);
