@@ -12,3 +12,6 @@
 | [REQ11](req11.md) | The amended BOOTS Skill is rehearsed |
 | [REQ12](req12.md) | The BOOTS command is a script of its Skill |
 | [REQ13](req13.md) | The Skill installs BOOTS so that it persists |
+| [REQ18](req18.md) | A capability is installed into .kaal |
+| [REQ19](req19.md) | The registry lists the capabilities installed in .kaal |
+| [REQ20](req20.md) | KAAL dependencies resolve to npmjs |
