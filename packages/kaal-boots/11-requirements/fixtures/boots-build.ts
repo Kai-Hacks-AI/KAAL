@@ -30,13 +30,13 @@ export function install(consumer: string, work: string, archives: string[]): voi
 export function buildBoots(context: { after: (fn: () => void) => void }): { work: string; tarball: string } {
   const work = mkdtempSync(join(tmpdir(), 'kaal-boots-case-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
-  const packagesSource = join(work, 'packages-source');
-  cpSync(packagesRoot, packagesSource, { recursive: true, filter: (path: string) => basename(path) !== 'node_modules' });
-  run(npm, ['ci', '--ignore-scripts', '--workspaces=false', '--no-audit', '--no-fund'], packagesSource);
-  const toolTarball = pack(packagesSource, work);
+  // PACKAGES is built by its own Pick (CHG25): Pick it from source, pack its dist as the tool tarball, install that.
+  const src = join(packagesRoot, '13-source', 'skills', 'kaal-packages', 'scripts', 'kaal-packages.ts');
+  const own = JSON.parse(run(process.execPath, [src, 'pick', packagesRoot.replace(/\/$/, '')], work));
+  context.after(() => rmSync(dirname(own.handoff), { recursive: true, force: true }));
+  const toolTarball = pack(own.dist, work);
   const tool = join(work, 'tool');
   install(tool, join(work, 'tool-work'), [toolTarball]);
-  // The public command entry of PACKAGES is the `bin` of its installed manifest, not a path inside it.
   const toolRoot = join(tool, 'node_modules', '@kaihacksai', 'kaal-packages');
   const cli = join(toolRoot, JSON.parse(readFileSync(join(toolRoot, 'package.json'), 'utf8')).bin['kaal-packages']);
   const picked = JSON.parse(run(process.execPath, [cli, 'pick', packageRoot], work));
