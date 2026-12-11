@@ -19,6 +19,8 @@ When a CI row fails, the check points to the Skill that teaches how to run and r
 
 A skill is done only when its check passes. Build it first (the Pick step), then check the skill that is actually prepared, the assembled one in `dist`, never the source folder. The rules the check applies are in [skill validity](references/skill-validity.md); the same check runs in CI.
 
+The check's answer is one of the results of the common contract of `kaal-shares`:
+
 - PASS: done.
 - FAIL: not done. Fix each reported finding with the smallest change that preserves the skill's purpose, build again, and check again.
 - UNKNOWN (no evidence, for example the check could not run) and ERROR (the check could not be made, for example the validator is missing or the location does not exist): not done. Never treat either as a pass.
