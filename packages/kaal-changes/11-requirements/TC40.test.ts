@@ -13,9 +13,23 @@ import { test } from 'node:test';
 const rh = join(import.meta.dirname, '..', '20-learnings', 'rehearsals', 'RH2');
 const def = () => JSON.parse(readFileSync(join(rh, 'evals.json'), 'utf8'));
 
-test('TC40: RH2 holds evals.json, a marker with id and guid, pilot and runs', () => {
+// The marker's `id` and `guid` are read from its frontmatter only: the lines between the first `---` and the next `---`.
+const markerOk = (text: string) => {
+  const front = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text)?.[1] ?? '';
+  return /^id: RH2$/m.test(front) && /^guid: [0-9a-f-]{36}$/m.test(front);
+};
+
+test('TC40: the marker check accepts a valid first-line frontmatter and rejects an id or guid found only outside it', () => {
+  const guid = '0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f';
+  assert.ok(markerOk(`---\nid: RH2\nguid: ${guid}\n---\nbody\n`));
+  assert.ok(!markerOk(`---\nname: x\n---\nid: RH2\nguid: ${guid}\n`), 'id and guid in the body');
+  assert.ok(!markerOk(`---\nid: RH2\n---\nguid: ${guid}\n`), 'guid in the body');
+  assert.ok(!markerOk(`no frontmatter\nid: RH2\nguid: ${guid}\n`));
+});
+
+test('TC40: RH2 holds evals.json, a marker with id and guid in its frontmatter, pilot and runs', () => {
   for (const f of ['evals.json', 'RH2.md', 'pilot', 'runs']) assert.ok(existsSync(join(rh, f)), f + ' is missing');
-  assert.match(readFileSync(join(rh, 'RH2.md'), 'utf8'), /^---\n(?=[\s\S]*\nid: RH2\n)(?=[\s\S]*\nguid: [0-9a-f-]{36}\n)[\s\S]*?---/);
+  assert.ok(markerOk(readFileSync(join(rh, 'RH2.md'), 'utf8')), 'RH2.md has no id and guid in its frontmatter');
 });
 
 test('TC40: the arms are exactly bare, agents, skill, script, each saying what it gives and could show', () => {
