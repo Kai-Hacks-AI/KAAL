@@ -26,6 +26,8 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ17](REQ17.md) the release readiness record points to evidence and is never a second status.
 - [REQ18](REQ18.md) each index names everything its folder holds.
 - [REQ19](REQ19.md) a Test Case verifies elements of its own package only, and a Change is never a verification target.
+- [REQ20](REQ20.md) the command lists the kinds CHANGES owns with `list [<kind>]`.
+- [REQ21](REQ21.md) an element states its kind in frontmatter, and a type only where a kind has variants.
 - [REQ22](REQ22.md) a Change is of a type (normal, standard, emergency); a standard Change follows a template.
 - [REQ23](REQ23.md) `verify standard wire` passes only when every change is a copy of main into, or a removal from, a governed space.
 - [REQ24](REQ24.md) a folder lists the types of change allowed in it in `changes.conf`; the nearest file decides.
