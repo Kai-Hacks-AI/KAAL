@@ -62,7 +62,8 @@ export function evalFolder(files: Files = {}, withRun = false): string {
     if (!run || merged[name] === null) continue;
     const own = merged[`${run[1]}/evals.json`];
     if (own !== undefined && own !== JSON.stringify(definition())) continue;
-    const record = JSON.parse(merged[name] as string);
+    let record: any;
+    try { record = JSON.parse(merged[name] as string); } catch { continue; }
     if (record?.definition?.digest !== sri(JSON.stringify(definition()))) continue;
     merged[`${run[1]}/evals.json`] = merged['evals.json'];
     record.definition.digest = sri(merged['evals.json'] as string);

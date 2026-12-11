@@ -13,18 +13,18 @@ To evaluate guidance quality, follow the [skill evaluation guide](references/eva
 
 For the manual first publication of a new package, follow the [first-publication runbook](references/first-publication.md).
 
-When a CI row fails, the check points to the Skill that teaches how to run and repair it. To write that teaching, or to repair a failing `verify skill` row, follow [when a CI row fails](references/failing-ci.md).
+When a CI row fails, the check points to the Skill that teaches how to run and repair it. To write that teaching, or to repair a failing skill check, follow [when a CI row fails](references/failing-ci.md).
 
 ## Done
 
-A skill is done only when verification passes. Build it first (the Pick step), then verify the skill that is actually prepared, the assembled one in `dist`, never the source folder:
-
-`npm exec --offline -- kaal-guides verify skill <location>`
-
-Run it from the installed consumer with the upstream `agentskills` executable on PATH. The command ends with a `kaal-shares/result@1` line and exits by the SHARES contract (`kaal-shares help` describes it).
+A skill is done only when its check passes. Build it first (the Pick step), then check the skill that is actually prepared, the assembled one in `dist`, never the source folder. The rules the check applies are in [skill validity](references/skill-validity.md); the same check runs in CI.
 
 - PASS: done.
-- FAIL: not done. Fix each reported finding with the smallest change that preserves the skill's purpose, build again, and verify again.
-- ERROR (exit 3), for example the validator is missing or the location does not exist: not done. `kaal-guides` itself reports these as ERROR. UNKNOWN (exit 2) is what a consumer such as CI reports when it has no evidence: also not done. Never treat either as a pass.
+- FAIL: not done. Fix each reported finding with the smallest change that preserves the skill's purpose, build again, and check again.
+- UNKNOWN (no evidence, for example the check could not run) and ERROR (the check could not be made, for example the validator is missing or the location does not exist): not done. Never treat either as a pass.
 
-Also report any separate warning about a declared license that differs from the KAAL default. Planned, not available yet: `kaal-packages verify dist` is meant to run the same check in CI once PACKAGES delivers it. Today the check runs where you run `kaal-guides verify skill`. The rules it applies are in [skill validity](references/skill-validity.md).
+Also report any separate warning about a declared license that differs from the KAAL default.
+
+## The scripts
+
+The package's scripts, and how to use them, are in [scripts/](scripts/).
