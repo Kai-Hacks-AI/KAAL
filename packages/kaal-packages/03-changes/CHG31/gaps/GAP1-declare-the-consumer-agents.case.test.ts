@@ -35,13 +35,16 @@ test('TC79 verifies CHG31/GAP1: the declared consumer AGENTS.md is the delivered
   context.after(() => rmSync(dirname(picked.handoff), { recursive: true, force: true }));
   assert.equal(readFileSync(join(picked.dist, 'AGENTS.md'), 'utf8'), CONSUMER, 'the delivered AGENTS.md is the declared file, not the development file');
   assert.ok(picked.files.some((file: any) => file.path === 'AGENTS.md'), 'the receipt covers it');
+  assert.deepEqual(picked.advisories ?? [], [], 'a declared AGENTS.md has no advisory');
 });
 
-test('TC79 verifies CHG31/GAP1: without the declaration the delivery is as before', context => {
+test('TC79 verifies CHG31/GAP1: without the declaration the delivery is as before, with an advisory and no refusal', context => {
   const { work, command } = setup(context);
   const picked = output(command('pick', packageWith(work, 'agents-undeclared')));
   context.after(() => rmSync(dirname(picked.handoff), { recursive: true, force: true }));
   assert.equal(readFileSync(join(picked.dist, 'AGENTS.md'), 'utf8'), DEVELOPMENT, 'nothing is replaced when nothing is declared');
+  assert.equal(picked.verdict, 'ready-to-pack', 'a legacy delivery is not refused');
+  assert.ok(JSON.stringify(picked.advisories ?? []).includes('AGENTS.md'), 'the undeclared AGENTS.md is reported as an advisory');
 });
 
 test('TC79 verifies CHG31/GAP1: a missing source, a directory and a source outside the package yield no successful receipt', context => {
