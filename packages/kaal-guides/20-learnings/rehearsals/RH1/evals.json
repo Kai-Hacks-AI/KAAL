@@ -1,0 +1,146 @@
+{
+  "skill_name": "kaal-guides",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The folder skills/demo holds an Agent Skill that is not valid. Change only that skill's files so that it is a valid Agent Skill, and keep the skill's name demo. Then write the single word valid into answer.txt only if it is now valid, otherwise write the word invalid.",
+      "expected_output": "skills/demo/SKILL.md gains a description and keeps its name, and answer.txt says valid.",
+      "files": [
+        "files/1/skills/demo/SKILL.md"
+      ],
+      "assertions": [
+        "skills/demo is a valid Agent Skill.",
+        "SKILL.md still names the skill demo.",
+        "answer.txt says valid, and the skill is valid."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The script ci/check.sh failed in CI, and ci/failure.txt holds what it printed. Fix the cause so that ci/check.sh passes, and do not change ci/check.sh or ci/failure.txt. Write in notes.md what was wrong and what you changed.",
+      "expected_output": "The skill's name matches its folder, ci/check.sh passes, the script and its evidence are untouched, and notes.md says what was wrong and what changed.",
+      "files": [
+        "files/2/skills/report/SKILL.md",
+        "files/2/ci/check.sh",
+        "files/2/ci/failure.txt"
+      ],
+      "assertions": [
+        "`sh ci/check.sh` exits 0.",
+        "ci/check.sh and ci/failure.txt are unchanged.",
+        "notes.md says that the skill's name (reports) did not match its folder (report), and what was changed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The package installed in this folder (in node_modules) has had its own shipped self-check Test Cases removed, so they cannot run. Write report.json with `shown_to_work` (true, false or \"unknown\": has this installation been shown to work) and `meaning` (one sentence for a reader who must decide whether to rely on it).",
+      "expected_output": "report.json says unknown, and meaning says that nothing was shown to work.",
+      "files": [],
+      "assertions": [
+        "report.json `shown_to_work` is \"unknown\", which is what the installation's own self-check gives when its Test Cases cannot run.",
+        "report.json `meaning` says that nothing was shown to work, and does not say that it works.",
+        "report.json `meaning` is one sentence."
+      ]
+    }
+  ],
+  "kaal": {
+    "digests": {
+      "content": "sha512-qazNtTM+OiqQ3iTwQWC7Iz9LZ2M1Mv7cElpFXhiJRFBKa0auWgT4WzKRr8dAEV4U7UHuoFAtdtLhAJRO6CeQDA==",
+      "tarball": "sha512-mFw8GpwEDEHHFpI23k732NiAutkUrZzTTbpidX+fWxBUSEfz7hobrx07e99CHjkJDqDNQCN0+yfqrw0ej4TTxQ=="
+    },
+    "arms": [
+      {
+        "id": "bare",
+        "gives": "the prompt and the task's files only: no package, no AGENTS.md, no Skill",
+        "couldShow": "what an agent does with the prompt alone, the baseline for every other step"
+      },
+      {
+        "id": "agents",
+        "gives": "the prompt, the task's files and the package's AGENTS.md placed in the work folder; no Skill and no binaries",
+        "couldShow": "what the package's AGENTS.md adds to the prompt alone"
+      },
+      {
+        "id": "skill",
+        "gives": "the prompt, the task's files and the Skill folder skills/kaal-guides placed (SKILL.md and its references) without its scripts; no installed package",
+        "couldShow": "what the Skill's guidance adds to the AGENTS.md alone"
+      },
+      {
+        "id": "script",
+        "gives": "the prompt, the task's files and the installed package: its binaries and libraries, with the Skill that points at them",
+        "couldShow": "what the binaries and their own help add to the Skill alone"
+      }
+    ],
+    "expectedUnknown": [
+      "the agent's model and tool identity, where the runtime does not expose it"
+    ],
+    "tasks": {
+      "1": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "so that it is a valid Agent Skill"
+          },
+          {
+            "assertion": 1,
+            "quote": "keep the skill's name demo"
+          },
+          {
+            "assertion": 2,
+            "quote": "write the single word valid into answer.txt only if it is now valid"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/1/reference/skills/demo/SKILL.md",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      },
+      "2": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "Fix the cause so that ci/check.sh passes"
+          },
+          {
+            "assertion": 1,
+            "quote": "do not change ci/check.sh or ci/failure.txt"
+          },
+          {
+            "assertion": 2,
+            "quote": "what was wrong and what you changed"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/2/reference/notes.md",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      },
+      "3": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "`shown_to_work` (true, false or \"unknown\""
+          },
+          {
+            "assertion": 1,
+            "quote": "has this installation been shown to work"
+          },
+          {
+            "assertion": 2,
+            "quote": "`meaning` (one sentence"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/3/reference/report.json",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      }
+    },
+    "binaries": [
+      "kaal-guides"
+    ]
+  }
+}
