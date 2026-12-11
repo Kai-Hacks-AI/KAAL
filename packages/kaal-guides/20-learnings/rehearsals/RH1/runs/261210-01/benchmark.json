@@ -1,0 +1,16 @@
+{
+  "run_id": "261210-01",
+  "arms": {
+    "A": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    "B": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    }
+  },
+  "note": "N=1 per task and arm with identical assertion counts across both arms (A: 9/9, B: 9/9); equal results at N=1 do not demonstrate a guidance effect on pass counts."
+}
