@@ -56,10 +56,11 @@ const inChange = (e: Element) => e.rel.startsWith('02-changes/');
 const targetCases = (els: Element[], guid: string) => els.filter((c) => isCase(c) && !inChange(c) && list(c.meta.verifies).includes(guid));
 const changeCases = (els: Element[], guid: string) => els.filter((c) => isCase(c) && inChange(c) && list(c.meta.verifies).includes(guid));
 // A Case runs in a fresh test run: the parent's NODE_TEST_CONTEXT would make `--test` behave as a child and hide failures.
-const runs = (c: Element) => {
+const outcome = (c: Element) => {
   const { NODE_TEST_CONTEXT: _drop, ...env } = process.env;
-  return spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8', env: { ...env, KAAL_PLANS_NESTED: '1' } }).status === 0;
+  return spawnSync(process.execPath, ['--test', c.path], { encoding: 'utf8', env: { ...env, KAAL_PLANS_NESTED: '1' } }).status;
 };
+const runs = (c: Element) => outcome(c) === 0;
 
 /** Why a gap is open (empty: closed). For use by a gap's change Case: it is RED while a target has no target Case or a target Case is RED. */
 export function gapOpen(gapGuid: string, pkg = target): string[] {
@@ -83,12 +84,12 @@ export function p1(pkg = target): string[] {
   });
 }
 
-/** P2: the change Case of every gap is RED on the current state; a GREEN one means the gap is stale. */
+/** P2: PLANS reads the outcome of every gap's change Case as evidence. GREEN or RED is read, never a finding: what closing a gap means is CHANGES'. A change Case that reports no outcome (crash or no run) is a finding. */
 export function p2(pkg = target): string[] {
   if (process.env.KAAL_PLANS_NESTED) return []; // a gap Case runs target Cases, among them P2: do not recurse
   const els = elements(pkg);
   return els.filter((e) => e.kind === 'gap').flatMap((g) =>
-    changeCases(els, String(g.meta.guid)).filter(runs).map((c) => `${c.rel}: GREEN on the current state, so ${g.rel} is stale`));
+    changeCases(els, String(g.meta.guid)).filter((c) => ![0, 1].includes(outcome(c) ?? -1)).map((c) => `${c.rel}: reports no outcome, so ${g.rel} has no evidence to read`));
 }
 
 /** P3: every prerequisite declares a need and the role it comes from, and no status, solution or owner; a Case verifies it. */
