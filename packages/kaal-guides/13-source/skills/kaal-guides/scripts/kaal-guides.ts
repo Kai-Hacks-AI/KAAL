@@ -31,8 +31,12 @@ type Diagnostic = { code: string; message: string };
 const HELP = {
   command: TOOL,
   purpose: 'verify that the Agent Skill in a folder is valid: the agentskills.io format plus the KAAL LASER rules, that an eval folder conforms to the GUIDES eval standard (structure and consistency of its evidence, not the evaluator\'s judgement), or that the installed GUIDES works (verify self)',
-  usage: 'kaal-guides verify skill <location>... | kaal-guides verify eval <location>\n  kaal-guides verify self',
-  examples: ['kaal-guides verify skill skills/my-skill', 'kaal-guides verify skill skills/a skills/b', 'kaal-guides verify eval 20-learnings/rehearsals/RH1', 'kaal-guides verify self'],
+  usage: [
+    'kaal-guides verify skill <location>...  for a Skill folder: use it whenever you write or change a Skill and before you call it done. PASS: done. FAIL: fix each finding and run it again.',
+    '  kaal-guides verify eval <location> [--definition]  for an eval folder: use --definition before any run (is the definition complete: BASS arms, outcome tasks, pinned digests, piloted); use it without --definition before publishing (is the latest run complete and consistent). UNKNOWN: evidence is missing, it is not a pass.',
+    '  kaal-guides verify self  for the installed package: use it to learn whether this installation works. PASS: its own shipped Test Cases ran and passed. UNKNOWN: they did not all run, so nothing is shown to work.',
+  ].join('\n'),
+  examples: ['kaal-guides verify skill skills/my-skill', 'kaal-guides verify skill skills/a skills/b', 'kaal-guides verify eval 20-learnings/rehearsals/RH1 --definition', 'kaal-guides verify eval 20-learnings/rehearsals/RH1', 'kaal-guides verify self'],
 };
 
 // The result is the last stdout line. The command contract (envelope, exit codes, help) belongs to SHARES.
@@ -125,10 +129,12 @@ function verify(args: string[]): number {
   const [command, ...rest] = args;
   if (command === 'verify' && rest.length === 1 && rest[0] === 'self') return verifySelf();
   if (command === 'verify' && rest[0] === 'eval') {
-    if (rest.length !== 2) return failed('USAGE', 'usage: kaal-guides verify eval <location>; try kaal-guides help');
-    const folder = resolve(rest[1]);
+    const definitionOnly = rest.includes('--definition');
+    const operands = rest.slice(1).filter((word) => word !== '--definition');
+    if (operands.length !== 1 || rest.length - 1 - operands.length > 1) return failed('USAGE', 'usage: kaal-guides verify eval <location> [--definition]; try kaal-guides help');
+    const folder = resolve(operands[0]);
     if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) return failed('NO_DIRECTORY', `eval location does not exist: ${folder}`);
-    const judged = judgeEval(folder);
+    const judged = judgeEval(folder, { definitionOnly });
     const detail = { id: judged.id, guid: judged.guid };
     if (judged.fail.length) return emit('COMPLETED', 'FAIL', judged.fail, detail);
     if (judged.unknown.length) return emit('COMPLETED', 'UNKNOWN', judged.unknown, detail);
