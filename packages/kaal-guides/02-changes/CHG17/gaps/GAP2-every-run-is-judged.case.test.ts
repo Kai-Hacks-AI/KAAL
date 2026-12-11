@@ -54,3 +54,19 @@ test('GAP2: an earlier run stays attributable: a snapshot that contradicts its r
   assert.equal(v.outcome, 'FAIL', JSON.stringify(v));
   assert.equal(v.exit, 1);
 });
+
+// A finding of a review is not an order by itself: each has a Case that proves it, here and in TC70 (amendment 3).
+test('GAP2: a latest run that records a digest but holds no snapshot is UNKNOWN RUN_DEFINITION_CHANGED, never FAIL (missing evidence contradicts nothing)', () => {
+  const v = verify(cells('runs/261210-01', ARMS, null, sri(DEFINITION)));
+  assert.equal(v.outcome, 'UNKNOWN', JSON.stringify(v));
+  assert.equal(v.exit, 2);
+  assert.deepEqual(v.codes, ['RUN_DEFINITION_CHANGED']);
+});
+
+test('GAP2: a latest run made under an older, valid definition is UNKNOWN and nothing else: it is not compared with the current pins or assertions', () => {
+  const repinned = JSON.stringify(definition({ arms: bass, binaries: ['kaal-demo'], digests: { content: 'sha256:' + 'c'.repeat(64), tarball: 'sha256:' + 'd'.repeat(64) } }));
+  const v = verify({ 'evals.json': repinned, ...cells('runs/261210-01', ARMS) });
+  assert.equal(v.outcome, 'UNKNOWN', JSON.stringify(v));
+  assert.equal(v.exit, 2);
+  assert.deepEqual(v.codes, ['RUN_DEFINITION_CHANGED']);
+});

@@ -55,6 +55,18 @@ The DO found that [REQ5](../../11-requirements/req5.md) and its Test Case TC17 r
 
 The DO found two more conflicts. [REQ6](../../11-requirements/req6.md) and TC19 allow only TypeScript in `scripts/`; REQ16 puts `scripts/AGENTS.md` there. REQ6 now allows the scripts' `AGENTS.md`, and TC19 allows it and asserts it exists (RED today). And the six gap Cases of the closed CHG9 (TC38 to TC41, TC61, TC62) test the first standard's two arms with their own fixture, which the amended REQ10 contradicts; TC43 verifies REQ10 and carries the same checks, so they are retired as a change Case dies with its Change ([retired.md](retired.md); the DO removes them).
 
+## Amendment 3: three findings of the review of the DO (#4845)
+
+Codex reviewed the DO and left three findings. Kai (2026-12-11): a finding is not an order by itself; each needs a Test Case that proves it, an owning capability, and a decision to do it now or later. All three are GUIDES' own (the eval standard, REQ10) and are done now, in the DO, because each is a defect against REQ10 as written, found in the code this Change adds.
+
+| Finding | Proof (RED today) | Owner | When |
+| --- | --- | --- | --- |
+| F1: a latest run that records `definition.digest` but holds no snapshot is FAIL `RUN_SNAPSHOT`; REQ10 says missing snapshot is UNKNOWN `RUN_DEFINITION_CHANGED`. | TC66, new scenario: result UNKNOWN, exit 2, codes exactly `RUN_DEFINITION_CHANGED`. | GUIDES | now |
+| F2: a latest run with a valid snapshot of an older definition is still compared with the current pins and assertions, adding `RUN_DIGEST` or `RUN_GRADING` (the CLI reports FAIL). REQ10: such a run is not judged against the current definition; the answer is UNKNOWN. | TC66, new scenario: current definition repinned, run on the older snapshot: UNKNOWN, exit 2, codes exactly `RUN_DEFINITION_CHANGED`. | GUIDES | now |
+| F3: `--definition` still scans every file under `runs/`, so a binary artifact there fails a valid definition (`BINARY_IN_DEFINITION`). REQ10: it reads no `runs/` folder. | TC70, new scenario: a binary file under `runs/` leaves a valid definition PASS. | GUIDES | now |
+
+REQ10 and the other Test Cases are unchanged; an earlier run whose snapshot is missing or contradicts its digest stays as REQ10 says.
+
 ## No block
 
 The eval standard is on main (CHG9) and RH1 exists (CHG16). Not blocked.
