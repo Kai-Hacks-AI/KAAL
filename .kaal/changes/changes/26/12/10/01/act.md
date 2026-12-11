@@ -27,3 +27,17 @@ Promote CHG6 so RELEASES and the CI info row can read `release` and `delivered` 
 ## Closed
 
 The Change is closed on its collector `kaal/engineering/kaal-changes-open-changes`. Nothing is claimed about `main` before the promotion. No npmjs publication, ruleset or WIRE was done.
+
+## Amendment 3 (12-10): delivery is derived from the Gaps alone
+
+PLAN amendment [#4794](https://github.com/Kai-Hacks-AI/KAAL/pull/4794) and DO [#4814](https://github.com/Kai-Hacks-AI/KAAL/pull/4814) follow the Owner rulings that a Change closes 1..n verified Gaps, that nothing verifies the Change itself, and that status is never carried.
+
+**Liked.** Delivery now reads as the Owner states it: a Change is delivered when all its Gaps are GREEN, with RED kept for an observed failure and UNKNOWN establishing neither deficiency nor closure. The aggregation across several Gaps has its own test (all GREEN delivers, one RED is RED, one UNKNOWN or unverified is UNKNOWN, a Gap with no Test Case is UNKNOWN).
+
+**Learned.** The coverage rule of amendment 2 read the readiness evidence of a Block and the requirement Test Case of a Gap's target as delivery. The CPO named both as substitutes; they are removed. A semantic debt that is written down and carried can be settled in one narrow amendment once the Owner rules.
+
+**Lacked.** Changes whose Gaps relied on a target Test Case alone now read UNKNOWN until each Gap has its own Test Case; no sweep was done. Where an identified Gap that no Change holds is stored is the CTO's decision (CHG11 lists it by its `kind`).
+
+**Longed for.** Promote CHG6 amendment 3 so the listing on `main` drops `blocks`; RELEASES reads only `release` and `delivered` and is unaffected.
+
+**Closed.** On the collector `kaal/engineering/kaal-changes-delivery-gaps-plan`. Nothing is claimed about `main` before the promotion. No npmjs publication, ruleset or WIRE.
