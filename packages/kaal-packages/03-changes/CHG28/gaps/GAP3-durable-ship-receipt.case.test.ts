@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
-import { fakeNpm, startRegistry } from './double.ts';
+import { fakeNpm, startRegistry } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
 const revision = 'a'.repeat(40);
 
