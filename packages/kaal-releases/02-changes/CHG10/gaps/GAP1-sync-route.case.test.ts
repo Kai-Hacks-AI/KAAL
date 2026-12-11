@@ -3,7 +3,7 @@ id: TC20
 guid: c0bc0066-0fff-43db-a3af-0ea4a5f23a53
 verifies: [d07367a5-43dc-4e73-bac3-53e7ac3fc58a]
 ---*/
-// Change Case of CHG10 (dies with the Change): a config with a shipping route and a SYNC route (main -> kaal/**) is read and judged; the SYNC hop fits, other hops into a collector stay refused, the destination of a SYNC route is not reserved. Runs the built command. RED until the DO.
+// Change Case of CHG10 (dies with the Change): a config with a shipping route and a SYNC route (main -> kaal/**) is read and judged; the SYNC hop fits, other hops into a collector stay refused, the destination of a SYNC route is not reserved. Runs the built command. Green since the DO.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';

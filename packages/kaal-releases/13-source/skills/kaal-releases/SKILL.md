@@ -12,7 +12,7 @@ A folder declares the route its content ships on in `<folder>/.kaal/config/relea
 
 Run it with the source branch, the target branch and the changed paths, against a checkout of `main`:
 
-`kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...`
+`kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>...`
 
 The last line is a `kaal-shares/result@1` and the exit code follows the SHARES contract (`kaal-shares help`).
 
@@ -33,6 +33,10 @@ A mixed delivery carries paths with different routes, for example `.github/` and
 4. If the route itself must change, ship the config change first, as a delivery of its own on the old route. The new rule applies once it is on `main`.
 
 Do not edit a config in the delivery that needs it, and do not point a config at a file outside the checkout. This Skill never ships, tags or publishes anything.
+
+## A SYNC route
+
+A config may hold several routes, one per line: shipping routes end at `main` (`any -> wire/* -> main`), SYNC routes start at `main` (`main -> kaal/**`). A delivery fits when its hop is in any route of its path's config. Pass `--sync` only when you established from Git that the head is main's tip merged into the collector and nothing else: the source then counts as `main`, the result says `sync: true`, and it never falls back to a shipping route. `--sync` is not an authorization, and the command does not judge content: whether the SYNC is faithful is CHANGES' standard. A SYNC lands as a merge commit. The destination of a SYNC route is not reserved.
 
 ## Name the next release version
 

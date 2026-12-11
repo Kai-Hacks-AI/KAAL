@@ -3,7 +3,7 @@ id: TC21
 guid: bf00d55a-6194-43b9-8604-cb26cfe94ec1
 verifies: [bf3a9d7e-2e0b-4a84-9336-04fdbee19513]
 ---*/
-// Change Case of CHG10 (dies with the Change): `--sync` makes a head branch a SYNC from main for the hop, is recorded in the result, never turns a shipping hop into a pass, and is refused into main. RED until the DO.
+// Change Case of CHG10 (dies with the Change): `--sync` makes a head branch a SYNC from main for the hop, is recorded in the result, never turns a shipping hop into a pass, and is refused into main. Green since the DO.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';

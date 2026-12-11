@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // kaal-releases composition <release-dir>: is the declared composition of a Release well formed? Reads only release.md.
-// kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...: does a delivery fit the routes its paths declare? Reads only the release.conf files under the root.
+// kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>...: does a delivery fit the routes its paths declare? Reads only the release.conf files under the root.
 // kaal-releases next --root <package>: which versions may the next release have? Derived from the `version` fields of the release records under <package>/02-releases; reads files only.
 // The result, exit codes and help are the common KAAL command contract of SHARES; nothing else is imported.
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ type Diagnostic = { code: string; message: string };
 const SPEC = {
   command: 'kaal-releases',
   purpose: 'declare a Release: its identity, version and composition',
-  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>... | kaal-releases next --root <package>',
+  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>... | kaal-releases next --root <package>',
   examples: ['kaal-releases composition release/', 'kaal-releases next --root .', 'kaal-releases route --root . --from wire/x --into main .github/workflows/a.yml'],
 };
 
@@ -77,8 +77,12 @@ function composition(dir: string): void {
 
 // ---- route: a delivery travels the route its paths declare (REQ3) ----
 
-type Config = { dir: string; file: string; steps: string[] };
-type Verdict = { path: string; config: string | null; route: string[] | null; verdict: 'fits' | 'ungoverned' | 'refused'; reason?: string };
+type Config = { dir: string; file: string; routes: string[][] };
+type Verdict = { path: string; config: string | null; route: string[] | string[][] | null; verdict: 'fits' | 'ungoverned' | 'refused'; reason?: string };
+
+/** A shipping route ends at main; a SYNC route starts at main (and does not end there). */
+const kindOf = (steps: string[]): 'shipping' | 'sync' | 'invalid' =>
+  steps[steps.length - 1] === 'main' ? 'shipping' : steps[0] === 'main' ? 'sync' : 'invalid';
 
 /** A step matches a branch: `any` matches every branch, otherwise a glob where `*` is any run of characters. */
 function stepMatches(step: string, branch: string): boolean {
@@ -136,12 +140,15 @@ function readConfigs(root: string): { configs: Config[]; problems: string[] } {
       return;
     }
     const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '' && !l.startsWith('#'));
-    const steps = lines.length === 1 ? lines[0].split('->').map((x) => x.trim()) : [];
-    if (steps.length < 2 || steps.some((x) => x === '') || steps[steps.length - 1] !== 'main' || steps.slice(0, -1).includes('main')) {
-      problems.push(`${file}: the route is not one line of steps ending at main`);
+    const routes = lines.map((line) => line.split('->').map((x) => x.trim()));
+    // A route is a shipping route (ends at main, names main nowhere else) or a SYNC route (starts at main, names main nowhere else).
+    const valid = (steps: string[]): boolean =>
+      steps.length >= 2 && steps.every((x) => x !== '') && (kindOf(steps) === 'shipping' ? !steps.slice(0, -1).includes('main') : kindOf(steps) === 'sync' && !steps.slice(1).includes('main'));
+    if (routes.length === 0 || !routes.every(valid)) {
+      problems.push(`${file}: every route is one line of steps that ends at main (a shipping route) or starts at main (a SYNC route)`);
       return;
     }
-    configs.push({ dir: folder, file, steps });
+    configs.push({ dir: folder, file, routes });
   };
   try {
     if (!lstatSync(root).isDirectory()) throw new Error('not a directory');
@@ -171,15 +178,22 @@ function tightens(outer: string[], inner: string[]): boolean {
   return at === outer.length;
 }
 
+/** A nested config keeps every route of its ancestor: each ancestor route is tightened by a route of the nested config. */
+const tightensAll = (outer: string[][], inner: string[][]): boolean => outer.every((o) => inner.some((i) => tightens(o, i)));
+
 function route(argv: string[]): void {
   const tool = 'kaal-releases route';
   const flags: Record<string, string> = {};
   const paths: string[] = [];
+  let sync = false;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i].startsWith('--')) flags[argv[i].slice(2)] = argv[++i] ?? '';
+    if (argv[i] === '--sync') sync = true;
+    else if (argv[i].startsWith('--')) flags[argv[i].slice(2)] = argv[++i] ?? '';
     else paths.push(argv[i]);
   }
-  const { root, from, into } = flags;
+  const { root, into } = flags;
+  // --sync is a fact the consumer established from Git (the head is main's tip merged in, nothing else): the source is main for the hop.
+  const from = sync ? 'main' : flags.from;
   if (!root || !from || !into) return usage();
   const unknown = (diagnostics: Diagnostic[]): never => emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', diagnostics });
   if (paths.length === 0) return unknown([{ code: 'NO_PATHS', message: 'no changed path is given, so nothing can be concluded' }]);
@@ -187,32 +201,36 @@ function route(argv: string[]): void {
   const { configs, problems } = readConfigs(root);
   for (const c of configs) {
     const outer = nearest(configs, c.dir, true);
-    if (outer && !tightens(outer.steps, c.steps)) {
+    if (outer && !tightensAll(outer.routes, c.routes)) {
       problems.push(`${c.file}: weakens ${outer.file}, a nested config keeps every step of its ancestor`);
     }
   }
   if (problems.length > 0) return unknown(problems.map((message) => ({ code: 'CONFIG_PROBLEM', message })));
 
-  const reserved = [...new Set(configs.flatMap((c) => c.steps).filter((s) => s !== 'any' && s !== 'main'))];
+  // Only the steps of shipping routes are reserved; the destination of a SYNC route is not (a SYNC carries no content of its own).
+  const shipping = (c: Config): string[][] => c.routes.filter((r) => kindOf(r) === 'shipping');
+  const reserved = [...new Set(configs.flatMap((c) => shipping(c).flat()).filter((s) => s !== 'any' && s !== 'main'))];
   const touched = reserved.filter((s) => stepMatches(s, from) || stepMatches(s, into));
   const verdicts: Verdict[] = paths.map((raw) => {
     const path = raw.split('\\').join('/').replace(/^\.\//, '');
+    if (sync && into === 'main') return { path, config: null, route: null, verdict: 'refused', reason: 'a SYNC is never delivered into main' };
     const config = nearest(configs, parentOf(path));
     if (!config) {
       return touched.length === 0
         ? { path, config: null, route: null, verdict: 'ungoverned' }
         : { path, config: null, route: null, verdict: 'refused', reason: `ungoverned path on reserved step ${touched.join(', ')}` };
     }
-    const foreign = touched.filter((s) => !config.steps.includes(s));
-    if (foreign.length > 0) return { path, config: config.file, route: config.steps, verdict: 'refused', reason: `reserved step ${foreign.join(', ')} does not belong to its route` };
-    const hop = config.steps.some((s, i) => i < config.steps.length - 1 && stepMatches(s, from) && stepMatches(config.steps[i + 1], into));
+    const own = new Set(shipping(config).flat());
+    const foreign = touched.filter((s) => !own.has(s));
+    if (foreign.length > 0) return { path, config: config.file, route: config.routes, verdict: 'refused', reason: `reserved step ${foreign.join(', ')} does not belong to its route` };
+    const hop = config.routes.some((steps) => steps.some((s, i) => i < steps.length - 1 && stepMatches(s, from) && stepMatches(steps[i + 1], into)));
     return hop
-      ? { path, config: config.file, route: config.steps, verdict: 'fits' }
-      : { path, config: config.file, route: config.steps, verdict: 'refused', reason: `${from} -> ${into} is not a hop of ${config.steps.join(' -> ')}` };
+      ? { path, config: config.file, route: config.routes, verdict: 'fits' }
+      : { path, config: config.file, route: config.routes, verdict: 'refused', reason: `${sync ? 'a SYNC from main' : `${from}`} -> ${into} is not a hop of ${config.routes.map((r) => r.join(' -> ')).join(' | ')}` };
   });
   const refused = verdicts.filter((v) => v.verdict === 'refused');
   const diagnostics: Diagnostic[] = refused.map((v) => ({ code: 'ROUTE_REFUSED', message: `${v.path}: ${v.reason}` }));
-  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: refused.length === 0 ? 'PASS' : 'FAIL', diagnostics, detail: { from, into, reserved, paths: verdicts } });
+  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: refused.length === 0 ? 'PASS' : 'FAIL', diagnostics, detail: { from, into, sync, reserved, paths: verdicts } });
 }
 
 // ---- next: the legal next versions, derived from the release records (REQ9) ----
