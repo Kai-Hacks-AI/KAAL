@@ -107,8 +107,8 @@ function install(workspace: string, name: string | undefined, skill: string | un
   return relative(workspace, skillFile);
 }
 
-// The CASE standard ships beside dist/ in the package.
-const standard = fileURLToPath(new URL('../case/', import.meta.url));
+// The CASE standard ships at the package root; this script is at skills/kaal-boots/scripts/ in the installed package.
+const standard = fileURLToPath(new URL('../../../case/', import.meta.url));
 
 function init(workspace: string, values: Record<string, string | undefined>): string {
   const target = workspacePath(workspace, `${values.dir ?? '.kaal'}/case`);

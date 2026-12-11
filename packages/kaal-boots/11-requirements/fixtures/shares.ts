@@ -16,7 +16,8 @@ export function sharesConsumer(context: { after: (fn: () => void) => void }, opt
   const bootRoot = join(consumer, 'node_modules', '@kaihacksai', 'kaal-boots');
   const bootManifest = JSON.parse(readFileSync(join(bootRoot, 'package.json'), 'utf8'));
   const bin = join(bootRoot, bootManifest.bin.kaal);
-  const shares = join(bootRoot, 'node_modules', '@kaihacksai', 'kaal-shares');
+  // The Skill carries the library it needs (REQ12), so the bundled SHARES sits inside the Skill folder.
+  const shares = join(bootRoot, 'skills', 'kaal-boots', 'node_modules', '@kaihacksai', 'kaal-shares');
   const sharesBin = join(shares, JSON.parse(readFileSync(join(shares, 'package.json'), 'utf8')).bin['kaal-shares']);
   const kaal = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], { cwd: consumer, encoding: 'utf8' });
   // SHARES' conformance check of one printed line together with the exit code it came with.

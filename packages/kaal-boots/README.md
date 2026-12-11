@@ -17,7 +17,7 @@ kaal init <package> [--dir .kaal]
 
 Show the commands and their usage with `kaal help` (also `kaal --help`, `kaal -h` and `kaal` without arguments).
 
-Every command except `help` answers with the common command contract of [`@kaihacksai/kaal-shares`](https://www.npmjs.com/package/@kaihacksai/kaal-shares), which BOOTS bundles: one `kaal-shares/result@1` line on stdout and the exit status that contract defines. The contract itself, including its exit statuses and `help` convention, is documented by SHARES; check a result with `kaal-shares check <result.json>`. `help` is the exception: it prints usage text, not a structured result, as the SHARES help convention defines.
+Every command except `help` answers with the common command contract of [`@kaihacksai/kaal-shares`](https://www.npmjs.com/package/@kaihacksai/kaal-shares), which BOOTS bundles: one `kaal-shares/result@1` line on stdout and the exit status that contract defines. The contract itself, including its exit statuses and `help` convention, is documented by SHARES; check a result with the `kaal-shares check` command that travels inside the BOOTS Skill (the Skill gives its path). `help` is the exception: it prints usage text, not a structured result, as the SHARES help convention defines.
 
 BOOTS owns the standard. A capability applies it without depending on BOOTS.
 
@@ -28,7 +28,7 @@ BOOTS owns the standard. A capability applies it without depending on BOOTS.
 In a workspace with another `kaal` on its path, invoke BOOTS by its installed entry point.
 
 ```sh
-node node_modules/@kaihacksai/kaal-boots/dist/kaal.js install <package> <skill> --skills-dir .kaal --instructions AGENTS.md
+node node_modules/@kaihacksai/kaal-boots/skills/kaal-boots/scripts/kaal.js install <package> <skill> --skills-dir .kaal --instructions AGENTS.md
 ```
 
 Run the supplier Case with Node 24 and npm.
