@@ -33,21 +33,26 @@ const verify = (bin: string, kind: string, base: string, head: string) => {
   return { code: r.status, out: r.stdout + r.stderr };
 };
 
-// The same shape as the Case of `verify standard wire` on main: two trees, base = main with a space, head = the delivery.
-const trees = (into: string) => {
-  const make = () => { const d = mkdtempSync(join(tmpdir(), 'chg45-tree-')); put(d, 'gov/.kaal/config/changes.conf', 'standard:sync\n'); put(d, 'src/a.yml', 'name: a\n'); return d; };
-  const base = make(); const head = make(); put(head, `${into}/a.yml`, 'name: a\n');
-  return { base, head };
+// SYNC is judged against main, independently of governed spaces and of any changes.conf (CHANGES CHG13, REQ25): three trees, the collector before the SYNC (base), after it (head) and main.
+const trees = (headFile: string) => {
+  const make = (files: Record<string, string>) => { const d = mkdtempSync(join(tmpdir(), 'chg45-tree-')); for (const [f, t] of Object.entries(files)) put(d, f, t); return d; };
+  const main = make({ 'docs/a.md': 'from main\n', 'src/b.yml': 'name: b\n' });
+  const base = make({ 'docs/a.md': 'older\n', 'src/b.yml': 'name: b\n' });
+  const head = make({ 'docs/a.md': headFile, 'src/b.yml': 'name: b\n' });
+  return { base, head, main };
+};
+const sync = (bin: string, t: { base: string; head: string; main: string }) => {
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, ['--experimental-strip-types', bin, 'verify', 'standard', 'sync', '--base', t.base, '--head', t.head, '--main', t.main], { encoding: 'utf8', env });
+  return { code: r.status, out: r.stdout + r.stderr };
 };
 
-test('BLK2: the command of main judges a SYNC on two trees: a copy of main into the space passes (exit 0)', () => {
-  const bin = mainCommand(); const { base, head } = trees('gov');
-  const r = verify(bin, 'sync', base, head);
-  assert.equal(r.code, 0, 'PASS (0) is the verdict of a copy into a space whose changes.conf lists standard:sync; got ' + r.code + ': ' + r.out);
+test('BLK2: a SYNC whose every changed path ends up exactly as on main passes (exit 0), with no governed space and no changes.conf', () => {
+  const r = sync(mainCommand(), trees('from main\n'));
+  assert.equal(r.code, 0, 'PASS (0) for a path that ends up as main holds it; got ' + r.code + ': ' + r.out);
 });
 
-test('BLK2: ... and the same copy outside the space fails (exit 1), so the verdict is a judgement and not a constant', () => {
-  const bin = mainCommand(); const { base, head } = trees('elsewhere');
-  const r = verify(bin, 'sync', base, head);
-  assert.equal(r.code, 1, 'FAIL (1) is the verdict of a copy outside every space; got ' + r.code + ': ' + r.out);
+test('BLK2: a SYNC that combines both sides on a path fails (exit 1), so the verdict is a judgement and not a constant', () => {
+  const r = sync(mainCommand(), trees('from main\nand the collector\'s own line\n'));
+  assert.equal(r.code, 1, 'FAIL (1) for a path that is not as on main; got ' + r.code + ': ' + r.out);
 });
