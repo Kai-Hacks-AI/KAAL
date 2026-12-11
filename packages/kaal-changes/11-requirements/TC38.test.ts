@@ -76,3 +76,13 @@ test('TC38: a tree that cannot be read is UNKNOWN, a misused call is ERROR', () 
   const wrong = run('verify', 'standard', 'sync', '--base', tree(BASE), '--head', tree(BASE));
   assert.equal(wrong.code, 3); assert.equal(wrong.json.execution, 'ERROR');
 });
+
+test('TC38: a conflict resolved by combining both sides FAILs and names every such path (the real case of #4844: a command document and a requirements index)', () => {
+  const main = tree({ 'command.md': 'main text\n', 'requirements.md': '- REQ1\n- REQ2\n' });
+  const base = tree({ 'command.md': 'collector text\n', 'requirements.md': '- REQ1\n- REQ20\n' });
+  const head = tree({ 'command.md': 'main text\ncollector text\n', 'requirements.md': '- REQ1\n- REQ2\n- REQ20\n' });
+  const r = run('verify', 'standard', 'sync', '--base', base, '--head', head, '--main', main);
+  assert.equal(r.code, 1, r.out); assert.deepEqual([...r.json.detail.failed].sort(), ['command.md', 'requirements.md']);
+  const taken = tree({ 'command.md': 'main text\n', 'requirements.md': '- REQ1\n- REQ2\n' });
+  assert.equal(run('verify', 'standard', 'sync', '--base', base, '--head', taken, '--main', main).code, 0, 'taking main\'s version is a pure SYNC');
+});
