@@ -56,3 +56,14 @@ test('GAP4: every reporting row states its result for a person and an agent from
     assert.match(job, /result=\$\(/, row + ': the result is one value');
   }
 });
+
+test('GAP4: the summary of a reporting row is rendered from its result, which carries every detail the summary shows', () => {
+  const src = read(wf + 'kaal-engineering.yml');
+  const jobOf = (row: string) => { const at = src.indexOf('name: ' + row); const rest = src.slice(at + 1); const next = rest.search(/\n  [a-z][a-z0-9-]*:\n/); return src.slice(at, next < 0 ? undefined : at + 1 + next); };
+  for (const [row, detail] of [['open engineering workflows', /workflows: \[|"workflows"|workflows:/], ['active engineering change', /changes: \[/]] as const) {
+    const job = jobOf(row);
+    assert.match(job, detail, row + ': the result carries the detail list its summary shows');
+    const summary = job.slice(job.indexOf('GITHUB_STEP_SUMMARY') - 600, job.indexOf('GITHUB_STEP_SUMMARY'));
+    assert.match(summary, /echo "\$result" \| jq/, row + ': the summary is rendered from the result value');
+  }
+});
