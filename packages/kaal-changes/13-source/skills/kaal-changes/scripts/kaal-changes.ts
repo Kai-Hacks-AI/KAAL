@@ -7,12 +7,13 @@ import { dirname, join, resolve } from 'node:path';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 import { check } from '../libs/check.ts';
 import { changes, openChanges } from '../libs/open.ts';
+import { verifySync } from '../libs/sync.ts';
 import { verifyWire } from '../libs/wire.ts';
 
 const TOP = {
   command: 'kaal-changes',
   purpose: 'where a Change lives and how its elements are identified: reports conformance facts, never a verdict',
-  usage: 'kaal-changes check [package]\n  kaal-changes list [package] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes verify standard wire --base <dir> --head <dir>\n  kaal-changes help',
+  usage: 'kaal-changes check [package]\n  kaal-changes list [package] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes verify standard wire --base <dir> --head <dir>\n  kaal-changes verify standard sync --base <dir> --head <dir> --main <dir> [--ancestor <dir>]\n  kaal-changes help',
   examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes list --report observer.json --open', 'kaal-changes verify self', 'kaal-changes verify standard wire --base main-tree --head delivery-tree'],
 };
 const EXTRA = `
@@ -32,6 +33,12 @@ Commands:
                    standard:wire, and every file added or changed there must equal a file of the base in content and executable bit
                    (copies name their source); removals there are reported as unwired. PASS (0), FAIL (1) naming the paths, UNKNOWN (2)
                    for a symlink, a submodule or an unreadable tree or changes.conf, ERROR (3) for a wrong call.
+  verify standard sync --base <dir> --head <dir> --main <dir> [--ancestor <dir>]
+                   Judges the delivery of a SYNC, the mirror of wire, on checked-out trees: the collector before (base) and after (head)
+                   and main. Every path the head changes must end up exactly as on main (content and executable bit); a removal is main's
+                   only when main lacks the path and the common ancestor (--ancestor) held it, and with no ancestor it is UNKNOWN.
+                   No governed space applies. PASS (0), FAIL (1) naming the paths, UNKNOWN (2) for a symlink, a submodule, a removal with
+                   no ancestor or an unreadable tree, ERROR (3) for a wrong call.
   verify emergency | verify standard <template>
                    A type or template with no verifier is UNKNOWN (2), never PASS.
 `;
@@ -137,6 +144,25 @@ if (command === 'check') {
     tool, kind: 'deterministic', execution: 'COMPLETED', outcome: v.outcome, evidence: { complete: v.outcome !== 'UNKNOWN' },
     diagnostics: [...v.failed.map((p) => ({ code: 'NOT_A_COPY', message: `${p} is outside every governed space or not a copy of a file of the base` })), ...v.unknown.map((p) => ({ code: 'LINK_OR_SUBMODULE', message: `${p} is a symlink or a submodule` }))],
     detail: { copies: v.copies, unwired: v.unwired, failed: v.failed },
+  }));
+} else if (command === 'verify' && rest[0] === 'standard' && rest[1] === 'sync') {
+  const dirs: Record<string, string | undefined> = {};
+  for (let i = 2; i < rest.length; i++) {
+    const flag = rest[i]!;
+    if (['--base', '--head', '--main', '--ancestor'].includes(flag)) dirs[flag] = rest[++i];
+    else usage(`unknown argument ${flag}; usage: kaal-changes verify standard sync --base <dir> --head <dir> --main <dir> [--ancestor <dir>]`);
+  }
+  if (!dirs['--base'] || !dirs['--head'] || !dirs['--main'] || ('--ancestor' in dirs && !dirs['--ancestor'])) usage('usage: kaal-changes verify standard sync --base <dir> --head <dir> --main <dir> [--ancestor <dir>]');
+  const tool = 'kaal-changes verify standard sync';
+  let verdict: ReturnType<typeof verifySync>;
+  try { verdict = verifySync(resolve(dirs['--base']!), resolve(dirs['--head']!), resolve(dirs['--main']!), dirs['--ancestor'] ? resolve(dirs['--ancestor']) : undefined); } catch (error) {
+    emit(createResult({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', evidence: { complete: false }, diagnostics: [{ code: 'UNREADABLE', message: `a tree cannot be read: ${(error as Error).message}` }] }));
+  }
+  const v = verdict!;
+  emit(createResult({
+    tool, kind: 'deterministic', execution: 'COMPLETED', outcome: v.outcome, evidence: { complete: v.outcome !== 'UNKNOWN' },
+    diagnostics: [...v.failed.map((p) => ({ code: 'NOT_AS_MAIN', message: `${p} does not end up as on main, or its removal is not main's` })), ...v.unknown.map((p) => ({ code: 'UNJUDGED', message: `${p} is a symlink or a submodule, or a removal that cannot be told from independent work (no ancestor)` }))],
+    detail: { mirrored: v.mirrored, failed: v.failed, unknown: v.unknown },
   }));
 } else if (command === 'verify' && (rest[0] === 'emergency' || (rest[0] === 'standard' && rest[1] !== undefined && !rest[1].startsWith('--')))) {
   const what = rest[0] === 'emergency' ? 'emergency' : `standard ${rest[1]}`;

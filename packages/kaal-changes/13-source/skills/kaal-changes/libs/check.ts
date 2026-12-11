@@ -19,7 +19,7 @@ export function check(pkg = target): Fact[] {
   for (const e of els.filter((x) => x.kind === 'record')) {
     const type = e.meta.type === undefined ? undefined : String(e.meta.type);
     if (type !== undefined && !['normal', 'standard', 'emergency'].includes(type)) out.push(fact('REQ22', e.rel, type, 'normal, standard or emergency'));
-    else if (type === 'standard' && e.meta.template !== 'wire') out.push(fact('REQ22', e.rel, e.meta.template === undefined ? 'none' : String(e.meta.template), 'a template of CHANGES (wire)'));
+    else if (type === 'standard' && !['wire', 'sync'].includes(String(e.meta.template))) out.push(fact('REQ22', e.rel, e.meta.template === undefined ? 'none' : String(e.meta.template), 'a template of CHANGES (wire or sync)'));
   }
   for (const e of els) {
     const id = String(e.meta.id ?? ''); const guid = String(e.meta.guid ?? '');
