@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { install, json, toolchain, npmRun, output, target } from './fixtures/pick-pack.ts';
+import { install, json, toolchain, npmRun, output, target, report } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
 
 const compiler = { name: 'typescript', version: '5.9.3' };
@@ -21,7 +21,7 @@ test('TC8 verifies REQ7: Pick executes the declared build and emits repeatable r
     assert.equal(existsSync(join(source, 'node_modules')), false);
     const result = command('pick', source);
     assert.equal(result.status, 0, result.stderr || result.stdout);
-    const receipt = JSON.parse(result.stdout);
+    const receipt = report(result.stdout);
     context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
     assert.deepEqual(receipt.build.compiler, compiler);
     assert.deepEqual(receipt.files.map(file => file.path), ['LICENSE', 'README.md', 'identity.json', 'package.json', 'runtime/index.js', 'runtime/message.js']);
@@ -53,7 +53,7 @@ test('TC8 verifies REQ7: Pick refuses a missing or mismatched toolchain and a fa
   rejected(command('pick', invalid), /declared build failed/i);
   const accepted = pickWith(targetRoot, toolchain(work, 'toolchain-matching'));
   assert.equal(accepted.status, 0, accepted.stderr);
-  const receipt = JSON.parse(accepted.stdout);
+  const receipt = report(accepted.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   assert.deepEqual(receipt.build.compiler, compiler);
   rejected(pickWith(targetRoot, toolchain(work, 'toolchain-empty', root => rmSync(join(root, 'typescript'), { recursive: true, force: true }))), /compiler is missing/i);
