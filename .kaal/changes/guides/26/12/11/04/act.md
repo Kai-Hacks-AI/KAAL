@@ -28,4 +28,6 @@ This retrospective closes the eval DO [#4889](https://github.com/Kai-Hacks-AI/KA
 
 ## Longed For
 
-Harder tasks for Tasks 1 and 2 so that the arms can differ, N greater than 1 per cell, and the work folders kept with the run. The rc.0 release record (CHG15), PACKAGES Confirm and publication stay with the Owner.
+The CPO's direction for the next RH1 evaluation (review of this ACT, not an approval of it): test the core promise of GUIDES, that an agent produces better Agent Skills, scripts and associated guidance. The tasks are realistic authoring and improvement work, where quality can differ between Bare, Agents, Skill and Script. The artifacts are assessed against criteria declared beforehand (correctness, usability, fitness for purpose), with repeated runs and retained evidence for independent rescoring. Passing structural checks alone is not evidence of better guidance. This run's results are not rewritten.
+
+Also still open: the work folders kept with every run, the rc.0 release record (CHG15), PACKAGES Confirm and publication, which stay with the Owner.
