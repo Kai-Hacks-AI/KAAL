@@ -7,12 +7,13 @@ import { dirname, join, resolve } from 'node:path';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 import { check } from '../libs/check.ts';
 import { changes, openChanges } from '../libs/open.ts';
+import { verifyWire } from '../libs/wire.ts';
 
 const TOP = {
   command: 'kaal-changes',
   purpose: 'where a Change lives and how its elements are identified: reports conformance facts, never a verdict',
-  usage: 'kaal-changes check [package]\n  kaal-changes list [package] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes help',
-  examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes list --report observer.json --open', 'kaal-changes verify self'],
+  usage: 'kaal-changes check [package]\n  kaal-changes list [package] [--report <file>] [--open]\n  kaal-changes verify self\n  kaal-changes verify standard wire --base <dir> --head <dir>\n  kaal-changes help',
+  examples: ['kaal-changes check', 'kaal-changes check packages/kaal-hosts', 'kaal-changes list --report observer.json --open', 'kaal-changes verify self', 'kaal-changes verify standard wire --base main-tree --head delivery-tree'],
 };
 const EXTRA = `
 Commands:
@@ -25,6 +26,14 @@ Commands:
                    produced, an empty one included.
   verify self      Runs the self-check Cases this Skill ships, on the deployed Skill alone, with Node's test runner. PASS when they all
                    passed, FAIL when one failed, UNKNOWN when none was found or not all ran. It does not judge a package: use check.
+  verify standard wire --base <dir> --head <dir>
+                   Judges the delivery of a WIRE, the standard change wire, on two checked-out trees (base = main, head = the delivery),
+                   reading nothing else. Every changed path must lie in a folder whose nearest changes.conf in the base lists
+                   standard:wire, and every file added or changed there must equal a file of the base in content and executable bit
+                   (copies name their source); removals there are reported as unwired. PASS (0), FAIL (1) naming the paths, UNKNOWN (2)
+                   for a symlink, a submodule or an unreadable tree or changes.conf, ERROR (3) for a wrong call.
+  verify emergency | verify standard <template>
+                   A type or template with no verifier is UNKNOWN (2), never PASS.
 `;
 
 function emit(result: ReturnType<typeof createResult>): never {
@@ -111,8 +120,29 @@ if (command === 'check') {
   emit(createResult({ tool: 'kaal-changes list', kind: 'judgement', execution: 'COMPLETED', conclusion: `${list.length} Change(s) listed`, detail: { package: pkg, changes: list } }));
 } else if (command === 'verify' && rest.length === 1 && rest[0] === 'self') {
   verifySelf();
+} else if (command === 'verify' && rest[0] === 'standard' && rest[1] === 'wire') {
+  let baseDir: string | undefined; let headDir: string | undefined;
+  for (let i = 2; i < rest.length; i++) {
+    if (rest[i] === '--base') baseDir = rest[++i]; else if (rest[i] === '--head') headDir = rest[++i];
+    else usage(`unknown argument ${rest[i]}; usage: kaal-changes verify standard wire --base <dir> --head <dir>`);
+  }
+  if (!baseDir || !headDir) usage('usage: kaal-changes verify standard wire --base <dir> --head <dir>');
+  const tool = 'kaal-changes verify standard wire';
+  let verdict: ReturnType<typeof verifyWire>;
+  try { verdict = verifyWire(resolve(baseDir!), resolve(headDir!)); } catch (error) {
+    emit(createResult({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', evidence: { complete: false }, diagnostics: [{ code: 'UNREADABLE', message: `a tree or a changes.conf cannot be read: ${(error as Error).message}` }] }));
+  }
+  const v = verdict!;
+  emit(createResult({
+    tool, kind: 'deterministic', execution: 'COMPLETED', outcome: v.outcome, evidence: { complete: v.outcome !== 'UNKNOWN' },
+    diagnostics: [...v.failed.map((p) => ({ code: 'NOT_A_COPY', message: `${p} is outside every governed space or not a copy of a file of the base` })), ...v.unknown.map((p) => ({ code: 'LINK_OR_SUBMODULE', message: `${p} is a symlink or a submodule` }))],
+    detail: { copies: v.copies, unwired: v.unwired, failed: v.failed },
+  }));
+} else if (command === 'verify' && (rest[0] === 'emergency' || (rest[0] === 'standard' && rest[1] !== undefined && !rest[1].startsWith('--')))) {
+  const what = rest[0] === 'emergency' ? 'emergency' : `standard ${rest[1]}`;
+  emit(createResult({ tool: `kaal-changes verify ${what}`, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', evidence: { complete: false }, diagnostics: [{ code: 'NO_VERIFIER', message: `${what} has no verifier, so a delivery of it cannot be judged` }] }));
 } else if (command === 'verify') {
-  usage('usage: kaal-changes verify self');
+  usage('usage: kaal-changes verify self | verify standard wire --base <dir> --head <dir>');
 } else {
   usage(`unknown command ${command}; run kaal-changes help`);
 }
