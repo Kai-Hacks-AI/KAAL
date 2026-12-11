@@ -19,7 +19,8 @@ Kai (same day): the tasks must be based on the capability's intent, so that the 
 - **Quality criteria, declared in the definition before any run**, each with scale and anchors: *correctness* (the artifact does what it claims, checked by the scorer on hidden cases that the agent never sees), *usability* (a fresh agent that reads only the artifact does the job: the scorer replays it), *fitness for purpose* (right scope, a description that triggers when it should and not when it should not, nothing the job does not need). Passing the structural check (`verify skill`) is a gate for a cell to be scored, never a score.
 - **Pilot**: a reference solution and a deliberately poor solution per task are scored in a fresh copy. The reference scores the top on every criterion and the poor one clearly lower on at least one, so the criteria can tell quality apart before anyone runs an arm.
 - **Retained evidence**: each cell keeps `work/`; a second grader reads `work/` without knowing the arm (blind) and its scores sit in `grading.json` beside the scorer's, with who graded recorded. Model, sampling and tokens are recorded where exposed, else UNKNOWN.
-- **Digests** of the packed artifact are re-pinned at the run, as for RH1. TC64 is extended by the DO to RH2 (an amendment to TC64 by this PLAN: it asserts of RH2 what it asserts of RH1, plus the authoring fields).
+- **Digest lifecycle** (CPO and Owner, review of this PLAN): pinning the packed artifact's digests into `evals.json` happens **before** the evaluation, under GUIDES' responsibility and with the authorization of the Owner. The evaluator never re-pins: it rebuilds the artifact, rehashes it, and if the digest differs from the pinned one it **stops and reports to GUIDES**, which reconciles the definition separately before any run. `RH2.md`'s Evaluator chapter says so, and the run records only the digests it observed. TC64 is extended by the DO to RH2 (an amendment to TC64 by this PLAN: it asserts of RH2 what it asserts of RH1, plus the authoring fields).
+- **Alignment with the agreed CHANGES evaluation contract:** the contract's exact text is not yet in hand to GUIDES; the DO aligns RH2's Evaluator chapter and run record with it before the first run, and any difference is raised on this PLAN first.
 
 ## Not this Change
 
@@ -31,7 +32,7 @@ No run, no evaluator, no WIRE, no ruleset, no publication. RH1, its run 261211-0
 
 ## Test Cases
 
-**TC75 (GAP1)** is the gap Case: RED today, there is no RH2 (none passes `--definition`, none has authoring tasks with the three criteria and repeats of at least 3, none has the four arms). The standard's own Cases (repeats, predeclared quality, retained work: TC72 to TC74) moved to CHG21 with their guids.
+**TC75 (GAP1)** is the gap Case: RED today, there is no RH2 and so no Evaluator chapter that says the evaluator never re-pins and stops and reports on a mismatch (none passes `--definition`, none has authoring tasks with the three criteria and repeats of at least 3, none has the four arms). The standard's own Cases (repeats, predeclared quality, retained work: TC72 to TC74) moved to CHG21 with their guids.
 
 ## Scope
 

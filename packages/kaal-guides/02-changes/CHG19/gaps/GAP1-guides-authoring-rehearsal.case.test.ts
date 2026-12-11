@@ -36,3 +36,12 @@ test('GAP1: RH2 climbs the four arms and pins no evaluator or model', () => {
   assert.deepEqual(d.kaal.arms.map((a: { id: string }) => a.id), ['bare', 'agents', 'skill', 'script']);
   assert.ok(!/antigravity|claude|gemini|gpt/i.test(JSON.stringify(d)), 'no evaluator or model is named');
 });
+
+test('GAP1: the Evaluator chapter of RH2 says the evaluator never re-pins and stops and reports on a digest mismatch', () => {
+  const marker = readFileSync(`${rehearsal}/RH2.md`, 'utf8');
+  const chapter = marker.split(/^## Evaluator\s*$/m)[1] ?? '';
+  assert.ok(chapter.trim() !== '', 'RH2.md has an Evaluator chapter');
+  assert.match(chapter, /never re-?pin/i, 'the evaluator never re-pins');
+  assert.match(chapter, /stop/i, 'on a mismatch the evaluator stops');
+  assert.match(chapter, /report/i, 'and reports to the capability');
+});
