@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const wf = repo + 'engineering/.kaal/wiring/workflows/';
+const wf = repo + 'engineering/13-source/github/workflows/';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 // The jobs of a workflow source: id, name and needs, read from the text (no matrix names are accepted anywhere).
 const jobs = (src: string) => {
@@ -31,18 +31,18 @@ const jobs = (src: string) => {
 // The confs as the WIRE leaves them on main: the `.github` conf is installed from its source, so the Case places it in a temporary main (fake the environment, not the behaviour: impact.sh runs for real).
 const main = (() => {
   const dir = mkdtempSync(join(tmpdir(), 'chg39-'));
-  for (const [from, to] of [['engineering/.kaal/config/engineering.conf', 'engineering/.kaal/config/engineering.conf'], ['engineering/.kaal/wiring/config/engineering.github.conf', '.github/.kaal/config/engineering.conf']]) {
+  for (const [from, to] of [['engineering/.kaal/config/engineering.conf', 'engineering/.kaal/config/engineering.conf'], ['engineering/13-source/github/config/engineering.github.conf', '.github/.kaal/config/engineering.conf']]) {
     if (existsSync(repo + from)) { mkdirSync(join(dir, to, '..'), { recursive: true }); copyFileSync(repo + from, join(dir, to)); }
   }
   return dir;
 })();
 const impact = (...paths: string[]) => {
-  const r = spawnSync('bash', [wf + 'impact.sh', '--main', main, '--capability', 'engineering', ...paths], { encoding: 'utf8' });
+  const r = spawnSync('bash', [wf + '../scripts/impact.sh', '--main', main, '--capability', 'engineering', ...paths], { encoding: 'utf8' });
   return { status: r.status, json: r.stdout ? JSON.parse(r.stdout) : null };
 };
 
 test('GAP2: a change under engineering/ or .github/ has impact, a change in a package has none', () => {
-  assert.equal(impact('engineering/.kaal/wiring/workflows/standard.md').json?.impact, true);
+  assert.equal(impact('engineering/13-source/github/workflows/standard.md').json?.impact, true);
   assert.equal(impact('.github/workflows/github.yml').json?.impact, true);
   assert.equal(impact('packages/kaal-hosts/13-source/x.ts').json?.impact, false);
 });
