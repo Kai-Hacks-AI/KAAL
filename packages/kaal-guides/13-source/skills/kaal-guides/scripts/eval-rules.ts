@@ -1,0 +1,222 @@
+// The rules of the GUIDES eval standard (REQ10): one folder, `evals.json` plus a marker, tasks piloted, runs checked.
+// They judge structure and the consistency of the evidence, never the evaluator's scoring or the product's verdict.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+export type Diagnostic = { code: string; message: string };
+export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[] };
+
+const RESULT_FILES = new Set(['run.json', 'benchmark.json', 'grading.json', 'timing.json']);
+const BINARY_EXTENSIONS = /\.(tgz|tar|gz|zip|png|jpe?g|gif|exe|bin|node|wasm|so|dll)$/i;
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const nonEmpty = (value: unknown): boolean => typeof value === 'string' && value.trim() !== '';
+
+// A digest is an algorithm and an encoded value of that algorithm's exact length: hex (`sha256:<64 hex>`) or SRI base64
+// (`sha512-<86 base64>==`). A word such as MATCH is not a digest, however many fields agree on it.
+const HEX = { sha256: 64, sha384: 96, sha512: 128 } as const;
+const BYTES = { sha256: 32, sha384: 48, sha512: 64 } as const;
+export function isDigest(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const hex = /^(sha256|sha384|sha512):([0-9a-f]+)$/.exec(value);
+  if (hex) return hex[2].length === HEX[hex[1] as keyof typeof HEX];
+  const sri = /^(sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (sri === null) return false;
+  // The decoded value has the algorithm's exact byte length, and the text is its canonical padded encoding
+  // (a right length of characters can still decode to the wrong number of bytes, or carry stray trailing bits).
+  const bytes = Buffer.from(sri[2], 'base64');
+  return bytes.length === BYTES[sri[1] as keyof typeof BYTES] && bytes.toString('base64') === sri[2];
+}
+
+function files(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)]);
+}
+
+function readJson(path: string): unknown {
+  try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return undefined; }
+}
+
+function judgeMarker(directory: string, fail: Diagnostic[], out: EvalJudgement): void {
+  const markers = readdirSync(directory).filter((name) => name.endsWith('.md') && statSync(join(directory, name)).isFile());
+  if (markers.length !== 1) return void fail.push({ code: 'EVAL_FILES', message: `the folder needs exactly one marker (<id>.md), found ${markers.length}` });
+  const text = readFileSync(join(directory, markers[0]), 'utf8');
+  const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const front = new Map<string, string>();
+  for (const line of (match?.[1] ?? '').split('\n')) {
+    const [key, ...value] = line.split(':');
+    if (key && value.length) front.set(key.trim(), value.join(':').trim());
+  }
+  if (!match || !front.get('id') || !front.get('guid')) {
+    return void fail.push({ code: 'MARKER_INVALID', message: `${markers[0]} needs id and guid in its frontmatter` });
+  }
+  out.id = front.get('id');
+  out.guid = front.get('guid');
+  const body = match[2];
+  const chapters = [...body.matchAll(/^## (.*)$/gm)].map((m) => m[1].trim());
+  const opening = body.split(/^## /m)[0].trim();
+  const evaluator = body.split(/^## Evaluator\s*$/m)[1]?.trim() ?? '';
+  if (!opening) fail.push({ code: 'MARKER_SHAPE', message: 'the marker opens with a few plain lines for people' });
+  if (chapters.length !== 1 || chapters[0] !== 'Evaluator' || !evaluator) {
+    fail.push({ code: 'MARKER_SHAPE', message: 'the marker holds exactly one chapter, Evaluator, with content' });
+  }
+}
+
+// Every task and every arm has a non-empty id of its own: a repeated id would be read as one cell and counted twice.
+function judgeIds(kind: string, ids: unknown[], fail: Diagnostic[]): void {
+  const seen = new Set<string>();
+  ids.forEach((id, index) => {
+    const text = typeof id === 'string' || typeof id === 'number' ? String(id).trim() : '';
+    if (text === '') return void fail.push({ code: 'ID_INVALID', message: `${kind} ${index} has no id` });
+    if (seen.has(text)) fail.push({ code: 'ID_DUPLICATE', message: `${kind} id ${text} is used more than once` });
+    seen.add(text);
+  });
+}
+
+type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[] }[] };
+
+function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): void {
+  const definition = readJson(join(directory, 'evals.json'));
+  if (!isObject(definition) || !Array.isArray(definition.evals) || definition.evals.length === 0) {
+    return void fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing or has no evals' });
+  }
+  const kaal = isObject(definition.kaal) ? definition.kaal : {};
+  const digests = isObject(kaal.digests) ? kaal.digests : {};
+  facts.digests = digests;
+  if (Object.keys(digests).length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.digests pins no digest' });
+  for (const [key, value] of Object.entries(digests)) {
+    if (!isDigest(value)) fail.push({ code: 'DIGEST_INVALID', message: `kaal.digests.${key} is not a digest (an algorithm and an encoded value of its length)` });
+  }
+  if (!Array.isArray(kaal.arms) || kaal.arms.length === 0) fail.push({ code: 'SETUP_MISSING', message: 'kaal.arms is missing' });
+  else if (kaal.arms.length > 1 && kaal.arms.some((arm) => !isObject(arm) || !nonEmpty(arm.couldShow))) {
+    fail.push({ code: 'ARMS_UNEXPLAINED', message: 'with several arms each says what the pair could show (couldShow), or one arm stays' });
+  }
+  if (!Array.isArray(kaal.expectedUnknown)) fail.push({ code: 'SETUP_MISSING', message: 'kaal.expectedUnknown is missing' });
+  if ('model' in kaal || (Array.isArray(kaal.arms) && kaal.arms.some((arm) => isObject(arm) && 'model' in arm))) {
+    fail.push({ code: 'NOT_AGNOSTIC', message: 'the definition names no model' });
+  }
+  facts.arms = Array.isArray(kaal.arms) ? kaal.arms.filter(isObject).map((arm) => String(arm.id)) : [];
+  judgeIds('arm', Array.isArray(kaal.arms) ? kaal.arms.map((arm) => (isObject(arm) ? arm.id : undefined)) : [], fail);
+  judgeIds('eval', (definition.evals as unknown[]).map((item) => (isObject(item) ? item.id : undefined)), fail);
+  const tasks = isObject(kaal.tasks) ? kaal.tasks : {};
+  for (const item of definition.evals as unknown[]) {
+    if (!isObject(item)) continue;
+    const id = String(item.id);
+    const prompt = typeof item.prompt === 'string' ? item.prompt : '';
+    const assertions = Array.isArray(item.assertions) ? item.assertions : [];
+    facts.tasks.push({ id, assertions: assertions.map(String) });
+    const task = isObject(tasks[id]) ? tasks[id] : {};
+    const asks = Array.isArray(task.asks) ? task.asks.filter(isObject) : [];
+    assertions.forEach((_, index) => {
+      const asked = asks.some((ask) => ask.assertion === index && nonEmpty(ask.quote) && prompt.includes(ask.quote as string));
+      if (!asked) fail.push({ code: 'ASSERTION_UNASKED', message: `eval ${id}: assertion ${index} quotes no text of the prompt that asks for it` });
+    });
+    const pilot = isObject(task.pilot) ? task.pilot : undefined;
+    if (!pilot || !nonEmpty(pilot.reference) || !existsSync(join(directory, pilot.reference as string))) {
+      fail.push({ code: 'PILOT_MISSING', message: `eval ${id}: no pilot with a reference solution` });
+    } else if (pilot.freshCopy !== true || pilot.passed !== assertions.length || pilot.of !== assertions.length) {
+      fail.push({ code: 'PILOT_INCOMPLETE', message: `eval ${id}: the pilot passes every assertion (${assertions.length}) in a fresh copy` });
+    }
+  }
+}
+
+// A readable, non-empty JSON object, or undefined: missing evidence is UNKNOWN, never a pass.
+function evidence(path: string, what: string, unknown: Diagnostic[]): Record<string, unknown> | undefined {
+  if (!existsSync(path)) { unknown.push({ code: 'RUN_CELL_MISSING', message: `${what} is missing` }); return undefined; }
+  const value = readJson(path);
+  if (!isObject(value) || Object.keys(value).length === 0) { unknown.push({ code: 'RUN_EVIDENCE_EMPTY', message: `${what} is empty or not valid JSON` }); return undefined; }
+  return value;
+}
+
+// Counts of one grading, checked against the task's assertions and its own summary. Returns passed/failed when it reconciles.
+function judgeGrading(grading: Record<string, unknown>, assertions: string[], where: string, fail: Diagnostic[]): { passed: number; failed: number } | undefined {
+  const results = Array.isArray(grading.assertion_results) ? grading.assertion_results.filter(isObject) : [];
+  if (results.length !== assertions.length) {
+    fail.push({ code: 'RUN_COUNTS', message: `${where}: the grading lists ${results.length} assertions, the task has ${assertions.length}` });
+    return undefined;
+  }
+  if (results.some((result, index) => result.text !== assertions[index] || typeof result.passed !== 'boolean')) {
+    fail.push({ code: 'RUN_GRADING', message: `${where}: the grading is not of the task's assertions (text and passed each)` });
+    return undefined;
+  }
+  const passed = results.filter((result) => result.passed === true).length;
+  const summary = isObject(grading.summary) ? grading.summary : {};
+  if (summary.passed !== passed || summary.failed !== results.length - passed || summary.total !== results.length) {
+    fail.push({ code: 'RUN_COUNTS', message: `${where}: the summary does not reconcile with the assertion results` });
+    return undefined;
+  }
+  return { passed, failed: results.length - passed };
+}
+
+function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
+  const runsDirectory = join(directory, 'runs');
+  const runs = existsSync(runsDirectory) ? readdirSync(runsDirectory).filter((name) => statSync(join(runsDirectory, name)).isDirectory()) : [];
+  if (runs.length === 0) return void unknown.push({ code: 'RUN_MISSING', message: 'no run is recorded under runs/' });
+  for (const name of runs) {
+    const base = join(runsDirectory, name);
+    for (const file of files(base)) {
+      const leaf = file.slice(file.lastIndexOf('/') + 1);
+      if (leaf.endsWith('.json') && !RESULT_FILES.has(leaf)) {
+        fail.push({ code: 'RUN_FILE_NAME', message: `${relative(directory, file)}: results are named run.json, benchmark.json, grading.json, timing.json` });
+      }
+    }
+    const run = readJson(join(base, 'run.json'));
+    if (!isObject(run)) { unknown.push({ code: 'RUN_MISSING', message: `runs/${name} has no readable run.json` }); continue; }
+    if (!isObject(run.definition) || run.definition.guid !== guid) fail.push({ code: 'RUN_DEFINITION', message: `runs/${name} does not point at the marker's guid` });
+    // Identity is the digest value the run observed, equal to the pinned one; a word like MATCH is not a digest.
+    const observed = isObject(run.digests) ? run.digests : {};
+    for (const [key, pinned] of Object.entries(facts.digests)) {
+      if (observed[key] === undefined) unknown.push({ code: 'RUN_DIGEST_MISSING', message: `runs/${name} records no ${key} digest` });
+      else if (!isDigest(observed[key])) fail.push({ code: 'DIGEST_INVALID', message: `runs/${name}: the ${key} digest is not a digest` });
+      else if (!isDigest(pinned)) continue; // already reported against the definition, nothing to compare
+      else if (observed[key] !== pinned) fail.push({ code: 'RUN_DIGEST', message: `runs/${name}: the ${key} digest differs from the pinned one` });
+    }
+    if (run.complete !== true) unknown.push({ code: 'RUN_INCOMPLETE', message: `runs/${name} is not complete` });
+    // Every expected cell (each arm for each task) holds its grading and timing; the benchmark reconciles with the gradings.
+    const totals = new Map<string, { passed: number; failed: number }>();
+    const broken = new Set<string>();
+    for (const arm of facts.arms) {
+      totals.set(arm, { passed: 0, failed: 0 });
+      for (const task of facts.tasks) {
+        const where = `runs/${name}/${arm}/${task.id}`;
+        const grading = evidence(join(base, arm, task.id, 'grading.json'), `${where}/grading.json`, unknown);
+        const timing = evidence(join(base, arm, task.id, 'timing.json'), `${where}/timing.json`, unknown);
+        const counted = grading ? judgeGrading(grading, task.assertions, where, fail) : undefined;
+        if (!grading || !timing || !counted) { broken.add(arm); continue; }
+        const total = totals.get(arm)!;
+        total.passed += counted.passed;
+        total.failed += counted.failed;
+      }
+    }
+    const benchmark = evidence(join(base, 'benchmark.json'), `runs/${name}/benchmark.json`, unknown);
+    const benchmarkArms = isObject(benchmark?.arms) ? benchmark.arms : {};
+    if (benchmark) for (const [arm, total] of totals) {
+      if (broken.has(arm)) continue;
+      const stated = isObject(benchmarkArms[arm]) ? benchmarkArms[arm] : undefined;
+      if (!stated) unknown.push({ code: 'RUN_EVIDENCE_EMPTY', message: `runs/${name}/benchmark.json has no counts for arm ${arm}` });
+      else if (stated.passed !== total.passed || stated.failed !== total.failed || stated.total !== total.passed + total.failed) {
+        fail.push({ code: 'RUN_COUNTS', message: `runs/${name}/benchmark.json counts for arm ${arm} do not reconcile with its gradings` });
+      }
+    }
+  }
+}
+
+export function judgeEval(directory: string): EvalJudgement {
+  const out: EvalJudgement = { fail: [], unknown: [] };
+  const top = readdirSync(directory, { withFileTypes: true });
+  for (const entry of top) {
+    if (entry.isFile() && entry.name.endsWith('.json') && entry.name !== 'evals.json') {
+      out.fail.push({ code: 'EVAL_FILES', message: `${entry.name}: the definition is evals.json and a marker, nothing else` });
+    }
+  }
+  if (!existsSync(join(directory, 'evals.json'))) out.fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing' });
+  judgeMarker(directory, out.fail, out);
+  const facts: Facts = { digests: {}, arms: [], tasks: [] };
+  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, facts);
+  for (const file of files(directory)) {
+    if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
+      out.fail.push({ code: 'BINARY_IN_DEFINITION', message: `${relative(directory, file)}: no binary goes in git` });
+    }
+  }
+  judgeRuns(directory, out.guid, facts, out.fail, out.unknown);
+  return out;
+}

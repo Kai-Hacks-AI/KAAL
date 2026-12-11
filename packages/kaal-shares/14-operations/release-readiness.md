@@ -107,6 +107,10 @@ Observed: versions `0.0.0-stage` and `0.0.1-rc.0`; dist-tags `latest` and `next`
 
 Not confirmed: why `0.0.0-stage` exists and why `latest` points at rc.0. Plausible explanations (a first-publication or staging path of npmjs; npmjs tagging the first stable-looking dist-tag as `latest`) are hypotheses and have not been checked against npmjs documentation or Kai. They are left as observed, not changed, and are not claimed as known behaviour.
 
+Further observation, 2026-12-10 (public registry read, `npm view <package> time versions dist-tags`): the same `0.0.0-stage` exists on every KAAL package that is on npmjs. Its time equals the package `created` time to the millisecond: `kaal-shares` 2026-12-09T10:31:50.386Z, `kaal-hosts` 2026-12-08T18:38:38.083Z, `kaal-foundation` 2026-10-31T17:55:06.105Z, `kaal-guard` 2026-10-23T20:51:04.438Z. It appears in no dist-tag, and the October packages (long before any KAAL staging workflow) show it too. This fits the version being created with the package by npmjs and not by anything SHARES did. It is an observation, not npmjs documentation.
+
+Owner decision, 2026-12-10T19:44:04Z (message cmsg_01Rm7j7LZSnurdg3KFfnH5czEj1VMxs8GkifDLmJQHD1Hi): the Owner accepts this explanation for operational closure, because the evidence is consistent across four packages, including packages that predate KAAL's staging workflow. The distinction stays: this is an accepted explanation, not documented npmjs behaviour, and it is not to be encoded as an assumption into PACKAGES or HOSTS. No further investigation and no registry intervention are needed. This does not close SHARES Confirm, nor the authorization chronology defect.
+
 ### Not done by this record
 
 No registry change, tag, dist-tag edit or rc.1 work. The rc.1 scope (F1 and the retired-verb Case) stays in `01-backlog/backlog.md` and needs its own PLAN and the Owner's go.
