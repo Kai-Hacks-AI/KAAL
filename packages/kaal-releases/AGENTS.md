@@ -6,4 +6,4 @@ Guides work on this package. RELEASES owns release mechanics: a Release's declar
 - The command is `kaal-releases composition <release-dir>`. Its result, exit codes and help are the common SHARES contract; SHARES is the one dependency, bundled from `vendor/` until it is on npmjs.
 - The command `kaal-releases route --root <main-checkout> --from <branch> --into <branch> <path>...` answers whether a delivery fits the routes its paths declare (REQ3), from `<folder>/.kaal/config/release.conf` read from main. It enforces nothing; a consumer (Engineering) runs it from main.
 - The `kaal-releases` Skill (`13-source/skills/kaal-releases`) is the guidance for checking a delivery and splitting a mixed one; follow it rather than restating it here.
-- The Changes that introduce it are `02-changes/CHG1` (composition), `CHG2` (releases place), `CHG3` (routes), `CHG9` (release object `REL<n>`, `next`) and `CHG10` (SYNC route, `--sync`).
+- The Changes that introduce it are `02-changes/CHG1` (composition), `CHG2` (releases place), `CHG3` (routes), `CHG9` (release object `REL<n>`, `next`) `CHG10` (SYNC route, `--sync`) and `CHG5` (`status`).

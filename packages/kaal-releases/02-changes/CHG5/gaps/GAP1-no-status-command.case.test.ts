@@ -3,7 +3,7 @@ id: TC10
 guid: 18435501-f080-439f-8835-d05e3f9c432e
 verifies: [0842a220-5dbb-42b7-8104-89d2b9e4e9c6]
 ---*/
-// Change Case of CHG5 (dies with the Change): kaal-releases has a `status` command that gives every release object (kind release, id REL<n>, found wherever <root>/02-releases keeps it) a status from the Change facts passed in: no targeting Change = not-started; targeting Changes not all delivered = open; all delivered = closed; a Change with an UNKNOWN verdict, or no input, an incomplete inventory, a duplicate id, or a Change list without `complete: true` = unknown (never not-started or closed); the answer is detail.releases. Imports nothing outside node:*. RED until the DO.
+// Change Case of CHG5 (dies with the Change): kaal-releases has a `status` command that gives every release object (kind release, id REL<n>, found wherever <root>/02-releases keeps it) a status from the Change facts passed in: no targeting Change = not-started; targeting Changes not all delivered = open; all delivered = closed; a Change with an UNKNOWN verdict, or no input, an incomplete inventory, a duplicate id, or a Change list without `complete: true` = unknown (never not-started or closed); the answer is detail.releases. Imports nothing outside node:*. Green since the DO.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';

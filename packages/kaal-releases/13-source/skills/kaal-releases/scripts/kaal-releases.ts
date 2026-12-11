@@ -2,6 +2,7 @@
 // kaal-releases composition <release-dir>: is the declared composition of a Release well formed? Reads only release.md.
 // kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>...: does a delivery fit the routes its paths declare? Reads only the release.conf files under the root.
 // kaal-releases next --root <package>: which versions may the next release have? Derived from the `version` fields of the release records under <package>/02-releases; reads files only.
+// kaal-releases status --root <package> --changes <file>: is each release not started, open or closed? Derived from the Change facts passed in; reads files only.
 // The result, exit codes and help are the common KAAL command contract of SHARES; nothing else is imported.
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,8 +13,8 @@ type Diagnostic = { code: string; message: string };
 const SPEC = {
   command: 'kaal-releases',
   purpose: 'declare a Release: its identity, version and composition',
-  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>... | kaal-releases next --root <package>',
-  examples: ['kaal-releases composition release/', 'kaal-releases next --root .', 'kaal-releases route --root . --from wire/x --into main .github/workflows/a.yml'],
+  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>... | kaal-releases next --root <package> | kaal-releases status --root <package> --changes <file>',
+  examples: ['kaal-releases composition release/', 'kaal-releases next --root .', 'kaal-releases status --root . --changes changes.json', 'kaal-releases route --root . --from wire/x --into main .github/workflows/a.yml'],
 };
 
 type Deliverable = { name: string; version: string };
@@ -313,6 +314,88 @@ function next(argv: string[]): void {
   emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [], detail: { highest: show(top), next: candidates.map(show) } });
 }
 
+// ---- status: not started, open or closed, derived from the Change facts passed in (REQ5) ----
+
+type ChangeFact = { id: string; release: string; delivered: 'GREEN' | 'RED' | 'UNKNOWN' };
+type ReleaseStatus = 'not-started' | 'open' | 'closed' | 'unknown';
+
+function status(argv: string[]): void {
+  const tool = 'kaal-releases status';
+  const flags: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    if (!argv[i].startsWith('--') || argv[i + 1] === undefined) return usage();
+    flags[argv[i].slice(2)] = argv[i + 1];
+  }
+  const { root, changes: input } = flags;
+  if (!root || Object.keys(flags).some((k) => k !== 'root' && k !== 'changes')) {
+    return emit({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: 'usage: kaal-releases status --root <package> --changes <file>' }] });
+  }
+  const unknown = (diagnostics: Diagnostic[], detail?: Record<string, unknown>): never =>
+    emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', diagnostics, ...(detail ? { detail } : {}) });
+  const problems: Diagnostic[] = [];
+
+  // The release objects: found by their frontmatter, never by their place; the inventory must be complete.
+  const inventory: string[] = [];
+  const records = releaseRecords(join(root, '02-releases'), inventory);
+  for (const message of inventory) problems.push({ code: 'INVENTORY_INCOMPLETE', message });
+  const releases: Array<{ id: string; guid: string; version: string }> = [];
+  for (const file of records) {
+    let fm: Record<string, string>;
+    try {
+      fm = frontmatter(readFileSync(file, 'utf8'));
+    } catch {
+      problems.push({ code: 'RECORD_UNREADABLE', message: `${file}: cannot be read` });
+      continue;
+    }
+    if (!/^REL[1-9]\d*$/.test(fm.id ?? '') || fm.kind !== 'release') {
+      problems.push({ code: 'NOT_A_RELEASE_OBJECT', message: `${file}: is not a release object (id REL<n> and kind release)` });
+      continue;
+    }
+    releases.push({ id: fm.id, guid: fm.guid ?? '', version: fm.version ?? '' });
+  }
+  const seen = new Set<string>();
+  for (const r of releases) {
+    if (seen.has(r.id)) problems.push({ code: 'DUPLICATE_ID', message: `the release id ${r.id} is carried by more than one record, so a pointer to it is ambiguous` });
+    seen.add(r.id);
+  }
+
+  // The Change facts: the consumer's file, with an explicit completeness contract.
+  let facts: ChangeFact[] | undefined;
+  let complete = false;
+  if (!input) {
+    problems.push({ code: 'CHANGES_MISSING', message: 'no Change facts are passed in (--changes), so nothing can be concluded' });
+  } else {
+    try {
+      const parsed = JSON.parse(readFileSync(input, 'utf8')) as { complete?: unknown; changes?: unknown };
+      if (typeof parsed.complete !== 'boolean' || !Array.isArray(parsed.changes)) throw new Error('shape');
+      complete = parsed.complete;
+      facts = (parsed.changes as Array<Record<string, unknown>>).map((c) => ({
+        id: String(c.id ?? ''),
+        release: String(c.release ?? ''),
+        delivered: c.delivered === 'GREEN' || c.delivered === 'RED' ? c.delivered : 'UNKNOWN',
+      }));
+    } catch {
+      problems.push({ code: 'CHANGES_UNREADABLE', message: `${input}: the Change facts are unreadable or lack the contract { "complete": boolean, "changes": [...] }` });
+    }
+  }
+  if (facts === undefined) return unknown(problems);
+
+  const answers = releases
+    .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+    .map((r) => {
+      const targeting = (facts ?? []).filter((c) => c.release === r.id);
+      let state: ReleaseStatus;
+      if (targeting.some((c) => c.delivered === 'RED')) state = 'open';
+      else if (targeting.length === 0) state = complete ? 'not-started' : 'unknown';
+      else if (targeting.every((c) => c.delivered === 'GREEN')) state = complete ? 'closed' : 'unknown';
+      else state = 'unknown';
+      return { ...r, status: state, changes: targeting.map((c) => c.id) };
+    });
+  for (const a of answers) if (a.status === 'unknown') problems.push({ code: 'STATUS_UNKNOWN', message: `${a.id}: the evidence does not establish its status (incomplete or UNKNOWN Change facts)` });
+  if (problems.length > 0) return unknown(problems, { releases: answers });
+  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [], detail: { releases: answers } });
+}
+
 function usage(): never {
   return emit({ tool: 'kaal-releases', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `usage: ${SPEC.usage}` }] });
 }
@@ -325,4 +408,5 @@ if (isHelpRequest(args)) {
 if (args[0] === 'composition' && args.length === 2) composition(args[1]);
 if (args[0] === 'route') route(args.slice(1));
 if (args[0] === 'next') next(args.slice(1));
+if (args[0] === 'status') status(args.slice(1));
 usage();
