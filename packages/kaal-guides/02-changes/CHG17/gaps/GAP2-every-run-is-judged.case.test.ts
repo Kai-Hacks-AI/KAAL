@@ -12,7 +12,8 @@ import { definition, evalFolder, gradingJson, timingJson, GUID } from '../../../
 // The definition is BASS, built here so the Case does not depend on the shared fixture's arms. A run folder holds its own snapshot of the definition it ran under.
 const ARMS = ['bare', 'agents', 'skill', 'script'];
 const bass = ARMS.map((id) => ({ id, couldShow: `what ${id} adds`, gives: `what the agent receives at ${id}` }));
-const DEFINITION = JSON.stringify(definition({ arms: bass, binaries: ['kaal-demo'] }));
+// It differs from the shared fixture's default definition, so the fixture leaves each run's snapshot and digest as this Case writes them.
+const DEFINITION = JSON.stringify(definition({ arms: bass, binaries: ['kaal-demo'], expectedUnknown: ['REQ9'] }));
 const sri = (text: string) => 'sha512-' + createHash('sha512').update(text).digest('base64');
 const DIGESTS = { content: 'sha256:' + 'a'.repeat(64), tarball: 'sha256:' + 'b'.repeat(64) };
 const cells = (name: string, arms: string[], snapshot: string | null = DEFINITION, recorded: string | null = snapshot === null ? null : sri(snapshot)) => ({
