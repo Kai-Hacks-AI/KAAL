@@ -47,6 +47,10 @@ Re-running RH1 as four arms is a new run, `runs/<YYMMDD-NN>/`, made by the evalu
 - An eval with other arms is FAIL (a contradiction with the standard), not UNKNOWN. Other packages' evals are judged only if their threads run `verify eval` on them; this Change does not touch other packages.
 - `verify eval` judges the latest run. Earlier runs stay in git as history.
 
+## Amendment 1: REQ5 and TC17
+
+The DO found that [REQ5](../../11-requirements/req5.md) and its Test Case TC17 require `SKILL.md` to name `kaal-guides verify skill` and `kaal-packages verify dist`, which REQ16 rules out. REQ5 keeps what done means in `SKILL.md` (a PASS on the prepared Skill in `dist`, UNKNOWN is not done, the rules linked, the same check in CI) and moves the two commands to `scripts/AGENTS.md`. TC17 reads both files. TC17 is RED today (no `scripts/AGENTS.md`). TC18 (the `## Done` section) is unchanged.
+
 ## No block
 
 The eval standard is on main (CHG9) and RH1 exists (CHG16). Not blocked.
