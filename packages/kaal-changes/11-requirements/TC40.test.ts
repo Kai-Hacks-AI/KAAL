@@ -53,3 +53,27 @@ test('TC40: the definition holds no binary', () => {
   const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
   for (const f of walk(rh)) assert.ok(!/\.(exe|dll|so|wasm|node)$/.test(f), f);
 });
+
+test('TC40: every task cites an intent guid that resolves in 10-intent, and cites nothing below intent', () => {
+  const d = def();
+  const intent = readFileSync(join(import.meta.dirname, '..', '10-intent', 'intent.md'), 'utf8');
+  for (const t of d.evals) {
+    const task = d.kaal.tasks[String(t.id)];
+    assert.ok(Array.isArray(task.intent) && task.intent.length >= 1, 'task ' + t.id + ' cites no intent');
+    for (const g of task.intent) assert.ok(intent.includes('guid: ' + g), 'task ' + t.id + ' cites an unknown intent ' + g);
+    assert.ok(!('architecture' in task) && !('source' in task), 'task ' + t.id + ' cites architecture or source');
+  }
+});
+
+test('TC40: the eval repeats, declares quality before the run for an authoring task and pins the packed artifact', () => {
+  const d = def();
+  assert.ok(d.kaal.repeats >= 3);
+  const authoring = Object.entries(d.kaal.tasks).filter(([, t]) => (t as { kind?: string }).kind === 'authoring');
+  assert.ok(authoring.length >= 1, 'an agent writes the Change in one task');
+  for (const [id, t] of authoring) {
+    const q = (t as { quality?: { id: string; text: string; scale: unknown; anchors: unknown }[] }).quality;
+    assert.ok(Array.isArray(q) && q.length >= 2, 'task ' + id + ' declares no quality');
+    for (const c of q!) for (const k of ['id', 'text', 'scale', 'anchors'] as const) assert.ok(c[k], 'task ' + id + ' criterion lacks ' + k);
+  }
+  for (const k of ['content', 'tarball']) assert.match(d.kaal.digests[k], /^sha512-[A-Za-z0-9+/]{86}==$/);
+});
