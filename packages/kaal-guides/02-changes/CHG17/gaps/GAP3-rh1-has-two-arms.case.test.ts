@@ -16,3 +16,10 @@ test('GAP3: RH1 defines Bare, Agents, Skill and Script, in that order, each sayi
     assert.ok(a.couldShow && a.gives, `arm ${a.id} says what it could show and what it gives`);
   }
 });
+
+test('GAP3: every task states an outcome: no prompt or assertion requires that a kaal-guides command was run', () => {
+  const tasks = JSON.parse(readFileSync(`${rehearsal}/evals.json`, 'utf8')).evals as { prompt: string; assertions: string[] }[];
+  for (const [index, task] of tasks.entries()) {
+    for (const text of [task.prompt, ...task.assertions]) assert.doesNotMatch(text, /kaal-guides|npm exec/, `task ${index + 1} names a command: ${text}`);
+  }
+});
