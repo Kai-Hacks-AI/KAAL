@@ -6,7 +6,7 @@ verifies: [455f592b-1263-4332-a07f-b91b5ec8a087]
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { run, lastResult } from './fixtures/command.ts';
-import { DIGESTS, GUID, PROMPT, RUN, benchmarkJson, complete, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
+import { ARMS, DIGESTS, GUID, PROMPT, RUN, benchmarkJson, complete, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
 
 // PASS is structural conformity (shape, evidence and its consistency), never an endorsement of the evaluator's judgement.
 type Verdict = { exit: number | null; outcome?: string; codes: string[]; guid?: unknown };
@@ -98,7 +98,8 @@ test('GAP3: the run setup lives in evals.json: digests, arms and expected UNKNOW
   const missing: [string, Record<string, unknown>][] = [
     ['SETUP_MISSING', { digests: undefined }],
     ['SETUP_MISSING', { digests: {} }],
-    ['SETUP_MISSING', { arms: undefined }],
+    ['ARMS_BASS', { arms: undefined }],
+    ['SETUP_MISSING', { binaries: undefined }],
     ['SETUP_MISSING', { expectedUnknown: undefined }],
   ];
   for (const [code, patch] of missing) {
@@ -108,11 +109,19 @@ test('GAP3: the run setup lives in evals.json: digests, arms and expected UNKNOW
   }
 });
 
-test('GAP3: several arms each say what the pair could show, or one arm stays', () => {
-  const unexplained = verify(evalFolder(withKaal({ arms: [{ id: 'A' }, { id: 'B' }] }), true));
-  assert.equal(unexplained.exit, 1);
-  assert.ok(unexplained.codes.includes('ARMS_UNEXPLAINED'), String(unexplained.codes));
-  assert.equal(verify(evalFolder(withKaal({ arms: [{ id: 'A' }] }), true)).exit, 0);
+test('GAP3: the arms are BASS: bare, agents, skill, script in this order, each saying what it gives and could show', () => {
+  const bad: unknown[][] = [
+    [{ id: 'A', couldShow: 'x', gives: 'y' }, { id: 'B', couldShow: 'x', gives: 'y' }],
+    ARMS.slice(1),
+    [...ARMS].reverse(),
+    ARMS.map(({ id, couldShow }) => ({ id, couldShow })),
+    ARMS.map(({ id, gives }) => ({ id, gives })),
+  ];
+  for (const arms of bad) {
+    const v = verify(evalFolder(withKaal({ arms }), true));
+    assert.equal(v.exit, 1, JSON.stringify(arms));
+    assert.ok(v.codes.includes('ARMS_BASS'), String(v.codes));
+  }
 });
 
 test('GAP3: the definition is model-agnostic and holds no binary', () => {
@@ -144,11 +153,11 @@ test('GAP4: an incomplete run is UNKNOWN', () => {
 
 test('GAP4: complete:true with missing evidence is UNKNOWN (each expected arm and task, its grading and timing, the benchmark)', () => {
   const missing: [string, Record<string, string | null>][] = [
-    ['RUN_CELL_MISSING', { [cell('B', 'grading.json')]: null }],
-    ['RUN_CELL_MISSING', { [cell('A', 'timing.json')]: null }],
-    ['RUN_CELL_MISSING', { [`${RUN}/B`]: null, [cell('B', 'grading.json')]: null, [cell('B', 'timing.json')]: null }],
-    ['RUN_EVIDENCE_EMPTY', { [cell('A', 'grading.json')]: '{}' }],
-    ['RUN_EVIDENCE_EMPTY', { [cell('A', 'timing.json')]: '{}' }],
+    ['RUN_CELL_MISSING', { [cell('script', 'grading.json')]: null }],
+    ['RUN_CELL_MISSING', { [cell('bare', 'timing.json')]: null }],
+    ['RUN_CELL_MISSING', { [`${RUN}/script`]: null, [cell('script', 'grading.json')]: null, [cell('script', 'timing.json')]: null }],
+    ['RUN_EVIDENCE_EMPTY', { [cell('bare', 'grading.json')]: '{}' }],
+    ['RUN_EVIDENCE_EMPTY', { [cell('bare', 'timing.json')]: '{}' }],
     ['RUN_EVIDENCE_EMPTY', { [`${RUN}/benchmark.json`]: '{}' }],
     ['RUN_CELL_MISSING', { [`${RUN}/benchmark.json`]: null }],
     ['RUN_DIGEST_MISSING', { [`${RUN}/run.json`]: runJson({ digests: { content: DIGESTS.content } }) }],
@@ -166,11 +175,11 @@ test('GAP4: a contradiction between the run and the definition is FAIL', () => {
     ['DIGEST_INVALID', { [`${RUN}/run.json`]: runJson({ digests: { content: 'MATCH', tarball: 'MATCH' } }) }],
     ['RUN_DEFINITION', { [`${RUN}/run.json`]: runJson({ definition: { guid: '00000000-0000-4000-8000-000000000000' } }) }],
     ['RUN_FILE_NAME', { [`${RUN}/results.json`]: '{}' }],
-    ['RUN_FILE_NAME', { [`${RUN}/A/1/score.json`]: '{}' }],
-    ['RUN_COUNTS', { [cell('A', 'grading.json')]: gradingJson([true, true], { summary: { passed: 1, failed: 1, total: 2, pass_rate: 0.5 } }) }],
-    ['RUN_COUNTS', { [cell('A', 'grading.json')]: gradingJson([true]) }],
+    ['RUN_FILE_NAME', { [`${RUN}/bare/1/score.json`]: '{}' }],
+    ['RUN_COUNTS', { [cell('bare', 'grading.json')]: gradingJson([true, true], { summary: { passed: 1, failed: 1, total: 2, pass_rate: 0.5 } }) }],
+    ['RUN_COUNTS', { [cell('bare', 'grading.json')]: gradingJson([true]) }],
     ['RUN_COUNTS', { [`${RUN}/benchmark.json`]: benchmarkJson(1, 1) }],
-    ['RUN_GRADING', { [cell('B', 'grading.json')]: JSON.stringify({ assertion_results: [{ text: 'something else', passed: true }, { text: 'and another', passed: true }], summary: { passed: 2, failed: 0, total: 2, pass_rate: 1 } }) }],
+    ['RUN_GRADING', { [cell('script', 'grading.json')]: JSON.stringify({ assertion_results: [{ text: 'something else', passed: true }, { text: 'and another', passed: true }], summary: { passed: 2, failed: 0, total: 2, pass_rate: 1 } }) }],
   ];
   for (const [code, files] of bad) {
     const v = verify(evalFolder(files, true));
@@ -188,8 +197,8 @@ test('GAP4: a complete matching run with the agentskills.io file names passes', 
 test('GAP4: structurally valid adverse outcomes still pass (structure, not verdict)', () => {
   const adverse = {
     [`${RUN}/benchmark.json`]: benchmarkJson(0, 2),
-    [cell('A', 'grading.json')]: gradingJson([false, false]),
-    [cell('B', 'grading.json')]: gradingJson([false, false]),
+    [cell('bare', 'grading.json')]: gradingJson([false, false]),
+    ...Object.fromEntries(['agents', 'skill', 'script'].map((arm) => [cell(arm, 'grading.json'), gradingJson([false, false])])),
   };
   const v = verify(evalFolder(adverse, true));
   assert.equal(v.exit, 0, JSON.stringify(v));
@@ -216,9 +225,9 @@ describe('REQ10 ids and digests', () => {
       (def.evals as any[])[0].id = id;
       assert.ok(verify(evalFolder({ 'evals.json': JSON.stringify(def) })).codes.includes('ID_INVALID'), String(id));
     }
-    const blank = verify(evalFolder(withKaal({ arms: [{ id: '', couldShow: 'the README alone' }, { id: 'B', couldShow: 'the Skill added' }] })));
+    const blank = verify(evalFolder(withKaal({ arms: [{ id: '', couldShow: 'the README alone' }, ...ARMS.slice(1)] })));
     assert.ok(blank.codes.includes('ID_INVALID'), String(blank.codes));
-    const dup = verify(evalFolder(withKaal({ arms: [{ id: 'A', couldShow: 'the README alone' }, { id: 'A', couldShow: 'the Skill added' }] })));
+    const dup = verify(evalFolder(withKaal({ arms: [ARMS[0], ARMS[0], ...ARMS.slice(2)] })));
     assert.ok(dup.codes.includes('ID_DUPLICATE'), String(dup.codes));
   });
 
