@@ -1,7 +1,7 @@
 // The verifier of the standard change `wire` (REQ23, REQ24): it reads two checked-out trees and nothing else.
 // It runs no Git, GitHub or Test Case and knows no branch. Imports only node:*.
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { lstatSync, readFileSync, readdirSync, readlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export interface Entry { kind: 'file' | 'link'; digest: string; exec: boolean }
@@ -16,7 +16,7 @@ export function readTree(root: string): Tree {
       const r = rel ? `${rel}/${name}` : name;
       if (r === '.git') continue;
       const st = lstatSync(join(root, r));
-      if (st.isSymbolicLink()) out.set(r, { kind: 'link', digest: '', exec: false });
+      if (st.isSymbolicLink()) out.set(r, { kind: 'link', digest: createHash('sha256').update(readlinkSync(join(root, r))).digest('hex'), exec: false });
       else if (st.isDirectory()) visit(r);
       else out.set(r, { kind: 'file', digest: createHash('sha256').update(readFileSync(join(root, r))).digest('hex'), exec: (st.mode & 0o111) !== 0 });
     }
@@ -47,8 +47,8 @@ export function verifyWire(baseDir: string, headDir: string): WireVerdict {
   const v: WireVerdict = { outcome: 'PASS', copies: [], unwired: [], failed: [], unknown: [] };
   for (const p of changed) {
     const h = head.get(p); const b = base.get(p);
-    if (h?.kind === 'link' || b?.kind === 'link' || p.split('/').pop() === '.git') { v.unknown.push(p); continue; }
     if (!nearest(baseDir, base, p).includes('standard:wire')) { v.failed.push(p); continue; }
+    if (h?.kind === 'link' || b?.kind === 'link' || p.split('/').pop() === '.git') { v.unknown.push(p); continue; }
     if (!h) { v.unwired.push(p); continue; }
     const source = sources.get(`${h.digest}:${h.exec}`);
     if (source) v.copies.push({ path: p, source }); else v.failed.push(p);
