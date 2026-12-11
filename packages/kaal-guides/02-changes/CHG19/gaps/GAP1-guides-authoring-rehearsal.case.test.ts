@@ -11,7 +11,7 @@ import { lastResult, run } from '../../../11-requirements/test-cases/fixtures/co
 const rehearsal = new URL('../../../20-learnings/rehearsals/RH2', import.meta.url).pathname;
 const definition = () => JSON.parse(readFileSync(`${rehearsal}/evals.json`, 'utf8'));
 
-test('GAP4: the package keeps a second rehearsal, RH2, whose definition passes the definition gate', () => {
+test('GAP1: the package keeps a second rehearsal, RH2, whose definition passes the definition gate', () => {
   assert.ok(existsSync(`${rehearsal}/evals.json`), 'RH2 has an evals.json');
   const r = run(['verify', 'eval', rehearsal, '--definition']);
   const result = lastResult(r.stdout);
@@ -19,7 +19,7 @@ test('GAP4: the package keeps a second rehearsal, RH2, whose definition passes t
   assert.equal(r.status, 0);
 });
 
-test('GAP4: RH2 tests authoring: every task is an authoring task with predeclared quality criteria, and every cell is repeated', () => {
+test('GAP1: RH2 tests authoring: every task is an authoring task with predeclared quality criteria, and every cell is repeated', () => {
   const d = definition();
   assert.ok(d.evals.length >= 3, 'at least three tasks');
   assert.ok(d.kaal.repeats >= 3, 'each cell is run at least three times');
@@ -31,7 +31,7 @@ test('GAP4: RH2 tests authoring: every task is an authoring task with predeclare
   }
 });
 
-test('GAP4: RH2 climbs the four arms and pins no evaluator or model', () => {
+test('GAP1: RH2 climbs the four arms and pins no evaluator or model', () => {
   const d = definition();
   assert.deepEqual(d.kaal.arms.map((a: { id: string }) => a.id), ['bare', 'agents', 'skill', 'script']);
   assert.ok(!/antigravity|claude|gemini|gpt/i.test(JSON.stringify(d)), 'no evaluator or model is named');
