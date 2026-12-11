@@ -112,12 +112,15 @@ jobs:
     needs: identify-engineering-impact
     if: needs.identify-engineering-impact.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.report.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Report, per workflow, whether its name follows the naming rule (information only, never fails)
+        id: report
         run: |
           # engineering/CHG39 item 5: `KAAL <name>` for what KAAL judges, `GitHub` or `GitHub <product>` for what GitHub judges. One line each, verdict first. It judges nothing else.
           ok=0; off=0; lines=""
@@ -131,17 +134,25 @@ jobs:
             esac
             lines="$lines- $v: $(basename "$f") is named \`$name\`"$'\n'
           done
-          { echo "### open engineering workflows: $ok follow the naming rule, $off do not (information only)"; printf '%s' "$lines"; } >> "$GITHUB_STEP_SUMMARY"
+          # One value for both readers: the JSON result is built first, the summary is written from it.
+          result=$(jq -nc --argjson ok "$ok" --argjson off "$off" --arg artifact "$(git rev-parse HEAD)" '{row: "open engineering workflows", outcome: "PASS", counts: {follow: $ok, not_following: $off}, failed: [], os: "Linux", artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          { echo "### open engineering workflows: $(echo "$result" | jq -r '.counts.follow') follow the naming rule, $(echo "$result" | jq -r '.counts.not_following') do not (information only)"; printf '%s' "$lines"; } >> "$GITHUB_STEP_SUMMARY"
 
   proto-engineering:
     name: proto engineering
     needs: identify-engineering-impact
     if: needs.identify-engineering-impact.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.proto.outputs.result }}
     steps:
       - name: A prototype row (never required, nothing waits for it)
+        id: proto
         run: |
-          echo "### proto engineering: nothing is prototyped in this workflow now (a row that can hold an experiment without touching the others)" >> "$GITHUB_STEP_SUMMARY"
+          result=$(jq -nc '{row: "proto engineering", outcome: "PASS", counts: {prototypes: 0}, failed: [], os: "Linux", artifact: "none"}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "### proto engineering: $(echo "$result" | jq -r '.counts.prototypes') prototypes now (a row that can hold an experiment without touching the others)" >> "$GITHUB_STEP_SUMMARY"
 
   prepare-engineering:
     name: prepare engineering

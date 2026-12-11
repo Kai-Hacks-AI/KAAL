@@ -42,3 +42,17 @@ test('GAP4: the prototype row is fixed, never required and never waited for', ()
   assert.ok(proto, 'proto engineering exists');
   assert.ok(!Object.values(j).some((v) => v.needs.includes(proto![0])), 'no row waits for it');
 });
+
+test('GAP4: every reporting row states its result for a person and an agent from one value', () => {
+  const src = read(wf + 'kaal-engineering.yml');
+  for (const row of ['open engineering releases', 'open engineering changes', 'open engineering workflows', 'proto engineering']) {
+    const at = src.indexOf('name: ' + row);
+    assert.ok(at >= 0, row + ' exists');
+    const rest = src.slice(at + 1);
+    const next = rest.search(/\n  [a-z][a-z0-9-]*:\n/);
+    const job = src.slice(at, next < 0 ? undefined : at + 1 + next);
+    assert.match(job, /outputs:\s*\n\s*result: \$\{\{ steps\.\w+\.outputs\.result \}\}/, row + ': a JSON result output for an agent');
+    assert.match(job, /GITHUB_STEP_SUMMARY/, row + ': a summary for a person');
+    assert.match(job, /result=\$\(/, row + ': the result is one value');
+  }
+});
