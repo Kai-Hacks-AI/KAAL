@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { json, nodeTarget, run, toolchain } from './fixtures/pick-pack.ts';
+import { json, nodeTarget, run, toolchain, report } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
 
 const typings = { name: '@types/node', version: '24.19.4' };
@@ -16,7 +16,7 @@ test('TC10 verifies REQ9: Pick supplies Node typings to a declared build', conte
   const { work, command } = setup(context);
   const picked = command('pick', nodeTarget(work, 'uses-node'));
   assert.equal(picked.status, 0, picked.stderr || picked.stdout);
-  const receipt = JSON.parse(picked.stdout);
+  const receipt = report(picked.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   assert.deepEqual(receipt.build.typings, typings);
   const ran = run(process.execPath, [join(receipt.dist, 'runtime', 'index.js')]);
@@ -35,7 +35,7 @@ test('TC10 verifies REQ9: a missing or mismatched typings package yields no succ
   };
   const accepted = command('pick', source, '--compiler', toolchain(work, 'toolchain-complete'));
   assert.equal(accepted.status, 0, accepted.stderr);
-  const receipt = JSON.parse(accepted.stdout);
+  const receipt = report(accepted.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   assert.deepEqual(receipt.build.typings, typings);
   rejected(toolchain(work, 'typings-mismatched', root => {

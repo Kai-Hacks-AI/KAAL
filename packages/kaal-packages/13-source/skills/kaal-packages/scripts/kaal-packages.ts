@@ -3,11 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { contentDigest, copyFile, digest, npmPack, withNeeded, type FileEntry, type Manifest } from './content.ts';
+import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
+import { contentDigest, copyFile, digest, npmPack, withNeeded, type FileEntry, type Manifest, type Outcome } from './content.ts';
 import { pack } from './pack.ts';
 import { prepareBuild } from './build.ts';
 import { bind } from './bind.ts';
-import { confirmCommand, shipCommand } from './ship.ts';
+import { confirmCommand, run, shipCommand } from './ship.ts';
+import { list } from './list.ts';
 
 function checkContents(manifest: Manifest, files: Set<string>, findings: string[]): void {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -147,7 +149,7 @@ async function saveSelection(directory: string, manifestBytes: Buffer, paths: Se
   }
 }
 
-async function pick(candidate: string, toolchain?: string): Promise<number> {
+async function pick(candidate: string, toolchain?: string): Promise<Outcome> {
   const directory = resolve(candidate);
   const manifestBytes = readFileSync(join(directory, 'package.json'));
   const manifest: Manifest = JSON.parse(manifestBytes.toString('utf8'));
@@ -223,28 +225,62 @@ async function pick(candidate: string, toolchain?: string): Promise<number> {
       ...(skill !== undefined && { distribution: { skill, outside: [...paths!].filter(path => !path.startsWith(`skills/${skill}/`) && !ESSENTIAL.test(path)).sort() } }),
       ...(build && { build: { compiler: build.compiler, typings: build.typings } }),
     };
-    console.log(JSON.stringify(findings.length ? result : await saveSelection(packageRoot, stampedBytes, paths!, result), null, 2));
-    return findings.length ? 1 : 0;
+    // The report is Pick's own and stays whole inside the common result; what Pick judges does not change.
+    return { outcome: findings.length ? 'FAIL' : 'PASS', detail: { report: findings.length ? result : await saveSelection(packageRoot, stampedBytes, paths!, result) } };
   } finally {
     build?.cleanup();
     if (staging) rmSync(staging, { recursive: true, force: true });
   }
 }
 
+// The command contract belongs to SHARES (statuses, exit codes, the result envelope, what plain help is). PACKAGES keeps
+// only its own usage text: help is plain text with exit 0, a wrong invocation is a conforming ERROR result.
+const USAGE: Record<string, string> = {
+  pick: 'kaal-packages pick <package-dir> [--compiler <toolchain-dir>]',
+  pack: 'kaal-packages pack <pick.json> --tool-tarball <file>',
+  ship: 'kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file>',
+  confirm: 'kaal-packages confirm <ship receipt | pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel>',
+  list: 'kaal-packages list <dir>',
+  bind: 'kaal-packages bind <pack.json> --repository <dir>',
+};
+const PUBLIC = ['pick', 'pack', 'ship', 'confirm', 'list'];
+const HELP = new Set(['help', '--help', '-h']);
+
+const helpText = (command?: string): string => command
+  ? `Usage: ${USAGE[command]}\n`
+  : `kaal-packages: deliver a package, Pick, Pack, Ship, Confirm, and list the declared KAAL packages.\n\nCommands:\n${PUBLIC.map(name => `  ${USAGE[name]}`).join('\n')}\n\nkaal-packages <command> help prints the usage of one command. A result follows the common command contract of SHARES.\n`;
+
+function misuse(message: string, command?: string): number {
+  const usage = command ? USAGE[command] : PUBLIC.map(name => USAGE[name]).join(' | ');
+  const result = createResult({ tool: 'kaal-packages', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `${message}. Usage: ${usage}` }] });
+  console.log(serialize(result));
+  return exitCodeOf(result);
+}
+
 async function main(args: string[]): Promise<number> {
   const [command, target, option, toolTarball] = args;
-  if (command === 'pick' && target && args.length === 2) return pick(target);
-  if (command === 'pick' && target && args.length === 4 && option === '--compiler' && toolTarball) return pick(target, toolTarball);
-  const toolOption = args.length === 4 && option === '--tool-tarball' && toolTarball;
-  if (command === 'pack' && target && (args.length === 2 || toolOption)) {
-    console.log(JSON.stringify(await pack(target, toolTarball), null, 2));
+  if (command !== undefined && HELP.has(command)) {
+    process.stdout.write(helpText());
     return 0;
   }
-  if ((command === 'ship' || command === 'confirm' || command === 'bind') && target) {
+  if (command === undefined) return misuse('No command given');
+  if (!(command in USAGE)) return misuse(`Unknown command ${command}`);
+  if (target !== undefined && HELP.has(target)) {
+    process.stdout.write(helpText(command));
+    return 0;
+  }
+  if (!target || target.startsWith('--')) return misuse(`${command} needs its argument`, command);
+  if (command === 'pick' && args.length === 2) return run(() => pick(target));
+  if (command === 'pick' && args.length === 4 && option === '--compiler' && toolTarball) return run(() => pick(target, toolTarball));
+  const toolOption = args.length === 4 && option === '--tool-tarball' && toolTarball;
+  if (command === 'pack' && (args.length === 2 || toolOption)) {
+    return run(async () => ({ outcome: 'PASS', detail: { report: await pack(target, toolTarball) } }));
+  }
+  if (command === 'list' && args.length === 2) return run(() => list(target));
+  if (command === 'ship' || command === 'confirm' || command === 'bind') {
     return ({ ship: shipCommand, confirm: confirmCommand, bind })[command](target, args.slice(2));
   }
-  console.error('Usage: kaal-packages pick <package-dir> [--compiler <toolchain-dir>] | kaal-packages pack <pick.json> --tool-tarball <file> | kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file> | kaal-packages confirm <ship receipt | pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel> | kaal-packages bind <pack.json> --repository <dir>');
-  return 2;
+  return misuse(`The arguments of ${command} are not valid`, command);
 }
 
 try {
