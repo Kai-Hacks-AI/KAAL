@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { output, run, skillFiles, skillTarget } from './fixtures/pick-pack.ts';
+import { output, run, skillFiles, skillTarget, report } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
 
 test('TC11 verifies REQ10: a declared build carries a Skill into dist and the tarball', context => {
@@ -16,7 +16,7 @@ test('TC11 verifies REQ10: a declared build carries a Skill into dist and the ta
   const source = skillTarget(work, 'with-skill');
   const picked = command('pick', source);
   assert.equal(picked.status, 0, picked.stderr || picked.stdout);
-  const receipt = JSON.parse(picked.stdout);
+  const receipt = report(picked.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   const paths = receipt.files.map(file => file.path);
   for (const path of skillFiles) assert.ok(paths.includes(path), `${path} is in the receipt`);
@@ -32,7 +32,7 @@ test('TC11 verifies REQ10: a built Skill works after it is placed on its own', c
   const { work, command, toolTarball } = setup(context);
   const picked = command('pick', skillTarget(work, 'placed-skill'));
   assert.equal(picked.status, 0, picked.stderr || picked.stdout);
-  const receipt = JSON.parse(picked.stdout);
+  const receipt = report(picked.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   const packed = output(command('pack', receipt.handoff, '--tool-tarball', toolTarball));
   const unpacked = mkdtempSync(join(tmpdir(), 'kaal-skill-unpacked-'));
