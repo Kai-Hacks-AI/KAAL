@@ -6,7 +6,7 @@ verifies: [455f592b-1263-4332-a07f-b91b5ec8a087]
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { run, lastResult } from './fixtures/command.ts';
-import { ARMS, DIGESTS, GUID, PROMPT, RUN, benchmarkJson, complete, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
+import { ARMS, DIGESTS, GUID, INTENT, PROMPT, RUN, benchmarkJson, complete, definition, evalFolder, gradingJson, marker, runJson, withKaal } from './fixtures/eval-folder.ts';
 
 // PASS is structural conformity (shape, evidence and its consistency), never an endorsement of the evaluator's judgement.
 type Verdict = { exit: number | null; outcome?: string; codes: string[]; guid?: unknown };
@@ -213,7 +213,7 @@ describe('REQ10 ids and digests', () => {
   test('two tasks that share an id are a FAIL, not one cell counted twice', () => {
     const def = definition();
     (def.evals as any[]).push({ id: 1, prompt: PROMPT + ' Also print the version.', expected_output: 'x', files: [], assertions: ['The script prints PASS and the counts.', 'The script creates its own fixtures.'] });
-    (def.kaal as any).tasks = { 1: { asks: askedBoth, pilot: { reference: 'pilot/1/run.mjs', freshCopy: true, passed: 2, of: 2 } } };
+    (def.kaal as any).tasks = { 1: { intent: [INTENT], asks: askedBoth, pilot: { reference: 'pilot/1/run.mjs', freshCopy: true, passed: 2, of: 2 } } };
     const v = verify(evalFolder({ 'evals.json': JSON.stringify(def), ...complete(), [`${RUN}/benchmark.json`]: benchmarkJson(4, 0) }, false));
     assert.equal(v.outcome, 'FAIL', JSON.stringify(v));
     assert.ok(v.codes.includes('ID_DUPLICATE'), String(v.codes));
@@ -221,7 +221,7 @@ describe('REQ10 ids and digests', () => {
 
   test('an empty or missing task id, and an empty or repeated arm id, are a FAIL', () => {
     for (const id of ['', '  ', undefined]) {
-      const def = definition();
+      const def = definition({});
       (def.evals as any[])[0].id = id;
       assert.ok(verify(evalFolder({ 'evals.json': JSON.stringify(def) })).codes.includes('ID_INVALID'), String(id));
     }
