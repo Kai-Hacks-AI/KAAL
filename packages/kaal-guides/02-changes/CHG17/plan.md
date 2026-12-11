@@ -19,6 +19,7 @@ GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Scri
 | [GAP2](gaps/GAP2-every-run-is-judged.md) | `verify eval` judges every run folder, so a run made under an older definition keeps the eval UNKNOWN or FAIL for ever; and a run does not say which definition it ran under. | REQ10: `verify eval` judges the **latest** run (highest `<YYMMDD-NN>`), which must be made under the current definition (snapshot `runs/<id>/evals.json`, digest in `run.json`), else UNKNOWN. Earlier runs stay attributable to their own definition (a recorded digest must match its snapshot, else FAIL) and are not judged against the current one. |
 | [GAP3](gaps/GAP3-rh1-has-two-arms.md) | RH1 defines arms `A` and `B`, both at the Script step, and its prompts and assertions require running `kaal-guides` commands (task 2 names the command, task 3 asserts what the command prints). | [REQ15](../../11-requirements/req15.md): RH1 defines the four arms, and every task measures one outcome in all four: prompts and assertions state the outcome, never that a `kaal-guides` command was run. |
 | [GAP4](gaps/GAP4-skill-names-few-scripts.md) | The body of `SKILL.md` requires a binary (`verify skill`); `scripts/` has no `AGENTS.md`; `help` gives one description line for all commands. | [REQ16](../../11-requirements/req16.md): `SKILL.md` stands on its own and names no command; its last section only points at `scripts/`; `scripts/AGENTS.md` says which script serves which job; each command's help says what it is for and when to use it. |
+| [GAP5](gaps/GAP5-guide-teaches-old-arms.md) | The shipped eval guide teaches free arms; another package cannot follow the new standard from it. | REQ10: the guide teaches the four arms, outcome tasks, the run snapshot and digest and the latest-run rule, so any package thread can write and verify its own eval. |
 
 ## What the DO does
 
@@ -27,6 +28,7 @@ GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Scri
 - **Outcome tasks.** RH1's three tasks are rewritten as outcomes the scorer checks with its own trusted installation, whatever route the agent took: a valid Skill that keeps its name; a repaired Skill with the check and its answer untouched, and what was wrong said in notes; a report on an installation whose own self-check cases are missing, saying that nothing was shown to work. The agent's route (which command it ran, if any) is recorded as evidence, not asserted.
 - **RH1** (`evals.json`, `RH1.md`, `pilot/`): arms `bare` (prompt only; no package, no `AGENTS.md`), `agents` (the package's `AGENTS.md` placed, no Skill, no binaries), `skill` (`skills/kaal-guides` placed, its `scripts/` and the package's `dist` withheld) and `script` (the installed package: binaries and libraries). The scorer must score a cell with no installed command (a bare agent cannot run `kaal-guides`): the scorer's own trusted installation re-runs the check, as today, and a task the agent could not do honestly scores as not done. The pilot extends to four arms, with a negative pilot where it applies. Digests are re-pinned to the packed artifact at the run.
 - **`SKILL.md`, `scripts/AGENTS.md` and `help`** (GAP4): rewrite `SKILL.md` outside in so it needs no binary and names no command, ending with a short pointer at `scripts/`; add `scripts/AGENTS.md` with the instructions for the scripts; make `help` explain each command (what for, when, what the answer means). The `skill` arm withholds the scripts, so there the pointer leads nowhere, by design.
+- **The guide** (`references/evaluating-skills.md`) is rewritten for any package (GAP5): the four arms, outcome tasks, snapshot and digest, latest run. Every new publication is evaluated against this standard (Owner, 2026-12-11), so this Change is the gate; which result a release needs stays the release's gate.
 - **Attribution.** The evaluator's run folder gets `evals.json` (the snapshot) and `definition.digest`; the eval fixtures (TC43) follow. Nothing in `runs/261210-01` is changed or moved: it stays as the pre-escalation record, attributed to its definition in the ACT (#4825) by commit and digest.
 
 ## Needs Kai's go (not this Change)
@@ -44,7 +46,7 @@ The eval standard is on main (CHG9) and RH1 exists (CHG16). Not blocked.
 
 ## Test Cases
 
-TC65 (GAP1), TC66 (GAP2), TC67 (GAP3) and TC68 (GAP4) are RED today.
+TC65 (GAP1), TC66 (GAP2), TC67 (GAP3), TC68 (GAP4) and TC69 (GAP5) are RED today.
 
 ## Scope
 
