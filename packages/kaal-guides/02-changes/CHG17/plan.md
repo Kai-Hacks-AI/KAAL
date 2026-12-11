@@ -11,6 +11,12 @@ Kai (2026-12-11): an eval is a four-step escalation, always. The arms are:
 
 GUIDES' own run `261210-01` (RH1, #4810) had two arms that were both at the Script step (the installed package with its `AGENTS.md`, and the same with the Skill placed), so it cannot show what any step adds, and both read 9 of 9. The eval standard ([REQ10](../../11-requirements/req10.md)) leaves arms free, so nothing stopped it. Kai adds: the step from Agents to Skill is simple, but at the Skill arm there are no binaries, so `SKILL.md` must stand on its own, written outside in, and name no command, and end only by pointing at the `scripts/` directory, which holds its own `AGENTS.md` with the instructions for the scripts, each script explaining itself through its own help. Today its body requires running `kaal-guides verify skill`. This Change moves the four steps into the standard and into GUIDES' own eval. It runs nothing and picks no evaluator.
 
+## Two elements, two gates
+
+An eval is an **eval definition** and an **eval run** (Kai, 2026-12-11).
+1. The definition is needed **before the eval**: `kaal-guides verify eval <folder> --definition` must be PASS before anything is run (GAP1, GAP3, GAP6).
+2. The run is needed **before publishing**: `kaal-guides verify eval <folder>` must be PASS on a run made under the current definition and bound to the packed artifact's digest (GAP2). The release record states which artifact; the release's Test Case compares the digests.
+
 ## Current and target
 
 | Gap | Current | Target |
