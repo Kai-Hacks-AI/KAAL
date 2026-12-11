@@ -19,7 +19,7 @@ Main holds run 261210-01 under RH1 (the exploratory two-arm run, #4810). It pred
 
 ## Order
 
-RH1's `evals.json` is re-applied first, in its own PR on the collector (the SYNC took main's two-arm file on its one conflicted path). Until that merges, TC71 is RED for a second reason (`ARMS_BASS`); it is RED today in any case, and GREEN once the DO has landed, with the re-applied `evals.json`.
+RH1's `evals.json` is re-applied first, in its own PR on the collector (#4884; the SYNC took main's two-arm file on its one conflicted path). With it merged, nothing else is missing for TC71.
 
 ## Not this Change
 
@@ -29,9 +29,13 @@ No eval run, evaluator choice, WIRE, ruleset or publication. `verify eval` and t
 
 CHG17 is closed on this collector and the SYNC with main has merged. Not blocked.
 
-## Test Case
+## Test Cases
 
-TC71 (GAP1): RED today, GREEN after the re-apply and the DO.
+What is RED, and what is not:
+
+- **RED today, and the reason for this Change: TC63 and TC64.** Both expect only `RUN_MISSING`, while RH1 reads UNKNOWN `RUN_DEFINITION_CHANGED`. They are RED on the collector (verified in CI run 48802610060 after #4884) and go GREEN or are retired by the DO.
+- **TC71 (GAP1) is not RED.** It states the product behaviour that already holds and that the DO does not change: RH1 reads UNKNOWN whose only codes are `RUN_MISSING` or `RUN_DEFINITION_CHANGED`, and a latest run that predates the standard reads UNKNOWN `RUN_DEFINITION_CHANGED`, never FAIL. It was RED only while `evals.json` was still the two-arm file taken by the SYNC (`ARMS_BASS`); with #4884 merged it is GREEN, and it stays GREEN through the DO. It is the Case that shows the corrected expectation is the product's real behaviour, so that the obsolete Cases are reconciled to it, not to a guess.
+- **TC64 keeps its other assertions.** Only its first test's accepted codes change; its second test (the marker names the subject, both digests are pinned, at least two arms and three tasks, no evaluator or model named) is unchanged. TC63's checks (RH1's two files; subject, pinned artifact, no evaluator or model) are covered by TC64 (the second test, and the first for conformance).
 
 ## Scope
 
