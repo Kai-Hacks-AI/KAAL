@@ -22,7 +22,7 @@ function base(blockExtra = '') {
   const [c, g, b, req, plan] = Array.from({ length: 5 }, () => randomUUID());
   put(root, '11-requirements/REQ1.md', meta('REQ1', req));
   put(root, '02-changes/CHG1/change.md', meta('CHG1', c));
-  put(root, '02-changes/CHG1/plan.md', meta('PLN1', randomUUID()));
+  put(root, '02-changes/CHG1/plan.md', meta('PLN1', plan));
   put(root, '02-changes/CHG1/gaps/GAP1-a.md', meta('GAP1', g, `targets: [${req}]\n`));
   put(root, '02-changes/CHG1/blocks/BLK1-b.md', meta('BLK1', b, blockExtra));
   return { root, g, b, req, change: c, plan };
