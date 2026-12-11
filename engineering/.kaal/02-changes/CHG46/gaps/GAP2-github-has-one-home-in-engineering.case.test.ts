@@ -24,9 +24,11 @@ test('GAP2: every source, script, Case and conf source is in its folder of engin
   for (const [dir, files] of Object.entries(expected)) for (const f of files) assert.ok(existsSync(join(home, dir, f)), 'engineering/13-source/github/' + dir + '/' + f + ' exists');
 });
 
-test('GAP2: nothing is left under engineering/.kaal/wiring or engineering/.kaal/config/rulesets', () => {
-  const left = ['engineering/.kaal/wiring', 'engineering/.kaal/config/rulesets'].flatMap((d) => (existsSync(at(d)) ? readdirSync(at(d), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()) : []));
-  assert.equal(left.length, 0, 'files left: ' + left.map((e) => e.name).join(', '));
+test('GAP2: under the old paths only the six scripts remain, byte-identical to the new home (kept for the installed workflows until the follow-up Change)', () => {
+  const left = ['engineering/.kaal/wiring', 'engineering/.kaal/config/rulesets'].flatMap((d) => (existsSync(at(d)) ? readdirSync(at(d), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(repo.length)) : []));
+  const kept = expected.scripts.filter((f) => f.endsWith('.sh')).map((f) => 'engineering/.kaal/wiring/workflows/' + f).sort();
+  assert.deepEqual(left.sort(), kept, 'exactly the six scripts remain');
+  for (const f of kept) assert.equal(text(at(f)), text(join(home, 'scripts', f.split('/').pop() as string)), f + ' has not drifted from its copy');
 });
 
 test('GAP2: engineering.conf names the standard folder at the new home', () => {
