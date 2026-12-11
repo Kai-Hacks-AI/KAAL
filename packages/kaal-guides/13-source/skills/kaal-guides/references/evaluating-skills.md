@@ -6,8 +6,22 @@ Use the [Agent Skills evaluation guide](https://agentskills.io/skill-creation/ev
 
 An eval is one folder with two files, `evals.json` and a short marker `<id>.md`, plus `pilot/` and `runs/`. The package's REQ10 states the standard and `kaal-guides verify eval <location>` judges it. An eval is two elements with two gates: the **definition** must pass `verify eval <location> --definition` before any run is made, and the **run** must pass `verify eval <location>`, bound to the digest of the packed artifact, before the package is published. The definition check reads no run and is PASS or FAIL; it works for any package.
 
-- `evals.json` is the agentskills.io core (`evals` with `prompt`, `expected_output`, `files`, `assertions`) and carries the run setup under `kaal`: `digests` (pinned, rehashed before every installation), `arms` (BASS, below), `binaries` (the commands the package ships, which no task may name), `expectedUnknown`, and per task `asks` (for each assertion, the text of the prompt that asks for it) and `pilot`.
+- `evals.json` is the agentskills.io core (`evals` with `prompt`, `expected_output`, `files`, `assertions`) and carries the run setup under `kaal`: `digests` (pinned, rehashed before every installation), `arms` (BASS, below), `binaries` (the commands the package ships, which no task may name), `expectedUnknown`, and per task `intent` (the intent guids it exercises), `asks` (for each assertion, the text of the prompt that asks for it) and `pilot`; optionally `repeats`, and per task `requirements`, `kind: authoring` and `quality`.
 - The marker has `id` and `guid` frontmatter, a few plain lines for people (what is evaluated, why, which result matters) and one `Evaluator` chapter (the digest gate, when to record UNKNOWN). Runs point back at its guid.
+
+## A good eval starts from the intent
+
+A task is not what is easy to score. It is derived from **why the capability exists**: the capability's intent, kept in `10-intent/` of its package in the repository (an `intent.md` with an `id` and a `guid` per intent). The intent does not ship with the package (it is not in `files`), so it is repository-side input to writing an eval and it is never shown to the agent under test. Requirements (what exists) may be cited too, but they are weaker; architecture, source or anything below is never a task source (FAIL `TASK_SOURCE`).
+
+1. Read the intent files and list what the capability promises.
+2. For each promise write a **hard** task: realistic, with a real consequence, at a level where the four arms can differ. A task that every arm passes shows nothing about what the package adds; a task made up at random shows nothing about the capability.
+3. Cite the intent each task exercises in `kaal.tasks.<id>.intent` (guids; required for every task). `verify eval --definition` reads the nearest `10-intent/` above the eval folder: an unknown guid is FAIL `INTENT_UNKNOWN`, an intent no task exercises is UNKNOWN `INTENT_UNCOVERED` (an eval may be partial, so it is said, not failed). Requirements go in `requirements`, never `architecture` or `source`.
+4. **Declare the quality before the run.** A task that makes an artifact (`kind: authoring`) declares its `quality` criteria in the definition, each with an `id`, a `text`, a `scale` and `anchors` that say what the scores look like (`QUALITY_UNDECLARED` otherwise), so that the definition digest pins them and no one picks the yardstick after seeing the result. Prefer a blind second grader.
+5. **Repeat.** A single run of an agent is an anecdote. `kaal.repeats` repeats every cell; an authoring eval needs at least 3 (`REPEATS_TOO_FEW`), and a cell is then `<arm>/<task>/<k>/`.
+6. **Keep the work.** The agents' work stays under each cell's `work/` (missing is UNKNOWN `RUN_WORK_MISSING`), so that the result can be rescored independently. No binary goes in git.
+7. Pilot with a reference solution and a deliberately poor one: the criteria must tell them apart.
+
+A citation is **traceability**, not proof. It says which promise a task is about; it does not show that the task is hard, fair or representative. The tasks stay under **qualitative** review against the intent (the package thread, the CPO and the Owner read them before any run), and no run is made until that review is done.
 
 ## The four arms: BASS
 
