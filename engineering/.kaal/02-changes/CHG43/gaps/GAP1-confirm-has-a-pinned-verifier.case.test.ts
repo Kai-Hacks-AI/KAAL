@@ -44,6 +44,18 @@ test('GAP1: a real recorded npm provenance bundle verifies and returns exactly i
   assert.equal((await provenanceVerifier(altered)).verified, false, 'an altered payload does not verify');
 });
 
+test('GAP1: inability to judge throws (UNKNOWN), a rejection returns verified false (FAIL), and the two stay distinct', async () => {
+  const { createProvenanceVerifier } = await import(join(dir, 'verifier.mjs'));
+  assert.equal(typeof createProvenanceVerifier, 'function');
+  const bundle = { mediaType: 'x', dsseEnvelope: { payload: Buffer.from('{}').toString('base64') } };
+  const unreachable = Object.assign(new Error('getaddrinfo ENOTFOUND tuf-repo-cdn.sigstore.dev'), { name: 'TUFError' });
+  await assert.rejects(async () => createProvenanceVerifier(async () => { throw unreachable; })(bundle), /ENOTFOUND/, 'an unreachable trust root throws and is never turned into a verdict');
+  await assert.rejects(async () => createProvenanceVerifier(async () => { throw new TypeError('unexpected'); })(bundle), /unexpected/, 'an unexpected error throws');
+  const rejected = Object.assign(new Error('signature does not verify'), { name: 'VerificationError' });
+  const verdict = await createProvenanceVerifier(async () => { throw rejected; })(bundle);
+  assert.equal(verdict.verified, false, 'a rejected signature is a verdict, not a failure to judge');
+});
+
 test('GAP1: the entry hands the verifier to the Confirm library entry, and the workflow installs from the lockfile', () => {
   const entry = readFileSync(join(wf, 'confirm-with-verifier.mjs'), 'utf8');
   assert.match(entry, /verifier/);
