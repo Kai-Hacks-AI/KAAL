@@ -10,6 +10,7 @@ Every function behaves the same on Linux, Windows and macOS. What differs betwee
 - Host: `observeHost`, `hostFacts`, `runCommand`.
 - Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
 - npmjs provenance: `observeProvenance({ name, version, integrity, registry?, verifier? })` reads the attestations a published version states and reports, per attestation, its subjects, whether one names your artifact digest (`bound`), the publisher it states and `authentic`. HOSTS ships no verifier and no dependency: you inject `verifier(bundle)`, which HOSTS applies to the very bundle it read. No verifier, or one that cannot run, is UNKNOWN (REQ22, TC96).
+- Machinery only through HOSTS: `findMachinery(folder | folders)` and `kaal-hosts verify standard <subject-folder>...` read the JavaScript and TypeScript source of the folders you name and report every direct use of the operating system, Git, GitHub, npm or tar (kind, file, line). Any finding is FAIL; a folder or file that cannot be read, no source, or a module loaded by a computed name is UNKNOWN. The folders come only from the caller (REQ20, TC98).
 - Programs: `runArgv(program, args, {cwd, env, input})` (no shell; stdout and stderr as bytes; a missing program is `started: false`), `runNode(script, args, opts)`, `npmEntry()`.
 - Temporary folders, move, links, inspection: `systemTempDir`, `makeTempDir(prefix)`, `removeTree(path)` (forced; Windows retry), `moveEntry(from, to)`, `makeLink(kind, target, path)` (`hard`, `symbolic`, `junction`), `inspectPath(path)` (the entry itself, never a link's target; `realPath` resolves).
 - Git reads: `gitResolve(repo, revision)`, `gitTagsAt(repo, revision)`, `gitExport(repo, revision, file, {prefix})` (committed tree as a gzip tarball). Reads only; a missing git, repository or revision is UNKNOWN with a `GitUnavailable` in `detail`.
@@ -277,6 +278,33 @@ export type VersionView = {
     trustedPublisher: TrustedPublisher | null;
     approver: unknown;
     attestations: Attestations | null;
+};
+```
+
+### Machinery
+
+```ts
+export declare function findMachinery(subject: string | string[]): Done;
+export type MachineryDetail = {
+    subjects: MachinerySubject[];
+};
+export type MachineryFinding = {
+    file: string;
+    line: number;
+    kind: MachineryKind;
+    text: string;
+};
+export type MachineryKind = 'os' | 'git' | 'github' | 'npm' | 'tar';
+export type MachinerySubject = {
+    folder: string;
+    files: number;
+    findings: MachineryFinding[];
+    unclassified: MachineryUnclassified[];
+};
+export type MachineryUnclassified = {
+    file: string;
+    line: number;
+    text: string;
 };
 ```
 
