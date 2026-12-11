@@ -2,7 +2,7 @@
 // They judge structure and the consistency of the evidence, never the evaluator's scoring or the product's verdict.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative } from 'node:path';
 
 export type Diagnostic = { code: string; message: string };
 export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[] };
@@ -31,8 +31,9 @@ export function isDigest(value: unknown): boolean {
   return bytes.length === BYTES[sri[1] as keyof typeof BYTES] && bytes.toString('base64') === sri[2];
 }
 
-function files(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+// Every file under a folder. `skip` names entries of the top folder that are not listed at all (not read, so not enumerated).
+function files(directory: string, skip: string[] = []): string[] {
+  return readdirSync(directory, { withFileTypes: true }).filter((entry) => !skip.includes(entry.name)).flatMap((entry) =>
     entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)]);
 }
 
@@ -258,8 +259,8 @@ export function judgeEval(directory: string, options: { definitionOnly?: boolean
   judgeMarker(directory, out.fail, out);
   const facts: Facts = { digests: {}, arms: [], tasks: [] };
   if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, facts);
-  for (const file of files(directory)) {
-    if (options.definitionOnly && relative(directory, file).split(sep)[0] === 'runs') continue; // the definition check reads no run
+  // The definition check reads no run: runs/ is not even enumerated.
+  for (const file of files(directory, options.definitionOnly ? ['runs'] : [])) {
     if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
       out.fail.push({ code: 'BINARY_IN_DEFINITION', message: `${relative(directory, file)}: no binary goes in git` });
     }
