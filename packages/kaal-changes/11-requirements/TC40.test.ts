@@ -15,7 +15,7 @@ const def = () => JSON.parse(readFileSync(join(rh, 'evals.json'), 'utf8'));
 
 test('TC40: RH2 holds evals.json, a marker with id and guid, pilot and runs', () => {
   for (const f of ['evals.json', 'RH2.md', 'pilot', 'runs']) assert.ok(existsSync(join(rh, f)), f + ' is missing');
-  assert.match(readFileSync(join(rh, 'RH2.md'), 'utf8'), /^---\n(?=[\s\S]*\nid: RH2\n)(?=[\s\S]*\nguid: [0-9a-f-]{36}\n)[\s\S]*?---/);
+  assert.match(readFileSync(join(rh, 'RH2.md'), 'utf8'), /^---\n(?=(?:[\s\S]*\n)?id: RH2\n)(?=(?:[\s\S]*\n)?guid: [0-9a-f-]{36}\n)[\s\S]*?---/);
 });
 
 test('TC40: the arms are exactly bare, agents, skill, script, each saying what it gives and could show', () => {
