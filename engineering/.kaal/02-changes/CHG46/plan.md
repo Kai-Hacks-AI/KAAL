@@ -65,3 +65,38 @@ A stable home gives Engineering GitHub context the same shape as any other packa
 ## Out of scope
 
 Any WIRE, ruleset or required-check change (the ruleset file only moves); removing the old script copies (the follow-up Change); the data reaches (`publishing.json`, `ci/*`); turning any script into a capability command; CHG23 and every other workflow Change (they start from the new home); amending completed Plans.
+
+## Amendment 1 (the Change Cases of earlier Changes follow the move)
+
+Found while preparing the DO: 40 Case files under `engineering/.kaal/02-changes/` of earlier Changes (listed by Change below) read a source at its old path (`engineering/.kaal/wiring/...` or `engineering/.kaal/config/rulesets/...`). Moving the sources would break them for no reason of their own. The DO therefore changes in those files **only the path constants** to the new home; no assertion, expectation or Test Case is added, removed or weakened.
+
+- CHG3: 1 file
+- CHG4: 1 file
+- CHG5: 1 file
+- CHG8: 1 file
+- CHG12: 1 file
+- CHG14: 1 file
+- CHG15: 1 file
+- CHG16: 1 file
+- CHG17: 1 file
+- CHG19: 2 files
+- CHG20: 1 file
+- CHG21: 1 file
+- CHG26: 1 file
+- CHG27: 1 file
+- CHG28: 1 file
+- CHG29: 2 files
+- CHG30: 2 files
+- CHG31: 2 files
+- CHG32: 1 file
+- CHG33: 2 files
+- CHG34: 3 files
+- CHG36: 1 file
+- CHG37: 1 file
+- CHG39: 6 files
+- CHG41: 2 files
+- CHG45: 2 files
+
+How it is shown: each of the 40 files is run before the move (on the collector as it stands) and after it, and the pass and fail counts per file are identical. A file that fails before for its own reason (legacy, or TC621 RED by plan) fails after in the same way; none turns GREEN or RED because of the move. The before-counts are recorded in the DO's description. The path string in `engineering/.kaal/ci/dedicated-verification.json` follows as well (data, not a Case).
+
+The completed Plans of those Changes are not amended: this Change, still open, states the follow-up.
