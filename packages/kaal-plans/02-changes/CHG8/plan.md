@@ -17,13 +17,14 @@ GAP1: `kaalBuild` declares no Skill and `files` lists no built Skill folder. Tar
 
 ## Scope
 
-PLAN only. The DO declares the Skill (name `kaal-plans`, source `13-source/skill`) and lists `skills/kaal-plans/` in `files`, and drops the source-folder entry the build now replaces. Nothing else: not the script inside the Skill, not the installed AGENTS.md link, not the eval definition.
+PLAN only. The DO declares the Skill (name `kaal-plans`, source `13-source/skill`) and lists `skills/kaal-plans/` in `files`, and drops the source-folder entry the build now replaces. Nothing else: not the script inside the Skill, not the AGENTS.md (CHG7's root file stays the development `AGENTS.md`; the consumer's one waits on BLK2), not the eval definition.
 
 ## Needs
 
 | Block | Need | Owner |
 | --- | --- | --- |
 | [BLK1](blocks/BLK1-skill-assembled-by-pick.md) | Pick of the package assembles the declared Skill into the shipped package at `skills/kaal-plans/`. | PACKAGES |
+| [BLK2](blocks/BLK2-consumer-agents-md-convention.md) | A package convention for the consumer's `AGENTS.md`: where it originates in source (distinct from the development `AGENTS.md` at the repository root) and how the build places it in the delivered package beside `skills/`. | PACKAGES |
 
 ## Because
 
