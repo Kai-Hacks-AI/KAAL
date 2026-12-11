@@ -130,3 +130,22 @@ test('TC8: a gap that no Test Case covers is UNKNOWN even when every other Test 
   const red = fixture();
   assert.equal((await list(red.root, report(red.root, { ...green(red.cases), [red.cases[0]]: 'RED' })))[0].delivered, 'RED');
 });
+
+test('TC8: delivery aggregates across several Gaps: all GREEN delivers, one RED is RED, one not observed or not verified is UNKNOWN', async () => {
+  const [c, g1, g2, t1, t2] = Array.from({ length: 5 }, () => randomUUID());
+  const root = mkdtempSync(join(tmpdir(), 'tc8-'));
+  put(root, '02-changes/CHG1/change.md', meta('CHG1', c));
+  put(root, '02-changes/CHG1/plan.md', meta('PLN1', randomUUID()));
+  put(root, '02-changes/CHG1/gaps/GAP1-a.md', meta('GAP1', g1));
+  put(root, '02-changes/CHG1/gaps/GAP2-b.md', meta('GAP2', g2));
+  put(root, '02-changes/CHG1/gaps/TC1.test.ts', tc(t1, [g1]));
+  put(root, '02-changes/CHG1/gaps/TC2.test.ts', tc(t2, [g2]));
+  const delivered = async (outcomes: Record<string, string>) => (await all(root, report(root, outcomes)))[0].delivered;
+  assert.equal(await delivered({ [t1]: 'GREEN', [t2]: 'GREEN' }), 'GREEN', 'every Gap GREEN delivers the Change');
+  assert.equal(await delivered({ [t1]: 'GREEN', [t2]: 'RED' }), 'RED', 'one Gap RED, the Change is RED');
+  assert.equal(await delivered({ [t1]: 'GREEN', [t2]: 'UNKNOWN' }), 'UNKNOWN', 'one Gap UNKNOWN, the Change is UNKNOWN');
+  assert.equal(await delivered({ [t1]: 'GREEN' }), 'UNKNOWN', 'one Gap not observed, the Change is UNKNOWN');
+  rmSync(join(root, '02-changes/CHG1/gaps/TC2.test.ts'));
+  assert.equal(await delivered({ [t1]: 'GREEN' }), 'UNKNOWN', 'a Gap that no Test Case verifies is UNKNOWN although the other is GREEN');
+  assert.equal(await delivered({ [t1]: 'RED' }), 'RED', 'an observed RED stays RED although the other Gap is not verified');
+});
