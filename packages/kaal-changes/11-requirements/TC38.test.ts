@@ -52,7 +52,7 @@ test('TC38: a changed path that differs from main FAILs and names it: other byte
   assert.equal(added.code, 1); assert.deepEqual(added.json.detail.failed, ['new.txt']);
 });
 
-test('TC38: a path edited to what main does not have, or removed where main still has it, FAILs; a removal is main's only when the ancestor held the path', () => {
+test('TC38: a path edited to what main does not have, or removed where main still has it, FAILs; a removal is the incoming deletion of main only when the ancestor held the path', () => {
   const edit = world((h) => { sync(h); put(h, 'own.txt', 'edited\n'); });
   assert.equal(edit.code, 1); assert.deepEqual(edit.json.detail.failed, ['own.txt']);
   const del = world((h) => { sync(h); rmSync(join(h, 'own.txt')); });
