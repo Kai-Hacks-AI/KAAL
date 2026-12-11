@@ -6,6 +6,10 @@ Kai (2026-12-11): the tasks given to Bare, Agents, Skill and Script must be base
 
 The CPO direction on the ACT #4905 is folded in: quality criteria declared before the run, repeated cells, and the agents' work kept so that the run can be rescored independently. This Change makes all of it part of the eval standard ([REQ10](../../11-requirements/req10.md)) and of the guide the Skill ships, for every package (the other capabilities' eval PLANs follow it). It writes no eval, runs nothing, picks no evaluator and publishes nothing.
 
+## What a task may be derived from
+
+Kai (2026-12-11): every eval, and the **intent** is the source, because it is why the capability exists. **Requirements** may also be cited, but they are weaker: they say what exists. **Architecture, source or anything below is never a task source.** So a task cites at least one intent guid (`intent`, required) and may cite requirement guids (`requirements`, optional); a task that cites only requirements has no intent, and a task that cites architecture or source (any `architecture` or `source` field, or a guid that lives there) is FAIL `TASK_SOURCE`.
+
 ## Where intent lives
 
 Each capability states its intent in `10-intent/` of the package (an `intent.md` with an `id` and a `guid` per intent). The folder is not in `files` of `package.json`, so it never ships: it is repository-side input to writing an eval, and it is never shown to the agent under test. Traceability lives only in the definition (`evals.json`): `kaal.tasks.<id>.intent` lists the intent guids the task exercises. An eval for a package outside this repository has no `10-intent/` to read, and the check says so (UNKNOWN), it does not pass.
@@ -15,7 +19,7 @@ Each capability states its intent in `10-intent/` of the package (an `intent.md`
 | Gap | Current | Target |
 | --- | --- | --- |
 | [GAP1](gaps/GAP1-task-cites-intent.md) | Nothing ties a task to the capability's intent. | REQ10: every task cites at least one intent guid in `kaal.tasks.<id>.intent`; none is FAIL `TASK_INTENT_MISSING`, a value that is not a guid is FAIL `INTENT_INVALID`. Deterministic, in `verify eval --definition`. |
-| [GAP2](gaps/GAP2-intent-resolves-and-is-covered.md) | Nothing checks what is cited. | REQ10: the guids are read from the nearest `10-intent/` above the eval folder. A cited guid found in none of its files is FAIL `INTENT_UNKNOWN`; no `10-intent/` found is UNKNOWN `INTENT_UNREADABLE`; an intent no task of the eval exercises is UNKNOWN `INTENT_UNCOVERED`, naming it (an eval may be legitimately partial, so it is reported, not failed). |
+| [GAP2](gaps/GAP2-intent-resolves-and-is-covered.md) | Nothing checks what is cited. | REQ10: the guids are read from the nearest `10-intent/` above the eval folder. A cited guid found in none of its files is FAIL `INTENT_UNKNOWN`; no `10-intent/` found is UNKNOWN `INTENT_UNREADABLE`; an intent no task of the eval exercises is UNKNOWN `INTENT_UNCOVERED`, naming it (an eval may be legitimately partial, so it is reported, not failed). A cited requirement must resolve in `11-requirements/` (else FAIL `REQUIREMENT_UNKNOWN`); a citation of architecture or source is FAIL `TASK_SOURCE`. |
 | [GAP3](gaps/GAP3-eval-repeats.md) | One cell per arm and task. | REQ10: `kaal.repeats`; an authoring eval needs at least 3 (FAIL `REPEATS_TOO_FEW`); a cell is `<arm>/<task>/<k>/`; a missing repeat is UNKNOWN naming it. (moved from CHG19 GAP1, unchanged) |
 | [GAP4](gaps/GAP4-eval-quality-predeclared.md) | Assertions only. | REQ10: a task of `kind: authoring` declares `quality` criteria (id, text, scale, anchors) before any run, pinned by the definition digest; else FAIL `QUALITY_UNDECLARED`. (moved from CHG19 GAP2) |
 | [GAP5](gaps/GAP5-eval-work-retained.md) | The agents' work is not kept. | REQ10: every cell of an authoring task keeps `work/`; its absence is UNKNOWN `RUN_WORK_MISSING`. (moved from CHG19 GAP3) |
@@ -30,9 +34,9 @@ Each capability states its intent in `10-intent/` of the package (an `intent.md`
 - **Fixtures** (`11-requirements/test-cases/fixtures/eval-folder.ts`): the default definition gains `intent` and its folder an intent file, so the existing eval Cases (TC43 and the rest) keep judging what they judged. That is a change to Cases' support by this PLAN.
 - **RH1** (`evals.json`) is out of the standard from now on: its tasks cite no intent, so `verify eval RH1 --definition` is FAIL `TASK_INTENT_MISSING` once the DO lands. The DO does not edit RH1: its run 261211-01 stays as history and its ACT (#4905) stands. RH2 (CHG19) replaces it for GUIDES.
 
-## Decision for the Owner
+## Decision (Kai, 2026-12-11)
 
-Recommended: the rule is strict, for every eval, existing or new (RH1 becomes FAIL until replaced by RH2). Alternative: apply the rule only to a definition that declares `kaal.standard: 2`. That keeps RH1 green but lets an old eval pass without an intent, which is what this Change is meant to stop.
+The rule applies to **every eval**, existing or new. RH1 becomes FAIL `TASK_INTENT_MISSING` on main until RH2 replaces it, and that is accepted. There is no opt-in marker.
 
 ## Relation to CHG19
 
@@ -40,7 +44,7 @@ CHG19 (#4911) is narrowed to RH2 itself (its GAP4), with a block on this Change 
 
 ## Test Cases
 
-All were run against the main build before this PLAN was written. RED: TC72 (repeats, 2 tests), TC73 (quality, 2 tests), TC74 (work, 1 test), TC76 (GAP1, 2 tests), TC77 (GAP2, 3 tests), TC78 (the guide), TC79 (GUIDES' intent, its first test). GREEN already, kept as guards: the cases where nothing is wrong raise nothing, and `10-intent` is not in `files`. TC43 and its fixtures change as above in the DO.
+All were run against the main build before this PLAN was written. RED: TC72 (repeats, 2 tests), TC73 (quality, 2 tests), TC74 (work, 1 test), TC76 (GAP1, 4 tests), TC77 (GAP2, 7 tests), TC78 (the guide), TC79 (GUIDES' intent, its first test). GREEN already, kept as guards: the cases where nothing is wrong raise nothing, and `10-intent` is not in `files`. TC43 and its fixtures change as above in the DO.
 
 ## Not this Change
 

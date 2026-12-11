@@ -23,6 +23,14 @@ const intents = (folder: string, ...guids: string[]) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, guids.map((g, i) => `---\nid: INT${i + 1}\nguid: ${g}\n---\n\nIntent ${i + 1}.\n`).join('\n'));
 };
+const REQ_A = '2c4e6a80-1b3d-4f5a-8c7e-9d0b1a2c3e4f';
+const ARCH_A = '7a9c1e3b-5d7f-4a1c-b3e5-0f2a4c6e8b90';
+// Requirements sit beside the intents, in the package's `11-requirements/` (the WHAT, weaker than the WHY); architecture in `12-architecture/`.
+const requirements = (folder: string, ...guids: string[]) => {
+  const file = join(dirname(folder), '11-requirements', 'req1.md');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, guids.map((g, i) => `---\nid: REQ${i + 1}\nguid: ${g}\n---\n\nRequirement ${i + 1}.\n`).join('\n'));
+};
 const base = definition();
 const task = (patch: Record<string, unknown> = {}) => ({ ...(base.kaal as any).tasks[1], ...patch });
 const cited = (...guids: string[]) => withKaal({ tasks: { 1: task({ intent: guids }) } });
@@ -51,4 +59,13 @@ test('GAP1: a task that cites an intent raises neither diagnostic', () => {
   const v = verify(folder);
   assert.ok(!v.codes.includes('TASK_INTENT_MISSING') && !v.codes.includes('INTENT_INVALID'), `${v.codes}`);
   assert.equal(v.exit, 0, JSON.stringify(v));
+});
+
+test('GAP1: a task that cites only a requirement and no intent is still FAIL TASK_INTENT_MISSING', () => {
+  const folder = evalFolder(withKaal({ tasks: { 1: task({ requirements: [REQ_A] }) } }));
+  intents(folder, INTENT_A);
+  requirements(folder, REQ_A);
+  const v = verify(folder);
+  assert.equal(v.exit, 1, JSON.stringify(v));
+  assert.ok(v.codes.includes('TASK_INTENT_MISSING'), `${v.codes}`);
 });
