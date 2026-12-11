@@ -26,6 +26,12 @@ test('GAP6: the definition check reads no run: an unreadable run folder does not
   assert.equal(v.outcome, 'PASS', JSON.stringify(v));
 });
 
+test('GAP6: the definition check ignores whatever a run folder holds, a binary artifact included', () => {
+  const v = check({ arms: BASS }, { 'runs/261210-01/artifact.bin': 'MZ\u0000\u0001\u0002\u0003' });
+  assert.equal(v.outcome, 'PASS', JSON.stringify(v));
+  assert.equal(v.exit, 0);
+});
+
 test('GAP6: a definition that is not BASS is FAIL on its own', () => {
   const v = check({ arms: BASS.slice(1) });
   assert.equal(v.exit, 1);
