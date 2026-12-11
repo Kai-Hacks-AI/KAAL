@@ -100,3 +100,14 @@ test('TC33: a type or a template that has no verifier is UNKNOWN for a delivery,
     assert.match(JSON.stringify(r.json.diagnostics), /no verifier/);
   }
 });
+
+test('TC33: retargeting an existing symlink is a change and is UNKNOWN, never PASS, inside or outside the space', () => {
+  const main = { ...MAIN };
+  for (const where of ['.github/l', 'docs/l']) {
+    const make = (target: string) => { const d = tree(main); mkdirSync(dirname(join(d, where)), { recursive: true }); symlinkSync(target, join(d, where)); return d; };
+    const r = run('verify', 'standard', 'wire', '--base', make('../docs/readme.md'), '--head', make('../packages/x/other.txt'));
+    assert.equal(r.code, where.startsWith('.github') ? 2 : 1, where); assert.notEqual(r.json.outcome, 'PASS');
+  }
+  const same = (() => { const mk = () => { const d = tree(main); symlinkSync('../docs/readme.md', join(d, '.github/l')); return d; }; return run('verify', 'standard', 'wire', '--base', mk(), '--head', mk()); })();
+  assert.equal(same.code, 0, 'an unchanged symlink is no change');
+});
