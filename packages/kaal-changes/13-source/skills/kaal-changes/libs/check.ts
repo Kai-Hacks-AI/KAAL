@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GUID, LAYOUT, elements, target, walk } from './conformance.ts';
 
-export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14'; element: string; found: string; expected: string }
+export interface Fact { rule: 'REQ4' | 'REQ5' | 'REQ6' | 'REQ7' | 'REQ14' | 'REQ22'; element: string; found: string; expected: string }
 
 const fact = (rule: Fact['rule'], element: string, found: string, expected: string): Fact => ({ rule, element, found, expected });
 
@@ -16,6 +16,11 @@ export function check(pkg = target): Fact[] {
   const recorded = new Set(els.filter((e) => e.kind === 'record').map((e) => e.rel.split('/')[1]));
   const folders = new Set(els.filter((e) => e.kind === 'plan' || e.kind === 'record').map((e) => e.rel.split('/')[1]));
   for (const f of [...folders].sort()) out.push(fact('REQ14', `02-changes/${f}`, recorded.has(f) ? 'a change.md' : 'no change.md', 'a change.md'));
+  for (const e of els.filter((x) => x.kind === 'record')) {
+    const type = e.meta.type === undefined ? undefined : String(e.meta.type);
+    if (type !== undefined && !['normal', 'standard', 'emergency'].includes(type)) out.push(fact('REQ22', e.rel, type, 'normal, standard or emergency'));
+    else if (type === 'standard' && e.meta.template !== 'wire') out.push(fact('REQ22', e.rel, e.meta.template === undefined ? 'none' : String(e.meta.template), 'a template of CHANGES (wire)'));
+  }
   for (const e of els) {
     const id = String(e.meta.id ?? ''); const guid = String(e.meta.guid ?? '');
     out.push(fact('REQ4', e.rel, id ? 'an id' : 'no id', 'an id'));
