@@ -216,12 +216,16 @@ async function pick(candidate: string, toolchain?: string): Promise<Outcome> {
       findings.push('The declared build includes TypeScript runtime sources in the release');
     }
     const skill = paths ? singleSkill(paths) : undefined;
+    // REQ30: a delivered AGENTS.md that no declaration accounts for is the development file copied through. It is reported, never refused.
+    const advisories = paths?.has('AGENTS.md') && manifest.kaalBuild?.agents === undefined
+      ? ['AGENTS.md is delivered without a kaalBuild.agents declaration: it is the development AGENTS.md copied through, not consumer guidance'] : [];
     const result = {
       verdict: findings.length ? 'needs-fix' : 'ready-to-pack',
       name: manifest.name ?? null,
       version,
       visibility: manifest.private === true ? 'private' : 'public',
       findings,
+      ...(advisories.length && { advisories }),
       ...(skill !== undefined && { distribution: { skill, outside: [...paths!].filter(path => !path.startsWith(`skills/${skill}/`) && !ESSENTIAL.test(path)).sort() } }),
       ...(build && { build: { compiler: build.compiler, typings: build.typings } }),
     };
