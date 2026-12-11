@@ -27,6 +27,7 @@ test('TC32: a record with no type, or with a known type and template, yields no 
   assert.deepEqual(facts(pkg('')), [], 'absent means normal');
   for (const type of ['normal', 'emergency']) assert.deepEqual(facts(pkg(`type: ${type}\n`)), [], type);
   assert.deepEqual(facts(pkg('type: standard\ntemplate: wire\n')), []);
+  assert.deepEqual(facts(pkg('type: standard\ntemplate: sync\n')), [], 'sync is a template of CHANGES (CHG13)');
 });
 
 test('TC32: a type that is none of the three is reported with the value as written', () => {
@@ -36,6 +37,6 @@ test('TC32: a type that is none of the three is reported with the value as writt
 });
 
 test('TC32: a standard Change with no template, or a template CHANGES does not know, is reported', () => {
-  assert.deepEqual(facts(pkg('type: standard\n')).map((f) => [f.found, f.expected]), [['none', 'a template of CHANGES (wire)']]);
-  assert.deepEqual(facts(pkg('type: standard\ntemplate: plan\n')).map((f) => [f.found, f.expected]), [['plan', 'a template of CHANGES (wire)']]);
+  assert.deepEqual(facts(pkg('type: standard\n')).map((f) => [f.found, f.expected]), [['none', 'a template of CHANGES (wire or sync)']]);
+  assert.deepEqual(facts(pkg('type: standard\ntemplate: plan\n')).map((f) => [f.found, f.expected]), [['plan', 'a template of CHANGES (wire or sync)']]);
 });

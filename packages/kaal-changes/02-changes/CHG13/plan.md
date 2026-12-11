@@ -27,8 +27,12 @@ Current truth: the only standard template CHANGES knows is `wire` (CHG12), and a
 
 ## Needs, not decided here
 
-ENGINEERING and RELEASES: route a SYNC (a merge of main into a collector) to the standard change `sync`, supply the three checked-out trees and wire the row; making it a required check is a ruleset and needs the Owner's go. Until then a SYNC that brings paths outside the route stays blocked, as #4844 is.
+ENGINEERING and RELEASES: route a SYNC (a merge of main into a collector) to the standard change `sync`, supply the checked-out trees (the base, the head and main, and the common ancestor where a removal is to be judged) and wire the row; making it a required check is a ruleset and needs the Owner's go. Until then a SYNC that brings paths outside the route stays blocked, as #4844 is.
 
 ## Out of scope
 
 The standard change `plan`, the emergency change, a template registry, any WIRE, ruleset or publication, the required check, and the routing of a SYNC.
+
+## Amendment 1 (CPO review of the carried PLAN, narrow, before the DO)
+
+The tree wording and the template references are aligned: the command reads three trees, the base, the head and main, and a fourth, the common ancestor, which is optional and which a removal needs (REQ25 states it). The templates CHANGES knows are `wire` and `sync` together: REQ22 names both, the fact of the check says `a template of CHANGES (wire or sync)`, and TC32 holds that `sync` is known and an unknown template is still reported. The command component and the Skill name `verify standard sync` beside `verify standard wire`. No other Case, requirement or Gap changes; the TC32 scenario for `sync` and its new wording are RED at this amendment.
