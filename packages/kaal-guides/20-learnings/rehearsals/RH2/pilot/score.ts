@@ -36,9 +36,8 @@ const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, {
 const packed = mkdtempSync(join(tmpdir(), 'rh2-packed-'));
 spawnSync('tar', ['-xzf', tarball, '-C', packed], { encoding: 'utf8' });
 const norm = (rel: string, bytes: Buffer): string => {
-  if (!/(^|\/)(\.?package-lock|package)\.json$/.test(rel) || /^node_modules\/.+\/package\.json$/.test(rel) && !/^node_modules\/\.package-lock\.json$/.test(rel)) return bytes.toString('base64');
-  // A `file:` specifier names where the tarball lay, which differs between the evaluator's folder and the scorer's, so it is not compared; everything else is.
-  const strip = (value: any): any => (typeof value === 'string' && value.startsWith('file:') ? 'file:' : Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'resolved').map(([k, v]) => [k, strip(v)])) : value);
+  if (!/(^|\/)\.?package-lock\.json$/.test(rel)) return bytes.toString('base64');
+  const strip = (value: any): any => (Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'resolved').map(([k, v]) => [k, strip(v)])) : value);
   try { return JSON.stringify(strip(JSON.parse(bytes.toString('utf8')))); } catch { return bytes.toString('base64'); }
 };
 const tree = (root: string, filter: (rel: string) => boolean = () => true): Map<string, string> =>
