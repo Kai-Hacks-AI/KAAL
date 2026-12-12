@@ -16,7 +16,7 @@ To write a plan:
 To judge a plan, have the consumer's Observer run the Cases and write its report (`cases`, `execution` per Case and `complete`), then run:
 
 ```sh
-kaal-plans ready <change-dir> --results <results.json> [--json]
+kaal-plans ready <change-dir> --results <results.json>
 ```
 
-A GREEN or RED counts only with execution `succeeded` and `complete: true`; a missing or failed fact is UNKNOWN. Cases are found as `.test.ts`, `.test.mjs` or `.test.js`. Exit 0 is ready, 1 is not ready (a RED or UNKNOWN block, a malformed plan, or a plan with nothing to judge), 2 the tool failed. Report the verdict and its reasons as shown. The command writes no status.
+A GREEN or RED counts only with execution `succeeded` and `complete: true`; a missing or failed fact is UNKNOWN. Cases are found as `.test.ts`, `.test.mjs` or `.test.js`. The last line of its output is one `kaal-shares/result@1` (read `kaal-shares help` for the contract and the exit codes); the readiness report, with the verdict and each block's outcome, is its `detail.report`. `PASS` is ready, `FAIL` a malformed plan or a RED block, `UNKNOWN` a block whose evidence is missing or a plan with nothing to judge, `ERROR` wrong usage or an unreadable input. Report the verdict and its reasons as shown. The command writes no status.
