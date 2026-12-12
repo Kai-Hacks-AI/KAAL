@@ -14,10 +14,10 @@ const packages = readdirSync(repo + 'packages', { withFileTypes: true }).filter(
 
 test('GAP1: there are packages to route', () => { assert.ok(packages.length >= 10); });
 for (const pkg of packages) {
-  test('GAP1: ' + pkg + ' has a source with exactly the shipping route of its capability and the SYNC route', () => {
+  test('GAP1: ' + pkg + ' has a source with exactly the shipping route, the eval route of its capability and the SYNC route', () => {
     const cap = pkg.replace(/^kaal-/, '');
     const f = repo + 'engineering/13-source/packages/config/release.' + pkg + '.conf';
     assert.ok(existsSync(f), 'release.' + pkg + '.conf exists');
-    assert.deepEqual(active(readFileSync(f, 'utf8')), ['any -> kaal/' + cap + '/* -> main', 'main -> kaal/*/*']);
+    assert.deepEqual(active(readFileSync(f, 'utf8')), ['any -> kaal/' + cap + '/* -> main', 'any -> eval/' + cap + ' -> main', 'main -> kaal/*/*']);
   });
 }

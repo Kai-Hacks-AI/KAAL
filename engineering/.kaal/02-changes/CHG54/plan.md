@@ -15,11 +15,11 @@ Kai: "We go after 3 levels atm? kaal/<capability>/name? I think it's clean. And 
 
 ## To
 
-1. **A route per package.** Each package `kaal-<cap>` declares, in `packages/kaal-<cap>/.kaal/config/release.conf`, two routes: `any -> kaal/<cap>/* -> main` (shipping) and `main -> kaal/*/*` (SYNC). The capability name is the package folder without the `kaal-` prefix (`kaal-releases` is `releases`). The step `kaal/<cap>/*` is reserved by RELEASES for that package's paths, on the hop into the collector and the hop out of it: a collector carries one capability only (Kai's byproduct), and a direct pull request into main fails `route`.
+1. **A route per package.** Each package `kaal-<cap>` declares, in `packages/kaal-<cap>/.kaal/config/release.conf`, three routes: `any -> kaal/<cap>/* -> main` (shipping), `any -> eval/<cap> -> main` (evaluation, item 5) and `main -> kaal/*/*` (SYNC). The capability name is the package folder without the `kaal-` prefix (`kaal-releases` is `releases`). The step `kaal/<cap>/*` is reserved by RELEASES for that package's paths, on the hop into the collector and the hop out of it: a collector carries one capability only (Kai's byproduct), and a direct pull request into main fails `route`.
 2. **The retrospective folder (BLK2).** The ACT files of a package live in `.kaal/changes/<cap>/`, which is ungoverned, and an ungoverned path cannot use a reserved step: every ACT pull request into `kaal/<cap>/<name>` would be refused once item 1 is installed. A config placed at `.kaal/changes/<cap>/.kaal/config/release.conf` is not discovered today (RELEASES does not descend into a `.kaal` folder). This is a need of RELEASES (or of the ACT folder's place), raised as BLK2, not solved here.
 3. **Sources (Engineering):** one source per package, `engineering/13-source/packages/config/release.kaal-<cap>.conf`, installed byte for byte by a later WIRE (item 1).
 4. **Names.** A collector is exactly `kaal/<capability>/<name>`, for example `kaal/releases/route-fix` (Kai: any other layout is forbidden: neither `kaal/<name>` nor `kaal/a/b/c`). The step is `kaal/<cap>/*` for shipping and `kaal/*/*` for SYNC, which needs `*` to mean one segment: BLK3. Engineering's own collectors `kaal/engineering/<name>` already have this shape (`engineering/` is not a package and carries no route here).
-5. **Eval branches.** The earlier decision `kaal/eval/<name>` (one collector carrying a package's evaluation) names `eval` as a capability, which carries a package's paths: a mixed delivery under this rule. The proposal: the collector of an evaluation is `kaal/<capability>/eval` (for example `kaal/guides/eval`); the branch `eval/<pkg>` stays an ordinary source branch of the open eval pull request into it (the first step `any` accepts every branch). Only the collector's name changes.
+5. **Eval route (Kai 12-12: an evaluation does not change the capability, it evaluates it).** Each package also declares `any -> eval/<cap> -> main`: a branch named exactly `eval/<capability>` (two levels) ships that package's evaluation into main directly, with no collector. The step is a literal, so `eval/a/b` and `eval/<cap>/x` are refused without any change to RELEASES, and the reservation keeps one capability per `eval/` branch and the paths of another package off it. `eval/guides` is the live example; the evidence of RH2 on #5027 reaches main by it. `kaal/<cap>/eval` as a collector is dropped.
 
 ## Deviation from the request, for decision
 
@@ -46,9 +46,9 @@ One mechanism for every live place: a folder declares its route, RELEASES judges
 
 ## Test Cases
 
-[TC650](gaps/GAP1-every-package-has-a-route-source.case.test.ts) verifies [GAP1](gaps/GAP1-every-package-has-a-route-source.md), RED today (no sources): for every package folder, a source exists and holds exactly the two active routes of item 1.
+[TC650](gaps/GAP1-every-package-has-a-route-source.case.test.ts) verifies [GAP1](gaps/GAP1-every-package-has-a-route-source.md), RED today (no sources): for every package folder, a source exists and holds exactly the three active routes of item 1.
 
-[TC651](gaps/GAP2-the-routes-keep-one-capability-per-collector.case.test.ts) verifies [GAP2](gaps/GAP2-the-routes-keep-one-capability-per-collector.md), RED today: with the sources placed as the package confs in a temporary tree, the real RELEASES command (through `route-line.sh`, as the CI row runs it) refuses a direct pull request from `feature/x` into main, refuses a mixed collector (releases and tests paths) into main and as a pull request into it, refuses a collector of another capability and an old two-level name, and accepts a collector of the capability into main and a pull request into it (an old name with no capability is refused).
+[TC651](gaps/GAP2-the-routes-keep-one-capability-per-collector.case.test.ts) verifies [GAP2](gaps/GAP2-the-routes-keep-one-capability-per-collector.md), RED today: with the sources placed as the package confs in a temporary tree, the real RELEASES command (through `route-line.sh`, as the CI row runs it) refuses a direct pull request from `feature/x` into main, refuses a mixed collector (releases and tests paths) into main and as a pull request into it, refuses a collector of another capability and an old two-level name, and accepts a collector of the capability into main and a pull request into it (an old name with no capability is refused). It also shows that `eval/<capability>` into main passes with that package's paths, and that `eval/a/b`, `eval/<cap>/x`, another capability's `eval/`, two capabilities on one `eval/` branch and `eval/x` are refused.
 
 [TC652](blocks/BLK1-a-sync-into-a-collector-is-not-refused-by-its-reserved-step.test.ts) verifies [BLK1](blocks/BLK1-a-sync-into-a-collector-is-not-refused-by-its-reserved-step.md), RED today (one of two tests; the second guards that a non-SYNC mixed pull request stays refused).
 
@@ -57,6 +57,14 @@ One mechanism for every live place: a folder declares its route, RELEASES judges
 [TC654](blocks/BLK3-a-step-can-name-exactly-one-segment.test.ts) verifies [BLK3](blocks/BLK3-a-step-can-name-exactly-one-segment.md), RED today (the fourth-segment tests; the three-segment test guards).
 
 TC650 and TC651 were validated GREEN against throwaway sources, which were removed; the sources are the DO's.
+
+## Amendment 1 - the eval route (Kai 12-12)
+
+Kai: eval routes are worth it; an evaluation does not change the capability, it evaluates it. From: one `kaal/<cap>/eval` collector proposed for evaluations. To: item 5 as above (route `any -> eval/<cap> -> main`, exactly two levels). Test Cases: TC650 now expects three active routes, TC651 gains one test (the `eval/` cases above); no block is added, since a literal step already refuses deeper names (validated GREEN against throwaway sources, removed).
+
+## Follow-up (not in this PLAN)
+
+Once RELEASES supports `delegate` (a parent conf handing its direct child folders their own routes, also needed for `02-plans`), the eval route moves from the package conf into `20-learnings/`, so that it governs only definitions and runs, next to `02-plans`. Until then it lives in the package conf and also covers any other path of the package under an `eval/<cap>` branch.
 
 ## Out of scope
 

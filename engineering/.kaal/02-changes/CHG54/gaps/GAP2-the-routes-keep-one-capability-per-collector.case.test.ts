@@ -51,3 +51,12 @@ test('GAP2: a collector of another capability and a name with no capability (kaa
   assert.match(ask(t, 'kaal/tests/x', 'main', [R]), /route: FAIL/);
   assert.match(ask(t, 'kaal/route-fix', 'main', [R]), /route: FAIL/);
 });
+test('GAP2: eval/<capability> ships its own package into main; eval/a/b and another capability are refused', () => {
+  const t = tree(fromSources);
+  assert.match(ask(t, 'eval/releases', 'main', [R]), /route: PASS/, 'two levels, own capability');
+  assert.match(ask(t, 'eval/a/b', 'main', [R]), /route: FAIL/, 'three levels');
+  assert.match(ask(t, 'eval/releases/x', 'main', [R]), /route: FAIL/, 'three levels under the capability');
+  assert.match(ask(t, 'eval/tests', 'main', [R]), /route: FAIL/, 'another capability');
+  assert.match(ask(t, 'eval/releases', 'main', [R, T]), /route: FAIL/, 'two capabilities');
+  assert.match(ask(t, 'eval/x', 'main', [R]), /route: FAIL/, 'eval without a capability');
+});
