@@ -52,8 +52,8 @@
  ],
  "kaal": {
   "digests": {
-   "content": "sha512-azby54wMM+U6dpSOu6GjcCw2cVdF6zLXazMNCr4s7MrKDWEqqJuc8p8fvZ3xiIHLSzIkpUmtkahHoK7TG+Te/w==",
-   "tarball": "sha512-qt38ai3m4Fo6TuRG27CyKQaochyKF5xwwObIxDguKd79MgyEIbHWOIMFSe1whFR1rvxP43SfME6AgwB6be5pGQ=="
+   "content": "sha512-8XoSXy7IeGMBynOJxA9p2ToTjnW07QQ2dLZjY+db0QAmf7NNfe/PGD/MqfYMC0rLI8InET8TxLTO0OUXbmdU3Q==",
+   "tarball": "sha512-fRLT9KFT9yLsq+H7Ak191wF/1786P5WfPy+XAUut9uB+OpEFDuH28H3XUTVP2v+L00o0eiPXrp2tardEKK3+gw=="
   },
   "arms": [
    {
