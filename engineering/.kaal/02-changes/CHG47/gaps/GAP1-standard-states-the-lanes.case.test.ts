@@ -32,6 +32,7 @@ test('GAP1: two lanes first, next introduced after the stable baseline', () => {
 
 test('GAP1: binding is independent of the lane model; an unavailable lane is never omitted', () => {
   assert.match(item11, /binding[^.]*independent/i, 'binding is independent');
+  assert.match(item11, /default[^.]*`proto`[^.]*(until|operational)/i, 'proto is the default binding until latest is operational');
   assert.doesNotMatch(item11, /only by[^.]*`latest`/, 'latest-only is not an invariant of the model');
   assert.match(item11, /never omitted/, 'never omitted');
 });
