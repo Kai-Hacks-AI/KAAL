@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One line from the RELEASES route command (CHG41). Owned by Engineering, beside pick-line.sh.
-#   route-line.sh <main-checkout> <from-branch> <into-branch> <changed-paths-file>
+#   route-line.sh [--sync] <main-checkout> <from-branch> <into-branch> <changed-paths-file>
+#   --sync (CHG49): the caller established from Git that the head is main merged in and nothing else (sync-fact.sh); it is passed on to the command, which owns the verdict.
 # Runs `kaal-releases route` from the main checkout, never from the delivery, and prints one line, verdict first:
 #   route: PASS (<n> paths, <m> governed)                      exit 0
 #   route: FAIL (<path>: <reason>; ...) → skill kaal-releases   exit 1
@@ -25,13 +26,14 @@ say() {
   [ "$2" = 0 ] && exit 0; exit 1
 }
 if [ "${1:-}" = "--stated" ]; then say "${2:-route: ERROR (no verdict was stated)}" 1; fi
+sync=(); if [ "${1:-}" = "--sync" ]; then sync=(--sync); shift; fi
 root="${1:-}"; from="${2:-}"; into="${3:-}"; list="${4:-}"
-[ -n "$root" ] && [ -n "$from" ] && [ -n "$into" ] && [ -n "$list" ] || say "route: ERROR (usage: route-line.sh <main-checkout> <from> <into> <changed-paths-file>)" 1
+[ -n "$root" ] && [ -n "$from" ] && [ -n "$into" ] && [ -n "$list" ] || say "route: ERROR (usage: route-line.sh [--sync] <main-checkout> <from> <into> <changed-paths-file>)" 1
 tool="$root/packages/kaal-releases/13-source/skills/kaal-releases/scripts/kaal-releases.ts"
 [ -f "$tool" ] || say "route: UNKNOWN (the RELEASES command is not in the main checkout $root)" 1
 [ -f "$list" ] || say "route: UNKNOWN (no list of changed paths)" 1
 paths=(); while IFS= read -r p; do [ -n "$p" ] && paths+=("$p"); done < "$list"
-out=$(node --experimental-strip-types "$tool" route --root "$root" --from "$from" --into "$into" "${paths[@]+"${paths[@]}"}" 2>/dev/null) && code=0 || code=$?
+out=$(node --experimental-strip-types "$tool" route --root "$root" --from "$from" --into "$into" "${sync[@]+"${sync[@]}"}" "${paths[@]+"${paths[@]}"}" 2>/dev/null) && code=0 || code=$?
 outcome=$(printf '%s' "$out" | jq -r 'if type == "object" and (.outcome | type) == "string" then .outcome else empty end' 2>/dev/null) || outcome=""
 [ -n "$outcome" ] || say "route: UNKNOWN (no readable result, the command exited $code)" 1
 why=$(printf '%s' "$out" | jq -r '[(.diagnostics // [])[] | .message] | join("; ")')
