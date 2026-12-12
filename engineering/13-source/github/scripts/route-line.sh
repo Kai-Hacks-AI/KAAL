@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One line from the RELEASES route command (CHG41). Owned by Engineering, beside pick-line.sh.
 #   route-line.sh [--sync] <main-checkout> <from-branch> <into-branch> <changed-paths-file>
-#   --sync (CHG49): the caller established from Git that the head is main merged in and nothing else (sync-fact.sh); it is passed on to the command, which owns the verdict.
+#   --sync (CHG49): the caller established from Git that the head is a SYNC, main reconciled into its target (sync-fact.sh: identity only; a resolution is reported by the caller and judged when the collector is promoted); it is passed on to the command, which owns the verdict.
 # Runs `kaal-releases route` from the main checkout, never from the delivery, and prints one line, verdict first:
 #   route: PASS (<n> paths, <m> governed)                      exit 0
 #   route: FAIL (<path>: <reason>; ...) → skill kaal-releases   exit 1
