@@ -29,18 +29,25 @@ const ask = (d: string, base: string, head: string, main: string) => { const r =
 
 test('GAP2: main merged in and nothing else is a sync', () => {
   const w = world(); git(w.d, 'merge', '-q', '--no-edit', 'main'); const head = git(w.d, 'rev-parse', 'HEAD');
-  const r = ask(w.d, w.base, head, w.main); assert.equal(r.out, 'sync'); assert.equal(r.code, 0);
+  const r = ask(w.d, w.base, head, w.main); assert.equal(r.out, 'sync\npure'); assert.equal(r.code, 0);
 });
 
 test('GAP2: main taken at an older commit, not its tip, is still a sync', () => {
   const w = world(); const older = git(w.d, 'rev-parse', 'main~0'); commit(w.d, 'noop.txt', 'n'); git(w.d, 'checkout', '-q', 'main'); const tip = commit(w.d, 'm2.txt', 'm2'); git(w.d, 'checkout', '-q', 'collector');
   git(w.d, 'reset', '-q', '--hard', w.base); git(w.d, 'merge', '-q', '--no-edit', older); const r = ask(w.d, w.base, git(w.d, 'rev-parse', 'HEAD'), tip);
-  assert.equal(r.out, 'sync'); assert.equal(r.code, 0);
+  assert.equal(r.out, 'sync\npure'); assert.equal(r.code, 0);
 });
 
-test('GAP2: a merge that also carries a hand-added change is not a sync', () => {
+test('GAP2: a merge that also carries a hand-added change is still a sync, reported resolved', () => {
   const w = world(); git(w.d, 'merge', '-q', '--no-commit', '--no-ff', 'main'); writeFileSync(join(w.d, 'extra.txt'), 'x'); git(w.d, 'add', '-A'); git(w.d, 'commit', '-qm', 'merge plus extra');
-  const r = ask(w.d, w.base, git(w.d, 'rev-parse', 'HEAD'), w.main); assert.match(r.out, /^not-sync \(/); assert.equal(r.code, 1);
+  const r = ask(w.d, w.base, git(w.d, 'rev-parse', 'HEAD'), w.main); assert.equal(r.out, 'sync\nresolved (extra.txt)'); assert.equal(r.code, 0);
+});
+
+test('GAP2: a conflict resolved by hand is still a sync, reported resolved', () => {
+  const w = world(); git(w.d, 'checkout', '-q', 'main'); commit(w.d, 'a.txt', 'main side'); const main = git(w.d, 'rev-parse', 'HEAD');
+  git(w.d, 'checkout', '-q', 'collector'); const base = commit(w.d, 'a.txt', 'collector side');
+  assert.throws(() => git(w.d, 'merge', '-q', '--no-edit', 'main')); writeFileSync(join(w.d, 'a.txt'), 'resolved'); git(w.d, 'add', '-A'); git(w.d, 'commit', '-qm', 'sync resolved');
+  const r = ask(w.d, base, git(w.d, 'rev-parse', 'HEAD'), main); assert.equal(r.out, 'sync\nresolved (a.txt)'); assert.equal(r.code, 0);
 });
 
 test('GAP2: a plain commit is not a sync', () => {
