@@ -42,3 +42,25 @@ The collector is cut from main, where the standard still sits at the old path. T
 ## Out of scope
 
 Any change of an installed or source workflow, any WIRE, any ruleset or variable; the lane implementation per capability (adoption Changes); githooks (own Change); the wording of summaries.
+
+## Amendment 1 - the lanes are a model; binding is a policy
+
+Requested by the Owner/CPO on #4956 and confirmed by Kai (12-11 22:35: keep all three permanent lanes; absence must be visible, never silently omitted). Narrow: it changes TC638 and item 11's wording only; no workflow, WIRE, ruleset or variable.
+
+### From
+
+Item 11 hard-wires binding into the lane model: only `latest` feeds `verify <cap>`, lane meanings are mine (`latest` = deployed `.kaal` of main), and Engineering's rows are "outside the lanes".
+
+### To
+
+1. **Two lanes first.** The model starts by proving a two-lane deployment: `proto` (the current development in `packages/`, unpublished) and `latest` (the npmjs `latest` tag, deployed into the operational `.kaal`). The first published release candidate can be `latest` (npmjs initial publication requires `latest`). `next` (the npmjs `next` tag) is introduced once 0.0.1 establishes the stable baseline. Mature example: `latest` 0.0.1 in `.kaal`, `next` 0.0.2-rc.0 from npmjs, `proto` developing towards 0.0.2 in `packages/`: three versions of one capability side by side for comparison, not three complete KAAL environments.
+2. **Visible.** A lane that is not yet instantiated (no `next` before 0.0.1) or whose artifact is unavailable reports that fact on the audit; it is never silently omitted and never PASS.
+3. **Binding is its own policy, decided so far (Kai, 12-12):** `proto` is the default binding until `latest` is operational, and `next` likewise once its deployment concept is settled; binding stays independent of deployment. Item 11 no longer says that only `latest` feeds `verify <cap>`; the summary is fed by the binding lanes, the others are reported and advisory. **Case selection is not decided here** and is left to its own proposal.
+4. **Engineering.** Its rows keep their one source (the reviewed source on main wired into `.github`), which is its `proto`; it has no `next` or `latest` lane.
+5. `KAAL_<CAP>_LANES` stays as the switch for which lane jobs run.
+
+Decided (Kai, 12-11): the `next` lane is deployed in `engineering/.kaal`, not in the operational `.kaal`; that location may need cleanup first, which the adoption Change for the first `next` lane handles. The exact layout under it is that Change's design.
+
+### Test Case change
+
+TC638 drops the assertions that `verify <cap>` is fed "only by `latest`" and that Engineering is "outside the lanes", and asserts: `proto` as unpublished development in `packages/`; `latest` and `next` sourced from the npmjs dist-tags; the two-lane start with `next` introduced after the stable baseline; an unavailable lane shown and never omitted; binding stated as independent of the lane model and of deployment, with `proto` the default until `latest` is operational; Engineering's rows are its `proto`. RED against the merged item 11 (no dist-tags, no two-lane start, binding hard-wired).
