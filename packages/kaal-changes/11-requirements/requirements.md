@@ -32,6 +32,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ23](REQ23.md) `verify standard wire` passes only when every change is a copy of main into, or a removal from, a governed space.
 - [REQ24](REQ24.md) a folder lists the types of change allowed in it in `changes.conf`; the nearest file decides.
 - [REQ25](REQ25.md) `verify standard sync` passes only when every path a SYNC changes ends up exactly as on main.
+- [REQ26](REQ26.md) the package carries an eval definition of itself that climbs the four BASS arms with outcome tasks, each piloted.
 - [NFR1](NFR1.md) declare the container only.
 
 The conformance Test Cases K1 to K6 sit beside the requirements here, with the target Test Cases of the requirements; K7 sits beside the intent in [10-intent](../10-intent/).

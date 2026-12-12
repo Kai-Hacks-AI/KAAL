@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const line = join(repo, 'engineering/.kaal/wiring/workflows/route-line.sh');
-const workflow = readFileSync(join(repo, 'engineering/.kaal/wiring/workflows/kaal-releases.yml'), 'utf8');
+const line = join(repo, 'engineering/13-source/github/scripts/route-line.sh');
+const workflow = readFileSync(join(repo, 'engineering/13-source/github/workflows/kaal-releases.yml'), 'utf8');
 const job = workflow.split(/^  (?=[a-z-]+:\n)/m).find((j) => /name: route\n/.test(j)) ?? '';
 
 const mainCheckout = (configs: Record<string, string>) => {

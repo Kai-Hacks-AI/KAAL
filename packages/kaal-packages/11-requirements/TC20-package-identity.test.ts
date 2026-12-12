@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, output, run } from './fixtures/pick-pack.ts';
+import { install, output, run, report } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
 
 function fixture(work, folder, version, body) {
@@ -91,7 +91,7 @@ test('TC20 verifies REQ11: an explicit version that is not a valid SemVer is ref
   for (const version of ['1.2', 'latest', '01.2.3', 'v1.2.3', '1.2.3.4', '1.2.3-', '']) {
     const result = command('pick', fixture(work, `identity-invalid-${version.replace(/\W/g, '_') || 'empty'}`, version, 'one'));
     assert.equal(result.status, 1, `version "${version}" is refused`);
-    const receipt = JSON.parse(result.stdout);
+    const receipt = report(result.stdout);
     assert.equal(receipt.verdict, 'needs-fix');
     assert.equal(receipt.handoff, undefined, 'no handoff is written');
   }
@@ -121,5 +121,5 @@ test('TC20 verifies REQ11: Pack refuses a shipped identity file that contradicts
   writeFileSync(picked.handoff, JSON.stringify(receipt, null, 2) + '\n');
   const result = command('pack', picked.handoff, '--tool-tarball', toolTarball);
   assert.notEqual(result.status, 0, 'Pack refuses');
-  assert.equal(result.stdout, '', 'no successful receipt');
+  assert.equal(JSON.parse(result.stdout).detail?.report, undefined, 'no successful receipt');
 });

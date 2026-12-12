@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
 const cut = (begin: string, end: string) => {
   const a = y.indexOf(begin), b = y.indexOf(end);
   assert.ok(a >= 0 && b > a, `${begin} block is found`);

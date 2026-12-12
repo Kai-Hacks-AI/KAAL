@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const hosts = readFileSync(new URL('../../../wiring/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
+const hosts = readFileSync(new URL('../../../../13-source/github/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
 const a = hosts.indexOf('files=$(git diff');
 const b = hosts.indexOf('\n\n  prepare-hosts', a);
 assert.ok(a >= 0 && b > a, 'the identify block is found');

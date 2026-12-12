@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const wf = repo + 'engineering/.kaal/wiring/workflows/';
+const wf = repo + 'engineering/13-source/github/workflows/';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 // The jobs of a workflow source: id, name and needs, read from the text (no matrix names are accepted anywhere).
 const jobs = (src: string) => {
@@ -27,7 +27,7 @@ const jobs = (src: string) => {
 };
 
 test('GAP3: the replacement protection is witnessed before the CodeQL contexts are removed', () => {
-  const f = repo + 'engineering/.kaal/config/rulesets/code-scanning.json';
+  const f = repo + 'engineering/13-source/github/rulesets/code-scanning.json';
   assert.ok(existsSync(f), 'the declared states exist');
   const s = JSON.parse(read(f));
   const ctx = (state: { required_status_checks: { context: string }[] }) => state.required_status_checks.map((c) => c.context);
