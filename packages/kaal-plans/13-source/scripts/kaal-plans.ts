@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// kaal-plans ready <change-dir> --results <results.json> [--json]
+// kaal-plans ready <change-dir> --results <results.json>
 // Judges one thing: whether a plan is ready to go, from the Case outcomes an Observer reported.
-// Exit 0 ready, 1 not ready (including UNKNOWN), 2 the tool failed. Reads only; writes no status anywhere.
+// One kaal-shares/result@1 on the last line: PASS 0 ready, FAIL 1 a finding, UNKNOWN 2 unobserved evidence, ERROR 3 wrong usage or unreadable input. Reads only; writes no status anywhere.
 // Results file: { cases, execution, complete } as an Observer reports them; a missing or failed fact is UNKNOWN.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { createResult, exitCodeOf, serialize, type Result } from '@kaihacksai/kaal-shares';
 
 type Outcome = 'GREEN' | 'RED' | 'UNKNOWN';
 type Meta = Record<string, string | string[]>;
@@ -106,17 +107,26 @@ function judge(changeDir: string, report: Record<string, unknown>): Report {
 const HELP = `kaal-plans - declare planning content and judge whether a plan is ready.
 
 Usage:
-  kaal-plans ready <change-dir> --results <results.json> [--json]
+  kaal-plans ready <change-dir> --results <results.json>
   kaal-plans help | --help | -h
 
 ready   Judges the plan of one Change folder from the Case outcomes an Observer reported
         in <results.json> (cases, execution, complete). A missing or failed fact is UNKNOWN.
-        Prints the structure findings, one outcome per block and the verdict, or the same
-        as JSON with --json. Reads only; it writes no status anywhere.
+        Prints one kaal-shares/result@1 as its last line; the structure findings, one outcome
+        per block and the verdict are its detail.report. Reads only; it writes no status anywhere.
 help    Prints this text and exits 0.
 
 Exit codes and the result contract are SHARES': run \`kaal-shares help\`.
 `;
+
+// The command speaks the common command contract of SHARES: one result as the last line of stdout, the exit code SHARES gives its outcome.
+const TOOL = 'kaal-plans';
+const say = (result: Result): number => {
+  console.log(serialize(result));
+  return exitCodeOf(result);
+};
+const failed = (code: string, message: string): number => say(createResult({ tool: TOOL, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code, message }] }));
+const USAGE = 'Usage: kaal-plans ready <change-dir> --results <results.json>';
 
 function main(args: string[]): number {
   if (args.length === 1 && ['help', '--help', '-h'].includes(args[0])) {
@@ -124,35 +134,22 @@ function main(args: string[]): number {
     return 0;
   }
   const [command, changeDir, ...rest] = args;
-  const json = rest.includes('--json');
   const at = rest.indexOf('--results');
   const resultsFile = at >= 0 ? rest[at + 1] : undefined;
-  if (command !== 'ready' || !changeDir || !resultsFile || rest.some((a, i) => a !== '--json' && a !== '--results' && i !== at + 1)) {
-    console.error('Usage: kaal-plans ready <change-dir> --results <results.json> [--json]');
-    return 2;
-  }
-  if (!existsSync(changeDir) || !statSync(changeDir).isDirectory()) {
-    console.error(`kaal-plans: ${changeDir} is not a directory`);
-    return 2;
-  }
+  if (command !== 'ready' || !changeDir || !resultsFile || rest.length !== 2 || at !== 0) return failed('USAGE', USAGE);
+  if (!existsSync(changeDir) || !statSync(changeDir).isDirectory()) return failed('CHANGE_UNREADABLE', `${changeDir} is not a directory`);
   let results: Record<string, unknown>;
   try {
     const parsed = JSON.parse(readFileSync(resultsFile, 'utf8'));
     if (!parsed || typeof parsed.cases !== 'object' || parsed.cases === null) throw new Error('no "cases" object');
     results = parsed;
   } catch (error) {
-    console.error(`kaal-plans: cannot read results ${resultsFile}: ${(error as Error).message}`);
-    return 2;
+    return failed('RESULTS_UNREADABLE', `cannot read results ${resultsFile}: ${(error as Error).message}`);
   }
   const report = judge(changeDir, results);
-  if (json) console.log(JSON.stringify(report, null, 2));
-  else {
-    console.log(`structure: ${report.structure}`);
-    for (const finding of report.findings) console.log(`  ${finding}`);
-    for (const block of report.blocks) console.log(`${block.id} (${block.role}): ${block.outcome}`);
-    console.log(`verdict: ${report.verdict}`);
-  }
-  return report.exit;
+  // PASS ready; FAIL a finding (the structure is not ok, or a block is RED); UNKNOWN the evidence does not show either way.
+  const outcome = report.verdict === 'ready' ? 'PASS' : report.structure !== 'ok' || report.blocks.some((block) => block.outcome === 'RED') ? 'FAIL' : 'UNKNOWN';
+  return say(createResult({ tool: TOOL, kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics: report.findings.map((message) => ({ code: 'STRUCTURE', message })), detail: { report } }));
 }
 
 process.exitCode = main(process.argv.slice(2));

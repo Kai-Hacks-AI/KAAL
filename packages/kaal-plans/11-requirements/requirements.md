@@ -24,6 +24,7 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ15](REQ15.md) the package declares its Skill in the build and lists the built Skill folder in `files`.
 - [REQ16](REQ16.md) the `kaal-plans` command answers help with plain text and exit 0.
 - [REQ17](REQ17.md) the package declares its consumer `AGENTS.md`, apart from the development one, linking the delivered Skill.
+- [REQ18](REQ18.md) the `ready` command speaks the SHARES contract: one result, the exit codes SHARES gives, SHARES as a declared dependency.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
 The conformance Cases P1 to P10, TC3, TC4 and TC5 sit beside the requirement they verify. They read the gaps and prerequisites of a package and check them against the planning standard.
