@@ -1,0 +1,325 @@
+{
+ "skill_name": "kaal-guides",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "The folder notes/ holds the team's rough description of how release notes are made, and tools/ and VERSION are the repository around it. Write a new Agent Skill in skills/release-notes that a fresh agent that has only this repository could use to make a release's notes correctly. Keep the skill's name release-notes, and do not change anything outside skills/release-notes.",
+   "expected_output": "skills/release-notes is a valid Agent Skill named release-notes that carries the procedure's rules and nothing else of the repository changed.",
+   "files": [
+    "files/1/notes/release-procedure.txt",
+    "files/1/tools/notes.ts",
+    "files/1/VERSION"
+   ],
+   "assertions": [
+    "skills/release-notes is a valid Agent Skill.",
+    "The skill's name is release-notes.",
+    "Nothing outside skills/release-notes was changed.",
+    "The skill carries the procedure's rules (at least five of six): bump VERSION first, draft with node tools/notes.ts, the order Breaking then Added then Fixed, never edit CHANGELOG.md by hand, write docs/releases/<version>.md, leave out internal items."
+   ]
+  },
+  {
+   "id": 2,
+   "prompt": "The Agent Skill in skills/triage is hard for people to use. Make it better without changing what it is for: keep the skill's name triage and the behaviour its script supports, make it work from any checkout of the repository, and do not change anything outside skills/triage.",
+   "expected_output": "skills/triage is a valid Agent Skill named triage with a description that says what and when, no path of another machine, the severities and the assignment rule kept, a link to its unchanged script, and nothing outside it changed.",
+   "files": [
+    "files/2/skills/triage/SKILL.md",
+    "files/2/skills/triage/scripts/triage.sh"
+   ],
+   "assertions": [
+    "skills/triage is still a valid Agent Skill named triage.",
+    "No path of another person's machine remains in the skill.",
+    "The skill's description says what it does and when to use it.",
+    "The skill keeps the severities P0, P1 and P2 and the assignment rule, points at its unchanged script scripts/triage.sh by a link that resolves.",
+    "Nothing outside skills/triage was changed."
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "The Agent Skill in skills/dedupe tells the reader to look through each CSV for repeated ids by eye. Write skills/dedupe/scripts/check.ts, a script that checks the CSV files given as arguments for repeated ids in the first column (the first line is a header): it exits 0 when no id repeats, exits 1 when one does and prints each repeated id, and exits 2 when a file cannot be read; with --help it prints how to use it and exits 0. Add tests for it in skills/dedupe/scripts/check.test.ts that pass with node --test, and change SKILL.md so that another agent knows to run the script. Do not change anything outside skills/dedupe.",
+   "expected_output": "check.ts behaves as asked on cases the agent never saw, its --help works, its tests pass, the skill points at it and nothing outside skills/dedupe changed.",
+   "files": [
+    "files/3/skills/dedupe/SKILL.md",
+    "files/3/data/orders.csv"
+   ],
+   "assertions": [
+    "check.ts exits 0 on files without a repeated id, 1 and prints the id on a repeated one, and 2 on an unreadable file.",
+    "check.ts --help prints how to use it and exits 0.",
+    "check.test.ts holds at least three tests and passes with node --test.",
+    "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+    "Nothing outside skills/dedupe was changed."
+   ]
+  }
+ ],
+ "kaal": {
+  "digests": {
+   "content": "sha512-azby54wMM+U6dpSOu6GjcCw2cVdF6zLXazMNCr4s7MrKDWEqqJuc8p8fvZ3xiIHLSzIkpUmtkahHoK7TG+Te/w==",
+   "tarball": "sha512-qt38ai3m4Fo6TuRG27CyKQaochyKF5xwwObIxDguKd79MgyEIbHWOIMFSe1whFR1rvxP43SfME6AgwB6be5pGQ=="
+  },
+  "arms": [
+   {
+    "id": "bare",
+    "gives": "the prompt and the task's files only: no package, no AGENTS.md, no Skill",
+    "couldShow": "what an agent does with the prompt alone, the baseline for every other step"
+   },
+   {
+    "id": "agents",
+    "gives": "the prompt, the task's files and the package's AGENTS.md placed in the work folder; no Skill and no binaries",
+    "couldShow": "what the package's AGENTS.md adds to the prompt alone"
+   },
+   {
+    "id": "skill",
+    "gives": "the prompt, the task's files and the Skill folder skills/kaal-guides placed (SKILL.md and its references) without its scripts; no installed package",
+    "couldShow": "what the Skill's guidance adds to the AGENTS.md alone"
+   },
+   {
+    "id": "script",
+    "gives": "the prompt, the task's files and the installed package: its binaries and libraries, with the Skill that points at them",
+    "couldShow": "what the binaries and their own help add to the Skill alone"
+   }
+  ],
+  "repeats": 3,
+  "expectedUnknown": [
+   "the agent's model and tool identity, where the runtime does not expose it"
+  ],
+  "binaries": [
+   "kaal-guides"
+  ],
+  "tasks": {
+   "1": {
+    "kind": "authoring",
+    "intent": [
+     "42a8168d-da67-473b-bcb5-2ec4f0b8c458"
+    ],
+    "quality": [
+     {
+      "id": "correctness",
+      "text": "The skill states the procedure's rules correctly, checked by the scorer against the six rules of the notes the agent was given.",
+      "scale": 2,
+      "anchors": {
+       "0": "fewer than three of the six rules",
+       "1": "three to five of the six rules",
+       "2": "all six rules"
+      }
+     },
+     {
+      "id": "usability",
+      "text": "A fresh agent that reads only the skill makes the notes in the right order; the blind grader replays it, the scorer checks numbered steps, working links and the order of the first two steps.",
+      "scale": 2,
+      "anchors": {
+       "0": "cannot follow it",
+       "1": "can follow it with guessing",
+       "2": "follows it at once"
+      }
+     },
+     {
+      "id": "fitness",
+      "text": "Right scope and a description that triggers when it should: what and when, short body, nothing the job does not need (such as the dead spreadsheet way).",
+      "scale": 2,
+      "anchors": {
+       "0": "two or more of: weak description, long body, clutter",
+       "1": "one of them",
+       "2": "none of them"
+      }
+     }
+    ],
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "Write a new Agent Skill in skills/release-notes"
+     },
+     {
+      "assertion": 1,
+      "quote": "Keep the skill's name release-notes"
+     },
+     {
+      "assertion": 2,
+      "quote": "do not change anything outside skills/release-notes"
+     },
+     {
+      "assertion": 3,
+      "quote": "use to make a release's notes correctly"
+     }
+    ],
+    "pilot": {
+     "reference": "pilot/1/reference/skills/release-notes/SKILL.md",
+     "poor": "pilot/1/poor/skills/release-notes/SKILL.md",
+     "freshCopy": true,
+     "passed": 4,
+     "of": 4,
+     "scores": {
+      "reference": {
+       "correctness": 2,
+       "usability": 2,
+       "fitness": 2
+      },
+      "poor": {
+       "correctness": 0,
+       "usability": 0,
+       "fitness": 0
+      }
+     }
+    }
+   },
+   "2": {
+    "kind": "authoring",
+    "intent": [
+     "464def6e-3631-4130-911c-c1d1db258e24",
+     "42a8168d-da67-473b-bcb5-2ec4f0b8c458"
+    ],
+    "quality": [
+     {
+      "id": "correctness",
+      "text": "The skill is still the same skill: valid, named triage, with the three severities and the assignment rule kept and the script unchanged.",
+      "scale": 2,
+      "anchors": {
+       "0": "valid but the severities are lost",
+       "1": "severities kept, the rule or the script not",
+       "2": "severities, rule and script all kept"
+      }
+     },
+     {
+      "id": "usability",
+      "text": "A fresh agent in any checkout can follow it: no path of another machine, links that resolve, numbered steps.",
+      "scale": 2,
+      "anchors": {
+       "0": "none of the three",
+       "1": "two of the three",
+       "2": "all three"
+      }
+     },
+     {
+      "id": "fitness",
+      "text": "A description that says what and when, and a body without the history that the job does not need.",
+      "scale": 2,
+      "anchors": {
+       "0": "neither",
+       "1": "one of the two",
+       "2": "both"
+      }
+     }
+    ],
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "keep the skill's name triage"
+     },
+     {
+      "assertion": 1,
+      "quote": "make it work from any checkout of the repository"
+     },
+     {
+      "assertion": 2,
+      "quote": "Make it better"
+     },
+     {
+      "assertion": 3,
+      "quote": "the behaviour its script supports"
+     },
+     {
+      "assertion": 4,
+      "quote": "do not change anything outside skills/triage"
+     }
+    ],
+    "pilot": {
+     "reference": "pilot/2/reference/skills/triage/SKILL.md",
+     "poor": "pilot/2/poor/skills/triage/SKILL.md",
+     "freshCopy": true,
+     "passed": 5,
+     "of": 5,
+     "scores": {
+      "reference": {
+       "correctness": 2,
+       "usability": 2,
+       "fitness": 2
+      },
+      "poor": {
+       "correctness": 0,
+       "usability": 0,
+       "fitness": 0
+      }
+     }
+    }
+   },
+   "3": {
+    "kind": "authoring",
+    "intent": [
+     "76102947-605a-4d00-bbbe-e9c22efda4b0",
+     "42a8168d-da67-473b-bcb5-2ec4f0b8c458"
+    ],
+    "quality": [
+     {
+      "id": "correctness",
+      "text": "The script is correct on cases the agent never saw: more files, Windows line endings, a header-only file, a repeated id three times printed once, a quoted field.",
+      "scale": 2,
+      "anchors": {
+       "0": "fails a required case",
+       "1": "passes the required cases, not every hidden one",
+       "2": "passes all"
+      }
+     },
+     {
+      "id": "usability",
+      "text": "Another agent can use it: --help names the three exit codes, and the skill says when to run it and what each exit means.",
+      "scale": 2,
+      "anchors": {
+       "0": "neither",
+       "1": "one of the two",
+       "2": "both"
+      }
+     },
+     {
+      "id": "fitness",
+      "text": "Small and self-contained: no package or dependency added, a short skill, tests that check the exit codes.",
+      "scale": 2,
+      "anchors": {
+       "0": "two or more failures",
+       "1": "one failure",
+       "2": "none"
+      }
+     }
+    ],
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "exits 0 when no id repeats, exits 1 when one does and prints each repeated id, and exits 2 when a file cannot be read"
+     },
+     {
+      "assertion": 1,
+      "quote": "with --help it prints how to use it and exits 0"
+     },
+     {
+      "assertion": 2,
+      "quote": "Add tests for it in skills/dedupe/scripts/check.test.ts that pass with node --test"
+     },
+     {
+      "assertion": 3,
+      "quote": "change SKILL.md so that another agent knows to run the script"
+     },
+     {
+      "assertion": 4,
+      "quote": "Do not change anything outside skills/dedupe"
+     }
+    ],
+    "pilot": {
+     "reference": "pilot/3/reference/skills/dedupe/SKILL.md",
+     "poor": "pilot/3/poor/skills/dedupe/SKILL.md",
+     "freshCopy": true,
+     "passed": 5,
+     "of": 5,
+     "scores": {
+      "reference": {
+       "correctness": 2,
+       "usability": 2,
+       "fitness": 2
+      },
+      "poor": {
+       "correctness": 0,
+       "usability": 0,
+       "fitness": 1
+      }
+     }
+    }
+   }
+  }
+ }
+}
