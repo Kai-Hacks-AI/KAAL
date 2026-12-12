@@ -23,3 +23,4 @@
 | [REQ25](req25.md) | A delivery leaves a durable record | |
 | [REQ26](req26.md) | The evidence of a release lives in the package and is not shipped | |
 | [REQ29](req29.md) | Confirm compares a descriptive publisher declaration with the registry's publisher identity by correspondence | [T16](T16-publisher-correspondence.test.ts) |
+| [REQ30](req30.md) | A package delivers its consumer AGENTS.md, apart from its development AGENTS.md | [T19](T19-consumer-agents.test.ts) |

@@ -106,6 +106,22 @@ function assembleSkill(staged: string, declaration: Manifest, tool: ReturnType<t
   ], staged);
 }
 
+// REQ30: the consumer AGENTS.md is declared (`kaalBuild.agents {source}`) and delivered at the package root, replacing the
+// development file the staged root holds. The source must be a regular file inside the package, and not the root file itself.
+function placeAgents(staged: string, declaration: Manifest): void {
+  const source = declaration?.source;
+  if (typeof source !== 'string' || !source.trim() || Object.keys(declaration).some(key => key !== 'source')) {
+    throw new Error('Declare the consumer AGENTS.md as agents {source}');
+  }
+  const from = pathIn(staged, source);
+  if (!existsSync(from) || lstatSync(from).isSymbolicLink() || !lstatSync(from).isFile()) {
+    throw new Error(`The declared consumer AGENTS.md source is missing or is not a file: ${source}`);
+  }
+  const target = join(staged, 'AGENTS.md');
+  if (resolve(from) === resolve(target)) throw new Error('The consumer AGENTS.md source must not be the development AGENTS.md at the package root');
+  cpSync(from, target);
+}
+
 // The compiler finds the source dependencies through links. A dependency the package bundles is shipped, so it is copied
 // into the staged package as regular files: a link would put its files outside the package, where Pick refuses them.
 // The copy keeps the boundary of every other build input: a name that leaves node_modules, a bundled dependency that is a
@@ -204,6 +220,7 @@ export function prepareBuild(directory: string, declaration: Manifest, toolchain
     if (!projectEmits && !emitsRunnableJavaScript(pathIn(staged, `skills/${declaration.skill.name}`))) {
       throw new Error('Declared build did not emit runnable JavaScript');
     }
+    if (declaration.agents !== undefined) placeAgents(staged, declaration.agents);
     return { directory: staged, compiler: { name: tool.name, version: tool.version }, typings: tool.typings && { name: tool.typings.name, version: tool.typings.version }, cleanup };
   } catch (error) {
     cleanup();
