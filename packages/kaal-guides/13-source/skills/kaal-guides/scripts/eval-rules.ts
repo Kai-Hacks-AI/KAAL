@@ -108,7 +108,7 @@ function guidsIn(directory: string | undefined): Set<string> {
 const list = (value: unknown): unknown[] | undefined => (value === undefined ? [] : Array.isArray(value) ? value : undefined);
 
 // REQ10: a task is derived from the capability's intent (WHY it exists), may cite requirements (WHAT), and never anything below.
-function judgeSources(directory: string, tasks: Record<string, unknown>, ids: string[], fail: Diagnostic[], unknown: Diagnostic[]): void {
+function judgeSources(directory: string, tasks: Record<string, unknown>, ids: string[], evalLevel: unknown, fail: Diagnostic[], unknown: Diagnostic[]): void {
   const intentFolder = nearest(directory, '10-intent');
   const root = intentFolder ? dirname(intentFolder) : undefined;
   const requirementFolder = root && existsSync(join(root, '11-requirements')) ? join(root, '11-requirements') : nearest(directory, '11-requirements');
@@ -141,6 +141,20 @@ function judgeSources(directory: string, tasks: Record<string, unknown>, ids: st
       if (typeof value !== 'string' || !GUID.test(value)) { fail.push({ code: 'REQUIREMENT_UNKNOWN', message: `eval ${id}: "${String(value)}" is not a requirement guid` }); continue; }
       if (!requirementFolder) requirementsUnreadable = true;
       else if (!requirements.has(value)) fail.push({ code: 'REQUIREMENT_UNKNOWN', message: `eval ${id}: requirement ${value} is in no file of 11-requirements` });
+    }
+  }
+  // An intent that the evaluation as a whole exercises (`kaal.intent`: { guid, covers }) counts for coverage only, never for a task's own citation.
+  if (evalLevel !== undefined) {
+    const entries = Array.isArray(evalLevel) ? evalLevel : undefined;
+    if (!entries) fail.push({ code: 'INTENT_INVALID', message: 'kaal.intent is a list of { guid, covers }' });
+    for (const entry of entries ?? []) {
+      const guid = isObject(entry) ? entry.guid : undefined;
+      if (typeof guid !== 'string' || !GUID.test(guid)) { fail.push({ code: 'INTENT_INVALID', message: `kaal.intent: "${String(guid)}" is not an intent guid` }); continue; }
+      if (!isObject(entry) || !nonEmpty(entry.covers)) fail.push({ code: 'INTENT_INVALID', message: `kaal.intent: ${guid} says nothing of how the evaluation exercises it (covers)` });
+      cited.add(guid);
+      if (below.has(guid)) fail.push({ code: 'TASK_SOURCE', message: `kaal.intent: ${guid} lives in architecture or source, which is never a task source` });
+      else if (!intentFolder) unreadable = true;
+      else if (!intents.has(guid)) fail.push({ code: 'INTENT_UNKNOWN', message: `kaal.intent: intent ${guid} is in no file of 10-intent` });
     }
   }
   if (unreadable) unknown.push({ code: 'INTENT_UNREADABLE', message: 'no 10-intent folder is found above the eval folder: the cited intent cannot be judged' });
@@ -212,7 +226,7 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnos
       fail.push({ code: 'PILOT_INCOMPLETE', message: `eval ${id}: the pilot passes every assertion (${assertions.length}) in a fresh copy` });
     }
   }
-  judgeSources(directory, tasks, facts.tasks.map((task) => task.id), fail, unknown);
+  judgeSources(directory, tasks, facts.tasks.map((task) => task.id), kaal.intent, fail, unknown);
 }
 
 // A readable, non-empty JSON object, or undefined: missing evidence is UNKNOWN, never a pass.
