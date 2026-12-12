@@ -6,7 +6,7 @@ verifies: [0f65a503-e83f-4204-a51d-2c6194909879]
 // Permanent requirement Case: `status` derives each release state from the observed results of the Cases that verify it (supplied Observer report), by the PLAN table. Runs the built command; reaches no other capability.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -24,10 +24,10 @@ function pkg(id = 'REL1', roles = ['tag', 'referenced', 'outstanding']): string 
   for (const role of roles) put(`02-releases/anywhere/${role}.test.ts`, `/*---\nid: TCx\nguid: ${caseGuid(role)}\nverifies: [${G}]\nrole: ${role}\n---*/\n`);
   return root;
 }
-function status(root: string, results?: Partial<Record<'tag' | 'referenced' | 'outstanding', Result>>, complete = true) {
+function status(root: string, results?: Partial<Record<'tag' | 'referenced' | 'outstanding', Result>>, complete = true, execution = 'succeeded') {
   const args = [cli, 'status', '--root', root];
   if (results) {
-    const report = { schema: 'kaal-tests/observer@1', cases: Object.fromEntries(Object.entries(results).map(([role, r]) => [caseGuid(role), r])), execution: {}, complete };
+    const report = { schema: 'kaal-tests/observer@1', cases: Object.fromEntries(Object.entries(results).map(([role, r]) => [caseGuid(role), r])), execution: Object.fromEntries(Object.keys(results).map((role) => [caseGuid(role), execution])), complete };
     writeFileSync(join(root, 'report.json'), JSON.stringify(report));
     args.push('--report', join(root, 'report.json'));
   }
@@ -73,4 +73,18 @@ test('no report is unknown; a missing tag result is unknown; missing work result
 test('the release id is narrative: renumbering changes no state', () => {
   const results = { tag: 'RED', referenced: 'GREEN', outstanding: 'GREEN' } as const;
   assert.equal(status(pkg('REL1'), results).release?.state, status(pkg('REL9'), results).release?.state);
+});
+
+test('a result counts only when its Case executed successfully', () => {
+  const all = { tag: 'RED', referenced: 'RED', outstanding: 'GREEN' } as const;
+  for (const execution of ['failed', 'not-run']) assert.equal(status(pkg(), all, true, execution).release?.state, 'unknown', execution);
+  assert.equal(status(pkg(), { tag: 'GREEN', referenced: 'RED', outstanding: 'GREEN' }, true, 'failed').release?.state, 'unknown', 'a tag result of a failed execution establishes no closure');
+});
+
+test('incomplete discovery never answers PASS, while a proven closure still reads closed', () => {
+  const root = pkg();
+  symlinkSync(root, join(root, 'loop'));
+  const r = status(root, { tag: 'GREEN', referenced: 'GREEN', outstanding: 'GREEN' });
+  assert.equal(r.release?.state, 'closed');
+  assert.equal(r.code, 2);
 });

@@ -361,15 +361,16 @@ const readJson = (file: string): unknown => {
   }
 };
 
-type Report = { results: Map<string, string>; complete: boolean };
+type Report = { results: Map<string, string>; executed: Map<string, string>; complete: boolean };
 function readReport(file: string | undefined): Report | undefined {
   if (file === undefined) return undefined;
-  const r = readJson(file) as { schema?: string; cases?: Record<string, string>; complete?: boolean } | undefined;
+  const r = readJson(file) as { schema?: string; cases?: Record<string, string>; execution?: Record<string, string>; complete?: boolean } | undefined;
   if (!r || r.schema !== 'kaal-tests/observer@1' || typeof r.cases !== 'object' || r.cases === null) return undefined;
-  return { results: new Map(Object.entries(r.cases)), complete: r.complete === true };
+  return { results: new Map(Object.entries(r.cases)), executed: new Map(Object.entries(r.execution ?? {})), complete: r.complete === true };
 }
-/** The observed result of one Case; an incomplete report proves no RED, and a Case without a result is UNKNOWN. */
+/** The observed result of one Case: only a Case whose execution succeeded counts; an incomplete report proves no RED, and a Case without a result or a successful execution is UNKNOWN. */
 function observed(report: Report, guid: string): Observed {
+  if (report.executed.get(guid) !== 'succeeded') return 'UNKNOWN';
   const r = report.results.get(guid);
   if (r === 'GREEN') return 'GREEN';
   if (r === 'RED' && report.complete) return 'RED';
@@ -422,7 +423,7 @@ function status(argv: string[]): void {
     const results = { tag: role('tag'), referenced: role('referenced'), outstanding: role('outstanding') };
     return { id: rel.id, guid: rel.guid, version: rel.version, ...stateOf(results.tag, results.referenced, results.outstanding), cases: results };
   });
-  const allKnown = rows.length > 0 && rows.every((r) => r.state !== 'unknown');
+  const allKnown = rows.length > 0 && problems.length === 0 && rows.every((r) => r.state !== 'unknown'); // incomplete discovery never answers PASS; a proven closure still reads `closed`
   for (const r of rows) if (r.state === 'unknown') diagnostics.push({ code: 'STATE_UNKNOWN', message: `${r.id || r.guid}: the evidence does not establish a state` });
   emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: allKnown ? 'PASS' : 'UNKNOWN', diagnostics, detail: { releases: rows } });
 }
@@ -446,13 +447,15 @@ function check(argv: string[]): void {
 
   if (role === 'tag') {
     const name = (readJson(join(f.root, 'package.json')) as { name?: string } | undefined)?.name;
-    const tags = readJson(f.tags ?? '') as { complete?: boolean; tags?: { name: string; onMain?: boolean; releases?: { guid: string; version: string }[] }[] } | undefined;
+    const tags = readJson(f.tags ?? '') as { complete?: boolean; tags?: { name: string; commit?: string; onMain?: boolean; releases?: { guid: string; version: string }[] }[] } | undefined;
     if (!name) return done('UNKNOWN', 'PACKAGE_NAME_MISSING', 'package.json names no package, so the expected tag is not known');
     if (!tags || !Array.isArray(tags.tags)) return done('UNKNOWN', 'TAGS_MISSING', 'no readable tag list was supplied');
     const expected = `${name}@${release.version}`;
     const tag = tags.tags.find((t) => t.name === expected);
     if (!tag) return tags.complete === true ? done('RED', 'TAG_ABSENT', `${expected} is not in the complete tag list`) : done('UNKNOWN', 'TAGS_INCOMPLETE', 'the tag list is incomplete, so absence is not proven');
-    if (tag.onMain !== true) return done('RED', 'TAG_NOT_ON_MAIN', `${expected} is not on main`);
+    if (typeof tag.commit !== 'string' || !/^[0-9a-f]{40}$/.test(tag.commit)) return done('UNKNOWN', 'TAG_COMMIT_MISSING', `${expected} carries no commit identity`);
+    if (typeof tag.onMain !== 'boolean') return done('UNKNOWN', 'TAG_ANCESTRY_MISSING', `no evidence whether the commit of ${expected} is on main`);
+    if (!tag.onMain) return done('RED', 'TAG_NOT_ON_MAIN', `${expected} is not on main`);
     if (!Array.isArray(tag.releases)) return done('UNKNOWN', 'TAG_CONTENT_MISSING', `no evidence of the Release objects at the commit of ${expected}`);
     return tag.releases.some((r) => r.guid === guid && r.version === release.version)
       ? done('GREEN', '', '')

@@ -31,7 +31,7 @@ const check = (kind: string, root: string, extra: string[] = []) => {
 };
 const file = (root: string, name: string, value: unknown) => { writeFileSync(join(root, name), JSON.stringify(value)); return join(root, name); };
 const change = (guid: string, release: string | null, id = 'CHG1') => `---\nid: ${id}\nkind: change\nguid: ${guid}\nrelease: ${release}\n---\n`;
-const report = (cases: Record<string, string>, complete = true) => ({ schema: 'kaal-tests/observer@1', cases, execution: {}, complete });
+const report = (cases: Record<string, string>, complete = true, execution = 'succeeded') => ({ schema: 'kaal-tests/observer@1', cases, execution: Object.fromEntries(Object.keys(cases).map((k) => [k, execution])), complete });
 
 test('tag: GREEN only for the expected tag on main whose commit holds this Release object (guid and version)', () => {
   const root = pkg();
@@ -46,6 +46,9 @@ test('tag: GREEN only for the expected tag on main whose commit holds this Relea
   assert.equal(tag([{ name, commit: sha, onMain: true, releases: rel('00000000-0000-4000-8000-0000000000ff') }]), 1, 'another guid');
   assert.equal(tag([{ name, commit: sha, onMain: true, releases: rel(G, '0.0.1-rc.9') }]), 1, 'another version');
   assert.equal(tag([{ name, commit: sha, onMain: true }]), 2, 'no evidence of the tagged commit is UNKNOWN');
+  assert.equal(tag([{ name, commit: sha, releases: rel() }]), 2, 'no evidence of main ancestry is UNKNOWN, never RED');
+  assert.equal(tag([{ name, onMain: true, releases: rel() }]), 2, 'no tagged commit identity is UNKNOWN');
+  assert.equal(tag([{ name, commit: 'not-a-commit', onMain: true, releases: rel() }]), 2, 'a malformed commit identity is UNKNOWN');
   assert.equal(tag([], false), 2, 'an incomplete list is not absence');
   assert.equal(check('tag', root).code, 2, 'no tag list is UNKNOWN');
 });
@@ -64,6 +67,9 @@ test('outstanding: done when the Cases that verify the Change succeed in the sup
   assert.equal(out({ [C1]: 'GREEN' }), 0);
   assert.equal(out({ [C1]: 'RED' }), 1);
   assert.equal(out({}), 2, 'a Case with no result is missing evidence');
+  const ran = (execution: string) => check('outstanding', root, ['--report', file(root, `e-${execution}.json`, report({ [C1]: 'GREEN' }, true, execution))]).code;
+  assert.equal(ran('failed'), 2, 'a Case whose execution failed proves nothing');
+  assert.equal(ran('not-run'), 2, 'a Case that did not run proves nothing');
   assert.equal(check('outstanding', pkg({ 'c/change.md': change(D, G) }), ['--report', file(root, 'r2.json', report({}))]).code, 2, 'a Change no Case verifies has no completion evidence');
   assert.equal(check('outstanding', pkg()).code, 2, 'no report is UNKNOWN');
   assert.equal(check('outstanding', pkg(), ['--report', file(root, 'r3.json', report({}))]).code, 0, 'no referencing Change is vacuously nothing outstanding');
