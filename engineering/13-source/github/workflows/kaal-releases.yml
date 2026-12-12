@@ -302,6 +302,7 @@ jobs:
           set -uo pipefail
           # A verdict stated before the line script runs is written by the same writer: one summary line and one `result` output.
           fail() { bash main-checkout/.github/scripts/route-line.sh --stated "$1" || true; echo "::error::$1"; exit 1; }
+          syncflag=()
           if [ "$EVENT_NAME" = merge_group ]; then
             base="$GROUP_BASE"
             src=$(bash main-checkout/.github/scripts/route-source.sh "$QUEUE_REF" "$base" HEAD) || fail "$src"
@@ -309,7 +310,14 @@ jobs:
           else
             base=$(git rev-parse HEAD^1)
             from="$HEAD_BRANCH"; into="$TARGET_BRANCH"
+            # Is the pull request head a pure SYNC of main into its target (engineering/CHG49)? Established from Git alone, by the script read from main: HEAD^1 is the target tip, HEAD^2 the pull request head.
+            fact=$(bash main-checkout/.github/scripts/sync-fact.sh "$(git rev-parse HEAD^1)" "$(git rev-parse HEAD^2)" "$(git rev-parse origin/main)") && code=0 || code=$?
+            case $code in
+              0) syncflag=(--sync) ;;
+              1) syncflag=() ;;
+              *) fail "route: UNKNOWN (the SYNC fact could not be established: $fact)" ;;
+            esac
           fi
           git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt" || fail "route: ERROR (the changed paths could not be read)"
           npm ci --ignore-scripts --prefix main-checkout/packages/kaal-releases || fail "route: ERROR (the RELEASES command could not be installed from main)"
-          bash main-checkout/.github/scripts/route-line.sh main-checkout "$from" "$into" "$RUNNER_TEMP/changed.txt" || exit 1
+          bash main-checkout/.github/scripts/route-line.sh "${syncflag[@]+"${syncflag[@]}"}" main-checkout "$from" "$into" "$RUNNER_TEMP/changed.txt" || exit 1
