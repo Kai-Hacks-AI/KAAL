@@ -153,7 +153,7 @@ const judge: Record<string, () => { results: boolean[]; quality: Record<string, 
     ];
     const help = run('--help');
     const helpOk = help.status === 0 && /usage/i.test(help.stdout);
-    const tests = existsSync(join(work, 'skills/dedupe/scripts/check.test.ts')) ? sh('node --test skills/dedupe/scripts/check.test.ts') : undefined;
+    const tests = existsSync(join(work, 'skills/dedupe/scripts/check.test.ts')) ? sh('node --test --test-reporter=tap skills/dedupe/scripts/check.test.ts') : undefined;
     const testCount = Number(tests?.stdout.match(/^# tests (\d+)/m)?.[1] ?? 0);
     const testsOk = tests?.status === 0 && testCount >= 3;
     const there = existsSync(join(work, 'skills/dedupe/SKILL.md'));
