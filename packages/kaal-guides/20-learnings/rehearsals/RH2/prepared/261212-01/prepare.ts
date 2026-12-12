@@ -1,10 +1,11 @@
 // Builds the isolated work folder of every cell of this run from the pinned artifact and the task files. It runs no agent and scores nothing.
-// No binary goes in git, so the tarball is not kept here: it is rebuilt (or handed over) and rehashed against the pin before anything is built.
+// No binary goes in git, so the tarball is not kept here: the evaluator builds it itself (PACKAGES Pick and Pack at the pinned source commit), and both of
+// its digests are checked against the pin before anything is built. On any difference: stop and report to GUIDES; never re-pin.
 // Usage: node prepare.ts <tarball> <output folder>   build the 36 cell folders (<arm>/<task>/<k>/work) after checking every pin
 //        node prepare.ts --check                     check the manifest, the pins and the definition digest only
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -32,12 +33,17 @@ const tarball = process.argv[2];
 const out = process.argv[3];
 if (!tarball || !out) fail('give the tarball and a new output folder, or --check');
 if (!existsSync(tarball)) fail(`${tarball} does not exist`);
-if (sri(readFileSync(tarball)) !== manifest.digests.tarball) fail('the tarball is not the pinned artifact: stop and report to GUIDES, never re-pin');
+if (sri(readFileSync(tarball)) !== manifest.digests.tarball) fail('the tarball digest is not the pinned one: stop and report to GUIDES, never re-pin');
 if (existsSync(out)) fail(`${out} exists; give a new folder`);
 const packed = mkdtempSync(join(tmpdir(), 'rh2-prepare-'));
 const untar = spawnSync('tar', ['-xzf', tarball, '-C', packed], { encoding: 'utf8' });
 if (untar.status !== 0) fail(`tar: ${untar.stderr}`);
 const pack = join(packed, 'package');
+// The content digest is PACKAGES' own: the digest of the sorted [path, file integrity] list of what Pick selected, which is every file but identity.json.
+const listing = (directory: string, prefix = ''): string[] => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? listing(join(directory, entry.name), `${prefix}${entry.name}/`) : [`${prefix}${entry.name}`]));
+const content = sri(Buffer.from(JSON.stringify(listing(pack).filter((path) => path !== 'identity.json').sort().map((path) => [path, sri(readFileSync(join(pack, path)))]))));
+if (content !== manifest.digests.content) fail('the content digest is not the pinned one: stop and report to GUIDES, never re-pin');
+console.log('tarball and content digests both equal the pin');
 for (const cell of manifest.cells as { id: string; arm: string; task: string }[]) {
   const work = join(out, cell.id, 'work');
   mkdirSync(work, { recursive: true });

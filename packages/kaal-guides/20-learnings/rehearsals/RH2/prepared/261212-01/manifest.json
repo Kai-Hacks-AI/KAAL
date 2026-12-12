@@ -14,8 +14,8 @@
   "artifact": {
     "name": "@kaihacksai/kaal-guides",
     "version": "0.0.1-rc.0",
-    "source": "main b954d221 (CHG19 #4998, CHG22 #4999) packed by PACKAGES Pick and Pack; re-pin #5009",
-    "rebuild": "Pick then Pack of packages/kaal-guides at main b954d221 (PACKAGES, packages-tool.sh pick/pack); its tarball integrity must equal digests.tarball"
+    "source": "main b954d221809681ca0c671a8690521d7b3188a65c (CHG19 #4998, CHG22 #4999); re-pin #5009",
+    "rebuild": "The evaluator builds the tarball itself: PACKAGES Pick then Pack of packages/kaal-guides at the source commit above. Both digests (tarball and content) must equal digests; on any difference stop and report to GUIDES, never re-pin."
   },
   "cells": [
     {
