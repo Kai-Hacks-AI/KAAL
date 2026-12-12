@@ -2,6 +2,8 @@
 // kaal-releases composition <release-dir>: is the declared composition of a Release well formed? Reads only release.md.
 // kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>...: does a delivery fit the routes its paths declare? Reads only the release.conf files under the root.
 // kaal-releases next --root <package>: which versions may the next release have? Derived from the `version` fields of the release records under <package>/02-releases; reads files only.
+// kaal-releases status --root <package> --report <file>: where does each release stand? Derived from the observed results (a supplied Observer report) of the Cases that verify the release.
+// kaal-releases check <tag|referenced|outstanding> --root <package> --release <guid> [--tags <file>|--report <file>]: one Release Case's verdict from its explicit evidence. Files only.
 // The result, exit codes and help are the common KAAL command contract of SHARES; nothing else is imported.
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +14,7 @@ type Diagnostic = { code: string; message: string };
 const SPEC = {
   command: 'kaal-releases',
   purpose: 'declare a Release: its identity, version and composition',
-  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>... | kaal-releases next --root <package>',
+  usage: 'kaal-releases composition <release-dir> | kaal-releases route --root <main-checkout> --from <branch> --into <branch> [--sync] <path>... | kaal-releases next --root <package> | kaal-releases status --root <package> --report <file> | kaal-releases check <tag|referenced|outstanding> --root <package> --release <guid> [--tags <file>] [--report <file>]',
   examples: ['kaal-releases composition release/', 'kaal-releases next --root .', 'kaal-releases route --root . --from wire/x --into main .github/workflows/a.yml'],
 };
 
@@ -26,7 +28,7 @@ const emit = (input: Parameters<typeof createResult>[0]): never => {
 };
 
 function frontmatter(text: string): Record<string, string> {
-  const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  const head = /^(?:\/\*)?---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
   const out: Record<string, string> = {};
   for (const line of head.split(/\r?\n/)) {
     const m = /^([A-Za-z_-]+):\s*(.*)$/.exec(line);
@@ -313,6 +315,167 @@ function next(argv: string[]): void {
   emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: 'PASS', diagnostics: [], detail: { highest: show(top), next: candidates.map(show) } });
 }
 
+// ---- status and check: a release's state derives from the Cases that verify it (REQ5, REQ10) ----
+
+type Observed = 'GREEN' | 'RED' | 'UNKNOWN';
+type Found = { file: string; fm: Record<string, string> };
+const list = (value: string | undefined): string[] => (value ?? '').replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter(Boolean);
+
+/** Every .md and .ts file under a folder with its frontmatter, wherever it sits (never by path). Symlinks are not followed; anything not listable is a problem, and discovery is complete only without problems. */
+function discover(dir: string, problems: string[], out: Found[] = []): Found[] {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    problems.push(`${dir}: cannot be listed`);
+    return out;
+  }
+  for (const name of names.sort()) {
+    if (name === 'node_modules' || name === 'dist' || name === '.git') continue;
+    const path = join(dir, name);
+    let stat;
+    try {
+      stat = lstatSync(path);
+    } catch {
+      problems.push(`${path}: cannot be inspected`);
+      continue;
+    }
+    if (stat.isSymbolicLink()) problems.push(`${path}: a symlink is not followed`);
+    else if (stat.isDirectory()) discover(path, problems, out);
+    else if (/\.(md|ts)$/.test(name)) {
+      try {
+        out.push({ file: path, fm: frontmatter(readFileSync(path, 'utf8')) });
+      } catch {
+        problems.push(`${path}: cannot be read`);
+      }
+    }
+  }
+  return out;
+}
+
+const readJson = (file: string): unknown => {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return undefined;
+  }
+};
+
+type Report = { results: Map<string, string>; complete: boolean };
+function readReport(file: string | undefined): Report | undefined {
+  if (file === undefined) return undefined;
+  const r = readJson(file) as { schema?: string; cases?: Record<string, string>; complete?: boolean } | undefined;
+  if (!r || r.schema !== 'kaal-tests/observer@1' || typeof r.cases !== 'object' || r.cases === null) return undefined;
+  return { results: new Map(Object.entries(r.cases)), complete: r.complete === true };
+}
+/** The observed result of one Case; an incomplete report proves no RED, and a Case without a result is UNKNOWN. */
+function observed(report: Report, guid: string): Observed {
+  const r = report.results.get(guid);
+  if (r === 'GREEN') return 'GREEN';
+  if (r === 'RED' && report.complete) return 'RED';
+  return 'UNKNOWN';
+}
+const combine = (parts: Observed[]): Observed => (parts.includes('RED') ? 'RED' : parts.length === 0 || parts.includes('UNKNOWN') ? 'UNKNOWN' : 'GREEN');
+
+type ReleaseObject = { id: string; guid: string; version: string };
+const releaseObjects = (found: Found[]): ReleaseObject[] => found.filter((f) => f.fm.kind === 'release' && f.fm.guid).map((f) => ({ id: f.fm.id ?? '', guid: f.fm.guid, version: f.fm.version ?? '' }));
+const casesOf = (found: Found[], guid: string): Found[] => found.filter((f) => list(f.fm.verifies).includes(guid));
+
+function stateOf(tag: Observed, referenced: Observed, outstanding: Observed): { state: string; findings: string[] } {
+  if (tag === 'GREEN') {
+    const findings: string[] = [];
+    if (outstanding === 'RED') findings.push('outstanding-work');
+    if (outstanding === 'UNKNOWN' || referenced === 'UNKNOWN') findings.push('work-evidence-missing');
+    return { state: 'closed', findings };
+  }
+  if (tag === 'UNKNOWN') return { state: 'unknown', findings: [] };
+  if (referenced === 'RED') return { state: 'not-started', findings: [] };
+  if (referenced === 'UNKNOWN') return { state: 'unknown', findings: [] };
+  return { state: outstanding === 'RED' ? 'open' : outstanding === 'GREEN' ? 'ready' : 'unknown', findings: [] };
+}
+
+/** Strict flag pairs: `--name value`, every name known, no repeats. */
+function flags(argv: string[], names: string[]): Record<string, string> | undefined {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = argv[i]?.replace(/^--/, '');
+    if (!argv[i]?.startsWith('--') || !names.includes(name) || argv[i + 1] === undefined || name in out) return undefined;
+    out[name] = argv[i + 1];
+  }
+  return out;
+}
+
+function status(argv: string[]): void {
+  const tool = 'kaal-releases status';
+  const f = flags(argv, ['root', 'report']);
+  if (!f || f.root === undefined) return emit({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: 'usage: kaal-releases status --root <package> --report <file>' }] });
+  const problems: string[] = [];
+  const found = discover(f.root, problems);
+  const releases = releaseObjects(found);
+  const report = readReport(f.report);
+  const diagnostics: Diagnostic[] = problems.map((message) => ({ code: 'DISCOVERY_INCOMPLETE', message }));
+  if (releases.length === 0) diagnostics.push({ code: 'NO_RELEASE', message: 'no Release object (frontmatter kind: release) was found' });
+  if (!report) diagnostics.push({ code: 'REPORT_MISSING', message: 'no readable Observer report was supplied, so no Case result is known' });
+  const rows = releases.map((rel) => {
+    const cases = casesOf(found, rel.guid);
+    const role = (name: string): Observed => (report ? combine(cases.filter((c) => c.fm.role === name).map((c) => observed(report, c.fm.guid ?? ''))) : 'UNKNOWN');
+    const results = { tag: role('tag'), referenced: role('referenced'), outstanding: role('outstanding') };
+    return { id: rel.id, guid: rel.guid, version: rel.version, ...stateOf(results.tag, results.referenced, results.outstanding), cases: results };
+  });
+  const allKnown = rows.length > 0 && rows.every((r) => r.state !== 'unknown');
+  for (const r of rows) if (r.state === 'unknown') diagnostics.push({ code: 'STATE_UNKNOWN', message: `${r.id || r.guid}: the evidence does not establish a state` });
+  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: allKnown ? 'PASS' : 'UNKNOWN', diagnostics, detail: { releases: rows } });
+}
+
+function check(argv: string[]): void {
+  const role = argv[0];
+  const tool = `kaal-releases check ${role ?? ''}`.trim();
+  const f = flags(argv.slice(1), ['root', 'release', 'tags', 'report']);
+  const extra = role === 'tag' ? 'tags' : role === 'outstanding' ? 'report' : undefined;
+  const allowed = ['root', 'release', ...(extra ? [extra] : [])];
+  if (!['tag', 'referenced', 'outstanding'].includes(role ?? '') || !f || f.root === undefined || f.release === undefined || Object.keys(f).some((k) => !allowed.includes(k))) {
+    return emit({ tool, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: 'usage: kaal-releases check <tag --tags <file> | referenced | outstanding --report <file>> --root <package> --release <guid>' }] });
+  }
+  const guid = f.release;
+  const done = (v: Observed, code: string, message: string, detail?: unknown): never =>
+    emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: v === 'GREEN' ? 'PASS' : v === 'RED' ? 'FAIL' : 'UNKNOWN', diagnostics: v === 'GREEN' ? [] : [{ code, message }], detail });
+  const problems: string[] = [];
+  const found = discover(f.root, problems);
+  const release = releaseObjects(found).find((r) => r.guid === guid);
+  if (!release) return done('UNKNOWN', 'RELEASE_NOT_FOUND', `no Release object with guid ${guid} was found`);
+
+  if (role === 'tag') {
+    const name = (readJson(join(f.root, 'package.json')) as { name?: string } | undefined)?.name;
+    const tags = readJson(f.tags ?? '') as { complete?: boolean; tags?: { name: string; onMain?: boolean; releases?: { guid: string; version: string }[] }[] } | undefined;
+    if (!name) return done('UNKNOWN', 'PACKAGE_NAME_MISSING', 'package.json names no package, so the expected tag is not known');
+    if (!tags || !Array.isArray(tags.tags)) return done('UNKNOWN', 'TAGS_MISSING', 'no readable tag list was supplied');
+    const expected = `${name}@${release.version}`;
+    const tag = tags.tags.find((t) => t.name === expected);
+    if (!tag) return tags.complete === true ? done('RED', 'TAG_ABSENT', `${expected} is not in the complete tag list`) : done('UNKNOWN', 'TAGS_INCOMPLETE', 'the tag list is incomplete, so absence is not proven');
+    if (tag.onMain !== true) return done('RED', 'TAG_NOT_ON_MAIN', `${expected} is not on main`);
+    if (!Array.isArray(tag.releases)) return done('UNKNOWN', 'TAG_CONTENT_MISSING', `no evidence of the Release objects at the commit of ${expected}`);
+    return tag.releases.some((r) => r.guid === guid && r.version === release.version)
+      ? done('GREEN', '', '')
+      : done('RED', 'TAG_RELEASE_MISMATCH', `the commit of ${expected} holds no Release object with guid ${guid} and version ${release.version}`);
+  }
+
+  if (role === 'referenced') {
+    if (found.some((c) => c.fm.kind === 'change' && c.fm.release === guid)) return done('GREEN', '', '');
+    return problems.length === 0 ? done('RED', 'NOT_REFERENCED', 'no Change references the release') : done('UNKNOWN', 'DISCOVERY_INCOMPLETE', problems.join('; '));
+  }
+
+  const report = readReport(f.report);
+  if (!report) return done('UNKNOWN', 'REPORT_MISSING', 'no readable Observer report was supplied');
+  const changes = found.filter((c) => c.fm.kind === 'change' && c.fm.release === guid);
+  const per = changes.map((c) => {
+    const cases = casesOf(found, c.fm.guid ?? '');
+    return cases.length === 0 ? 'UNKNOWN' : combine(cases.map((x) => observed(report, x.fm.guid ?? '')));
+  });
+  if (per.includes('RED')) return done('RED', 'WORK_OUTSTANDING', 'a referencing Change has a verifying Case that failed');
+  if (per.includes('UNKNOWN') || problems.length > 0) return done('UNKNOWN', 'WORK_EVIDENCE_MISSING', 'completion evidence is missing for a referencing Change, or discovery was incomplete');
+  return done('GREEN', '', '');
+}
+
 function usage(): never {
   return emit({ tool: 'kaal-releases', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message: `usage: ${SPEC.usage}` }] });
 }
@@ -325,4 +488,6 @@ if (isHelpRequest(args)) {
 if (args[0] === 'composition' && args.length === 2) composition(args[1]);
 if (args[0] === 'route') route(args.slice(1));
 if (args[0] === 'next') next(args.slice(1));
+if (args[0] === 'status') status(args.slice(1));
+if (args[0] === 'check') check(args.slice(1));
 usage();
