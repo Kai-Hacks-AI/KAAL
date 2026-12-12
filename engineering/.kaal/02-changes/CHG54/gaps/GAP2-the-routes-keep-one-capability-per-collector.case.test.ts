@@ -34,10 +34,8 @@ const ask = (root: string, from: string, into: string, paths: string[], sync = f
 const R = 'packages/kaal-releases/x.md', T = 'packages/kaal-tests/x.md';
 
 test('GAP2: a direct pull request into main is refused', () => { assert.match(ask(tree(fromSources), 'feature/x', 'main', [R]), /route: FAIL/); });
-test('GAP2: a collector of the capability ships into main, at depth one and two', () => {
-  const t = tree(fromSources);
-  assert.match(ask(t, 'kaal/releases/route-fix', 'main', [R]), /route: PASS/);
-  assert.match(ask(t, 'kaal/releases/a/b', 'main', [R]), /route: PASS/, '** is any depth');
+test('GAP2: a collector of the capability ships into main', () => {
+  assert.match(ask(tree(fromSources), 'kaal/releases/route-fix', 'main', [R]), /route: PASS/);
 });
 test('GAP2: a pull request into a collector of the capability passes', () => {
   const t = tree(fromSources);
@@ -48,7 +46,7 @@ test('GAP2: a collector that carries two capabilities is refused, into main and 
   assert.match(ask(t, 'kaal/releases/x', 'main', [R, T]), /route: FAIL/);
   assert.match(ask(t, 'feature/x', 'kaal/releases/x', [R, T]), /route: FAIL/);
 });
-test('GAP2: a collector of another capability and an old two-level name are refused', () => {
+test('GAP2: a collector of another capability and a name with no capability (kaal/<name>) are refused', () => {
   const t = tree(fromSources);
   assert.match(ask(t, 'kaal/tests/x', 'main', [R]), /route: FAIL/);
   assert.match(ask(t, 'kaal/route-fix', 'main', [R]), /route: FAIL/);

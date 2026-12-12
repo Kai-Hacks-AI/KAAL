@@ -26,7 +26,7 @@ const ask = (root: string, from: string, into: string, paths: string[], sync = f
   return spawnSync('bash', [line, ...(sync ? ['--sync'] : []), root, from, into, join(root, 'changed.txt')], { encoding: 'utf8' }).stdout;
 };
 
-const releases = 'any -> kaal/releases/** -> main\nmain -> kaal/**\n';
+const releases = 'any -> kaal/releases/* -> main\nmain -> kaal/*/*\n';
 
 test('BLK2: a pull request into a collector carries the package path with its ACT file', () => {
   const t = tree({ 'packages/kaal-releases/.kaal/config/release.conf': releases, '.kaal/changes/releases/.kaal/config/release.conf': releases });

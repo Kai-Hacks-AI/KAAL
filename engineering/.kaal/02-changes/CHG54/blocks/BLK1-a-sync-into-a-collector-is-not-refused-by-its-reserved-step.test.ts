@@ -26,7 +26,7 @@ const ask = (root: string, from: string, into: string, paths: string[], sync = f
   return spawnSync('bash', [line, ...(sync ? ['--sync'] : []), root, from, into, join(root, 'changed.txt')], { encoding: 'utf8' }).stdout;
 };
 
-const releases = 'any -> kaal/releases/** -> main\nmain -> kaal/**\n', tests = 'any -> kaal/tests/** -> main\nmain -> kaal/**\n';
+const releases = 'any -> kaal/releases/* -> main\nmain -> kaal/*/*\n', tests = 'any -> kaal/tests/* -> main\nmain -> kaal/*/*\n';
 
 test('BLK1: a SYNC of main into a collector passes whatever main changed in other packages', () => {
   const t = tree({ 'packages/kaal-releases/.kaal/config/release.conf': releases, 'packages/kaal-tests/.kaal/config/release.conf': tests });

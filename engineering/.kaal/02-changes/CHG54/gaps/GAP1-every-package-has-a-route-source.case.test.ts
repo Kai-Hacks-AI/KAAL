@@ -18,6 +18,6 @@ for (const pkg of packages) {
     const cap = pkg.replace(/^kaal-/, '');
     const f = repo + 'engineering/13-source/packages/config/release.' + pkg + '.conf';
     assert.ok(existsSync(f), 'release.' + pkg + '.conf exists');
-    assert.deepEqual(active(readFileSync(f, 'utf8')), ['any -> kaal/' + cap + '/** -> main', 'main -> kaal/**']);
+    assert.deepEqual(active(readFileSync(f, 'utf8')), ['any -> kaal/' + cap + '/* -> main', 'main -> kaal/*/*']);
   });
 }
