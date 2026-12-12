@@ -8,6 +8,6 @@ targets: [0f65a503-e83f-4204-a51d-2c6194909879]
 
 **Current:** releases exist as objects, with no derived state.
 
-**Target:** REQ5: `kaal-releases status --root <package> --report <file>` maps the observed results of the Cases that verify each release (roles `tag`, `referenced`, `outstanding`) to `not-started`, `open`, `ready`, `closed` or `unknown`, with findings on `closed`; missing evidence is `unknown`.
+**Target:** REQ5: `kaal-releases status --root <package> --report <file>` maps the observed results of the Cases that verify each release (roles `tag`, `referenced`, `outstanding`) to `not-started`, `open`, `ready`, `closed` or `unknown`, with findings on `closed`; missing evidence is `unknown`, except that a proven valid tag is `closed` with the missing work evidence as a finding.
 
 A declaration only: no status and no Case pointer.

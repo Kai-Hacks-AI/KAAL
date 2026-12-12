@@ -23,7 +23,7 @@ Beside the Release object, in `02-releases/` (never shipped). A Case carries `ve
 
 | Role | GREEN | RED | UNKNOWN |
 | --- | --- | --- | --- |
-| `tag` | the expected tag `<package name>@<release version>` exists, on main | no such tag, proven from a complete tag list; or a tag that does not match the Release object (named in the diagnostic) | no tag list, or an incomplete one |
+| `tag` | the expected tag `<package name>@<release version>` exists, its commit is on main, and the tree at that commit holds a Release object with this release's guid and version | no such tag, proven from a complete tag list; or a tag whose commit is not on main, or whose commit holds no Release object with this guid and version (named in the diagnostic) | no tag list, an incomplete one, or no evidence of the tagged commit's Release objects |
 | `referenced` | at least one Change references the release | none does, from complete discovery | discovery incomplete |
 | `outstanding` | every referencing Change is done (none: vacuously) | a referencing Change is proven not done | completion evidence missing for a referencing Change |
 
@@ -35,14 +35,16 @@ Discovery of Changes is by frontmatter `kind: change` and the release guid in it
 | --- | --- | --- | --- |
 | GREEN | any | RED | `closed`, with finding `outstanding-work` |
 | GREEN | any | UNKNOWN | `closed`, with finding `work-evidence-missing` |
-| GREEN | any | GREEN | `closed` |
+| GREEN | any | GREEN | `closed` (finding `work-evidence-missing` if `referenced` is UNKNOWN) |
 | RED | RED | any | `not-started` |
 | RED | GREEN | RED | `open` |
 | RED | GREEN | GREEN | `ready` |
 | RED | GREEN | UNKNOWN | `unknown` |
 | RED | UNKNOWN | any | `unknown` |
 | UNKNOWN | any | any | `unknown` |
-| (a Case has no result in the report) | | | `unknown` |
+| (a Case has no result in the report) | | | treated as UNKNOWN in its column |
+
+A proven valid tag establishes `closed` even when the `referenced` or `outstanding` results are UNKNOWN or missing from the report (no Case, no report): the missing work evidence is reported as a finding (`work-evidence-missing`), never as an `unknown` state. Only an UNKNOWN or missing `tag` result makes the state `unknown`.
 
 Closure is permanent: missing or inconsistent work evidence is a finding on `closed`, never a reopening and never an automatic repair. Reconciling is correcting completion evidence or reassigning the unfinished work to an unclosed release.
 
@@ -56,7 +58,7 @@ Closure is permanent: missing or inconsistent work evidence is a finding on `clo
 ## What the DO does
 
 - `status` reads the Release objects (frontmatter `kind: release`, `id`, `guid`, `version`, wherever `02-releases` keeps them, never by path), the Cases whose frontmatter `verifies` the release guid (with their `role`), and a supplied Observer report (`kaal-tests/observer@1`, `cases` by Case guid and `complete`). It runs no Case and needs TESTS neither installed nor invoked; no report, or a role without a result, is UNKNOWN. Answer: `detail.releases`, one `{ id, guid, version, state, findings, cases }` each; PASS when every release has a state other than `unknown`, UNKNOWN otherwise, ERROR on misuse. The release id is narrative and may change; the guid is the reference.
-- `check` is one command per role under the SHARES contract (PASS for GREEN, FAIL for RED, UNKNOWN): `check tag --root <package> --release <guid> --tags <file>` with the tag list `{ complete, tags: [{ name, commit, onMain }] }`; `check referenced --root <package> --release <guid>`; `check outstanding --root <package> --release <guid> --report <file>`. Files only: no Git, no registry, no CHANGES or TESTS.
+- `check` is one command per role under the SHARES contract (PASS for GREEN, FAIL for RED, UNKNOWN): `check tag --root <package> --release <guid> --tags <file>` with the tag list `{ complete, tags: [{ name, commit, onMain, releases: [{ guid, version }] }] }` (`releases` = the Release objects found at the tagged commit, supplied by the composition from the tag's tree; absent is UNKNOWN); `check referenced --root <package> --release <guid>`; `check outstanding --root <package> --release <guid> --report <file>`. Files only: no Git, no registry, no CHANGES or TESTS.
 - Adds REQ5 and REQ10 and their permanent Cases, documents the command, the roles and the Case shape in the Skill and README, and gives kaal-releases' own Release object (REL1) its three Cases beside it as the first user of the mechanism.
 - Standalone deployment is acceptance evidence (below). No new dependency; the package keeps SHARES only.
 
@@ -67,6 +69,7 @@ Closure is permanent: missing or inconsistent work evidence is a finding on `clo
 - Renumbering the release id (guid unchanged) changes no state; a Change that points at the old `REL<n>` text resolves to nothing.
 - Standalone deployment: the package built and installed alone with only its permitted dependency (SHARES), the checks and `status` run from another directory.
 - One real run on kaal-releases REL1 with its Cases: no tag yet and no Change referencing it, so `not-started` or `unknown` as the evidence stands.
+- A valid tag with the work Cases missing or UNKNOWN is `closed` with a finding; a tag whose commit lacks the Release object, or holds it with another guid or version, is RED, and a tag list without the commit's Release objects is UNKNOWN.
 
 ## Needs (stated, not placed)
 

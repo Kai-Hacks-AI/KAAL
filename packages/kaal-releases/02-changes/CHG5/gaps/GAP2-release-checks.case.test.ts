@@ -33,12 +33,19 @@ const file = (root: string, name: string, value: unknown) => { writeFileSync(joi
 const change = (guid: string, release: string | null, id = 'CHG1') => `---\nid: ${id}\nkind: change\nguid: ${guid}\nrelease: ${release}\n---\n`;
 const report = (cases: Record<string, string>, complete = true) => ({ schema: 'kaal-tests/observer@1', cases, execution: {}, complete });
 
-test('tag: GREEN for the expected tag on main, RED when proven absent or mismatched, UNKNOWN without evidence', () => {
+test('tag: GREEN only for the expected tag on main whose commit holds this Release object (guid and version)', () => {
   const root = pkg();
+  const name = '@kaihacksai/kaal-x@0.0.1-rc.0';
+  const sha = 'a'.repeat(40);
+  const rel = (guid = G, version = '0.0.1-rc.0') => [{ guid, version }];
   const tag = (tags: unknown, complete = true) => check('tag', root, ['--tags', file(root, 't.json', { complete, tags })]).code;
-  assert.equal(tag([{ name: '@kaihacksai/kaal-x@0.0.1-rc.0', commit: 'a'.repeat(40), onMain: true }]), 0);
+  assert.equal(tag([{ name, commit: sha, onMain: true, releases: rel() }]), 0);
   assert.equal(tag([]), 1);
-  assert.equal(tag([{ name: '@kaihacksai/kaal-x@0.0.1-rc.0', commit: 'a'.repeat(40), onMain: false }]), 1, 'not on main is no valid tag');
+  assert.equal(tag([{ name, commit: sha, onMain: false, releases: rel() }]), 1, 'not on main is no valid tag');
+  assert.equal(tag([{ name, commit: sha, onMain: true, releases: [] }]), 1, 'the tagged commit holds no Release object');
+  assert.equal(tag([{ name, commit: sha, onMain: true, releases: rel('00000000-0000-4000-8000-0000000000ff') }]), 1, 'another guid');
+  assert.equal(tag([{ name, commit: sha, onMain: true, releases: rel(G, '0.0.1-rc.9') }]), 1, 'another version');
+  assert.equal(tag([{ name, commit: sha, onMain: true }]), 2, 'no evidence of the tagged commit is UNKNOWN');
   assert.equal(tag([], false), 2, 'an incomplete list is not absence');
   assert.equal(check('tag', root).code, 2, 'no tag list is UNKNOWN');
 });

@@ -54,11 +54,20 @@ test('closed with work not done carries a finding and is never reopened', () => 
   assert.deepEqual(status(pkg(), { tag: 'GREEN', referenced: 'GREEN', outstanding: 'UNKNOWN' }).release?.findings, ['work-evidence-missing']);
 });
 
-test('no report, a missing role result, or an incomplete report is unknown, never a state', () => {
+test('no report is unknown; a missing tag result is unknown; missing work results never block a proven closure', () => {
   assert.equal(status(pkg()).code, 2);
-  assert.equal(status(pkg(), { tag: 'RED', referenced: 'GREEN' }).release?.state, 'unknown');
-  assert.equal(status(pkg('REL1', ['tag']), { tag: 'GREEN' }).release?.state, 'unknown');
+  assert.equal(status(pkg(), { referenced: 'GREEN', outstanding: 'GREEN' }).release?.state, 'unknown');
   assert.notEqual(status(pkg(), { tag: 'RED', referenced: 'RED', outstanding: 'GREEN' }, false).release?.state, 'not-started');
+  for (const results of [{ tag: 'GREEN' }, { tag: 'GREEN', referenced: 'UNKNOWN' }, { tag: 'GREEN', outstanding: 'UNKNOWN' }] as const) {
+    const r = status(pkg(), results);
+    assert.equal(r.release?.state, 'closed');
+    assert.deepEqual(r.release?.findings, ['work-evidence-missing']);
+    assert.equal(r.code, 0);
+  }
+  const noCases = status(pkg('REL1', ['tag']), { tag: 'GREEN' });
+  assert.equal(noCases.release?.state, 'closed');
+  assert.deepEqual(noCases.release?.findings, ['work-evidence-missing']);
+  assert.equal(status(pkg('REL1', ['tag']), { tag: 'RED' }).release?.state, 'unknown', 'no tag and no work Cases is not a state');
 });
 
 test('the release id is narrative: renumbering changes no state', () => {
