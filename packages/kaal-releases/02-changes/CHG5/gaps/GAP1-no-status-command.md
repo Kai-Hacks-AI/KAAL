@@ -8,6 +8,6 @@ targets: [0f65a503-e83f-4204-a51d-2c6194909879]
 
 **Current:** releases exist as `02-releases/.../release.md`, with no derived status.
 
-**Target:** REQ5: `kaal-releases status --root <checkout> --changes <file>` gives each release `not-started`, `open`, `closed` or `unknown` by two generic Tests (Started: a Change targets it; Delivered: all targeting Changes are delivered), under the SHARES contract.
+**Target:** REQ5: `kaal-releases status --root <package> --changes <file>` gives each release object `not-started`, `open`, `closed` or `unknown` by two generic Tests (Started: a Change targets it; Delivered: all targeting Changes are delivered), under the SHARES contract.
 
 A declaration only: no status and no Case pointer.

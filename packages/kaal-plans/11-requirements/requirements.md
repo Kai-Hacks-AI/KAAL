@@ -22,7 +22,6 @@ Flat, architecture-agnostic. One file each, with `id` and `guid` in its frontmat
 - [REQ13](REQ13.md) the package declares `test:source` and `test:changes`, so a consumer verifies it without knowing its layout.
 - [REQ14](REQ14.md) the package ships an `AGENTS.md` that points to the Skill by a link that resolves.
 - [REQ15](REQ15.md) the package declares its Skill in the build and lists the built Skill folder in `files`.
-- [REQ16](REQ16.md) the `kaal-plans` command answers help with plain text and exit 0.
 - [NFR1](NFR1.md) declare planning content and judge plan readiness only.
 
 The conformance Cases P1 to P10, TC3, TC4 and TC5 sit beside the requirement they verify. They read the gaps and prerequisites of a package and check them against the planning standard.

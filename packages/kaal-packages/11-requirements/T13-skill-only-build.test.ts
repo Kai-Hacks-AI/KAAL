@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, npmRun, output } from './fixtures/pick-pack.ts';
+import { install, npmRun, output, report } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
 
 // A declared-build package whose TypeScript lives only in the declared Skill folder, as SHARES and BOOTS will keep their command and library.
@@ -43,7 +43,7 @@ test('TC38 verifies REQ10: Pick carries a Skill that holds all the TypeScript, a
   const { work, command, toolTarball } = setup(context);
   const result = command('pick', skillOnly(work, 'skill-only'));
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  const receipt = JSON.parse(result.stdout);
+  const receipt = report(result.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   const paths = receipt.files.map(file => file.path);
   for (const file of ['skills/demo/SKILL.md', 'skills/demo/libs/index.js', 'skills/demo/scripts/cli.js']) assert.ok(paths.includes(file), `${file} is selected`);

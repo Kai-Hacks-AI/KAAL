@@ -2,7 +2,7 @@
 // They judge structure and the consistency of the evidence, never the evaluator's scoring or the product's verdict.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 export type Diagnostic = { code: string; message: string };
 export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[] };
@@ -77,9 +77,86 @@ function judgeIds(kind: string, ids: unknown[], fail: Diagnostic[]): void {
   });
 }
 
-type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[] }[] };
+type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number };
 
-function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): void {
+
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const GUID_LINE = /^guid:\s*([0-9a-f-]{36})\s*$/gm;
+
+// The nearest folder named `name` in the eval folder's own ancestry (the package root holds 10-intent beside 11-requirements).
+function nearest(directory: string, name: string): string | undefined {
+  for (let here = directory; ; here = dirname(here)) {
+    if (existsSync(join(here, name)) && statSync(join(here, name)).isDirectory()) return join(here, name);
+    if (dirname(here) === here) return undefined;
+  }
+}
+
+// The guids declared in the frontmatter of the text files under a folder (node_modules and dist are not part of the package's own text).
+function guidsIn(directory: string | undefined): Set<string> {
+  const found = new Set<string>();
+  if (!directory) return found;
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) { for (const guid of guidsIn(path)) found.add(guid); continue; }
+    if (!/\.(md|ts|json)$/.test(entry.name)) continue;
+    for (const match of readFileSync(path, 'utf8').matchAll(GUID_LINE)) found.add(match[1]);
+  }
+  return found;
+}
+
+const list = (value: unknown): unknown[] | undefined => (value === undefined ? [] : Array.isArray(value) ? value : undefined);
+
+// REQ10: a task is derived from the capability's intent (WHY it exists), may cite requirements (WHAT), and never anything below.
+function judgeSources(directory: string, tasks: Record<string, unknown>, ids: string[], fail: Diagnostic[], unknown: Diagnostic[]): void {
+  const intentFolder = nearest(directory, '10-intent');
+  const root = intentFolder ? dirname(intentFolder) : undefined;
+  const requirementFolder = root && existsSync(join(root, '11-requirements')) ? join(root, '11-requirements') : nearest(directory, '11-requirements');
+  const packageRoot = root ?? (requirementFolder ? dirname(requirementFolder) : undefined);
+  const intents = guidsIn(intentFolder);
+  const requirements = guidsIn(requirementFolder);
+  const below = new Set<string>();
+  if (packageRoot) for (const name of readdirSync(packageRoot)) if (/^1[2-9]-/.test(name) && statSync(join(packageRoot, name)).isDirectory()) for (const guid of guidsIn(join(packageRoot, name))) below.add(guid);
+  const cited = new Set<string>();
+  let unreadable = false;
+  let requirementsUnreadable = false;
+  for (const id of ids) {
+    const task = isObject(tasks[id]) ? tasks[id] : {};
+    for (const field of ['architecture', 'source']) {
+      const value = task[field];
+      if (value !== undefined && !(Array.isArray(value) && value.length === 0)) fail.push({ code: 'TASK_SOURCE', message: `eval ${id}: \`${field}\` is cited; architecture, source or anything below is never a task source` });
+    }
+    const intent = list(task.intent), asked = list(task.requirements);
+    if (intent === undefined || asked === undefined) { fail.push({ code: 'INTENT_INVALID', message: `eval ${id}: intent and requirements are lists of guids` }); continue; }
+    if (intent.length === 0) fail.push({ code: 'TASK_INTENT_MISSING', message: `eval ${id}: the task cites no intent (kaal.tasks.${id}.intent); a task is derived from why the capability exists` });
+    for (const value of intent) {
+      if (typeof value !== 'string' || !GUID.test(value)) { fail.push({ code: 'INTENT_INVALID', message: `eval ${id}: "${String(value)}" is not an intent guid` }); continue; }
+      cited.add(value);
+      if (below.has(value)) fail.push({ code: 'TASK_SOURCE', message: `eval ${id}: ${value} lives in architecture or source, which is never a task source` });
+      else if (!intentFolder) unreadable = true;
+      else if (!intents.has(value)) fail.push({ code: 'INTENT_UNKNOWN', message: `eval ${id}: intent ${value} is in no file of 10-intent` });
+    }
+    for (const value of asked) {
+      if (typeof value === 'string' && GUID.test(value) && below.has(value)) { fail.push({ code: 'TASK_SOURCE', message: `eval ${id}: ${value} lives in architecture or source, which is never a task source` }); continue; }
+      if (typeof value !== 'string' || !GUID.test(value)) { fail.push({ code: 'REQUIREMENT_UNKNOWN', message: `eval ${id}: "${String(value)}" is not a requirement guid` }); continue; }
+      if (!requirementFolder) requirementsUnreadable = true;
+      else if (!requirements.has(value)) fail.push({ code: 'REQUIREMENT_UNKNOWN', message: `eval ${id}: requirement ${value} is in no file of 11-requirements` });
+    }
+  }
+  if (unreadable) unknown.push({ code: 'INTENT_UNREADABLE', message: 'no 10-intent folder is found above the eval folder: the cited intent cannot be judged' });
+  if (requirementsUnreadable) unknown.push({ code: 'REQUIREMENT_UNREADABLE', message: 'no 11-requirements folder is found above the eval folder: the cited requirements cannot be judged' });
+  for (const guid of intents) if (!cited.has(guid)) unknown.push({ code: 'INTENT_UNCOVERED', message: `intent ${guid} is exercised by no task of this eval` });
+}
+
+// An authoring task declares, before any run, the criteria its artifact is judged by (REQ10).
+function judgeQuality(id: string, task: Record<string, unknown>, fail: Diagnostic[]): void {
+  const quality = Array.isArray(task.quality) ? task.quality : [];
+  const sound = quality.length > 0 && quality.every((criterion) => isObject(criterion) && nonEmpty(criterion.id) && nonEmpty(criterion.text)
+    && Number.isInteger(criterion.scale) && (criterion.scale as number) >= 1 && isObject(criterion.anchors) && Object.keys(criterion.anchors).length > 0);
+  if (!sound) fail.push({ code: 'QUALITY_UNDECLARED', message: `eval ${id}: an authoring task declares its quality criteria before the run (id, text, scale and anchors each)` });
+}
+
+function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnostic[], facts: Facts): void {
   const definition = readJson(join(directory, 'evals.json'));
   if (!isObject(definition) || !Array.isArray(definition.evals) || definition.evals.length === 0) {
     return void fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing or has no evals' });
@@ -104,12 +181,19 @@ function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): v
   judgeIds('arm', Array.isArray(kaal.arms) ? kaal.arms.map((arm) => (isObject(arm) ? arm.id : undefined)) : [], fail);
   judgeIds('eval', (definition.evals as unknown[]).map((item) => (isObject(item) ? item.id : undefined)), fail);
   const tasks = isObject(kaal.tasks) ? kaal.tasks : {};
+  const repeats = kaal.repeats === undefined ? 1 : kaal.repeats;
+  if (!Number.isInteger(repeats) || (repeats as number) < 1) fail.push({ code: 'REPEATS_TOO_FEW', message: 'kaal.repeats is a whole number of at least 1' });
+  else facts.repeats = repeats as number;
+  const authoring = Object.values(tasks).some((task) => isObject(task) && task.kind === 'authoring');
+  if (authoring && facts.repeats < 3) fail.push({ code: 'REPEATS_TOO_FEW', message: 'an authoring eval repeats each cell at least 3 times (kaal.repeats)' });
   for (const item of definition.evals as unknown[]) {
     if (!isObject(item)) continue;
     const id = String(item.id);
     const prompt = typeof item.prompt === 'string' ? item.prompt : '';
     const assertions = Array.isArray(item.assertions) ? item.assertions : [];
-    facts.tasks.push({ id, assertions: assertions.map(String) });
+    const own = isObject(tasks[id]) ? tasks[id] : {};
+    facts.tasks.push({ id, assertions: assertions.map(String), authoring: own.kind === 'authoring' });
+    if (own.kind === 'authoring') judgeQuality(id, own, fail);
     // A task states an outcome, never the route: no prompt or assertion names a command that the first arms do not have.
     for (const text of [prompt, ...assertions.map(String)]) {
       const named = (binaries ?? []).find((name) => text.includes(name));
@@ -128,6 +212,7 @@ function judgeDefinition(directory: string, fail: Diagnostic[], facts: Facts): v
       fail.push({ code: 'PILOT_INCOMPLETE', message: `eval ${id}: the pilot passes every assertion (${assertions.length}) in a fresh copy` });
     }
   }
+  judgeSources(directory, tasks, facts.tasks.map((task) => task.id), fail, unknown);
 }
 
 // A readable, non-empty JSON object, or undefined: missing evidence is UNKNOWN, never a pass.
@@ -195,7 +280,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
     const base = join(runsDirectory, name);
     for (const file of files(base)) {
       const leaf = file.slice(file.lastIndexOf('/') + 1);
-      if (leaf.endsWith('.json') && !RESULT_FILES.has(leaf)) {
+      if (leaf.endsWith('.json') && !RESULT_FILES.has(leaf) && !relative(base, file).split('/').includes('work')) {
         fail.push({ code: 'RUN_FILE_NAME', message: `${relative(directory, file)}: results are named run.json, benchmark.json, grading.json, timing.json` });
       }
     }
@@ -224,14 +309,22 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
     for (const arm of facts.arms) {
       totals.set(arm, { passed: 0, failed: 0 });
       for (const task of facts.tasks) {
-        const where = `runs/${name}/${arm}/${task.id}`;
-        const grading = evidence(join(base, arm, task.id, 'grading.json'), `${where}/grading.json`, unknown);
-        const timing = evidence(join(base, arm, task.id, 'timing.json'), `${where}/timing.json`, unknown);
-        const counted = grading ? judgeGrading(grading, task.assertions, where, fail) : undefined;
-        if (!grading || !timing || !counted) { broken.add(arm); continue; }
-        const total = totals.get(arm)!;
-        total.passed += counted.passed;
-        total.failed += counted.failed;
+        // A cell is <arm>/<task>/ when each runs once, and <arm>/<task>/<k>/ for every declared repeat.
+        const repeated = facts.repeats > 1;
+        for (let k = 1; k <= facts.repeats; k += 1) {
+          const cell = repeated ? join(base, arm, task.id, String(k)) : join(base, arm, task.id);
+          const where = `runs/${name}/${arm}/${task.id}${repeated ? `/${k}` : ''}`;
+          const grading = evidence(join(cell, 'grading.json'), `${where}/grading.json`, unknown);
+          const timing = evidence(join(cell, 'timing.json'), `${where}/timing.json`, unknown);
+          const counted = grading ? judgeGrading(grading, task.assertions, where, fail) : undefined;
+          if (task.authoring && (!existsSync(join(cell, 'work')) || files(join(cell, 'work')).length === 0)) {
+            unknown.push({ code: 'RUN_WORK_MISSING', message: `${where}/work/ keeps nothing of the agent's work` });
+          }
+          if (!grading || !timing || !counted) { broken.add(arm); continue; }
+          const total = totals.get(arm)!;
+          total.passed += counted.passed;
+          total.failed += counted.failed;
+        }
       }
     }
     const benchmark = evidence(join(base, 'benchmark.json'), `runs/${name}/benchmark.json`, unknown);
@@ -257,8 +350,8 @@ export function judgeEval(directory: string, options: { definitionOnly?: boolean
   }
   if (!existsSync(join(directory, 'evals.json'))) out.fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing' });
   judgeMarker(directory, out.fail, out);
-  const facts: Facts = { digests: {}, arms: [], tasks: [] };
-  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, facts);
+  const facts: Facts = { digests: {}, arms: [], tasks: [], repeats: 1 };
+  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, out.unknown, facts);
   // The definition check reads no run: runs/ is not even enumerated.
   for (const file of files(directory, options.definitionOnly ? ['runs'] : [])) {
     if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
