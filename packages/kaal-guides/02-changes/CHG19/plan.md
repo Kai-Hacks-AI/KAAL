@@ -37,3 +37,16 @@ No run, no evaluator, no WIRE, no ruleset, no publication. RH1, its run 261211-0
 ## Scope
 
 GUIDES only. REQ15 is amended by the DO to name both rehearsals.
+
+## Amendment 1: the evaluation as a whole can exercise an intent (CPO HOLD on #4978)
+
+The CPO read INT1 to INT3 of GUIDES against the tasks: INT1 is exercised by the authoring tasks and INT2 by improving weak guidance (task 2), but **INT3 (why guidance must be evaluated) is the rationale of the BASS evaluation as a whole, not of task 3**. The DO had cited it from task 3 only so that the definition gate would not read UNKNOWN `INTENT_UNCOVERED`; the CPO asked to remove that artificial association and explain the coverage at evaluation level. The eval standard (REQ10) has no way to say that, so the standard gains one, and the DO uses it.
+
+| Gap | Current | Target |
+| --- | --- | --- |
+| [GAP2](gaps/GAP2-eval-level-intent.md) | Only a task's own citation covers an intent. | REQ10: `kaal.intent` lists `{ guid, covers }` entries, each an intent that the evaluation as a whole exercises and the text of how. It counts for coverage only: it never replaces a task's own citation (`TASK_INTENT_MISSING` stays), the guid resolves in `10-intent/` (`INTENT_UNKNOWN`), a guid of architecture or source is `TASK_SOURCE`, and an entry with no `covers` text is `INTENT_INVALID`. |
+
+TC82 (GAP2, 4 tests) is RED today in three tests (run against main: no rule reads `kaal.intent`); the fourth passes and stays as a guard. The DO adds the rule to `eval-rules.ts` and states it in REQ10, then RH2 cites INT1 and INT2 in its tasks and INT3 in `kaal.intent` with its `covers` text.
+
+**The second correction needs no Case.** The CPO also found that the scorer's check that nothing outside the Skill changed only compared the original files, so a new file outside the permitted folder escaped it. The DO changes the scorer (`pilot/score.ts`) to start from the arm's own baseline (the task's files plus what that arm is given: `AGENTS.md`, the Skill folder of the package, or the installation) and to fail on any other file outside the Skill folder; the pilot shows it (a stray file earns less than every assertion). This is pilot code, verified by the pilot itself, not a requirement.
+
