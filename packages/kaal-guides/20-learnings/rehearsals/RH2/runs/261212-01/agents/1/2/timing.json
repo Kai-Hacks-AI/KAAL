@@ -1,0 +1,10 @@
+{
+  "arm": "agents",
+  "task": "1",
+  "repeat": 2,
+  "session_id": "02a358f16b8ff57e878e6ce19b7618a3",
+  "started_at": "2026-12-12T23:24:14Z",
+  "completed_at": "2026-12-12T23:25:30Z",
+  "duration_seconds": 76,
+  "token_counts": "UNKNOWN"
+}

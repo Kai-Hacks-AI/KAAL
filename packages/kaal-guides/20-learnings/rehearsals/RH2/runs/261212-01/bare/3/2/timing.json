@@ -1,0 +1,10 @@
+{
+  "arm": "bare",
+  "task": "3",
+  "repeat": 2,
+  "session_id": "ddf3eb2e41e2143bfddb0f55a0ee98b9",
+  "started_at": "2026-12-12T23:22:13Z",
+  "completed_at": "2026-12-12T23:23:54Z",
+  "duration_seconds": 101,
+  "token_counts": "UNKNOWN"
+}

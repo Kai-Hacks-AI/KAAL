@@ -1,0 +1,10 @@
+{
+  "arm": "script",
+  "task": "2",
+  "repeat": 3,
+  "session_id": "32508d6ea6e49ebb5bbaf78843a91d33",
+  "started_at": "2026-12-12T23:28:36Z",
+  "completed_at": "2026-12-12T23:30:16Z",
+  "duration_seconds": 100,
+  "token_counts": "UNKNOWN"
+}
