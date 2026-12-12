@@ -20,10 +20,10 @@ for (const name of ['redfailed', 'redincomplete', 'formats']) {
   test(`TC5: ${name} is judged as observed`, () => {
     assert.ok(existsSync(script), 'the script exists');
     const dir = join(fixtures, name);
-    const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json'), '--json'], { encoding: 'utf8' });
+    const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json')], { encoding: 'utf8' });
     const expected = JSON.parse(readFileSync(join(dir, 'expected.json'), 'utf8'));
     assert.equal(run.status, expected.exit, 'the exit code carries the verdict');
-    const report = JSON.parse(run.stdout);
+    const report = reported(run.stdout);
     assert.equal(report.verdict, expected.verdict);
     assert.deepEqual(report.blocks.map((b: { id: string; role: string; outcome: string }) => ({ id: b.id, role: b.role, outcome: b.outcome })), expected.blocks);
   });
