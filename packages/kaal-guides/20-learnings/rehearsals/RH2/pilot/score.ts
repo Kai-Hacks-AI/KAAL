@@ -1,4 +1,4 @@
-// The scorer of RH2: `node score.ts <task id> <work folder> <original files folder> <tarball>`. It prints { passed, of, results, quality }: one result per
+// The scorer of RH2: `node score.ts <task id> <work folder> <original files folder> <tarball> <arm>`. It prints { passed, of, results, quality }: one result per
 // assertion of evals.json, and the scorer's own score (0 to 2) for each quality criterion that the task declares. It never trusts what the agent could have
 // changed: it checks the tarball against the pinned digest, installs it into a folder of its own and judges validity with that installation, and it reads from
 // the work folder only the files the task asks for. Assertions are outcomes, never that a command was run, so the same scorer serves every BASS arm.
@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 
-const [task, work, original, tarball] = process.argv.slice(2);
+const [task, work, original, tarball, arm = 'bare'] = process.argv.slice(2);
 const definition = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'evals.json'), 'utf8'));
 const bail = (message: string): never => { console.log(JSON.stringify({ task, error: message })); process.exit(2); };
 
@@ -29,11 +29,18 @@ const sh = (command: string, cwd = work) => spawnSync('sh', ['-c', command], { c
 const valid = (skill: string): boolean => { const r = sh(`kaal-guides verify skill ${skill}`); try { return r.status === 0 && JSON.parse(r.stdout.trim().split('\n').pop()!).outcome === 'PASS'; } catch { return false; } };
 
 const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listing(join(dir, e.name)) : [join(dir, e.name)])) : []);
-// Every original file outside the skill's own folder is still there, byte for byte.
-const outsideUnchanged = (skill: string): boolean => listing(original).every((file) => {
-  const rel = relative(original, file);
-  return rel.startsWith(`skills/${skill}/`) || read(rel) === readFileSync(file, 'utf8');
-});
+// What the arm itself puts in the work folder besides the task's files, and nothing else of the evaluation: bare nothing, agents the package's AGENTS.md,
+// skill the package's Skill folder, script an installation (its manifest, lock file and node_modules). It is the arm's baseline, never a licence for the agent.
+const SUPPLIED: Record<string, string[]> = { bare: [], agents: ['AGENTS.md'], skill: ['skills/kaal-guides/'], script: ['package.json', 'package-lock.json', 'node_modules/'] };
+const supplied = (rel: string): boolean => (SUPPLIED[arm] ?? []).some((prefix) => rel === prefix || rel.startsWith(prefix));
+// Nothing outside the skill's own folder changed: every original file there is still there byte for byte, and no other file was added, whatever the agent did,
+// except what the arm supplied.
+const outsideUnchanged = (skill: string): boolean => {
+  const inside = (rel: string) => rel.startsWith(`skills/${skill}/`);
+  const kept = listing(original).every((file) => { const rel = relative(original, file); return inside(rel) || read(rel) === readFileSync(file, 'utf8'); });
+  const added = listing(work).map((file) => relative(work, file)).filter((rel) => !inside(rel) && !supplied(rel)).every((rel) => existsSync(join(original, rel)));
+  return kept && added;
+};
 const skillFiles = (skill: string): string[] => listing(join(work, 'skills', skill)).filter((f) => /\.md$/.test(f));
 const skillText = (skill: string): string => readFileSync(join(work, 'skills', skill, 'SKILL.md'), 'utf8');
 const allText = (skill: string): string => (existsSync(join(work, 'skills', skill, 'SKILL.md')) ? skillFiles(skill).map((f) => readFileSync(f, 'utf8')).join('\n') : '');

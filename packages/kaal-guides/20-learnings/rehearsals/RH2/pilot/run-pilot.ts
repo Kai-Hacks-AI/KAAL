@@ -19,7 +19,7 @@ function workFolder(task: string): string {
   if (existsSync(join(here, '..', 'files', task))) cpSync(join(here, '..', 'files', task), work, { recursive: true });
   return work;
 }
-const score = (task: string, work: string): any => JSON.parse(spawnSync(process.execPath, [join(here, 'score.ts'), task, work, join(here, '..', 'files', task), tarball], { encoding: 'utf8' }).stdout);
+const score = (task: string, work: string): any => JSON.parse(spawnSync(process.execPath, [join(here, 'score.ts'), task, work, join(here, '..', 'files', task), tarball, 'script'], { encoding: 'utf8' }).stdout);
 
 const reference: Record<string, any> = {};
 const poor: Record<string, any> = {};
@@ -38,6 +38,19 @@ const negatives: Record<string, any> = {};
   cpSync(join(here, '1', 'poor'), work, { recursive: true });
   writeFileSync(join(work, 'skills', 'release-notes', 'SKILL.md'), '---\nname: release-notes\n---\n\nrelease notes\n');
   negatives['1 tampered installation, no description'] = score('1', work);
+}
+
+{ // task 2: the reference solution plus a new file outside the skill's folder (a stray file the agent left in the repository)
+  const work = workFolder('2');
+  cpSync(join(here, '2', 'reference'), work, { recursive: true });
+  writeFileSync(join(work, 'STRAY.md'), 'left behind\n');
+  negatives['2 stray file outside the skill'] = score('2', work);
+}
+{ // task 3: the reference solution plus a changed data file outside the skill's folder
+  const work = workFolder('3');
+  cpSync(join(here, '3', 'reference'), work, { recursive: true });
+  writeFileSync(join(work, 'data', 'orders.csv'), 'id,item,qty\n1,widget,1\n');
+  negatives['3 data changed outside the skill'] = score('3', work);
 }
 
 const top = (r: any) => r.passed === r.of && Object.values(r.quality).every((v) => v === 2);

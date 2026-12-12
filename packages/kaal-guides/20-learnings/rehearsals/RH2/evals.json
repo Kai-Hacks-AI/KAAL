@@ -78,6 +78,12 @@
    }
   ],
   "repeats": 3,
+  "intent": [
+   {
+    "guid": "76102947-605a-4d00-bbbe-e9c22efda4b0",
+    "covers": "INT3 (why guidance must be evaluated) is the rationale of the evaluation as a whole, not of any one task: the four arms run on the same three authoring tasks, repeated, with quality declared before the run, show whether the guidance improves agent performance or only seems to; no single task exercises it."
+   }
+  ],
   "expectedUnknown": [
    "the agent's model and tool identity, where the runtime does not expose it"
   ],
@@ -243,7 +249,6 @@
    "3": {
     "kind": "authoring",
     "intent": [
-     "76102947-605a-4d00-bbbe-e9c22efda4b0",
      "42a8168d-da67-473b-bcb5-2ec4f0b8c458"
     ],
     "quality": [
