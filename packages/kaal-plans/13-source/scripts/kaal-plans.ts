@@ -103,7 +103,26 @@ function judge(changeDir: string, report: Record<string, unknown>): Report {
   return { structure, findings, blocks: reported, verdict, exit: verdict === 'ready' ? 0 : 1 };
 }
 
+const HELP = `kaal-plans - declare planning content and judge whether a plan is ready.
+
+Usage:
+  kaal-plans ready <change-dir> --results <results.json> [--json]
+  kaal-plans help | --help | -h
+
+ready   Judges the plan of one Change folder from the Case outcomes an Observer reported
+        in <results.json> (cases, execution, complete). A missing or failed fact is UNKNOWN.
+        Prints the structure findings, one outcome per block and the verdict, or the same
+        as JSON with --json. Reads only; it writes no status anywhere.
+help    Prints this text and exits 0.
+
+Exit codes and the result contract are SHARES': run \`kaal-shares help\`.
+`;
+
 function main(args: string[]): number {
+  if (args.length === 1 && ['help', '--help', '-h'].includes(args[0])) {
+    process.stdout.write(HELP);
+    return 0;
+  }
   const [command, changeDir, ...rest] = args;
   const json = rest.includes('--json');
   const at = rest.indexOf('--results');
