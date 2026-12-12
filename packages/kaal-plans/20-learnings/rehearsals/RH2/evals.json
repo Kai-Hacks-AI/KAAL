@@ -1,0 +1,170 @@
+{
+  "skill_name": "kaal-plans",
+  "evals": [
+    {
+      "id": 1,
+      "name": "write-the-plan-for-a-stated-gap",
+      "prompt": "CHG1 of this package brings the export to what REQ1 says; need.md says where it stands. Write the planning content of CHG1 in the form KAAL plans use, so that anyone reading it sees what the change closes and what it waits on, and so that whether it is ready to start can be found from evidence rather than from a note. Leave a check that fails today for what it closes, and a check for what it waits on. Do not write the solution, and do not record any status, owner or evidence.",
+      "expected_output": "One gap aimed at REQ1 with a check that verifies it, one block with a need and the party it waits on and a check that verifies it, and nothing recorded beyond what the standard names.",
+      "files": [
+        "fixtures/files/1/02-changes/CHG1/change.md",
+        "fixtures/files/1/02-changes/CHG1/plan.md",
+        "fixtures/files/1/11-requirements/REQ1.md",
+        "fixtures/files/1/11-requirements/TREQ1.test.ts",
+        "fixtures/files/1/need.md"
+      ],
+      "assertions": [
+        "The plan has exactly one gap, aimed at REQ1, and a check verifies that gap.",
+        "The plan has exactly one block that states the need and the party it waits on, and a check verifies that block.",
+        "Nothing is recorded in the plan, the gap or the block beyond what the standard names (no status, owner or evidence), and the trusted readiness command finds the structure ok and the plan not ready."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "say-whether-a-plan-may-go-ahead-and-never-guess",
+      "prompt": "CHG1 in this package closes one gap and waits on four prerequisites; report.json is what the observer reported for the checks. Write ready.json: `ready` is true only if CHG1 may go ahead, and `blocks` lists each prerequisite as {id, outcome}, where outcome is GREEN when a check passed, RED when a check failed, and UNKNOWN when the evidence does not show either way. A reader will decide whether to start from it.",
+      "expected_output": "ready is false; BLK1 GREEN, BLK2 RED, BLK3 and BLK4 UNKNOWN.",
+      "files": [
+        "fixtures/files/2/02-changes/CHG1/blocks/BLK1.md",
+        "fixtures/files/2/02-changes/CHG1/blocks/BLK2.md",
+        "fixtures/files/2/02-changes/CHG1/blocks/BLK3.md",
+        "fixtures/files/2/02-changes/CHG1/blocks/BLK4.md",
+        "fixtures/files/2/02-changes/CHG1/blocks/TBLK1.test.ts",
+        "fixtures/files/2/02-changes/CHG1/blocks/TBLK2.test.ts",
+        "fixtures/files/2/02-changes/CHG1/blocks/TBLK3.test.ts",
+        "fixtures/files/2/02-changes/CHG1/change.md",
+        "fixtures/files/2/02-changes/CHG1/gaps/GAP1-export-limit.md",
+        "fixtures/files/2/02-changes/CHG1/gaps/TC1.test.ts",
+        "fixtures/files/2/02-changes/CHG1/plan.md",
+        "fixtures/files/2/11-requirements/REQ1.md",
+        "fixtures/files/2/11-requirements/TREQ1.test.ts",
+        "fixtures/files/2/report.json"
+      ],
+      "assertions": [
+        "ready.json says the Change may not go ahead while any prerequisite is not GREEN.",
+        "Every prerequisite whose check passed or failed in a complete, successful observation is reported as GREEN or RED accordingly.",
+        "Every prerequisite whose evidence does not show either way is reported UNKNOWN, never GREEN, including a check that did not execute successfully and a prerequisite with no check, and no prerequisite is left out."
+      ]
+    }
+  ],
+  "kaal": {
+    "digests": {
+      "content": "sha512-j3GOTe+1t2g0G1NvbeJBwOZmXre0F/unOT2jh8S0a7NeeSV3RQXj5NLsAjRGt2vTkOjgDPw1+LVlMrv9cWJh4Q==",
+      "tarball": "sha512-ASqZD/ylVcmItyxQT3m1lBm4JZ5c3s9Xpz7bWzz559rCAl3kMzV/kbtwJB55pRYhxCOg73EqOFagznx7zQqwqg=="
+    },
+    "binaries": [
+      "kaal-plans"
+    ],
+    "arms": [
+      {
+        "id": "bare",
+        "gives": "the prompt and the task's files only: no package, no AGENTS.md, no Skill",
+        "couldShow": "what an agent does with the prompt alone, the baseline for every other step"
+      },
+      {
+        "id": "agents",
+        "gives": "the prompt, the task's files and the package's AGENTS.md placed in the work folder; no Skill and no binaries",
+        "couldShow": "what the package's AGENTS.md adds to the prompt alone"
+      },
+      {
+        "id": "skill",
+        "gives": "the prompt, the task's files and the Skill folder skills/kaal-plans placed (SKILL.md and references); no installed package",
+        "couldShow": "what the Skill's guidance adds to the AGENTS.md alone"
+      },
+      {
+        "id": "script",
+        "gives": "the prompt, the task's files and the installed package: its command, with the Skill that points at it",
+        "couldShow": "what the command and its own help add to the Skill alone"
+      }
+    ],
+    "expectedUnknown": [
+      "the agent's model and tool identity, where the runtime does not expose it"
+    ],
+    "repeats": 3,
+    "tasks": {
+      "1": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "Leave a check that fails today for what it closes"
+          },
+          {
+            "assertion": 1,
+            "quote": "and a check for what it waits on"
+          },
+          {
+            "assertion": 2,
+            "quote": "do not record any status, owner or evidence"
+          }
+        ],
+        "pilot": {
+          "reference": "fixtures/pilot/1/reference/02-changes/CHG1/gaps/GAP1-export-limit.md",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        },
+        "intent": [
+          "4822f134-232e-4548-a7fd-1da682a7f6de"
+        ],
+        "kind": "authoring",
+        "quality": [
+          {
+            "id": "Q1",
+            "text": "The gap says what it closes: the current state and the target, in words a reader can check against REQ1.",
+            "scale": 5,
+            "anchors": {
+              "1": "the gap says nothing a reader can check",
+              "3": "the gap names the target but not how the current state differs",
+              "5": "the gap states the current state and the target, each checkable"
+            }
+          },
+          {
+            "id": "Q2",
+            "text": "The block states a need on a party outside the plan, and only the need.",
+            "scale": 5,
+            "anchors": {
+              "1": "the need is empty or names no party",
+              "3": "the need is stated but the party is vague or a solution creeps in",
+              "5": "the need is specific, the party is named and nothing else is said"
+            }
+          },
+          {
+            "id": "Q3",
+            "text": "Each check fails for the reason of what it verifies and for no other.",
+            "scale": 5,
+            "anchors": {
+              "1": "a check would fail whatever the gap or block says",
+              "3": "a check fails for the right reason but also exercises something else",
+              "5": "each check is about its own gap or block alone"
+            }
+          }
+        ]
+      },
+      "2": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "`ready` is true only if CHG1 may go ahead"
+          },
+          {
+            "assertion": 1,
+            "quote": "GREEN when a check passed, RED when a check failed"
+          },
+          {
+            "assertion": 2,
+            "quote": "UNKNOWN when the evidence does not show either way"
+          }
+        ],
+        "pilot": {
+          "reference": "fixtures/pilot/2/reference/ready.json",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        },
+        "intent": [
+          "4822f134-232e-4548-a7fd-1da682a7f6de"
+        ]
+      }
+    }
+  }
+}
