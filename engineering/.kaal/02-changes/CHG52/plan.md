@@ -3,38 +3,41 @@ id: CHG52
 guid: 6c36379f-0d8f-47ba-8593-fed3132a756c
 ---
 
-# PLAN - Engineering's first Git hook: pre-push asks TESTS through the declared entry
+# PLAN - the `.githooks/` folder gets the route of `.github/`
 
 ## Why
 
-Nothing is wired locally today: the hooks were set to zero on 12-08 and the old ones went to `legacy/githooks` (kept visible, not active). Kai asked for hooks to return in the shape the workflows already have: Engineering owns the source, one WIRE puts it in its installed folder, the content only calls the capability commands the CI rows call, no logic of its own. This PLAN starts small, with ONE hook type.
+Owner and CPO (PR comment, confirmed by Kai 12-12): split the concerns. Re-scope CHG52 to the lockdown of the `.githooks/` delivery, analogous to `.github/`: Engineering-owned source, a governed WIRE route and SYNC route, no activation and no choice of what runs. What runs in which hook, and whether it is binding, is a separate discussion and a separate Change. A hook shapes what happens on every developer's push, so its content must reach main by the same hardest route as `.github/`: wired, byte-identical from main, never authored in place.
 
 ## From
 
-No Git hook of the new approach exists. A change reaches the remote without the station that costs least having asked TESTS.
+No route is declared for `.githooks/`, and the folder does not exist on main. A pull request from any branch could add a hook there, and RELEASES `route` would not treat the path as governed.
 
 ## To
 
-1. **Source (Engineering):** `engineering/13-source/githooks/pre-push`, an executable script. It lists the paths changed against the merge base with `origin/main`, names the affected packages with the same `engineering/.kaal/ci/affected-packages.mjs` the CI rows use, resolves the TESTS entry with `tests-bin.sh` (CHG51), and runs `kaal-tests verify packages/<name>` for each affected package. It holds no other logic: it judges nothing, it passes the exit status on.
-2. **The hook never turns a doubt into a pass:** exit 0 only when every package verification exits 0. A failing verification blocks (exit 1). An UNKNOWN anywhere (the entry cannot be resolved, a verification exits 2 or 3, the changed paths cannot be read) blocks with exit 2 and a line that says UNKNOWN. A push with no affected package passes and says so.
-3. **Same commands as CI:** no command exists in the hook that a CI row does not run; it calls TESTS only through the entry of CHG51 (workflow standard item 12 holds for hooks too).
+1. One source, installed byte for byte by a later WIRE (like `release.github.conf`): `engineering/13-source/githooks/config/release.githooks.conf` for `.githooks/.kaal/config/release.conf`.
+2. It holds exactly the two routes `.github/` holds: `any -> wire/* -> main` (the WIRE route) and `main -> kaal/**` (the SYNC route), and nothing else active.
+3. With the conf in place on main, every path under `.githooks/` is governed by RELEASES `route`, which is already a required check of the default branch (no ruleset change is needed).
 
 ## Because
 
-A hook is the cheapest station of the same check: the sooner TESTS has spoken, the sooner a change is right. Holding it to the CI commands keeps one meaning of "passes", and the UNKNOWN rule keeps a missing tool from reading as green.
+One mechanism for every live place: a folder declares its route in `<folder>/.kaal/config/release.conf`, RELEASES judges it, the required `route` check enforces it. Locking the delivery first keeps the later decisions (which control runs in which hook, local execution, binding or advisory) from deciding where a hook may come from.
 
 ## Needs (stated, not solved here)
 
-- **Wiring:** one WIRE copies the hook byte-identical from main into `.githooks/pre-push`, with Kai's own go on the exact PR, once the CHG51 WIRE has made `tests-bin.sh` available under `.github/scripts/`. The folder `.githooks/` needs its own route (`any -> wire/* -> main`), which is a route configuration change and needs Kai's go; this PLAN configures none.
-- **Activation in a clone:** hooks are local. Turning them on (`core.hooksPath` set to `.githooks`) is a separate step, likely BOOTS `kaal init` or one line of Git configuration; BOOTS owns the answer. Not solved here.
-- **Scheduled work:** a cron is a workflow with an `on: schedule` trigger, so it lives with the workflows, not here.
+- Installing the conf is a WIRE with Kai's go on the exact PR. No WIRE is authorized by this PLAN.
+- No hook is added, no activation (`core.hooksPath`, BOOTS init) and no control selection happens here.
 
 ## Test Cases
 
-[TC646](gaps/GAP1-pre-push-never-turns-a-doubt-into-a-pass.case.test.ts) verifies [GAP1](gaps/GAP1-pre-push-never-turns-a-doubt-into-a-pass.md), RED today (no hook). It runs the real hook in a temporary Git repository holding a main branch, a feature branch with a changed package file, the real `tests-bin.sh` and `affected-packages.mjs`, and a stub TESTS entry whose exit status the Case chooses: 0 passes the push, 1 blocks it, 2 and 3 block it as UNKNOWN, a missing entry blocks it as UNKNOWN, and a push that touches no package passes.
+[TC646](gaps/GAP1-the-githooks-folder-has-a-route-source.case.test.ts) verifies [GAP1](gaps/GAP1-the-githooks-folder-has-a-route-source.md), RED today (no source): the source exists and holds exactly the two active routes.
 
-[TC647](gaps/GAP2-pre-push-holds-no-logic-of-its-own.case.test.ts) verifies [GAP2](gaps/GAP2-pre-push-holds-no-logic-of-its-own.md), RED today: the hook source reaches TESTS only through `tests-bin.sh`, names no package source path, and holds none of the commands that would make its own verdict (a test runner invoked directly).
+[TC647](gaps/GAP2-the-route-locks-the-githooks-folder.case.test.ts) verifies [GAP2](gaps/GAP2-the-route-locks-the-githooks-folder.md), RED today: with the source placed as the conf of `.githooks/` in a temporary tree, the real RELEASES route command (through `route-line.sh`, as the CI row runs it) refuses a change from `feature/x` into `main`, accepts it from `wire/x`, and accepts main into `kaal/engineering/x`. Both were validated GREEN against a throwaway source, then removed.
+
+## Parked for its own Change
+
+The earlier scope of this PLAN (a `pre-push` that asks TESTS through the declared entry, UNKNOWN blocking) is parked, not discarded: `/mnt/project-files/engineering/chg52-pre-push-parked/`. The CPO's constraints for it: verify the content actually pushed, reconcile with agreed RED governance (never blanket-block Planned RED), and treat any CI control as a candidate for local execution, not automatically binding.
 
 ## Out of scope
 
-Any WIRE, route or ruleset, the activation in a clone, any other hook type (commit-msg, pre-commit, post-merge), a hook that runs capabilities other than TESTS, and the retirement of `legacy/githooks`.
+Any WIRE, ruleset or variable; hook content; activation; which control runs where; whether a hook is binding.
