@@ -19,8 +19,8 @@ The CPO asks that the prerequisite is shown with the CURRENT TESTS, so it does n
 
 1. A new script `engineering/13-source/github/scripts/tests-bin.sh [<root>]` (Engineering, beside the six): it reads the `bin` entry `kaal-tests` of `<root>/packages/kaal-tests/package.json`, and prints the absolute path of that file when it exists (exit 0). A missing `package.json`, a missing `bin`, or a declared file that does not exist prints `UNKNOWN (<why>)` and exits 2. It never falls back to another path: no source path, no forwarder.
 2. `kaal-tests.yml` and `kaal-guides.yml` (sources) obtain the entry from `tests-bin.sh` once per job and run TESTS only through it, by a shell function named `kaal-tests`, so each call keeps its shape `kaal-tests verify|observe ...` and the earlier Cases that read the workflow sources (the locked-dependency install before the first call, and the rest) stay GREEN unchanged. A package that declares a build is built first through `packages-tool.sh pick` (CHG29); TESTS declares none today.
-3. A new item 12 of the workflow standard: a workflow reaches a capability only through the entry its package declares (`bin`) or through its own Engineering script, never through a repository source path of the package. A permanent Case (TC644) verifies the standard on every workflow source of the folder, and it is the Engineering Case that verifies TESTS BLK2 (TESTS TC708 names it).
-4. Installed workflows are not touched: the WIRE of the corrected `kaal-guides.yml` (and the later `kaal-tests.yml`) copies from main and needs Kai's own go, one WIRE per Change.
+3. A new item 12 of the workflow standard: a workflow reaches a capability only through the entry its package declares (`bin`) or through its own Engineering script, never through a repository source path of the package. A permanent Case (TC644) verifies the standard on every workflow source of the folder, and TC644 guards the sources; the Case that verifies TESTS BLK2 operationally is TC645 (item 4).
+4. The operational prerequisite is part of this Change, not only the source: after promotion, the corrected installed `kaal-guides.yml` is wired (one WIRE, copied from main, Kai's own go on its exact PR; `kaal-tests.yml` is not installed yet and joins with its own workflow Change). The ACT therefore waits for that WIRE, and the supplier Case TC645 is GREEN only then.
 
 ## Because
 
@@ -32,10 +32,12 @@ An entry a package declares is the one thing its consumers may rely on; a path i
 
 [TC643](gaps/GAP2-the-rows-run-tests-through-the-entry.case.test.ts) verifies [GAP2](gaps/GAP2-the-rows-run-tests-through-the-entry.md), RED today: the workflow sources call the source path. It reads `kaal-tests.yml` and `kaal-guides.yml` as data: the entry comes from `tests-bin.sh`, no literal source path of TESTS is left, and each call keeps the shape `kaal-tests verify|observe`.
 
-[TC644](../../../13-source/github/workflows/tools-through-bin.case.test.ts) is a permanent Case verifying the standard STD1: no workflow source of the folder runs a package from a repository source path (`packages/<pkg>/skills/...` or `packages/<pkg>/13-source/...`). RED today for the seven lines above. It is the verifying Case TESTS names in TC708.
+[TC644](../../../13-source/github/workflows/tools-through-bin.case.test.ts) is a permanent Case verifying the standard STD1: no workflow source of the folder runs a package from a repository source path (`packages/<pkg>/skills/...` or `packages/<pkg>/13-source/...`). RED today for the seven lines above. It guards the sources for good; the verifying Case TESTS names in TC708 is TC645.
+
+[TC645](gaps/GAP3-the-installed-rows-invoke-tests-through-the-entry.case.test.ts) verifies [GAP3](gaps/GAP3-the-installed-rows-invoke-tests-through-the-entry.md), RED today. It is the supplier Case TESTS TC708 names, in place of TC644 (which sees only sources and can be GREEN before the WIRE): it reads the INSTALLED workflows (none may reach into a package source path) and runs the entry `tests-bin.sh` resolves for the CURRENT TESTS (`help` exits 0, prints the TESTS command), so the prerequisite is shown operationally and with no dependency on CHG13. TC644 stays as the permanent source conformance Case.
 
 Existing Cases stay unchanged and GREEN (CHG5, CHG8, CHG12, CHG26 and the workflows-folder Cases read these sources).
 
 ## Out of scope
 
-TESTS' own move (CHG13), any WIRE, ruleset or variable, installed workflows, `tests-gate.mjs`, a temporary forwarder at the old path (Owner: none), the `KAAL tests` workflow's own shape (it keeps its transitional place in the standard's ratchet).
+TESTS' own move (CHG13), any ruleset or variable, any WIRE other than the one of item 4, `tests-gate.mjs`, a temporary forwarder at the old path (Owner: none), the `KAAL tests` workflow's own shape (it keeps its transitional place in the standard's ratchet).
