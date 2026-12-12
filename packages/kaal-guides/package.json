@@ -24,6 +24,9 @@
     "skill": {
       "name": "kaal-guides",
       "source": "13-source/skills/kaal-guides"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
     }
   },
   "scripts": {
