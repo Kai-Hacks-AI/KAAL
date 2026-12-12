@@ -46,3 +46,11 @@ Demonstrated with `KAAL_OBSERVER_REPORT` from `kaal-tests verify <TC80 guid> pac
 | UNKNOWN | no report supplied | todo |
 | UNKNOWN | report not bound to a commit | todo |
 | UNKNOWN | report with `complete: false` | todo |
+
+## Amendment 2 (BLK2: Engineering runs the packaged TESTS)
+
+Found at the start of the DO, before any change: Engineering's workflows `kaal-tests.yml` and `kaal-guides.yml` (and their wired copies under `.github`), its `tests-gate.mjs` and the Cases that read it run TESTS from the repository source path `packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs`. Moving the sources under `13-source/` removes that path, so the DO as planned would turn those rows red on main. Under the cross-scope block rule this is a block, not an edit of Engineering's files from here.
+
+- [BLK2](blocks/BLK2-engineering-runs-the-packaged-tests.md): Engineering's rows run the built script that TESTS's `bin` declares. Block Case TC708 follows the BLK1 pattern (TC78 evidence binding) and is UNKNOWN until Engineering names the Case that verifies the need.
+- **No temporary forwarder** at the old source path (Owner, 12-12). The flat `skills/` folder is gone in the DO, as GAP1 states.
+- Engineering's work, and the WIRE of its workflows (which needs Kai's separate go), are its own. The DO starts when TC705 and TC708 are both GREEN.
