@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { own, p1, p3, p9 } from './conformance.ts';
+import { own, p1, p3, p9, reported } from './conformance.ts';
 
 const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
