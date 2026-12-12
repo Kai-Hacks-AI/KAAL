@@ -20,6 +20,9 @@
     "skill": {
       "name": "kaal-plans",
       "source": "13-source/skill"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
     }
   },
   "engines": {
