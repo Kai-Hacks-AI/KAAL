@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const SUPPLIER: string[] = []; // the PACKAGES Case that verifies REQ30, named once CHG31 is on main
+const SUPPLIER: string[] = ['b73c1fcf-c6a1-4e59-96a0-3f2ac44be7c9']; // PACKAGES TC80, the enduring Case that verifies REQ30 (CHG31, on main)
 const REF = process.env.KAAL_BLOCK_REF || 'origin/main';
 const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8' });
 
