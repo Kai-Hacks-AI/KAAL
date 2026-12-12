@@ -35,3 +35,19 @@ The collector is cut from main. The DO waits until CHG46 is promoted and one SYN
 ## Out of scope
 
 Any WIRE, ruleset or required-check change; CHG44 (the type row); the type of a SYNC (CHANGES); how a merge queue treats a SYNC; a hand-resolved SYNC (it is not a pure SYNC; the SYNC rules prefer an amendment and a pure merge).
+
+## Amendment 1 - a failed Git command is UNKNOWN, not "not a sync"
+
+Requested by the CPO on the DO (#4966): the DO's `sync-fact.sh` read any nonzero exit of `git merge-base --is-ancestor` and `git merge-tree --write-tree` as a proven "no". Git answers "no" with exit 1 for `merge-base --is-ancestor` (not an ancestor) and for `merge-tree` (conflicts); any other exit is a Git execution failure, which establishes nothing. Narrow: GAP2's target and TC640 only.
+
+### From
+
+TC640 has UNKNOWN only for a revision that cannot be read. Nothing distinguishes "Git answered no" from "Git could not answer".
+
+### To
+
+`sync-fact.sh` prints `not-sync (<why>)` (exit 1) only when Git answered no (exit 1 of `merge-base --is-ancestor`; exit 1 of `merge-tree`, a conflict). Any other exit of those commands, or of reading the parents, prints `UNKNOWN (<why>)` (exit 2): inability to establish the fact is never a "no" and never a yes.
+
+### Test Case change
+
+TC640 gains two tests, with a stub `git` earlier on `PATH` that fails the one subcommand with exit 128 and delegates everything else to the real Git (the environment is faked, not the behaviour): a failing `merge-base` and a failing `merge-tree` are each UNKNOWN with exit 2. RED against the current script (it answers `not-sync`, exit 1).
