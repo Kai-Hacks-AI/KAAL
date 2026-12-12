@@ -31,3 +31,18 @@ Requirement [REQ20](../../11-requirements/REQ20.md) with its target Case TC703 b
 ## Out of scope
 
 Replacing vendored SHARES (CHG14), `verify self` and `verify standard` and the outside-in Skill (CHG15), the BASS eval definition (CHG16), any eval run, WIRE, ruleset or publication. The CHG12 ACT retro is its own PR.
+
+## Amendment 1 (BLK1 supplier named)
+
+PACKAGES CHG31 is on main (#4972, merge `302c791`). The enduring Case that verifies its REQ30 is PACKAGES TC80 (`b73c1fcf-c6a1-4e59-96a0-3f2ac44be7c9`, `packages/kaal-packages/11-requirements/T19-consumer-agents.test.ts`). TC705 now names it as its supplier Case. Nothing else changes: the pattern is PACKAGES TC78's, the Case stays repository-side, and the DO still waits for this amendment to be approved.
+
+Demonstrated with `KAAL_OBSERVER_REPORT` from `kaal-tests verify <TC80 guid> packages/kaal-packages` (complete, GREEN, succeeded) and `KAAL_OBSERVED_COMMIT` at main `302c791`:
+
+| Scenario | Evidence | TC705 |
+| --- | --- | --- |
+| GREEN | complete report, TC80 GREEN, GUID present at the bound commit, commit on main | pass |
+| RED | the same report with TC80 RED | fail |
+| RED | the same report bound to `0877817~1`, which predates CHG31 and does not hold TC80 | fail |
+| UNKNOWN | no report supplied | todo |
+| UNKNOWN | report not bound to a commit | todo |
+| UNKNOWN | report with `complete: false` | todo |
