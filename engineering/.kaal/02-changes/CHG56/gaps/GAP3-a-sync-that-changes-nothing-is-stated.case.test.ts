@@ -22,11 +22,17 @@ const ask = (args: string[], paths: string) => {
   return { code: s.status, out: s.stdout };
 };
 
-test('GAP3: a SYNC with no changed path is a stated PASS', () => {
-  const a = ask(['--sync', 'R', 'main', 'kaal/engineering/x'], '');
-  assert.equal(a.code, 0); assert.equal(a.out, 'route: PASS (0 paths, a SYNC that changes nothing)\n');
+test('GAP3: a proven no-op SYNC is skipped with its reason, not passed', () => {
+  const a = ask(['--sync', '--no-change', 'R', 'main', 'kaal/engineering/x'], '');
+  assert.equal(a.code, 0); assert.equal(a.out, 'route: SKIPPED (a proven SYNC that changes nothing: the head tree equals the base tree, so there is nothing to route)\n');
+  assert.ok(!/PASS/.test(a.out));
 });
-test('GAP3: without --sync an empty list stays UNKNOWN, and a bad collector name is still refused first', () => {
-  const a = ask(['R', 'feature/x', 'kaal/engineering/x'], ''); assert.equal(a.code, 1); assert.match(a.out, /^route: UNKNOWN/);
-  const b = ask(['--sync', 'R', 'main', 'kaal/a/b/c'], ''); assert.equal(b.code, 1); assert.match(b.out, /^route: FAIL \(kaal\/a\/b\/c: a collector is named exactly/);
+test('GAP3: an empty list alone is never skipped, with or without --sync', () => {
+  assert.match(ask(['R', 'feature/x', 'kaal/engineering/x'], '').out, /^route: UNKNOWN/);
+  const b = ask(['--sync', 'R', 'main', 'kaal/engineering/x'], ''); assert.equal(b.code, 1); assert.match(b.out, /^route: UNKNOWN/);
+});
+test('GAP3: contradicting facts are an ERROR, and a bad collector name is still refused first', () => {
+  const a = ask(['--no-change', 'R', 'main', 'kaal/engineering/x'], ''); assert.equal(a.code, 1); assert.match(a.out, /^route: ERROR/);
+  const b = ask(['--sync', '--no-change', 'R', 'main', 'kaal/engineering/x'], 'x/1.md\n'); assert.equal(b.code, 1); assert.match(b.out, /^route: ERROR/);
+  const c = ask(['--sync', '--no-change', 'R', 'main', 'kaal/a/b/c'], ''); assert.equal(c.code, 1); assert.match(c.out, /^route: FAIL \(kaal\/a\/b\/c: a collector is named exactly/);
 });
