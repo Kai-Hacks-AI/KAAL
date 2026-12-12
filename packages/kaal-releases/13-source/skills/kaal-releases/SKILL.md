@@ -43,9 +43,3 @@ A config may hold several routes, one per line: shipping routes end at `main` (`
 `kaal-releases next --root <package>`
 
 Reads the `version` fields of the release records under `<package>/02-releases`, wherever they sit, and names the legal next versions in `detail.next` (after a prerelease: its next prerelease and its stable version; after a stable version: the next patch, minor and major, each as `rc.0`). PASS (0) names candidates. UNKNOWN (2) means no record exists, the inventory is incomplete (an unlistable folder, an unreadable record, a symlink) or a version cannot be read: ask the Owner, and never guess a first version. A missing `--root` is ERROR (3). The Owner chooses; the command stamps nothing.
-
-## Say where a release stands
-
-`kaal-releases status --root <package> --changes <file>`
-
-Gives each release object `not-started`, `open`, `closed` or `unknown` in `detail.releases`, derived from Change facts you pass in: `{ "complete": true, "changes": [ { "id", "release", "delivered" } ] }` where `release` is the release `guid` (never its `REL<n>` id, which may change; the consumer transforms CHANGES' listing; `complete: true` says the list holds every Change of the package). Without `complete: true` a release is never `not-started` or `closed`. UNKNOWN (2) means missing or incomplete evidence: never read it as not started. `closed` says nothing about a registry.

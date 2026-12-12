@@ -5,50 +5,75 @@ guid: be42fd8e-e0ac-433a-b5ed-6ba2da2fc96c
 debt:
   - guid: 18435501-f080-439f-8835-d05e3f9c432e
     kind: planned
-    reason: GAP1 - kaal-releases cannot derive the status of its releases; RED until the CHG5 DO
+    reason: GAP1 - there is no status derived from the Release Cases; RED until the CHG5 DO
+  - guid: 5c663911-58b9-444b-94cd-38d4ed2f0f2f
+    kind: planned
+    reason: GAP2 - the reusable Release checks do not exist; RED until the CHG5 DO
 ---
 
-# PLAN CHG5 - kaal-releases derives the status of its releases
+# PLAN CHG5 - a release's state is derived from the Cases that verify it
 
 ## Why
 
-Kai (12-10): the open releases of a package must come from kaal-releases machinery, as the info row "open releases" of Engineering's new CI shape; Engineering prototypes the row first. Owner/CPO decision on #4619: delivery status is derived by two generic Tests applied to every release, not by bespoke Cases per release and never by a declared status. This Change breaks no current plan (CHG3 route stays as is; no WIRE, no ruleset).
+Replans CHG5 (Owner/CPO, 12-11 and 12-12). The first plan computed the status inside the command from Change facts, which put CHANGES' meaning into RELEASES and left no Case verifying the release. The model now is: a Release object is declared intent; its state is never declared, it is derived from the observed results of the Release's own Cases (`Release <-verifies- Case`); readiness is reversible while the release is open; the correctly identified Git tag establishes permanent closure and freezes composition; publication is a separate observation, out of this Change. RELEASES stays autonomous: it ships reusable checks, each package owns its Release objects and independently executable Cases, and no delivered package depends on RELEASES.
 
-## The two Tests
+## The Release Cases
 
-- **Started**: at least one Change targets the release. No Change = **Not started**.
-- **Delivered**: every Change that targets the release is delivered. Evaluated only once Started is GREEN.
+Beside the Release object, in `02-releases/` (never shipped). A Case carries `verifies: [<release guid>]` and a `role` in its frontmatter (RELEASES defines the three roles). Each is independently executable, takes its evidence through an explicit contract, produces its own verdict, never needs another Case first, and gives UNKNOWN for missing evidence.
 
-Started and not all delivered = **Open**. All delivered = **Closed**. Missing or inconclusive evidence stays UNKNOWN, never Not started and never Closed. CHANGES owns the verdict of each individual Change; RELEASES only aggregates. Publication and Confirm are separate: Closed says nothing about a registry.
+| Role | GREEN | RED | UNKNOWN |
+| --- | --- | --- | --- |
+| `tag` | the expected tag `<package name>@<release version>` exists, on main | no such tag, proven from a complete tag list; or a tag that does not match the Release object (named in the diagnostic) | no tag list, or an incomplete one |
+| `referenced` | at least one Change references the release | none does, from complete discovery | discovery incomplete |
+| `outstanding` | every referencing Change is done (none: vacuously) | a referencing Change is proven not done | completion evidence missing for a referencing Change |
+
+Discovery of Changes is by frontmatter `kind: change` and the release guid in its `release`, independent of directory layout. A Change is done when the Cases that verify it succeed, by the generic tracing rule and the Observer report supplied, not by CHANGES logic; a referencing Change that no Case verifies has no completion evidence (UNKNOWN). The pilot reads tag evidence from a supplied list; reading Git through HOSTS (permitted) is a later Change.
+
+## The state, derived
+
+| tag | referenced | outstanding | state |
+| --- | --- | --- | --- |
+| GREEN | any | RED | `closed`, with finding `outstanding-work` |
+| GREEN | any | UNKNOWN | `closed`, with finding `work-evidence-missing` |
+| GREEN | any | GREEN | `closed` |
+| RED | RED | any | `not-started` |
+| RED | GREEN | RED | `open` |
+| RED | GREEN | GREEN | `ready` |
+| RED | GREEN | UNKNOWN | `unknown` |
+| RED | UNKNOWN | any | `unknown` |
+| UNKNOWN | any | any | `unknown` |
+| (a Case has no result in the report) | | | `unknown` |
+
+Closure is permanent: missing or inconsistent work evidence is a finding on `closed`, never a reopening and never an automatic repair. Reconciling is correcting completion evidence or reassigning the unfinished work to an unclosed release.
 
 ## Current and target
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-no-status-command.md) | A package's releases sit in `02-releases/`, but nothing says whether one is not started, open or closed. | REQ5 (guid `0f65a503-e83f-4204-a51d-2c6194909879`, named by the gap): `kaal-releases status --root <package> --changes <file>` gives every release object its status by the two Tests, under the SHARES contract. |
+| [GAP1](gaps/GAP1-no-status-command.md) | Nothing says where a release stands. | REQ5 (guid `0f65a503-e83f-4204-a51d-2c6194909879`, named by the gap): `kaal-releases status --root <package> --report <file>` maps the observed results of the Cases that verify each release, by the table above. |
+| [GAP2](gaps/GAP2-release-checks.md) | There are no Release Cases or checks. | REQ10 (states the three checks; guid `cda181a3-a6d0-4dec-b0ec-d4979c6032f5`, named by the gap): `kaal-releases check <tag\|referenced\|outstanding>` gives the verdict of each role from its explicit evidence. |
 
 ## What the DO does
 
-Adds the `status` command, the single pilot of status; no shared standard is started here, and one is to be derived later from this working evidence. It discovers release objects by their YAML frontmatter (`kind: release`, `id`, `guid`, `version`; REQ2 as amended by CHG9) wherever `<root>/02-releases` keeps them, independent of folder location. The `guid` is the reference and the `id` (`REL<n>`) is only narrative order, which may change: a pointer is resolved against the release `guid`, never against the `id` or a path. The Change facts come from the consumer's file `--changes`: for each Change, the release it targets and its delivery verdict (GREEN delivered, RED not delivered, UNKNOWN). It imports no other capability, and a report that does not fit is the consumer's transform. The answer is one `kaal-shares/result@1` result whose `detail.releases` holds, per release, `{ id, guid, version, status, changes }`: `status` is `not-started`, `open`, `closed` or `unknown`, derived and never declared, and `changes` lists the ids of the Changes that decided it.
+- `status` reads the Release objects (frontmatter `kind: release`, `id`, `guid`, `version`, wherever `02-releases` keeps them, never by path), the Cases whose frontmatter `verifies` the release guid (with their `role`), and a supplied Observer report (`kaal-tests/observer@1`, `cases` by Case guid and `complete`). It runs no Case and needs TESTS neither installed nor invoked; no report, or a role without a result, is UNKNOWN. Answer: `detail.releases`, one `{ id, guid, version, state, findings, cases }` each; PASS when every release has a state other than `unknown`, UNKNOWN otherwise, ERROR on misuse. The release id is narrative and may change; the guid is the reference.
+- `check` is one command per role under the SHARES contract (PASS for GREEN, FAIL for RED, UNKNOWN): `check tag --root <package> --release <guid> --tags <file>` with the tag list `{ complete, tags: [{ name, commit, onMain }] }`; `check referenced --root <package> --release <guid>`; `check outstanding --root <package> --release <guid> --report <file>`. Files only: no Git, no registry, no CHANGES or TESTS.
+- Adds REQ5 and REQ10 and their permanent Cases, documents the command, the roles and the Case shape in the Skill and README, and gives kaal-releases' own Release object (REL1) its three Cases beside it as the first user of the mechanism.
+- Standalone deployment is acceptance evidence (below). No new dependency; the package keeps SHARES only.
 
-The Change input carries an explicit completeness contract: `{ "complete": true, "changes": [...] }`, where `complete: true` is the consumer's statement that `changes` lists every Change of the package. An empty list with `complete: true` is a complete, empty inventory (every release is `not-started`); an empty or partial list without it is incomplete evidence, never an empty inventory. `not-started` and `closed` each claim something about every Change (that none targets the release, that all do and are delivered), so they need `complete: true`; without it a release is `open` only when a known targeting Change is RED, and otherwise `unknown`. A release with a UNKNOWN verdict among its Changes is `unknown` unless a RED one already makes it `open`.
+## Acceptance evidence
 
-PASS when every release has a status other than `unknown` (an `open` release is not a failure; the row reads `detail`). UNKNOWN when any release is `unknown`, the Change input is missing, unreadable or lacks the contract, the release inventory is incomplete (an unlistable folder, an unreadable record, a symlink, as `next` treats it), or two records carry the same `guid` (a pointer to it would be ambiguous). ERROR on misuse. Files only: no Git, no registry, no other capability, and no `published` fact (a registry read is PACKAGES' Confirm and never part of `closed`). Adds REQ5 and its permanent Case; the Skill gets one line.
-
-## Pointer and input (Kai, 12-10: the general dependency concept)
-
-A Change points at its release through an opaque `release:` pointer in its `change.md`. CHANGES owns that format and does not know what the pointer means; a consumer may point at another release capability's records. RELEASES is a richer way to manage the pointed-at release, not a dependency of CHANGES, and RELEASES never reads CHANGES. Only the consumer composes the two, so the dependency problem sits with the consumer, who may swap either side.
-
-What RELEASES accepts is therefore one passed-in file of the facts it needs from that composition, nothing more: `{ "complete": true, "changes": [ { "id": "<Change id>", "release": "<pointer value>", "delivered": "GREEN" | "RED" | "UNKNOWN" } ] }`. The command resolves a pointer value to one of its own releases by the release `guid` (REQ2 as amended by CHG9), never by `REL<n>`, which is mutable narrative order, so changing a release's id does not break a Change's reference; the `release` field is read as the value of CHANGES' pointer, not a format RELEASES defines for Changes. A pointer that resolves to none of its releases is ignored (it belongs to another release capability); it never makes a release Closed. CHANGES' own format is on main now (REQ14/15, and `kaal-changes list` gives `id`, `release` and the derived `delivered` per Change), so the shape above is the consumer's transform of that listing; RELEASES adapts only its reading, never CHANGES.
+- A fixture for every row of the state table, and for each check outcome (GREEN, RED, UNKNOWN), with missing or incomplete evidence never GREEN and never RED.
+- Each check run alone, in either order, with the same verdict; `status` over a report with a role missing answers `unknown`.
+- Renumbering the release id (guid unchanged) changes no state; a Change that points at the old `REL<n>` text resolves to nothing.
+- Standalone deployment: the package built and installed alone with only its permitted dependency (SHARES), the checks and `status` run from another directory.
+- One real run on kaal-releases REL1 with its Cases: no tag yet and no Change referencing it, so `not-started` or `unknown` as the evidence stands.
 
 ## Needs (stated, not placed)
 
-Engineering, as the composer (wiring capabilities together is Engineering's scope, not a capability's): per package, run CHANGES' listing, transform it into that file, call `status`, and choose the check name and wiring for the info row. CHANGES: nothing new, the `release:` pointer and the delivery verdict exist on main; Changes have to start naming their release for any release to leave `not-started`. The DO's permanent Case runs on fixtures.
-
-## Optional, not in this PLAN
-
-A "release standard" row (has a valid route) is the existing `kaal-releases route` plus a declaration check; it waits for Engineering's prototype and its own Change.
+- **CHANGES:** make `kind: change` required in `change.md`, and define Change completion as the success of the Cases that verify the Change, with how that evidence is supplied. Until then every referencing Change is UNKNOWN on real data; the pilot proves the mapping on fixtures with stand-in verifying Cases and does not assume the evidence exists.
+- **TESTS and Engineering:** run the Release Cases and produce the Observer report (composition is Engineering's); wire the state into the info row; supply the tag list from Git.
+- **HOSTS:** none for the pilot; a later Change reads the tag list through HOSTS.
 
 ## Not here
 
-No WIRE, ruleset, tag or publication; no change to `route`, `next` or CHANGES; no shared `status` standard and no status for any other capability's objects; no per-release Cases and no declared status.
+No WIRE, ruleset, tag or publication; no registry or `published` observation; no scope-freeze enforcement or automatic reopening or repair; no roll-up across packages; no other work kinds than Changes; no change to `route` or `next`; no shared `status` standard and no status for another capability's objects.
