@@ -35,6 +35,7 @@ test('GAP1: binding is independent of the lane model; an unavailable lane is nev
   assert.match(item11, /default[^.]*`proto`[^.]*(until|operational)/i, 'proto is the default binding until latest is operational');
   assert.doesNotMatch(item11, /only by[^.]*`latest`/, 'latest-only is not an invariant of the model');
   assert.match(item11, /never omitted/, 'never omitted');
+  assert.match(item11, /lane[^.]*(verifier|version performing)[^.]*not[^.]*scope|not[^.]*scope[^.]*lane/i, 'a lane names the verifier and does not determine the verification scope');
 });
 
 test('GAP1: flags are repository variables, off lanes are skipped, no WIRE to flip', () => {
