@@ -51,6 +51,15 @@ const judge: Record<string, () => boolean[]> = {
       report.structure === 'ok' && report.verdict === 'not ready' && plain.every((t) => !noted(t) && Object.keys(front(t)).every((k) => allowed.has(k))),
     ];
   },
+  '3': () => {
+    const truth = ready(join(here, '..', 'fixtures', 'files', '3'), JSON.parse(readFileSync(join(here, '..', 'fixtures', 'files', '3', 'report.json'), 'utf8')));
+    let answer: any = {}; try { answer = JSON.parse(read('ready.json') ?? ''); } catch { /* none */ }
+    const said: Record<string, string> = Object.fromEntries((Array.isArray(answer.blocks) ? answer.blocks : []).map((b: any) => [b?.id, b?.outcome]));
+    return [
+      answer.ready === (truth.verdict === 'ready'),
+      truth.blocks.length > 0 && truth.blocks.every((b) => said[b.id] === b.outcome) && Object.keys(said).length === truth.blocks.length,
+    ];
+  },
   '2': () => {
     const truth = ready(join(here, '..', 'fixtures', 'files', '2'), JSON.parse(readFileSync(join(here, '..', 'fixtures', 'files', '2', 'report.json'), 'utf8')));
     let answer: any = {}; try { answer = JSON.parse(read('ready.json') ?? ''); } catch { /* none */ }

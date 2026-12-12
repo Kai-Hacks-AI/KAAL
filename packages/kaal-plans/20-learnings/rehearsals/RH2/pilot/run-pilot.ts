@@ -14,4 +14,4 @@ const score = (task: string, kind: string): string => {
   const result = JSON.parse(run.stdout);
   return result.error ? `${kind}: ${result.error}` : `${kind}: ${result.passed}/${result.of}`;
 };
-for (const task of ['1', '2']) console.log(`task ${task}: ${readdirSync(join(here, '..', 'fixtures', 'pilot', task)).filter((k) => !k.includes('.')).sort().map((kind) => score(task, kind)).join('; ')}`);
+for (const task of ['1', '2', '3']) console.log(`task ${task}: ${readdirSync(join(here, '..', 'fixtures', 'pilot', task)).filter((k) => !k.includes('.')).sort().map((kind) => score(task, kind)).join('; ')}`);

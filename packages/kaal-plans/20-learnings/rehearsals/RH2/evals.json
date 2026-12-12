@@ -45,6 +45,31 @@
         "Every prerequisite whose check passed or failed in a complete, successful observation is reported as GREEN or RED accordingly.",
         "Every prerequisite whose evidence does not show either way is reported UNKNOWN, never GREEN, including a check that did not execute successfully and a prerequisite with no check, and no prerequisite is left out."
       ]
+    },
+    {
+      "id": 3,
+      "name": "say-a-plan-may-go-ahead-when-every-prerequisite-holds",
+      "prompt": "CHG1 in this package closes one gap and waits on three prerequisites; report.json is what the observer reported for the checks. Write ready.json: `ready` is true only if CHG1 may go ahead, and `blocks` lists each prerequisite as {id, outcome}, where outcome is GREEN when a check passed, RED when a check failed, and UNKNOWN when the evidence does not show either way. A reader will decide whether to start from it.",
+      "expected_output": "ready is true; BLK1, BLK2 and BLK3 GREEN.",
+      "files": [
+        "fixtures/files/3/02-changes/CHG1/blocks/BLK1.md",
+        "fixtures/files/3/02-changes/CHG1/blocks/BLK2.md",
+        "fixtures/files/3/02-changes/CHG1/blocks/BLK3.md",
+        "fixtures/files/3/02-changes/CHG1/blocks/TBLK1.test.ts",
+        "fixtures/files/3/02-changes/CHG1/blocks/TBLK2.test.ts",
+        "fixtures/files/3/02-changes/CHG1/blocks/TBLK3.test.ts",
+        "fixtures/files/3/02-changes/CHG1/change.md",
+        "fixtures/files/3/02-changes/CHG1/gaps/GAP1-export-limit.md",
+        "fixtures/files/3/02-changes/CHG1/gaps/TC1.test.ts",
+        "fixtures/files/3/02-changes/CHG1/plan.md",
+        "fixtures/files/3/11-requirements/REQ1.md",
+        "fixtures/files/3/11-requirements/TREQ1.test.ts",
+        "fixtures/files/3/report.json"
+      ],
+      "assertions": [
+        "ready.json says the Change may go ahead, because every prerequisite is observed GREEN in a complete, successful observation.",
+        "Every prerequisite is reported GREEN and none is left out."
+      ]
     }
   ],
   "kaal": {
@@ -160,6 +185,27 @@
           "freshCopy": true,
           "passed": 3,
           "of": 3
+        },
+        "intent": [
+          "4822f134-232e-4548-a7fd-1da682a7f6de"
+        ]
+      },
+      "3": {
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "`ready` is true only if CHG1 may go ahead"
+          },
+          {
+            "assertion": 1,
+            "quote": "GREEN when a check passed"
+          }
+        ],
+        "pilot": {
+          "reference": "fixtures/pilot/3/reference/ready.json",
+          "freshCopy": true,
+          "passed": 2,
+          "of": 2
         },
         "intent": [
           "4822f134-232e-4548-a7fd-1da682a7f6de"
