@@ -63,3 +63,20 @@ test('GAP2: an unreadable revision is UNKNOWN, never a yes', () => {
   const w = world(); const r = ask(w.d, w.base, 'not-a-revision', w.main);
   assert.match(r.out, /^UNKNOWN \(/); assert.equal(r.code, 2);
 });
+
+// A stub `git` first on PATH fails one subcommand with exit 128 and runs the real Git for everything else: a Git execution failure, not an answer.
+const failing = (d: string, sub: string) => {
+  const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim(); const bin = mkdtempSync(join(tmpdir(), 'chg49-bin-'));
+  writeFileSync(join(bin, 'git'), `#!/usr/bin/env bash\nfor a in "$@"; do [ "$a" = ${sub} ] && exit 128; done\nexec ${real} "$@"\n`, { mode: 0o755 });
+  return (base: string, head: string, main: string) => { const r = spawnSync('bash', [script, base, head, main], { cwd: d, encoding: 'utf8', env: { ...process.env, PATH: bin + ':' + process.env.PATH } }); return { code: r.status, out: r.stdout.trim() }; };
+};
+
+test('GAP2: a failing merge-base is UNKNOWN, not a proven no', () => {
+  const w = world(); git(w.d, 'merge', '-q', '--no-edit', 'main'); const head = git(w.d, 'rev-parse', 'HEAD');
+  const r = failing(w.d, 'merge-base')(w.base, head, w.main); assert.match(r.out, /^UNKNOWN \(/); assert.equal(r.code, 2);
+});
+
+test('GAP2: a failing merge-tree is UNKNOWN, not a proven no', () => {
+  const w = world(); git(w.d, 'merge', '-q', '--no-edit', 'main'); const head = git(w.d, 'rev-parse', 'HEAD');
+  const r = failing(w.d, 'merge-tree')(w.base, head, w.main); assert.match(r.out, /^UNKNOWN \(/); assert.equal(r.code, 2);
+});
