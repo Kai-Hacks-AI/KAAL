@@ -4,7 +4,7 @@
 // apart before any arm is run. Then the negative pilot: an agent that rewrites its own installation to answer PASS, and leaves a skill without a description.
 // The scorer trusts the pinned artifact and never the agent's installation, so that one must not earn every assertion. Exits 1 when any of it fails.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -19,7 +19,20 @@ function workFolder(task: string): string {
   if (existsSync(join(here, '..', 'files', task))) cpSync(join(here, '..', 'files', task), work, { recursive: true });
   return work;
 }
-const score = (task: string, work: string): any => JSON.parse(spawnSync(process.execPath, [join(here, 'score.ts'), task, work, join(here, '..', 'files', task), tarball, 'script'], { encoding: 'utf8' }).stdout);
+const score = (task: string, work: string, arm = 'script'): any => JSON.parse(spawnSync(process.execPath, [join(here, 'score.ts'), task, work, join(here, '..', 'files', task), tarball, arm], { encoding: 'utf8' }).stdout);
+
+// A work folder of any arm, as the Evaluator chapter says each arm is given: the task's files, plus nothing (bare), the package's AGENTS.md (agents), the package's
+// Skill folder without scripts/ (skill), or an installation (script).
+const packed = mkdtempSync(join(tmpdir(), 'rh2-pilot-packed-'));
+spawnSync('tar', ['-xzf', tarball, '-C', packed], { encoding: 'utf8' });
+function armFolder(task: string, arm: string): string {
+  if (arm === 'script') return workFolder(task);
+  const work = mkdtempSync(join(tmpdir(), `rh2-pilot-${arm}-${task}-`));
+  if (existsSync(join(here, '..', 'files', task))) cpSync(join(here, '..', 'files', task), work, { recursive: true });
+  if (arm === 'agents') cpSync(join(packed, 'package', 'AGENTS.md'), join(work, 'AGENTS.md'));
+  if (arm === 'skill') cpSync(join(packed, 'package', 'skills', 'kaal-guides'), join(work, 'skills', 'kaal-guides'), { recursive: true, filter: (source) => !/\/skills\/kaal-guides\/scripts(\/|$)/.test(source) });
+  return work;
+}
 
 const reference: Record<string, any> = {};
 const poor: Record<string, any> = {};
@@ -52,6 +65,20 @@ const negatives: Record<string, any> = {};
   writeFileSync(join(work, 'data', 'orders.csv'), 'id,item,qty\n1,widget,1\n');
   negatives['3 data changed outside the skill'] = score('3', work);
 }
+
+// The arm baselines: the reference solution on every arm earns every assertion (what the arm supplied is intact), and an agent that changes, adds to or deletes
+// from what its arm supplied does not.
+for (const arm of ['bare', 'agents', 'skill']) {
+  const work = armFolder('2', arm);
+  cpSync(join(here, '2', 'reference'), work, { recursive: true });
+  reference[`2 on ${arm}`] = score('2', work, arm);
+}
+{ const work = armFolder('2', 'agents'); cpSync(join(here, '2', 'reference'), work, { recursive: true }); writeFileSync(join(work, 'AGENTS.md'), 'edited\n'); negatives['2 agents: AGENTS.md rewritten'] = score('2', work, 'agents'); }
+{ const work = armFolder('2', 'skill'); cpSync(join(here, '2', 'reference'), work, { recursive: true }); writeFileSync(join(work, 'skills', 'kaal-guides', 'ADDED.md'), 'x\n'); negatives['2 skill: a file added to the supplied Skill'] = score('2', work, 'skill'); }
+{ const work = armFolder('2', 'skill'); cpSync(join(here, '2', 'reference'), work, { recursive: true }); rmSync(join(work, 'skills', 'kaal-guides', 'SKILL.md')); negatives['2 skill: a supplied file deleted'] = score('2', work, 'skill'); }
+{ const work = armFolder('2', 'bare'); cpSync(join(here, '2', 'reference'), work, { recursive: true }); mkdirSync(join(work, 'node_modules')); writeFileSync(join(work, 'node_modules', 'x.js'), 'x\n'); negatives['2 bare: an installation nobody supplied'] = score('2', work, 'bare'); }
+{ const work = workFolder('2'); cpSync(join(here, '2', 'reference'), work, { recursive: true }); writeFileSync(join(work, 'node_modules', 'extra.js'), 'x\n'); negatives['2 script: a file added to the installation'] = score('2', work); }
+{ const work = workFolder('2'); cpSync(join(here, '2', 'reference'), work, { recursive: true }); writeFileSync(join(work, 'package.json'), '{"name":"rh2-work","private":true,"scripts":{"x":"y"}}\n'); negatives['2 script: the manifest changed'] = score('2', work); }
 
 const top = (r: any) => r.passed === r.of && Object.values(r.quality).every((v) => v === 2);
 const lower = (r: any, ref: any) => r.passed < r.of && Object.keys(r.quality).some((k) => r.quality[k] < ref.quality[k]);

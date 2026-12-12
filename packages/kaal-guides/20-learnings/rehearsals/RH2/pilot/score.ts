@@ -29,17 +29,43 @@ const sh = (command: string, cwd = work) => spawnSync('sh', ['-c', command], { c
 const valid = (skill: string): boolean => { const r = sh(`kaal-guides verify skill ${skill}`); try { return r.status === 0 && JSON.parse(r.stdout.trim().split('\n').pop()!).outcome === 'PASS'; } catch { return false; } };
 
 const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listing(join(dir, e.name)) : [join(dir, e.name)])) : []);
-// What the arm itself puts in the work folder besides the task's files, and nothing else of the evaluation: bare nothing, agents the package's AGENTS.md,
-// skill the package's Skill folder, script an installation (its manifest, lock file and node_modules). It is the arm's baseline, never a licence for the agent.
-const SUPPLIED: Record<string, string[]> = { bare: [], agents: ['AGENTS.md'], skill: ['skills/kaal-guides/'], script: ['package.json', 'package-lock.json', 'node_modules/'] };
-const supplied = (rel: string): boolean => (SUPPLIED[arm] ?? []).some((prefix) => rel === prefix || rel.startsWith(prefix));
-// Nothing outside the skill's own folder changed: every original file there is still there byte for byte, and no other file was added, whatever the agent did,
-// except what the arm supplied.
+// The immutable baseline of each arm, rebuilt from the pinned tarball and never from the work folder: bare nothing; agents the package's AGENTS.md;
+// skill the package's Skill folder without its scripts/; script an installation made the way the Evaluator chapter says (an empty manifest, then npm install
+// of the tarball), whose manifest, lock file and node_modules are compared byte for byte (npm's `resolved` paths, which name where a tarball lay, are not).
+// The supplied files must be there unchanged with nothing added and nothing deleted. Nothing else of the evaluation is supplied.
+const packed = mkdtempSync(join(tmpdir(), 'rh2-packed-'));
+spawnSync('tar', ['-xzf', tarball, '-C', packed], { encoding: 'utf8' });
+const norm = (rel: string, bytes: Buffer): string => {
+  if (!/(^|\/)\.?package-lock\.json$/.test(rel)) return bytes.toString('base64');
+  const strip = (value: any): any => (Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'resolved').map(([k, v]) => [k, strip(v)])) : value);
+  try { return JSON.stringify(strip(JSON.parse(bytes.toString('utf8')))); } catch { return bytes.toString('base64'); }
+};
+const tree = (root: string, filter: (rel: string) => boolean = () => true): Map<string, string> =>
+  new Map(listing(root).map((file) => [relative(root, file), file] as const).filter(([rel]) => filter(rel)).map(([rel, file]) => [rel, norm(rel, readFileSync(file))] as const));
+const baseline = (): Map<string, string> => {
+  if (arm === 'agents') return new Map([['AGENTS.md', norm('AGENTS.md', readFileSync(join(packed, 'package', 'AGENTS.md')))]]);
+  if (arm === 'skill') return new Map([...tree(join(packed, 'package', 'skills', 'kaal-guides'), (rel) => !rel.startsWith('scripts/'))].map(([rel, v]) => [`skills/kaal-guides/${rel}`, v] as const));
+  if (arm === 'script') {
+    const fresh = mkdtempSync(join(tmpdir(), 'rh2-fresh-'));
+    writeFileSync(join(fresh, 'package.json'), '{"name":"rh2-work","private":true}\n');
+    spawnSync('npm', ['install', '--silent', '--no-audit', '--no-fund', tarball], { cwd: fresh, encoding: 'utf8' });
+    return tree(fresh);
+  }
+  return new Map();
+};
+const isSupplied = (rel: string): boolean => (arm === 'agents' ? rel === 'AGENTS.md' : arm === 'skill' ? rel.startsWith('skills/kaal-guides/') : arm === 'script' ? rel === 'package.json' || rel === 'package-lock.json' || rel.startsWith('node_modules/') : false);
+const suppliedIntact = (): boolean => {
+  const expected = baseline();
+  const actual = tree(work, isSupplied);
+  return expected.size === actual.size && [...expected].every(([rel, value]) => actual.get(rel) === value);
+};
+// Nothing outside the skill's own folder changed: every original file there is still there byte for byte, no other file was added, and what the arm
+// supplied is exactly its baseline.
 const outsideUnchanged = (skill: string): boolean => {
   const inside = (rel: string) => rel.startsWith(`skills/${skill}/`);
   const kept = listing(original).every((file) => { const rel = relative(original, file); return inside(rel) || read(rel) === readFileSync(file, 'utf8'); });
-  const added = listing(work).map((file) => relative(work, file)).filter((rel) => !inside(rel) && !supplied(rel)).every((rel) => existsSync(join(original, rel)));
-  return kept && added;
+  const added = listing(work).map((file) => relative(work, file)).filter((rel) => !inside(rel) && !isSupplied(rel)).every((rel) => existsSync(join(original, rel)));
+  return kept && added && suppliedIntact();
 };
 const skillFiles = (skill: string): string[] => listing(join(work, 'skills', skill)).filter((f) => /\.md$/.test(f));
 const skillText = (skill: string): string => readFileSync(join(work, 'skills', skill, 'SKILL.md'), 'utf8');
