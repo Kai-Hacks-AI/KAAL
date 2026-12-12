@@ -12,11 +12,37 @@ set -u
 # One value for both readers (CHG26 items 6 and 7): the line goes to the job summary, the same verdict goes to the job output `result` as JSON.
 emit() { # <outcome> <line> <reason> <paths> <governed> <failed-json>
   local result
-  result=$(jq -nc --arg outcome "$1" --arg reason "$3" --argjson paths "${4:-0}" --argjson governed "${5:-0}" --argjson failed "${6:-[]}" --arg head "${GITHUB_SHA_HEAD:-${GITHUB_SHA:-}}" \
-    '{row: "route", outcome: $outcome, reason: $reason, counts: {paths: $paths, governed: $governed}, failed: $failed, os: "Linux", artifact: $head}')
+  result=$(jq -nc --arg outcome "$1" --arg reason "$3" --argjson paths "${4:-0}" --argjson governed "${5:-0}" --argjson failed "${6:-[]}" --argjson routes "${route_groups:-[]}" --argjson ungov "${ungov_n:-0}" --arg head "${GITHUB_SHA_HEAD:-${GITHUB_SHA:-}}" \
+    '{row: "route", outcome: $outcome, reason: $reason, counts: {paths: $paths, governed: $governed}, failed: $failed, routes: $routes, ungoverned: $ungov, os: "Linux", artifact: $head}')
   echo "$2"
   [ -z "${GITHUB_OUTPUT:-}" ] || echo "result=$result" >> "$GITHUB_OUTPUT"
-  [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "### $2" >> "$GITHUB_STEP_SUMMARY"
+  [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo "### $2"; [ -z "${summary_md:-}" ] || printf '\n%s\n' "$summary_md"; } >> "$GITHUB_STEP_SUMMARY"
+}
+# explain <result-json> (CHG55): states the routes, the split and where to start governing. It explains and never decides: the verdict and the exit stay the package's.
+explain() {
+  local out="$1" route n steps folder k nr
+  printf '%s' "$out" | jq -r '(.detail.paths // [])[] | "\(.path) | \(if .config == null then "ungoverned" else (.route | map(join(" -> ")) | join(" | ")) end) | \(.verdict)"' >&2 2>/dev/null
+  route_groups=$(printf '%s' "$out" | jq -c '[(.detail.paths // [])[] | select(.config != null)] | group_by(.route | tojson) | map({route: (.[0].route | map(join(" -> ")) | join(" | ")), steps: ([.[0].route[] | .[1:-1][]] | unique), paths: length})')
+  ungov_n=$(printf '%s' "$out" | jq '[(.detail.paths // [])[] | select(.config == null)] | length')
+  summary_md="| route | paths |"$'\n'"|---|---|"
+  while IFS=$'\t' read -r route n; do summary_md+=$'\n'"| $route | $n |"; done < <(printf '%s' "$route_groups" | jq -r '.[] | [.route, .paths] | @tsv')
+  [ "$ungov_n" = 0 ] || summary_md+=$'\n'"| ungoverned | $ungov_n |"
+  if [ "$(printf '%s' "$out" | jq -r '.outcome')" = FAIL ]; then
+    nr=$(printf '%s' "$route_groups" | jq 'length')
+    if [ "$nr" -ge 2 ]; then
+      summary_md+=$'\n\n'"Split this delivery: one pull request per route."
+      while IFS=$'\t' read -r route n steps; do summary_md+=$'\n'"- $route: $n path$([ "$n" = 1 ] || echo s), branch \`$steps\`"; done < <(printf '%s' "$route_groups" | jq -r '.[] | [.route, .paths, (.steps | join(", "))] | @tsv')
+    elif [ "$nr" = 1 ]; then
+      steps=$(printf '%s' "$route_groups" | jq -r '.[0].steps | join(", ")')
+      [ -z "$steps" ] || summary_md+=$'\n\n'"This delivery belongs on a branch matching \`$steps\`."
+    fi
+  fi
+  if [ "$ungov_n" != 0 ]; then
+    summary_md+=$'\n'
+    while IFS=$'\t' read -r folder k; do
+      summary_md+=$'\n'"start governing: add $([ "$folder" = . ] || echo "$folder/").kaal/config/release.conf ($k path$([ "$k" = 1 ] || echo s))"
+    done < <(printf '%s' "$out" | jq -r '[(.detail.paths // [])[] | select(.config == null) | .path | (if contains("/") then split("/")[0] else "." end)] | group_by(.) | .[] | [.[0], length] | @tsv')
+  fi
 }
 # say <line> <exit> [outcome] [reason] [paths] [governed] [failed-json]
 say() {
@@ -40,9 +66,11 @@ why=$(printf '%s' "$out" | jq -r '[(.diagnostics // [])[] | .message] | join("; 
 case "$outcome" in
   PASS)
     [ "$code" = 0 ] || say "route: UNKNOWN (the command exited $code on a PASS)" 1
+    explain "$out"
     n=$(printf '%s' "$out" | jq '(.detail.paths // []) | length'); m=$(printf '%s' "$out" | jq '[(.detail.paths // [])[] | select(.verdict == "fits")] | length')
     say "route: PASS ($n path$([ "$n" = 1 ] || echo s), $m governed)" 0 PASS "" "$n" "$m" ;;
   FAIL)
+    explain "$out"
     bad=$(printf '%s' "$out" | jq -c '[(.detail.paths // [])[] | select(.verdict == "refused") | .path] | map(select(type == "string"))' 2>/dev/null) || bad="[]"
     say "route: FAIL (${why:-no reason given}) → skill kaal-releases" 1 FAIL "${why:-no reason given}" 0 0 "$bad" ;;
   UNKNOWN) say "route: UNKNOWN (${why:-no reason given})" 1 ;;
