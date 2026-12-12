@@ -11,8 +11,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
-const script = new URL('pick-line.sh', dir).pathname;
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
+const script = new URL('../scripts/pick-line.sh', dir).pathname;
 const run = (content: string | null) => {
   const f = join(mkdtempSync(join(tmpdir(), 'chg34-')), 'pick.json');
   if (content !== null) writeFileSync(f, content);

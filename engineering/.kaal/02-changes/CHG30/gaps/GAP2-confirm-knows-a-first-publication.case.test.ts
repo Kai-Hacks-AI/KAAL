@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
 const cut = (begin: string, end: string) => {
   const a = y.indexOf(begin), b = y.indexOf(end);
   assert.ok(a >= 0 && b > a, `${begin} block is found`);
@@ -48,7 +48,7 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   const pk = opts.packages ?? { outcome: 'PASS', exit: 0 };
   writeFileSync(join(dir, 'pk-envelope.json'), pk.envelope ?? JSON.stringify({ tool: 'kaal-packages', execution: 'COMPLETED', outcome: pk.outcome, detail: { report: `${pk.outcome} from PACKAGES`, trace: { receiptDigest: 'sha512-R' } } }));
   const script = cut('# registry-judge-begin', '# registry-judge-end');
-  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next', PLACEHOLDER_VERSION: '0.0.0-stage', PACKAGES_TOOL_SH: new URL('../../../wiring/workflows/packages-tool.sh', import.meta.url).pathname, KAAL_REPO_ROOT: root, PK_LOG: join(dir, 'pk.log'), PK_ENVELOPE: join(dir, 'pk-envelope.json'), PK_EXIT: String(pk.exit) } });
+  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next', PLACEHOLDER_VERSION: '0.0.0-stage', PACKAGES_TOOL_SH: new URL('../../../../13-source/github/scripts/packages-tool.sh', import.meta.url).pathname, KAAL_REPO_ROOT: root, PK_LOG: join(dir, 'pk.log'), PK_ENVELOPE: join(dir, 'pk-envelope.json'), PK_EXIT: String(pk.exit) } });
   let confirm: any; try { confirm = JSON.parse(readFileSync(join(dir, 'confirm.json'), 'utf8')); } catch { /* not written */ }
   const receiptAfter = readFileSync(join(dir, 'staged/receipt.json'), 'utf8');
   let pkCalls: any[] = []; try { pkCalls = readFileSync(join(dir, 'pk.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { /* PACKAGES was not called */ }
