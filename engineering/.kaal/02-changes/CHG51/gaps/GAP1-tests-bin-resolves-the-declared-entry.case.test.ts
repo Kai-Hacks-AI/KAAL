@@ -49,7 +49,7 @@ const built = (pickExit: number) => {
   const t = join(d, 'packages/kaal-packages/skills/kaal-packages/scripts'); mkdirSync(t, { recursive: true });
   const dist = join(d, 'picked/dist');
   writeFileSync(join(t, 'kaal-packages.mjs'), `import fs from 'node:fs';
-fs.appendFileSync(${JSON.stringify(join(d, 'calls.log'))}, process.argv.slice(2).join(' ') + '\n');
+fs.appendFileSync(${JSON.stringify(join(d, 'calls.log'))}, process.argv.slice(2).join(' ') + '\\n');
 if (process.argv[2] === 'pick' && ${pickExit} === 0) { fs.mkdirSync(${JSON.stringify(join(dist, 'skills/kaal-tests/scripts'))}, { recursive: true }); fs.writeFileSync(${JSON.stringify(join(dist, 'skills/kaal-tests/scripts/kaal-tests.js'))}, '//'); console.log(JSON.stringify({ dist: ${JSON.stringify(dist)} })); }
 process.exit(${pickExit});`);
   return { d, dist };
