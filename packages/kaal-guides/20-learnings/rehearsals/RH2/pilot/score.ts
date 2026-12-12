@@ -36,8 +36,12 @@ const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, {
 const packed = mkdtempSync(join(tmpdir(), 'rh2-packed-'));
 spawnSync('tar', ['-xzf', tarball, '-C', packed], { encoding: 'utf8' });
 const norm = (rel: string, bytes: Buffer): string => {
-  if (!/(^|\/)\.?package-lock\.json$/.test(rel)) return bytes.toString('base64');
-  const strip = (value: any): any => (Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'resolved').map(([k, v]) => [k, strip(v)])) : value);
+  if (!/(^|\/)(\.?package-lock|package)\.json$/.test(rel) || /^node_modules\/.+\/package\.json$/.test(rel) && !/^node_modules\/\.package-lock\.json$/.test(rel)) return bytes.toString('base64');
+  // Only the one thing that cannot agree between two folders is not compared: the local path of the tarball that was installed, which npm records as a
+  // `file:` specifier ending in `.tgz` (in a dependency, and in the `resolved` of that one entry). Every other value is compared as it is, a `resolved` that
+  // names a registry included, so an unrelated modification is still seen.
+  const tarballPath = (value: unknown): boolean => typeof value === 'string' && /^file:.+\.tgz$/.test(value);
+  const strip = (value: any): any => (tarballPath(value) ? 'file:<tarball>' : Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, strip(v)])) : value);
   try { return JSON.stringify(strip(JSON.parse(bytes.toString('utf8')))); } catch { return bytes.toString('base64'); }
 };
 const tree = (root: string, filter: (rel: string) => boolean = () => true): Map<string, string> =>
