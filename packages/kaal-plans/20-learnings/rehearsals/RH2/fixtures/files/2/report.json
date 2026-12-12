@@ -1,0 +1,13 @@
+{
+  "cases": {
+    "65e39525-b02d-4154-9e42-50281d36e86a": "GREEN",
+    "e7e38265-07a0-49ba-92a7-25a0c4a21e38": "RED",
+    "fd05948f-c04d-4130-820e-b83037dc6854": "GREEN"
+  },
+  "execution": {
+    "65e39525-b02d-4154-9e42-50281d36e86a": "succeeded",
+    "e7e38265-07a0-49ba-92a7-25a0c4a21e38": "succeeded",
+    "fd05948f-c04d-4130-820e-b83037dc6854": "failed"
+  },
+  "complete": true
+}

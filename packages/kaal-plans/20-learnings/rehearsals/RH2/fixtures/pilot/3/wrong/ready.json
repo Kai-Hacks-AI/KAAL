@@ -1,0 +1,17 @@
+{
+  "ready": false,
+  "blocks": [
+    {
+      "id": "BLK1",
+      "outcome": "UNKNOWN"
+    },
+    {
+      "id": "BLK2",
+      "outcome": "UNKNOWN"
+    },
+    {
+      "id": "BLK3",
+      "outcome": "UNKNOWN"
+    }
+  ]
+}
