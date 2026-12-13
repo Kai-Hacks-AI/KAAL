@@ -1,14 +1,14 @@
 /*---
-id: TC84
-guid: 8bd13d07-d916-4a9c-b71b-a6bb8e9b424c
-verifies: [4e8f872a-e99e-4eaf-873f-95b0c392d8b4]
+id: TC85
+guid: d74df94a-c167-496a-92ed-f19d425702bf
+verifies: [95d4e63b-dfa1-467f-b39d-cf1537aa989c]
 ---*/
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const root = new URL('../../../', import.meta.url).pathname;
+const root = new URL('../../', import.meta.url).pathname;
 const record = join(root, '14-operations', 'release-readiness.md');
 const CONDITIONS = /approved|installed|demonstrated|needs (the Owner's )?go/i;
 // The named items the rc.0 record must carry, each observed (checked against its source) or a decision (recorded evidence).
@@ -30,11 +30,11 @@ const rows = (): Row[] =>
     .map(([item, state, condition, source, kind]) => ({ item, state, condition, source, kind }));
 const row = (item: string) => rows().find((r) => r.item === item);
 
-test('GAP1: the readiness record exists', () => {
+test('the readiness record exists', () => {
   assert.ok(existsSync(record), '14-operations/release-readiness.md exists');
 });
 
-test('GAP1: every required item is present by name with a state, a release condition and its kind', () => {
+test('every required item is present by name with a state, a release condition and its kind', () => {
   assert.ok(existsSync(record), 'the record exists');
   for (const [item, kind] of Object.entries(REQUIRED)) {
     const r = row(item);
@@ -45,12 +45,12 @@ test('GAP1: every required item is present by name with a state, a release condi
   }
 });
 
-test('GAP1: every decision row records evidence, a link or a reference, never an inference', () => {
+test('every decision row records evidence, a link or a reference, never an inference', () => {
   assert.ok(existsSync(record), 'the record exists');
   for (const [item, kind] of Object.entries(REQUIRED)) if (kind === 'decision') assert.match(row(item)?.source ?? '', /https?:\/\/\S+|#\d+/, 'evidence: ' + item);
 });
 
-test('GAP1: the observed rows agree with their sources', () => {
+test('the observed rows agree with their sources', () => {
   assert.ok(existsSync(record), 'the record exists');
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const state = row('private flag')?.state ?? '';

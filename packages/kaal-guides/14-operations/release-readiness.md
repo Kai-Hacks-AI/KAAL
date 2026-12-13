@@ -1,6 +1,6 @@
 # Release readiness: @kaihacksai/kaal-guides 0.0.1-rc.0
 
-Living record. Release readiness is not capability completeness, and this record authorizes nothing: publication is the Owner's decision alone ([REQ17](../11-requirements/req17.md)). The record is verified by TC84 while CHG23 is open. An **observed** row is checked against its source; a **decision** row is a human decision recorded as evidence. A decision's source shows that the decision is recorded, never that it is valid.
+Living record. Release readiness is not capability completeness, and this record authorizes nothing: publication is the Owner's decision alone ([REQ17](../11-requirements/req17.md)). The record is verified by TC85 (by TC84 while CHG23 was open). An **observed** row is checked against its source; a **decision** row is a human decision recorded as evidence. A decision's source shows that the decision is recorded, never that it is valid.
 
 | item | state | release condition | source | kind |
 | --- | --- | --- | --- | --- |
@@ -16,4 +16,4 @@ Living record. Release readiness is not capability completeness, and this record
 
 ## Not in this record
 
-The Release object (`kind: release`) is a separate roadmap step and is excluded from CHG23. The rc.1 evaluation standard is a backlog item ([#5053](https://github.com/Kai-Hacks-AI/KAAL/pull/5053)).
+The Release object (`kind: release`) is a separate roadmap step and is excluded from CHG23 and stays a roadmap step. The rc.1 evaluation standard is a backlog item ([#5053](https://github.com/Kai-Hacks-AI/KAAL/pull/5053)).
