@@ -40,3 +40,16 @@ None. RH2 acceptance is recorded on #5027 and the evidence is on its branch.
 ## Scope
 
 GUIDES only. REQ17 is new.
+
+## Amendment 1: TC84 compares the recorded states with their sources (CPO review of the DO #5067)
+
+The CPO read the DO and found that TC84 as planned checks the underlying evidence (the lock file, `package.json`, the retired CHG22, TC83) but not the **recorded state text** of the observed rows against it. A record could keep a stale state while the sources move, and the permanent Case that replaces TC84 at ACT would inherit that weakness. The PLAN said the observed rows "agree with their sources"; this amendment makes the Case say it.
+
+TC84's observed-row test is extended by the DO, and the permanent Case inherits the same assertions:
+
+- **SHARES from npmjs**: the recorded state names the exact version that `package-lock.json` resolves for `@kaihacksai/kaal-shares` and says it comes from the registry; a version in the record that differs from the lock fails.
+- **content on main**: the recorded state names CHG19 and CHG22, and every Change it names is observed on main: CHG22's `retired.md` lists its Cases, TC83 exists as a permanent Case, and CHG19's RH2 definition (`20-learnings/rehearsals/RH2/evals.json`) exists.
+- **private flag**: unchanged (the recorded "set" or "not set" is compared with `package.json`).
+- **Decision rows**: unchanged; a reference shows the decision is recorded, not that it is valid.
+
+The Case change goes first in this amendment, then in the DO: the DO makes TC84's added assertions pass by correcting the record where it disagrees.
