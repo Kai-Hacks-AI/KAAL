@@ -54,3 +54,20 @@ Found at the start of the DO, before any change: Engineering's workflows `kaal-t
 - [BLK2](blocks/BLK2-engineering-runs-the-packaged-tests.md): Engineering's rows run the built script that TESTS's `bin` declares. Block Case TC708 follows the BLK1 pattern (TC78 evidence binding) and is UNKNOWN until Engineering names the Case that verifies the need.
 - **No temporary forwarder** at the old source path (Owner, 12-12). The flat `skills/` folder is gone in the DO, as GAP1 states.
 - Engineering's work, and the WIRE of its workflows (which needs Kai's separate go), are its own. The DO starts when TC705 and TC708 are both GREEN.
+
+## Amendment 3 (BLK2 supplier named)
+
+Engineering's CHG51 WIREs are on main (#5023 `tests-bin.sh`, #5036 `kaal-guides.yml`, main `c5c0e1a`). The Case that verifies BLK2's need is Engineering TC645 (`ba092da4-e0e4-4dc6-b8fb-309d9de03c65`, CHG51 GAP3: no installed workflow reaches into a package source path, and the entry resolved for the current TESTS runs). TC708 now names it as its supplier. Nothing else changes: the pattern is TC705's (PACKAGES TC78 evidence binding), and it does not wait for CHG13.
+
+Demonstrated with `KAAL_OBSERVER_REPORT` from `kaal-tests verify <TC645 guid> engineering/.kaal` (complete, GREEN, succeeded) and `KAAL_OBSERVED_COMMIT` at main `c5c0e1a`:
+
+| Scenario | Evidence | TC708 |
+| --- | --- | --- |
+| GREEN | complete report, TC645 GREEN, GUID present at the bound commit, commit on main | pass |
+| RED | the same report with TC645 RED | fail |
+| RED | the same report bound to `origin/main~20` (`7d48e32`), which predates CHG51 and does not hold TC645 | fail |
+| UNKNOWN | no report supplied | todo |
+| UNKNOWN | report not bound to a commit | todo |
+| UNKNOWN | report with `complete: false` | todo |
+
+With TC705 and TC708 both GREEN, the DO may start once this amendment is approved.
