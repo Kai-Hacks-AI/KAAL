@@ -42,3 +42,10 @@ None. CHG24 is on main; the pin at `M` is made by the DO's follow-up after the D
 ## Scope
 
 GUIDES only. REQ10 is amended by the DO to state `kaal.targeted`.
+
+## Amendment 1: two fixture and wording corrections found by running the DO's rule against the Cases
+
+The DO started and the gate rule, written to the PLAN, disagreed with two details of the Cases. Neither changes a requirement; both are the Cases' own.
+
+- **TC88**: the marker standard (REQ10) admits one chapter, `Evaluator`, so a `## Qualification` chapter would be FAIL `MARKER_SHAPE`. The qualification rule is stated inside the Evaluator chapter, as RH2's rules are; the Case reads it there.
+- **TC89**: the earlier evaluation the declaration names must pass the full gate, so the fixture builds it as a conforming rehearsal (the same fixture as any eval folder, copied beside the targeted one) instead of two bare files.
