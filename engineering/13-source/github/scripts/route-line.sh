@@ -22,10 +22,10 @@ emit() { # <outcome> <line> <reason> <paths> <governed> <failed-json>
 explain() {
   local out="$1" route n steps folder k nr
   printf '%s' "$out" | jq -r '(.detail.paths // [])[] | "\(.path) | \(if .config == null then "ungoverned" else (.route | map(join(" -> ")) | join(" | ")) end) | \(.verdict)"' >&2 2>/dev/null
-  route_groups=$(printf '%s' "$out" | jq -c '[(.detail.paths // [])[] | select(.config != null)] | group_by(.route | tojson) | map({route: (.[0].route | map(join(" -> ")) | join(" | ")), steps: ([.[0].route[] | .[1:-1][]] | unique), paths: length})')
+  route_groups=$(printf '%s' "$out" | jq -c '(.detail.routes // []) as $stated | [(.detail.paths // [])[] | select(.config != null)] | map(. + {key: (.route | map(join(" -> ")) | unique)}) | group_by(.key) | map({route: ((.[0].key | join(" | ")) as $own | ([$stated[] | select((split(" | ") | unique) == ($own | split(" | ") | unique))] | first) // $own), steps: ([.[0].route[] | .[1:-1][]] | unique), paths: length})')
   ungov_n=$(printf '%s' "$out" | jq '[(.detail.paths // [])[] | select(.config == null)] | length')
   summary_md="| route | paths |"$'\n'"|---|---|"
-  while IFS=$'\t' read -r route n; do summary_md+=$'\n'"| $route | $n |"; done < <(printf '%s' "$route_groups" | jq -r '.[] | [.route, .paths] | @tsv')
+  while IFS=$'\t' read -r route n; do summary_md+=$'\n'"| ${route//|/\\|} | $n |"; done < <(printf '%s' "$route_groups" | jq -r '.[] | [.route, .paths] | @tsv')
   [ "$ungov_n" = 0 ] || summary_md+=$'\n'"| ungoverned | $ungov_n |"
   if [ "$(printf '%s' "$out" | jq -r '.outcome')" = FAIL ]; then
     nr=$(printf '%s' "$route_groups" | jq 'length')
