@@ -20,6 +20,7 @@ const root = () => {
   mkdirSync(join(r, 'x/.kaal/config'), { recursive: true });
   writeFileSync(join(r, 'x/.kaal/config/release.conf'), 'any -> kaal/** -> main\nany -> wire/* -> main\nany -> eval/* -> main\nmain -> kaal/**\n');
   writeFileSync(join(r, 'paths.txt'), 'x/1.md\n');
+  mkdirSync(join(r, '.github/.kaal/config'), { recursive: true }); writeFileSync(join(r, '.github/.kaal/config/collector-names.conf'), 'collector-names = exact\n'); // CHG60: the rule is off unless this file says exact
   return r;
 };
 const ask = (from: string, into: string, sync = false) => {

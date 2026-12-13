@@ -17,6 +17,7 @@ const script = existsSync(home) ? home : join(repo, 'engineering/.kaal/wiring/wo
 const ask = (args: string[], paths: string) => {
   const r = mkdtempSync(join(tmpdir(), 'chg56c-'));
   mkdirSync(join(r, 'packages'), { recursive: true }); symlinkSync(join(repo, 'packages/kaal-releases'), join(r, 'packages/kaal-releases'));
+  mkdirSync(join(r, '.github/.kaal/config'), { recursive: true }); writeFileSync(join(r, '.github/.kaal/config/collector-names.conf'), 'collector-names = exact\n'); // CHG60: the rule is off unless this file says exact
   writeFileSync(join(r, 'paths.txt'), paths); const output = join(r, 'output.txt'); writeFileSync(output, '');
   const s = spawnSync('bash', [script, ...args.slice(0, args.indexOf('R')), r, ...args.slice(args.indexOf('R') + 1), join(r, 'paths.txt')], { encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: output, PATH: `${dirname(process.execPath)}:${process.env.PATH}` } });
   return { code: s.status, out: s.stdout };
