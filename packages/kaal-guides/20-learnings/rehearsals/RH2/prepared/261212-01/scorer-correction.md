@@ -14,7 +14,7 @@ The pilot passes (`ok: true`; references, poor solutions and negatives as before
 
 ## What the evaluator is asked to do (nothing is rerun)
 
-1. Replay the pilot independently with the corrected scorer on its own runtime and record the result in `run.json` `prechecks`.
+1. Replay the pilot independently with the corrected scorer on its own runtime and record the result in the round's `provenance.json` (see below), never in the original `run.json`.
 2. If it passes, rescore **all 36 cells** from their retained `work/` with the corrected scorer, the same way for every arm (not Task 3 only), without running any agent again.
 3. Keep every original file under `runs/261212-01/` byte for byte, `run.json` included.
 4. Report both sets of scores. The run stays provisional until the CPO has reviewed them.
