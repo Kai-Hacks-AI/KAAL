@@ -16,5 +16,22 @@ The pilot passes (`ok: true`; references, poor solutions and negatives as before
 
 1. Replay the pilot independently with the corrected scorer on its own runtime and record the result in `run.json` `prechecks`.
 2. If it passes, rescore **all 36 cells** from their retained `work/` with the corrected scorer, the same way for every arm (not Task 3 only), without running any agent again.
-3. Keep every original `grading.json` byte for byte. Write the rescored results beside them (for example `grading.rescored.json`) and record the provenance in `run.json`: the corrected scorer's commit, the runtime, the date, the reason, and that the original grades were preserved.
+3. Keep every original file under `runs/261212-01/` byte for byte, `run.json` included.
 4. Report both sets of scores. The run stays provisional until the CPO has reviewed them.
+
+## Where the corrected grades are stored
+
+Not under `runs/`. The run validator reads every `*.json` in a run folder outside `work/` and fails any that is not named `run.json`, `benchmark.json`, `grading.json`, `timing.json` or `evals.json` (`RUN_FILE_NAME`); I checked it on this branch: a `grading.rescored.json` inside a cell makes `verify eval RH2` FAIL `RUN_FILE_NAME`, while the same grading under a sibling folder keeps it PASS, as does `--definition`. A second `grading.json` per cell cannot sit beside the first, and a second run folder would be a run that did not happen.
+
+So the corrected grades live beside the run, never in it:
+
+```
+20-learnings/rehearsals/RH2/rescoring/261212-01/
+  r1/                      the first correction (Node 24 reporter)
+    provenance.json
+    <arm>/<task>/<k>/grading.json     one per cell, the same shape as the original
+    summary.json                      the per-arm totals, original beside corrected
+  r2/                      the second correction (by eye), made with the scorer of both corrections
+```
+
+`provenance.json` records, for the round: the corrected scorer's commit (the PR head), the runtime and versions, the date, the reason, the reference to `scorer-correction.md` or `scorer-correction-2.md`, the digests it ran under (unchanged), and that the original grades under `runs/261212-01/` were preserved byte for byte. The originals, `run.json` and `benchmark.json` are never edited, so their `prechecks.pilot_ok: false` stands as recorded; the provenance explains it. `rescoring/` is outside `runs/`, so `verify eval RH2` and `--definition` read it as nothing.
