@@ -31,3 +31,13 @@ export const run = (r: string, from: string, paths: string[], into = 'main') => 
   const out = readFileSync(output, 'utf8').split('\n').find(l => l.startsWith('result='));
   return { code: s.status, stdout: s.stdout, stderr: s.stderr, summary: readFileSync(summary, 'utf8'), result: out ? JSON.parse(out.slice(7)) : null };
 };
+
+// Folders p, q (the same routes written in another order, q with a repeated line) and r (another route); `s` is the branch they share.
+export const rootSets = () => {
+  const r = mkdtempSync(join(tmpdir(), 'chg55-'));
+  mkdirSync(join(r, 'packages'), { recursive: true });
+  symlinkSync(join(repo, 'packages/kaal-releases'), join(r, 'packages/kaal-releases'));
+  const confs: Record<string, string> = { p: 'any -> kaal/s/* -> main\nmain -> kaal/**\n', q: 'main -> kaal/**\nany -> kaal/s/* -> main\nany -> kaal/s/* -> main\n', r: 'any -> kaal/r/* -> main\n' };
+  for (const [f, c] of Object.entries(confs)) { mkdirSync(join(r, f, '.kaal/config'), { recursive: true }); writeFileSync(join(r, f, '.kaal/config/release.conf'), c); }
+  return r;
+};
