@@ -53,3 +53,7 @@ A release's state is derived, never declared, from the observed results of the C
 ## Check one Release Case
 
 `kaal-releases check tag --root <package> --release <guid> --tags <file>` (tag list `{ complete, tags: [{ name, commit, onMain, releases: [{ guid, version }] }] }`: the tag must be on main and its commit must hold this Release object with this guid and version), `kaal-releases check referenced --root <package> --release <guid>` (a Change with frontmatter `kind: change` and `release: <guid>`), `kaal-releases check outstanding --root <package> --release <guid> --report <file>` (every referencing Change has verifying Cases that succeeded). PASS for GREEN, FAIL for RED, UNKNOWN for missing evidence; files only.
+
+## Where a config may sit
+
+A config is `<folder>/.kaal/config/release.conf`, also for a folder below a `.kaal` folder (for example `.kaal/changes/<capability>/` for the retrospective files of a capability); real directories are walked, a symlinked folder is never followed. An explicit `--sync` is judged against SYNC routes only and is not subject to the reserved steps of shipping routes (its target collector is not refused for the paths main brings); an empty path list is still UNKNOWN.

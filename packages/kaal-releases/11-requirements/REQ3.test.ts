@@ -135,3 +135,29 @@ test('TC7: an explicit SYNC is judged against SYNC routes only, and a nested con
   const nested = main({ [conf]: 'any -> wire/* -> main\n', '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\nany -> main\n' });
   assertOutcome(route(nested, 'wire/x', 'main', governed), 'UNKNOWN', 2);
 });
+
+// ---- discovery below a .kaal folder, and an explicit SYNC into a collector (CHG11) ----
+const syncRoute = (root: string, into: string, paths: string[]) => {
+  const r = spawnSync('node', [cli, 'route', '--root', root, '--from', 'x', '--into', into, '--sync', ...paths], { encoding: 'utf8' });
+  return { status: r.status, result: r.stdout.trim() ? JSON.parse(r.stdout) : undefined };
+};
+const pkgRoutes = (cap: string) => `any -> kaal/${cap}/* -> main\nmain -> kaal/*/*\n`;
+
+test('a config below a .kaal folder governs its folder; another capability stays ungoverned; a symlinked folder is never followed', () => {
+  const files = { 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), '.kaal/changes/a/.kaal/config/release.conf': pkgRoutes('a') };
+  assert.equal(route(main(files), 'feature/x', 'kaal/a/x', ['packages/kaal-a/x.md', '.kaal/changes/a/26/12/12/01/act.md']).status, 0);
+  assert.equal(route(main(files), 'feature/x', 'kaal/a/x', ['.kaal/changes/b/26/12/12/01/act.md']).status, 1);
+  const root = main({ 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), 'elsewhere/a/.kaal/config/release.conf': pkgRoutes('a') });
+  mkdirSync(join(root, '.kaal'), { recursive: true });
+  symlinkSync(join(root, 'elsewhere'), join(root, '.kaal', 'changes'));
+  assert.equal(route(root, 'feature/x', 'kaal/a/x', ['.kaal/changes/a/26/act.md']).status, 1);
+});
+
+test('an explicit SYNC into a collector carries other packages\' paths; the same delivery without --sync, and a SYNC into main, are refused', () => {
+  const files = { 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), 'packages/kaal-b/.kaal/config/release.conf': pkgRoutes('b') };
+  const paths = ['packages/kaal-a/x.md', 'packages/kaal-b/x.md'];
+  assert.equal(syncRoute(main(files), 'kaal/a/x', paths).status, 0);
+  assert.equal(route(main(files), 'main', 'kaal/a/x', paths).status, 1);
+  assert.equal(syncRoute(main(files), 'main', paths).status, 1);
+  assert.equal(syncRoute(main(files), 'kaal/a/x', []).status, 2, 'an empty path list stays UNKNOWN, also with --sync');
+});
