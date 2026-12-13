@@ -1,7 +1,6 @@
 {
   "name": "@kaihacksai/kaal-guides",
   "version": "0.0.1-rc.0",
-  "private": true,
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -39,5 +38,17 @@
   "devDependencies": {
     "@types/node": "24.19.4",
     "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-guides"
+  },
+  "homepage": "https://github.com/Kai-Hacks-AI/KAAL/tree/main/packages/kaal-guides#readme",
+  "bugs": {
+    "url": "https://github.com/Kai-Hacks-AI/KAAL/issues"
   }
 }
