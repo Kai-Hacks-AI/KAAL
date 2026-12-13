@@ -21,7 +21,7 @@ test('G1: with the Skill, the agent reads the frozen key correctly', () => {
   assert.ok(latest, 'a re-run with the Skill is retained');
   const run = json(join(runs, latest, 'run.json'));
   for (const field of ['agent', 'model', 'runtime']) assert.ok(run[field], `the run records ${field}`);
-  const skill = readFileSync(join(pkg, 'skills', 'kaal-tests', 'SKILL.md'));
+  const skill = readFileSync(join(pkg, '13-source', 'skills', 'kaal-tests', 'SKILL.md'));
   assert.equal(String(run.skill?.sha256), createHash('sha256').update(skill).digest('hex'), 'the run used this version of the Skill');
   const report = json(join(runs, latest, run.arms['B-skill'].report));
   for (const [name, expected] of Object.entries(key)) {

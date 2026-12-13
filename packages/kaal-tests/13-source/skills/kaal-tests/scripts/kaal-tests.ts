@@ -4,12 +4,17 @@ import { spawnSync } from 'node:child_process';
 import { basename, dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-function installFile(source, target) {
+type Meta = Record<string, string>;
+type Front = { meta: Meta; rest: string };
+type Outcome = 'GREEN' | 'RED' | 'UNKNOWN';
+type Report = { schema?: string; cases?: Record<string, string>; execution?: Record<string, string>; complete: boolean; runs?: Record<string, any> };
+
+function installFile(source: URL, target: string) {
   if (fileURLToPath(source) === target) return;
   mkdirSync(dirname(target), { recursive: true });
   try {
     copyFileSync(source, target, constants.COPYFILE_EXCL);
-  } catch (error) {
+  } catch (error: any) {
     if (error.code !== 'EEXIST') throw error;
     if (!readFileSync(source).equals(readFileSync(target))) {
       throw new Error(`Deployment file already exists with different content: ${target}`);
@@ -22,14 +27,14 @@ const CODE = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'];
 const SKIP = new Set(['node_modules', '.git', 'dist', 'fixtures', '20-learnings']);
 
 // The installed script must work where it is: SHARES (bundled with this package) goes beside it, where the script's import resolves it.
-function installShares(deployment) {
+function installShares(deployment: string) {
   const entry = fileURLToPath(import.meta.resolve('@kaihacksai/kaal-shares'));
   const root = dirname(dirname(entry));
   const target = resolve(deployment, 'node_modules', '@kaihacksai', 'kaal-shares');
   cpSync(root, target, { recursive: true, filter: (source) => !/[\\/]node_modules$/.test(source) });
 }
 
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(entry.name)) continue;
     const path = resolve(dir, entry.name);
@@ -39,13 +44,13 @@ function walk(dir, out = []) {
   return out;
 }
 
-function listOf(value) {
+function listOf(value: string): string[] {
   const inner = value.trim().replace(/^\[/, '').replace(/\]$/, '');
   return inner.split(',').map((item) => item.trim()).filter(Boolean);
 }
 
-function fields(block) {
-  const out = {};
+function fields(block: string): Meta {
+  const out: Meta = {};
   for (const line of block.split(/\r?\n/)) {
     const match = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
     if (match) out[match[1]] = match[2].trim();
@@ -53,19 +58,19 @@ function fields(block) {
   return out;
 }
 
-function caseFrontmatter(text) {
+function caseFrontmatter(text: string): Front | undefined {
   const match = /^\/\*---\r?\n([\s\S]*?)\r?\n---\*\//.exec(text);
   return match ? { meta: fields(match[1]), rest: text.slice(match[0].length) } : undefined;
 }
 
-function targetFrontmatter(text) {
+function targetFrontmatter(text: string): Front | undefined {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
   return match ? { meta: fields(match[1]), rest: text.slice(match[0].length) } : undefined;
 }
 
 // Blank the contents of comments and string literals, keeping each string in a table, so rules look at code only.
-function codeOf(text) {
-  const strings = [];
+function codeOf(text: string) {
+  const strings: string[] = [];
   let out = '';
   for (let i = 0; i < text.length; ) {
     const c = text[i];
@@ -89,16 +94,16 @@ const RUNS = /\b(?:spawn|spawnSync|execFile|execFileSync|fork)\s*\(\s*process\.e
 const EXEC = /\b(?:exec|execSync)\s*\(\s*S(\d+)/g;
 const READS = /\b(?:readFileSync|readFile|createReadStream)\s*\(\s*S(\d+)/g;
 
-function matches(code, strings, pattern, test) {
+function matches(code: string, strings: string[], pattern: RegExp, test: (s: string) => boolean): boolean {
   for (const match of code.matchAll(pattern)) if (test(strings[Number(match[1])])) return true;
   return false;
 }
 
-function checkTestCases(dir) {
+function checkTestCases(dir: string) {
   const root = resolve(dir);
   const files = walk(root);
-  const cases = [];
-  const targets = [];
+  const cases: { file: string; text: string; meta: Meta; rest: string; verifies: string[] }[] = [];
+  const targets: { file: string; text: string; meta: Meta; rest: string }[] = [];
   for (const file of files) {
     const ext = extname(file);
     if (CODE.includes(ext)) {
@@ -113,9 +118,9 @@ function checkTestCases(dir) {
       else if (named) targets.push({ file, text, meta: {}, rest: text });
     }
   }
-  const violations = [];
-  const flag = (file, rule) => violations.push({ file: relative(root, file).split('\\').join('/'), rule });
-  const byGuid = new Map(targets.filter((t) => t.meta.guid).map((t) => [t.meta.guid, t]));
+  const violations: { file: string; rule: string }[] = [];
+  const flag = (file: string, rule: string) => violations.push({ file: relative(root, file).split('\\').join('/'), rule });
+  const byGuid = new Map(targets.filter((t) => t.meta.guid).map((t) => [t.meta.guid, t] as const));
   const verified = new Set(cases.flatMap((c) => c.verifies));
   const caseIds = cases.map((c) => c.meta.id).filter(Boolean);
   const caseGuids = cases.map((c) => c.meta.guid).filter(Boolean);
@@ -141,7 +146,7 @@ function checkTestCases(dir) {
 
 // ---- observe: one Case by guid, or one retained run record, as the versioned Observer report ----
 
-function findCase(dir, guid) {
+function findCase(dir: string, guid: string): string | undefined {
   for (const file of walk(resolve(dir))) {
     if (!CODE.includes(extname(file))) continue;
     const front = caseFrontmatter(readFileSync(file, 'utf8'));
@@ -150,7 +155,7 @@ function findCase(dir, guid) {
   return undefined;
 }
 
-function tapFacts(output, status) {
+function tapFacts(output: string, status: number | null) {
   const blocks = output.split(/\r?\n(?=(?:not )?ok \d+ )/);
   let assertion = 0;
   let thrown = 0;
@@ -173,7 +178,7 @@ function tapFacts(output, status) {
   return { assertion, thrown, crashed, passed, unsettled, tests, plan };
 }
 
-function observeCase(dir, guid) {
+function observeCase(dir: string, guid: string): Report {
   const file = findCase(dir, guid);
   if (!file) return { cases: { [guid]: 'UNKNOWN' }, execution: { [guid]: 'not-run' }, complete: false };
   const env = { ...process.env };
@@ -182,7 +187,7 @@ function observeCase(dir, guid) {
   if (result.error) throw result.error;
   const facts = tapFacts(result.stdout ?? '', result.status);
   const failedExecution = facts.crashed || facts.thrown > 0 || (facts.tests === 0 && result.status !== 0);
-  let outcome = 'UNKNOWN';
+  let outcome: Outcome = 'UNKNOWN';
   if (facts.assertion > 0) outcome = 'RED';
   else if (!failedExecution && facts.passed > 0 && facts.unsettled === 0) outcome = 'GREEN';
   return {
@@ -192,15 +197,15 @@ function observeCase(dir, guid) {
   };
 }
 
-function readJson(path) {
+function readJson(path: string): { value?: any; reason?: string } {
   try {
     return { value: JSON.parse(readFileSync(path, 'utf8')) };
-  } catch (error) {
+  } catch (error: any) {
     return { reason: error.code === 'ENOENT' ? 'missing' : 'unreadable' };
   }
 }
 
-function observeRecord(record) {
+function observeRecord(record: string): { runs: Record<string, any>; complete: boolean } {
   const path = resolve(record);
   const read = readJson(path);
   const value = read.value;
@@ -209,19 +214,19 @@ function observeRecord(record) {
     const reason = read.reason ?? 'foreign';
     return { runs: { [record]: { record, status: 'unknown', reason } }, complete: false };
   }
-  const arms = {};
+  const arms: Record<string, any> = {};
   let complete = true;
-  for (const [name, arm] of Object.entries(value.arms)) {
-    const facts = { score: arm.score, suitePassing: arm.suitePassing };
+  for (const [name, arm] of Object.entries(value.arms) as [string, any][]) {
+    const facts: any = { score: arm.score, suitePassing: arm.suitePassing };
     const report = typeof arm.report === 'string' ? readJson(resolve(dirname(path), arm.report)).value : undefined;
     if (report && Array.isArray(report.files)) {
       facts.evidence = 'observed';
-      facts.outcomes = Object.fromEntries(report.files.map((f) => [f.file, { outcome: f.outcome, complete: f.runComplete }]));
+      facts.outcomes = Object.fromEntries(report.files.map((f: any) => [f.file, { outcome: f.outcome, complete: f.runComplete }]));
     } else {
       facts.evidence = 'absent';
       complete = false;
     }
-    if (facts.outcomes && (Object.keys(facts.outcomes).length === 0 || Object.values(facts.outcomes).some((f) => f.complete !== true))) complete = false;
+    if (facts.outcomes && (Object.keys(facts.outcomes).length === 0 || (Object.values(facts.outcomes) as any[]).some((f) => f.complete !== true))) complete = false;
     arms[name] = facts;
   }
   if (Object.keys(arms).length === 0) complete = false;
@@ -229,7 +234,7 @@ function observeRecord(record) {
   return { runs: { [value.run]: { record, status: 'read', facts } }, complete };
 }
 
-function observe(args) {
+function observe(args: string[]): Report | undefined {
   const SCHEMA = 'kaal-tests/observer@1';
   if (args[0] === '--record' && args.length === 2) {
     const { runs, complete } = observeRecord(args[1]);
@@ -243,10 +248,10 @@ function observe(args) {
 
 // ---- verify <package-dir>: every Case of a package, one Observer report ----
 
-function verifyPackage(dir) {
+function verifyPackage(dir: string): Report {
   const root = resolve(dir);
-  const byGuid = new Map();
-  const noGuid = [];
+  const byGuid = new Map<string, string[]>();
+  const noGuid: string[] = [];
   for (const file of walk(root)) {
     if (!CODE.includes(extname(file))) continue;
     const front = caseFrontmatter(readFileSync(file, 'utf8'));
@@ -254,8 +259,8 @@ function verifyPackage(dir) {
     if (!front.meta.guid) noGuid.push(file);
     else byGuid.set(front.meta.guid, [...(byGuid.get(front.meta.guid) ?? []), file]);
   }
-  const cases = {};
-  const execution = {};
+  const cases: Record<string, string> = {};
+  const execution: Record<string, string> = {};
   let complete = byGuid.size + noGuid.length > 0;
   for (const file of noGuid) {
     cases[file] = 'UNKNOWN';
@@ -270,16 +275,18 @@ function verifyPackage(dir) {
       continue;
     }
     const one = observeCase(root, guid);
-    cases[guid] = one.cases[guid];
-    execution[guid] = one.execution[guid];
-    if (one.cases[guid] === 'UNKNOWN' || !one.complete) complete = false;
+    cases[guid] = one.cases![guid];
+    execution[guid] = one.execution![guid];
+    if (one.cases![guid] === 'UNKNOWN' || !one.complete) complete = false;
   }
   return { schema: 'kaal-tests/observer@1', cases, execution, complete };
 }
 
 // The command contract (help, exit codes) comes from SHARES, a bundled dependency. It is loaded only where a command needs it, so `init` and `run` work without it.
-async function loadShares() {
-  return import('@kaihacksai/kaal-shares');
+// The vendored SHARES carries no type declarations; CHG14 replaces it with the published package and its types, and this loader is typed then.
+const SHARES = '@kaihacksai/kaal-shares';
+async function loadShares(): Promise<any> {
+  return import(SHARES);
 }
 
 const HELP_SPEC = {
@@ -290,28 +297,28 @@ const HELP_SPEC = {
 };
 
 // Evidence of one report as a SHARES outcome, with one precedence: FAIL when a Case was observed RED, else UNKNOWN when anything is incomplete, unknown or not run, else PASS.
-function evidenceOf(report) {
-  const outcomes = Object.values(report.cases ?? {});
-  for (const run of Object.values(report.runs ?? {})) {
-    for (const arm of Object.values(run.facts?.arms ?? {})) for (const f of Object.values(arm.outcomes ?? {})) outcomes.push(f.outcome);
+function evidenceOf(report: Report) {
+  const outcomes: string[] = Object.values(report.cases ?? {});
+  for (const run of Object.values(report.runs ?? {}) as any[]) {
+    for (const arm of Object.values(run.facts?.arms ?? {}) as any[]) for (const f of Object.values(arm.outcomes ?? {}) as any[]) outcomes.push(f.outcome);
   }
   if (outcomes.includes('RED')) return 'FAIL';
   if (report.complete !== true || outcomes.length === 0 && Object.keys(report.runs ?? {}).length === 0 || outcomes.some((o) => o !== 'GREEN')) return 'UNKNOWN';
   return 'PASS';
 }
 
-async function exitFor(report) {
+async function exitFor(report: Report) {
   const shares = await loadShares();
   return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests verify', kind: 'deterministic', execution: 'COMPLETED', outcome: evidenceOf(report) }));
 }
 
-async function usageError(message) {
+async function usageError(message: string) {
   const shares = await loadShares();
   console.error(`kaal-tests: ${message}`);
   return shares.exitCodeOf(shares.createResult({ tool: 'kaal-tests', kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code: 'USAGE', message }] }));
 }
 
-async function main(args) {
+async function main(args: string[]): Promise<number> {
   const [command, testFile] = args;
   // Only a help-looking command loads SHARES, which then decides: `init` and `run` need nothing else.
   if (args.some((a) => ['help', '--help', '-h'].includes(a)) && (await loadShares()).isHelpRequest(args)) {
@@ -335,7 +342,7 @@ async function main(args) {
     const result = spawnSync(process.execPath, ['--test', file], { stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.signal) throw new Error(`Test stopped by ${result.signal}`);
-    return result.status;
+    return result.status ?? 2;
   }
   if (command === 'check-test-cases' && args.length === 2 && testFile) {
     const dir = resolve(testFile);
@@ -362,7 +369,7 @@ async function main(args) {
 
 try {
   process.exitCode = await main(process.argv.slice(2));
-} catch (error) {
+} catch (error: any) {
   console.error(`kaal-tests: ${error.message}`);
   process.exitCode = process.argv[2] === 'verify' ? 3 : 2;
 }

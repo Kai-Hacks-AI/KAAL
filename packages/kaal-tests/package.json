@@ -10,12 +10,14 @@
     "directory": "packages/kaal-tests"
   },
   "bin": {
-    "kaal-tests": "skills/kaal-tests/scripts/kaal-tests.mjs"
+    "kaal-tests": "skills/kaal-tests/scripts/kaal-tests.js"
   },
   "files": [
+    "AGENTS.md",
     "skills/"
   ],
   "scripts": {
+    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','scripts/AGENTS.md']) { const s='13-source/skills/kaal-tests/'+d; if (require('node:fs').existsSync(s)) require('node:fs').cpSync(s, 'dist/skills/kaal-tests/'+d, { recursive: true }); }\"",
     "test": "node --test test/consumer.test.mjs"
   },
   "engines": {
@@ -30,5 +32,21 @@
   },
   "bundleDependencies": [
     "@kaihacksai/kaal-shares"
-  ]
+  ],
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "dist",
+    "skill": {
+      "name": "kaal-tests",
+      "source": "13-source/skills/kaal-tests"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
+  }
 }
