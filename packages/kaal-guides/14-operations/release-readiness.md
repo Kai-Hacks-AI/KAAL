@@ -11,6 +11,7 @@ Living record. Release readiness is not capability completeness, and this record
 | verify kaal-guides red by design | TC64's RH1 test RED, TC46, TC47, TC55 UNKNOWN; accepted by the Owner, not an rc.0 gate | approved | #5027, #5058 | decision |
 | Pick and Pack at main | not run; builds the tarball and checks both digests; whether Pick resolves once `private` is dropped is PACKAGES' call | needs go | #5058 | decision |
 | Engineering | no lanes row, WIRE or block for rc.0: the first publish is manual, the publishing workflow serves rc.1 and later; `verify guides` already runs | approved | WIRE #5036 | decision |
+| consumer demonstration | not run; an independent fresh consumer installation outside the development repository, from the actual release tarball (both digests verified) and the published `@kaihacksai/kaal-shares`, exercising `help` and a representative GUIDES check, as TESTS CHG14 did; a publication gate | demonstrated | #5080 (the gate); evidence of the run to be recorded here | decision |
 | first publish | manual by Kai with the release tag, rc.0 on the `next` dist-tag; the Owner's alone | needs go | #5058 | decision |
 
 ## Not in this record
