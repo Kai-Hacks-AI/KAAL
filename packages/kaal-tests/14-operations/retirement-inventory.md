@@ -14,7 +14,7 @@ Read-only. Taken on main at f023bb8 (after the harvest, #4672), by searching the
 | SHARES `CHG5/blocks` (TC417 to TC429, `observer-report.ts`), REQ2 and REQ18 Cases | Same pattern; SHARES `verify self` identifies Cases by guid "as in an `observer@1` report" | Report schema |
 | CHANGES C1 to C3, REVIEWS C1 and CHG2, RELEASES CHG1 GAP1, GUIDES CHG4 BLK1 Cases | Run or read kaal-tests output as block or gap evidence | Cases (executable) |
 | BOOTS RH2 `arm-p.mjs`, PACKAGES RH1 runs | Eval arms that run kaal-tests | Rehearsal evidence |
-| `packages/kaal-tests/package.json` bundles `@kaihacksai/kaal-shares` | kaal-tests consumes SHARES | Outbound |
+| `packages/kaal-tests/package.json` depends on the published `@kaihacksai/kaal-shares` | kaal-tests consumes SHARES | Outbound |
 
 ## Documentation only (no breakage)
 
