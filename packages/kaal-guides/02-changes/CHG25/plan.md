@@ -66,3 +66,9 @@ TC89 and REQ19 say the earlier rehearsal "has a run". RH2's run (261212-01, with
 - The gate accepts either a run under the earlier rehearsal's own folder, or `basis.run.ref`, a non-empty reference to where its accepted run is kept (for RH3: pull request #5027, run 261212-01, and the Owner's acceptance comment). With neither it is FAIL `TARGETED_AGAINST_UNKNOWN`, as before. Everything else in REQ19 stands: the earlier definition passes the full gate, is not targeted, and `basis.from` equals its pinned digests.
 - What the gate cannot establish, that the reference is real and the run was accepted, stays a review control (CPO and Owner).
 - **TC89** gains one test: an earlier rehearsal without a run is accepted when `basis.run.ref` is present and still FAIL `TARGETED_AGAINST_UNKNOWN` without it. The existing "never run" test is unchanged: it names no reference.
+
+## Amendment 4: the earlier evaluation must PASS, and a run names the approved earlier evaluation (CPO HOLD on the DO)
+
+- The earlier rehearsal must **PASS** the definition gate: an UNKNOWN outcome does not qualify, not only a FAIL (`TARGETED_AGAINST_INVALID` otherwise).
+- A run under a targeted definition records `targeted.against` equal to the definition's `kaal.targeted.against`, as well as `equivalentToFull: false`; any other value is UNKNOWN `RUN_TARGETED_MISSING`, so a run cannot point at an evaluation the Owner did not approve.
+- **TC89** gains two tests, RED against the DO as raised (it accepts an UNKNOWN earlier definition, and a run that names another rehearsal).

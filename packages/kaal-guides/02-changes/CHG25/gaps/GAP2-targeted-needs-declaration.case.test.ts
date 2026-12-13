@@ -71,6 +71,15 @@ test('GAP2: the earlier evaluation must itself satisfy the full evaluation stand
   assert.ok(verify(folder).codes.includes('TARGETED_AGAINST_INVALID'), 'RH0 would itself be FAIL REPEATS_TOO_FEW');
 });
 
+test('GAP2: an earlier evaluation that is UNKNOWN to the definition gate does not qualify either', () => {
+  const folder = evalFolder(targeted(), false);
+  earlier(folder);
+  assert.ok(!verify(folder).codes.includes('TARGETED_AGAINST_INVALID'), 'a conforming earlier evaluation qualifies');
+  // An intent of the package that no task of the earlier definition exercises leaves it UNKNOWN (INTENT_UNCOVERED), not FAIL.
+  writeFileSync(join(dirname(folder), '10-intent', 'more.md'), `---\nid: INT2\nguid: 6a1f0c2e-7b3d-4e5f-9a8b-1c2d3e4f5a6b\n---\n\nThe package also exists for another reason.\n`);
+  assert.ok(verify(folder).codes.includes('TARGETED_AGAINST_INVALID'), 'UNKNOWN is not PASS');
+});
+
 test('GAP2: an earlier evaluation whose accepted run is kept elsewhere is identified by a reference, and without one it is still unknown', () => {
   const withRef = { basis: { from: DIGESTS, changed: ['package.json'], run: { ref: 'pull request, run id and acceptance' } } };
   assert.ok(!check(withRef, [], ['RH0', DIGESTS, false]).codes.includes('TARGETED_AGAINST_UNKNOWN'), 'a reference is enough where the run is kept elsewhere');
@@ -110,5 +119,16 @@ test('GAP2: a run under a targeted definition records that it is not equivalent 
     return (lastResult(r.stdout)?.diagnostics ?? []).map((d) => d.code);
   };
   assert.ok(codes({}).includes('RUN_TARGETED_MISSING'), 'a run that does not say it is targeted');
+  assert.ok(!codes({ targeted: { against: 'RH0', equivalentToFull: false } }).includes('RUN_TARGETED_MISSING'));
+});
+
+test('GAP2: a run under a targeted definition must name the approved earlier evaluation', () => {
+  const cells = Object.fromEntries(ARMS.map((a) => a.id).flatMap((arm) => [[`${RUN}/${arm}/1/1/grading.json`, gradingJson()], [`${RUN}/${arm}/1/1/timing.json`, timingJson()]]));
+  const codes = (record: Record<string, unknown>) => {
+    const folder = evalFolder({ ...targeted(), [`${RUN}/run.json`]: runJson(record), ...cells }, false);
+    earlier(folder);
+    return (lastResult(run(['verify', 'eval', folder]).stdout)?.diagnostics ?? []).map((d) => d.code);
+  };
+  assert.ok(codes({ targeted: { against: 'RH9', equivalentToFull: false } }).includes('RUN_TARGETED_MISSING'), 'a run that names another rehearsal');
   assert.ok(!codes({ targeted: { against: 'RH0', equivalentToFull: false } }).includes('RUN_TARGETED_MISSING'));
 });

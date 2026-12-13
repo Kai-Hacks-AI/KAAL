@@ -198,7 +198,8 @@ function judgeTargeted(directory: string, targeted: unknown, facts: Facts, fail:
   if (!earlier || !kaal || (runs.length === 0 && !kept)) return void fail.push({ code: 'TARGETED_AGAINST_UNKNOWN', message: `${facts.targeted} is not an earlier rehearsal of this package that has been run` });
   if (kaal.targeted !== undefined) return void fail.push({ code: 'TARGETED_AGAINST_UNKNOWN', message: `${facts.targeted} is itself targeted: narrowing does not chain` });
   const judged = judgeEval(earlier, { definitionOnly: true });
-  if (judged.fail.length > 0) fail.push({ code: 'TARGETED_AGAINST_INVALID', message: `${facts.targeted} does not pass the definition gate itself (${judged.fail[0].code}): the earlier evaluation must satisfy the full standard` });
+  const notPassing = [...judged.fail, ...judged.unknown];
+  if (notPassing.length > 0) fail.push({ code: 'TARGETED_AGAINST_INVALID', message: `${facts.targeted} does not PASS the definition gate itself (${notPassing[0].code}): the earlier evaluation must satisfy the full standard, an UNKNOWN does not qualify` });
   const pinned = isObject(kaal.digests) ? kaal.digests : {};
   const from = basis && isObject(basis.from) ? basis.from : {};
   const same = Object.keys(pinned).length > 0 && Object.keys(pinned).every((key) => from[key] === pinned[key]);
@@ -352,7 +353,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
       else if (!isDigest(pinned)) continue; // already reported against the definition, nothing to compare
       else if (observed[key] !== pinned) fail.push({ code: 'RUN_DIGEST', message: `runs/${name}: the ${key} digest differs from the pinned one` });
     }
-    if (facts.targeted !== undefined && !(isObject(run.targeted) && run.targeted.equivalentToFull === false)) unknown.push({ code: 'RUN_TARGETED_MISSING', message: `runs/${name} does not record targeted: { equivalentToFull: false }: a targeted result is not equivalent to a full evaluation` });
+    if (facts.targeted !== undefined && !(isObject(run.targeted) && run.targeted.equivalentToFull === false && run.targeted.against === facts.targeted)) unknown.push({ code: 'RUN_TARGETED_MISSING', message: `runs/${name} does not record targeted: { against: the approved earlier evaluation, equivalentToFull: false }: a targeted result is not equivalent to a full evaluation` });
     if (run.complete !== true) unknown.push({ code: 'RUN_INCOMPLETE', message: `runs/${name} is not complete` });
     // Every expected cell (each arm for each task) holds its grading and timing; the benchmark reconciles with the gradings.
     const totals = new Map<string, { passed: number; failed: number }>();

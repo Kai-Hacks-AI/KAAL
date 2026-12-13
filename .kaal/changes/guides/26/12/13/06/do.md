@@ -15,6 +15,11 @@ PLAN [#5107](https://github.com/Kai-Hacks-AI/KAAL/pull/5107) and its amendments 
 - **Instrument and target stay apart (CPO's DO acceptance):** the target tarball the RH2 preparation used contains no `TARGETED_` code in any shipped file (0 files), while the development tree, the instrument, carries it in `eval-rules.ts` only. The scorer given the RH3 definition and a tarball other than the pinned one stops: `the tarball is not the pinned artifact`. The comparison with the real target is repeated at `M`.
 - `test:source`: 86 of 87, only TC64's RH1 test RED (accepted by the Owner).
 
+## CPO HOLD on this DO: corrected and covered
+
+- The earlier evaluation must **PASS** the gate; an UNKNOWN no longer qualifies. A run's `targeted.against` must equal the definition's. Both are stated in PLAN amendment 4 (raised in this PR, ahead of the code commit, because the review of the DO found them) and covered by two TC89 tests, RED against the first DO (2 failing), GREEN now (TC88 and TC89: 14 of 14).
+- The non-blocking RED from `tests-bin.sh` is reported to the coordinator for Engineering; it is not this Change (root cause and impact on the PR).
+
 ## Not this Change
 
 No evaluation, evaluator, Pick or Pack for release, pin at `M`, demonstration, tag, publication, WIRE; the pin and the instrument commit are recorded at their own steps.
