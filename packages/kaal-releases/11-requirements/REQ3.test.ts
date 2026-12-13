@@ -168,5 +168,6 @@ test('one delivery, one complete route: different routes cannot share a delivery
   assert.equal(route(two(short, long), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 1);
   assert.equal(route(two(short, short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
   assert.equal(route(two(short + 'main -> kaal/*\n', 'main -> kaal/*\n' + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+  assert.equal(route(two(short, short + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0, 'a repeated line is the same set');
   assert.equal(syncRoute(two(short + 'main -> kaal/*\n', long + 'main -> kaal/*\n'), 'kaal/x', ['a/f.md', 'b/f.md']).status, 0);
 });

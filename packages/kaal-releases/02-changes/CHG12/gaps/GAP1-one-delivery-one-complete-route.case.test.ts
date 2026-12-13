@@ -57,3 +57,8 @@ test('guard (CPO): equivalent route sets listed in a different line order are th
   const c = 'any -> integrating/* -> wire/* -> main\n', d = 'any -> wire/* -> integrating/* -> main\n';
   assert.equal(route(tree({ [conf('c')]: c, [conf('d')]: d }), 'wire/x', 'main', ['c/f.md', 'd/f.md']).status, 1);
 });
+
+test('guard (CPO): a repeated route line is the same set, so the same complete route', () => {
+  const once = 'any -> wire/* -> main\n', twice = 'any -> wire/* -> main\nany -> wire/* -> main\n';
+  assert.equal(route(tree({ [conf('a')]: once, [conf('b')]: twice }), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+});

@@ -242,8 +242,8 @@ function route(argv: string[]): void {
   });
   const refused = verdicts.filter((v) => v.verdict === 'refused');
   const diagnostics: Diagnostic[] = refused.map((v) => ({ code: 'ROUTE_REFUSED', message: `${v.path}: ${v.reason}` }));
-  // One delivery is one envelope with one complete route: the governed paths of a delivery share the routes of their configs (a set of lines, each with its steps in order), even where one hop coincides. A SYNC carries no content of its own and is outside the rule.
-  const signature = (routes: string[][]): string => routes.map((r) => r.join(' -> ')).sort().join(' | ');
+  // One delivery is one envelope with one complete route: the governed paths of a delivery share the routes of their configs (a set of distinct lines, each with its steps in order: a repeated line adds nothing), even where one hop coincides. A SYNC carries no content of its own and is outside the rule.
+  const signature = (routes: string[][]): string => [...new Set(routes.map((r) => r.join(' -> ')))].sort().join(' | ');
   const byRoute = new Map<string, string[]>();
   if (!sync) for (const v of verdicts) if (v.route) byRoute.set(signature(v.route as string[][]), [...(byRoute.get(signature(v.route as string[][])) ?? []), v.path]);
   if (byRoute.size > 1) diagnostics.push({ code: 'DELIVERY_MIXED_ROUTES', message: `one delivery carries paths of ${byRoute.size} different complete routes, each needs its own delivery: ${[...byRoute].map(([route, ps]) => `${ps.join(', ')} (${route})`).join('; ')}` });
