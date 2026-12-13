@@ -39,5 +39,7 @@ test('GAP1: the RH3 marker states the qualification rule, the HOLD on a miss and
   assert.match(evaluator, /lowest/i, 'the floor is the lowest earlier score');
   assert.match(evaluator, /never re-?pin/i);
   assert.match(marker, /not equivalent to a full/i, 'a targeted result is not equivalent to a full evaluation');
+  assert.match(marker, /instrument/i, 'the instrument is named');
+  assert.match(marker, /target/i, 'and the target, pinned apart');
   assert.match(marker, /delivery/i, 'delivery-surface checks are named and recorded separately');
 });
