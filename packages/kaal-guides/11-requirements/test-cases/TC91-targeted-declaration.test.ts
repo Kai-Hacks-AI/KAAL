@@ -1,14 +1,14 @@
 /*---
-id: TC89
-guid: 2bcb240e-4d0e-4d3a-a02a-fede75b5fc08
-verifies: [cbbede42-58a8-41b2-96af-a95e38d999bb]
+id: TC91
+guid: 3e7ae741-40fc-4230-b180-5a1a9230bb90
+verifies: [3d4bd823-7cfc-4c11-8978-37edcd6afd68]
 ---*/
 import assert from 'node:assert/strict';
 import { cpSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { lastResult, run } from '../../../11-requirements/test-cases/fixtures/command.ts';
-import { ARMS, DIGESTS, RUN, definition, evalFolder, gradingJson, runJson, timingJson, withKaal } from '../../../11-requirements/test-cases/fixtures/eval-folder.ts';
+import { lastResult, run } from './fixtures/command.ts';
+import { ARMS, DIGESTS, RUN, definition, evalFolder, gradingJson, runJson, timingJson, withKaal } from './fixtures/eval-folder.ts';
 
 const verify = (directory: string, ...flags: string[]) => {
   const r = run(['verify', 'eval', directory, '--definition', ...flags]);

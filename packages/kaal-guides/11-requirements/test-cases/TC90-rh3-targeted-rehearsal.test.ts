@@ -1,14 +1,14 @@
 /*---
-id: TC88
-guid: 9506b81e-ad85-4467-9b6d-5c33db7608d2
-verifies: [dc723689-dbfc-4b1a-9098-1bc6bc42571b]
+id: TC90
+guid: 2297039b-2b3c-4949-ad6b-b577f6ec6d45
+verifies: [3d4bd823-7cfc-4c11-8978-37edcd6afd68]
 ---*/
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { lastResult, run } from '../../../11-requirements/test-cases/fixtures/command.ts';
+import { lastResult, run } from './fixtures/command.ts';
 
-const rehearsal = new URL('../../../20-learnings/rehearsals/RH3', import.meta.url).pathname;
+const rehearsal = new URL('../../20-learnings/rehearsals/RH3', import.meta.url).pathname;
 const definition = () => JSON.parse(readFileSync(`${rehearsal}/evals.json`, 'utf8'));
 
 test('GAP1: the package keeps a third rehearsal, RH3, whose definition passes the definition gate', () => {
