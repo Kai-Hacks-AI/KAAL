@@ -4,7 +4,7 @@ guid: 2bcb240e-4d0e-4d3a-a02a-fede75b5fc08
 verifies: [cbbede42-58a8-41b2-96af-a95e38d999bb]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { lastResult, run } from '../../../11-requirements/test-cases/fixtures/command.ts';
@@ -24,10 +24,9 @@ const authoring = (kaal: Record<string, unknown>) =>
   withKaal({ tasks: { 1: { ...(base.kaal as any).tasks[1], kind: 'authoring', quality: QUALITY } }, ...kaal });
 // The earlier evaluation the targeted one narrows: a sibling rehearsal with its own definition (pinning DIGESTS) and a run.
 const earlier = (folder: string, name = 'RH0', digests: unknown = DIGESTS, withRunRecord = true) => {
+  // A conforming rehearsal beside the targeted one: the same fixture, with its own definition and, unless said otherwise, a run.
   const dir = join(dirname(folder), name);
-  mkdirSync(join(dir, RUN), { recursive: true });
-  writeFileSync(join(dir, 'evals.json'), JSON.stringify(definition({ digests })));
-  if (withRunRecord) writeFileSync(join(dir, RUN, 'run.json'), runJson());
+  cpSync(evalFolder({ 'evals.json': JSON.stringify(definition({ digests })) }, withRunRecord), dir, { recursive: true });
 };
 const GOOD = { against: 'RH0', reason: 'only package.json differs', basis: { from: DIGESTS, changed: ['package.json'] }, approval: { by: 'Owner', ref: 'scope approved before execution' } };
 const targeted = (patch: Record<string, unknown> = {}, remove: string[] = []) => {

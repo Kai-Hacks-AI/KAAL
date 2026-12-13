@@ -33,11 +33,11 @@ test('GAP1: RH3 declares itself targeted at RH2 and runs twelve cells: four arms
 
 test('GAP1: the RH3 marker states the qualification rule, the HOLD on a miss and that the evaluator never re-pins', () => {
   const marker = readFileSync(`${rehearsal}/RH3.md`, 'utf8');
-  assert.match(marker, /^## Qualification\s*$/m, 'a Qualification chapter');
-  const qualification = marker.split(/^## Qualification\s*$/m)[1] ?? '';
-  assert.match(qualification, /HOLD/, 'a missed criterion is HOLD, not rejection and not acceptance');
-  assert.match(qualification, /lowest/i, 'the floor is the lowest earlier score');
-  assert.match(marker, /never re-?pin/i);
+  const evaluator = marker.split(/^## Evaluator\s*$/m)[1] ?? '';
+  assert.match(evaluator, /qualification/i, 'the Evaluator chapter states the qualification rule');
+  assert.match(evaluator, /HOLD/, 'a missed criterion is HOLD, not rejection and not acceptance');
+  assert.match(evaluator, /lowest/i, 'the floor is the lowest earlier score');
+  assert.match(evaluator, /never re-?pin/i);
   assert.match(marker, /not equivalent to a full/i, 'a targeted result is not equivalent to a full evaluation');
   assert.match(marker, /delivery/i, 'delivery-surface checks are named and recorded separately');
 });
