@@ -50,3 +50,10 @@ test('guard: a SYNC is a separate operation: the same two folders still pass as 
   const root = tree({ [conf('a')]: short + sync, [conf('b')]: long + sync });
   assert.equal(route(root, 'main', 'kaal/x', ['a/f.md', 'b/f.md'], true).status, 0);
 });
+
+test('guard (CPO): equivalent route sets listed in a different line order are the same complete route; a different step order is not', () => {
+  const a = 'any -> wire/* -> main\nmain -> kaal/*\n', b = 'main -> kaal/*\nany -> wire/* -> main\n';
+  assert.equal(route(tree({ [conf('a')]: a, [conf('b')]: b }), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+  const c = 'any -> integrating/* -> wire/* -> main\n', d = 'any -> wire/* -> integrating/* -> main\n';
+  assert.equal(route(tree({ [conf('c')]: c, [conf('d')]: d }), 'wire/x', 'main', ['c/f.md', 'd/f.md']).status, 1);
+});

@@ -57,3 +57,7 @@ A release's state is derived, never declared, from the observed results of the C
 ## Where a config may sit
 
 A config is `<folder>/.kaal/config/release.conf`, also for a folder below a `.kaal` folder (for example `.kaal/changes/<capability>/` for the retrospective files of a capability); real directories are walked, a symlinked folder is never followed. An explicit `--sync` is judged against SYNC routes only and is not subject to the reserved steps of shipping routes (its target collector is not refused for the paths main brings); an empty path list is still UNKNOWN.
+
+## One delivery, one complete route
+
+Paths whose nearest configs carry different complete routes cannot share a delivery, even where one hop coincides: `route` answers FAIL `DELIVERY_MIXED_ROUTES` naming the paths; split the delivery, one per route. Routes are compared as a set of lines with their steps in order, so a different line order is the same route. A SYNC is outside this rule.
