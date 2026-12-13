@@ -30,5 +30,5 @@ test('GAP2: verify standard is reserved and gives UNKNOWN for a directory withou
   const { status, out } = cli(['verify', 'standard', empty]);
   assert.ok(out, 'a result is printed');
   assert.equal(status, 2);
-  assert.match(JSON.stringify(out), /standard/i, 'the result speaks of the standard, not of a guid');
+  assert.equal(out.schema, 'kaal-shares/result@1', 'a standard verdict, not an observer report on a guid');
 });
