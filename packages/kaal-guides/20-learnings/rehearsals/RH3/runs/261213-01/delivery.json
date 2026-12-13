@@ -1,0 +1,101 @@
+{
+  "run_id": "261213-01",
+  "date_utc": "2026-12-13",
+  "target": {
+    "name": "@kaihacksai/kaal-guides",
+    "version": "0.0.1-rc.0",
+    "source_commit": "62cfef8dac556cdffaee5dbdf0353d1ef449441a",
+    "content_digest": "sha512-48TxGCokz/wRcRQEECPYv1EDmcu04BKmhSoGWM2dCJow6d1pXzWSoq1iQMPS7YXHX0YDsP0JSIVm4T/7WpCZnw==",
+    "tarball_digest": "sha512-+Z0+WzHGaCoF/e+zBMnelbDIKmlaJ8f5NRkWGRVSQoNYxDXPms0tVI+lp6UWpjJ67DzjZhhy4PXmcT48JebJzw==",
+    "digests_match_pin": true,
+    "rehashed_before_install": true
+  },
+  "consumer_demonstration_outcome": "PASS",
+  "rh3_delivery_outcome": "PASS",
+  "checks": {
+    "fresh_consumer_install": {
+      "outcome": "PASS",
+      "consumer_path": "/tmp/rh3-eval/consumer (outside repository)",
+      "shares_dependency_from_lockfile": {
+        "package": "@kaihacksai/kaal-shares",
+        "version": "0.0.1-rc.0",
+        "resolved": "https://registry.npmjs.org/@kaihacksai/kaal-shares/-/kaal-shares-0.0.1-rc.0.tgz",
+        "integrity": "sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==",
+        "source_read_from": "package-lock.json"
+      }
+    },
+    "delivered_files_match_pick_list": {
+      "outcome": "PASS",
+      "pick_list_count": 21,
+      "pack_list_count": 21,
+      "tarball_entry_count": 21,
+      "installed_delivered_count": 21,
+      "content_hashed_file_count": 20,
+      "reconciliation_20_vs_21": "Pick, Pack, the tarball, and the installed consumer directory all contain the exact same 21 files (zero diff). The 20 vs 21 discrepancy reflects the 20 content-hashed files included in PACKAGES contentIntegrity (which excludes identity.json) plus identity.json itself (20 + 1 = 21).",
+      "files": [
+        "AGENTS.md",
+        "identity.json",
+        "LICENSE",
+        "package.json",
+        "README.md",
+        "skills/kaal-guides/assets/first-publication-authorization.json",
+        "skills/kaal-guides/cases/self.test.js",
+        "skills/kaal-guides/evals/evals.json",
+        "skills/kaal-guides/evals/files/fixture-ci-summary/SKILL.md",
+        "skills/kaal-guides/evals/files/fixture-report/SKILL.md",
+        "skills/kaal-guides/references/evaluating-skills.md",
+        "skills/kaal-guides/references/failing-ci.md",
+        "skills/kaal-guides/references/first-publication.md",
+        "skills/kaal-guides/references/license-policy.json",
+        "skills/kaal-guides/references/skill-validity.md",
+        "skills/kaal-guides/scripts/AGENTS.md",
+        "skills/kaal-guides/scripts/eval-rules.js",
+        "skills/kaal-guides/scripts/kaal-guides.js",
+        "skills/kaal-guides/scripts/skill-reporter.js",
+        "skills/kaal-guides/scripts/skill-rules.js",
+        "skills/kaal-guides/SKILL.md"
+      ]
+    },
+    "file_by_file_vs_rh2": {
+      "outcome": "PASS",
+      "rh2_source_commit": "b954d221809681ca0c671a8690521d7b3188a65c",
+      "rh2_content_digest": "sha512-8XoSXy7IeGMBynOJxA9p2ToTjnW07QQ2dLZjY+db0QAmf7NNfe/PGD/MqfYMC0rLI8InET8TxLTO0OUXbmdU3Q==",
+      "rh2_tarball_digest": "sha512-fRLT9KFT9yLsq+H7Ak191wF/1786P5WfPy+XAUut9uB+OpEFDuH28H3XUTVP2v+L00o0eiPXrp2tardEKK3+gw==",
+      "differing_files": [
+        "identity.json",
+        "package.json"
+      ],
+      "byte_identical_agent_facing_files": 19,
+      "package_json_diff_summary": "Removed private:true; added publishConfig (access: public), repository, homepage, and bugs metadata."
+    },
+    "cli_help": {
+      "outcome": "PASS",
+      "exit_code": 0
+    },
+    "cli_verify_valid_skill": {
+      "outcome": "PASS",
+      "exit_code": 0,
+      "reported_outcome": "PASS"
+    },
+    "cli_verify_invalid_skill": {
+      "outcome": "PASS",
+      "exit_code": 1,
+      "reported_outcome": "FAIL",
+      "code": "NOT_CONFORMING"
+    },
+    "cli_verify_missing_path": {
+      "outcome": "PASS",
+      "exit_code": 3,
+      "reported_execution": "ERROR",
+      "code": "NO_DIRECTORY",
+      "not_pass": true
+    },
+    "cli_verify_self": {
+      "outcome": "PASS",
+      "exit_code": 0,
+      "cases": 4,
+      "passed": 4,
+      "expected": 4
+    }
+  }
+}
