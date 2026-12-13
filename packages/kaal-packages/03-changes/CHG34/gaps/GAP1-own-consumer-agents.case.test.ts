@@ -31,3 +31,11 @@ test('GAP1: the consumer file guides a consumer of the delivered package', () =>
   assert.match(text, /kaal-packages/, 'names the command');
   for (const verb of ['pick', 'pack', 'ship', 'confirm', 'list']) assert.match(text, new RegExp('\\b' + verb + '\\b'), 'names ' + verb);
 });
+
+test('GAP1: the consumer file is written for independent consumers, not for developers of the KAAL repository', () => {
+  assert.equal(typeof source, 'string', 'declared');
+  const text = readFileSync(resolve(root, source as string), 'utf8');
+  assert.doesNotMatch(text, /\.github\/|engineering\/|03-changes|11-requirements|PLAN-only|collector|\bWIRE\b/, 'no development-repository vocabulary');
+  assert.match(text, /authoriz/i, 'states the authorization boundary');
+  assert.match(text, /UNKNOWN/, 'states how UNKNOWN is read');
+});
