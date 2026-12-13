@@ -87,6 +87,20 @@ const kindOf = (steps: string[]): 'shipping' | 'sync' | 'invalid' =>
   steps[steps.length - 1] === 'main' ? 'shipping' : steps[0] === 'main' ? 'sync' : 'invalid';
 
 /** A step matches a branch: `any` matches every branch, otherwise a glob where `*` is any run of characters. */
+/** The step a folder's first route config rides (Owner): it has no config yet to name a route. */
+const FIRST_CONFIG_STEP = 'wire/*';
+
+/** Exactly `<folder>/.kaal/config/release.conf`, and not yet on main. */
+function isFirstConfig(root: string, path: string): boolean {
+  if (!/(^|\/)\.kaal\/config\/release\.conf$/.test(path)) return false;
+  try {
+    lstatSync(join(root, path));
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 function stepMatches(step: string, branch: string): boolean {
   if (step === 'any') return true;
   const re = new RegExp('^' + step.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
@@ -226,6 +240,10 @@ function route(argv: string[]): void {
     const path = raw.split('\\').join('/').replace(/^\.\//, '');
     if (sync && into === 'main') return { path, config: null, route: null, verdict: 'refused', reason: 'a SYNC is never delivered into main' };
     const config = nearest(configs, parentOf(path));
+    if (!config && !sync && isFirstConfig(root, path) && stepMatches(FIRST_CONFIG_STEP, from) && into === 'main') {
+      // The first route config of a folder (not on main, governed by no config) rides wire/*: its routes then govern the folder. An existing config, or any config an ancestor governs, never reaches here.
+      return { path, config: null, route: null, verdict: 'fits', reason: `first route config of its folder, riding ${FIRST_CONFIG_STEP}` };
+    }
     if (!config) {
       return touched.length === 0
         ? { path, config: null, route: null, verdict: 'ungoverned' }

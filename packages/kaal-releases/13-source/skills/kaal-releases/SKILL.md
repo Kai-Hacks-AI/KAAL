@@ -61,3 +61,7 @@ A config is `<folder>/.kaal/config/release.conf`, also for a folder below a `.ka
 ## One delivery, one complete route
 
 Paths whose nearest configs carry different complete routes cannot share a delivery, even where one hop coincides: `route` answers FAIL `DELIVERY_MIXED_ROUTES` naming the paths; split the delivery, one per route. Routes are compared as a set of lines with their steps in order, so a different line order is the same route. A SYNC is outside this rule.
+
+## The first route config of a folder
+
+An added `<folder>/.kaal/config/release.conf` that is not on main and that no config governs fits `wire/* -> main` (the only exception to a reserved step), and its routes then govern the folder. An existing config governs its own file by its own routes; another path of the folder is not exempt; an ancestor-governed folder is judged by that ancestor.

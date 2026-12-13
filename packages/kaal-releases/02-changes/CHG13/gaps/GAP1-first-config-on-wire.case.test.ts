@@ -50,3 +50,10 @@ test('guard: only the config file is exempt: another file of the new folder is s
 test('guard: a first config does not ride wire/x into a collector', () => {
   assert.equal(route(tree(github), 'wire/x', 'kaal/x', first).status, 1);
 });
+
+test('guard (CPO): a first config in a folder an ancestor config governs is judged by that ancestor, not exempt', () => {
+  const root = tree({ ...github, '.agents/.kaal/config/release.conf': 'any -> integrating/* -> main\n' });
+  const sub = ['.agents/sub/.kaal/config/release.conf'];
+  assert.equal(route(root, 'wire/x', 'main', sub).status, 1);
+  assert.equal(route(root, 'integrating/x', 'main', sub).status, 0);
+});
