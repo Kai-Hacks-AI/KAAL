@@ -1,0 +1,252 @@
+{
+  "run_id": "261212-01",
+  "round": "r1",
+  "scorer_commit": "abaf06b3955786f6e7809356da23f906f33fa4e3",
+  "arms": {
+    "bare": {
+      "original": {
+        "passed": 34,
+        "failed": 8,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 37,
+        "failed": 5,
+        "total": 42
+      },
+      "delta_passed": 3
+    },
+    "agents": {
+      "original": {
+        "passed": 34,
+        "failed": 8,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 37,
+        "failed": 5,
+        "total": 42
+      },
+      "delta_passed": 3
+    },
+    "skill": {
+      "original": {
+        "passed": 38,
+        "failed": 4,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 41,
+        "failed": 1,
+        "total": 42
+      },
+      "delta_passed": 3
+    },
+    "script": {
+      "original": {
+        "passed": 36,
+        "failed": 6,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 39,
+        "failed": 3,
+        "total": 42
+      },
+      "delta_passed": 3
+    }
+  },
+  "quality_summary": {
+    "bare": {
+      "scorer": {
+        "correctness": 15,
+        "usability": 14,
+        "fitness": 15,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 15,
+        "usability": 15,
+        "fitness": 15,
+        "max_per_criterion": 18
+      }
+    },
+    "agents": {
+      "scorer": {
+        "correctness": 15,
+        "usability": 17,
+        "fitness": 16,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 15,
+        "usability": 15,
+        "fitness": 17,
+        "max_per_criterion": 18
+      }
+    },
+    "skill": {
+      "scorer": {
+        "correctness": 17,
+        "usability": 16,
+        "fitness": 15,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 17,
+        "usability": 18,
+        "fitness": 15,
+        "max_per_criterion": 18
+      }
+    },
+    "script": {
+      "scorer": {
+        "correctness": 18,
+        "usability": 15,
+        "fitness": 14,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 18,
+        "usability": 18,
+        "fitness": 12,
+        "max_per_criterion": 18
+      }
+    }
+  },
+  "deviations_from_original_count": 12,
+  "deviations_from_original": [
+    {
+      "cell": "bare/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    }
+  ]
+}

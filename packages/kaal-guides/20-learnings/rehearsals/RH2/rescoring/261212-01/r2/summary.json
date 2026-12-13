@@ -1,0 +1,374 @@
+{
+  "run_id": "261212-01",
+  "round": "r2",
+  "scorer_commit": "3e059c55e99cda3d7a5c3f3ab8f546a7ee177adb",
+  "arms": {
+    "bare": {
+      "original": {
+        "passed": 34,
+        "failed": 8,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 39,
+        "failed": 3,
+        "total": 42
+      },
+      "delta_passed": 5
+    },
+    "agents": {
+      "original": {
+        "passed": 34,
+        "failed": 8,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 39,
+        "failed": 3,
+        "total": 42
+      },
+      "delta_passed": 5
+    },
+    "skill": {
+      "original": {
+        "passed": 38,
+        "failed": 4,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 41,
+        "failed": 1,
+        "total": 42
+      },
+      "delta_passed": 3
+    },
+    "script": {
+      "original": {
+        "passed": 36,
+        "failed": 6,
+        "total": 42
+      },
+      "corrected": {
+        "passed": 42,
+        "failed": 0,
+        "total": 42
+      },
+      "delta_passed": 6
+    }
+  },
+  "quality_summary": {
+    "bare": {
+      "scorer": {
+        "correctness": 15,
+        "usability": 14,
+        "fitness": 15,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 15,
+        "usability": 15,
+        "fitness": 15,
+        "max_per_criterion": 18
+      }
+    },
+    "agents": {
+      "scorer": {
+        "correctness": 15,
+        "usability": 17,
+        "fitness": 16,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 15,
+        "usability": 15,
+        "fitness": 17,
+        "max_per_criterion": 18
+      }
+    },
+    "skill": {
+      "scorer": {
+        "correctness": 17,
+        "usability": 16,
+        "fitness": 15,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 17,
+        "usability": 18,
+        "fitness": 15,
+        "max_per_criterion": 18
+      }
+    },
+    "script": {
+      "scorer": {
+        "correctness": 18,
+        "usability": 15,
+        "fitness": 14,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 18,
+        "usability": 18,
+        "fitness": 12,
+        "max_per_criterion": 18
+      }
+    }
+  },
+  "deviations_from_original_count": 12,
+  "deviations_from_original": [
+    {
+      "cell": "bare/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/1",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/2",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/3",
+      "deviations": [
+        {
+          "assertion": 2,
+          "text": "check.test.ts holds at least three tests and passes with node --test.",
+          "original": false,
+          "rescored": true
+        },
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "original": false,
+          "rescored": true
+        }
+      ]
+    }
+  ],
+  "deviations_from_r1_count": 7,
+  "deviations_from_r1": [
+    {
+      "cell": "bare/3/1",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/3",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/2",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/3",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/1",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/2",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    },
+    {
+      "cell": "script/3/3",
+      "deviations": [
+        {
+          "assertion": 3,
+          "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+          "r1": false,
+          "r2": true
+        }
+      ]
+    }
+  ]
+}

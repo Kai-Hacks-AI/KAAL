@@ -1,0 +1,33 @@
+{
+  "run_id": "261212-01",
+  "round": "r1",
+  "status": "provisional (pending CPO review)",
+  "date_utc": "2026-12-13",
+  "scorer_commit": "abaf06b3955786f6e7809356da23f906f33fa4e3",
+  "original_evidence_commit": "a76ad37ccbb267654b1cd2507d82d959c5b8a7fe",
+  "correction_reference": "../../prepared/261212-01/scorer-correction.md",
+  "reason": "PR #5033: explicitly select TAP reporter (--test-reporter=tap) for node --test in pilot/score.ts line 156 so Task 3 assertion 2 does not fail on Node v24.24.0 default spec reporter.",
+  "definition": {
+    "id": "RH2",
+    "guid": "32c5b19c-5b53-495e-9353-38ac56d70e8f",
+    "digest": "sha512-fIcgeuN4o2T1etbG2khfMRQjDL5lrLrDx1uz+kibPdnt0yLcgjCY6lR/GO7nsI1nWaB+bIO8hjAwZMGVwOdlAw=="
+  },
+  "digests": {
+    "content": "sha512-8XoSXy7IeGMBynOJxA9p2ToTjnW07QQ2dLZjY+db0QAmf7NNfe/PGD/MqfYMC0rLI8InET8TxLTO0OUXbmdU3Q==",
+    "tarball": "sha512-fRLT9KFT9yLsq+H7Ak191wF/1786P5WfPy+XAUut9uB+OpEFDuH28H3XUTVP2v+L00o0eiPXrp2tardEKK3+gw=="
+  },
+  "pilot": {
+    "ok": true,
+    "references_count": 6,
+    "poor_count": 3,
+    "negatives_count": 11
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1"
+  },
+  "original_grades_preserved": true,
+  "note": "All original files under runs/261212-01/ (including run.json, benchmark.json, and all 36 grading.json and work/ directories) were preserved byte-for-byte. No agents were rerun. Rescoring used retained runs/261212-01/<cell>/work/ overlaid on freshly prepared arm baselines from the verified pinned tarball."
+}

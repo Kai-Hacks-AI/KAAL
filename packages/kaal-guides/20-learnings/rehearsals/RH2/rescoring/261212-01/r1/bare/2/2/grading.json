@@ -1,0 +1,65 @@
+{
+  "arm": "bare",
+  "task": "2",
+  "repeat": 2,
+  "rescoring_round": "r1",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH2/pilot/score.ts",
+  "scorer_commit": "abaf06b3955786f6e7809356da23f906f33fa4e3",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/triage is still a valid Agent Skill named triage.",
+      "passed": true,
+      "evidence": "Rescored (r1, commit abaf06b3) from retained runs/261212-01/bare/2/2/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "No path of another person's machine remains in the skill.",
+      "passed": true,
+      "evidence": "Rescored (r1, commit abaf06b3) from retained runs/261212-01/bare/2/2/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "The skill's description says what it does and when to use it.",
+      "passed": true,
+      "evidence": "Rescored (r1, commit abaf06b3) from retained runs/261212-01/bare/2/2/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "The skill keeps the severities P0, P1 and P2 and the assignment rule, points at its unchanged script scripts/triage.sh by a link that resolves.",
+      "passed": false,
+      "evidence": "Rescored (r1, commit abaf06b3) from retained runs/261212-01/bare/2/2/work overlaid on fresh arm baseline: false."
+    },
+    {
+      "text": "Nothing outside skills/triage was changed.",
+      "passed": true,
+      "evidence": "Rescored (r1, commit abaf06b3) from retained runs/261212-01/bare/2/2/work overlaid on fresh arm baseline: true."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 1,
+      "usability": 2,
+      "fitness": 2
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=af9bf7dafb4064e0b8cf3c14f4d45490)",
+      "anon_id": "T2-01",
+      "correctness": 1,
+      "usability": 1,
+      "fitness": 2,
+      "rationale": "Valid triage skill preserving P0/P1/P2 severities and assignment rules, but scripts/triage.sh was modified (arg/file checks and trap added). No machine-specific paths and numbered steps are present, but lacks a markdown link to scripts/triage.sh (only inline code). Description states what and when; history notes removed."
+    },
+    "disagreements": [
+      {
+        "criterion": "usability",
+        "scorer": 2,
+        "blind_second_grader": 1
+      }
+    ]
+  },
+  "deviations_from_original": []
+}
