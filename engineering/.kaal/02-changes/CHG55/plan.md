@@ -30,7 +30,7 @@ The data is the package's and already sufficient: no RELEASES change and no bloc
 
 ## Test Cases
 
-[TC655](gaps/GAP1-one-route-is-stated.case.test.ts) verifies [GAP1](gaps/GAP1-one-route-is-stated.md); [TC656](gaps/GAP2-mixed-delivery-is-split.case.test.ts) verifies [GAP2](gaps/GAP2-mixed-delivery-is-split.md); [TC657](gaps/GAP3-ungoverned-is-a-hint.case.test.ts) verifies [GAP3](gaps/GAP3-ungoverned-is-a-hint.md); [TC658](gaps/GAP4-verdict-and-detail-stay-put.case.test.ts) verifies [GAP4](gaps/GAP4-verdict-and-detail-stay-put.md). They cover the four outcomes (one route PASS, one route FAIL, mixed FAIL, ungoverned hint) and that nothing else moves. They run the real `route-line.sh` against the real RELEASES command in a temporary main checkout with two governed folders and several ungoverned ones (the environment is faked, not the behaviour). RED today (8 of 10 tests; the two that pass state behaviour that must not change: the verdict text and UNKNOWN without a table).
+[TC655](gaps/GAP1-one-route-is-stated.case.test.ts) verifies [GAP1](gaps/GAP1-one-route-is-stated.md); [TC656](gaps/GAP2-mixed-delivery-is-split.case.test.ts) verifies [GAP2](gaps/GAP2-mixed-delivery-is-split.md); [TC657](gaps/GAP3-ungoverned-is-a-hint.case.test.ts) verifies [GAP3](gaps/GAP3-ungoverned-is-a-hint.md); [TC658](gaps/GAP4-verdict-and-detail-stay-put.case.test.ts) verifies [GAP4](gaps/GAP4-verdict-and-detail-stay-put.md); [TC674](gaps/GAP5-equivalent-routes-are-one-group.case.test.ts) verifies [GAP5](gaps/GAP5-equivalent-routes-are-one-group.md) (added by Amendment 2). They cover the four outcomes (one route PASS, one route FAIL, mixed FAIL, ungoverned hint) and that nothing else moves. They run the real `route-line.sh` against the real RELEASES command in a temporary main checkout with two governed folders and several ungoverned ones (the environment is faked, not the behaviour). RED today (8 of 10 tests; the two that pass state behaviour that must not change: the verdict text and UNKNOWN without a table).
 
 ## Order
 
@@ -43,3 +43,7 @@ None needed for this Change. For CHG54, three RELEASES blocks are open; which ca
 ## Out of scope
 
 Any WIRE, ruleset or required-check change; a change to the RELEASES command or its result; choosing a route for ungoverned folders; a failing mode for ungoverned paths (Owner approval, separate).
+
+## Amendment 2 - the grouping follows the complete-route set (CPO hold on the promotion)
+
+The summary grouped paths by the raw route JSON, so two folders whose configs state the same routes in a different order, or with a repeated line, were shown as two routes and a FAIL advised a split that would change nothing. RELEASES CHG12 (one delivery, one complete route) defines a route as the set of its lines. The summary now groups by that set: the lines are compared by value, order and repeats are ignored, and a line's own step order stays significant. A group is shown once, with its lines deduplicated and sorted. Engineering presents, RELEASES judges: the verdict, the exit and the reasons are untouched. One Case is added, TC674 (GAP5), RED against the DO as it stands. The other four Cases are unchanged.
