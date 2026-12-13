@@ -20,10 +20,14 @@ const cut = (begin: string, end: string) => {
 };
 const sh = (script: string, env: Record<string, string>, cwd: string) => { const r = spawnSync('bash', ['-e', '-c', script], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', HOME: cwd, GITHUB_STEP_SUMMARY: join(cwd, 'summary.md'), ...env } }); return { status: r.status, out: r.stderr + r.stdout }; };
 
-const rec = (d: string, integrity: string | null) => { const f = join(d, 'handoff.json'); writeFileSync(f, integrity === null ? 'not json' : JSON.stringify({ name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', integrity })); return f; };
+const rec = (d: string, integrity: string | null) => { const f = join(d, 'handoff.json'); writeFileSync(f, integrity === null ? 'not json' : JSON.stringify({ name: '@kaihacksai/kaal-x', version: '0.0.1-rc.0', integrity, registry: 'https://registry.npmjs.org/', distTag: 'next', access: 'public' })); return f; };
 const block = () => cut('# handoff-confirm-begin', '# handoff-confirm-end');
-const go = (d: string, handoff: string, published: string) => sh(block(), { HANDOFF_RECORD: handoff, PUBLISHED_INTEGRITY: published }, d);
+const go = (d: string, handoff: string, published: string, over: Record<string, string> = {}) => sh(block(), { HANDOFF_RECORD: handoff, PUBLISHED_INTEGRITY: published, PUBLISHED_DIST_TAG: 'next', PUBLISHED_REGISTRY: 'https://registry.npmjs.org/', ...over }, d);
 test('equal integrity is PASS and states that provenance does not apply to a hand-published version', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, 'sha512-AAA'), 'sha512-AAA'); assert.equal(r.status, 0, r.out); assert.match(r.out + readFileSync(join(d, 'summary.md'), 'utf8'), /provenance: not applicable/i); });
 test('different integrity is FAIL and names both values', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, 'sha512-AAA'), 'sha512-BBB'); assert.equal(r.status, 1); assert.match(r.out, /sha512-AAA/); assert.match(r.out, /sha512-BBB/); });
 test('an empty published integrity is UNKNOWN, never PASS', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, 'sha512-AAA'), ''); assert.equal(r.status, 2); assert.match(r.out, /UNKNOWN/); });
 test('an unreadable handoff record is UNKNOWN, never PASS', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, null), 'sha512-AAA'); assert.equal(r.status, 2); assert.match(r.out, /UNKNOWN/); });
+// Confirm detects the substitution of the artifact; it does not claim to detect every bypass of the authorized path.
+test('a different dist-tag than the authorized one is FAIL', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, 'sha512-AAA'), 'sha512-AAA', { PUBLISHED_DIST_TAG: 'latest' }); assert.equal(r.status, 1); assert.match(r.out, /latest/); assert.match(r.out, /next/); });
+test('a different registry than the authorized one is FAIL', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, 'sha512-AAA'), 'sha512-AAA', { PUBLISHED_REGISTRY: 'https://registry.example.org/' }); assert.equal(r.status, 1); });
+test('an unreadable dist-tag is UNKNOWN, never PASS', () => { const d = mkdtempSync(join(tmpdir(), 'chg63-')); const r = go(d, rec(d, 'sha512-AAA'), 'sha512-AAA', { PUBLISHED_DIST_TAG: '' }); assert.equal(r.status, 2); });
