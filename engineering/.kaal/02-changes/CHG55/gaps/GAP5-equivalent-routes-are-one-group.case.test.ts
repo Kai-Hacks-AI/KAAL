@@ -14,7 +14,7 @@ test('GAP5: the same routes in another order, or with a repeated line, are one g
   const r = rootSets(); const a = run(r, 'kaal/s/x', ['p/1', 'q/2']);
   assert.equal(a.code, 0); assert.match(a.stdout, /^route: PASS/);
   assert.equal(a.summary.split('\n').filter((l) => /^\| .* \| \d+ \|$/.test(l) && !l.startsWith('| route')).length, 1, a.summary);
-  assert.match(a.summary, new RegExp('^\\| ' + line.replace(/[*|]/g, '\\$&') + ' \\| 2 \\|$', 'm'));
+  assert.match(a.summary, new RegExp('^\\| ' + line.replace(/[*]/g, '\\$&').replace(/\|/g, '\\\\\\|') + ' \\| 2 \\|$', 'm')); // a pipe inside a route is escaped so the row stays one cell
 });
 test('GAP5: on FAIL, equivalent routes stay one group, so a single route says the branch and never splits', () => {
   const r = rootSets(); const a = run(r, 'kaal/z/x', ['p/1', 'q/2']);
@@ -29,5 +29,5 @@ test('GAP5: a different set is still another group, and a mixed delivery splits 
 });
 test('GAP5: the verdict and the reasons are untouched by the grouping', () => {
   const r = rootSets(); const a = run(r, 'kaal/s/x', ['p/1', 'q/2', 'r/3']);
-  assert.match(a.stdout, /^route: FAIL \(r\/3: reserved step kaal\/r\/\* does not belong to its route\)|^route: FAIL \(/);
+  assert.match(a.stdout, /^route: FAIL \(r\/3: reserved step kaal\/s\/\* does not belong to its route[^\n]*\) → skill kaal-releases\n$/); // exactly the package's refusal, on one line: the grouping adds nothing to it
 });
