@@ -49,3 +49,11 @@ The DO started and the gate rule, written to the PLAN, disagreed with two detail
 
 - **TC88**: the marker standard (REQ10) admits one chapter, `Evaluator`, so a `## Qualification` chapter would be FAIL `MARKER_SHAPE`. The qualification rule is stated inside the Evaluator chapter, as RH2's rules are; the Case reads it there.
 - **TC89**: the earlier evaluation the declaration names must pass the full gate, so the fixture builds it as a conforming rehearsal (the same fixture as any eval folder, copied beside the targeted one) instead of two bare files.
+
+## Amendment 3: where the earlier evaluation's run is kept (found while writing RH3)
+
+TC89 and REQ19 say the earlier rehearsal "has a run". RH2's run (261212-01, with its rescoring rounds) is accepted by the Owner but is kept on the permanent draft #5027, never on main, so RH2 on main has a definition and no run. A gate that insisted on a run beside the definition could never accept RH3's `against: RH2`. The earlier evaluation must still be identifiable and its evidence reachable.
+
+- The gate accepts either a run under the earlier rehearsal's own folder, or `basis.run.ref`, a non-empty reference to where its accepted run is kept (for RH3: pull request #5027, run 261212-01, and the Owner's acceptance comment). With neither it is FAIL `TARGETED_AGAINST_UNKNOWN`, as before. Everything else in REQ19 stands: the earlier definition passes the full gate, is not targeted, and `basis.from` equals its pinned digests.
+- What the gate cannot establish, that the reference is real and the run was accepted, stays a review control (CPO and Owner).
+- **TC89** gains one test: an earlier rehearsal without a run is accepted when `basis.run.ref` is present and still FAIL `TARGETED_AGAINST_UNKNOWN` without it. The existing "never run" test is unchanged: it names no reference.

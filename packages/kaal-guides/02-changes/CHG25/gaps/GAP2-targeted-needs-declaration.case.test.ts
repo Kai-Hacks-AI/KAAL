@@ -71,6 +71,12 @@ test('GAP2: the earlier evaluation must itself satisfy the full evaluation stand
   assert.ok(verify(folder).codes.includes('TARGETED_AGAINST_INVALID'), 'RH0 would itself be FAIL REPEATS_TOO_FEW');
 });
 
+test('GAP2: an earlier evaluation whose accepted run is kept elsewhere is identified by a reference, and without one it is still unknown', () => {
+  const withRef = { basis: { from: DIGESTS, changed: ['package.json'], run: { ref: 'pull request, run id and acceptance' } } };
+  assert.ok(!check(withRef, [], ['RH0', DIGESTS, false]).codes.includes('TARGETED_AGAINST_UNKNOWN'), 'a reference is enough where the run is kept elsewhere');
+  assert.ok(check({}, [], ['RH0', DIGESTS, false]).codes.includes('TARGETED_AGAINST_UNKNOWN'), 'neither a run nor a reference');
+});
+
 test('GAP2: the basis must be the artifact the earlier evaluation pinned, and name what changed', () => {
   const other = { content: 'sha256:' + 'c'.repeat(64), tarball: 'sha256:' + 'd'.repeat(64) };
   assert.ok(check({ basis: { from: other, changed: ['package.json'] } }).codes.includes('TARGETED_BASIS_MISMATCH'), 'from is not what RH0 pinned');
