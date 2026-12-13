@@ -57,6 +57,15 @@ test('GAP1: the observed rows agree with their sources', () => {
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
   const shares = lock.packages?.['node_modules/@kaihacksai/kaal-shares'];
   assert.match(shares?.resolved ?? '', /^https:\/\/registry\.npmjs\.org\//, 'SHARES resolves from the registry');
+  // The recorded state is compared with the source, not only the source checked: the version the lock resolves is the version the record names.
+  const sharesState = row('SHARES from npmjs')?.state ?? '';
+  assert.ok(shares?.version && sharesState.includes('kaal-shares@' + shares.version), 'the record names the version the lock resolves: ' + shares?.version);
+  assert.match(sharesState, /registry/i, 'the record says SHARES comes from the registry');
+  // The content row names the Changes, and each is observed on main.
+  const contentState = row('content on main')?.state ?? '';
+  assert.match(contentState, /\bCHG19\b/, 'the record names CHG19');
+  assert.match(contentState, /\bCHG22\b/, 'the record names CHG22');
+  assert.ok(existsSync(join(root, '20-learnings', 'rehearsals', 'RH2', 'evals.json')), 'CHG19: the RH2 definition is on main');
   assert.ok(!/file:/.test(JSON.stringify(manifest.dependencies ?? {})), 'no vendored dependency');
   assert.ok(existsSync(join(root, '02-changes', 'CHG22', 'retired.md')), 'CHG22 retired');
   assert.ok(existsSync(join(root, '11-requirements', 'test-cases', 'TC83-consumer-agents.test.ts')), 'TC83 permanent');
