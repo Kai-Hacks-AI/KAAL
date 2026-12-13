@@ -19,12 +19,12 @@ test('GAP1: the package keeps a third rehearsal, RH3, whose definition passes th
   assert.equal(r.status, 0);
 });
 
-test('GAP1: RH3 declares itself targeted at RH2 and runs nine cells: three arms by three tasks, once each', () => {
+test('GAP1: RH3 declares itself targeted at RH2 and runs twelve cells: four arms by three tasks, once each', () => {
   const d = definition();
   assert.equal(d.kaal.targeted?.against, 'RH2');
   assert.ok(String(d.kaal.targeted?.reason ?? '').trim() !== '', 'it says why the scope is narrower');
   assert.equal(d.kaal.repeats, 1);
-  assert.deepEqual(d.kaal.arms.map((a: { id: string }) => a.id), ['agents', 'skill', 'script']);
+  assert.deepEqual(d.kaal.arms.map((a: { id: string }) => a.id), ['bare', 'agents', 'skill', 'script']);
   assert.equal(d.evals.length, 3);
   assert.ok(!/antigravity|claude|gemini|gpt/i.test(JSON.stringify(d)), 'no evaluator or model is named');
 });
