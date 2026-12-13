@@ -12,11 +12,11 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { own, reported } from './conformance.ts';
 
-const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const script = join(own, '13-source', 'skills', 'kaal-plans', 'scripts', 'kaal-plans.ts');
 const empty = join(import.meta.dirname, 'fixtures', 'empty');
 
 test('P8: a plan with nothing to judge has the verdict UNKNOWN', () => {
-  assert.ok(existsSync(script), 'the readiness script exists: 13-source/scripts/kaal-plans.ts');
+  assert.ok(existsSync(script), 'the readiness script exists: 13-source/skills/kaal-plans/scripts/kaal-plans.ts');
   const run = spawnSync(process.execPath, [script, 'ready', join(empty, '02-changes', 'C1'), '--results', join(empty, 'results.json')], { encoding: 'utf8' });
   assert.equal(run.status, 2, 'never ready: UNKNOWN exits 2');
   assert.equal(reported(run.stdout).verdict, 'UNKNOWN');

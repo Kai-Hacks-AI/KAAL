@@ -6,11 +6,10 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "kaal-plans": "dist/kaal-plans.js"
+    "kaal-plans": "skills/kaal-plans/scripts/kaal-plans.js"
   },
   "files": [
     "AGENTS.md",
-    "dist/",
     "skills/kaal-plans/"
   ],
   "kaalBuild": {
@@ -19,7 +18,7 @@
     "output": "dist",
     "skill": {
       "name": "kaal-plans",
-      "source": "13-source/skill"
+      "source": "13-source/skills/kaal-plans"
     },
     "agents": {
       "source": "13-source/agents/AGENTS.md"
