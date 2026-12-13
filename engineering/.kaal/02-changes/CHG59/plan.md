@@ -17,7 +17,7 @@ A pull request that touches a plan shows nothing about the plan. Which plans cha
 
 One reader, `engineering/13-source/github/scripts/plans-facts.sh`, with two entries, both read-only and both labelled `plans (provisional):` in every line:
 
-1. `plans-facts.sh <root> <changed-paths-file>` (the CI row, first surface). A planning scope is any `02-plans/` folder (decision: `02-plans` is introduced independently of the layout renumbering); a plan is `02-plans/<name>/plan.md`. For each changed plan it states: the frontmatter `id` and `guid` (or `frontmatter UNKNOWN (<why>)` when missing or unreadable), each Case the plan links by a relative `*.test.ts` path with `exists` or `missing`, and each file under the plan's `blocks/` with its heading verbatim. It states the delivery: `plan-only (<n> paths)` when every changed path lies under a `02-plans/` folder, else `mixed (<p> plan paths, <o> other paths)`. It states no block state, no readiness and no reason it blocks: those are PLANS semantics. A delivery that touches no planning scope prints `plans (provisional): nothing to check (no planning scope touched)`.
+1. `plans-facts.sh <root> <changed-paths-file>` (the CI row, first surface). A planning scope is any `02-plans/` folder (decision: `02-plans` is introduced independently of the layout renumbering); a plan is `02-plans/<name>/plan.md`. For each changed plan it states: the frontmatter `id` and `guid` (or `frontmatter UNKNOWN (<why>)` when missing or unreadable), each Case the plan links by a relative `*.test.ts` path with `exists` or `missing`, and each file under the plan's `blocks/` with its heading verbatim. It states the delivery: `plan-only (<n> paths)` when every changed path lies under a `02-plans/` folder, else `mixed (<p> plan paths, <o> other paths)`. It states no block state, no readiness and no reason it blocks: those are PLANS semantics. That a linked Case file `exists` is a fact about the file, never about the Case's state: all Cases existing, or later all GREEN, does not make a plan ready, and no line may suggest it. Readiness stays PLANS' judgement. A delivery that touches no planning scope prints `plans (provisional): nothing to check (no planning scope touched)`.
 2. `plans-facts.sh <root> --all` (the cron report, second surface). The same facts for every plan in every planning scope of the tree; it writes nothing but stdout and the job summary and publishes nothing.
 
 Every line also goes to the job summary. The exit status is 0 in every outcome except a usage error (1). The hook (E4) is optional and not built here; when it is, it calls the same command as the row.
@@ -46,7 +46,7 @@ The collector `kaal/engineering/plans-prototype` is cut from main. The DO adds t
 - The `KAAL plans` workflow row and a cron workflow (own WIREs, Kai's go); making the row required for planning deliveries is a ruleset change (Kai's go).
 - Exclusive `plan/*` delivery needs a planning scope's `release.conf` (PLANS roadmap S3) and a one-segment step (RELEASES). This prototype does not wait for either: it reads files whatever the route.
 - The merge-queue witness that `route` refuses a mixed delivery is not shown yet and needs Kai's go; it is outside this Change.
-- Block state (GREEN/RED) is not read here. When wanted, it comes from TESTS through the Observer report, never from Engineering's own judgement.
+- Case and block state (GREEN/RED) is not read here, so nothing can be read as ready. When wanted, it comes from TESTS through the Observer report, never from Engineering's own judgement.
 
 ## Out of scope
 

@@ -15,6 +15,12 @@ test('GAP2: every line is labelled provisional and none states readiness or a bl
   assert.ok(lines.length > 0); for (const l of lines) assert.match(l, /^plans \(provisional\): /, l);
   assert.ok(!/\b(ready|READY|GREEN|RED|PASS|FAIL|blocked|blocks it|releases)\b/.test(a.out), 'no judgement: ' + a.out);
 });
+test('GAP2: every linked Case existing is not read as ready: the lines say exists, never a state or a verdict', () => {
+  const r = world({ ...plan(P, 'PLN1', { cases: ['gaps/a.case.test.ts', 'gaps/b.case.test.ts'], blocks: { BLK1: 'Needs the verifier' } }), [`${P}/02-plans/PLN1/gaps/a.case.test.ts`]: '// a\n', [`${P}/02-plans/PLN1/gaps/b.case.test.ts`]: '// b\n' });
+  const a = run(r, [changed(r, [`${P}/02-plans/PLN1/plan.md`])]);
+  assert.match(a.out, /case gaps\/a\.case\.test\.ts exists/); assert.match(a.out, /case gaps\/b\.case\.test\.ts exists/);
+  assert.ok(!/\b(ready|READY|complete|done|satisfied|passes?|passing|green|GREEN|RED|PASS|FAIL|blocked)\b/i.test(a.out.replace(/plans \(provisional\)/g, '')), 'no readiness implied: ' + a.out);
+});
 test('GAP2: a missing frontmatter is UNKNOWN with its reason, not skipped and not an error', () => {
   const r = world(plan(P, 'PLN1', { frontmatter: false }));
   const a = run(r, [changed(r, [`${P}/02-plans/PLN1/plan.md`])]);
