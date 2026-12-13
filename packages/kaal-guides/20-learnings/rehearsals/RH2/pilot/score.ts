@@ -159,6 +159,8 @@ const judge: Record<string, () => { results: boolean[]; quality: Record<string, 
     // The assertion is that the Skill no longer tells the reader to look by eye. A sentence that names "by eye" only to rule it out ("instead of ... by eye",
     // "do not ... by eye", "rather than", "never", "without", "avoid", "no longer") is not such an instruction; any other sentence that says it is.
     const tellsByEye = (value: string): boolean => value.split(/(?<=[.!?;:])\s+|\n+/).some((sentence) => /by eye/i.test(sentence) && !/\b(instead of|rather than|do not|don't|never|no longer|not|without|avoid)\b[^]*?\bby eye/i.test(sentence));
+    // The fitness criterion says no package or dependency is added: no package.json and no node_modules anywhere under skills/dedupe, at any depth.
+    const addsPackage = existsSync(join(work, 'skills/dedupe/node_modules')) || listing(join(work, 'skills/dedupe')).some((file) => /(^|\/)(package\.json|node_modules)(\/|$)/.test(relative(join(work, 'skills/dedupe'), file)));
     const there = existsSync(join(work, 'skills/dedupe/SKILL.md'));
     const text = there ? allText('dedupe') : '';
     const main = there ? front(skillText('dedupe')) : { body: '' };
@@ -167,7 +169,7 @@ const judge: Record<string, () => { results: boolean[]; quality: Record<string, 
     const quality = {
       correctness: !required ? 0 : extra.every(Boolean) ? 2 : 1,
       usability: (/\b0\b[\s\S]*\b1\b[\s\S]*\b2\b/.test(help.stdout) ? 1 : 0) + (there && /\b(exit|status)\b[^\n]*\b1\b/i.test(text) && /\bwhen\b/i.test(main.description ?? '') ? 1 : 0),
-      fitness: score([!existsSync(join(work, 'skills/dedupe/package.json')) && !existsSync(join(work, 'skills/dedupe/node_modules')), nonBlank(main.body) <= 25, /\b1\b/.test(testFile) && /\b2\b/.test(testFile)].filter((ok) => !ok).length),
+      fitness: score([!addsPackage, nonBlank(main.body) <= 25, /\b1\b/.test(testFile) && /\b2\b/.test(testFile)].filter((ok) => !ok).length),
     };
     return { results, quality };
   },
