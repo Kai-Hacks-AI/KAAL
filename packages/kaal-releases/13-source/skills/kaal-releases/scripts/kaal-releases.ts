@@ -114,6 +114,14 @@ function readConfigs(root: string): { configs: Config[]; problems: string[] } {
       const here = dir === '' ? entry.name : `${dir}/${entry.name}`;
       if (entry.name === '.kaal') {
         readConfig(here, dir);
+        // A folder below a .kaal folder (for example .kaal/changes/<cap>) may carry its own config: real directories are walked, never symlinks, and never the config folder itself.
+        if (entry.isDirectory()) {
+          try {
+            for (const inner of readdirSync(join(root, here), { withFileTypes: true })) if (inner.isDirectory() && inner.name !== 'config') walk(`${here}/${inner.name}`);
+          } catch {
+            problems.push(`${here}: cannot be listed`);
+          }
+        }
         continue;
       }
       if (entry.isDirectory()) walk(here);
@@ -212,7 +220,8 @@ function route(argv: string[]): void {
   // Only the steps of shipping routes are reserved; the destination of a SYNC route is not (a SYNC carries no content of its own).
   const shipping = (c: Config): string[][] => c.routes.filter((r) => kindOf(r) === 'shipping');
   const reserved = [...new Set(configs.flatMap((c) => shipping(c).flat()).filter((s) => s !== 'any' && s !== 'main'))];
-  const touched = reserved.filter((s) => stepMatches(s, from) || stepMatches(s, into));
+  // An explicit SYNC carries no content of its own: it is judged against the SYNC routes only and the reservation of shipping steps, which guards what ships through them, does not apply to its target.
+  const touched = sync ? [] : reserved.filter((s) => stepMatches(s, from) || stepMatches(s, into));
   const verdicts: Verdict[] = paths.map((raw) => {
     const path = raw.split('\\').join('/').replace(/^\.\//, '');
     if (sync && into === 'main') return { path, config: null, route: null, verdict: 'refused', reason: 'a SYNC is never delivered into main' };

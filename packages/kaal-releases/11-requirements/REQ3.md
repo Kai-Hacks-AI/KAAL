@@ -15,4 +15,6 @@ The package delivers a Skill, `kaal-releases`, that tells an agent how to split 
 
 The command reads only the configs. It does not read the delivery's content or Git, enforce anything, ship, tag or publish, or import another KAAL capability; SHARES is the one allowed common dependency, for the contract only.
 
+Config discovery also finds a config in a folder below a `.kaal` folder (for example `.kaal/changes/<capability>/.kaal/config/release.conf`, which governs the capability's retrospective folder), walking real directories only and never the `config` folder itself; a symlinked folder is never followed. An explicit SYNC is not subject to the reserved steps of shipping routes, which guard what ships through them: its target collector is not refused for the paths main brings, and it is still judged against SYNC routes only. An empty path list stays UNKNOWN (`NO_PATHS`), also with `--sync`.
+
 **Verified by:** TC7.
