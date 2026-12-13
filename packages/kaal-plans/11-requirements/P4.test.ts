@@ -12,11 +12,11 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { own, reported } from './conformance.ts';
 
-const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const script = join(own, '13-source', 'skills', 'kaal-plans', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 
 test('P4: the script exists', () => {
-  assert.ok(existsSync(script), '13-source/scripts/kaal-plans.ts exists');
+  assert.ok(existsSync(script), '13-source/skills/kaal-plans/scripts/kaal-plans.ts exists');
 });
 
 for (const name of ['ready', 'red', 'unknown', 'malformed']) {
