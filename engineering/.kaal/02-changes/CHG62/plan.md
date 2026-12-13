@@ -52,3 +52,7 @@ The collector `kaal/engineering/release-tag-precondition` is cut from main. The 
 ## Out of scope
 
 Any WIRE, tag creation (including HOSTS rc.1), ruleset change, publication, or change to HOSTS or PACKAGES source.
+
+## Amendment 2 - requested by the CPO on the DO (PR 5104, HOLD)
+
+(1) A ruleset answer with missing or malformed bypass actors, rules or included ref patterns is UNKNOWN, never inferred protection (GAP6, [TC692](gaps/GAP6-incomplete-ruleset-evidence-is-unknown.case.test.ts)). (2) The commit relation step keeps `continue-on-error` so its output is visible, but a later step that always runs fails Confirm unless the relation outcome is `success`, so FAIL and UNKNOWN reach the overall verdict; an empty provenance commit (until HOSTS supplies it) fails Confirm as UNKNOWN, never PASS (GAP7, [TC693](gaps/GAP7-the-relation-verdict-reaches-the-overall-verdict.case.test.ts)). Two Cases are added, RED against the collector as it stands.
