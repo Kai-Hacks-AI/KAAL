@@ -1,0 +1,15 @@
+release notes - how we do them (written by dana after the 4.2 mess, pls keep updated)
+
+ok so every release we need notes. dont write them by hand. the version number lives in the VERSION file at the repo root, bump it FIRST,
+before anything else, otherwise the tool stamps the old number on the notes (this bit us twice).
+
+then run  node tools/notes.ts <from-tag> <to-tag>  -- it reads the merged PR titles between the two tags and prints a draft.
+the draft groups things by label. the order in the final notes is always Breaking first, then Added, then Fixed. never reorder it,
+the docs site parses it in that order. anything labelled "internal" is left out, dont put it back in even if someone asks.
+
+CHANGELOG.md is generated. NEVER edit it by hand, the release job overwrites it. paste the approved draft into docs/releases/<version>.md instead
+and open a PR for that file only.
+
+if the tool prints "no PRs found" the tags are probably the wrong way round, swap them.
+afterwards ask in #releases for a second pair of eyes on the Breaking section before merging - always, even for tiny releases.
+(old way with the spreadsheet: ignore, its dead)
