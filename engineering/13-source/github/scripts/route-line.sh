@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # One line from the RELEASES route command (CHG41). Owned by Engineering, beside pick-line.sh.
 #   route-line.sh [--sync] <main-checkout> <from-branch> <into-branch> <changed-paths-file>
+#   --no-change (CHG56): with --sync, the caller computed the changed paths from Git successfully and found the head tree equal to the base tree; the row is then SKIPPED with that reason, never PASS, and RELEASES is not asked. An empty list alone is never skipped.
+#   A branch under kaal/ must be exactly kaal/<capability>/<name> (CHG56, a prototype of CHG54 BLK3; retired when RELEASES owns exact segment matching): anything else FAILs before RELEASES is asked.
 #   --sync (CHG49): the caller established from Git that the head is a SYNC, main reconciled into its target (sync-fact.sh: identity only; a resolution is reported by the caller and judged when the collector is promoted); it is passed on to the command, which owns the verdict.
 # Runs `kaal-releases route` from the main checkout, never from the delivery, and prints one line, verdict first:
 #   route: PASS (<n> paths, <m> governed)                      exit 0
@@ -27,12 +29,20 @@ say() {
 }
 if [ "${1:-}" = "--stated" ]; then say "${2:-route: ERROR (no verdict was stated)}" 1; fi
 sync=(); if [ "${1:-}" = "--sync" ]; then sync=(--sync); shift; fi
+nochange=0; if [ "${1:-}" = "--no-change" ]; then nochange=1; shift; fi
 root="${1:-}"; from="${2:-}"; into="${3:-}"; list="${4:-}"
 [ -n "$root" ] && [ -n "$from" ] && [ -n "$into" ] && [ -n "$list" ] || say "route: ERROR (usage: route-line.sh [--sync] <main-checkout> <from> <into> <changed-paths-file>)" 1
+for b in "$from" "$into"; do
+  case "$b" in kaal/*) [[ "$b" =~ ^kaal/[^/]+/[^/]+$ ]] || say "route: FAIL ($b: a collector is named exactly kaal/<capability>/<name>) → skill kaal-releases" 1 FAIL "$b: a collector is named exactly kaal/<capability>/<name>" ;; esac
+done
 tool="$root/packages/kaal-releases/13-source/skills/kaal-releases/scripts/kaal-releases.ts"
 [ -f "$tool" ] || say "route: UNKNOWN (the RELEASES command is not in the main checkout $root)" 1
 [ -f "$list" ] || say "route: UNKNOWN (no list of changed paths)" 1
 paths=(); while IFS= read -r p; do [ -n "$p" ] && paths+=("$p"); done < "$list"
+if [ "$nochange" = 1 ]; then
+  [ "${#sync[@]}" -gt 0 ] && [ "${#paths[@]}" -eq 0 ] || say "route: ERROR (--no-change needs --sync and an empty list of changed paths)" 1
+  say "route: SKIPPED (a proven SYNC that changes nothing: the head tree equals the base tree, so there is nothing to route)" 0 SKIPPED
+fi
 out=$(node --experimental-strip-types "$tool" route --root "$root" --from "$from" --into "$into" "${sync[@]+"${sync[@]}"}" "${paths[@]+"${paths[@]}"}" 2>/dev/null) && code=0 || code=$?
 outcome=$(printf '%s' "$out" | jq -r 'if type == "object" and (.outcome | type) == "string" then .outcome else empty end' 2>/dev/null) || outcome=""
 [ -n "$outcome" ] || say "route: UNKNOWN (no readable result, the command exited $code)" 1
