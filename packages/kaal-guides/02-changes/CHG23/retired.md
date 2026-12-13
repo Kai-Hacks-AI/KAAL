@@ -1,6 +1,6 @@
 # Retired change Case of CHG23
 
-CHG23 is closed (ACT). A change Case dies with its Change, and REQ17 must not keep pointing at one. TC84 is retired and its tests live on, unchanged in what they assert, in the permanent TC85 (`11-requirements/test-cases/TC85-release-readiness.test.ts`, verifying REQ17), as PLAN amendment 1 and 2 state.
+CHG23 is closed (ACT). A change Case dies with its Change. TC84 is retired and its tests live on, unchanged in what they assert, in the permanent TC85 (`11-requirements/test-cases/TC85-release-readiness.test.ts`). The relation runs from the Case to the requirement: TC85 declares `verifies` REQ17 in its own front matter, and REQ17 references no Test Case, permanent or temporary (Owner, review of the ACT). The CHG23 PLAN says REQ17 "links" the permanent Case; that wording is superseded by this rule, and REQ17 links nothing.
 
 | Case | Case guid | Gap | What it checked |
 |---|---|---|---|
