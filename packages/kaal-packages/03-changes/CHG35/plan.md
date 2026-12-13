@@ -35,9 +35,13 @@ Ship refuses (FAIL when contradicted, UNKNOWN when the evidence cannot be obtain
 - The existing Ship Cases that deliver (TC69, the CHG30 and T4 Cases) gain a tagged repository in their fixture; a Case change in the DO is first its own narrow amendment of this PLAN, listing them.
 - `bind` stays internal (CHG26); Ship reuses its helper.
 
-## Protected tag: not settled, needs Engineering
+## Protected tag: the evidence Engineering supplies (BLK1, settled by Engineering CHG62 #5102)
 
-Ship needs evidence that the tag is protected against mutation and deletion. Today the protection evidence is a file `{destination, protection, verified}` that the consumer policy names. It does not say which ref it covers. Nothing on main states a tag-protection evidence shape, so this PLAN does not invent one. The need is stated to Engineering (BLK1): name the evidence that shows the tag ref is covered by the live tag ruleset (Engineering TC8 already observes it). PACKAGES then amends this PLAN with the exact shape it reads, adds the Case, and only then does the DO start. The simplest candidate is that the existing evidence additionally names the protected ref or pattern, matched against the tag, but that choice follows Engineering's evidence.
+Ship reads the tag-protection observation Engineering supplies; PACKAGES defines no shape of its own. For the tag ref `refs/tags/<name>@<version>` the observation states `{rulesetId, target: tag, enforcement: active, covers: <ref> (included, not excluded), rules: includes update, deletion, non_fast_forward, bypassActors: []}` with the verdict PASS (protected), FAIL (no active tag ruleset covers the ref, a rule is missing, or a bypass actor exists) or UNKNOWN (the API cannot be read). Ship gives the observation to the delivery as one more input next to `--protection`, which is the existing evidence of the policy's destination protection and is unchanged. The input name (`--tag-protection <file>`) is the one new element of this Change; nothing on main fits, and it mirrors `--protection`.
+
+Ship judges the observation against the tag it checked: `covers` equals `refs/tags/<name>@<version>` of the receipt; `enforcement` active; the three rules present; no bypass actor. Contradicted is FAIL, an unreadable or absent observation is UNKNOWN, and neither delivers. Ship does not call the rulesets API: reading GitHub is Engineering's and HOSTS' work, Ship reads the file.
+
+The Cases for this condition (the observation missing, covering another ref, a missing rule, a bypass actor, enforcement not active, and the positive) need the tagged fixture that the DO builds, so they are written as the narrow PLAN amendment that starts the DO, before any implementation. The workflow order is Engineering's: guard, tag, tag protection, then Ship; `--repository` and `--tag-protection` are passed by Engineering's later DO, and any WIRE needs the Owner's go.
 
 ## Not this Change, and limits stated
 
@@ -51,7 +55,7 @@ Ship needs evidence that the tag is protected against mutation and deletion. Tod
 
 ## Needs and order
 
-BLK1 Engineering: the tag-protection evidence. BLK2 Engineering and HOSTS: the pre-publication provenance relationship evidence (what shows source M, dispatch A and the artifact tie together before publication, on controlled evidence). TC85's four conditions need nothing from either; the protection condition, the provenance condition, the A-descends-from-M condition and the DO wait for them, and each is then its own narrow amendment with its Case.
+BLK1 Engineering: the tag-protection observation (shape settled by CHG62 #5102; the block is met when its observation is on main). BLK2 Engineering and HOSTS: the pre-publication provenance relationship evidence (what shows source M, dispatch A and the artifact tie together before publication, on controlled evidence). TC85's four conditions need nothing from either; the protection condition, the provenance condition, the A-descends-from-M condition and the DO wait for them, and each is then its own narrow amendment with its Case.
 
 ## Scope
 
