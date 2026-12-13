@@ -12,6 +12,22 @@ Kai (2026-12-13, release-control ruling): publication must be blocked without a 
 
 Change Case: [TC85](gaps/GAP1-ship-needs-a-valid-release-tag.case.test.ts), RED today: without the check Ship stages. It covers the repository missing, the tag missing, the tag at another commit and an authorization without `sourceRevision`, each refused before npm is asked. The positive (every condition holds, Ship stages) and the protection condition are added by the amendment below; the DO promotes the enduring Case that verifies REQ34.
 
+## Three identities (CPO handover, 2026-12-13)
+
+The release tag, the authorization and the artifact are three different things and are never substituted for one another:
+
+| Identity | What it is | Where Ship reads it |
+| --- | --- | --- |
+| Source commit **M** | the exact source revision the authorized artifact was built from | `authorization.sourceRevision`; the release tag `<name>@<version>` points here |
+| Authorization or dispatch commit **A** | the later revision that carries the authorization record or runs the publishing workflow | the repository's revision that holds the authorization file; M must be an ancestor of A, and A never replaces M as the tag target |
+| Artifact identity | the content digest and the tarball integrity of the authorized package | the Pack receipt: its identity digest is compared with the content at the tag (what `bind` does), its tarball integrity with `authorization.integrity` (what Ship does) |
+
+Each is checked against its own source. The tag resolving to A, or the receipt matching only one of the two digests, is a FAIL.
+
+## Refusal conditions
+
+Ship refuses (FAIL when contradicted, UNKNOWN when the evidence cannot be obtained) when: the tag is absent; the tag resolves to a commit other than M; the authorization names no M; the content at M has another identity than the receipt; name, version or tarball integrity differ from the authorization; the authorization is not carried by a revision of which M is an ancestor; the tag is not protected against mutation and deletion; or **a required pre-publication provenance relationship cannot be established**. The last one is stated by the CPO and defined by Engineering: how the provenance of the publishing workflow (dispatched at A, from source M) shows the relationship between the identities without weakening verification or changing what the tag means. PACKAGES reads what Engineering and HOSTS name as that evidence (BLK2) and refuses when it is absent or contradicts the relationship; it defines no provenance logic itself. Pre-publication controls and post-publication Confirm stay distinct: Confirm verifies the published artifact and its provenance afterwards.
+
 ## What the DO does
 
 - Ship takes the repository the tag is read from (the option `bind` already uses, `--repository <dir>`), makes `sourceRevision` mandatory for a delivery, and checks the tag before the existing gates reach npm: exists, resolves to `sourceRevision`, the content at the tag has the receipt's identity (the helper `bind` uses; no second implementation).
@@ -25,13 +41,17 @@ Ship needs evidence that the tag is protected against mutation and deletion. Tod
 
 ## Not this Change, and limits stated
 
-- **Manual publication.** The first rc.0 is published by hand by Kai with `npm publish`. No PACKAGES gate can stop a human running that command. For the manual path the same conditions are verified before publishing by the procedure and read again after by Confirm; enforcement by Ship applies to every delivery that goes through Ship. Whether Confirm must report a missing or misplaced tag as a discrepancy afterwards is a small follow-up, proposed here and not included.
+- **Manual publication (explicit open decision for the Owner).** The Owner wants enforcement, not manual compliance. The first rc.0 is published by hand with `npm publish`, and a Ship gate cannot stop a command that does not go through Ship. Options, with what each really enforces:
+  1. **Manual publication goes through Ship's gate.** Ship (or the library function behind it) runs the preconditions and then publishes the exact authorized tarball for a first publication, instead of the human running `npm publish`. This is the only option that enforces. It needs two decisions that contradict today's rules: Ship's "no direct publish" (the policy refuses `release: immediate`) would admit one narrow case (`firstPublication: true`), and HOSTS would need a publish function next to `stagePublish` (HOSTS is zero-dependency and owns the npm abstraction). Kai's 2FA step stays his.
+  2. **A read-only precondition check Kai must run, bound into the record.** The same function without delivering: its result file is referenced by digest in the authorization, and Confirm FAILs afterwards when the result is missing or contradicted. It detects, it does not prevent: a human can still publish without it.
+  3. **Procedure only.** The conditions are checked by the procedure and by Confirm after. Not enforcement; stated only so it is not mistaken for it.
+  **Recommendation:** option 1 for `firstPublication`, as it is the only one that meets "enforced". Until decided, PACKAGES applies option 2 to rc.0 as evidence and labels it as detection. Nothing is implemented by this PLAN.
 - **Provenance before publication.** Showing that provenance verification works before publication, on controlled evidence, is HOSTS and Engineering's with PACKAGES' Confirm; it is a separate Change. This PLAN touches no provenance logic.
 - The workflow that supplies `--repository` and enforces the order is Engineering's composition; a WIRE needs the Owner's go.
 
 ## Needs and order
 
-BLK1 Engineering: the tag-protection evidence. TC85's four conditions need nothing from it; the protection condition and the DO wait for it.
+BLK1 Engineering: the tag-protection evidence. BLK2 Engineering and HOSTS: the pre-publication provenance relationship evidence (what shows source M, dispatch A and the artifact tie together before publication, on controlled evidence). TC85's four conditions need nothing from either; the protection condition, the provenance condition, the A-descends-from-M condition and the DO wait for them, and each is then its own narrow amendment with its Case.
 
 ## Scope
 
