@@ -59,3 +59,10 @@ The DO's gate rule lives in the shipped scripts. Merged to main before the relea
 - **Order, so that `M` has no gate**: Pick and Pack, the evaluation and the tag at `M` come before CHG25 is promoted to main. The DO merges into the collector and is used from there; its promotion to main waits until the rc.0 tag exists at `M`. The gate is a candidate for rc.1 and receives its own verification and validation before it is published.
 - **No change to the gate rule or to REQ19's safeguards.** `TARGETED_AGENT_FACING_CHANGE` still compares the target with the earlier artifact, and now has the property that holds. The comparison at `M` is repeated, as before, and a difference widens the scope.
 - **TC88** gains one assertion: the RH3 marker names the instrument and the target as separate and pinned apart.
+## Amendment 3: where the earlier evaluation's run is kept (found while writing RH3)
+
+TC89 and REQ19 say the earlier rehearsal "has a run". RH2's run (261212-01, with its rescoring rounds) is accepted by the Owner but is kept on the permanent draft #5027, never on main, so RH2 on main has a definition and no run. A gate that insisted on a run beside the definition could never accept RH3's `against: RH2`. The earlier evaluation must still be identifiable and its evidence reachable.
+
+- The gate accepts either a run under the earlier rehearsal's own folder, or `basis.run.ref`, a non-empty reference to where its accepted run is kept (for RH3: pull request #5027, run 261212-01, and the Owner's acceptance comment). With neither it is FAIL `TARGETED_AGAINST_UNKNOWN`, as before. Everything else in REQ19 stands: the earlier definition passes the full gate, is not targeted, and `basis.from` equals its pinned digests.
+- What the gate cannot establish, that the reference is real and the run was accepted, stays a review control (CPO and Owner).
+- **TC89** gains one test: an earlier rehearsal without a run is accepted when `basis.run.ref` is present and still FAIL `TARGETED_AGAINST_UNKNOWN` without it. The existing "never run" test is unchanged: it names no reference.
