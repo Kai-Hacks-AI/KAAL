@@ -53,3 +53,7 @@ TC84's observed-row test is extended by the DO, and the permanent Case inherits 
 - **Decision rows**: unchanged; a reference shows the decision is recorded, not that it is valid.
 
 The Case change goes first in this amendment, then in the DO: the DO makes TC84's added assertions pass by correcting the record where it disagrees.
+
+## Amendment 2: the publication gate names an independent consumer demonstration (Owner, 2026-12-13)
+
+The Owner agreed to add an independent consumer demonstration to the publication gate: before publication, GUIDES must be shown to work **outside the development repository**, from the actual release tarball (the one Pick and Pack build, both digests verified) and the **published** `@kaihacksai/kaal-shares`, in a fresh consumer installation, as TESTS CHG14 did. The record gains one required item, **`consumer demonstration`** (a decision row, release condition `demonstrated`, needs go; its evidence is a link or reference to the demonstration, never inferred). TC84's required list gains the same name and kind, and the permanent Case that replaces TC84 at ACT inherits it. Today the row states that the demonstration has not run, and the record claims nothing more. The demonstration itself is a later step on its own authorization: it is not run by this Change.
