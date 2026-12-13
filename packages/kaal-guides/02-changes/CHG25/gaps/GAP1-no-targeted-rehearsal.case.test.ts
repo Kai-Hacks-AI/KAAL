@@ -1,0 +1,40 @@
+/*---
+id: TC88
+guid: 9506b81e-ad85-4467-9b6d-5c33db7608d2
+verifies: [dc723689-dbfc-4b1a-9098-1bc6bc42571b]
+---*/
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { lastResult, run } from '../../../11-requirements/test-cases/fixtures/command.ts';
+
+const rehearsal = new URL('../../../20-learnings/rehearsals/RH3', import.meta.url).pathname;
+const definition = () => JSON.parse(readFileSync(`${rehearsal}/evals.json`, 'utf8'));
+
+test('GAP1: the package keeps a third rehearsal, RH3, whose definition passes the definition gate', () => {
+  assert.ok(existsSync(`${rehearsal}/evals.json`), 'RH3 has an evals.json');
+  const r = run(['verify', 'eval', rehearsal, '--definition']);
+  const result = lastResult(r.stdout);
+  assert.equal(result?.outcome, 'PASS', JSON.stringify(result));
+  assert.equal(r.status, 0);
+});
+
+test('GAP1: RH3 declares itself targeted at RH2 and runs nine cells: three arms by three tasks, once each', () => {
+  const d = definition();
+  assert.equal(d.kaal.targeted?.against, 'RH2');
+  assert.ok(String(d.kaal.targeted?.reason ?? '').trim() !== '', 'it says why the scope is narrower');
+  assert.equal(d.kaal.repeats, 1);
+  assert.deepEqual(d.kaal.arms.map((a: { id: string }) => a.id), ['agents', 'skill', 'script']);
+  assert.equal(d.evals.length, 3);
+  assert.ok(!/antigravity|claude|gemini|gpt/i.test(JSON.stringify(d)), 'no evaluator or model is named');
+});
+
+test('GAP1: the RH3 marker states the qualification rule, the HOLD on a miss and that the evaluator never re-pins', () => {
+  const marker = readFileSync(`${rehearsal}/RH3.md`, 'utf8');
+  assert.match(marker, /^## Qualification\s*$/m, 'a Qualification chapter');
+  const qualification = marker.split(/^## Qualification\s*$/m)[1] ?? '';
+  assert.match(qualification, /HOLD/, 'a missed criterion is HOLD, not rejection and not acceptance');
+  assert.match(qualification, /lowest/i, 'the floor is the lowest earlier score');
+  assert.match(marker, /never re-?pin/i);
+  assert.match(marker, /delivery/i, 'delivery-surface checks are named and recorded separately');
+});
