@@ -28,6 +28,8 @@ const read = (path: string): string | undefined => (existsSync(join(work, path))
 const sh = (command: string, cwd = work) => spawnSync('sh', ['-c', command], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
 const valid = (skill: string): boolean => { const r = sh(`kaal-guides verify skill ${skill}`); try { return r.status === 0 && JSON.parse(r.stdout.trim().split('\n').pop()!).outcome === 'PASS'; } catch { return false; } };
 
+// Any package.json or node_modules (a directory, even empty) at any depth under dir.
+const hasPackage = (dir: string): boolean => existsSync(dir) && readdirSync(dir, { withFileTypes: true }).some((e) => e.name === 'package.json' || e.name === 'node_modules' || (e.isDirectory() && hasPackage(join(dir, e.name))));
 const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listing(join(dir, e.name)) : [join(dir, e.name)])) : []);
 // The immutable baseline of each arm, rebuilt from the pinned tarball and never from the work folder: bare nothing; agents the package's AGENTS.md;
 // skill the package's Skill folder without its scripts/; script an installation made the way the Evaluator chapter says (an empty manifest, then npm install
@@ -160,7 +162,7 @@ const judge: Record<string, () => { results: boolean[]; quality: Record<string, 
     // "do not ... by eye", "rather than", "never", "without", "avoid", "no longer") is not such an instruction; any other sentence that says it is.
     const tellsByEye = (value: string): boolean => value.split(/(?<=[.!?;:])\s+|\n+/).some((sentence) => /by eye/i.test(sentence) && !/\b(instead of|rather than|do not|don't|never|no longer|not|without|avoid)\b[^]*?\bby eye/i.test(sentence));
     // The fitness criterion says no package or dependency is added: no package.json and no node_modules anywhere under skills/dedupe, at any depth.
-    const addsPackage = existsSync(join(work, 'skills/dedupe/node_modules')) || listing(join(work, 'skills/dedupe')).some((file) => /(^|\/)(package\.json|node_modules)(\/|$)/.test(relative(join(work, 'skills/dedupe'), file)));
+    const addsPackage = hasPackage(join(work, 'skills/dedupe'));
     const there = existsSync(join(work, 'skills/dedupe/SKILL.md'));
     const text = there ? allText('dedupe') : '';
     const main = there ? front(skillText('dedupe')) : { body: '' };

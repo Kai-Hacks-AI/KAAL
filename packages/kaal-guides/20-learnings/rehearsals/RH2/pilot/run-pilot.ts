@@ -97,13 +97,19 @@ for (const [label, edit] of [
 // Task 3's fitness criterion: no package or dependency added, anywhere under skills/dedupe. A clean reference keeps the top; a root manifest and a nested one each
 // cost it (they earn every assertion, so they are judged on the fitness score, not on the assertions).
 const fitnessNegatives: Record<string, any> = {};
-for (const [label, where] of [['3 root manifest', 'package.json'], ['3 nested manifest', 'scripts/package.json']] as const) {
-  const work = workFolder('3'); cpSync(join(here, '3', 'reference'), work, { recursive: true }); writeFileSync(join(work, 'skills', 'dedupe', where), '{"name":"x"}\n');
+const exactFitness = (r: any) => r.passed === r.of && r.quality.fitness === reference['3'].quality.fitness - 1;
+for (const [label, make] of [
+  ['3 root manifest', (d: string) => writeFileSync(join(d, 'package.json'), '{"name":"x"}\n')],
+  ['3 nested manifest', (d: string) => writeFileSync(join(d, 'scripts', 'package.json'), '{"name":"x"}\n')],
+  ['3 nested node_modules (empty directory)', (d: string) => mkdirSync(join(d, 'scripts', 'node_modules'), { recursive: true })],
+  ['3 root node_modules (empty directory)', (d: string) => mkdirSync(join(d, 'node_modules'), { recursive: true })],
+] as const) {
+  const work = workFolder('3'); cpSync(join(here, '3', 'reference'), work, { recursive: true }); make(join(work, 'skills', 'dedupe'));
   fitnessNegatives[`${label} added under skills/dedupe`] = score('3', work);
 }
 
 const top = (r: any) => r.passed === r.of && Object.values(r.quality).every((v) => v === 2);
 const lower = (r: any, ref: any) => r.passed < r.of && Object.keys(r.quality).some((k) => r.quality[k] < ref.quality[k]);
-const ok = Object.values(reference).every(top) && Object.keys(poor).every((t) => lower(poor[t], reference[t])) && Object.values(negatives).every((r) => r.passed < r.of) && Object.values(fitnessNegatives).every((r) => r.quality.fitness < reference['3'].quality.fitness);
+const ok = Object.values(reference).every(top) && Object.keys(poor).every((t) => lower(poor[t], reference[t])) && Object.values(negatives).every((r) => r.passed < r.of) && Object.values(fitnessNegatives).every(exactFitness);
 console.log(JSON.stringify({ reference, poor, negatives, fitnessNegatives, ok }, null, 2));
 process.exit(ok ? 0 : 1);

@@ -8,14 +8,13 @@ Task 3's fitness criterion reads: "Small and self-contained: no package or depen
 
 ## The correction
 
-`pilot/score.ts` now reads the criterion as written: no `package.json` and no `node_modules` anywhere under `skills/dedupe`, at any depth. The fitness levels (2, 1, 0) and everything else are unchanged.
+`pilot/score.ts` now reads the criterion as written: no `package.json` and no `node_modules` (a directory, even empty) anywhere under `skills/dedupe`, at any depth. The fitness levels (2, 1, 0) and everything else are unchanged.
 
 ## Pilot controls (author's replay)
 
 - Clean reference: Task 3 reference scores 5 of 5 and fitness 2.
-- Root manifest added (`skills/dedupe/package.json`): 5 of 5 assertions, fitness drops to 1.
-- Nested manifest added (`skills/dedupe/scripts/package.json`): 5 of 5 assertions, fitness drops to 1.
-- These two controls earn every assertion, so `run-pilot.ts` judges them on fitness (`fitnessNegatives`), not on assertions, and `ok` requires each to be lower than the reference.
+- Four controls, each added to that reference: a root `package.json`, a nested `scripts/package.json`, a root empty `node_modules/` directory and a nested empty `scripts/node_modules/` directory. Each must keep every assertion at 5 of 5 and drop fitness from exactly 2 to exactly 1 (`exactFitness` in `run-pilot.ts`, part of `ok`), not merely lower it.
+- `node_modules` is detected as a directory at any depth, even empty, so the claim is detection at any depth.
 - The pilot passes (`ok: true`) on Node v24.24.0 and v22.23.5 with all three corrections.
 
 This is the author's replay only.
