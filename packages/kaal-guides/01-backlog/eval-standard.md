@@ -1,0 +1,19 @@
+---
+name: eval-standard
+description: rc.1 backlog: abstract the RH2 lessons into a GUIDES eval standard for all Skills
+---
+# Backlog: evaluation standard for all Skills (rc.1)
+
+Kai (12-13): rc.0 learns and corrects (RH2 point fixes; the evidence gates rc.0). rc.1 abstracts it so it works as a guide for future evals on all Skills. Backlog item only: no PLAN, no Change yet.
+
+## Lessons to abstract (from RH2 run 261212-01)
+
+1. **Scorers are deterministic and pinned to a reporter format**, and checked across Node versions (defect 1: Node 24 prints the spec reporter, the TAP-only count read 0).
+2. **No text heuristic without a negation check** and a pilot control for it (defect 2: "by eye" failed Skills that rule it out).
+3. **Every check is proven against its criterion text**, root and nested alike (defect 3: only the root manifest was checked).
+4. **A pilot with a reference solution and negatives runs before the PLAN merges**, with a control for each criterion.
+5. **Original runs are immutable.** Rescoring rounds and their provenance sit beside them, outside `runs/`. Validator PASS shows only that the layout fits; validating rescoring contents is its own need.
+6. **Tasks derive from the capability's intent.** Every eval is a BASS escalation (Bare, Agents, Skill, Script). The evaluator builds the artifact at the pin and verifies both digests.
+7. **Roles:** the worker implements, the Owner commissions the independent evaluator, the evaluator validates and rescores without changing evidence, the CPO recommends, the Owner decides.
+
+Source: `20-learnings/rehearsals/RH2/prepared/261212-01/scorer-correction*.md`.
