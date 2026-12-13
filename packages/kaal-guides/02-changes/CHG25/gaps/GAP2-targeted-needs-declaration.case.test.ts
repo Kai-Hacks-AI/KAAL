@@ -64,6 +64,14 @@ test('GAP2: two non-empty strings are not enough: an earlier evaluation that doe
   assert.ok(check({ against: '../RH0' }).codes.includes('TARGETED_AGAINST_UNKNOWN'), 'a name that leaves the rehearsals folder');
 });
 
+test('GAP2: the earlier evaluation must itself satisfy the full evaluation standard, not merely exist with a run record', () => {
+  const folder = evalFolder(targeted(), false);
+  earlier(folder);
+  const own = definition({ digests: DIGESTS, tasks: { 1: { ...(base.kaal as any).tasks[1], kind: 'authoring', quality: QUALITY } }, repeats: 1 });
+  writeFileSync(join(dirname(folder), 'RH0', 'evals.json'), JSON.stringify(own));
+  assert.ok(verify(folder).codes.includes('TARGETED_AGAINST_INVALID'), 'RH0 would itself be FAIL REPEATS_TOO_FEW');
+});
+
 test('GAP2: the basis must be the artifact the earlier evaluation pinned, and name what changed', () => {
   const other = { content: 'sha256:' + 'c'.repeat(64), tarball: 'sha256:' + 'd'.repeat(64) };
   assert.ok(check({ basis: { from: other, changed: ['package.json'] } }).codes.includes('TARGETED_BASIS_MISMATCH'), 'from is not what RH0 pinned');
