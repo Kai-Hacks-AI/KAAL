@@ -29,12 +29,12 @@ const runStep = (script: string | null, opts: { path?: string } = {}) => {
   const s = spawnSync('bash', ['-c', block()], { cwd: r, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: summary, RUNNER_TEMP: r, PATH: opts.path ?? `${dirname(process.execPath)}:${process.env.PATH}` } });
   return { code: s.status, out: s.stdout, summary: readFileSync(summary, 'utf8') };
 };
-test('GAP1: the workflow source exists, named KAAL packages, with one fixed information row', () => {
+test('GAP1: the workflow source exists, named KAAL packages, with its first fixed information row', () => {
   const w = source();
   assert.match(w, /^name: KAAL packages$/m);
   assert.match(w, /^on:\n  pull_request:/m); assert.doesNotMatch(w, /pull_request_target|workflow_run|schedule:/);
   assert.match(w, /^permissions:\n  contents: read$/m); assert.doesNotMatch(w, /secrets\./);
-  assert.equal((w.match(/^    name: /gm) ?? []).length, 1); assert.match(w, /^    name: open packages dependencies$/m);
+  assert.match(w, /^    name: open packages dependencies$/m); for (const m of w.matchAll(/^    name: (.*)$/gm)) assert.doesNotMatch(m[1], /\$\{\{/, 'every row has a fixed name'); // more rows may come later, each by its own Change
   assert.doesNotMatch(w, /\$\{\{ *matrix/);
 });
 test('GAP1: every action is pinned by commit SHA with its version in a comment, and the step calls the script on the changed paths', () => {

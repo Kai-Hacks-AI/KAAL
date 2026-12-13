@@ -18,7 +18,7 @@ CHG58 delivered `outdated-hint.sh`, a script no row calls, so a pull request aut
 A workflow source `engineering/13-source/github/workflows/kaal-packages.yml`:
 
 - Named `KAAL packages` (the name follows who supplies the judgement, standard item 10). It runs on `pull_request` only, with `permissions: contents: read`, no secret, and no privileged trigger.
-- One fixed-name information row, `open packages dependencies` (item 9: information rows are never required). Every action is pinned by commit SHA with its version in a comment.
+- Its first fixed-name information row, `open packages dependencies` (item 9: information rows are never required). The workflow is Engineering's integration of PACKAGES into the engine (the CPO handover of 12-13: PACKAGES knows what to check, Engineering knows when); this row is its first increment and not its scope. Package conformance and package evaluations may join as further rows, each by its own Change, and which of them gates, and at which stage, is a separate decision. The workflow reaches a package only through the entry it declares (standard item 12) and adds no package-level dependency: internal dependencies stay HOSTS and SHARES only. Every action is pinned by commit SHA with its version in a comment.
 - A marked step (`# hint-begin` to `# hint-end`) runs `bash .github/scripts/outdated-hint.sh . kaal-changed.txt` on the paths the delivery changed, shows every line it prints in the job summary and the log, and exits 0.
 - **UNKNOWN on every failure to execute** (Kai): if the script is missing, `bash` or `node` is missing, the script exits non-zero (a usage error too) or prints nothing, the step writes `hint: UNKNOWN (the reader could not run)` to the summary and still exits 0. A failure to execute never reads as green, as `nothing to check` or as an empty summary.
 - Outdated is information: the step exits 0 whatever the script reports. The row has no `needs`, no aggregate, no `continue-on-error`, and no `result` output (it is an information row, not a verifier row).
@@ -29,7 +29,7 @@ Authors see what is outdated next to the pull request, from the facts the script
 
 ## Test Cases
 
-[TC679](gaps/GAP1-row-shape.case.test.ts) verifies [GAP1](gaps/GAP1-row-shape.md): name, trigger, permissions, one fixed row name, every action pinned by SHA with a version comment, the step calls the script on the changed paths. RED today (2 tests: the source does not exist).
+[TC679](gaps/GAP1-row-shape.case.test.ts) verifies [GAP1](gaps/GAP1-row-shape.md): name, trigger, permissions, the fixed row name (no matrix name; later rows are not ruled out), every action pinned by SHA with a version comment, the step calls the script on the changed paths. RED today (2 tests: the source does not exist).
 
 [TC680](gaps/GAP2-cannot-run-is-unknown.case.test.ts) verifies [GAP2](gaps/GAP2-cannot-run-is-unknown.md): the marked step, cut out of the workflow source and run on a synthetic checkout, writes `hint: UNKNOWN (the reader could not run)` and exits 0 for a missing script, scripts exiting 1, 2, 3, 7 and 127, a script that writes nothing, and a runner without `node`. RED today (8 tests).
 
