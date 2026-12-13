@@ -23,6 +23,8 @@ test('GAP1: RH3 declares itself targeted at RH2 and runs twelve cells: four arms
   const d = definition();
   assert.equal(d.kaal.targeted?.against, 'RH2');
   assert.ok(String(d.kaal.targeted?.reason ?? '').trim() !== '', 'it says why the scope is narrower');
+  assert.ok((d.kaal.targeted?.basis?.changed ?? []).length > 0, 'it names what changed between the artifacts');
+  assert.ok(String(d.kaal.targeted?.approval?.by ?? '').trim() !== '', 'the scope was approved before execution');
   assert.equal(d.kaal.repeats, 1);
   assert.deepEqual(d.kaal.arms.map((a: { id: string }) => a.id), ['bare', 'agents', 'skill', 'script']);
   assert.equal(d.evals.length, 3);
@@ -36,5 +38,6 @@ test('GAP1: the RH3 marker states the qualification rule, the HOLD on a miss and
   assert.match(qualification, /HOLD/, 'a missed criterion is HOLD, not rejection and not acceptance');
   assert.match(qualification, /lowest/i, 'the floor is the lowest earlier score');
   assert.match(marker, /never re-?pin/i);
+  assert.match(marker, /not equivalent to a full/i, 'a targeted result is not equivalent to a full evaluation');
   assert.match(marker, /delivery/i, 'delivery-surface checks are named and recorded separately');
 });

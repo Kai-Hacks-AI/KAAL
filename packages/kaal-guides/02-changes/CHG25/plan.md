@@ -11,11 +11,13 @@ A file-by-file comparison of the Pick of the tree before CHG24 (the RH2 artifact
 | Gap | Current | Target |
 | --- | --- | --- |
 | [GAP1](gaps/GAP1-no-targeted-rehearsal.md) | RH1 and RH2 only; RH2 evaluated an earlier artifact. | [REQ19](../../11-requirements/req19.md): `20-learnings/rehearsals/RH3/`, a targeted rehearsal of the exact release artifact: delivery-surface checks and twelve agent cells, a qualification rule declared before the run, HOLD on a miss. |
-| [GAP2](gaps/GAP2-targeted-needs-declaration.md) | An authoring eval with fewer than three repeats is FAIL `REPEATS_TOO_FEW`; a deliberate narrowing cannot be declared. | REQ10 gains `kaal.targeted` (`against`, `reason`); with it fewer repeats are allowed, without it `REPEATS_TOO_FEW` stays, an empty `against` or `reason` is FAIL `TARGETED_INVALID`. |
+| [GAP2](gaps/GAP2-targeted-needs-declaration.md) | An authoring eval with fewer than three repeats is FAIL `REPEATS_TOO_FEW`; a deliberate narrowing cannot be declared. | REQ10 gains `kaal.targeted` (`against`, `reason`, `basis`, `approval`), with the safeguards of REQ19: the earlier evaluation is identifiable, the scope is justified by evidence, approved before execution, and never reported as a full evaluation. |
 
 ## What the DO does
 
-- **GAP2 first.** Adds the rule to the definition gate (`eval-rules`) and states it in REQ10. This is the only change to the command.
+- **GAP2 first.** Adds the rule to the definition gate (`eval-rules`) and the run check, and states it in REQ10. This is the only change to the command. Proposed split, for the CTO to confirm:
+  - *Machine-verifiable (gate)*: `against` resolves to an existing rehearsal of the package that has a run and is not itself targeted; `basis.from` equals the digests that rehearsal pinned; `basis.changed` is non-empty and names no file an agent reads or runs; `reason` and `approval.by` and `approval.ref` are present; the result always carries `TARGETED_NOT_FULL`; a run under it records `targeted.equivalentToFull: false`.
+  - *Approval and review controls (not checkable)*: that the listed changes are the real changes, which the comparison at `M` repeats before the run; that the approval is the Owner's; both are the review of the merging pull request by the CPO and the Owner's approval.
 - **RH3** (`RH3.md`, `evals.json`, `files/`, `pilot/`), derived from RH2 and changing none of its tasks, criteria or scorer:
   - *Arms*: all four, `bare`, `agents`, `skill`, `script` (Owner, 12-13). `bare` does not use the artifact but is the contemporary control: without it a change in agent performance cannot be told from a change in the effectiveness of GUIDES under today's conditions. *Tasks*: RH2's three (author, improve, script). *Repeats*: 1, so twelve cells; `kaal.targeted` names RH2 and the observed difference as its reason.
   - *Scorer*: RH2's final scorer, all three corrections, and its pilot, reused byte for byte; the pilot shows the reference and the poor solution as for RH2. Blind second grader, retained `work/`, originals immutable, rescoring beside and never over.
@@ -34,7 +36,7 @@ None. CHG24 is on main; the pin at `M` is made by the DO's follow-up after the D
 
 ## Test Cases
 
-**TC88 (GAP1)** is RED today: no RH3, so it has no definition that passes the gate, no `kaal.targeted`, no twelve cells, no Qualification chapter. **TC89 (GAP2)** is RED today in three of its tests (a targeted declaration is not read, so one repeat is still `REPEATS_TOO_FEW` and no `TARGETED_INVALID` exists); its guard that one repeat without the declaration stays FAIL passes and stays.
+**TC88 (GAP1)** is RED today: no RH3, so it has no definition that passes the gate, no `kaal.targeted`, no twelve cells, no Qualification chapter. **TC89 (GAP2)** is RED today in six of its seven tests: a targeted declaration is not read, so a conforming one is still `REPEATS_TOO_FEW`, and none of the safeguard diagnostics (unknown or targeted earlier evaluation, basis missing or mismatching, an agent-facing change, approval missing, `TARGETED_NOT_FULL`, `RUN_TARGETED_MISSING`) exists. Its guard that one repeat without the declaration stays FAIL passes and stays.
 
 ## Scope
 
