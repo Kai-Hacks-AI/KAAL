@@ -9,14 +9,17 @@
 set -u
 if [ "$#" -ne 2 ]; then echo "usage: outdated-hint.sh <root> <changed-paths-file>" >&2; exit 1; fi
 [ -d "$1" ] && [ -f "$2" ] || { echo "usage: outdated-hint.sh <root> <changed-paths-file> (root or list not found)" >&2; exit 1; }
-node - "$1" "$2" <<'JS'
+if ! command -v node >/dev/null 2>&1; then echo 'hint: UNKNOWN (the reader could not run)'; exit 0; fi
+node - "$1" "$2" <<'JS' || echo 'hint: UNKNOWN (the reader could not run)'
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const [root, list] = process.argv.slice(2);
 const changed = fs.readFileSync(list, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);
 const lines = [];
 const VER = /^v?\d+(\.\d+){0,2}([-+][0-9A-Za-z.-]+)?$/;
-const parse = (v) => { const m = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?/.exec(v); return m ? { n: [+m[1], +(m[2] ?? 0), +(m[3] ?? 0)], pre: m[4] ?? null } : null; };
-const cmp = (a, b) => { for (let i = 0; i < 3; i++) if (a.n[i] !== b.n[i]) return a.n[i] < b.n[i] ? -1 : 1; if (a.pre === b.pre) return 0; if (a.pre === null) return 1; if (b.pre === null) return -1; return a.pre < b.pre ? -1 : 1; };
+const parse = (v) => { const m = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?/.exec(v); return m ? { n: [+m[1], +(m[2] ?? 0), +(m[3] ?? 0)], pre: m[4] ? m[4].split('.') : null } : null; };
+// semantic version order: numeric prerelease identifiers compare as numbers, a release is newer than its prereleases (CHG58 amendment 2)
+const cmpId = (a, b) => { const na = /^\d+$/.test(a), nb = /^\d+$/.test(b); if (na && nb) return Math.sign(+a - +b); if (na) return -1; if (nb) return 1; return a < b ? -1 : a > b ? 1 : 0; };
+const cmp = (a, b) => { for (let i = 0; i < 3; i++) if (a.n[i] !== b.n[i]) return a.n[i] < b.n[i] ? -1 : 1; if (!a.pre && !b.pre) return 0; if (!a.pre) return 1; if (!b.pre) return -1; for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) { if (i >= a.pre.length) return -1; if (i >= b.pre.length) return 1; const c = cmpId(a.pre[i], b.pre[i]); if (c) return c; } return 0; };
 const run = (cmd, args) => { const r = cp.spawnSync(cmd, args, { encoding: 'utf8', cwd: root }); return r; };
 const unknown = (name, what, why) => lines.push(`hint: ${name}: ${what} UNKNOWN (${why})`);
 
