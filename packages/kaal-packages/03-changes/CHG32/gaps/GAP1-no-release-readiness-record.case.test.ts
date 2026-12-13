@@ -4,7 +4,7 @@ guid: e4b20739-1991-434e-98da-de314e5bd1b6
 verifies: [c68982a8-24f6-4e48-9e67-423ddd66ab3c]
 ---*/
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -15,6 +15,7 @@ const CONDITIONS = /approved|installed|demonstrated|needs (the Owner's )?go/i;
 const REQUIRED: Record<string, 'observed' | 'decision'> = {
   'content on main': 'observed',
   'bundled dependencies': 'observed',
+  'HOSTS dependency': 'decision',
   'private flag': 'observed',
   'consumer AGENTS.md': 'observed',
   'Engineering': 'decision',
@@ -59,6 +60,27 @@ test('the consumer demonstration is a publication gate: demonstrated, never appr
   assert.match(demo.state, /fresh|outside the development repository/i, 'states that it is a fresh installation outside the development repository');
 });
 
+test('evaluation before publication is mandatory and is a demonstrated gate, not a choice', () => {
+  assert.ok(existsSync(record), 'the record exists');
+  const evaluation = row('evaluation');
+  assert.ok(evaluation, 'the row exists');
+  assert.match(evaluation.state, /mandatory/i, 'states that evaluation before publication is mandatory');
+  assert.match(evaluation.condition, /demonstrated/i, 'a gate: demonstrated, never inferred');
+});
+
+test('the HOSTS dependency decision is explicit: bundled by digest, not on npmjs, decision recorded', () => {
+  assert.ok(existsSync(record), 'the record exists');
+  const hosts = row('HOSTS dependency');
+  assert.ok(hosts, 'the row exists');
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const version = manifest.dependencies?.['@kaihacksai/kaal-hosts'];
+  assert.ok(version, 'the manifest names HOSTS');
+  assert.ok(hosts.state.includes('kaal-hosts@' + version), 'the record names the HOSTS version the manifest declares: ' + version);
+  assert.match(hosts.state, /bundled/i, 'says it is bundled');
+  assert.match(hosts.state, /npmjs/i, 'says where it stands on npmjs');
+  assert.match(hosts.condition, /approved|needs (the Owner's )?go/i, 'a decision still to be made or approved');
+});
+
 test('the observed rows agree with their sources', () => {
   assert.ok(existsSync(record), 'the record exists');
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -76,10 +98,24 @@ test('the observed rows agree with their sources', () => {
   // The consumer AGENTS.md row agrees with the declaration.
   const agents = row('consumer AGENTS.md')?.state ?? '';
   assert.equal(/\bdeclared\b/i.test(agents) && !/not declared/i.test(agents), manifest.kaalBuild?.agents !== undefined, 'the AGENTS.md row agrees with kaalBuild.agents');
-  // The content row names the Changes, and each is on main.
+  // The content row names the Changes, and each is delivered, not only planned: its ACT index file names it, a Case it left behind exists, and the record cites its promotion.
   const content = row('content on main')?.state ?? '';
-  for (const change of ['CHG25', 'CHG26', 'CHG28', 'CHG30', 'CHG31']) {
+  const index = join(root, '..', '..', '.kaal', 'changes', 'packages');
+  const acts: string[] = [];
+  const walk = (dir: string) => { for (const name of readdirSync(dir)) { const full = join(dir, name); if (statSync(full).isDirectory()) walk(full); else if (name === 'act.md') acts.push(readFileSync(full, 'utf8')); } };
+  assert.ok(existsSync(index), 'the change index exists');
+  walk(index);
+  const DELIVERED: Record<string, string[]> = {
+    CHG25: ['11-requirements/T15-builds-itself.test.ts'],
+    CHG26: ['11-requirements/T17-command-contract.test.ts', '11-requirements/T18-declare-and-list.test.ts'],
+    CHG28: ['03-changes/CHG28/gaps/GAP1-confirm-through-hosts.case.test.ts'],
+    CHG30: ['11-requirements/T16-publisher-correspondence.test.ts'],
+    CHG31: ['11-requirements/T19-consumer-agents.test.ts'],
+  };
+  for (const [change, cases] of Object.entries(DELIVERED)) {
     assert.match(content, new RegExp('\\b' + change + '\\b'), 'the record names ' + change);
-    assert.ok(existsSync(join(root, '03-changes', change, 'plan.md')), change + ' is on main');
+    assert.ok(acts.some((act) => new RegExp('\\b' + change + '\\b', 'i').test(act)), change + ' has an ACT in the change index');
+    for (const file of cases) assert.ok(existsSync(join(root, file)), change + ' delivered the Case ' + file);
+    assert.match(content, new RegExp(change + '[^#|]*#\\d+'), 'the record cites the promotion of ' + change);
   }
 });
