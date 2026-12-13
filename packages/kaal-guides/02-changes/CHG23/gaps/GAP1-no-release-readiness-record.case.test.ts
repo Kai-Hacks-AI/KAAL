@@ -20,6 +20,7 @@ const REQUIRED: Record<string, 'observed' | 'decision'> = {
   'verify kaal-guides red by design': 'decision',
   'Pick and Pack at main': 'decision',
   'Engineering': 'decision',
+  'consumer demonstration': 'decision',
   'first publish': 'decision',
 };
 type Row = { item: string; state: string; condition: string; source: string; kind: string };
