@@ -2,9 +2,9 @@
   "compilerOptions": {
     "module": "NodeNext",
     "target": "ES2022",
-    "rootDir": "13-source/scripts",
+    "rootDir": "13-source",
     "strict": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["13-source/scripts/**/*.ts"]
+  "include": ["13-source/**/*.ts"]
 }
