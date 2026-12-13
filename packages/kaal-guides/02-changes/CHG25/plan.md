@@ -49,3 +49,13 @@ The DO started and the gate rule, written to the PLAN, disagreed with two detail
 
 - **TC88**: the marker standard (REQ10) admits one chapter, `Evaluator`, so a `## Qualification` chapter would be FAIL `MARKER_SHAPE`. The qualification rule is stated inside the Evaluator chapter, as RH2's rules are; the Case reads it there.
 - **TC89**: the earlier evaluation the declaration names must pass the full gate, so the fixture builds it as a conforming rehearsal (the same fixture as any eval folder, copied beside the targeted one) instead of two bare files.
+
+## Amendment 2: the instrument is not the target (Owner, 12-13)
+
+The DO's gate rule lives in the shipped scripts. Merged to main before the release commit `M`, it would change the artifact RH3 qualifies, which is the change in the agent-facing files that the targeted scope excludes. The Owner: do not change the product to accommodate its evaluation; separate the evaluation instrument from the evaluation target.
+
+- **Target**: the exact rc.0 artifact built at `M`, without the `kaal.targeted` gate. RH3 pins its content and tarball digests (`kaal.digests`), as RH2 does.
+- **Instrument**: the development GUIDES that carries the targeted standard (`verify eval`, the gate). The run records its commit as `instrument.commit` in `run.json`, and the Evaluator chapter names it as separate from the target. The evaluator changes neither.
+- **Order, so that `M` has no gate**: Pick and Pack, the evaluation and the tag at `M` come before CHG25 is promoted to main. The DO merges into the collector and is used from there; its promotion to main waits until the rc.0 tag exists at `M`. The gate is a candidate for rc.1 and receives its own verification and validation before it is published.
+- **No change to the gate rule or to REQ19's safeguards.** `TARGETED_AGENT_FACING_CHANGE` still compares the target with the earlier artifact, and now has the property that holds. The comparison at `M` is repeated, as before, and a difference widens the scope.
+- **TC88** gains one assertion: the RH3 marker names the instrument and the target as separate and pinned apart.
