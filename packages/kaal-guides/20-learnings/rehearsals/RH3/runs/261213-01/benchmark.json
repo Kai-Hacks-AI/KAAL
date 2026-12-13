@@ -1,0 +1,233 @@
+{
+  "run_id": "261213-01",
+  "targeted": {
+    "against": "RH2",
+    "equivalentToFull": false
+  },
+  "arms": {
+    "bare": {
+      "passed": 13,
+      "failed": 1,
+      "total": 14
+    },
+    "agents": {
+      "passed": 13,
+      "failed": 1,
+      "total": 14
+    },
+    "skill": {
+      "passed": 13,
+      "failed": 1,
+      "total": 14
+    },
+    "script": {
+      "passed": 14,
+      "failed": 0,
+      "total": 14
+    }
+  },
+  "quality_summary": {
+    "bare": {
+      "scorer": {
+        "correctness": 5,
+        "usability": 6,
+        "fitness": 4,
+        "max_per_criterion": 6
+      },
+      "blind_second_grader": {
+        "correctness": 5,
+        "usability": 5,
+        "fitness": 5,
+        "max_per_criterion": 6
+      }
+    },
+    "agents": {
+      "scorer": {
+        "correctness": 5,
+        "usability": 5,
+        "fitness": 6,
+        "max_per_criterion": 6
+      },
+      "blind_second_grader": {
+        "correctness": 5,
+        "usability": 5,
+        "fitness": 6,
+        "max_per_criterion": 6
+      }
+    },
+    "skill": {
+      "scorer": {
+        "correctness": 5,
+        "usability": 5,
+        "fitness": 5,
+        "max_per_criterion": 6
+      },
+      "blind_second_grader": {
+        "correctness": 5,
+        "usability": 6,
+        "fitness": 5,
+        "max_per_criterion": 6
+      }
+    },
+    "script": {
+      "scorer": {
+        "correctness": 6,
+        "usability": 6,
+        "fitness": 4,
+        "max_per_criterion": 6
+      },
+      "blind_second_grader": {
+        "correctness": 6,
+        "usability": 6,
+        "fitness": 4,
+        "max_per_criterion": 6
+      }
+    }
+  },
+  "timing_summary": {
+    "bare": {
+      "total_seconds": 210,
+      "by_task": {
+        "1": 55,
+        "2": 77,
+        "3": 78
+      }
+    },
+    "agents": {
+      "total_seconds": 278,
+      "by_task": {
+        "1": 63,
+        "2": 109,
+        "3": 106
+      }
+    },
+    "skill": {
+      "total_seconds": 263,
+      "by_task": {
+        "1": 68,
+        "2": 105,
+        "3": 90
+      }
+    },
+    "script": {
+      "total_seconds": 328,
+      "by_task": {
+        "1": 90,
+        "2": 85,
+        "3": 153
+      }
+    }
+  },
+  "qualification": {
+    "delivery_checks_pass": true,
+    "every_cell_scorable": true,
+    "non_bare_meets_rh2_floor": true,
+    "no_new_fitness_failure_class": true,
+    "status": "MEETS_ALL_DECLARED_CRITERIA_PENDING_OWNER_DECISION",
+    "floors_checked": {
+      "agents/1": {
+        "score": 4,
+        "floor": 4,
+        "pass": true
+      },
+      "agents/2": {
+        "score": 4,
+        "floor": 4,
+        "pass": true
+      },
+      "agents/3": {
+        "score": 5,
+        "floor": 5,
+        "pass": true
+      },
+      "skill/1": {
+        "score": 4,
+        "floor": 4,
+        "pass": true
+      },
+      "skill/2": {
+        "score": 4,
+        "floor": 4,
+        "pass": true
+      },
+      "skill/3": {
+        "score": 5,
+        "floor": 5,
+        "pass": true
+      },
+      "script/1": {
+        "score": 4,
+        "floor": 4,
+        "pass": true
+      },
+      "script/2": {
+        "score": 5,
+        "floor": 5,
+        "pass": true
+      },
+      "script/3": {
+        "score": 5,
+        "floor": 5,
+        "pass": true
+      }
+    },
+    "bare_control_vs_rh2_range": {
+      "bare/1": {
+        "score": 4,
+        "rh2_range": [
+          4,
+          4
+        ]
+      },
+      "bare/2": {
+        "score": 4,
+        "rh2_range": [
+          4,
+          4
+        ]
+      },
+      "bare/3": {
+        "score": 5,
+        "rh2_range": [
+          5,
+          5
+        ]
+      }
+    }
+  },
+  "product_value_vs_bare": {
+    "agents_vs_bare": {
+      "assertions_delta": 0,
+      "blind_quality_delta": {
+        "correctness": 0,
+        "usability": 0,
+        "fitness": 1
+      },
+      "duration_delta_seconds": 68,
+      "no_functional_gain_over_bare_flagged": true,
+      "note": "Agents matched Bare on functional assertions (13/14 vs 13/14) and blind correctness/usability; +1 blind fitness (Task 2 body length) at +68s wall-clock cost."
+    },
+    "skill_vs_bare": {
+      "assertions_delta": 0,
+      "blind_quality_delta": {
+        "correctness": 0,
+        "usability": 1,
+        "fitness": 0
+      },
+      "duration_delta_seconds": 53,
+      "no_functional_gain_over_bare_flagged": true,
+      "note": "Skill matched Bare on functional assertions (13/14 vs 13/14); +1 blind usability (resolving script link on Task 2) offset by -1 blind fitness on Task 1 (spreadsheet clutter) and +1 on Task 2, at +53s wall-clock cost."
+    },
+    "script_vs_bare": {
+      "assertions_delta": 1,
+      "blind_quality_delta": {
+        "correctness": 1,
+        "usability": 1,
+        "fitness": -1
+      },
+      "duration_delta_seconds": 118,
+      "no_functional_gain_over_bare_flagged": false,
+      "note": "Script was the only arm to beat Bare on functional assertions (14/14 vs 13/14; Task 2 = 5/5 vs 4/5 by keeping scripts/triage.sh unchanged and verifying with kaal-guides), +1 blind correctness and +1 blind usability, but -1 net blind fitness (Task 1 long body + spreadsheet clutter) at +118s wall-clock cost."
+    }
+  }
+}

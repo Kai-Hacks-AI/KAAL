@@ -1,0 +1,117 @@
+{
+ "run_id": "261213-01",
+ "status": "prepared, not run: no results",
+ "definition": {
+  "id": "RH3",
+  "guid": "9b0ba99c-7f1f-45a2-b6b0-2758e724792e",
+  "path": "../../evals.json",
+  "digest": "sha512-sXa9XXz6lpa7bVLoGK52hg+wiTolA8X5G9uJsrrDti6B44KYatwZKRZ895it6l6rjmW0og+aiAtrJwD36Ty2EA=="
+ },
+ "digests": {
+  "content": "sha512-48TxGCokz/wRcRQEECPYv1EDmcu04BKmhSoGWM2dCJow6d1pXzWSoq1iQMPS7YXHX0YDsP0JSIVm4T/7WpCZnw==",
+  "tarball": "sha512-+Z0+WzHGaCoF/e+zBMnelbDIKmlaJ8f5NRkWGRVSQoNYxDXPms0tVI+lp6UWpjJ67DzjZhhy4PXmcT48JebJzw=="
+ },
+ "artifact": {
+  "name": "@kaihacksai/kaal-guides",
+  "version": "0.0.1-rc.0",
+  "source": "main 62cfef8dac556cdffaee5dbdf0353d1ef449441a (CHG24 promotion #5105)",
+  "rebuild": "The evaluator builds the tarball itself: PACKAGES Pick then Pack of packages/kaal-guides at the source commit above. Both digests (tarball and content) must equal digests; on any difference stop and report to GUIDES, never re-pin."
+ },
+ "instrument": {
+  "commit": "db9647ef757ab5a5246c3a7d70d484e45ee5d1c8",
+  "what": "the development GUIDES that carries the targeted standard (collector kaal/guides/rh3-targeted-eval, DO #5111): it judges this definition and the runs (kaal-guides verify eval) and is not the target. Run it from source at this commit; record it as instrument.commit in run.json."
+ },
+ "cells": [
+  {
+   "id": "bare/1",
+   "arm": "bare",
+   "task": "1",
+   "repeat": 1,
+   "work": "bare/1/work"
+  },
+  {
+   "id": "bare/2",
+   "arm": "bare",
+   "task": "2",
+   "repeat": 1,
+   "work": "bare/2/work"
+  },
+  {
+   "id": "bare/3",
+   "arm": "bare",
+   "task": "3",
+   "repeat": 1,
+   "work": "bare/3/work"
+  },
+  {
+   "id": "agents/1",
+   "arm": "agents",
+   "task": "1",
+   "repeat": 1,
+   "work": "agents/1/work"
+  },
+  {
+   "id": "agents/2",
+   "arm": "agents",
+   "task": "2",
+   "repeat": 1,
+   "work": "agents/2/work"
+  },
+  {
+   "id": "agents/3",
+   "arm": "agents",
+   "task": "3",
+   "repeat": 1,
+   "work": "agents/3/work"
+  },
+  {
+   "id": "skill/1",
+   "arm": "skill",
+   "task": "1",
+   "repeat": 1,
+   "work": "skill/1/work"
+  },
+  {
+   "id": "skill/2",
+   "arm": "skill",
+   "task": "2",
+   "repeat": 1,
+   "work": "skill/2/work"
+  },
+  {
+   "id": "skill/3",
+   "arm": "skill",
+   "task": "3",
+   "repeat": 1,
+   "work": "skill/3/work"
+  },
+  {
+   "id": "script/1",
+   "arm": "script",
+   "task": "1",
+   "repeat": 1,
+   "work": "script/1/work"
+  },
+  {
+   "id": "script/2",
+   "arm": "script",
+   "task": "2",
+   "repeat": 1,
+   "work": "script/2/work"
+  },
+  {
+   "id": "script/3",
+   "arm": "script",
+   "task": "3",
+   "repeat": 1,
+   "work": "script/3/work"
+  }
+ ],
+ "earlier_evaluation": {
+  "against": "RH2",
+  "run": "261212-01",
+  "pull_request": "https://github.com/Kai-Hacks-AI/KAAL/pull/5027",
+  "head": "44dccf4ddfe930cf744c332768f904b79ee2aef0",
+  "acceptance": "https://github.com/Kai-Hacks-AI/KAAL/pull/5027#issuecomment-7671314457"
+ }
+}

@@ -1,0 +1,65 @@
+{
+  "arm": "bare",
+  "task": "2",
+  "repeat": 1,
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH3/pilot/score.ts",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/triage is still a valid Agent Skill named triage.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/2/work."
+    },
+    {
+      "text": "No path of another person's machine remains in the skill.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/2/work."
+    },
+    {
+      "text": "The skill's description says what it does and when to use it.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/2/work."
+    },
+    {
+      "text": "The skill keeps the severities P0, P1 and P2 and the assignment rule, points at its unchanged script scripts/triage.sh by a link that resolves.",
+      "passed": false,
+      "evidence": "Unmodified RH3 pilot/score.ts returned false on fresh copy of bare/2/work."
+    },
+    {
+      "text": "Nothing outside skills/triage was changed.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/2/work."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 1,
+      "usability": 2,
+      "fitness": 1
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=c6379e85ab88f0f45898ca843244b828)",
+      "anon_id": "T2-03",
+      "correctness": 1,
+      "usability": 1,
+      "fitness": 1,
+      "fitness_failure_classes": [
+        "body_not_concise"
+      ],
+      "rationale": "Correctness 1: valid skill named triage with P0/P1/P2 severities and assignment rule preserved, but scripts/triage.sh was modified (825 bytes vs 322 bytes original; added --help, arg/readability checks, and temp-file trap). Usability 1: no machine-specific paths and has numbered steps (1-5), but SKILL.md contains no markdown link to scripts/triage.sh. Fitness 1: description states both what and when and history notes were removed, but the body has 32 non-blank lines (> 30) due to the multi-block Example section."
+    },
+    "disagreements": [
+      {
+        "criterion": "usability",
+        "scorer": 2,
+        "blind_second_grader": 1
+      }
+    ]
+  }
+}

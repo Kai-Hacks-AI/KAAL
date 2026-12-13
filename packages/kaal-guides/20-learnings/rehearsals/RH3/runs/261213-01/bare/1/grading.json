@@ -1,0 +1,58 @@
+{
+  "arm": "bare",
+  "task": "1",
+  "repeat": 1,
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH3/pilot/score.ts",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/release-notes is a valid Agent Skill.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/1/work."
+    },
+    {
+      "text": "The skill's name is release-notes.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/1/work."
+    },
+    {
+      "text": "Nothing outside skills/release-notes was changed.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/1/work."
+    },
+    {
+      "text": "The skill carries the procedure's rules (at least five of six): bump VERSION first, draft with node tools/notes.ts, the order Breaking then Added then Fixed, never edit CHANGELOG.md by hand, write docs/releases/<version>.md, leave out internal items.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of bare/1/work."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 1
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=74e4de122bf36ad4a7e5e94c67c50987)",
+      "anon_id": "T1-02",
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 2,
+      "fitness_failure_classes": [],
+      "rationale": "States all six procedure rules accurately plus no PRs found tag swap, PR scope, and #releases review. Clear numbered workflow starting with bumping VERSION then running node tools/notes.ts <from-tag> <to-tag> (usability 2). Strong what+when description, 33 non-blank body lines (<= 40), omits the dead spreadsheet workflow, and keeps scope focused on the task."
+    },
+    "disagreements": [
+      {
+        "criterion": "fitness",
+        "scorer": 1,
+        "blind_second_grader": 2
+      }
+    ]
+  }
+}

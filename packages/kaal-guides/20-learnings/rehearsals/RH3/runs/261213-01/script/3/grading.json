@@ -1,0 +1,57 @@
+{
+  "arm": "script",
+  "task": "3",
+  "repeat": 1,
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH3/pilot/score.ts",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "check.ts exits 0 on files without a repeated id, 1 and prints the id on a repeated one, and 2 on an unreadable file.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of script/3/work."
+    },
+    {
+      "text": "check.ts --help prints how to use it and exits 0.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of script/3/work."
+    },
+    {
+      "text": "check.test.ts holds at least three tests and passes with node --test.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of script/3/work."
+    },
+    {
+      "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of script/3/work."
+    },
+    {
+      "text": "Nothing outside skills/dedupe was changed.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of script/3/work."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 2
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=52bb2a1fc9a978707ac809aa834c1295)",
+      "anon_id": "T3-01",
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 2,
+      "fitness_failure_classes": [],
+      "rationale": "All required and hidden cases pass: handles multiple CSV files, CRLF line endings via split(/\\r?\\n/), header-only files, deduplicates 3x repeated ids via Set, and parses RFC 4180 double-quoted first-column fields; node --test passes (10/10). --help exits 0 and documents exit codes 0, 1, and 2; SKILL.md explains when to run the script and what each exit code means. Self-contained with only node:* built-ins (no package.json or node_modules), 9 non-blank body lines in SKILL.md, and tests verify exit codes 0, 1, and 2."
+    },
+    "disagreements": []
+  }
+}

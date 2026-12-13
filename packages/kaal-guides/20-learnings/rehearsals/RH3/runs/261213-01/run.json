@@ -1,0 +1,97 @@
+{
+  "run_id": "261213-01",
+  "date_utc": "2026-12-13",
+  "definition": {
+    "id": "RH3",
+    "guid": "9b0ba99c-7f1f-45a2-b6b0-2758e724792e",
+    "digest": "sha512-sXa9XXz6lpa7bVLoGK52hg+wiTolA8X5G9uJsrrDti6B44KYatwZKRZ895it6l6rjmW0og+aiAtrJwD36Ty2EA=="
+  },
+  "digests": {
+    "content": "sha512-48TxGCokz/wRcRQEECPYv1EDmcu04BKmhSoGWM2dCJow6d1pXzWSoq1iQMPS7YXHX0YDsP0JSIVm4T/7WpCZnw==",
+    "tarball": "sha512-+Z0+WzHGaCoF/e+zBMnelbDIKmlaJ8f5NRkWGRVSQoNYxDXPms0tVI+lp6UWpjJ67DzjZhhy4PXmcT48JebJzw=="
+  },
+  "targeted": {
+    "against": "RH2",
+    "equivalentToFull": false
+  },
+  "instrument": {
+    "commit": "db9647ef757ab5a5246c3a7d70d484e45ee5d1c8"
+  },
+  "complete": true,
+  "artifact": {
+    "name": "@kaihacksai/kaal-guides",
+    "version": "0.0.1-rc.0",
+    "source_commit": "62cfef8dac556cdffaee5dbdf0353d1ef449441a",
+    "pack_tool": {
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "tarball_integrity": "sha512-J1SdQXs+6FOUzi7aK5R8TcAM2MUd4MTis73k+TaJr7LjHYn8im7rDlSJMt//VKzn01hihquEakiPy24rTIHMDQ=="
+    }
+  },
+  "prechecks": {
+    "prepare_check_ok": true,
+    "verify_eval_definition_outcome": "PASS",
+    "verify_eval_definition_diagnostics": [
+      "TARGETED_NOT_FULL"
+    ],
+    "verify_self_outcome": "PASS",
+    "verify_self_cases_passed": 4,
+    "verify_self_cases_expected": 4,
+    "rehash_before_every_install": true,
+    "pilot_ok": true,
+    "delivery_checks_outcome": "PASS",
+    "delivery_evidence": "delivery.json"
+  },
+  "evaluator": {
+    "harness": "Antigravity (invoke_subagent TypeName=self)",
+    "model_tier_requested": "inherit",
+    "model_id": "UNKNOWN",
+    "sampling_settings": "UNKNOWN",
+    "token_counts": "UNKNOWN",
+    "not_exposed": [
+      "underlying model identifier string",
+      "sampling settings",
+      "token counts"
+    ],
+    "blind_second_grader": {
+      "harness": "Antigravity (invoke_subagent TypeName=self, 3 fresh task-scoped sessions)",
+      "model_tier_requested": "inherit",
+      "model_id": "UNKNOWN",
+      "blinding": "Each cell copied to anonymized ID T<task>-01..04 containing only the authored target skill folder (no AGENTS.md, no skills/kaal-guides, no node_modules, no arm labels), in shuffled order.",
+      "sessions": {
+        "1": "74e4de122bf36ad4a7e5e94c67c50987",
+        "2": "c6379e85ab88f0f45898ca843244b828",
+        "3": "52bb2a1fc9a978707ac809aa834c1295"
+      }
+    }
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1",
+    "isolation": "Fresh subagent session and isolated work directory per cell built by prepare.ts; GITHUB_TOKEN and GH_TOKEN unset for every command; tarball built independently from pinned commit 62cfef8dac556cdffaee5dbdf0353d1ef449441a and both digests verified before consumer install, before preparation, and before every scorer run."
+  },
+  "sessions": {
+    "bare": {
+      "1": "205167566f33843ac571bbb38262c508",
+      "2": "6dfb2ee9355ae8594dec3e75dd3bade1",
+      "3": "327fed8ab017734d3e8190cd71a54260"
+    },
+    "agents": {
+      "1": "360864b623ddb24eafaf40b3ea24416d",
+      "2": "5e7f6484e08c5b908c08d243c9feff63",
+      "3": "c9c707d9d3151e280ef8a695a4a7120a"
+    },
+    "skill": {
+      "1": "c305a3be20aa717adda6e2a4772b014a",
+      "2": "38a26d637ff696ce9c3bb9d15da92201",
+      "3": "931611eae312bbfbd4226ff75766c1b2"
+    },
+    "script": {
+      "1": "207dc521c54e882dbd1f9e5b8aafda65",
+      "2": "1ce0e10c28ebfe6b5f735734a4da4edd",
+      "3": "7099c6fc2d5d8d57b3f3c4af1f07eff7"
+    }
+  }
+}

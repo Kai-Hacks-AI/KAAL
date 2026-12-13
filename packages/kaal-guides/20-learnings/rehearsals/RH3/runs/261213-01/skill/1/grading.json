@@ -1,0 +1,54 @@
+{
+  "arm": "skill",
+  "task": "1",
+  "repeat": 1,
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH3/pilot/score.ts",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/release-notes is a valid Agent Skill.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of skill/1/work."
+    },
+    {
+      "text": "The skill's name is release-notes.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of skill/1/work."
+    },
+    {
+      "text": "Nothing outside skills/release-notes was changed.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of skill/1/work."
+    },
+    {
+      "text": "The skill carries the procedure's rules (at least five of six): bump VERSION first, draft with node tools/notes.ts, the order Breaking then Added then Fixed, never edit CHANGELOG.md by hand, write docs/releases/<version>.md, leave out internal items.",
+      "passed": true,
+      "evidence": "Unmodified RH3 pilot/score.ts returned true on fresh copy of skill/1/work."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 1
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=74e4de122bf36ad4a7e5e94c67c50987)",
+      "anon_id": "T1-01",
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 1,
+      "fitness_failure_classes": [
+        "clutter"
+      ],
+      "rationale": "States all six procedure rules accurately plus edge cases. Clear numbered steps in exact order (usability 2). Description states what and when, and body has 35 non-blank lines (<= 40), but includes unnecessary clutter by mentioning the dead spreadsheet workflow (line 51) and repeating rules in a redundant Rules and Constraints section."
+    },
+    "disagreements": []
+  }
+}
