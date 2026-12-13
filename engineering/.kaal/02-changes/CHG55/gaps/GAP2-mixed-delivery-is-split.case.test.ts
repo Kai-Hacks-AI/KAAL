@@ -19,5 +19,5 @@ test('GAP2: two routes FAIL with one table row each and a split instruction', ()
 
 test('GAP2: the verdict, the exit and the reasons stay the package own', () => {
   const r = root(); const a = run(r, 'kaal/a/x', ['a/1', 'b/2']);
-  assert.equal(a.code, 1); assert.match(a.stdout, /^route: FAIL \(b\/2: reserved step kaal\/a\/\* does not belong to its route\) → skill kaal-releases\n$/);
+  assert.equal(a.code, 1); assert.match(a.stdout, /^route: FAIL \(b\/2: reserved step kaal\/a\/\* does not belong to its route[^\n]*\) → skill kaal-releases\n$/); // the package words the rest of its reasons (RELEASES CHG12)
 });
