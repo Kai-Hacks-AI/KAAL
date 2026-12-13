@@ -10,9 +10,18 @@ Kai (2026-12-13): after the Owner's acceptance of RH2, give the remaining path t
 
 ## What the DO does
 
-- **The record**, `14-operations/release-readiness.md` (a Markdown table, one row per item: item, state, release condition approved / installed / demonstrated, who decides). Rows: the package content on main (CHG19, CHG22); RH2 accepted as bounded evidence by the Owner (not publication authorization); `@kaihacksai/kaal-shares` consumed from npmjs (`0.0.1-rc.0`, resolved in the lock file, no vendored tarball); `verify kaal-guides` red by design (TC64's RH1 test, UNKNOWN TC46, TC47, TC55) and not an rc.0 gate; `private: true` still set; Pick and Pack at main needs the Owner's go; Engineering: no lanes row, WIRE or block is needed for rc.0 (the first publish is manual, so Pick and Pack at main run without the publishing workflow, which serves rc.1 and later; `verify guides` already runs, WIRE #5036), and whether Pick resolves once `private` is dropped is PACKAGES' call; protected release tag and manual first publish by Kai (publication is the Owner's alone; no automation before rc.1).
-- **The `private` row is derived**: it says "set" exactly when `package.json` says `"private": true`, and TC84 reads both, so the record cannot go stale on that point. Removing `private` is a separate small Change after this one.
-- Nothing else: no Release object (a later step if the Owner wants one), no publication, no WIRE.
+- **The record**, `14-operations/release-readiness.md`: a Markdown table with the columns *item*, *state*, *release condition* (approved, installed, demonstrated, or needs go), *source* and *kind*. Each row is either **observed** (a machine-observable state, checked by TC84 against its source) or **decision** (a human decision, recorded as evidence with a link, never inferred). The required items are named, not counted:
+  - `content on main` (observed: CHG19 and CHG22 are retired on main, `retired.md` and the permanent Case TC83 exist);
+  - `SHARES from npmjs` (observed: the lock file resolves `@kaihacksai/kaal-shares` from the npm registry, no `file:` or vendored tarball);
+  - `private flag` (observed: the row says "set" or "not set" and TC84 compares it with `package.json`; it is verified against the manifest, not generated from it);
+  - `RH2 acceptance` (decision: the Owner's acceptance comment on #5027, a bounded experiment, not publication authorization);
+  - `verify kaal-guides red by design` (decision: the accepted red tests TC64's RH1 test, UNKNOWN TC46, TC47, TC55; not an rc.0 gate);
+  - `Pick and Pack at main` (decision: needs the Owner's go);
+  - `Engineering` (decision, recorded evidence from Engineering: no lanes row, WIRE or block for rc.0, since the first publish is manual and the publishing workflow serves rc.1 and later; `verify guides` already runs, WIRE #5036; whether Pick resolves once `private` is dropped is PACKAGES' call);
+  - `first publish` (decision: manual by Kai, with the tag; the Owner's alone).
+- Removing `private` is a separate small Change after this one.
+- **The Release object is excluded from this Change.** It stays a separate roadmap step, to be planned when the Owner asks for it.
+- Nothing else: no publication, no WIRE.
 
 ## Not this Change
 
@@ -24,7 +33,7 @@ None. RH2 acceptance is recorded on #5027 and the evidence is on its branch.
 
 ## Test Cases
 
-**TC84 (GAP1)** is the gap Case: RED today, `14-operations/release-readiness.md` does not exist. It checks that the record exists, that each required item is a row of the table with a state and a release condition (one of approved, installed, demonstrated, or "needs go"), and that its `private` row agrees with `package.json`.
+**TC84 (GAP1)** is the gap Case: RED today, `14-operations/release-readiness.md` does not exist. It checks that the record exists, that every required item above is present by name, each with a state, a release condition and a kind; that each observed row agrees with its source (`package.json` for the private flag, the lock file for SHARES, the retired Change and TC83 for the content); and that each decision row carries recorded evidence (a link or reference), so a decision is never inferred. Missing required item, missing evidence or a disagreeing observed row fails it.
 
 **ACT** retires TC84 with the Change (`retired.md`, its file removed) and leaves a permanent Case in `11-requirements/test-cases/` that verifies REQ17 with the same assertions, as CHG22 did with TC83; REQ17 links only that permanent Case, never TC84.
 
