@@ -26,10 +26,22 @@ function installFile(source: URL, target: string) {
 const CODE = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'];
 const SKIP = new Set(['node_modules', '.git', 'dist', 'fixtures', '20-learnings']);
 
-// The installed script must work where it is: SHARES (bundled with this package) goes beside it, where the script's import resolves it.
+// The installed script must work where it is: SHARES (the published dependency of this package) goes beside it, where the script's import resolves it.
+function isPackage(dir: string): boolean {
+  try {
+    return JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')).name === '@kaihacksai/kaal-shares';
+  } catch {
+    return false;
+  }
+}
+
 function installShares(deployment: string) {
-  const entry = fileURLToPath(import.meta.resolve('@kaihacksai/kaal-shares'));
-  const root = dirname(dirname(entry));
+  let root = dirname(fileURLToPath(import.meta.resolve('@kaihacksai/kaal-shares')));
+  while (!isPackage(root)) {
+    const up = dirname(root);
+    if (up === root) throw new Error('Cannot find the installed @kaihacksai/kaal-shares package');
+    root = up;
+  }
   const target = resolve(deployment, 'node_modules', '@kaihacksai', 'kaal-shares');
   cpSync(root, target, { recursive: true, filter: (source) => !/[\\/]node_modules$/.test(source) });
 }
@@ -282,11 +294,9 @@ function verifyPackage(dir: string): Report {
   return { schema: 'kaal-tests/observer@1', cases, execution, complete };
 }
 
-// The command contract (help, exit codes) comes from SHARES, a bundled dependency. It is loaded only where a command needs it, so `init` and `run` work without it.
-// The vendored SHARES carries no type declarations; CHG14 replaces it with the published package and its types, and this loader is typed then.
-const SHARES = '@kaihacksai/kaal-shares';
-async function loadShares(): Promise<any> {
-  return import(SHARES);
+// The command contract (help, exit codes) comes from SHARES, a published dependency. It is loaded only where a command needs it, so `init` and `run` work without it.
+async function loadShares() {
+  return import('@kaihacksai/kaal-shares');
 }
 
 const HELP_SPEC = {
