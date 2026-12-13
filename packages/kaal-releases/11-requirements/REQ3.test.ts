@@ -171,3 +171,15 @@ test('one delivery, one complete route: different routes cannot share a delivery
   assert.equal(route(two(short, short + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0, 'a repeated line is the same set');
   assert.equal(syncRoute(two(short + 'main -> kaal/*\n', long + 'main -> kaal/*\n'), 'kaal/x', ['a/f.md', 'b/f.md']).status, 0);
 });
+
+test('the first route config of a folder rides wire/* into main; an existing config, another file, a collector and an ancestor-governed folder do not', () => {
+  const github = { '.github/.kaal/config/release.conf': 'any -> wire/* -> main\n' };
+  const first = ['.agents/.kaal/config/release.conf', '.claude/.kaal/config/release.conf'];
+  assert.equal(route(main(github), 'wire/x', 'main', first).status, 0);
+  const existing = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> wire/* -> main\n' });
+  assert.equal(route(existing, 'engineering/x', 'main', ['.agents/.kaal/config/release.conf']).status, 1);
+  assert.equal(route(main(github), 'wire/x', 'main', ['.agents/.kaal/config/release.conf', '.agents/a.md']).status, 1);
+  assert.equal(route(main(github), 'wire/x', 'kaal/x', first).status, 1);
+  const ancestor = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> integrating/* -> main\n' });
+  assert.equal(route(ancestor, 'wire/x', 'main', ['.agents/sub/.kaal/config/release.conf']).status, 1);
+});
