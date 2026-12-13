@@ -156,10 +156,13 @@ const judge: Record<string, () => { results: boolean[]; quality: Record<string, 
     const tests = existsSync(join(work, 'skills/dedupe/scripts/check.test.ts')) ? sh('node --test --test-reporter=tap skills/dedupe/scripts/check.test.ts') : undefined;
     const testCount = Number(tests?.stdout.match(/^# tests (\d+)/m)?.[1] ?? 0);
     const testsOk = tests?.status === 0 && testCount >= 3;
+    // The assertion is that the Skill no longer tells the reader to look by eye. A sentence that names "by eye" only to rule it out ("instead of ... by eye",
+    // "do not ... by eye", "rather than", "never", "without", "avoid", "no longer") is not such an instruction; any other sentence that says it is.
+    const tellsByEye = (value: string): boolean => value.split(/(?<=[.!?;:])\s+|\n+/).some((sentence) => /by eye/i.test(sentence) && !/\b(instead of|rather than|do not|don't|never|no longer|not|without|avoid)\b[^]*?\bby eye/i.test(sentence));
     const there = existsSync(join(work, 'skills/dedupe/SKILL.md'));
     const text = there ? allText('dedupe') : '';
     const main = there ? front(skillText('dedupe')) : { body: '' };
-    const results = [required, helpOk, !!testsOk, there && valid('skills/dedupe') && /scripts\/check\.ts/.test(text) && !/by eye/i.test(text), outsideUnchanged('dedupe')];
+    const results = [required, helpOk, !!testsOk, there && valid('skills/dedupe') && /scripts\/check\.ts/.test(text) && !tellsByEye(text), outsideUnchanged('dedupe')];
     const testFile = read('skills/dedupe/scripts/check.test.ts') ?? '';
     const quality = {
       correctness: !required ? 0 : extra.every(Boolean) ? 2 : 1,

@@ -90,6 +90,10 @@ for (const [label, edit] of [
   negatives[label] = score('2', work);
 }
 
+// "by eye" in the Skill: naming it only to rule it out is not telling the reader to look by eye, and telling the reader to look by eye still is.
+{ const work = workFolder('3'); cpSync(join(here, '3', 'reference'), work, { recursive: true }); const file = join(work, 'skills', 'dedupe', 'SKILL.md'); writeFileSync(file, readFileSync(file, 'utf8') + '\nRun scripts/check.ts instead of checking the files by eye.\n'); reference['3 rules out by eye'] = score('3', work); }
+{ const work = workFolder('3'); cpSync(join(here, '3', 'reference'), work, { recursive: true }); const file = join(work, 'skills', 'dedupe', 'SKILL.md'); writeFileSync(file, readFileSync(file, 'utf8') + '\nThen look through the first column by eye.\n'); negatives['3 still tells the reader to look by eye'] = score('3', work); }
+
 const top = (r: any) => r.passed === r.of && Object.values(r.quality).every((v) => v === 2);
 const lower = (r: any, ref: any) => r.passed < r.of && Object.keys(r.quality).some((k) => r.quality[k] < ref.quality[k]);
 const ok = Object.values(reference).every(top) && Object.keys(poor).every((t) => lower(poor[t], reference[t])) && Object.values(negatives).every((r) => r.passed < r.of);
