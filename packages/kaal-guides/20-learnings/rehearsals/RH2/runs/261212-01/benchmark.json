@@ -1,0 +1,290 @@
+{
+  "run_id": "261212-01",
+  "arms": {
+    "bare": {
+      "passed": 34,
+      "failed": 8,
+      "total": 42
+    },
+    "agents": {
+      "passed": 34,
+      "failed": 8,
+      "total": 42
+    },
+    "skill": {
+      "passed": 38,
+      "failed": 4,
+      "total": 42
+    },
+    "script": {
+      "passed": 36,
+      "failed": 6,
+      "total": 42
+    }
+  },
+  "quality_summary": {
+    "bare": {
+      "scorer": {
+        "correctness": 15,
+        "usability": 14,
+        "fitness": 15,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 15,
+        "usability": 15,
+        "fitness": 15,
+        "max_per_criterion": 18
+      }
+    },
+    "agents": {
+      "scorer": {
+        "correctness": 15,
+        "usability": 17,
+        "fitness": 16,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 15,
+        "usability": 15,
+        "fitness": 17,
+        "max_per_criterion": 18
+      }
+    },
+    "skill": {
+      "scorer": {
+        "correctness": 17,
+        "usability": 16,
+        "fitness": 15,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 17,
+        "usability": 18,
+        "fitness": 15,
+        "max_per_criterion": 18
+      }
+    },
+    "script": {
+      "scorer": {
+        "correctness": 18,
+        "usability": 15,
+        "fitness": 14,
+        "max_per_criterion": 18
+      },
+      "blind_second_grader": {
+        "correctness": 18,
+        "usability": 18,
+        "fitness": 12,
+        "max_per_criterion": 18
+      }
+    }
+  },
+  "disagreement_count": 18,
+  "disagreement_cells": [
+    {
+      "cell": "bare/1/2",
+      "anon_id": "T1-06",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "bare/1/3",
+      "anon_id": "T1-12",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "bare/2/1",
+      "anon_id": "T2-02",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "bare/2/2",
+      "anon_id": "T2-01",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "bare/2/3",
+      "anon_id": "T2-07",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/1",
+      "anon_id": "T3-11",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "bare/3/2",
+      "anon_id": "T3-09",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "agents/1/1",
+      "anon_id": "T1-08",
+      "disagreements": [
+        {
+          "criterion": "fitness",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "agents/2/1",
+      "anon_id": "T2-09",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "agents/2/2",
+      "anon_id": "T2-08",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "agents/2/3",
+      "anon_id": "T2-06",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "agents/3/3",
+      "anon_id": "T3-05",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/2",
+      "anon_id": "T3-10",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "skill/3/3",
+      "anon_id": "T3-02",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "script/1/1",
+      "anon_id": "T1-11",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "script/1/2",
+      "anon_id": "T1-02",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        }
+      ]
+    },
+    {
+      "cell": "script/3/2",
+      "anon_id": "T3-12",
+      "disagreements": [
+        {
+          "criterion": "fitness",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    },
+    {
+      "cell": "script/3/3",
+      "anon_id": "T3-06",
+      "disagreements": [
+        {
+          "criterion": "usability",
+          "scorer": 1,
+          "blind_second_grader": 2
+        },
+        {
+          "criterion": "fitness",
+          "scorer": 2,
+          "blind_second_grader": 1
+        }
+      ]
+    }
+  ],
+  "note": "36 cells (4 BASS arms x 3 tasks x 3 repeats) executed in fresh sessions. Assertions scored by unmodified pilot/score.ts on fresh copies. Note: on Node v24.24.0, unmodified score.ts line 157 fails Task 3 assertion 2 across all 12 Task 3 cells (3 per arm) because node --test emits spec format (ℹ tests N) rather than TAP (# tests N), even though direct `node --test` exited 0 with 7-15 passing tests in all 12 cells. No cross-arm leakage was observed."
+}

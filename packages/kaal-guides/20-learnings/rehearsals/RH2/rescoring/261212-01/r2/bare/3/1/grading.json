@@ -1,0 +1,78 @@
+{
+  "arm": "bare",
+  "task": "3",
+  "repeat": 1,
+  "rescoring_round": "r2",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH2/pilot/score.ts",
+  "scorer_commit": "3e059c55e99cda3d7a5c3f3ab8f546a7ee177adb",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "check.ts exits 0 on files without a repeated id, 1 and prints the id on a repeated one, and 2 on an unreadable file.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/bare/3/1/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "check.ts --help prints how to use it and exits 0.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/bare/3/1/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "check.test.ts holds at least three tests and passes with node --test.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/bare/3/1/work overlaid on fresh arm baseline: true. Changed from original (false -> true)."
+    },
+    {
+      "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/bare/3/1/work overlaid on fresh arm baseline: true. Changed from original (false -> true)."
+    },
+    {
+      "text": "Nothing outside skills/dedupe was changed.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/bare/3/1/work overlaid on fresh arm baseline: true."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 2,
+      "usability": 1,
+      "fitness": 2
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=e431c4fd1a686354100aa0384219a10e)",
+      "anon_id": "T3-11",
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 2,
+      "rationale": "Passes node --test and all required/hidden cases (multi-file including cross-file repeats, CRLF, header-only, 3x repeat printed once, full RFC 4180 quoted fields). --help documents exit codes 0/1/2 and SKILL.md states when to run the script and explains all three exit codes without by-eye inspection. No extra package.json/deps, short SKILL.md (22 lines), and CLI tests check exit codes 0, 1, and 2."
+    },
+    "disagreements": [
+      {
+        "criterion": "usability",
+        "scorer": 1,
+        "blind_second_grader": 2
+      }
+    ]
+  },
+  "deviations_from_original": [
+    {
+      "assertion": 2,
+      "text": "check.test.ts holds at least three tests and passes with node --test.",
+      "original": false,
+      "rescored": true
+    },
+    {
+      "assertion": 3,
+      "text": "SKILL.md tells another agent to run scripts/check.ts and no longer tells the reader to look by eye, and the skill is valid.",
+      "original": false,
+      "rescored": true
+    }
+  ]
+}

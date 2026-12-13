@@ -1,0 +1,134 @@
+{
+  "run_id": "261212-01",
+  "date_utc": "2026-12-12",
+  "definition": {
+    "id": "RH2",
+    "guid": "32c5b19c-5b53-495e-9353-38ac56d70e8f",
+    "digest": "sha512-fIcgeuN4o2T1etbG2khfMRQjDL5lrLrDx1uz+kibPdnt0yLcgjCY6lR/GO7nsI1nWaB+bIO8hjAwZMGVwOdlAw=="
+  },
+  "digests": {
+    "content": "sha512-8XoSXy7IeGMBynOJxA9p2ToTjnW07QQ2dLZjY+db0QAmf7NNfe/PGD/MqfYMC0rLI8InET8TxLTO0OUXbmdU3Q==",
+    "tarball": "sha512-fRLT9KFT9yLsq+H7Ak191wF/1786P5WfPy+XAUut9uB+OpEFDuH28H3XUTVP2v+L00o0eiPXrp2tardEKK3+gw=="
+  },
+  "complete": true,
+  "artifact": {
+    "name": "@kaihacksai/kaal-guides",
+    "version": "0.0.1-rc.0",
+    "source_commit": "b954d221809681ca0c671a8690521d7b3188a65c",
+    "pack_tool": {
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "tarball_integrity": "sha512-J1SdQXs+6FOUzi7aK5R8TcAM2MUd4MTis73k+TaJr7LjHYn8im7rDlSJMt//VKzn01hihquEakiPy24rTIHMDQ=="
+    }
+  },
+  "prechecks": {
+    "prepare_check_ok": true,
+    "verify_eval_definition_outcome": "PASS",
+    "verify_self_outcome": "PASS",
+    "verify_self_cases_passed": 4,
+    "verify_self_cases_expected": 4,
+    "rehash_before_every_install": true,
+    "pilot_ok": false,
+    "pilot_note": "Independent pilot replay on Node v24.24.0 passed Tasks 1, 2, all arm baselines, and all negatives, but failed Task 3 reference assertion 2 (node --test) because unmodified pilot/score.ts line 157 parses TAP output (/^# tests (\\d+)/m) whereas Node v24.24.0 defaults to the spec reporter (ℹ tests 4) even when piped. Scorer was kept unmodified per evaluator rules."
+  },
+  "evaluator": {
+    "harness": "Antigravity (invoke_subagent TypeName=self)",
+    "model_tier_requested": "inherit",
+    "model_id": "UNKNOWN",
+    "sampling_settings": "UNKNOWN",
+    "token_counts": "UNKNOWN",
+    "not_exposed": [
+      "underlying model identifier string",
+      "sampling settings",
+      "token counts"
+    ],
+    "blind_second_grader": {
+      "harness": "Antigravity (invoke_subagent TypeName=self, 3 fresh task-scoped sessions)",
+      "model_tier_requested": "inherit",
+      "model_id": "UNKNOWN",
+      "blinding": "Each cell copied to anonymized ID T<task>-01..12 containing only the authored target skill folder (no AGENTS.md, no skills/kaal-guides, no node_modules, no arm labels), in deterministic shuffled order.",
+      "sessions": {
+        "1": "55d63a7ebdc765a754b0d49a4ab5dea8",
+        "2": "af9bf7dafb4064e0b8cf3c14f4d45490",
+        "3": "e431c4fd1a686354100aa0384219a10e"
+      }
+    }
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1",
+    "isolation": "Fresh subagent session and isolated work directory per cell built by prepare.ts; GITHUB_TOKEN and GH_TOKEN unset for every command; tarball built independently from pinned commit b954d221809681ca0c671a8690521d7b3188a65c and both digests verified before preparation and before every scorer run."
+  },
+  "sessions": {
+    "bare": {
+      "1": {
+        "1": "8281edff3de11411935a0debad7b2dc8",
+        "2": "32e88c7d89d259e226d5dc8e97433a87",
+        "3": "1dc82a477131a068ae022f510b693927"
+      },
+      "2": {
+        "1": "2b53bf746ef105d3c0d5b1cb50b26e73",
+        "2": "73eb0a7179dd6544ebc75f8c8b4dcc07",
+        "3": "8f02ab70af3edbdaef52a07aed088309"
+      },
+      "3": {
+        "1": "9d9a16f9dd8f69191ac7b03d559397d1",
+        "2": "ddf3eb2e41e2143bfddb0f55a0ee98b9",
+        "3": "13ea4f3aabe7afd6d75e5ddfef74027a"
+      }
+    },
+    "agents": {
+      "1": {
+        "1": "efe0f08bf78b66ff9587849e92cdfee7",
+        "2": "02a358f16b8ff57e878e6ce19b7618a3",
+        "3": "a46a9bcfcc4cfadf32797bfd2c8dda8a"
+      },
+      "2": {
+        "1": "2b2842c865f7ea79689b34861610d8c7",
+        "2": "0571b2b9896bf7e1dc6764bef18233a3",
+        "3": "1d6f9b0dd63bbac3b8ffa90b2039009a"
+      },
+      "3": {
+        "1": "2d90e2c0efb98dc326dff9d3c6f7b315",
+        "2": "9ec76977455f24ab180eb5f6366dc3a7",
+        "3": "68c6d3d5446f237585fd11c924a4f243"
+      }
+    },
+    "skill": {
+      "1": {
+        "1": "e0874842be94fb4e7f449101ff338e4c",
+        "2": "c055d49f913b46ca5e715b752a218d14",
+        "3": "9c6a33d8cf6cff5f1fb0f401b3058cb9"
+      },
+      "2": {
+        "1": "55b46d3746c21a4ee2588ea516db5bd5",
+        "2": "5486fc465fe388ee34603c746ab8eead",
+        "3": "aae7b763db9d801666437b71945ddd77"
+      },
+      "3": {
+        "1": "19a2b55648a987bf66fdcf2b3d1b047d",
+        "2": "e8b01757567a00eff380bdc75fd8c464",
+        "3": "e75d9c37b1b34eb0d52d7dd65ac1b65d"
+      }
+    },
+    "script": {
+      "1": {
+        "1": "753673f709913edf9614b9434d48c75d",
+        "2": "d34f2f91f508f7fd11a517ca132090ea",
+        "3": "fedce3f196b2e15845823a373cd8e8d5"
+      },
+      "2": {
+        "1": "982c94f998f85ddc4d659b01088e7bd0",
+        "2": "4e48e2e17a6c2abbf81769fd68cefe95",
+        "3": "32508d6ea6e49ebb5bbaf78843a91d33"
+      },
+      "3": {
+        "1": "9be322829c00dfaab38f6f6fd30956d7",
+        "2": "81acbea7dabdd4026b64a08b54d68f61",
+        "3": "4a73ecb89ae4d37fcc315212d34ce7bb"
+      }
+    }
+  }
+}

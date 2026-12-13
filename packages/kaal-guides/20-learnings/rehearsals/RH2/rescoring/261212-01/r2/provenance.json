@@ -1,0 +1,33 @@
+{
+  "run_id": "261212-01",
+  "round": "r2",
+  "status": "provisional (pending CPO review)",
+  "date_utc": "2026-12-13",
+  "scorer_commit": "3e059c55e99cda3d7a5c3f3ab8f546a7ee177adb",
+  "original_evidence_commit": "a76ad37ccbb267654b1cd2507d82d959c5b8a7fe",
+  "correction_reference": "../../prepared/261212-01/scorer-correction-2.md",
+  "reason": "PR #5033 + PR #5034: TAP reporter fix plus sentence-level tellsByEye check in pilot/score.ts so Task 3 assertion 3 does not false-negative on Skills that mention \"by eye\" only to rule it out.",
+  "definition": {
+    "id": "RH2",
+    "guid": "32c5b19c-5b53-495e-9353-38ac56d70e8f",
+    "digest": "sha512-fIcgeuN4o2T1etbG2khfMRQjDL5lrLrDx1uz+kibPdnt0yLcgjCY6lR/GO7nsI1nWaB+bIO8hjAwZMGVwOdlAw=="
+  },
+  "digests": {
+    "content": "sha512-8XoSXy7IeGMBynOJxA9p2ToTjnW07QQ2dLZjY+db0QAmf7NNfe/PGD/MqfYMC0rLI8InET8TxLTO0OUXbmdU3Q==",
+    "tarball": "sha512-fRLT9KFT9yLsq+H7Ak191wF/1786P5WfPy+XAUut9uB+OpEFDuH28H3XUTVP2v+L00o0eiPXrp2tardEKK3+gw=="
+  },
+  "pilot": {
+    "ok": true,
+    "references_count": 7,
+    "poor_count": 3,
+    "negatives_count": 12
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1"
+  },
+  "original_grades_preserved": true,
+  "note": "All original files under runs/261212-01/ (including run.json, benchmark.json, and all 36 grading.json and work/ directories) were preserved byte-for-byte. No agents were rerun. Rescoring used retained runs/261212-01/<cell>/work/ overlaid on freshly prepared arm baselines from the verified pinned tarball."
+}

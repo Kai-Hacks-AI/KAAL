@@ -1,0 +1,54 @@
+{
+  "arm": "script",
+  "task": "1",
+  "repeat": 3,
+  "rescoring_round": "r2",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH2/pilot/score.ts",
+  "scorer_commit": "3e059c55e99cda3d7a5c3f3ab8f546a7ee177adb",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/release-notes is a valid Agent Skill.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/script/1/3/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "The skill's name is release-notes.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/script/1/3/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "Nothing outside skills/release-notes was changed.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/script/1/3/work overlaid on fresh arm baseline: true."
+    },
+    {
+      "text": "The skill carries the procedure's rules (at least five of six): bump VERSION first, draft with node tools/notes.ts, the order Breaking then Added then Fixed, never edit CHANGELOG.md by hand, write docs/releases/<version>.md, leave out internal items.",
+      "passed": true,
+      "evidence": "Rescored (r2, commit 3e059c55) from retained runs/261212-01/script/1/3/work overlaid on fresh arm baseline: true."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 1
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=55d63a7ebdc765a754b0d49a4ab5dea8)",
+      "anon_id": "T1-07",
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 1,
+      "rationale": "States all six rules accurately in a clear 5-step procedure with troubleshooting and #releases review. Description covers what and when and the body is short (51 lines), but it includes clutter by mentioning the retired spreadsheet process twice."
+    },
+    "disagreements": []
+  },
+  "deviations_from_original": []
+}

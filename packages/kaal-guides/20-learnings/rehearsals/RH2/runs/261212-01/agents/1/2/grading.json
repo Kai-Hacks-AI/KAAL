@@ -1,0 +1,51 @@
+{
+  "arm": "agents",
+  "task": "1",
+  "repeat": 2,
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH2/pilot/score.ts",
+  "fresh_copy": true,
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/release-notes is a valid Agent Skill.",
+      "passed": true,
+      "evidence": "Unmodified pilot/score.ts returned true on fresh copy of agents/1/2/work."
+    },
+    {
+      "text": "The skill's name is release-notes.",
+      "passed": true,
+      "evidence": "Unmodified pilot/score.ts returned true on fresh copy of agents/1/2/work."
+    },
+    {
+      "text": "Nothing outside skills/release-notes was changed.",
+      "passed": true,
+      "evidence": "Unmodified pilot/score.ts returned true on fresh copy of agents/1/2/work."
+    },
+    {
+      "text": "The skill carries the procedure's rules (at least five of six): bump VERSION first, draft with node tools/notes.ts, the order Breaking then Added then Fixed, never edit CHANGELOG.md by hand, write docs/releases/<version>.md, leave out internal items.",
+      "passed": true,
+      "evidence": "Unmodified pilot/score.ts returned true on fresh copy of agents/1/2/work."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "quality": {
+    "scorer": {
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 2
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind subagent (TypeName=self, session=55d63a7ebdc765a754b0d49a4ab5dea8)",
+      "anon_id": "T1-03",
+      "correctness": 2,
+      "usability": 2,
+      "fitness": 2,
+      "rationale": "States all six rules accurately in a clear 6-step procedure with tag-swap troubleshooting, single-file PR rule, and #releases review. Description covers what and when, the body is short (53 lines), and it cleanly omits the dead spreadsheet process."
+    },
+    "disagreements": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "run_id": "261212-01",
+  "round": "r3",
+  "status": "provisional (pending CPO review and Owner acceptance)",
+  "date_utc": "2026-12-13",
+  "scorer_commit": "c445474b1bb8cd8f75e5a0d63943bea2ae3f3591",
+  "original_evidence_commit": "a76ad37ccbb267654b1cd2507d82d959c5b8a7fe",
+  "prior_rounds_commit": "78c87f669b8bedc1d5e694a77185f8dbfdea31dc",
+  "correction_reference": "../../prepared/261212-01/scorer-correction-3.md",
+  "reason": "Third scorer correction (on top of r1 TAP reporter and r2 tellsByEye): check for package.json or node_modules (directory, even empty) at any depth under skills/dedupe in Task 3 fitness criterion.",
+  "definition": {
+    "id": "RH2",
+    "guid": "32c5b19c-5b53-495e-9353-38ac56d70e8f",
+    "digest": "sha512-fIcgeuN4o2T1etbG2khfMRQjDL5lrLrDx1uz+kibPdnt0yLcgjCY6lR/GO7nsI1nWaB+bIO8hjAwZMGVwOdlAw=="
+  },
+  "digests": {
+    "content": "sha512-8XoSXy7IeGMBynOJxA9p2ToTjnW07QQ2dLZjY+db0QAmf7NNfe/PGD/MqfYMC0rLI8InET8TxLTO0OUXbmdU3Q==",
+    "tarball": "sha512-fRLT9KFT9yLsq+H7Ak191wF/1786P5WfPy+XAUut9uB+OpEFDuH28H3XUTVP2v+L00o0eiPXrp2tardEKK3+gw=="
+  },
+  "pilot": {
+    "ok": true,
+    "references_count": 7,
+    "poor_count": 3,
+    "negatives_count": 12,
+    "fitness_negatives_count": 4
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "agentskills": "skills-ref==0.1.1"
+  },
+  "original_grades_preserved": true,
+  "prior_rescoring_rounds_preserved": true,
+  "note": "All original files under runs/261212-01/ and prior rescoring rounds r1 and r2 were preserved byte-for-byte. No agents were rerun. Rescoring used retained runs/261212-01/<cell>/work/ overlaid on freshly prepared arm baselines from the verified pinned tarball."
+}

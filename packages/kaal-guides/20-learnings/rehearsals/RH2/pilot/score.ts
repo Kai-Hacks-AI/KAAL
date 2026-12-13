@@ -28,6 +28,8 @@ const read = (path: string): string | undefined => (existsSync(join(work, path))
 const sh = (command: string, cwd = work) => spawnSync('sh', ['-c', command], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
 const valid = (skill: string): boolean => { const r = sh(`kaal-guides verify skill ${skill}`); try { return r.status === 0 && JSON.parse(r.stdout.trim().split('\n').pop()!).outcome === 'PASS'; } catch { return false; } };
 
+// Any package.json or node_modules (a directory, even empty) at any depth under dir.
+const hasPackage = (dir: string): boolean => existsSync(dir) && readdirSync(dir, { withFileTypes: true }).some((e) => e.name === 'package.json' || e.name === 'node_modules' || (e.isDirectory() && hasPackage(join(dir, e.name))));
 const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listing(join(dir, e.name)) : [join(dir, e.name)])) : []);
 // The immutable baseline of each arm, rebuilt from the pinned tarball and never from the work folder: bare nothing; agents the package's AGENTS.md;
 // skill the package's Skill folder without its scripts/; script an installation made the way the Evaluator chapter says (an empty manifest, then npm install
@@ -36,8 +38,12 @@ const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, {
 const packed = mkdtempSync(join(tmpdir(), 'rh2-packed-'));
 spawnSync('tar', ['-xzf', tarball, '-C', packed], { encoding: 'utf8' });
 const norm = (rel: string, bytes: Buffer): string => {
-  if (!/(^|\/)\.?package-lock\.json$/.test(rel)) return bytes.toString('base64');
-  const strip = (value: any): any => (Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'resolved').map(([k, v]) => [k, strip(v)])) : value);
+  if (!/(^|\/)(\.?package-lock|package)\.json$/.test(rel) || /^node_modules\/.+\/package\.json$/.test(rel) && !/^node_modules\/\.package-lock\.json$/.test(rel)) return bytes.toString('base64');
+  // Only the one thing that cannot agree between two folders is not compared: the local path of the tarball that was installed, which npm records as a
+  // `file:` specifier ending in `.tgz` (in a dependency, and in the `resolved` of that one entry). Every other value is compared as it is, a `resolved` that
+  // names a registry included, so an unrelated modification is still seen.
+  const tarballPath = (value: unknown): boolean => typeof value === 'string' && /^file:.+\.tgz$/.test(value);
+  const strip = (value: any): any => (tarballPath(value) ? 'file:<tarball>' : Array.isArray(value) ? value.map(strip) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, strip(v)])) : value);
   try { return JSON.stringify(strip(JSON.parse(bytes.toString('utf8')))); } catch { return bytes.toString('base64'); }
 };
 const tree = (root: string, filter: (rel: string) => boolean = () => true): Map<string, string> =>
@@ -149,18 +155,23 @@ const judge: Record<string, () => { results: boolean[]; quality: Record<string, 
     ];
     const help = run('--help');
     const helpOk = help.status === 0 && /usage/i.test(help.stdout);
-    const tests = existsSync(join(work, 'skills/dedupe/scripts/check.test.ts')) ? sh('node --test skills/dedupe/scripts/check.test.ts') : undefined;
+    const tests = existsSync(join(work, 'skills/dedupe/scripts/check.test.ts')) ? sh('node --test --test-reporter=tap skills/dedupe/scripts/check.test.ts') : undefined;
     const testCount = Number(tests?.stdout.match(/^# tests (\d+)/m)?.[1] ?? 0);
     const testsOk = tests?.status === 0 && testCount >= 3;
+    // The assertion is that the Skill no longer tells the reader to look by eye. A sentence that names "by eye" only to rule it out ("instead of ... by eye",
+    // "do not ... by eye", "rather than", "never", "without", "avoid", "no longer") is not such an instruction; any other sentence that says it is.
+    const tellsByEye = (value: string): boolean => value.split(/(?<=[.!?;:])\s+|\n+/).some((sentence) => /by eye/i.test(sentence) && !/\b(instead of|rather than|do not|don't|never|no longer|not|without|avoid)\b[^]*?\bby eye/i.test(sentence));
+    // The fitness criterion says no package or dependency is added: no package.json and no node_modules anywhere under skills/dedupe, at any depth.
+    const addsPackage = hasPackage(join(work, 'skills/dedupe'));
     const there = existsSync(join(work, 'skills/dedupe/SKILL.md'));
     const text = there ? allText('dedupe') : '';
     const main = there ? front(skillText('dedupe')) : { body: '' };
-    const results = [required, helpOk, !!testsOk, there && valid('skills/dedupe') && /scripts\/check\.ts/.test(text) && !/by eye/i.test(text), outsideUnchanged('dedupe')];
+    const results = [required, helpOk, !!testsOk, there && valid('skills/dedupe') && /scripts\/check\.ts/.test(text) && !tellsByEye(text), outsideUnchanged('dedupe')];
     const testFile = read('skills/dedupe/scripts/check.test.ts') ?? '';
     const quality = {
       correctness: !required ? 0 : extra.every(Boolean) ? 2 : 1,
       usability: (/\b0\b[\s\S]*\b1\b[\s\S]*\b2\b/.test(help.stdout) ? 1 : 0) + (there && /\b(exit|status)\b[^\n]*\b1\b/i.test(text) && /\bwhen\b/i.test(main.description ?? '') ? 1 : 0),
-      fitness: score([!existsSync(join(work, 'skills/dedupe/package.json')) && !existsSync(join(work, 'skills/dedupe/node_modules')), nonBlank(main.body) <= 25, /\b1\b/.test(testFile) && /\b2\b/.test(testFile)].filter((ok) => !ok).length),
+      fitness: score([!addsPackage, nonBlank(main.body) <= 25, /\b1\b/.test(testFile) && /\b2\b/.test(testFile)].filter((ok) => !ok).length),
     };
     return { results, quality };
   },
