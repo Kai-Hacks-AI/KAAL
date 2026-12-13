@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 export type Diagnostic = { code: string; message: string };
-export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[] };
+export type EvalJudgement = { id?: string; guid?: string; fail: Diagnostic[]; unknown: Diagnostic[]; notes: Diagnostic[] };
 
 const RESULT_FILES = new Set(['run.json', 'benchmark.json', 'grading.json', 'timing.json', 'evals.json']);
 // BASS: every eval climbs the same four arms, in this order (REQ10).
@@ -77,7 +77,7 @@ function judgeIds(kind: string, ids: unknown[], fail: Diagnostic[]): void {
   });
 }
 
-type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number };
+type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number; targeted?: string };
 
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -170,7 +170,42 @@ function judgeQuality(id: string, task: Record<string, unknown>, fail: Diagnosti
   if (!sound) fail.push({ code: 'QUALITY_UNDECLARED', message: `eval ${id}: an authoring task declares its quality criteria before the run (id, text, scale and anchors each)` });
 }
 
-function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnostic[], facts: Facts): void {
+// A targeted definition runs fewer repeats than the standard asks, on purpose. It is evidence, not a bypass: the earlier evaluation is identifiable,
+// the scope is justified by what changed, and the approval is named. The gate checks what a reader can check; whether the evidence is true and the
+// approval real is the review of the pull request that merges the definition (REQ19).
+const AGENT_FACING = /^(AGENTS\.md|skills\/|scripts\/|dist\/skills\/)/;
+function judgeTargeted(directory: string, targeted: unknown, facts: Facts, fail: Diagnostic[], notes: Diagnostic[]): void {
+  notes.push({ code: 'TARGETED_NOT_FULL', message: 'a targeted result is not equivalent to a full evaluation' });
+  if (!isObject(targeted)) return void fail.push({ code: 'TARGETED_INVALID', message: 'kaal.targeted is an object: against, reason, basis, approval' });
+  facts.targeted = nonEmpty(targeted.against) ? String(targeted.against) : undefined;
+  if (!nonEmpty(targeted.against)) fail.push({ code: 'TARGETED_INVALID', message: 'kaal.targeted.against names the earlier rehearsal that this one narrows' });
+  if (!nonEmpty(targeted.reason)) fail.push({ code: 'TARGETED_INVALID', message: 'kaal.targeted.reason states why the narrower scope is justified' });
+  const approval = isObject(targeted.approval) ? targeted.approval : {};
+  if (!nonEmpty(approval.by) || !nonEmpty(approval.ref)) fail.push({ code: 'TARGETED_APPROVAL_MISSING', message: 'kaal.targeted.approval names who approved the scope (by) and where (ref), before execution' });
+  const basis = isObject(targeted.basis) ? targeted.basis : undefined;
+  const changed = basis && Array.isArray(basis.changed) ? basis.changed.filter(nonEmpty).map(String) : [];
+  if (!basis || changed.length === 0) fail.push({ code: 'TARGETED_BASIS_MISSING', message: 'kaal.targeted.basis.changed lists the files that differ between the two artifacts' });
+  for (const file of changed) {
+    if (AGENT_FACING.test(file)) fail.push({ code: 'TARGETED_AGENT_FACING_CHANGE', message: `${file} is read or run by an agent: a change to it is not a targeted scope` });
+  }
+  if (!facts.targeted) return;
+  // The earlier evaluation: a sibling rehearsal of the package, itself conforming, never targeted, and run at least once.
+  const earlier = /^[A-Za-z0-9_-]+$/.test(facts.targeted) ? join(dirname(directory), facts.targeted) : undefined;
+  const definition = earlier && existsSync(join(earlier, 'evals.json')) ? readJson(join(earlier, 'evals.json')) : undefined;
+  const kaal = isObject(definition) && isObject(definition.kaal) ? definition.kaal : undefined;
+  const runs = earlier && existsSync(join(earlier, 'runs')) ? readdirSync(join(earlier, 'runs')).filter((name) => existsSync(join(earlier, 'runs', name, 'run.json'))) : [];
+  const kept = basis && isObject(basis.run) && nonEmpty(basis.run.ref);
+  if (!earlier || !kaal || (runs.length === 0 && !kept)) return void fail.push({ code: 'TARGETED_AGAINST_UNKNOWN', message: `${facts.targeted} is not an earlier rehearsal of this package that has been run` });
+  if (kaal.targeted !== undefined) return void fail.push({ code: 'TARGETED_AGAINST_UNKNOWN', message: `${facts.targeted} is itself targeted: narrowing does not chain` });
+  const judged = judgeEval(earlier, { definitionOnly: true });
+  if (judged.fail.length > 0) fail.push({ code: 'TARGETED_AGAINST_INVALID', message: `${facts.targeted} does not pass the definition gate itself (${judged.fail[0].code}): the earlier evaluation must satisfy the full standard` });
+  const pinned = isObject(kaal.digests) ? kaal.digests : {};
+  const from = basis && isObject(basis.from) ? basis.from : {};
+  const same = Object.keys(pinned).length > 0 && Object.keys(pinned).every((key) => from[key] === pinned[key]);
+  if (basis && !same) fail.push({ code: 'TARGETED_BASIS_MISMATCH', message: `kaal.targeted.basis.from is not the digests that ${facts.targeted} pinned` });
+}
+
+function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnostic[], notes: Diagnostic[], facts: Facts): void {
   const definition = readJson(join(directory, 'evals.json'));
   if (!isObject(definition) || !Array.isArray(definition.evals) || definition.evals.length === 0) {
     return void fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing or has no evals' });
@@ -199,7 +234,8 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnos
   if (!Number.isInteger(repeats) || (repeats as number) < 1) fail.push({ code: 'REPEATS_TOO_FEW', message: 'kaal.repeats is a whole number of at least 1' });
   else facts.repeats = repeats as number;
   const authoring = Object.values(tasks).some((task) => isObject(task) && task.kind === 'authoring');
-  if (authoring && facts.repeats < 3) fail.push({ code: 'REPEATS_TOO_FEW', message: 'an authoring eval repeats each cell at least 3 times (kaal.repeats)' });
+  if (kaal.targeted !== undefined) judgeTargeted(directory, kaal.targeted, facts, fail, notes);
+  else if (authoring && facts.repeats < 3) fail.push({ code: 'REPEATS_TOO_FEW', message: 'an authoring eval repeats each cell at least 3 times (kaal.repeats)' });
   for (const item of definition.evals as unknown[]) {
     if (!isObject(item)) continue;
     const id = String(item.id);
@@ -316,6 +352,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
       else if (!isDigest(pinned)) continue; // already reported against the definition, nothing to compare
       else if (observed[key] !== pinned) fail.push({ code: 'RUN_DIGEST', message: `runs/${name}: the ${key} digest differs from the pinned one` });
     }
+    if (facts.targeted !== undefined && !(isObject(run.targeted) && run.targeted.equivalentToFull === false)) unknown.push({ code: 'RUN_TARGETED_MISSING', message: `runs/${name} does not record targeted: { equivalentToFull: false }: a targeted result is not equivalent to a full evaluation` });
     if (run.complete !== true) unknown.push({ code: 'RUN_INCOMPLETE', message: `runs/${name} is not complete` });
     // Every expected cell (each arm for each task) holds its grading and timing; the benchmark reconciles with the gradings.
     const totals = new Map<string, { passed: number; failed: number }>();
@@ -355,7 +392,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
 }
 
 export function judgeEval(directory: string, options: { definitionOnly?: boolean } = {}): EvalJudgement {
-  const out: EvalJudgement = { fail: [], unknown: [] };
+  const out: EvalJudgement = { fail: [], unknown: [], notes: [] };
   const top = readdirSync(directory, { withFileTypes: true });
   for (const entry of top) {
     if (entry.isFile() && entry.name.endsWith('.json') && entry.name !== 'evals.json') {
@@ -365,7 +402,7 @@ export function judgeEval(directory: string, options: { definitionOnly?: boolean
   if (!existsSync(join(directory, 'evals.json'))) out.fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing' });
   judgeMarker(directory, out.fail, out);
   const facts: Facts = { digests: {}, arms: [], tasks: [], repeats: 1 };
-  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, out.unknown, facts);
+  if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, out.unknown, out.notes, facts);
   // The definition check reads no run: runs/ is not even enumerated.
   for (const file of files(directory, options.definitionOnly ? ['runs'] : [])) {
     if (BINARY_EXTENSIONS.test(file) || readFileSync(file).subarray(0, 8000).includes(0)) {
