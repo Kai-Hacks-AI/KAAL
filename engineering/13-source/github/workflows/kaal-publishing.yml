@@ -130,6 +130,7 @@ jobs:
           ok=0
           for id in $ids; do
             r=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets/$id") || unk "ruleset $id cannot be read"
+            printf '%s' "$r" | jq -e '(.bypass_actors | type) == "array" and (.rules | type) == "array" and (.conditions.ref_name.include | type) == "array"' > /dev/null 2>&1 || unk "ruleset $id has no complete bypass actors, rules and ref patterns; protection is not inferred"
             printf '%s' "$r" | jq -e --arg tag "refs/tags/$tag" '.enforcement == "active" and .target == "tag" and ((.bypass_actors // []) | length) == 0 and ([.rules[].type] | (index("update") != null and index("deletion") != null and index("non_fast_forward") != null)) and ((.conditions.ref_name.include // []) | any(. as $p | $tag | test("^" + ($p | gsub("\\*"; ".*")) + "$"))) and ((.conditions.ref_name.exclude // []) | all(. as $p | ($tag | test("^" + ($p | gsub("\\*"; ".*")) + "$")) | not))' > /dev/null 2>&1 && ok=1
           done
           [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
@@ -365,6 +366,7 @@ jobs:
           # The provenance commit comes from the HOSTS observeProvenance read once it is delivered; until then it is empty and the relation is UNKNOWN.
           echo "provenance=" >> "$GITHUB_OUTPUT"
       - name: Provenance commit relation of the source, the dispatch and the provenance commit
+        id: relation
         continue-on-error: true
         env:
           PACKAGE: ${{ inputs.package }}
@@ -469,3 +471,11 @@ jobs:
           name: kaal-publishing-confirm
           path: confirm.json
           if-no-files-found: ignore
+      - name: The relation verdict reaches the overall verdict
+        if: always()
+        env:
+          RELATION_OUTCOME: ${{ steps.relation.outcome }}
+        run: |
+          # relation-verdict-begin
+          [ "${RELATION_OUTCOME:-}" = success ] || { echo "FAIL: the release tag relation (source, dispatch, provenance commit) is not established (${RELATION_OUTCOME:-missing}); FAIL and UNKNOWN both fail Confirm" >&2; echo "release tag relation: not established (${RELATION_OUTCOME:-missing})" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          # relation-verdict-end
