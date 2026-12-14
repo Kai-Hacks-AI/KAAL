@@ -1,0 +1,120 @@
+/*---
+id: TC726
+guid: 3e218203-b3c6-4001-a888-d4bd6cf3b6ea
+verifies: [a874a5c1-5efd-4b2b-97ae-5c3e32a68643]
+---*/
+// Change Test Case of CHG65: it dies with the Change (the same tests stand on in TC724). The real judge runs on a conforming workflow and on isolated variations of it: a false FAIL and a false PASS are both defects of the judge.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const repo = new URL('../../../../../', import.meta.url).pathname.replace(/\/$/, '');
+const script = join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh');
+const standardMd = join(repo, 'engineering/13-source/github/workflows/standard.md');
+// A small repository root in a temporary folder (the environment is faked, the judge is real): the real standard, and the files the case names.
+const root = (files: Record<string, string>, withStandard = true) => {
+  const d = mkdtempSync(join(tmpdir(), 'chg65-'));
+  mkdirSync(join(d, 'engineering/13-source/github/workflows'), { recursive: true });
+  if (withStandard) copyFileSync(standardMd, join(d, 'engineering/13-source/github/workflows/standard.md'));
+  for (const [p, c] of Object.entries(files)) { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), c); }
+  return d;
+};
+const judge = (d: string) => {
+  const r = spawnSync('bash', [script, d], { encoding: 'utf8' });
+  let result: any = null; try { result = JSON.parse(r.stdout); } catch { /* RED: no judge, no result */ }
+  return { code: r.status, result };
+};
+const wf = (name: string) => 'name: ' + name + '\non: pull_request\njobs: {}\n';
+
+const good = [
+  'name: KAAL alpha',
+  'on: pull_request',
+  'jobs:',
+  '  identify-alpha-impact:\n    name: identify alpha impact\n    steps:\n      - run: |\n          decision=$(jq -nc \'{changed: true, files: [], rows: []}\')\n          echo "decision=$decision" >> "$GITHUB_OUTPUT"\n          echo "$decision" | jq . >> "$GITHUB_STEP_SUMMARY"',
+  '  open-alpha-releases:\n    name: open alpha releases',
+  '  open-alpha-changes:\n    name: open alpha changes',
+  '  prepare-alpha:\n    name: prepare alpha',
+  '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    steps:\n      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"',
+  '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
+  '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
+  '',
+].join('\n');
+const tree = (wfText: string, extra: Record<string, string> = {}) => ({
+  'packages/kaal-alpha/package.json': JSON.stringify({ name: '@kaihacksai/kaal-alpha' }),
+  '.github/.kaal/config/alpha.conf': '# alpha\n',
+  'engineering/.kaal/config/engineering.conf': 'workflows =\n',
+  '.github/workflows/kaal-alpha.yml': wfText,
+  ...extra,
+});
+const verdicts = (result: any) => Object.fromEntries((result?.items ?? []).map((i: any) => [i.item, i.verdict]));
+const insert = (w: string, anchor: string, line: string) => { assert.ok(w.includes(anchor), 'the anchor is in the workflow'); return w.replace(anchor, anchor + '\n' + line); };
+const step = '          npm run test:source';
+
+test('a harmless optional extraction (grep ... || true into a variable) is accepted, never a false FAIL', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          files=$(echo "$changed" | grep \'^packages/kaal-alpha/\' || true)'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+  assert.equal(code, 0);
+});
+
+test('a concealed failure (a runner followed by || true) is FAIL for item 5', () => {
+  const { result } = judge(root(tree(insert(good, step, '          node --test packages/kaal-alpha/*.test.ts || true'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'FAIL');
+});
+
+test('an || true the judge cannot classify is UNKNOWN for item 5, never PASS and never FAIL', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          somefn "$x" 2>&1 || true'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'UNKNOWN');
+  assert.notEqual(result.outcome, 'PASS');
+  assert.notEqual(code, 0);
+});
+
+test('item 3: result fields that are only in a comment are FAIL, the real construction is what counts', () => {
+  const w = good.replace('\'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\'', '\'{outcome: $outcome}\'') + '# result {outcome: , counts: , failed: , artifact: }\n';
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[3], 'FAIL');
+});
+
+test('item 7: an exit code that is captured and decides nothing is FAIL', () => {
+  const w = good.replace('          [ "$rc" -eq 0 ] || outcome=FAIL\n', '');
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[7], 'FAIL');
+});
+
+test('item 11: lane names and the variables without an aggregate that reads the lanes are FAIL', () => {
+  const w = good.replace('      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"', '      - run: echo "${{ vars.KAAL_ALPHA_BINDING }}"');
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[11], 'FAIL');
+});
+
+test('item 13: an unowned second workflow of a capability makes item 13 FAIL, never PASS', () => {
+  const second = 'name: KAAL alpha extra\non: push\njobs: {}\n';
+  const { result, code } = judge(root(tree(good, { '.github/workflows/kaal-alpha-extra.yml': second })));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal((result.findings as any[]).find((f) => f.workflow === 'kaal-alpha-extra.yml' && f.rule === 'workflow-second')?.verdict, 'FAIL');
+  assert.equal(verdicts(result)[13], 'FAIL');
+  assert.equal(code, 1);
+});
+
+test('item 13: the same second workflow listed as Engineering-owned is accepted', () => {
+  const second = 'name: KAAL alpha extra\non: push\njobs: {}\n';
+  const { result } = judge(root(tree(good, { '.github/workflows/kaal-alpha-extra.yml': second, 'engineering/.kaal/config/engineering.conf': 'workflows = kaal-alpha-extra.yml\n' })));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[13], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+});
