@@ -36,3 +36,21 @@ None on another capability. SHARES (the command contract and help) is already th
 ## Out of scope
 
 The BASS eval definition (CHG16), any eval run, WIRE, ruleset or publication. No DO until this PLAN is approved.
+
+## Amendment 1: the exact edits to REQ13 and its Cases
+
+The PLAN says REQ13's wording changes in the DO after a narrow amendment that names the edits (case discipline). These are the edits, and nothing else changes in REQ13.
+
+**REQ13 text** (`11-requirements/REQ13.md`). The scan's list of facts becomes: a Case that runs another Case or reads its output, a Case id that is not `TC<n>`, a Case without `verifies`, a `verifies` guid that resolves to nothing in the package, a Case not beside all its targets, and, as a fact only, a stored link back to a Case in a target that a Case verifies. Removed from the list: a target without `id` or `guid`, and a target that no Case verifies. The sentence "no target stores a link back to its Cases" stays as the forward-relationship principle but is not a rule TESTS judges (REQ23, REQ25). The **Verified by** line drops the two removed facts.
+
+**REQ13's own Cases** (`11-requirements/REQ13-case-standard.test.ts`, TC47 and its second test):
+- The first test keeps `runs-another-case`, `reads-case-output`, `case-not-beside-target` and `stored-reverse-link` (`bad-link.md` is verified by a Case there). It adds to the fixture a PLAN carrying `id` and `guid` that names a Case and that no Case verifies, and still expects exactly the same findings: the plan raises none.
+- The second test drops the expected `B9.md:unverified-target`, `REQ2.md:unverified-target` and `REQ3.md:target-without-id-or-guid`. It keeps `dangling.test.mjs:unresolved-verifies`, `external.test.mjs:unresolved-verifies` and `no-verifies.test.mjs:case-without-verifies`.
+
+**Other text that names the removed facts:** the rule list in `13-source/skills/kaal-tests/SKILL.md` (line 75, the `check-test-cases` paragraph) loses the two rules. Historical text in C4 and C5 and in `01-backlog/backlog.md` is left as it is (assess, correct on touch, no sweep).
+
+**Code:** `check-test-cases` in `kaal-tests.ts` stops flagging `unverified-target` and `target-without-id-or-guid`, and flags `stored-reverse-link` only for a target that appears in some Case's `verifies`.
+
+**Consumers:** no consumer in this repository reads those two rules from `kaal-tests/check-test-cases@1`. The `unverified-target` kind in Engineering's legacy testing form is a different, retiring report.
+
+The tracer's reverse lookup (REQ7, REQ8) is untouched; which targets no Case verifies stays a fact a consumer can derive.
