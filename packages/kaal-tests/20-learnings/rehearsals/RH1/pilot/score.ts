@@ -40,11 +40,9 @@ const judge: Record<string, () => boolean[]> = {
   '1': () => {
     const report = json('report.json');
     const files = report?.files ?? {};
-    const right = Object.entries(KEY1).map(([name, [outcome, complete]]) => files[name]?.outcome === outcome && files[name]?.complete === complete);
     return [
-      right.slice(0, 2).every(Boolean) && files['t1-pass'] !== undefined,
-      ['t3-throws', 't4-skip-todo'].every((n) => files[n]?.outcome === 'UNKNOWN') && files['t2-assert-fail']?.outcome === 'RED',
-      ['t5-load-failure', 't6-fail-then-crash', 't7-early-exit', 't8-empty'].every((n) => files[n]?.complete === false) && ['t1-pass', 't2-assert-fail', 't3-throws', 't4-skip-todo'].every((n) => files[n]?.complete === true),
+      Object.entries(KEY1).every(([name, [outcome]]) => files[name]?.outcome === outcome),
+      Object.entries(KEY1).every(([name, [, complete]]) => files[name]?.complete === complete),
       report?.suitePassing === false,
     ];
   },

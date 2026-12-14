@@ -10,7 +10,7 @@ const here = import.meta.dirname;
 const rh = join(here, '..');
 let bad = 0;
 for (const task of ['1', '2', '3', '4']) {
-  for (const kind of ['reference', 'poor']) {
+  for (const kind of ['reference', ...readdirSync(join(here, task)).filter((d) => d.startsWith('poor')).sort()]) {
     const copy = mkdtempSync(join(tmpdir(), `rh1-pilot-${task}-${kind}-`));
     cpSync(join(rh, 'files', task), copy, { recursive: true });
     cpSync(join(here, task, kind), copy, { recursive: true });
