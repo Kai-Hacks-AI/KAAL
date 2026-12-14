@@ -108,12 +108,16 @@ const HELP = `kaal-plans - declare planning content and judge whether a plan is 
 
 Usage:
   kaal-plans ready <change-dir> --results <results.json>
+  kaal-plans verify <plan.md>
   kaal-plans help | --help | -h
 
 ready   Judges the plan of one Change folder from the Case outcomes an Observer reported
         in <results.json> (cases, execution, complete). A missing or failed fact is UNKNOWN.
         Prints one kaal-shares/result@1 as its last line; the structure findings, one outcome
         per block and the verdict are its detail.report. Reads only; it writes no status anywhere.
+verify  Judges one plan file on its own, with no Change beside it: its frontmatter has kind: plan and an id and
+        a guid of its own, the id is not the id of a Change, and it holds no status and no release. Structure only,
+        never readiness. Prints one kaal-shares/result@1: PASS well formed, FAIL with a finding per field.
 help    Prints this text and exits 0.
 
 Exit codes and the result contract are SHARES': run \`kaal-shares help\`.
@@ -126,13 +130,40 @@ const say = (result: Result): number => {
   return exitCodeOf(result);
 };
 const failed = (code: string, message: string): number => say(createResult({ tool: TOOL, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code, message }] }));
-const USAGE = 'Usage: kaal-plans ready <change-dir> --results <results.json>';
+const USAGE = 'Usage: kaal-plans ready <change-dir> --results <results.json> | kaal-plans verify <plan.md>';
+
+// A plan file judged alone (REQ20): structure of its frontmatter, never readiness.
+function verifyPlan(file: string): number {
+  let text: string;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch (error) {
+    return failed('PLAN_UNREADABLE', `cannot read ${file}: ${(error as Error).message}`);
+  }
+  const front = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
+  const meta = front ? parseMeta(front[1]) : {};
+  const findings: string[] = [];
+  if (!front) findings.push('no frontmatter');
+  else {
+    if (meta.kind !== 'plan') findings.push('kind: expected "plan"');
+    if (!meta.id) findings.push('no id of its own');
+    else if (/^CHG\d+$/.test(String(meta.id))) findings.push(`id ${meta.id} is the id of a Change`);
+    if (!meta.guid) findings.push('no guid of its own');
+    for (const key of ['status', 'release']) if (key in meta) findings.push(`holds ${key}, which belongs to a Change or is derived`);
+  }
+  return say(createResult({
+    tool: TOOL, kind: 'deterministic', execution: 'COMPLETED', outcome: findings.length === 0 ? 'PASS' : 'FAIL',
+    diagnostics: findings.map((message) => ({ code: 'STRUCTURE', message })),
+    detail: { file, id: meta.id ?? null, guid: meta.guid ?? null, kind: meta.kind ?? null },
+  }));
+}
 
 function main(args: string[]): number {
   if (args.length === 1 && ['help', '--help', '-h'].includes(args[0])) {
     process.stdout.write(HELP);
     return 0;
   }
+  if (args[0] === 'verify') return args.length === 2 ? verifyPlan(args[1]) : failed('USAGE', 'Usage: kaal-plans verify <plan.md>');
   const [command, changeDir, ...rest] = args;
   const at = rest.indexOf('--results');
   const resultsFile = at >= 0 ? rest[at + 1] : undefined;
