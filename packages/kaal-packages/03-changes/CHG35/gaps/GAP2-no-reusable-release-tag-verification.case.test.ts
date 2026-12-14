@@ -115,6 +115,7 @@ test('GAP2: it takes no authorization: verifying correspondence authorizes nothi
   git(origin, 'tag', NAME, first);
   const authorization = join(origin, 'authorization.json');
   writeFileSync(authorization, '{}');
+  assert.equal(verify(command, origin, first).run.status, 0, 'without an authorization the correspondence is PASS');
   assert.equal(verify(command, origin, first, '--authorization', authorization).run.status, 3, 'an authorization is not an input of this check');
 });
 
@@ -122,8 +123,11 @@ test('GAP2: the result speaks the SHARES command contract', { skip: !shares }, c
   const { command } = setup(context);
   const { origin, first, second } = repositories(context);
   git(origin, 'tag', NAME, second);
-  for (const { result } of [verify(command, origin, first), verify(command, origin, second)]) {
+  const exits: number[] = [];
+  for (const { run, result } of [verify(command, origin, first), verify(command, origin, second)]) {
+    exits.push(run.status);
     assert.ok(result, 'a result line is printed');
     assert.deepEqual(shares.problemsOf(result), [], 'it conforms to the SHARES result');
   }
+  assert.deepEqual(exits, [1, 0], 'FAIL is exit 1 and PASS is exit 0');
 });
