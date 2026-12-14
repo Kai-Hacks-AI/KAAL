@@ -1,0 +1,35 @@
+name: KAAL packages
+# engineering/CHG61: the capability workflow of PACKAGES in the engine. PACKAGES knows what to check, Engineering knows when. This is its first increment: one information row that shows dependency hints.
+# The row informs and never gates: it is not a required check, it has no needs and no aggregate, and a hint (or UNKNOWN) never fails it. A failure to execute is shown as UNKNOWN, never as green and never as an empty summary.
+# No token beyond contents: read, no secret, no privileged trigger. Internal dependencies stay HOSTS and SHARES only; the workflow reaches a package only through the entry it declares.
+on:
+  pull_request:
+    branches: ['**']
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  open-packages-dependencies:
+    name: open packages dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: List what the pull request changes in main
+        run: git diff --name-only HEAD^1 HEAD > kaal-changed.txt
+      - name: Show the dependency hints; the reader that cannot run is UNKNOWN, and nothing here fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # hint-begin
+          out=""; rc=1
+          if [ -f .github/scripts/outdated-hint.sh ]; then
+            if out=$(bash .github/scripts/outdated-hint.sh . kaal-changed.txt 2>&1); then rc=0; else rc=$?; fi
+          fi
+          if [ "$rc" -ne 0 ] || [ -z "$out" ]; then out='hint: UNKNOWN (the reader could not run)'; fi
+          printf '%s\n' "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+          # hint-end
