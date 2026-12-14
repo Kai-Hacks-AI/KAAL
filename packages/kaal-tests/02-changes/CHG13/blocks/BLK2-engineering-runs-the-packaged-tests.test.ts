@@ -6,14 +6,14 @@ verifies: [3a9a16e0-d37c-4c94-ac69-391fadd5662d]
 // Change Case: it lives in the Change, checks exactly the need of BLK2 and dies with this Change.
 // Same pattern as BLK1 and PACKAGES TC78: it consumes a supplied Observer report and never launches the Observer.
 // What it judges itself: the report is complete, the Engineering Case is GREEN with execution succeeded, the commit the report is bound to (KAAL_OBSERVED_COMMIT) holds that Case, and that commit is on main.
-// Engineering has not yet named the Case that verifies the need (its own prerequisite work), so SUPPLIER is empty and the outcome is UNKNOWN, never GREEN.
+// Engineering's Case TC645 (CHG51) is the supplier: it reads the installed workflows as data and runs the real entry with the current TESTS, so it does not wait for CHG13.
 // Repository-side only: not shipped, not part of dist, imports nothing from TESTS or Engineering.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const SUPPLIER: string[] = []; // the Engineering Case that verifies the need, named once Engineering has it on main
+const SUPPLIER: string[] = ['ba092da4-e0e4-4dc6-b8fb-309d9de03c65']; // Engineering TC645 (CHG51 GAP3), on main since the CHG51 WIREs (#5023, #5036)
 const REF = process.env.KAAL_BLOCK_REF || 'origin/main';
 const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8' });
 

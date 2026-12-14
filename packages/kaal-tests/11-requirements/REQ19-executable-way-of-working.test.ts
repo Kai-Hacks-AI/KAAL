@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const dir = join(import.meta.dirname, '..', 'skills', 'kaal-tests', 'references', 'worked-example');
+const dir = join(import.meta.dirname, '..', '13-source', 'skills', 'kaal-tests', 'references', 'worked-example');
 const hasJq = spawnSync('jq', ['--version']).status === 0;
 
 function run(step: string, authorization: string | undefined) {

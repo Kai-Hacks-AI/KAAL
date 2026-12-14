@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-const wrapper = join(pkg, 'skills', 'kaal-tests', 'scripts', 'kaal-tests.mjs');
+const wrapper = join(pkg, '13-source', 'skills', 'kaal-tests', 'scripts', 'kaal-tests.ts');
 
 function run(name: string, text: string) {
   const dir = mkdtempSync(join(tmpdir(), 'kaal-tests-g2-'));
