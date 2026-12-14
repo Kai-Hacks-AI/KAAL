@@ -14,8 +14,9 @@ const CONDITIONS = /approved|installed|demonstrated|needs (the Owner's )?go/i;
 // The named items the rc.0 record must carry, each observed (checked against its source) or a decision (recorded evidence).
 const REQUIRED: Record<string, 'observed' | 'decision'> = {
   'content on main': 'observed',
-  'bundled dependencies': 'observed',
+  'dependencies': 'observed',
   'HOSTS dependency': 'decision',
+  'HOSTS from npmjs': 'observed',
   'private flag': 'observed',
   'consumer AGENTS.md': 'observed',
   'Engineering': 'decision',
@@ -68,17 +69,14 @@ test('evaluation before publication is mandatory and is a demonstrated gate, not
   assert.match(evaluation.condition, /demonstrated/i, 'a gate: demonstrated, never inferred');
 });
 
-test('the HOSTS dependency decision is explicit: bundled by digest, not on npmjs, decision recorded', () => {
+test('the HOSTS dependency decision is recorded as the Owner decision: no bundle, consume published HOSTS', () => {
   assert.ok(existsSync(record), 'the record exists');
   const hosts = row('HOSTS dependency');
   assert.ok(hosts, 'the row exists');
-  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const version = manifest.dependencies?.['@kaihacksai/kaal-hosts'];
-  assert.ok(version, 'the manifest names HOSTS');
-  assert.ok(hosts.state.includes('kaal-hosts@' + version), 'the record names the HOSTS version the manifest declares: ' + version);
-  assert.match(hosts.state, /bundled/i, 'says it is bundled');
-  assert.match(hosts.state, /npmjs/i, 'says where it stands on npmjs');
-  assert.match(hosts.condition, /approved|needs (the Owner's )?go/i, 'a decision still to be made or approved');
+  assert.match(hosts.state, /no bundle/i, 'records the Owner decision: no bundle');
+  assert.match(hosts.state, /published HOSTS/i, 'says PACKAGES consumes published HOSTS');
+  assert.match(hosts.condition, /approved/i, 'a decision the Owner gave, not inferred');
+  assert.match(hosts.source, /https?:\/\/\S+/, 'cites the Owner review');
 });
 
 test('the observed rows agree with their sources', () => {
@@ -87,14 +85,23 @@ test('the observed rows agree with their sources', () => {
   const state = row('private flag')?.state ?? '';
   assert.equal(/\bset\b/i.test(state) && !/not set/i.test(state), manifest.private === true, 'private flag agrees with package.json');
   // Bundled dependencies: the record names each version the manifest declares, the manifest lists it in bundleDependencies and the vendored tarball exists.
-  const bundled = row('bundled dependencies')?.state ?? '';
+  const dependencies = row('dependencies')?.state ?? '';
+  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
   for (const name of ['@kaihacksai/kaal-shares', '@kaihacksai/kaal-hosts']) {
     const version = manifest.dependencies?.[name];
     assert.ok(version && !/^file:/.test(version), 'plain version: ' + name);
-    assert.ok(manifest.bundleDependencies?.includes(name), 'bundled: ' + name);
-    assert.ok(bundled.includes(name.split('/')[1] + '@' + version), 'the record names ' + name + '@' + version);
-    assert.ok(existsSync(join(root, 'vendor', name.replace('@', '').replace('/', '-') + '-' + version + '.tgz')), 'vendored tarball: ' + name);
+    assert.ok(dependencies.includes(name.split('/')[1] + '@' + version), 'the record names ' + name + '@' + version);
+    // The record agrees with the manifest: a library is called bundled exactly when the manifest bundles it.
+    const bundled = manifest.bundleDependencies?.includes(name) === true;
+    const sentence = dependencies.split(/;/).find((part) => part.includes(name.split('/')[1])) ?? '';
+    assert.equal(/bundled/i.test(sentence) && !/not bundled/i.test(sentence), bundled, 'bundled agrees with the manifest: ' + name);
+    if (bundled) assert.ok(existsSync(join(root, 'vendor', name.replace('@', '').replace('/', '-') + '-' + version + '.tgz')), 'vendored tarball: ' + name);
   }
+  // The release criterion row agrees with the lock: HOSTS resolves from the registry exactly when the record says it is met.
+  const hostsLock = lock.packages?.['node_modules/@kaihacksai/kaal-hosts'];
+  const fromRegistry = /^https:\/\/registry\.npmjs\.org\//.test(hostsLock?.resolved ?? '') && !manifest.bundleDependencies?.includes('@kaihacksai/kaal-hosts');
+  const criterion = row('HOSTS from npmjs')?.state ?? '';
+  assert.equal(/not met/i.test(criterion), !fromRegistry, 'the HOSTS criterion row agrees with the lock and the manifest');
   // The consumer AGENTS.md row agrees with the declaration.
   const agents = row('consumer AGENTS.md')?.state ?? '';
   assert.equal(/\bdeclared\b/i.test(agents) && !/not declared/i.test(agents), manifest.kaalBuild?.agents !== undefined, 'the AGENTS.md row agrees with kaalBuild.agents');
