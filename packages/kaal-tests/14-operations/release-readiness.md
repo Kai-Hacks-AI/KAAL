@@ -21,7 +21,7 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 
 ## Outstanding Changes
 
-- CHG16: the BASS eval definition (also clears the TC37 debt).
+- CHG16: the BASS eval definition is written (RH1, intent INT1 to INT3 agreed by the Owner); no run is authorised. A run re-evaluates the changed Skill and so clears the TC37 debt.
 - A Change to place the legacy C1 Cases beside their targets.
 - Removing the `observe` alias before stable `0.0.1` (its own Change).
 - C1: discovery, the tracer and the shippable package (PLAN only; blocked until supplier blocks are GREEN on main).
