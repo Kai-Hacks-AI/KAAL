@@ -34,13 +34,44 @@ test('REQ21: a missing, an invalid and an unapproved licence each FAIL alone, wi
     ['LICENSE_MISSING', skill(), 'MIT'],
     ['LICENSE_INVALID', skill('not a licence!!'), 'MIT'],
     ['LICENSE_NOT_APPROVED', skill('GPL-3.0-only'), 'MIT'],
-    ['LICENSE_NOT_APPROVED', skill('MIT OR GPL-3.0-only'), 'MIT'],
+    ['LICENSE_NOT_APPROVED', skill('MIT AND GPL-3.0-only'), 'MIT'],
   ];
   for (const [code, dir, approved] of cases) {
     const v = verify(dir, list([approved]));
     assert.equal(v.outcome, 'FAIL', code);
     assert.deepEqual(v.codes, [code], code);
   }
+});
+
+// Validity and approval are independent: the consumer's approval cannot make an invented identifier valid (SPDX list and expression semantics).
+test('REQ21: an invented identifier is invalid even when the consumer explicitly approves it', (context) => {
+  if (!needValidator(context)) return;
+  const invented: [string, string][] = [
+    ['Fake-1.0', 'Fake-1.0'],
+    ['MIT AND Fake-1.0', 'MIT AND Fake-1.0'],
+    ['GPL-2.0-only WITH Invented-exception', 'GPL-2.0-only WITH Invented-exception'],
+    ['mit', 'mit'],
+    ['MIT AND', 'MIT AND'],
+    ['(MIT OR Apache-2.0', '(MIT OR Apache-2.0'],
+  ];
+  for (const [licence, approved] of invented) {
+    const v = verify(skill(licence), list([approved, 'MIT', 'Apache-2.0']));
+    assert.equal(v.outcome, 'FAIL', licence);
+    assert.deepEqual(v.codes, ['LICENSE_INVALID'], licence);
+  }
+  // Without a list the answer for an invalid identifier is still FAIL, not UNKNOWN: validity does not depend on approval.
+  const none = verify(skill('Fake-1.0'));
+  assert.equal(none.outcome, 'FAIL'); assert.deepEqual(none.codes, ['LICENSE_INVALID']);
+});
+
+test('REQ21: SPDX expression semantics decide approval: OR needs one approved side, AND needs both, WITH needs its own entry', (context) => {
+  if (!needValidator(context)) return;
+  assert.equal(verify(skill('MIT OR GPL-3.0-only'), list(['MIT'])).outcome, 'PASS');
+  assert.equal(verify(skill('(MIT AND BSD-3-Clause) OR GPL-3.0-only'), list(['MIT', 'BSD-3-Clause'])).outcome, 'PASS');
+  assert.deepEqual(verify(skill('(MIT AND BSD-3-Clause) OR GPL-3.0-only'), list(['MIT'])).codes, ['LICENSE_NOT_APPROVED']);
+  assert.deepEqual(verify(skill('GPL-2.0-only WITH Classpath-exception-2.0'), list(['GPL-2.0-only'])).codes, ['LICENSE_NOT_APPROVED'], 'an exception widens the licence: it is approved by its own entry');
+  assert.equal(verify(skill('GPL-2.0-only WITH Classpath-exception-2.0'), list(['GPL-2.0-only WITH Classpath-exception-2.0'])).outcome, 'PASS');
+  assert.equal(verify(skill('Apache-2.0+'), list(['Apache-2.0+'])).outcome, 'PASS');
 });
 
 test('REQ21: a valid licence with no list, or an unreadable list, is UNKNOWN, never PASS', (context) => {
