@@ -118,3 +118,11 @@ test('item 13: the same second workflow listed as Engineering-owned is accepted'
   assert.equal(verdicts(result)[13], 'PASS');
   assert.equal(result.outcome, 'PASS');
 });
+
+test('a failure reporter that still exits non-zero after || true conceals nothing and is accepted', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          fail() { bash report.sh --stated "$1" || true; echo "::error::$1"; exit 1; }'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+  assert.equal(code, 0);
+});
