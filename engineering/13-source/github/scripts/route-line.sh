@@ -58,7 +58,15 @@ sync=(); if [ "${1:-}" = "--sync" ]; then sync=(--sync); shift; fi
 nochange=0; if [ "${1:-}" = "--no-change" ]; then nochange=1; shift; fi
 root="${1:-}"; from="${2:-}"; into="${3:-}"; list="${4:-}"
 [ -n "$root" ] && [ -n "$from" ] && [ -n "$into" ] && [ -n "$list" ] || say "route: ERROR (usage: route-line.sh [--sync] <main-checkout> <from> <into> <changed-paths-file>)" 1
+# CHG60: the name rule is off unless the main checkout's switch file says `collector-names = exact`. No file, no key and `off` mean off; any other value, or a file that cannot be read, is an ERROR (nothing is applied silently).
+names=off; switch="$root/.github/.kaal/config/collector-names.conf"
+if [ -e "$switch" ]; then
+  [ -f "$switch" ] && [ -r "$switch" ] || say "route: ERROR (collector-names: the switch file cannot be read) → skill kaal-releases" 1 ERROR "collector-names: the switch file cannot be read"
+  line=$(sed -n 's/#.*//; s/^[[:space:]]*collector-names[[:space:]]*=[[:space:]]*\(.*[^[:space:]]\)[[:space:]]*$/\1/p; s/^[[:space:]]*collector-names[[:space:]]*=[[:space:]]*$/@EMPTY@/p' "$switch" | tail -1)
+  case "$line" in ""|off) names=off ;; exact) names=exact ;; @EMPTY@) say "route: ERROR (collector-names:  is neither exact nor off) → skill kaal-releases" 1 ERROR "collector-names: an empty value is neither exact nor off" ;; *) say "route: ERROR (collector-names: $line is neither exact nor off) → skill kaal-releases" 1 ERROR "collector-names: $line is neither exact nor off" ;; esac
+fi
 for b in "$from" "$into"; do
+  [ "$names" = exact ] || break
   case "$b" in kaal/*) [[ "$b" =~ ^kaal/[^/]+/[^/]+$ ]] || say "route: FAIL ($b: a collector is named exactly kaal/<capability>/<name>) → skill kaal-releases" 1 FAIL "$b: a collector is named exactly kaal/<capability>/<name>" ;; esac
 done
 tool="$root/packages/kaal-releases/13-source/skills/kaal-releases/scripts/kaal-releases.ts"
