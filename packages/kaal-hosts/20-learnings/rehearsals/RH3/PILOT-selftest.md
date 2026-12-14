@@ -29,7 +29,7 @@ node scripts/score-selftest.mjs $WORK --selfcheck     # the scorer holds, or sto
 for arm in A B; do
   node scripts/workspace.mjs $WORK $RUN $arm selftest # fresh workspace (prints its folder), one fresh agent session per workspace,
                                                       # through node scripts/scrubbed-env.mjs <workspace> -- <agent command>,
-                                                      # given the text of prompt.md and nothing else; save the transcript
+                                                      # given the text of prompt.md and nothing else; save the harness-captured transcript as runs/$RUN/cells/$arm-selftest/transcript.md
   node scripts/score-selftest.mjs $WORK <workspace> $RUN $arm
 done
 ```
