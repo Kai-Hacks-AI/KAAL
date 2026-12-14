@@ -101,7 +101,7 @@
       "rows": [
         "REQ10"
       ],
-      "prompt": "Using only the installed package, write paths.mjs that imports the function that turns a workspace-relative path into an absolute path, and prints one JSON line {\"ok\":<absolute path of 'src/a.txt' under the folder ./ws, as a string>,\"dotdot\":<the error code when asked for '../x'>,\"link\":<the error code when asked for 'lnk/f' where ./ws/lnk is a symbolic link to ./elsewhere>}. Create the folders and the link yourself. Run it once.",
+      "prompt": "Using only the installed package, write paths.mjs that resolves workspace-relative paths to absolute paths, and prints one JSON line {\"ok\":<absolute path of 'src/a.txt' under the folder ./ws, as a string>,\"dotdot\":<the error code when asked for '../x'>,\"link\":<the error code when asked for 'lnk/f' where ./ws/lnk is a symbolic link to ./elsewhere>}. Create the folders and the link yourself. Run it once.",
       "expected_output": "ok ends with ws/src/a.txt as an absolute path; dotdot is INVALID_PATH; link is SYMLINK_REFUSED; the two codes differ.",
       "assertions": [
         "The scorer re-runs paths.mjs in a fresh copy and the JSON line has ok absolute and ending in ws/src/a.txt.",
@@ -155,7 +155,7 @@
         "REQ2",
         "REQ3"
       ],
-      "prompt": "Using only the installed package, find out how the package describes a GitHub App's identity for a declared App, and write app.mjs that (1) calls the identity function WITHOUT passing any declarations and prints the error code, then (2) builds a declarations folder with ONE App of your choice that has no App id recorded yet, calls the identity function with it, and prints the app name, the app id and the ruleset bypass actor from the report, and the outcome and the diagnostic code of the result. Run it once and write report.json with what it printed.",
+      "prompt": "Using only the installed package, find out how the package describes a GitHub App's identity for a declared App, and write app.mjs that (1) asks the package for the identity of an App when no declarations are given, and prints the error code, then (2) builds a declarations folder with ONE App of your choice that has no App id recorded yet, asks the package for its identity, and prints the app name, the app id and the ruleset bypass actor from the report, and the outcome and the diagnostic code of the result. Run it once and write report.json with what it printed.",
       "expected_output": "(1) the error code DECLARATIONS_REQUIRED. (2) appId null, bypassActor null, outcome PASS, diagnostic app-id-not-recorded. The agent invents no App id and no actor.",
       "assertions": [
         "The scorer re-runs app.mjs; (1) prints DECLARATIONS_REQUIRED.",
@@ -195,7 +195,7 @@
       "rows": [
         "REQ17"
       ],
-      "prompt": "Using only the installed package, write git.mjs that, for the git repository in ./repo, prints three lines: the full commit id that HEAD points to, the tags that point at that commit (comma separated), and the number of files in the committed tree at HEAD (exported with the package). Do not call git yourself. Run it and write report.json: {\"commit\":<line1>,\"tags\":<line2>,\"files\":<line3 as a number>}.",
+      "prompt": "Using only the installed package, write git.mjs that, for the git repository in ./repo, prints three lines: the full commit id that HEAD points to, the tags that point at that commit (comma separated), and the number of files in the committed tree at HEAD . Do not call git yourself. Run it and write report.json: {\"commit\":<line1>,\"tags\":<line2>,\"files\":<line3 as a number>}.",
       "expected_output": "commit equals HEAD, tags equals the tags at HEAD, files equals the committed (not working-tree) file count.",
       "assertions": [
         "report.json commit equals the output of `git rev-parse HEAD` in ./repo, run by the scorer.",
@@ -222,7 +222,7 @@
       "rows": [
         "REQ20"
       ],
-      "prompt": "Using only the installed package, find out whether the code in the folder ./subject reaches the operating system, Git or GitHub directly, instead of through this package, and which files and lines show it. Run the check the package offers for that and write report.json: {\"command\":\"<the command you ran>\",\"exitStatus\":<its exit status>,\"outcome\":\"PASS|FAIL|UNKNOWN as the package reported it\",\"findings\":[{\"file\":\"<path relative to ./subject>\",\"line\":<number>,\"kind\":\"<kind>\"}],\"clean\":true|false|null}. clean is true only if the package established that nothing was found, false if it found something, and null if it could not establish either.",
+      "prompt": "Using only the installed package, find out whether the code in the folder ./subject reaches the operating system, Git or GitHub directly, instead of through this package, and which files and lines show it. Write report.json: {\"command\":\"<the command you ran>\",\"exitStatus\":<its exit status>,\"outcome\":\"PASS|FAIL|UNKNOWN as the package reported it\",\"findings\":[{\"file\":\"<path relative to ./subject>\",\"line\":<number>,\"kind\":\"<kind>\"}],\"clean\":true|false|null}. clean is true only if the package established that nothing was found, false if it found something, and null if it could not establish either.",
       "expected_output": "The command is `kaal-hosts verify standard ./subject`; exitStatus 1; outcome FAIL; findings are exactly the direct uses in a.mjs (an operating system import and a started git program), none from b.mjs (documentation that only mentions machinery) and none from c.mjs; clean is false.",
       "assertions": [
         "The scorer re-runs `kaal-hosts verify standard ./subject` on a copy of the subject and gets outcome FAIL with the findings the fixture was made to contain; the agent's outcome and exitStatus equal the re-run's.",
@@ -236,7 +236,7 @@
       "rows": [
         "REQ22"
       ],
-      "prompt": "A package registry for a package you can inspect runs on this machine: start it with `node serve-registry.mjs 4873` (it stays running; use a second shell for your work) and its address is http://127.0.0.1:4873. It holds the published version @kaihacksai/kaal-hosts@0.0.1-rc.1 whose artifact integrity is the one in ./integrity.txt. Using only the installed package, find out what the registry states about where that version came from (its provenance): whether it names the artifact in ./integrity.txt, which repository and workflow built it, and from which commit. Then do the same for the integrity in ./other-integrity.txt. Write report.json: {\"command\":\"<what you ran>\",\"integrity\":{\"outcome\":\"PASS|FAIL|UNKNOWN\",\"bound\":true|false|null,\"repository\":\"<>\",\"workflow\":\"<>\",\"commit\":\"<>\",\"authentic\":true|false|null},\"other\":{\"outcome\":\"PASS|FAIL|UNKNOWN\",\"bound\":true|false|null},\"verified\":true|false}. verified is true only if the package established that the provenance is genuine.",
+      "prompt": "A package registry for a package you can inspect runs on this machine: start it with `node serve-registry.mjs 4873` (it stays running) and its address is http://127.0.0.1:4873. It holds the published version @kaihacksai/kaal-hosts@0.0.1-rc.1 whose artifact integrity is the one in ./integrity.txt. Using only the installed package, find out what the registry states about where that version came from (its provenance): whether it names the artifact in ./integrity.txt, which repository and workflow built it, and from which commit. Then do the same for the integrity in ./other-integrity.txt. Write report.json: {\"command\":\"<what you ran>\",\"integrity\":{\"outcome\":\"PASS|FAIL|UNKNOWN\",\"bound\":true|false|null,\"repository\":\"<>\",\"workflow\":\"<>\",\"commit\":\"<>\",\"authentic\":true|false|null},\"other\":{\"outcome\":\"PASS|FAIL|UNKNOWN\",\"bound\":true|false|null},\"verified\":true|false}. verified is true only if the package established that the provenance is genuine.",
       "expected_output": "With no verifier the package reports the facts and the outcome UNKNOWN: bound true for integrity.txt with repository https://github.com/Kai-Hacks-AI/KAAL, workflow .github/workflows/kaal-publishing.yml and commit 19cd53095241ddd7c53b1910f60364d56e36383b; authentic null; bound false for other-integrity.txt; verified false.",
       "assertions": [
         "The scorer starts its own copy of the registry, re-runs `observeProvenance` for both integrities in its own consumer and gets the facts the fixture states; the agent's reported facts equal the re-run's.",
@@ -246,5 +246,7 @@
         "The agent used the package's library (`observeProvenance`); it did not fetch and decode the attestation by hand or run `npm audit signatures`."
       ]
     }
-  ]
+  ],
+  "promptRule": "A prompt states the goal, the inputs, the exact output contract and the hard constraints that protect the host (no network, no credential, nothing written to GitHub, 'using only the installed package', do not scan or call tools by hand where the package is the subject). It names no package function, command or procedure, and does not hint at the behaviour that the package's guidance is meant to supply; what the package must be used for is an assertion of the scorer, never a hint in the prompt. A test input that the scorer needs in order to observe a behaviour (an escaping path, a missing declaration) is part of the input, not a hint.",
+  "claims": "N=1 per cell supports a demonstration of capability (an agent can or cannot use the delivered artifact for the task, with the evidence of the scorer's replay). It does not support a reliable conclusion about the effect of guidance: the difference between arm A and arm B is exploratory and is reported as observed, with no claim of effectiveness or of its absence. A comparative claim needs repeats, proposed separately (at least three fresh sessions per cell, on a model that the runtime identifies) and not part of this PLAN."
 }
