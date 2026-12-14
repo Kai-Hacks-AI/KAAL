@@ -1,0 +1,46 @@
+---
+id: CHG65
+guid: 7adc8c64-508d-4db8-91ea-9817bb15edb8
+---
+
+# PLAN - standing Cases judge every rule of the workflow standard against the live workflows
+
+## Why
+
+Kai (2026-12-14): each capability should have one workflow, every rule of the standard should be verified, and Engineering should run that verification in CI. Read on main, none of the three holds, and it is one systemic gap, not eleven workflow problems:
+
+- Only some capabilities have a wired workflow (guides, hosts and releases; tests exists only as source), and no per-capability impact conf exists.
+- Of the standard's twelve items, only items 2 to 5, 6 (HOSTS only), 10 and 12 have a standing Case. Items 1, 7, 8, 9 and 11 have none that judges a workflow, and items 9 and 11 are checked only by Change Cases that die with their Change.
+- The standing Cases read the source copies under `engineering/13-source/github/workflows`, never `.github/workflows`, so a workflow that drifted from its source, or a capability with no workflow at all, is not seen.
+- `kaal-engineering.yml` (which would run them) is source only. `kaal-hosts.yml` shows the consequence: it is in the pre-CHG33 shape and nothing says so.
+
+Kai (2026-12-14) also separates introducing a control from enforcing it. This Change is step 1 of his sequence: the judgement exists and is honest. It is not a gate.
+
+## From
+
+No single judgement answers whether the live workflows follow the standard. The standing Cases judge only some items, only on source copies, and say nothing of a missing workflow or conf.
+
+## To
+
+One judge, `engineering/13-source/github/scripts/judge-workflows.sh <root>`, reads a repository root and prints one JSON result (`outcome`, `items`, `findings`; exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR, as SHARES defines). It changes no file and judges:
+
+1. **Every existing numbered item has a working check, not a report.** Each of items 1 to 12 (and 13 below) is a static check of the live workflow text, and each has Cases that show it PASS on a conforming workflow and FAIL, naming the item and the file, on a workflow broken in that item alone (TC701). The checks: (1) no matrix name in a row, and a matrix has a fixed-name `always()` aggregate; (2) `identify <cap> impact` writes `decision` with `changed`, `files`, `rows` and a summary; (3) the rows write `result` with `outcome`, `counts`, `failed`, `artifact` and the four outcomes; (4) the result and its summary come from one value; (5) no `continue-on-error` and no `|| true`; (6) `counts: null` only in the HOSTS installed rows that state it unavailable; (7) a runner's exit code is captured and decides; (8) `test:source`, `test:changes` and `test:releases` are what the rows run; (9) the rows of item 9 by their fixed names; (10) the workflow is named `KAAL <name>`; (11) the lane rows, `KAAL_<CAP>_LANES` and the binding; (12) no run of a package by a repository source path. An item the standard has and the judge has no check for stays UNKNOWN, never PASS and never absent (TC697), so a later item cannot go unjudged.
+2. **The live tree**, `.github/workflows` and `.github/.kaal/config`, not the source copies: a capability package with no `kaal-<capability>.yml`, or with no `<capability>.conf`, is a FAIL finding naming it; a second workflow for a capability, not owned by Engineering, is a FAIL (TC698).
+3. **Ownership, a new item 13 of the standard** (Owner, via the CPO's review): every workflow belongs to a capability (its one `kaal-<capability>.yml`) or explicitly to Engineering, listed in the `workflows` key of `engineering/.kaal/config/engineering.conf`. Engineering owning a supporting workflow or a prototype is legitimate, not an exemption, and an Engineering-owned workflow is not counted against the one-workflow-per-capability rule. Engineering has the duty to prototype and to look actively for the capability that should own a workflow, and to transfer it when one is established; the list is where that stays visible. A demonstrably unowned workflow is FAIL, ownership evidence that cannot be read is UNKNOWN (TC700). The DO adds item 13 to `standard.md` and the `workflows` key to `engineering.conf` (the standard itself is amended there, with its Cases, and nowhere else).
+4. **Drift and honesty:** a wired workflow that differs from its source copy is a FAIL finding; existing violations stay FAIL and are listed one by one; an unreadable tree is UNKNOWN. Nothing in the judge tolerates, hides or exempts a violation; a baseline or ratchet is the later step 3 and is not here (TC699).
+
+## Because
+
+A rule that nothing judges is a wish. Judging the live tree is the only way a missing workflow, a missing conf or a drifted copy shows up, and honest verdicts (FAIL stays FAIL, UNKNOWN stays UNKNOWN) are what a later ratchet and a later requirement can stand on. A requirement placed before the violations are corrected would block the very Changes that correct them (Kai), so the judge only reports.
+
+## Test Cases
+
+[TC697](gaps/GAP1-every-item-of-the-standard-is-judged.case.test.ts) verifies [GAP1](gaps/GAP1-every-item-of-the-standard-is-judged.md); [TC698](gaps/GAP2-the-live-tree-has-one-workflow-and-one-conf-per-capability.case.test.ts) verifies [GAP2](gaps/GAP2-the-live-tree-has-one-workflow-and-one-conf-per-capability.md); [TC699](gaps/GAP3-violations-stay-fail-and-missing-evidence-stays-unknown.case.test.ts) verifies [GAP3](gaps/GAP3-violations-stay-fail-and-missing-evidence-stays-unknown.md); [TC700](gaps/GAP4-every-workflow-has-an-owner.case.test.ts) verifies [GAP4](gaps/GAP4-every-workflow-has-an-owner.md); [TC701](gaps/GAP5-every-existing-item-has-a-working-check.case.test.ts) verifies [GAP5](gaps/GAP5-every-existing-item-has-a-working-check.md). Each runs the real script against a small repository root built in a temporary folder (the environment is faked, the judge is real) and reads the printed JSON and the exit code. TC701 judges one conforming workflow and that workflow broken in each item alone, and requires the other items to stay PASS. RED today: the script does not exist (26 tests across the five files; they pass 26 of 26 against a throwaway judge with item 13 appended to the standard, both removed).
+
+## Order
+
+Collector `kaal/engineering/workflow-judge` from main. The DO writes the judge and nothing else. Kai's sequence continues as separate Changes, none started here: WIRE and the CI row that runs the judge and records the baseline (step 2, with Kai's go on each WIRE); the ratchet (step 3, and making any check required is the Owner's separate decision); one Change per capability to remediate (step 4); removal of the transitional allowances (step 5). PACKAGES' release-tag verification can later be wired into the capability workflows on this foundation.
+
+## Out of scope
+
+Any WIRE, any workflow change, the wiring of `kaal-engineering.yml`, a ratchet or baseline file, any ruleset or required-check change, the remediation of a single workflow, and any wording of the standard other than the new item 13. Who owns `kaal-publishing.yml` and the GitHub workflows: the DO lists them as Engineering-owned in the `workflows` key only as a starting point, and the search for a capability that should own them is Engineering's continuing duty, not this Change.
