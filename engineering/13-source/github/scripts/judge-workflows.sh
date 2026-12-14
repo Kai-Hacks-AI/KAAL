@@ -7,9 +7,7 @@ root="${1:-.}"
 [ -d "$root" ] || { echo '{"outcome":"ERROR","items":[],"findings":[],"reason":"the root is not a folder"}'; exit 3; }
 node --input-type=module - "$root" <<'JS'
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 const root = process.argv[2];
 const done = (o) => { console.log(JSON.stringify(o)); process.exit({ PASS: 0, FAIL: 1, UNKNOWN: 2, ERROR: 3 }[o.outcome]); };
 const std = path.join(root, 'engineering/13-source/github/workflows/standard.md');
@@ -25,37 +23,20 @@ const confPath = path.join(root, 'engineering/.kaal/config/engineering.conf');
 let owned = null;
 if (fs.existsSync(confPath)) { const m = fs.readFileSync(confPath, 'utf8').match(/^workflows *=(.*)$/m); if (m) owned = m[1].trim().split(/\s+/).filter(Boolean); }
 
-// Item 11, by behaviour: the aggregate's own `run` step is executed against fake lane results (the environment is faked, the behaviour is the workflow's).
-// It runs in an empty temporary folder with a minimal environment and a time limit, and it is the only step of the judged workflow that is run.
+// Item 11: the aggregate row derives its verdict from the binding lanes by calling the one shared helper (derive-verdict.sh) with the binding and the result of every lane.
+// The judge only reads: it runs no step of the judged workflow.
 const aggregateProblem = (agg, lanes, C) => {
   if (!agg) return 'there is no aggregate row named verify <capability>';
   if (!/always\(\)/.test(agg.text)) return 'the aggregate row does not always run';
-  const env = {};
-  for (const m of agg.text.matchAll(/^ +([A-Za-z_][A-Za-z0-9_]*): *\$\{\{ *(.+?) *\}\} *$/gm)) env[m[1]] = m[2];
-  const bindVar = Object.keys(env).find((k) => env[k].includes('KAAL_' + C + '_BINDING'));
-  if (!bindVar) return 'the aggregate row does not read KAAL_' + C + '_BINDING';
-  const laneVar = {};
-  for (const j of lanes) { const k = Object.keys(env).find((e) => env[e].replace(/\s/g, '') === 'needs.' + j.id + '.result'); if (!k) return 'the aggregate row does not read the result of the lane ' + j.name; laneVar[j.name.replace(/^.*\((.*)\)$/, '$1')] = k; }
-  const run = agg.text.match(/^ +- run: *\|\n((?: {10,}.*\n?)+)/m);
-  if (!run) return 'the aggregate row has no run step that derives its verdict';
-  const script = run[1].split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
-  const names = Object.keys(laneVar); const bound = names.includes('proto') ? 'proto' : names[0];
-  const scenarios = [
-    { say: 'an advisory lane failing must not decide while the binding lane succeeds', binding: bound, res: (n) => (n === bound ? 'success' : 'failure'), expect: 'PASS' },
-    { say: 'a failing binding lane must be FAIL', binding: bound, res: (n) => (n === bound ? 'failure' : 'success'), expect: 'FAIL' },
-    { say: 'a binding lane with no evidence must be UNKNOWN', binding: bound, res: (n) => (n === bound ? 'skipped' : 'success'), expect: 'UNKNOWN' },
-    { say: 'no binding lane must be UNKNOWN', binding: '', res: () => 'success', expect: 'UNKNOWN' },
-  ];
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'judge-agg-'));
-  try {
-    for (const sc of scenarios) {
-      const e = { PATH: '/usr/bin:/bin', [bindVar]: sc.binding };
-      for (const n of names) e[laneVar[n]] = sc.res(n);
-      const r = spawnSync('bash', ['-c', script + '\nprintf "\\n__outcome=%s" "${outcome:-}"'], { env: e, cwd: dir, encoding: 'utf8', timeout: 5000 });
-      const got = (r.stdout || '').match(/__outcome=(\w*)\s*$/);
-      if (!got || got[1] !== sc.expect) return 'the aggregate does not derive its verdict from the binding lanes: ' + sc.say + ' (expected ' + sc.expect + ', got ' + (got && got[1] ? got[1] : 'no outcome') + ')';
-    }
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const call = agg.text.split('\n').find((l) => /derive-verdict\.sh/.test(l));
+  if (!call) return 'the aggregate row does not call the shared helper derive-verdict.sh';
+  if (!/--binding +"?\$\{?[A-Za-z_][A-Za-z0-9_]*\}?"?/.test(call)) return 'the aggregate row does not pass the binding to the helper';
+  const bindVar = (call.match(/--binding +"?\$\{?([A-Za-z_][A-Za-z0-9_]*)/) || [])[1];
+  if (!new RegExp('^ +' + bindVar + ': *\\$\\{\\{ *vars\\.KAAL_' + C + '_BINDING *\\}\\} *$', 'm').test(agg.text)) return 'the binding the helper gets is not KAAL_' + C + '_BINDING';
+  for (const j of lanes) {
+    const lane = j.name.replace(/^.*\((.*)\)$/, '$1');
+    if (!new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}').test(call)) return 'the helper is not given the result of the lane ' + j.name;
+  }
   return '';
 };
 const findings = [];
@@ -128,7 +109,7 @@ for (const f of files) {
   if (/--test/.test(c) && !(/rc=\$\?/.test(c) && /(\[ +"?\$\{?rc\b[^\]]*\]|case +"?\$\{?rc\b)/.test(c))) fail(f, 7, 'a runner is used without capturing its exit code and letting it decide the verdict');
   if (!['test:source', 'test:changes', 'test:releases'].every((k) => c.includes(k))) fail(f, 8, 'the rows do not run test:source, test:changes and test:releases');
   if (!['identify ' + cap + ' impact', 'prepare ' + cap, 'verify ' + cap + ' standard', 'open ' + cap + ' releases', 'open ' + cap + ' changes'].every((k) => c.includes(k))) fail(f, 9, 'the rows of the capability shape (item 9) are not all present by their fixed names');
-  // Item 11: lane rows behind the flag, and an aggregate row whose own step derives the verdict from the binding lanes.
+  // Item 11: lane rows behind the flag, and an aggregate row that calls the shared helper with the binding and every lane result.
   const jobs = jobsOf(c);
   const lanes = jobs.filter((j) => /^verify .+ \((proto|next|latest)\)$/.test(j.name) && j.name.startsWith('verify ' + cap + ' ('));
   const agg = jobs.find((j) => j.name === 'verify ' + cap);

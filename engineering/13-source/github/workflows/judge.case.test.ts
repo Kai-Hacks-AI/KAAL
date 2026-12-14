@@ -7,7 +7,7 @@ verifies: [5e0a19e5-6504-465a-8994-3b9291d03d45]
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -169,7 +169,7 @@ const good = [
   '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
-  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n      LANE_PROTO: ${{ needs.verify-alpha-proto.result }}\n      LANE_LATEST: ${{ needs.verify-alpha-latest.result }}\n    steps:\n      - run: |\n          fail=0; unk=0; n=0\n          for lane in ${BINDING//,/ }; do\n            n=1\n            case "$lane" in proto) r="$LANE_PROTO" ;; latest) r="$LANE_LATEST" ;; *) r="" ;; esac\n            case "$r" in success) ;; failure|cancelled) fail=1 ;; *) unk=1 ;; esac\n          done\n          if [ "$fail" = 1 ]; then outcome=FAIL; elif [ "$unk" = 1 ] || [ "$n" = 0 ]; then outcome=UNKNOWN; else outcome=PASS; fi\n          echo "outcome=$outcome"',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n    steps:\n      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}',
   '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
   '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
   '',
@@ -242,7 +242,7 @@ const good = [
   '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
-  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n      LANE_PROTO: ${{ needs.verify-alpha-proto.result }}\n      LANE_LATEST: ${{ needs.verify-alpha-latest.result }}\n    steps:\n      - run: |\n          fail=0; unk=0; n=0\n          for lane in ${BINDING//,/ }; do\n            n=1\n            case "$lane" in proto) r="$LANE_PROTO" ;; latest) r="$LANE_LATEST" ;; *) r="" ;; esac\n            case "$r" in success) ;; failure|cancelled) fail=1 ;; *) unk=1 ;; esac\n          done\n          if [ "$fail" = 1 ]; then outcome=FAIL; elif [ "$unk" = 1 ] || [ "$n" = 0 ]; then outcome=UNKNOWN; else outcome=PASS; fi\n          echo "outcome=$outcome"',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n    steps:\n      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}',
   '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
   '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
   '',
@@ -296,36 +296,44 @@ test('item 7: an exit code that is captured and decides nothing is FAIL', () => 
   assert.equal(verdicts(result)[7], 'FAIL');
 });
 
-const aggregate = (script: string) => {
-  const i = good.indexOf('      - run: |\n          fail=0; unk=0; n=0'); const j = good.indexOf('  planned-alpha-changes');
-  assert.ok(i > 0 && j > i, 'the aggregate step is in the workflow');
-  return good.slice(0, i) + '      - run: |\n' + script.split('\n').map((l) => '          ' + l).join('\n') + '\n' + good.slice(j);
+const aggregate = (step: string) => {
+  const line = good.split('\n').find((l) => l.includes('derive-verdict.sh'));
+  assert.ok(line, 'the aggregate step is in the workflow');
+  return good.replace(line, step);
 };
+const callLine = '      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}';
+const wrongSteps: Record<string, string> = {
+  'an aggregate that only echoes the lanes': '      - run: echo "$BINDING ${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }}"',
+  'an aggregate that derives its own verdict instead of calling the shared helper': '      - run: |\n          [ "${{ needs.verify-alpha-proto.result }}" = success ] && [ "${{ needs.verify-alpha-latest.result }}" = success ] && echo PASS || echo FAIL',
+  'an aggregate that calls the helper without the binding': '      - run: bash .github/scripts/derive-verdict.sh proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}',
+  'an aggregate that calls the helper without the result of a lane': '      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }}',
+};
+for (const [say, step] of Object.entries(wrongSteps)) {
+  test('item 11: ' + say + ' is FAIL', () => {
+    const { result } = judge(root(tree(aggregate(step))));
+    assert.ok(result, 'the judge printed a result');
+    assert.equal(verdicts(result)[11], 'FAIL');
+  });
+}
 
-test('item 11: lane names and the variables with an aggregate that only echoes the lanes are FAIL', () => {
-  const { result } = judge(root(tree(aggregate('echo "$LANE_PROTO $LANE_LATEST $BINDING"'))));
-  assert.ok(result, 'the judge printed a result');
-  assert.equal(verdicts(result)[11], 'FAIL');
-});
-
-test('item 11: an aggregate that lets every lane decide, advisory lanes included, is FAIL', () => {
-  const { result } = judge(root(tree(aggregate('outcome=PASS\n[ "$LANE_PROTO" = success ] || outcome=FAIL\n[ "$LANE_LATEST" = success ] || outcome=FAIL\necho "outcome=$outcome"'))));
-  assert.ok(result, 'the judge printed a result');
-  assert.equal(verdicts(result)[11], 'FAIL');
-});
-
-test('item 11: an aggregate that counts a binding lane with no evidence as PASS is FAIL (it must be UNKNOWN)', () => {
-  const { result } = judge(root(tree(aggregate('fail=0; n=0\nfor lane in ${BINDING//,/ }; do\n  n=1\n  case "$lane" in proto) r="$LANE_PROTO" ;; latest) r="$LANE_LATEST" ;; *) r="" ;; esac\n  [ "$r" = failure ] && fail=1\ndone\nif [ "$fail" = 1 ]; then outcome=FAIL; else outcome=PASS; fi\necho "outcome=$outcome"'))));
-  assert.ok(result, 'the judge printed a result');
-  assert.equal(verdicts(result)[11], 'FAIL');
-});
-
-test('item 11: an aggregate derived from the binding lanes is accepted: advisory lanes do not decide, a failing binding lane is FAIL, no evidence is UNKNOWN', () => {
+test('item 11: an aggregate that calls the shared helper with the binding and every lane result is accepted', () => {
+  assert.ok(good.includes(callLine), 'the fixture calls the helper');
   const { result, code } = judge(root(tree(good)));
   assert.ok(result, 'the judge printed a result');
   assert.equal(verdicts(result)[11], 'PASS');
   assert.equal(result.outcome, 'PASS');
   assert.equal(code, 0);
+});
+
+test('the judge only reads: no step of the judged workflow is executed, and nothing under the root changes', () => {
+  const d = root(tree(aggregate('      - run: touch "$GITHUB_WORKSPACE/executed" ; touch executed ; touch /tmp/chg65-executed-marker\n      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}')));
+  rmSync('/tmp/chg65-executed-marker', { force: true });
+  const files = () => spawnSync('bash', ['-c', 'cd "$1" && find . -type f -exec sha1sum {} + | sort', '_', d], { encoding: 'utf8' }).stdout;
+  const before = files();
+  assert.ok(judge(d).result, 'the judge printed a result');
+  assert.equal(files(), before, 'nothing under the root changed');
+  assert.equal(existsSync('/tmp/chg65-executed-marker'), false, 'a step of the judged workflow was run');
+  assert.equal(existsSync(join(process.cwd(), 'executed')), false, 'a step of the judged workflow was run here');
 });
 
 test('item 13: an unowned second workflow of a capability makes item 13 FAIL, never PASS', () => {
