@@ -1,29 +1,46 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { judgeEval } from './eval-rules.ts';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
-function reportLicense(path: string): void {
-  try {
-    const policy = new URL('../references/license-policy.json', import.meta.url);
-    const { defaultSkillLicense } = JSON.parse(readFileSync(policy, 'utf8'));
-    if (typeof defaultSkillLicense !== 'string' || !defaultSkillLicense.trim()) {
-      throw new Error('the policy has no default skill license');
-    }
-
-    const result = spawnSync('agentskills', ['read-properties', path], { encoding: 'utf8' });
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw new Error('the upstream tool could not read skill properties');
-    const { license } = JSON.parse(result.stdout);
-    if (license !== undefined && license !== defaultSkillLicense) {
-      console.error(`Warning: skill declares ${JSON.stringify(license)}. KAAL default is ${JSON.stringify(defaultSkillLicense)}. Check the Owner's license decision.`);
-    }
-  } catch (error) {
-    console.error(`Warning: cannot compare the declared skill license with KAAL policy: ${(error as Error).message}`);
+// The licence verdict (REQ21). The check holds no default and no policy: the consumer supplies the list of licences it approves.
+// FAIL: the licence is absent, not valid, or not approved. UNKNOWN: it is valid but approval cannot be established. Never a warning, never a PASS by default.
+const OPERATORS = new Set(['AND', 'OR', 'WITH']);
+const SPDX_ID = /^[A-Za-z0-9][A-Za-z0-9.+-]*$/;
+const spdxIdentifiers = (text: string): string[] | undefined => {
+  const tokens = text.trim().split(/\s+/);
+  const ids: string[] = [];
+  for (const [index, token] of tokens.entries()) {
+    if (index % 2 === 1) { if (!OPERATORS.has(token)) return undefined; } else if (OPERATORS.has(token) || !SPDX_ID.test(token)) return undefined; else ids.push(token);
   }
+  return tokens.length % 2 === 1 ? ids : undefined;
+};
+function readApproved(file: string | undefined): { list?: string[]; unknown?: Diagnostic } {
+  if (file === undefined) return { unknown: { code: 'LICENSE_APPROVAL_UNAVAILABLE', message: 'no list of approved licences was supplied (--approved-licences <file>); approval cannot be established' } };
+  try {
+    const { approved } = JSON.parse(readFileSync(resolve(file), 'utf8'));
+    if (!Array.isArray(approved) || !approved.every((item) => typeof item === 'string')) throw new Error('the file needs {"approved": ["<licence>", ...]}');
+    return { list: approved };
+  } catch (error) {
+    return { unknown: { code: 'LICENSE_APPROVAL_UNREADABLE', message: `the list of approved licences cannot be read: ${(error as Error).message}` } };
+  }
+}
+function judgeLicense(path: string, approved: { list?: string[]; unknown?: Diagnostic }): { fail?: Diagnostic; unknown?: Diagnostic } {
+  // The declared license is read from the frontmatter of SKILL.md itself, so a Skill the upstream tool rejects still gets its licence judged.
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(existsSync(join(path, 'SKILL.md')) ? readFileSync(join(path, 'SKILL.md'), 'utf8') : '')?.[1] ?? '';
+  const declared = /^license:[ \t]*(.*)$/m.exec(front)?.[1]?.trim().replace(/^(["'])(.*)\1$/, '$2');
+  const license = declared;
+  if (typeof license !== 'string' || !license.trim()) return { fail: { code: 'LICENSE_MISSING', message: 'the skill declares no license: declare an explicit license in the frontmatter' } };
+  const ids = spdxIdentifiers(license);
+  const named = [...license.matchAll(/[\w.-]*LICENSE[\w.-]*|[\w.-]+\.(?:txt|md)\b/gi)].map((m) => m[0]);
+  const file = (name: string): boolean => { const target = resolve(path, name); return !relative(path, target).startsWith('..') && statSync(target, { throwIfNoEntry: false })?.isFile() === true; };
+  if (!ids && !named.some(file)) return { fail: { code: 'LICENSE_INVALID', message: `the declared license ${JSON.stringify(license)} is neither an SPDX identifier or expression nor a text naming a license file inside the skill` } };
+  if (!approved.list) return { unknown: approved.unknown };
+  const ok = approved.list.includes(license.trim()) || (ids !== undefined && ids.every((id) => approved.list!.includes(id)));
+  return ok ? {} : { fail: { code: 'LICENSE_NOT_APPROVED', message: `the declared license ${JSON.stringify(license)} is not in the list of approved licences` } };
 }
 
 const TOOL = 'kaal-guides';
@@ -32,7 +49,7 @@ const HELP = {
   command: TOOL,
   purpose: 'verify that the Agent Skill in a folder is valid: the agentskills.io format plus the KAAL LASER rules, that an eval folder conforms to the GUIDES eval standard (structure and consistency of its evidence, not the evaluator\'s judgement), or that the installed GUIDES works (verify self)',
   usage: [
-    'kaal-guides verify skill <location>...  for a Skill folder: use it whenever you write or change a Skill and before you call it done. PASS: done. FAIL: fix each finding and run it again.',
+    'kaal-guides verify skill <location>... [--approved-licences <file>]  for a Skill folder: use it whenever you write or change a Skill and before you call it done. PASS: done. FAIL: fix each finding and run it again. The license must be declared, valid and in the list of approved licences you supply ({"approved": ["MIT"]}); without the list the answer is UNKNOWN.',
     '  kaal-guides verify eval <location> [--definition]  for an eval folder: use --definition before any run (is the definition complete: BASS arms, outcome tasks, pinned digests, piloted); use it without --definition before publishing (is the latest run complete and consistent). UNKNOWN: evidence is missing, it is not a pass.',
     '  kaal-guides verify self  for the installed package: use it to learn whether this installation works. PASS: its own shipped Test Cases ran and passed. UNKNOWN: they did not all run, so nothing is shown to work.',
   ].join('\n'),
@@ -126,7 +143,11 @@ function verify(args: string[]): number {
     process.stdout.write(helpText(HELP));
     return 0;
   }
-  const [command, ...rest] = args;
+  const [command, ...all] = args;
+  const flagAt = all.indexOf('--approved-licences');
+  if (flagAt !== -1 && (flagAt + 1 >= all.length || all[flagAt + 1].startsWith('--'))) return failed('USAGE', 'usage: kaal-guides verify skill <location>... [--approved-licences <file>]; try kaal-guides help');
+  const approvedFile = flagAt === -1 ? undefined : all[flagAt + 1];
+  const rest = flagAt === -1 ? all : [...all.slice(0, flagAt), ...all.slice(flagAt + 2)];
   if (command === 'verify' && rest.length === 1 && rest[0] === 'self') return verifySelf();
   if (command === 'verify' && rest[0] === 'eval') {
     const definitionOnly = rest.includes('--definition');
@@ -147,7 +168,8 @@ function verify(args: string[]): number {
   const named = locations.length > 1;
   const errors: Diagnostic[] = [];
   const failures: Diagnostic[] = [];
-  const judged: string[] = [];
+  const unknowns: Diagnostic[] = [];
+  const approved = readApproved(approvedFile);
   for (const location of locations) {
     const path = resolve(location);
     const label = (message: string): string => (named ? `${path}: ${message}` : message);
@@ -155,11 +177,13 @@ function verify(args: string[]): number {
     const { error, diagnostics } = checkRules(path);
     if (error) { errors.push({ code: 'VALIDATOR_UNAVAILABLE', message: label(error) }); continue; }
     if (diagnostics && diagnostics.length) failures.push(...diagnostics.map((d) => ({ code: d.code, message: label(d.message) })));
-    else judged.push(path);
+    const licence = judgeLicense(path, approved);
+    if (licence.fail) failures.push({ code: licence.fail.code, message: label(licence.fail.message) });
+    if (licence.unknown) unknowns.push({ code: licence.unknown.code, message: label(licence.unknown.message) });
   }
   if (errors.length) return emit('ERROR', undefined, [...errors, ...failures]);
   if (failures.length) return emit('COMPLETED', 'FAIL', failures);
-  for (const path of judged) reportLicense(path);
+  if (unknowns.length) return emit('COMPLETED', 'UNKNOWN', unknowns);
   return emit('COMPLETED', 'PASS');
 }
 

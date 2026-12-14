@@ -17,7 +17,7 @@ import { needValidator } from './fixtures/validator.ts';
 // A Skill whose frontmatter declares `licence` (none when undefined); the command is run as a consumer runs it, with or without its own list.
 const skill = (licence?: string, extra: Record<string, string> = {}): string => {
   const dir = laserSkill(extra);
-  if (licence !== undefined) writeFileSync(join(dir, 'SKILL.md'), `---\nname: demo\ndescription: A demo skill for verification.\nlicense: ${licence}\n---\n# Demo\n`);
+  writeFileSync(join(dir, 'SKILL.md'), `---\nname: demo\ndescription: A demo skill for verification.\n${licence === undefined ? '' : `license: ${licence}\n`}---\n# Demo\n`);
   return dir;
 };
 const list = (approved: unknown): string => { const f = join(mkdtempSync(join(tmpdir(), 'guides-lic-')), 'approved.json'); writeFileSync(f, JSON.stringify({ approved })); return f; };

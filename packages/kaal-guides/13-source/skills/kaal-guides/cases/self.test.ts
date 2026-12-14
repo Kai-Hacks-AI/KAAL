@@ -41,7 +41,9 @@ test('SELF1: a valid Skill is judged PASS with a conforming result', () => {
   const root = mkdtempSync(join(tmpdir(), 'self-valid-'));
   const copy = join(root, 'kaal-guides');
   cpSync(skill, copy, { recursive: true, filter: (source) => !/[\\/](cases|node_modules)$/.test(source) });
-  const r = run('verify', 'skill', copy);
+  const approved = join(root, 'approved.json');
+  writeFileSync(approved, JSON.stringify({ approved: ['MIT'] })); // the consumer's own list of approved licences
+  const r = run('verify', 'skill', copy, '--approved-licences', approved);
   assert.equal(conforms(r).outcome, 'PASS', JSON.stringify(r.result));
   assert.equal(r.code, 0);
 });
