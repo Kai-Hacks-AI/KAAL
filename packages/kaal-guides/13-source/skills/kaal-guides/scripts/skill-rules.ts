@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import { test } from 'node:test';
 
 const location = process.env.KAAL_SKILL_LOCATION;
@@ -77,6 +77,31 @@ test('LINK_ESCAPES', () => {
 test('LINK_BROKEN', () => {
   const broken = links().filter((l) => !l.escapes && !existsSync(l.path)).map((l) => l.raw);
   assert.ok(broken.length === 0, 'link targets do not exist: ' + broken.join(', '));
+});
+
+// A Skill is self-contained (REQ20): no text file outside evals/ names another Skill's directory (`skills/<other>/`, also under
+// .kaal, .claude or .agents), and no relative path in such a file climbs out of the Skill folder (SKILL.md links are LINK_ESCAPES').
+// A dependency on another Skill is a named input work product, never a path into that Skill.
+const TEXT = /\.(md|markdown|txt|json|ya?ml|[cm]?[jt]s|sh)$/i;
+const textFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+  const path = resolve(dir, entry.name);
+  if (entry.isDirectory()) return entry.name === 'evals' || entry.name === 'node_modules' ? [] : textFiles(path);
+  return entry.isFile() && TEXT.test(entry.name) ? [path] : [];
+});
+test('SKILL_REFERENCE', () => {
+  const own = basename(realRoot);
+  const found: string[] = [];
+  for (const file of textFiles(root)) {
+    const text = readFileSync(file, 'utf8');
+    for (const m of text.matchAll(/(?:^|[^A-Za-z0-9_.-])skills\/([A-Za-z0-9][A-Za-z0-9._-]*)\//g)) if (m[1] !== own) found.push(`${relative(root, file)} names skills/${m[1]}/`);
+    // A relative path that climbs out of the Skill folder, in a script, a reference or a plain instruction. The Markdown links of
+    // SKILL.md are LINK_ESCAPES' and are left out here, so one reference is one finding.
+    const scanned = relative(root, file) === 'SKILL.md' ? text.replace(/\]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*")?\s*\)/g, '](link)') : text;
+    for (const m of scanned.matchAll(/(?:^|[\s"'`(\[=])((?:\.\.\/)+[^\s"'`)\]]*)/gm)) {
+      if (!inside(resolve(file, '..', m[1].split('#')[0].split('?')[0]))) found.push(`${relative(root, file)} reaches out of the Skill: ${m[1]}`);
+    }
+  }
+  assert.ok(found.length === 0, 'the Skill reaches outside itself (depend on another Skill by a named input work product, not by a path): ' + found.join('; '));
 });
 
 // The place is read from the path: <place>/skills/<name> under .kaal, .claude or .agents. Anywhere else only the general rules apply.
