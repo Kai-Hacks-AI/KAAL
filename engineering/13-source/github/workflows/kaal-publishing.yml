@@ -47,6 +47,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -104,6 +105,36 @@ jobs:
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Release tag precondition and its protection, before anything can stage
+        if: inputs.mode != 'confirm'
+        run: |
+          # tag-begin
+          fail() { echo "FAIL: $1" >&2; echo "release tag: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          [ "${MODE:-stage}" != confirm ] || exit 0
+          name=$(jq -r .name "$PACKAGE/package.json"); version=$(jq -r .version "$PACKAGE/package.json")
+          [ "$(jq -r .name "$AUTHORIZATION")" = "$name" ] || fail "the authorization names $(jq -r .name "$AUTHORIZATION"), the package is $name"
+          [ "$(jq -r .version "$AUTHORIZATION")" = "$version" ] || fail "the authorization names version $(jq -r .version "$AUTHORIZATION"), the package is $version"
+          tag="$name@$version"
+          pattern=$(jq -r .github.releaseTagPattern engineering/.kaal/config/publishing.json)
+          case "refs/tags/$tag" in $pattern) ;; *) fail "the release tag $tag is outside the protected pattern $pattern" ;; esac
+          m=$(jq -r .sourceRevision "$AUTHORIZATION")
+          t=$(git rev-parse -q --verify "refs/tags/$tag^{commit}") || fail "the release tag $tag does not exist"
+          [ "$t" = "$m" ] || fail "the release tag $tag is on $t, the authorization names the source revision $m"
+          # tag-end
+          # tag-protection-begin
+          tag="$(jq -r .name "$PACKAGE/package.json")@$(jq -r .version "$PACKAGE/package.json")"
+          unk() { echo "UNKNOWN: $1" >&2; echo "release tag protection: UNKNOWN - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          bad() { echo "FAIL: $1" >&2; echo "release tag protection: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          list=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets") || unk "the rulesets cannot be read"
+          ids=$(printf '%s' "$list" | jq -r '.[] | select(.target == "tag" and .enforcement == "active") | .id') || unk "the rulesets answer is unreadable"
+          ok=0
+          for id in $ids; do
+            r=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets/$id") || unk "ruleset $id cannot be read"
+            printf '%s' "$r" | jq -e '(.bypass_actors | type) == "array" and (.rules | type) == "array" and (.conditions.ref_name.include | type) == "array"' > /dev/null 2>&1 || unk "ruleset $id has no complete bypass actors, rules and ref patterns; protection is not inferred"
+            printf '%s' "$r" | jq -e --arg tag "refs/tags/$tag" '.enforcement == "active" and .target == "tag" and ((.bypass_actors // []) | length) == 0 and ([.rules[].type] | (index("update") != null and index("deletion") != null and index("non_fast_forward") != null)) and ((.conditions.ref_name.include // []) | any(. as $p | $tag | test("^" + ($p | gsub("\\*"; ".*")) + "$"))) and ((.conditions.ref_name.exclude // []) | all(. as $p | ($tag | test("^" + ($p | gsub("\\*"; ".*")) + "$")) | not))' > /dev/null 2>&1 && ok=1
+          done
+          [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
+          # tag-protection-end
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
         if: inputs.mode == 'stage'
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
@@ -309,6 +340,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -326,6 +358,32 @@ jobs:
           github-token: ${{ github.token }}
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
+      - name: Read the three commits of the staging run
+        id: stagerun
+        run: |
+          echo "sha=$(gh api "repos/${{ github.repository }}/actions/runs/$STAGE_RUN" --jq .head_sha)" >> "$GITHUB_OUTPUT"
+          echo "source=$(jq -r .sourceRevision staged/authorization.json)" >> "$GITHUB_OUTPUT"
+          # The provenance commit comes from the HOSTS observeProvenance read once it is delivered; until then it is empty and the relation is UNKNOWN.
+          echo "provenance=" >> "$GITHUB_OUTPUT"
+      - name: Provenance commit relation of the source, the dispatch and the provenance commit
+        id: relation
+        continue-on-error: true
+        env:
+          PACKAGE: ${{ inputs.package }}
+          MODE: confirm
+          AUTHORIZED_SOURCE: ${{ steps.stagerun.outputs.source }}
+          RECEIPT_RUN_SHA: ${{ steps.stagerun.outputs.sha }}
+          PROVENANCE_COMMIT: ${{ steps.stagerun.outputs.provenance }}
+        run: |
+          # tag-confirm-begin
+          unk() { echo "UNKNOWN: $1" >&2; echo "release tag: UNKNOWN - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          bad() { echo "FAIL: $1" >&2; echo "release tag: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          [ "${MODE:-}" = confirm ] || exit 0
+          printf '%s' "${PROVENANCE_COMMIT:-}" | grep -Eq '^[0-9a-f]{40}$' || unk "the provenance commit cannot be read"
+          [ "$PROVENANCE_COMMIT" = "$RECEIPT_RUN_SHA" ] || bad "the provenance commit $PROVENANCE_COMMIT is not the recorded dispatch commit $RECEIPT_RUN_SHA (source $AUTHORIZED_SOURCE)"
+          git merge-base --is-ancestor "$AUTHORIZED_SOURCE" "$PROVENANCE_COMMIT" || bad "the source $AUTHORIZED_SOURCE is not an ancestor of the provenance commit $PROVENANCE_COMMIT (dispatch $RECEIPT_RUN_SHA)"
+          git diff --quiet "$AUTHORIZED_SOURCE" "$PROVENANCE_COMMIT" -- "$PACKAGE" ":(exclude)$PACKAGE/02-releases" || bad "the package changed between the source $AUTHORIZED_SOURCE and the provenance commit $PROVENANCE_COMMIT"
+          # tag-confirm-end
       - name: Confirm the registry against the Ship receipt, the authorization and the staging run
         id: confirm
         run: |
@@ -413,3 +471,11 @@ jobs:
           name: kaal-publishing-confirm
           path: confirm.json
           if-no-files-found: ignore
+      - name: The relation verdict reaches the overall verdict
+        if: always()
+        env:
+          RELATION_OUTCOME: ${{ steps.relation.outcome }}
+        run: |
+          # relation-verdict-begin
+          [ "${RELATION_OUTCOME:-}" = success ] || { echo "FAIL: the release tag relation (source, dispatch, provenance commit) is not established (${RELATION_OUTCOME:-missing}); FAIL and UNKNOWN both fail Confirm" >&2; echo "release tag relation: not established (${RELATION_OUTCOME:-missing})" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          # relation-verdict-end
