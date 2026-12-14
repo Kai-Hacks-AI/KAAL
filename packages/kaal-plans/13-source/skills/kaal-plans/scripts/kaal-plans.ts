@@ -4,7 +4,9 @@
 // One kaal-shares/result@1 on the last line: PASS 0 ready, FAIL 1 a finding, UNKNOWN 2 unobserved evidence, ERROR 3 wrong usage or unreadable input. Reads only; writes no status anywhere.
 // Results file: { cases, execution, complete } as an Observer reports them; a missing or failed fact is UNKNOWN.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createResult, exitCodeOf, serialize, type Result } from '@kaihacksai/kaal-shares';
 
 type Outcome = 'GREEN' | 'RED' | 'UNKNOWN';
@@ -109,6 +111,8 @@ const HELP = `kaal-plans - declare planning content and judge whether a plan is 
 Usage:
   kaal-plans ready <change-dir> --results <results.json>
   kaal-plans verify <plan.md>
+  kaal-plans verify self
+  kaal-plans verify standard <template>
   kaal-plans help | --help | -h
 
 ready   Judges the plan of one Change folder from the Case outcomes an Observer reported
@@ -118,6 +122,11 @@ ready   Judges the plan of one Change folder from the Case outcomes an Observer 
 verify  Judges one plan file on its own, with no Change beside it: its frontmatter has kind: plan and an id and
         a guid of its own, the id is not the id of a Change, and it holds no status and no release. Structure only,
         never readiness. Prints one kaal-shares/result@1: PASS well formed, FAIL with a finding per field.
+verify self
+        Runs the self-check Cases the Skill ships in cases/ beside scripts/: PASS every expected Case ran and
+        passed, FAIL a Case failed, UNKNOWN the Cases are missing or did not all run, ERROR wrong use.
+verify standard <template>
+        The verifier of a predefined plan. PLANS defines no standard plan yet: UNKNOWN with NO_VERIFIER.
 help    Prints this text and exits 0.
 
 Exit codes and the result contract are SHARES': run \`kaal-shares help\`.
@@ -130,7 +139,32 @@ const say = (result: Result): number => {
   return exitCodeOf(result);
 };
 const failed = (code: string, message: string): number => say(createResult({ tool: TOOL, kind: 'deterministic', execution: 'ERROR', diagnostics: [{ code, message }] }));
-const USAGE = 'Usage: kaal-plans ready <change-dir> --results <results.json> | kaal-plans verify <plan.md>';
+const USAGE = 'Usage: kaal-plans ready <change-dir> --results <results.json> | kaal-plans verify <plan.md|self|standard <template>>';
+
+// The self-check (REQ21): the Cases shipped beside the script, run with Node's test runner on the deployed Skill alone.
+const SELF_CASES = ['kaal-plans self: help prints and exits 0', 'kaal-plans self: a well formed plan file is PASS', 'kaal-plans self: an unknown command is ERROR and exits 3'];
+function verifySelf(): number {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'cases');
+  const file = ['self.test.js', 'self.test.ts'].map((name) => join(dir, name)).find((path) => existsSync(path));
+  const expected = SELF_CASES.length;
+  const report = (outcome: 'PASS' | 'FAIL' | 'UNKNOWN', diagnostics: { code: string; message: string }[], detail: Record<string, unknown>) =>
+    say(createResult({ tool: TOOL, kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics, detail: { expected, ...detail } }));
+  if (!file) return report('UNKNOWN', [{ code: 'CASES_MISSING', message: `no self-check Case in ${dir}` }], { passed: 0, failed: 0, skipped: 0, cancelled: 0, missing: SELF_CASES });
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', file], { encoding: 'utf8', env });
+  const seen = new Map<string, string>();
+  for (const line of run.stdout.split(/\r?\n/)) {
+    const found = /^(not )?ok \d+ - (.*?)(?: # (SKIP|TODO)\b.*)?$/.exec(line);
+    if (found) seen.set(found[2], found[3] ? 'skipped' : found[1] ? 'failed' : 'passed');
+  }
+  const count = (state: string) => [...seen.values()].filter((v) => v === state).length;
+  const missing = SELF_CASES.filter((title) => !seen.has(title));
+  const detail = { passed: count('passed'), failed: count('failed'), skipped: count('skipped'), cancelled: Number(/^# cancelled (\d+)/m.exec(run.stdout)?.[1] ?? 0), missing };
+  if (detail.failed > 0 || (run.status !== 0 && seen.size > 0 && detail.skipped === 0 && missing.length === 0)) return report('FAIL', [{ code: 'CASE_FAILED', message: 'a self-check Case failed' }], detail);
+  if (missing.length || detail.skipped || detail.cancelled || detail.passed !== expected) return report('UNKNOWN', [{ code: 'CASES_INCOMPLETE', message: `expected ${expected} Cases to pass, ${detail.passed} did` }], detail);
+  return report('PASS', [], detail);
+}
 
 // A plan file judged alone (REQ20): structure of its frontmatter, never readiness.
 function verifyPlan(file: string): number {
@@ -162,6 +196,11 @@ function main(args: string[]): number {
   if (args.length === 1 && ['help', '--help', '-h'].includes(args[0])) {
     process.stdout.write(HELP);
     return 0;
+  }
+  if (args[0] === 'verify' && args[1] === 'self') return args.length === 2 ? verifySelf() : failed('USAGE', 'Usage: kaal-plans verify self');
+  if (args[0] === 'verify' && args[1] === 'standard') {
+    if (args.length !== 3) return failed('USAGE', 'Usage: kaal-plans verify standard <template>');
+    return say(createResult({ tool: TOOL, kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', diagnostics: [{ code: 'NO_VERIFIER', message: `PLANS defines no standard plan, so ${args[2]} cannot be verified` }], detail: { template: args[2] } }));
   }
   if (args[0] === 'verify') return args.length === 2 ? verifyPlan(args[1]) : failed('USAGE', 'Usage: kaal-plans verify <plan.md>');
   const [command, changeDir, ...rest] = args;
