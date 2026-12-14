@@ -17,7 +17,7 @@
     "skills/"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','scripts/AGENTS.md']) { const s='13-source/skills/kaal-tests/'+d; if (require('node:fs').existsSync(s)) require('node:fs').cpSync(s, 'dist/skills/kaal-tests/'+d, { recursive: true }); }\"",
+    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','cases','scripts/AGENTS.md']) { const s='13-source/skills/kaal-tests/'+d; if (require('node:fs').existsSync(s)) require('node:fs').cpSync(s, 'dist/skills/kaal-tests/'+d, { recursive: true }); }\"",
     "test": "node --test test/consumer.test.mjs"
   },
   "engines": {
