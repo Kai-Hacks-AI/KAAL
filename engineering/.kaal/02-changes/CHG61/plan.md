@@ -51,7 +51,7 @@ The collector `kaal/engineering/packages-row` is cut from main. The DO adds the 
 
 ## Out of scope
 
-Any WIRE, ruleset, required check or variable; `KAAL plans` (CHG59); Dependabot; failing on outdated; a scheduled sweep; a `result` output or aggregate for this row.
+Any WIRE, ruleset, required check or variable; `KAAL plans` (CHG59); Dependabot; failing on outdated; a scheduled sweep; an aggregate for this row or anything that makes the row gate (its `result` output is in scope since amendment 1).
 
 ## Amendment 1 - the workflow standard Case
 

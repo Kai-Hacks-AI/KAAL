@@ -1,0 +1,66 @@
+name: KAAL packages
+# engineering/CHG61: the capability workflow of PACKAGES in the engine. PACKAGES knows what to check, Engineering knows when. This is its first increment: one information row that shows dependency hints.
+# The row informs and never gates: it is not a required check, nothing waits for it, and a hint (or UNKNOWN) never fails it. A failure to execute is shown as UNKNOWN, never as green and never as an empty summary.
+# No token beyond contents: read, no secret, no privileged trigger. Internal dependencies stay HOSTS and SHARES only; the workflow reaches a package only through the entry it declares.
+on:
+  pull_request:
+    branches: ['**']
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  identify-packages-impact:
+    name: identify packages impact
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.identify.outputs.changed }}
+      decision: ${{ steps.identify.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Decide which packages the pull request touches, and say so
+        id: identify
+        run: |
+          all=$(git diff --name-only HEAD^1 HEAD)
+          # Only the filter may answer "none" (grep exit 1): a failed git diff fails this job and states no decision.
+          files=$(printf '%s\n' "$all" | { grep '^packages/' || [ $? -eq 1 ]; })
+          if [ -n "$files" ]; then changed=true; else changed=false; fi
+          decision=$(jq -nc --argjson changed "$changed" --arg files "$files" --arg verified "$(git rev-parse HEAD)" '
+            {changed: $changed, verified: $verified, files: ($files | split("\n") | map(select(length > 0))),
+             rows: [{name: "open packages dependencies", runs: true, reason: "information: dependency hints, never a gate"}]}')
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          { echo "### identify packages impact"; echo "$files" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+  open-packages-dependencies:
+    name: open packages dependencies
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.hint.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: List what the pull request changes in main
+        run: git diff --name-only HEAD^1 HEAD > kaal-changed.txt
+      - name: Show the dependency hints; the reader that cannot run is UNKNOWN, and nothing here fails
+        id: hint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # hint-begin
+          out=""; rc=1
+          if [ -f .github/scripts/outdated-hint.sh ]; then
+            if out=$(bash .github/scripts/outdated-hint.sh . kaal-changed.txt 2>&1); then rc=0; else rc=$?; fi
+          fi
+          if [ "$rc" -ne 0 ] || [ -z "$out" ]; then out='hint: UNKNOWN (the reader could not run)'; fi
+          printf '%s\n' "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+          # The result is data for an agent: UNKNOWN when the reader could not run (never ERROR: a failure to execute is UNKNOWN here), PASS when it ran. A hint is information, so it never makes the outcome FAIL.
+          case "$out" in "hint: UNKNOWN (the reader could not run)") outcome=UNKNOWN ;; *) outcome=PASS ;; esac
+          result=$(jq -nc --arg outcome "$outcome" --arg sha "${GITHUB_SHA:-}" --argjson hints "$(printf '%s\n' "$out" | grep -c '^hint:')" '{row: "open packages dependencies", outcome: $outcome, counts: {hints: $hints}, failed: [], os: "Linux", artifact: $sha}')
+          echo "result=$result" >> "${GITHUB_OUTPUT:-/dev/null}"
+          # hint-end
