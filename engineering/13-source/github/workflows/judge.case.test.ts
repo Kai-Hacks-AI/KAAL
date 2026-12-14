@@ -3,7 +3,7 @@ id: TC724
 guid: 6ecd2a5d-a633-4699-9855-ded226480611
 verifies: [5e0a19e5-6504-465a-8994-3b9291d03d45]
 ---*/
-// Standing Test Case of the workflow standard (STD1), from engineering/CHG65: it stays after the Change. It holds the behaviour of the judge, which runs on a small repository root built in a temporary folder (the environment is faked, the judge is real).
+// Standing Test Case of the workflow standard (STD1), from engineering/CHG65: it stays after the Change. It holds the behaviour of the judge, which runs on a small repository root built in a temporary folder (the environment is faked, the judge is real), including the isolated cases that a false FAIL and a false PASS are both defects of the judge.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -161,16 +161,15 @@ test('ownership evidence that cannot be read is UNKNOWN, never PASS and never FA
 const good = [
   'name: KAAL alpha',
   'on: pull_request',
-  '# decision {changed: , files: , rows: }   result {outcome: , counts: , failed: , artifact: }   PASS FAIL UNKNOWN ERROR',
   'jobs:',
-  '  identify-alpha-impact:\n    name: identify alpha impact\n    steps:\n      - run: |\n          echo "decision=$decision" >> "$GITHUB_OUTPUT"\n          echo "$decision" | jq . >> "$GITHUB_STEP_SUMMARY"',
+  '  identify-alpha-impact:\n    name: identify alpha impact\n    steps:\n      - run: |\n          decision=$(jq -nc \'{changed: true, files: [], rows: []}\')\n          echo "decision=$decision" >> "$GITHUB_OUTPUT"\n          echo "$decision" | jq . >> "$GITHUB_STEP_SUMMARY"',
   '  open-alpha-releases:\n    name: open alpha releases',
   '  open-alpha-changes:\n    name: open alpha changes',
   '  prepare-alpha:\n    name: prepare alpha',
   '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
-  '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
-  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    # binding: ${{ vars.KAAL_ALPHA_BINDING }}',
+  '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    steps:\n      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"',
   '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
   '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
   '',
@@ -185,10 +184,10 @@ const tree = (wfText: string, extra: Record<string, string> = {}) => ({
 const breakItem: Record<number, (w: string) => string> = {
   1: (w) => w + '  x:\n    name: verify ${{ matrix.os }}\n',
   2: (w) => w.replaceAll('decision=', 'decide='),
-  3: (w) => w.replace('counts: ,', 'cnt: ,'),
+  3: (w) => w.replace('counts: {}, ', ''),
   4: (w) => w.replace('echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"', 'echo "written separately" >> "$GITHUB_STEP_SUMMARY"'),
   5: (w) => w + '      continue-on-error: true\n',
-  6: (w) => w + '# counts: null\n',
+  6: (w) => w + '      - run: echo \'{"counts": null}\'\n',
   7: (w) => w.replace(' && rc=0 || rc=$?', ''),
   8: (w) => w.replace('npm run test:releases', 'npm run test'),
   9: (w) => w.replace('open alpha changes', 'open alpha stuff'),
@@ -228,5 +227,105 @@ test('item 13: an unowned workflow is FAIL for this item alone', () => {
   assert.equal(v[13], 'FAIL');
   for (let m = 1; m <= 12; m++) assert.equal(v[m], 'PASS', 'item ' + m + ' stays PASS');
   assert.equal(code, 1);
+});
+}
+
+{
+const good = [
+  'name: KAAL alpha',
+  'on: pull_request',
+  'jobs:',
+  '  identify-alpha-impact:\n    name: identify alpha impact\n    steps:\n      - run: |\n          decision=$(jq -nc \'{changed: true, files: [], rows: []}\')\n          echo "decision=$decision" >> "$GITHUB_OUTPUT"\n          echo "$decision" | jq . >> "$GITHUB_STEP_SUMMARY"',
+  '  open-alpha-releases:\n    name: open alpha releases',
+  '  open-alpha-changes:\n    name: open alpha changes',
+  '  prepare-alpha:\n    name: prepare alpha',
+  '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    steps:\n      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"',
+  '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
+  '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
+  '',
+].join('\n');
+const tree = (wfText: string, extra: Record<string, string> = {}) => ({
+  'packages/kaal-alpha/package.json': JSON.stringify({ name: '@kaihacksai/kaal-alpha' }),
+  '.github/.kaal/config/alpha.conf': '# alpha\n',
+  'engineering/.kaal/config/engineering.conf': 'workflows =\n',
+  '.github/workflows/kaal-alpha.yml': wfText,
+  ...extra,
+});
+const verdicts = (result: any) => Object.fromEntries((result?.items ?? []).map((i: any) => [i.item, i.verdict]));
+const insert = (w: string, anchor: string, line: string) => { assert.ok(w.includes(anchor), 'the anchor is in the workflow'); return w.replace(anchor, anchor + '\n' + line); };
+const step = '          npm run test:source';
+
+test('a harmless optional extraction (grep ... || true into a variable) is accepted, never a false FAIL', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          files=$(echo "$changed" | grep \'^packages/kaal-alpha/\' || true)'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+  assert.equal(code, 0);
+});
+
+test('a concealed failure (a runner followed by || true) is FAIL for item 5', () => {
+  const { result } = judge(root(tree(insert(good, step, '          node --test packages/kaal-alpha/*.test.ts || true'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'FAIL');
+});
+
+test('an || true the judge cannot classify is UNKNOWN for item 5, never PASS and never FAIL', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          somefn "$x" 2>&1 || true'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'UNKNOWN');
+  assert.notEqual(result.outcome, 'PASS');
+  assert.notEqual(code, 0);
+});
+
+test('item 3: result fields that are only in a comment are FAIL, the real construction is what counts', () => {
+  const w = good.replace('\'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\'', '\'{outcome: $outcome}\'') + '# result {outcome: , counts: , failed: , artifact: }\n';
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[3], 'FAIL');
+});
+
+test('item 7: an exit code that is captured and decides nothing is FAIL', () => {
+  const w = good.replace('          [ "$rc" -eq 0 ] || outcome=FAIL\n', '');
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[7], 'FAIL');
+});
+
+test('item 11: lane names and the variables without an aggregate that reads the lanes are FAIL', () => {
+  const w = good.replace('      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"', '      - run: echo "${{ vars.KAAL_ALPHA_BINDING }}"');
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[11], 'FAIL');
+});
+
+test('item 13: an unowned second workflow of a capability makes item 13 FAIL, never PASS', () => {
+  const second = 'name: KAAL alpha extra\non: push\njobs: {}\n';
+  const { result, code } = judge(root(tree(good, { '.github/workflows/kaal-alpha-extra.yml': second })));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal((result.findings as any[]).find((f) => f.workflow === 'kaal-alpha-extra.yml' && f.rule === 'workflow-second')?.verdict, 'FAIL');
+  assert.equal(verdicts(result)[13], 'FAIL');
+  assert.equal(code, 1);
+});
+
+test('item 13: the same second workflow listed as Engineering-owned is accepted', () => {
+  const second = 'name: KAAL alpha extra\non: push\njobs: {}\n';
+  const { result } = judge(root(tree(good, { '.github/workflows/kaal-alpha-extra.yml': second, 'engineering/.kaal/config/engineering.conf': 'workflows = kaal-alpha-extra.yml\n' })));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[13], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+});
+
+test('a failure reporter that still exits non-zero after || true conceals nothing and is accepted', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          fail() { bash report.sh --stated "$1" || true; echo "::error::$1"; exit 1; }'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+  assert.equal(code, 0);
 });
 }

@@ -27,10 +27,24 @@ const judged = new Set();
 const add = (f) => findings.push(f);
 const fail = (workflow, item, reason) => add({ workflow, item, rule: 'item', verdict: 'FAIL', reason });
 const isCap = (f) => caps.some((c) => f === c + '.yml');
+// The code of a workflow without its comments: a fact stated only in a comment is not a fact of the workflow.
+const stripComments = (w) => w.split('\n').filter((l) => !/^\s*#/.test(l)).map((l) => l.replace(/(^|\s)#(?!\{)[^'"\n]*$/, '')).join('\n');
+// The jobs of a workflow: id, name and text of each block (two-space indented keys under jobs:).
+const jobsOf = (w) => {
+  const out = []; let cur = null; let inJobs = false;
+  for (const l of w.split('\n')) {
+    if (/^jobs:\s*$/.test(l)) { inJobs = true; continue; }
+    if (inJobs && /^\S/.test(l)) inJobs = false;
+    const m = inJobs && l.match(/^  ([A-Za-z0-9_-]+):\s*$/);
+    if (m) { cur = { id: m[1], name: '', text: '' }; out.push(cur); continue; }
+    if (cur) { cur.text += l + '\n'; const n = l.match(/^    name: *(.*)$/); if (n) cur.name = n[1].trim(); }
+  }
+  return out;
+};
 for (const c of caps) {
   if (!files.includes(c + '.yml')) add({ capability: c, rule: 'workflow-missing', verdict: 'FAIL', reason: 'the capability has no wired workflow ' + c + '.yml' });
   const second = files.filter((f) => f.startsWith(c + '-') && !(owned || []).includes(f));
-  for (const f of second) add({ capability: c, workflow: f, rule: 'workflow-second', verdict: 'FAIL', reason: 'a second workflow for the capability that Engineering does not own' });
+  for (const f of second) add({ capability: c, workflow: f, item: 13, rule: 'workflow-second', verdict: 'FAIL', reason: 'a second workflow for the capability that Engineering does not own' });
   if (!fs.existsSync(path.join(root, '.github/.kaal/config', c.replace(/^kaal-/, '') + '.conf'))) add({ capability: c, rule: 'conf-missing', verdict: 'FAIL', reason: 'the capability has no conf in .github/.kaal/config' });
 }
 const src = path.join(root, 'engineering/13-source/github/workflows');
@@ -47,25 +61,44 @@ for (const f of files) {
   const sp = path.join(src, f);
   if (fs.existsSync(sp) && fs.readFileSync(sp, 'utf8') !== w) add({ workflow: f, rule: 'workflow-drift', verdict: 'FAIL', reason: 'the wired workflow differs from its source copy' });
   if (!f.startsWith('kaal-')) continue;
-  // Items that bind every KAAL workflow, whoever owns it: 1, 5, 10, 12.
+  // Items that bind every KAAL workflow, whoever owns it: 1, 5, 10, 12. They read the code, comments removed.
+  const c = stripComments(w);
   for (const n of [1, 5, 10, 12]) judged.add(n);
-  if (/name:.*\$\{\{ *matrix\./.test(w) || (/matrix:/.test(w) && !/always\(\)/.test(w))) fail(f, 1, 'a row has a matrix name, or a matrix has no fixed-name aggregate that always runs');
-  if (/continue-on-error/.test(w) || /\|\| true/.test(w)) fail(f, 5, 'a failure is swallowed (continue-on-error or || true)');
-  if (!/^name: KAAL /m.test(w)) fail(f, 10, 'a workflow KAAL judges is named KAAL <name>');
-  if (/packages\/[^ \n"']+\/(skills|13-source)\//.test(w)) fail(f, 12, 'a package is run by a repository source path');
+  if (/name:.*\$\{\{ *matrix\./.test(c) || (/matrix:/.test(c) && !/always\(\)/.test(c))) fail(f, 1, 'a row has a matrix name, or a matrix has no fixed-name aggregate that always runs');
+  if (/continue-on-error: *true/.test(c)) fail(f, 5, 'a failure is concealed by continue-on-error');
+  for (const l of c.split('\n')) {
+    if (!/\|\| *true\b/.test(l)) continue;
+    // A concealed failure: || true after a runner or a verification. A harmless extraction (grep, jq, sed, git show ...) is accepted. Anything else cannot be classified: UNKNOWN.
+    // A failure reporter whose line still exits non-zero (`... || true; echo ::error; exit 1`) conceals nothing: the job fails anyway.
+    if (/\bexit +[1-9]/.test(l.slice(l.indexOf('|| true')))) continue;
+    if (/(--test|npm +(run +)?test|kaal-tests|packages-tool\.sh|route-line\.sh|\bverify\b|\bobserve\b)/.test(l)) fail(f, 5, 'a runner or verification is followed by || true: ' + l.trim().slice(0, 100));
+    else if (!/\b(grep|jq|sed|head|tail|cut|awk|wc|sort|ls|cat|echo|test|git +(show|rev-parse|diff|log|ls-tree))\b/.test(l)) add({ workflow: f, item: 5, rule: 'item', verdict: 'UNKNOWN', reason: 'an || true that cannot be classified as harmless or concealing: ' + l.trim().slice(0, 100) });
+  }
+  if (!/^name: KAAL /m.test(c)) fail(f, 10, 'a workflow KAAL judges is named KAAL <name>');
+  if (/packages\/[^ \n"']+\/(skills|13-source)\//.test(c)) fail(f, 12, 'a package is run by a repository source path');
   if (!isCap(f)) continue;
   // Items that bind a capability workflow: 2, 3, 4, 6, 7, 8, 9, 11.
   for (const n of [2, 3, 4, 6, 7, 8, 9, 11]) judged.add(n);
   const cap = f.replace(/\.ya?ml$/, '').replace(/^kaal-/, '');
   const C = cap.toUpperCase().replace(/[^A-Z0-9]/g, '_');
-  if (!(/decision=/.test(w) && /changed:/.test(w) && /files:/.test(w) && /rows:/.test(w) && /GITHUB_STEP_SUMMARY/.test(w) && w.includes('identify ' + cap + ' impact'))) fail(f, 2, 'identify ' + cap + ' impact does not state its decision as data and in a summary');
-  if (!(/result=/.test(w) && ['outcome:', 'counts:', 'failed:', 'artifact:'].every((k) => w.includes(k)) && ['PASS', 'FAIL', 'UNKNOWN', 'ERROR'].every((k) => w.includes(k)))) fail(f, 3, 'the rows do not state their result with outcome, counts, failed and artifact');
-  if (!(/result=\$result/.test(w) && /echo "\$result" \| jq/.test(w))) fail(f, 4, 'the summary is not written from the same value as the result output');
-  if (/counts: *null/.test(w) && !(f === 'kaal-hosts.yml' && /evidence/.test(w))) fail(f, 6, 'counts: null outside the bounded exception of the installed HOSTS rows');
-  if (/--test/.test(w) && !/rc=\$\?/.test(w)) fail(f, 7, 'a runner is used without capturing and judging its exit code');
-  if (!['test:source', 'test:changes', 'test:releases'].every((k) => w.includes(k))) fail(f, 8, 'the rows do not run test:source, test:changes and test:releases');
-  if (!['identify ' + cap + ' impact', 'prepare ' + cap, 'verify ' + cap + ' standard', 'open ' + cap + ' releases', 'open ' + cap + ' changes'].every((k) => w.includes(k))) fail(f, 9, 'the rows of the capability shape (item 9) are not all present by their fixed names');
-  if (!(w.includes('KAAL_' + C + '_LANES') && w.includes('KAAL_' + C + '_BINDING') && w.includes('verify ' + cap + ' (proto)') && w.includes('verify ' + cap + ' (latest)'))) fail(f, 11, 'the lane rows and their flags (item 11) are not all present');
+  // A construction: the assignment `name=$(` up to the line that writes it to the output.
+  const span = (key) => { const i = c.indexOf(key + '=$('); if (i < 0) return ''; const j = c.indexOf('echo "' + key + '=$' + key + '"', i); return j < 0 ? '' : c.slice(i, j); };
+  const dec = span('decision'); const res = span('result');
+  if (!(dec && ['changed:', 'files:', 'rows:'].every((k) => dec.includes(k)) && /GITHUB_STEP_SUMMARY/.test(c) && c.includes('identify ' + cap + ' impact'))) fail(f, 2, 'identify ' + cap + ' impact does not state its decision as data (changed, files, rows) and in a summary');
+  if (!(res && ['outcome:', 'counts:', 'failed:', 'artifact:'].every((k) => res.includes(k)) && ['PASS', 'FAIL', 'UNKNOWN', 'ERROR'].every((k) => c.includes(k)))) fail(f, 3, 'the rows do not construct their result with outcome, counts, failed and artifact, and the four outcomes');
+  if (!(/echo "result=\$result"/.test(c) && /echo "\$result" \| jq/.test(c))) fail(f, 4, 'the summary is not written from the same value as the result output');
+  if (/counts"?: *null/.test(c) && !(f === 'kaal-hosts.yml' && /evidence/.test(c))) fail(f, 6, 'counts: null outside the bounded exception of the installed HOSTS rows');
+  // Item 7: a runner's exit code is captured and then decides the verdict.
+  if (/--test/.test(c) && !(/rc=\$\?/.test(c) && /(\[ +"?\$\{?rc\b[^\]]*\]|case +"?\$\{?rc\b)/.test(c))) fail(f, 7, 'a runner is used without capturing its exit code and letting it decide the verdict');
+  if (!['test:source', 'test:changes', 'test:releases'].every((k) => c.includes(k))) fail(f, 8, 'the rows do not run test:source, test:changes and test:releases');
+  if (!['identify ' + cap + ' impact', 'prepare ' + cap, 'verify ' + cap + ' standard', 'open ' + cap + ' releases', 'open ' + cap + ' changes'].every((k) => c.includes(k))) fail(f, 9, 'the rows of the capability shape (item 9) are not all present by their fixed names');
+  // Item 11: lane rows behind the flag, and an aggregate row that reads the lanes and the binding.
+  const jobs = jobsOf(c);
+  const lanes = jobs.filter((j) => j.name === 'verify ' + cap + ' (proto)' || j.name === 'verify ' + cap + ' (next)' || j.name === 'verify ' + cap + ' (latest)');
+  const agg = jobs.find((j) => j.name === 'verify ' + cap);
+  const lanesOk = lanes.length >= 2 && lanes.every((j) => j.text.includes('KAAL_' + C + '_LANES'));
+  const aggOk = !!agg && /always\(\)/.test(agg.text) && lanes.every((j) => new RegExp('needs\\.' + j.id.replace(/-/g, '[-]') + '\\.(result|outputs)').test(agg.text)) && agg.text.includes('KAAL_' + C + '_BINDING');
+  if (!(lanesOk && aggOk)) fail(f, 11, 'the lane rows behind KAAL_' + C + '_LANES and an aggregate that always runs and reads the results of the lanes and KAAL_' + C + '_BINDING are not all present');
 }
 const items = numbered.map((n) => {
   const mine = findings.filter((f) => f.item === n);
