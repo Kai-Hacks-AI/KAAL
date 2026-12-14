@@ -7,7 +7,7 @@ guid: a6a52793-0396-40e4-85a2-07a500b09382
 
 ## Why
 
-The RH1 eval definition is approved (CPO, 12-14) and an evaluator is chosen by the Owner and CPO, not by TESTS. What TESTS owes is reviewable, executable material: everything an independent evaluator needs to run RH1 exactly as defined, and nothing that lets the evaluator or TESTS change the definition. SHARES RH3 did this with `pin.json`, `freeze.json` and a run section. This Change does the same for RH1. It prepares; it selects no evaluator, authorises no run, runs nothing and publishes nothing.
+The RH1 eval definition is approved (CPO, 12-14) and the evaluator is chosen by the Owner alone, not by TESTS; the CPO reviews product intent and handover readiness. What TESTS owes is reviewable, executable material: everything an independent evaluator needs to run RH1 exactly as defined, and nothing that lets the evaluator or TESTS change the definition. SHARES RH3 did this with `pin.json`, `freeze.json` and a run section. This Change does the same for RH1. It prepares; it selects no evaluator, authorises no run, runs nothing and publishes nothing.
 
 ## Current and target
 
@@ -26,7 +26,7 @@ Target Case [TC721](../../11-requirements/REQ28-evaluator-handover.test.ts) sits
 
 ## Needs, not decided here
 
-The Owner and CPO choose the evaluator and authorise any run; neither is decided or implied here. The pinned revision is the one the Owner approves when asking for the run; if main moves a TESTS file before the run, the Owner re-pins, never the evaluator.
+The Owner alone chooses the evaluator and authorises any run; neither is decided or implied here. The CPO reviews product intent and handover readiness. The pinned revision is the one the Owner approves when asking for the run; if main moves a TESTS file before the run, the Owner re-pins, never the evaluator.
 
 ## Out of scope
 
