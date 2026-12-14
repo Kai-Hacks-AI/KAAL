@@ -8,7 +8,7 @@ license: MIT
 
 Use the [Agent Skills specification](https://agentskills.io/specification) as the authority for skill format. Read the supplied skill directory before proposing a change. Check that `SKILL.md` names the skill and describes its purpose and when to use it. Keep the main instructions focused and place supporting files beside them as needed.
 
-A Skill declares an explicit `license` in its frontmatter: an SPDX identifier or expression, or text naming a license file inside the Skill. The license is the choice of whoever owns the Skill; never assume one. The check passes it only when it appears in the list of approved licences that the consumer supplies.
+A Skill declares an explicit `license` in its frontmatter: a valid SPDX license expression (identifiers and exceptions from the SPDX License List, for example `MIT` or `MIT OR Apache-2.0`), or text naming a license file inside the Skill. The license is the choice of whoever owns the Skill; never assume one. The check passes it only when it appears in the list of approved licences that the consumer supplies.
 
 To evaluate guidance quality, follow the [skill evaluation guide](references/evaluating-skills.md).
 

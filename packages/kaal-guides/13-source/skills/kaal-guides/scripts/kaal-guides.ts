@@ -4,20 +4,51 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { judgeEval } from './eval-rules.ts';
+import { SPDX_EXCEPTIONS, SPDX_LICENSES, SPDX_LIST_VERSION } from './spdx.ts';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
 // The licence verdict (REQ21). The check holds no default and no policy: the consumer supplies the list of licences it approves.
 // FAIL: the licence is absent, not valid, or not approved. UNKNOWN: it is valid but approval cannot be established. Never a warning, never a PASS by default.
-const OPERATORS = new Set(['AND', 'OR', 'WITH']);
-const SPDX_ID = /^[A-Za-z0-9][A-Za-z0-9.+-]*$/;
-const spdxIdentifiers = (text: string): string[] | undefined => {
-  const tokens = text.trim().split(/\s+/);
-  const ids: string[] = [];
-  for (const [index, token] of tokens.entries()) {
-    if (index % 2 === 1) { if (!OPERATORS.has(token)) return undefined; } else if (OPERATORS.has(token) || !SPDX_ID.test(token)) return undefined; else ids.push(token);
-  }
-  return tokens.length % 2 === 1 ? ids : undefined;
-};
+// Validity is SPDX's, apart from approval: the declared text must parse as an SPDX license expression made of listed identifiers and
+// exceptions (spdx.ts, a pinned snapshot of the SPDX lists), or name a license file inside the Skill. Approval follows the expression.
+type Expression = { term: string } | { op: 'AND' | 'OR'; left: Expression; right: Expression };
+const USER_REF = /^(?:DocumentRef-[A-Za-z0-9.-]+:)?LicenseRef-[A-Za-z0-9.-]+$/;
+function parseExpression(text: string): Expression | undefined {
+  const tokens = [...text.matchAll(/\(|\)|[^\s()]+/g)].map((m) => m[0]);
+  let at = 0;
+  const simple = (): Expression | undefined => {
+    const word = tokens[at++];
+    if (word === undefined || word === '(' || word === ')' || word === 'AND' || word === 'OR' || word === 'WITH') return undefined;
+    const plus = word.endsWith('+');
+    const id = plus ? word.slice(0, -1) : word;
+    if (!SPDX_LICENSES.has(id) && !(USER_REF.test(word) && !plus)) return undefined;
+    if (tokens[at] !== 'WITH') return { term: word };
+    at += 1;
+    const exception = tokens[at++];
+    return exception !== undefined && SPDX_EXCEPTIONS.has(exception) ? { term: `${word} WITH ${exception}` } : undefined;
+  };
+  const primary = (): Expression | undefined => {
+    if (tokens[at] !== '(') return simple();
+    at += 1;
+    const inner = or();
+    if (!inner || tokens[at++] !== ')') return undefined;
+    return inner;
+  };
+  const and = (): Expression | undefined => {
+    let left = primary();
+    while (left && tokens[at] === 'AND') { at += 1; const right = primary(); if (!right) return undefined; left = { op: 'AND', left, right }; }
+    return left;
+  };
+  const or = (): Expression | undefined => {
+    let left = and();
+    while (left && tokens[at] === 'OR') { at += 1; const right = and(); if (!right) return undefined; left = { op: 'OR', left, right }; }
+    return left;
+  };
+  const expression = or();
+  return expression && at === tokens.length ? expression : undefined;
+}
+const approvedBy = (expression: Expression, list: string[]): boolean =>
+  'term' in expression ? list.includes(expression.term) : expression.op === 'AND' ? approvedBy(expression.left, list) && approvedBy(expression.right, list) : approvedBy(expression.left, list) || approvedBy(expression.right, list);
 function readApproved(file: string | undefined): { list?: string[]; unknown?: Diagnostic } {
   if (file === undefined) return { unknown: { code: 'LICENSE_APPROVAL_UNAVAILABLE', message: 'no list of approved licences was supplied (--approved-licences <file>); approval cannot be established' } };
   try {
@@ -34,12 +65,12 @@ function judgeLicense(path: string, approved: { list?: string[]; unknown?: Diagn
   const declared = /^license:[ \t]*(.*)$/m.exec(front)?.[1]?.trim().replace(/^(["'])(.*)\1$/, '$2');
   const license = declared;
   if (typeof license !== 'string' || !license.trim()) return { fail: { code: 'LICENSE_MISSING', message: 'the skill declares no license: declare an explicit license in the frontmatter' } };
-  const ids = spdxIdentifiers(license);
+  const expression = parseExpression(license);
   const named = [...license.matchAll(/[\w.-]*LICENSE[\w.-]*|[\w.-]+\.(?:txt|md)\b/gi)].map((m) => m[0]);
   const file = (name: string): boolean => { const target = resolve(path, name); return !relative(path, target).startsWith('..') && statSync(target, { throwIfNoEntry: false })?.isFile() === true; };
-  if (!ids && !named.some(file)) return { fail: { code: 'LICENSE_INVALID', message: `the declared license ${JSON.stringify(license)} is neither an SPDX identifier or expression nor a text naming a license file inside the skill` } };
+  if (!expression && !named.some(file)) return { fail: { code: 'LICENSE_INVALID', message: `the declared license ${JSON.stringify(license)} is neither a valid SPDX license expression (listed identifiers and exceptions, SPDX list ${SPDX_LIST_VERSION}) nor a text naming a license file inside the skill` } };
   if (!approved.list) return { unknown: approved.unknown };
-  const ok = approved.list.includes(license.trim()) || (ids !== undefined && ids.every((id) => approved.list!.includes(id)));
+  const ok = approved.list.includes(license.trim()) || (expression !== undefined && approvedBy(expression, approved.list));
   return ok ? {} : { fail: { code: 'LICENSE_NOT_APPROVED', message: `the declared license ${JSON.stringify(license)} is not in the list of approved licences` } };
 }
 
