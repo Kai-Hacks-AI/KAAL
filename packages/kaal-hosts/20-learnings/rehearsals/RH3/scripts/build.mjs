@@ -23,14 +23,18 @@ if (head !== spec.sourceCommit) { console.error(`UNKNOWN: the checkout is at ${h
 if (run('git', ['status', '--porcelain'], checkout).trim() !== '') { console.error('UNKNOWN: the checkout is not clean'); process.exit(2); }
 if (Number(process.versions.node.split('.')[0]) < 24) { console.error(`UNKNOWN: Node ${process.version} is older than 24`); process.exit(2); }
 
-const tool = join(checkout, 'packages/kaal-packages');
-const cli = join(tool, 'skills/kaal-packages/scripts/kaal-packages.mjs');
-run('npm', ['ci', '--ignore-scripts', '--prefix', tool], checkout, true);
-const pick = JSON.parse(run(process.execPath, [cli, 'pick', 'packages/kaal-hosts'], checkout));
+// The release workflow reaches the PACKAGES tool through one script of the checkout (packages-tool.sh), whatever layout the tool has. This build does the same, so it makes the artifact the way a release does.
+const script = join(checkout, 'engineering/.kaal/wiring/workflows/packages-tool.sh');
+const env = { ...process.env, RUNNER_TEMP: work, KAAL_REPO_ROOT: checkout };
+const sh = (args) => {
+  const done = spawnSync('bash', [script, ...args], { cwd: checkout, encoding: 'utf8', env, maxBuffer: 256 * 1024 * 1024 });
+  if (done.error || done.status !== 0) { console.error(`UNKNOWN: packages-tool.sh ${args.join(' ')} failed${done.error ? `: ${done.error.message}` : ` (exit ${done.status})\n${done.stderr}`}`); process.exit(2); }
+  return done.stdout;
+};
+run('npm', ['ci', '--ignore-scripts', '--prefix', join(checkout, 'packages/kaal-packages')], checkout, true);
+const pick = JSON.parse(sh(['pick', 'packages/kaal-hosts']));
 writeFileSync(join(work, 'pick.json'), JSON.stringify(pick, null, 2));
-run('npm', ['pack', tool, '--silent'], work, true);
-const toolTarball = join(work, 'kaihacksai-kaal-packages-0.0.1-rc.0.tgz');
-const pack = JSON.parse(run(process.execPath, [cli, 'pack', pick.handoff, '--tool-tarball', toolTarball], checkout));
+const pack = JSON.parse(sh(['pack', pick.handoff]));
 const found = { contentIntegrity: pack.contentIntegrity, tarballIntegrity: pack.tarballIntegrity, packagesToolTarballIntegrity: pack.tool.tarballIntegrity };
 const result = Object.fromEntries(Object.entries(found).map(([k, v]) => [k, { expected: spec[k], found: v, outcome: v === spec[k] ? 'MATCH' : 'MISMATCH' }]));
 writeFileSync(join(work, 'artifact.json'), JSON.stringify({ name: pack.name, version: pack.version, sourceCommit: head, tarball: pack.tarball, node: process.version, digests: result }, null, 2));
