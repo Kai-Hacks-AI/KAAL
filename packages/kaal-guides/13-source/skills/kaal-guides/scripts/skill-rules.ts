@@ -80,7 +80,7 @@ test('LINK_BROKEN', () => {
 });
 
 // A Skill is self-contained (REQ20): no text file outside evals/ names another Skill's directory (`skills/<other>/`, also under
-// .kaal, .claude or .agents), and a Markdown file other than SKILL.md (judged by LINK_ESCAPES) does not link out of the Skill folder.
+// .kaal, .claude or .agents), and no relative path in such a file climbs out of the Skill folder (SKILL.md links are LINK_ESCAPES').
 // A dependency on another Skill is a named input work product, never a path into that Skill.
 const TEXT = /\.(md|markdown|txt|json|ya?ml|[cm]?[jt]s|sh)$/i;
 const textFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -94,11 +94,11 @@ test('SKILL_REFERENCE', () => {
   for (const file of textFiles(root)) {
     const text = readFileSync(file, 'utf8');
     for (const m of text.matchAll(/(?:^|[^A-Za-z0-9_.-])skills\/([A-Za-z0-9][A-Za-z0-9._-]*)\//g)) if (m[1] !== own) found.push(`${relative(root, file)} names skills/${m[1]}/`);
-    if (/\.(md|markdown)$/i.test(file) && relative(root, file) !== 'SKILL.md') {
-      for (const m of text.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-        const target = m[1].split('#')[0].split('?')[0];
-        if (target && !/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith('//') && !inside(resolve(file, '..', target))) found.push(`${relative(root, file)} links out of the Skill: ${m[1]}`);
-      }
+    // A relative path that climbs out of the Skill folder, in a script, a reference or a plain instruction. The Markdown links of
+    // SKILL.md are LINK_ESCAPES' and are left out here, so one reference is one finding.
+    const scanned = relative(root, file) === 'SKILL.md' ? text.replace(/\]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*")?\s*\)/g, '](link)') : text;
+    for (const m of scanned.matchAll(/(?:^|[\s"'`(\[=])((?:\.\.\/)+[^\s"'`)\]]*)/gm)) {
+      if (!inside(resolve(file, '..', m[1].split('#')[0].split('?')[0]))) found.push(`${relative(root, file)} reaches out of the Skill: ${m[1]}`);
     }
   }
   assert.ok(found.length === 0, 'the Skill reaches outside itself (depend on another Skill by a named input work product, not by a path): ' + found.join('; '));
