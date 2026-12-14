@@ -40,7 +40,7 @@ const good = [
   '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
   '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
-  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    steps:\n      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n      LANE_PROTO: ${{ needs.verify-alpha-proto.result }}\n      LANE_LATEST: ${{ needs.verify-alpha-latest.result }}\n    steps:\n      - run: |\n          fail=0; unk=0; n=0\n          for lane in ${BINDING//,/ }; do\n            n=1\n            case "$lane" in proto) r="$LANE_PROTO" ;; latest) r="$LANE_LATEST" ;; *) r="" ;; esac\n            case "$r" in success) ;; failure|cancelled) fail=1 ;; *) unk=1 ;; esac\n          done\n          if [ "$fail" = 1 ]; then outcome=FAIL; elif [ "$unk" = 1 ] || [ "$n" = 0 ]; then outcome=UNKNOWN; else outcome=PASS; fi\n          echo "outcome=$outcome"',
   '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
   '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
   '',
@@ -94,12 +94,36 @@ test('item 7: an exit code that is captured and decides nothing is FAIL', () => 
   assert.equal(verdicts(result)[7], 'FAIL');
 });
 
-test('item 11: lane names and the variables without an aggregate that reads the lanes are FAIL', () => {
-  const w = good.replace('      - run: echo "${{ needs.verify-alpha-proto.result }} ${{ needs.verify-alpha-latest.result }} ${{ vars.KAAL_ALPHA_BINDING }}"', '      - run: echo "${{ vars.KAAL_ALPHA_BINDING }}"');
-  assert.notEqual(w, good);
-  const { result } = judge(root(tree(w)));
+const aggregate = (script: string) => {
+  const i = good.indexOf('      - run: |\n          fail=0; unk=0; n=0'); const j = good.indexOf('  planned-alpha-changes');
+  assert.ok(i > 0 && j > i, 'the aggregate step is in the workflow');
+  return good.slice(0, i) + '      - run: |\n' + script.split('\n').map((l) => '          ' + l).join('\n') + '\n' + good.slice(j);
+};
+
+test('item 11: lane names and the variables with an aggregate that only echoes the lanes are FAIL', () => {
+  const { result } = judge(root(tree(aggregate('echo "$LANE_PROTO $LANE_LATEST $BINDING"'))));
   assert.ok(result, 'the judge printed a result');
   assert.equal(verdicts(result)[11], 'FAIL');
+});
+
+test('item 11: an aggregate that lets every lane decide, advisory lanes included, is FAIL', () => {
+  const { result } = judge(root(tree(aggregate('outcome=PASS\n[ "$LANE_PROTO" = success ] || outcome=FAIL\n[ "$LANE_LATEST" = success ] || outcome=FAIL\necho "outcome=$outcome"'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[11], 'FAIL');
+});
+
+test('item 11: an aggregate that counts a binding lane with no evidence as PASS is FAIL (it must be UNKNOWN)', () => {
+  const { result } = judge(root(tree(aggregate('fail=0; n=0\nfor lane in ${BINDING//,/ }; do\n  n=1\n  case "$lane" in proto) r="$LANE_PROTO" ;; latest) r="$LANE_LATEST" ;; *) r="" ;; esac\n  [ "$r" = failure ] && fail=1\ndone\nif [ "$fail" = 1 ]; then outcome=FAIL; else outcome=PASS; fi\necho "outcome=$outcome"'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[11], 'FAIL');
+});
+
+test('item 11: an aggregate derived from the binding lanes is accepted: advisory lanes do not decide, a failing binding lane is FAIL, no evidence is UNKNOWN', () => {
+  const { result, code } = judge(root(tree(good)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[11], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+  assert.equal(code, 0);
 });
 
 test('item 13: an unowned second workflow of a capability makes item 13 FAIL, never PASS', () => {
