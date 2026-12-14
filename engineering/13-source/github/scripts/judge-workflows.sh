@@ -25,7 +25,7 @@ if (fs.existsSync(confPath)) { const m = fs.readFileSync(confPath, 'utf8').match
 
 // Item 11: the aggregate row derives its verdict from the binding lanes by calling the one shared helper (derive-verdict.sh) with the binding and the result of every lane.
 // The judge only reads: it runs no step of the judged workflow.
-const aggregateProblem = (agg, lanes, C) => {
+const aggregateProblem = (agg, lanes, C, wfText = '') => {
   if (!agg) return 'there is no aggregate row named verify <capability>';
   if (!/always\(\)/.test(agg.text)) return 'the aggregate row does not always run';
   const call = agg.text.split('\n').find((l) => /derive-verdict\.sh/.test(l));
@@ -43,6 +43,28 @@ const aggregateProblem = (agg, lanes, C) => {
   if (/\|\|/.test(cmd)) return 'the exit status of the helper is discarded (||)';
   if (/^(if|while|until)\b/.test(cmd) || /^!\s/.test(cmd)) return 'the helper is used as a condition or negated, so its verdict does not decide the job';
   if (/\$\(|`/.test(cmd.split('derive-verdict.sh')[0]) || /\|/.test(cmd)) return { verdict: 'UNKNOWN', reason: 'the helper result is captured or piped, so it cannot be shown to decide the job' };
+  // Propagation: the effective shell (step, then job defaults, then workflow defaults) decides whether the exit status of the helper reaches the job.
+  const al = agg.text.split('\n');
+  const ci = al.findIndex((l) => /derive-verdict\.sh/.test(l));
+  const dash = (l) => /^ {6}- /.test(l);
+  let a = ci; while (a > 0 && !dash(al[a])) a--;
+  let b = ci + 1; while (b < al.length && !dash(al[b])) b++;
+  const step = al.slice(a, b).join('\n');
+  if (/continue-on-error: *(true|\$\{\{)/.test(step)) return 'the step that calls the helper has continue-on-error, so its verdict is discarded';
+  const shellIn = (t) => { const m = t.match(/^\s+(?:- )?shell: *(.+?) *$/m); return m ? m[1].replace(/^["']|["']$/g, '') : null; };
+  const jobHead = al.slice(0, al.findIndex((l) => /^ {4}steps:/.test(l)) + 1).join('\n');
+  const wfHead = wfText.split('\n').slice(0, Math.max(0, wfText.split('\n').findIndex((l) => /^jobs:/.test(l)))).join('\n');
+  const defShell = (t) => { const m = t.match(/defaults:\s*\n\s+run:\s*\n(?:\s+[a-z-]+:.*\n)*?\s+shell: *(.+?) *$/m); return m ? m[1].replace(/^["']|["']$/g, '') : null; };
+  const shell = shellIn(step) ?? defShell(jobHead) ?? defShell(wfHead);
+  if (shell !== null && !/^(bash|sh)$/.test(shell)) {
+    const errexit = /(^|\s)-[A-Za-z]*e[A-Za-z]*(\s|$)/.test(shell) || /-o +errexit/.test(shell);
+    if (/\{0\}/.test(shell) && errexit) return '';
+    const own = al[ci]; const runInline = /run:/.test(own);
+    const ind = own.match(/^ */)[0].length;
+    const after = []; if (!runInline) for (let k = ci + 1; k < b; k++) { if (al[k].trim() === '') continue; if (al[k].match(/^ */)[0].length < ind) break; if (!/^\s*#/.test(al[k])) after.push(al[k]); }
+    if (/\{0\}/.test(shell) && after.length) return 'the custom shell ' + shell + ' does not stop on the failing helper and a command follows it, so its exit status is masked';
+    return { verdict: 'UNKNOWN', reason: 'the shell ' + shell + ' is not shown to propagate the exit status of the helper to the job' };
+  }
   return '';
 };
 const findings = [];
@@ -120,7 +142,7 @@ for (const f of files) {
   const lanes = jobs.filter((j) => /^verify .+ \((proto|next|latest)\)$/.test(j.name) && j.name.startsWith('verify ' + cap + ' ('));
   const agg = jobs.find((j) => j.name === 'verify ' + cap);
   const lanesOk = lanes.length >= 2 && lanes.every((j) => j.text.includes('KAAL_' + C + '_LANES'));
-  const why = lanesOk ? aggregateProblem(agg, lanes, C) : 'the lane rows behind KAAL_' + C + '_LANES are not all present';
+  const why = lanesOk ? aggregateProblem(agg, lanes, C, c) : 'the lane rows behind KAAL_' + C + '_LANES are not all present';
   if (why) { if (typeof why === 'string') fail(f, 11, why); else add({ workflow: f, item: 11, rule: 'item', verdict: why.verdict, reason: why.reason }); }
 }
 const items = numbered.map((n) => {

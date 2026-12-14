@@ -399,3 +399,115 @@ test('a failure reporter that still exits non-zero after || true conceals nothin
   assert.equal(code, 0);
 });
 }
+
+{
+const good = [
+  'name: KAAL alpha',
+  'on: pull_request',
+  'jobs:',
+  '  identify-alpha-impact:\n    name: identify alpha impact\n    steps:\n      - run: |\n          decision=$(jq -nc \'{changed: true, files: [], rows: []}\')\n          echo "decision=$decision" >> "$GITHUB_OUTPUT"\n          echo "$decision" | jq . >> "$GITHUB_STEP_SUMMARY"',
+  '  open-alpha-releases:\n    name: open alpha releases',
+  '  open-alpha-changes:\n    name: open alpha changes',
+  '  prepare-alpha:\n    name: prepare alpha',
+  '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n    steps:\n      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}',
+  '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
+  '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
+  '',
+].join('\n');
+const tree = (wfText: string, extra: Record<string, string> = {}) => ({
+  'packages/kaal-alpha/package.json': JSON.stringify({ name: '@kaihacksai/kaal-alpha' }),
+  '.github/.kaal/config/alpha.conf': '# alpha\n',
+  'engineering/.kaal/config/engineering.conf': 'workflows =\n',
+  '.github/workflows/kaal-alpha.yml': wfText,
+  ...extra,
+});
+const verdicts = (result: any) => Object.fromEntries((result?.items ?? []).map((i: any) => [i.item, i.verdict]));
+const insert = (w: string, anchor: string, line: string) => { assert.ok(w.includes(anchor), 'the anchor is in the workflow'); return w.replace(anchor, anchor + '\n' + line); };
+const step = '          npm run test:source';
+
+test('a harmless optional extraction (grep ... || true into a variable) is accepted, never a false FAIL', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          files=$(echo "$changed" | grep \'^packages/kaal-alpha/\' || true)'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'PASS');
+  assert.equal(result.outcome, 'PASS');
+  assert.equal(code, 0);
+});
+
+test('a concealed failure (a runner followed by || true) is FAIL for item 5', () => {
+  const { result } = judge(root(tree(insert(good, step, '          node --test packages/kaal-alpha/*.test.ts || true'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'FAIL');
+});
+
+test('an || true the judge cannot classify is UNKNOWN for item 5, never PASS and never FAIL', () => {
+  const { result, code } = judge(root(tree(insert(good, step, '          somefn "$x" 2>&1 || true'))));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[5], 'UNKNOWN');
+  assert.notEqual(result.outcome, 'PASS');
+  assert.notEqual(code, 0);
+});
+
+test('item 3: result fields that are only in a comment are FAIL, the real construction is what counts', () => {
+  const w = good.replace('\'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\'', '\'{outcome: $outcome}\'') + '# result {outcome: , counts: , failed: , artifact: }\n';
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[3], 'FAIL');
+});
+
+test('item 7: an exit code that is captured and decides nothing is FAIL', () => {
+  const w = good.replace('          [ "$rc" -eq 0 ] || outcome=FAIL\n', '');
+  assert.notEqual(w, good);
+  const { result } = judge(root(tree(w)));
+  assert.ok(result, 'the judge printed a result');
+  assert.equal(verdicts(result)[7], 'FAIL');
+});
+
+const aggregate = (step: string) => {
+  const line = good.split('\n').find((l) => l.includes('derive-verdict.sh'));
+  assert.ok(line, 'the aggregate step is in the workflow');
+  return good.replace(line, step);
+};
+
+const callRun = '      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}';
+const withShell = (shell: string, trailing = '') => aggregate('      - shell: ' + shell + '\n        run: |\n          bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}' + (trailing ? '\n          ' + trailing : ''));
+const item11 = (w: string) => judge(root(tree(w))).result?.items.find((i: any) => i.item === 11)?.verdict;
+
+test('propagation (item 11): the default shell and bash/sh established by the runner are PASS, also with the helper last in a block', () => {
+  assert.equal(item11(good), 'PASS');
+  assert.equal(item11(withShell('bash')), 'PASS');
+  assert.equal(item11(withShell('sh')), 'PASS');
+});
+
+test('propagation (item 11): a custom shell that does not stop on error, with a command after the failing helper, is FAIL (the status is masked)', () => {
+  assert.equal(item11(withShell('bash {0}', 'echo done')), 'FAIL');
+});
+
+test('propagation (item 11): a custom shell without errexit and nothing proven is UNKNOWN, never PASS', () => {
+  assert.equal(item11(withShell('bash {0}')), 'UNKNOWN');
+  assert.equal(item11(withShell('pwsh')), 'UNKNOWN');
+});
+
+test('propagation (item 11): a custom shell that stops on error (-e or -o errexit) is PASS even with a command after the helper', () => {
+  assert.equal(item11(withShell('bash -e {0}', 'echo done')), 'PASS');
+  assert.equal(item11(withShell('bash -eo pipefail {0}', 'echo done')), 'PASS');
+  assert.equal(item11(withShell('bash -o errexit {0}', 'echo done')), 'PASS');
+});
+
+test('propagation (item 11): the shell is read from the job and the workflow defaults too, and a step shell wins over them', () => {
+  const job = aggregate(callRun).replace('    needs: [verify-alpha-proto, verify-alpha-latest]', '    needs: [verify-alpha-proto, verify-alpha-latest]\n    defaults:\n      run:\n        shell: bash {0}');
+  assert.equal(item11(job), 'UNKNOWN');
+  const wfl = aggregate(callRun).replace('jobs:', 'defaults:\n  run:\n    shell: pwsh\njobs:');
+  assert.equal(item11(wfl), 'UNKNOWN');
+  const overridden = job.replace('      - run: bash .github/scripts/derive-verdict.sh', '      - shell: bash\n        run: bash .github/scripts/derive-verdict.sh');
+  assert.equal(item11(overridden), 'PASS');
+});
+
+test('propagation (item 11): continue-on-error on the step that calls the helper discards its verdict, FAIL', () => {
+  assert.equal(item11(aggregate('      - continue-on-error: true\n        run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}')), 'FAIL');
+});
+
+}
