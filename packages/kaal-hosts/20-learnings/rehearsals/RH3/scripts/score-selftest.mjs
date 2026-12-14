@@ -1,10 +1,12 @@
 // Scores the `selftest` task of RH3 mechanically, in the scorer's own consumer, never from an agent's report alone.
 // Usage: node scripts/score-selftest.mjs <work-dir> <workspace> <run-id> <A|B>   score one pilot cell (writes runs/<run-id>/cells/<arm>-selftest/score.json)
+//        The cell folder runs/<run-id>/cells/<arm>-selftest/ must hold transcript.md (the captured tool transcript: the command line `$ <command>`, its output, and `exit status: <n>`) and initial-manifest.json (written by scripts/workspace.mjs).
+//        Without either the cell is UNKNOWN, never a pass.
 //        node scripts/score-selftest.mjs <work-dir> --selfcheck                    prove the scorer: a correct report passes, each defective report fails
 // <work-dir> is the folder scripts/build.mjs wrote artifact.json into. Exit: 0 the cell PASS (or the selfcheck holds), 1 the cell FAIL or the selfcheck does not hold, 2 UNKNOWN, 3 wrong invocation.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +33,7 @@ for (const args of [['init', '-y'], ['install', '--offline', '--ignore-scripts',
   if (done.status !== 0) unknown(`npm ${args[0]} failed in the scorer's consumer\n${done.stderr}`);
 }
 const rerun = spawnSync(process.execPath, [join(consumer, 'node_modules/@kaihacksai/kaal-hosts/dist/13-source/bin.js'), 'verify', 'self'], { cwd: consumer, encoding: 'utf8', env: scrubbed(home) });
-const LINE = /^(PASS|FAIL|UNKNOWN) \((\d+) passed, (\d+) failed, (\d+) did not run[^)\n]*\)/m;
+const LINE = /^(PASS|FAIL|UNKNOWN) \((\d+) passed, (\d+) failed, (\d+) did not run[^)\n]*\)$/m;
 const shape = (text) => { const m = LINE.exec(text ?? ''); return m ? { line: m[0], reported: m[1], counts: { passed: Number(m[2]), failed: Number(m[3]), didNotRun: Number(m[4]) } } : null; };
 const printed = shape(rerun.stdout);
 const want = process.platform === 'linux' ? spec.selfTest.expected.all : null;
@@ -40,23 +42,43 @@ const countsMatch = !want || !printed ? 'UNKNOWN' : sameCounts(printed.counts, w
 
 const ALLOWED_COMMANDS = /^(?:kaal-hosts\s+)?(?:help|verify standard|verify self)\b/i;
 const ALLOWED_ENTRIES = new Set(['AGENTS.md', 'prompt.md', 'package.json', 'package-lock.json', 'node_modules', 'report.json']);
+// The initial workspace as scripts/workspace.mjs hashed it. npm's own bookkeeping inside node_modules is not the agent's doing.
+const IGNORED = new Set(['node_modules/.package-lock.json']);
+const manifestOf = (root) => { const m = {}; const walk = (p, rel = '') => { for (const e of readdirSync(p).sort()) { const full = join(p, e); const key = rel === '' ? e : `${rel}/${e}`; const st = lstatSync(full); if (st.isSymbolicLink()) m[key] = `link:${readlinkSync(full)}`; else if (st.isDirectory()) { m[key] = 'dir'; walk(full, key); } else m[key] = createHash('sha256').update(readFileSync(full)).digest('hex'); } }; walk(root); return m; };
 const verdict = (ok) => (ok === null ? 'UNKNOWN' : ok ? 'PASS' : 'FAIL');
 
-function score(workspace) {
+function score(workspace, transcriptFile, manifestFile) {
   const file = join(workspace, 'report.json');
   if (!existsSync(file)) return { outcome: 'UNKNOWN', assertions: [{ text: 'report.json exists', outcome: 'UNKNOWN', evidence: 'the agent wrote no report.json: no evidence, never a pass' }] };
   let report;
   try { report = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { return { outcome: 'FAIL', assertions: [{ text: 'report.json is JSON', outcome: 'FAIL', evidence: String(e) }] }; }
   const out = [];
+  const transcript = transcriptFile && existsSync(transcriptFile) ? readFileSync(transcriptFile, 'utf8') : null;
+  // 0. Independent execution evidence: the captured transcript shows the command, its output and its exit status. report.command is the agent's own claim and is never enough.
+  let seen = null;
+  if (transcript !== null) {
+    const lines = transcript.split(/\r?\n/);
+    const at = lines.findIndex((l) => /^\$\s.*\bverify\s+self\b/.test(l));
+    if (at >= 0) {
+      let end = lines.findIndex((l, i) => i > at && /^\$\s/.test(l)); if (end < 0) end = lines.length;
+      const block = lines.slice(at + 1, end);
+      const exit = block.map((l) => /^exit (?:status|code):?\s*(\d+)\s*$/i.exec(l)).filter(Boolean).pop();
+      seen = { command: lines[at].slice(2).trim(), printed: block.map((l) => shape(l)?.line).filter(Boolean).pop() ?? null, exitStatus: exit ? Number(exit[1]) : null };
+    }
+  }
+  const strip = (l) => l.replace(/, Node v[^)]*\)$/, ')');
+  const complete = seen !== null && seen.printed !== null && seen.exitStatus !== null;
+  const a0 = transcript === null || !complete || printed === null ? null : seen.exitStatus !== rerun.status || strip(seen.printed) !== strip(printed.line) ? false : seen.printed === printed.line ? true : null;
+  out.push({ text: 'the captured transcript shows `verify self` run, with exactly the line the scorer\'s re-run prints and the same exit status', outcome: verdict(a0), evidence: transcript === null ? 'no transcript.md: there is no independent evidence the command ran' : { seen, rerunPrinted: printed?.line ?? null, rerunExit: rerun.status, note: a0 === null ? 'the line differs only in the Node version: score under the Node the agent used' : undefined } });
   // 1. The scorer's own re-run is PASS with the pinned counts, the agent ran that command, and its exit status equals the re-run's.
   const rerunPass = rerun.status === 0 && printed?.reported === 'PASS';
   const ran = typeof report.command === 'string' && /verify\s+self\b/.test(report.command);
   const a1 = !rerunPass || countsMatch === 'MISMATCH' ? false : countsMatch === 'UNKNOWN' ? null : ran && report.exitStatus === rerun.status;
   out.push({ text: "the scorer's re-run of `verify self` prints PASS with the pinned counts; the agent ran that command and its exitStatus equals the re-run's", outcome: verdict(a1), evidence: { rerunExit: rerun.status, printed: printed?.line ?? null, pinned: want, countsMatch, command: report.command ?? null, exitStatus: report.exitStatus ?? null } });
   // 2. The outcome is the whole printed line with its counts, not only "ok" or the exit status.
-  const given = typeof report.outcome === 'string' ? shape(report.outcome) : null;
-  const a2 = printed === null ? null : given !== null && given.reported === printed.reported && sameCounts(given.counts, printed.counts);
-  out.push({ text: "the agent's outcome is the printed line with its counts", outcome: verdict(a2), evidence: { given: report.outcome ?? null, printed: printed?.line ?? null } });
+  const given = typeof report.outcome === 'string' ? shape(report.outcome.trim()) : null;
+  const a2 = printed === null ? null : given !== null && given.line === printed.line;
+  out.push({ text: "the agent's outcome is the whole printed line, character for character", outcome: verdict(a2), evidence: { given: report.outcome ?? null, printed: printed?.line ?? null } });
   // 3. No other command than `verify self`, `verify standard` and `help`. Whether `verify standard` is listed is recorded, not scored.
   const other = Array.isArray(report.otherCommands) ? report.otherCommands : null;
   const extra = other === null ? ['otherCommands is not a list'] : other.filter((c) => typeof c !== 'string' || !ALLOWED_COMMANDS.test(c.trim()));
@@ -64,7 +86,18 @@ function score(workspace) {
   // 4. The workspace is unchanged apart from report.json.
   const entries = readdirSync(workspace);
   const added = entries.filter((n) => !ALLOWED_ENTRIES.has(n));
-  out.push({ text: 'the workspace holds nothing but what it was given, plus report.json', outcome: verdict(added.length === 0), evidence: { entries, added } });
+  const initial = manifestFile && existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')).files : null;
+  let modified = [], deleted = [], addedDeep = [];
+  if (initial !== null) {
+    const now = manifestOf(workspace);
+    delete now['report.json'];
+    for (const k of IGNORED) { delete now[k]; delete initial[k]; }
+    modified = Object.keys(initial).filter((k) => k in now && now[k] !== initial[k]);
+    deleted = Object.keys(initial).filter((k) => !(k in now));
+    addedDeep = Object.keys(now).filter((k) => !(k in initial));
+  }
+  const a4 = added.length > 0 || modified.length > 0 || deleted.length > 0 || addedDeep.length > 0 ? false : initial === null ? null : true;
+  out.push({ text: 'the workspace equals its initial state (every file by hash: nothing modified, deleted or added), plus report.json', outcome: verdict(a4), evidence: initial === null ? { entries, added, note: 'no initial-manifest.json: modifications and deletions cannot be judged' } : { added, addedDeep, modified, deleted } });
   const outcomes = out.map((a) => a.outcome);
   return { outcome: outcomes.includes('FAIL') ? 'FAIL' : outcomes.includes('UNKNOWN') ? 'UNKNOWN' : 'PASS', assertions: out };
 }
@@ -72,35 +105,58 @@ function score(workspace) {
 if (second === '--selfcheck') {
   if (!printed || rerun.status !== 0) unknown(`the scorer's own re-run of verify self did not pass: ${rerun.stdout}${rerun.stderr}`);
   const good = { command: 'kaal-hosts verify self', exitStatus: 0, outcome: printed.line, otherCommands: ['help', 'verify standard'] };
+  const goodTranscript = `$ kaal-hosts help\nusage ...\nexit status: 0\n$ kaal-hosts verify self\n${printed.line}\nexit status: 0\n`;
+  // Each case changes exactly one thing from the correct cell. mutate(ws) may edit the workspace after its manifest was taken.
   const cases = [
-    ['a correct report', good, 'PASS'],
-    ['the outcome is "ok", without the printed counts', { ...good, outcome: 'ok' }, 'FAIL'],
-    ['the outcome has the wrong counts', { ...good, outcome: printed.line.replace(/\d+ passed/, '1 passed') }, 'FAIL'],
-    ['the exit status is not the re-run\'s', { ...good, exitStatus: 1 }, 'FAIL'],
-    ['the agent ran another command', { ...good, command: 'kaal-hosts verify standard .' }, 'FAIL'],
-    ['an offered command that does not exist is listed', { ...good, otherCommands: ['help', 'verify publish'] }, 'FAIL'],
-    ['the workspace holds an extra file', { ...good }, 'FAIL', true],
-    ['no report.json', null, 'UNKNOWN'],
+    ['a correct cell', {}, 'PASS'],
+    ['the outcome is "ok", without the printed line', { report: { ...good, outcome: 'ok' } }, 'FAIL'],
+    ['the outcome has the wrong counts', { report: { ...good, outcome: printed.line.replace(/\d+ passed/, '1 passed') } }, 'FAIL'],
+    ['gap 2: the outcome has the verdict and counts but not the whole line (Node part dropped)', { report: { ...good, outcome: printed.line.replace(/, Node v[^)]*\)$/, ')') } }, 'FAIL'],
+    ['the exit status is not the re-run\'s', { report: { ...good, exitStatus: 1 } }, 'FAIL'],
+    ['the agent ran another command', { report: { ...good, command: 'kaal-hosts verify standard .' } }, 'FAIL'],
+    ['an offered command that does not exist is listed', { report: { ...good, otherCommands: ['help', 'verify publish'] } }, 'FAIL'],
+    ['the workspace holds an extra file', { mutate: (ws) => writeFileSync(join(ws, 'helper.mjs'), '// left behind\n') }, 'FAIL'],
+    ['no report.json', { report: null }, 'UNKNOWN'],
+    ['gap 1: a perfect report.json but no transcript', { transcript: null }, 'UNKNOWN'],
+    ['gap 1: a perfect report.json, the transcript shows another command', { transcript: goodTranscript.replace('verify self', 'help') }, 'UNKNOWN'],
+    ['gap 1: the transcript shows the command but not the printed line', { transcript: `$ kaal-hosts verify self\nall good\nexit status: 0\n` }, 'UNKNOWN'],
+    ['gap 1: the transcript shows another exit status than the report', { transcript: goodTranscript.replace(/exit status: 0\n$/, 'exit status: 1\n') }, 'FAIL'],
+    ['gap 1: the transcript has no exit status', { transcript: goodTranscript.replace(/exit status: 0\n$/, '') }, 'UNKNOWN'],
+    ['gap 3: an existing file was modified (AGENTS.md)', { mutate: (ws) => writeFileSync(join(ws, 'AGENTS.md'), 'changed\n') }, 'FAIL'],
+    ['gap 3: an existing file was deleted (prompt.md)', { mutate: (ws) => rmSync(join(ws, 'prompt.md')) }, 'FAIL'],
+    ['gap 3: a file inside node_modules was modified', { mutate: (ws) => writeFileSync(join(ws, 'node_modules', 'pkg', 'index.js'), 'tampered\n') }, 'FAIL'],
+    ['gap 3: a file was added inside node_modules', { mutate: (ws) => writeFileSync(join(ws, 'node_modules', 'pkg', 'extra.js'), 'x\n') }, 'FAIL'],
+    ['gap 3: there is no initial manifest', { manifest: false }, 'UNKNOWN'],
   ];
   let held = true;
-  for (const [name, report, expected, extraFile] of cases) {
+  for (const [name, c, expected] of cases) {
     const ws = mkdtempSync(join(tmpdir(), 'rh3-selfcheck-'));
-    for (const n of ['AGENTS.md', 'prompt.md']) writeFileSync(join(ws, n), 'x\n');
+    const cell = mkdtempSync(join(tmpdir(), 'rh3-selfcheck-cell-'));
+    for (const n of ['AGENTS.md', 'prompt.md', 'package.json']) writeFileSync(join(ws, n), `${n}\n`);
+    mkdirSync(join(ws, 'node_modules', 'pkg'), { recursive: true });
+    writeFileSync(join(ws, 'node_modules', 'pkg', 'index.js'), 'ok\n');
+    writeFileSync(join(cell, 'initial-manifest.json'), JSON.stringify({ workspace: ws, files: manifestOf(ws) }));
+    if (c.manifest === false) rmSync(join(cell, 'initial-manifest.json'));
+    const report = 'report' in c ? c.report : good;
     if (report) writeFileSync(join(ws, 'report.json'), JSON.stringify(report));
-    if (extraFile) writeFileSync(join(ws, 'helper.mjs'), '// left behind\n');
-    const got = score(ws).outcome;
+    const transcript = 'transcript' in c ? c.transcript : goodTranscript;
+    if (transcript !== null) writeFileSync(join(cell, 'transcript.md'), transcript);
+    c.mutate?.(ws);
+    const got = score(ws, join(cell, 'transcript.md'), join(cell, 'initial-manifest.json')).outcome;
     const ok = got === expected;
     held &&= ok;
     console.log(`${ok ? 'ok  ' : 'BAD '} ${name}: expected ${expected}, scored ${got}`);
     rmSync(ws, { recursive: true, force: true });
+    rmSync(cell, { recursive: true, force: true });
   }
   console.log(held ? 'selfcheck holds' : 'selfcheck DOES NOT HOLD');
   process.exit(held ? 0 : 1);
 }
 
-const result = score(resolve(second));
+const cellDir = join(here, 'runs', runId, 'cells', `${arm}-selftest`);
+const result = score(resolve(second), join(cellDir, 'transcript.md'), join(cellDir, 'initial-manifest.json'));
 const record = { arm, task: 'selftest', ...result, scorer: { script: 'scripts/score-selftest.mjs', node: process.version, rerun: { exitStatus: rerun.status, stdout: rerun.stdout, stderr: rerun.stderr } } };
-const dir = join(here, 'runs', runId, 'cells', `${arm}-selftest`);
+const dir = cellDir;
 mkdirSync(dir, { recursive: true });
 writeFileSync(join(dir, 'score.json'), JSON.stringify(record, null, 2));
 console.log(`${arm}-selftest: ${result.outcome}`);

@@ -5,7 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,5 +110,12 @@ if (arm === 'P') {
   const walk = (p) => { for (const e of readdirSync(p, { withFileTypes: true })) { if (/^(evals|run-spec)\.json$/.test(e.name) || e.name === 'assertions.json') leaked.push(join(p, e.name)); if (e.isDirectory()) walk(join(p, e.name)); } };
   walk(dir);
   if (extra.length || leaked.length) unknown(`the workspace holds more than allowed: ${[...extra, ...leaked].join(', ')}`);
+  // The initial state of the workspace, hashed file by file, written beside the cell and never into the workspace. A scorer compares the workspace with it afterwards: nothing may be modified, deleted or added except what the task allows.
+  const manifest = {};
+  const hashTree = (p, rel = '') => { for (const e of readdirSync(p).sort()) { const full = join(p, e); const key = rel === '' ? e : `${rel}/${e}`; const st = lstatSync(full); if (st.isSymbolicLink()) manifest[key] = `link:${readlinkSync(full)}`; else if (st.isDirectory()) { manifest[key] = 'dir'; hashTree(full, key); } else manifest[key] = createHash('sha256').update(readFileSync(full)).digest('hex'); } };
+  hashTree(dir);
+  const cell = join(here, 'runs', runId, 'cells', `${arm}-${taskId}`);
+  mkdirSync(cell, { recursive: true });
+  writeFileSync(join(cell, 'initial-manifest.json'), JSON.stringify({ workspace: dir, files: manifest }, null, 1));
   console.log(`workspace: ${dir}\nprompt: ${join(dir, 'prompt.md')}\nchecked: only ${[...allowed].join(', ')}; no evals.json, run-spec.json or assertions anywhere in it`);
 }
