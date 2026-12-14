@@ -7,9 +7,11 @@ const here = import.meta.dirname;
 // The package root is one folder up from 11-requirements.
 export const pkg = join(here, '..');
 
+// The command a consumer runs is the one the manifest's bin names, `skills/<name>/scripts/<command>.js`, which only Pick makes. A Case runs its source, the same program as erasable TypeScript (Node 24 runs it as it is), found by that name under 13-source.
 export function bin(): string {
   const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
-  return join(pkg, Object.values(manifest.bin as Record<string, string>)[0]);
+  const declared: string = Object.values(manifest.bin as Record<string, string>)[0];
+  return join(pkg, '13-source', declared.replace(/\.js$/, '.ts'));
 }
 
 export function observe(source: string, name = 'subject.test.mjs'): any {

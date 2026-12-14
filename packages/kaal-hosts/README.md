@@ -9,7 +9,7 @@ Every function behaves the same on Linux, Windows and macOS. What differs betwee
 - Self test: `verifySelf`.
 - Host: `observeHost`, `hostFacts`, `runCommand`.
 - Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
-- npmjs provenance: `observeProvenance({ name, version, integrity, registry?, verifier? })` reads the attestations a published version states and reports, per attestation, its subjects, whether one names your artifact digest (`bound`), the publisher it states and `authentic`. HOSTS ships no verifier and no dependency: you inject `verifier(bundle)`, which HOSTS applies to the very bundle it read. No verifier, or one that cannot run, is UNKNOWN (REQ22, TC96).
+- npmjs provenance: `observeProvenance({ name, version, integrity, registry?, verifier? })` reads the attestations a published version states and reports, per attestation, its subjects, whether one names your artifact digest (`bound`), the publisher it states, the source it states (`source`: the address, the commit and the run, exactly as the statement names them, never compared) and `authentic`. HOSTS ships no verifier and no dependency: you inject `verifier(bundle)`, which HOSTS applies to the very bundle it read. No verifier, or one that cannot run, is UNKNOWN (REQ22, TC96).
 - Machinery only through HOSTS: `findMachinery(folder | folders)` and `kaal-hosts verify standard <subject-folder>...` read the JavaScript and TypeScript source of the folders you name and report every direct use of the operating system, Git, GitHub, npm or tar (kind, file, line). Any finding is FAIL; a folder or file that cannot be read, no source, or a module loaded by a computed name is UNKNOWN. The folders come only from the caller (REQ20, TC98).
 - Programs: `runArgv(program, args, {cwd, env, input})` (no shell; stdout and stderr as bytes; a missing program is `started: false`), `runNode(script, args, opts)`, `npmEntry()`.
 - Temporary folders, move, links, inspection: `systemTempDir`, `makeTempDir(prefix)`, `removeTree(path)` (forced; Windows retry), `moveEntry(from, to)`, `makeLink(kind, target, path)` (`hard`, `symbolic`, `junction`), `inspectPath(path)` (the entry itself, never a link's target; `realPath` resolves).
@@ -217,6 +217,7 @@ export type ObservedAttestation = {
     subjects: ProvenanceSubject[];
     bound: boolean | null;
     publisher: Publisher | null;
+    source: Source | null;
     authentic: boolean | null;
     unverified: boolean;
 };
@@ -249,6 +250,11 @@ export type Publisher = {
     path: string | null;
     ref: string | null;
     builder: string | null;
+};
+export type Source = {
+    uri: string | null;
+    commit: string | null;
+    invocation: string | null;
 };
 export type StageResult = {
     npmVersion: string;

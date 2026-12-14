@@ -53,3 +53,15 @@ A release's state is derived, never declared, from the observed results of the C
 ## Check one Release Case
 
 `kaal-releases check tag --root <package> --release <guid> --tags <file>` (tag list `{ complete, tags: [{ name, commit, onMain, releases: [{ guid, version }] }] }`: the tag must be on main and its commit must hold this Release object with this guid and version), `kaal-releases check referenced --root <package> --release <guid>` (a Change with frontmatter `kind: change` and `release: <guid>`), `kaal-releases check outstanding --root <package> --release <guid> --report <file>` (every referencing Change has verifying Cases that succeeded). PASS for GREEN, FAIL for RED, UNKNOWN for missing evidence; files only.
+
+## Where a config may sit
+
+A config is `<folder>/.kaal/config/release.conf`, also for a folder below a `.kaal` folder (for example `.kaal/changes/<capability>/` for the retrospective files of a capability); real directories are walked, a symlinked folder is never followed. An explicit `--sync` is judged against SYNC routes only and is not subject to the reserved steps of shipping routes (its target collector is not refused for the paths main brings); an empty path list is still UNKNOWN.
+
+## One delivery, one complete route
+
+Paths whose nearest configs carry different complete routes cannot share a delivery, even where one hop coincides: `route` answers FAIL `DELIVERY_MIXED_ROUTES` naming the paths; split the delivery, one per route. Routes are compared as a set of lines with their steps in order, so a different line order is the same route. A SYNC is outside this rule.
+
+## The first route config of a folder
+
+An added `<folder>/.kaal/config/release.conf` that is not on main and that no config governs fits `wire/* -> main` (the only exception to a reserved step), and its routes then govern the folder. An existing config governs its own file by its own routes; another path of the folder is not exempt; an ancestor-governed folder is judged by that ancestor.

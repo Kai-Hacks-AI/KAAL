@@ -1,8 +1,19 @@
 {
   "name": "@kaihacksai/kaal-packages",
   "version": "0.0.1-rc.0",
-  "private": true,
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-packages"
+  },
+  "homepage": "https://github.com/Kai-Hacks-AI/KAAL/tree/main/packages/kaal-packages",
+  "bugs": {
+    "url": "https://github.com/Kai-Hacks-AI/KAAL/issues"
+  },
   "type": "module",
   "bin": {
     "kaal-packages": "skills/kaal-packages/scripts/kaal-packages.js"
@@ -21,6 +32,9 @@
     "skill": {
       "name": "kaal-packages",
       "source": "13-source/skills/kaal-packages"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
     }
   },
   "engines": {

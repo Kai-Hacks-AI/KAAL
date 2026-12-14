@@ -135,3 +135,51 @@ test('TC7: an explicit SYNC is judged against SYNC routes only, and a nested con
   const nested = main({ [conf]: 'any -> wire/* -> main\n', '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\nany -> main\n' });
   assertOutcome(route(nested, 'wire/x', 'main', governed), 'UNKNOWN', 2);
 });
+
+// ---- discovery below a .kaal folder, and an explicit SYNC into a collector (CHG11) ----
+const syncRoute = (root: string, into: string, paths: string[]) => {
+  const r = spawnSync('node', [cli, 'route', '--root', root, '--from', 'x', '--into', into, '--sync', ...paths], { encoding: 'utf8' });
+  return { status: r.status, result: r.stdout.trim() ? JSON.parse(r.stdout) : undefined };
+};
+const pkgRoutes = (cap: string) => `any -> kaal/${cap}/* -> main\nmain -> kaal/*/*\n`;
+
+test('a config below a .kaal folder governs its folder; another capability stays ungoverned; a symlinked folder is never followed', () => {
+  const files = { 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), '.kaal/changes/a/.kaal/config/release.conf': pkgRoutes('a') };
+  assert.equal(route(main(files), 'feature/x', 'kaal/a/x', ['packages/kaal-a/x.md', '.kaal/changes/a/26/12/12/01/act.md']).status, 0);
+  assert.equal(route(main(files), 'feature/x', 'kaal/a/x', ['.kaal/changes/b/26/12/12/01/act.md']).status, 1);
+  const root = main({ 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), 'elsewhere/a/.kaal/config/release.conf': pkgRoutes('a') });
+  mkdirSync(join(root, '.kaal'), { recursive: true });
+  symlinkSync(join(root, 'elsewhere'), join(root, '.kaal', 'changes'));
+  assert.equal(route(root, 'feature/x', 'kaal/a/x', ['.kaal/changes/a/26/act.md']).status, 1);
+});
+
+test('an explicit SYNC into a collector carries other packages\' paths; the same delivery without --sync, and a SYNC into main, are refused', () => {
+  const files = { 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), 'packages/kaal-b/.kaal/config/release.conf': pkgRoutes('b') };
+  const paths = ['packages/kaal-a/x.md', 'packages/kaal-b/x.md'];
+  assert.equal(syncRoute(main(files), 'kaal/a/x', paths).status, 0);
+  assert.equal(route(main(files), 'main', 'kaal/a/x', paths).status, 1);
+  assert.equal(syncRoute(main(files), 'main', paths).status, 1);
+  assert.equal(syncRoute(main(files), 'kaal/a/x', []).status, 2, 'an empty path list stays UNKNOWN, also with --sync');
+});
+
+test('one delivery, one complete route: different routes cannot share a delivery even on a common hop; line order does not matter; a SYNC is outside', () => {
+  const short = 'any -> wire/* -> main\n', long = 'any -> integrating/* -> wire/* -> main\n';
+  const two = (x: string, y: string) => main({ 'a/.kaal/config/release.conf': x, 'b/.kaal/config/release.conf': y });
+  assert.equal(route(two(short, long), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 1);
+  assert.equal(route(two(short, short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+  assert.equal(route(two(short + 'main -> kaal/*\n', 'main -> kaal/*\n' + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+  assert.equal(route(two(short, short + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0, 'a repeated line is the same set');
+  assert.equal(syncRoute(two(short + 'main -> kaal/*\n', long + 'main -> kaal/*\n'), 'kaal/x', ['a/f.md', 'b/f.md']).status, 0);
+});
+
+test('the first route config of a folder rides wire/* into main; an existing config, another file, a collector and an ancestor-governed folder do not', () => {
+  const github = { '.github/.kaal/config/release.conf': 'any -> wire/* -> main\n' };
+  const first = ['.agents/.kaal/config/release.conf', '.claude/.kaal/config/release.conf'];
+  assert.equal(route(main(github), 'wire/x', 'main', first).status, 0);
+  const existing = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> wire/* -> main\n' });
+  assert.equal(route(existing, 'engineering/x', 'main', ['.agents/.kaal/config/release.conf']).status, 1);
+  assert.equal(route(main(github), 'wire/x', 'main', ['.agents/.kaal/config/release.conf', '.agents/a.md']).status, 1);
+  assert.equal(route(main(github), 'wire/x', 'kaal/x', first).status, 1);
+  const ancestor = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> integrating/* -> main\n' });
+  assert.equal(route(ancestor, 'wire/x', 'main', ['.agents/sub/.kaal/config/release.conf']).status, 1);
+});

@@ -1,0 +1,14 @@
+{
+  "name": "@kaihacksai/kaal-guides",
+  "version": "0.0.1-rc.0",
+  "integrity": "sha512-+Z0+WzHGaCoF/e+zBMnelbDIKmlaJ8f5NRkWGRVSQoNYxDXPms0tVI+lp6UWpjJ67DzjZhhy4PXmcT48JebJzw==",
+  "contentIntegrity": "sha512-48TxGCokz/wRcRQEECPYv1EDmcu04BKmhSoGWM2dCJow6d1pXzWSoq1iQMPS7YXHX0YDsP0JSIVm4T/7WpCZnw==",
+  "destination": "https://registry.npmjs.org/",
+  "registry": "https://registry.npmjs.org/",
+  "distTag": "next",
+  "sourceRevision": "62cfef8dac556cdffaee5dbdf0353d1ef449441a",
+  "firstPublication": true,
+  "authorizedBy": "Kai (Owner)",
+  "authorizedAt": "2026-12-13T17:07:38Z",
+  "scope": "Authorizes the exact artifact only. The release tag, the handoff and the publication each need a separate authorization."
+}
