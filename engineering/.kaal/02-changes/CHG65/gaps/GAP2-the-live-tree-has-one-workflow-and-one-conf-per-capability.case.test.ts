@@ -50,17 +50,11 @@ test('a capability with no conf in the live config folder is a FAIL finding nami
   assert.equal(find(result, 'kaal-alpha', 'conf-missing').length, 0);
 });
 
-test('a second workflow for one capability is a FAIL finding', () => {
-  const d = root(base({ '.github/workflows/kaal-alpha.yml': wf('KAAL alpha'), '.github/workflows/kaal-alpha-extra.yml': wf('KAAL alpha extra'), '.github/workflows/kaal-beta.yml': wf('KAAL beta') }));
-  const { result } = judge(d);
-  assert.ok(result, 'the judge printed a result');
-  assert.equal(find(result, 'kaal-alpha', 'workflow-second')[0]?.verdict, 'FAIL');
-});
-
-test('a workflow that belongs to no capability is UNKNOWN and named, never PASS and never FAIL', () => {
-  const d = root(base({ '.github/workflows/kaal-alpha.yml': wf('KAAL alpha'), '.github/workflows/kaal-beta.yml': wf('KAAL beta'), '.github/workflows/kaal-publishing.yml': wf('KAAL publishing') }));
-  const { result } = judge(d);
-  assert.ok(result, 'the judge printed a result');
-  const stray = (result.findings as any[]).find((f) => f.workflow === 'kaal-publishing.yml' && f.rule === 'workflow-unaccounted');
-  assert.equal(stray?.verdict, 'UNKNOWN');
+test('an Engineering-owned supporting workflow of a capability is not a second workflow, and an unowned one is', () => {
+  const files = { '.github/workflows/kaal-alpha.yml': wf('KAAL alpha'), '.github/workflows/kaal-beta.yml': wf('KAAL beta'), '.github/workflows/kaal-alpha-extra.yml': wf('KAAL alpha extra') };
+  const owned = judge(root(base({ ...files, 'engineering/.kaal/config/engineering.conf': 'workflows = kaal-alpha-extra.yml\n' })));
+  assert.ok(owned.result, 'the judge printed a result');
+  assert.equal(find(owned.result, 'kaal-alpha', 'workflow-second').length, 0, 'listed as Engineering-owned');
+  const unowned = judge(root(base({ ...files, 'engineering/.kaal/config/engineering.conf': 'workflows =\n' })));
+  assert.equal(find(unowned.result, 'kaal-alpha', 'workflow-second')[0]?.verdict, 'FAIL');
 });
