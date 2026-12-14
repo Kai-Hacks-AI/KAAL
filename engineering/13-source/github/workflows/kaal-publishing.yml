@@ -12,7 +12,7 @@ on:
         description: stage a package, or confirm the registry after the Owner approved it on npmjs
         required: true
         type: choice
-        options: [stage, confirm]
+        options: [stage, confirm, handoff]
       package:
         description: the package folder under packages/, for example packages/kaal-hosts
         required: true
@@ -20,6 +20,10 @@ on:
       authorization:
         description: the authorization file committed on main that names the exact artifact
         required: true
+        type: string
+      handoff_run:
+        description: mode confirm only, the id of the handoff run whose tarball was published by hand; leave empty to confirm a staged run
+        required: false
         type: string
       stage_run:
         description: mode confirm only, the id of the staging run whose receipt is confirmed
@@ -38,6 +42,12 @@ jobs:
       decision: ${{ steps.preflight.outputs.decision || steps.guard.outputs.decision }}
       release_folder: ${{ steps.guard.outputs.release_folder }}
       result: ${{ steps.pack.outputs.result }}
+      integrity: ${{ steps.pack.outputs.integrity }}
+      registry: ${{ steps.pack.outputs.registry }}
+      dist_tag: ${{ steps.pack.outputs.dist_tag }}
+      name: ${{ steps.pack.outputs.name }}
+      version: ${{ steps.pack.outputs.version }}
+      source: ${{ steps.pack.outputs.source }}
     env:
       MODE: ${{ inputs.mode }}
       PACKAGE: ${{ inputs.package }}
@@ -66,7 +76,7 @@ jobs:
           case "${PACKAGE:-}" in packages/[a-z0-9-]*) ;; *) fail "the package ${PACKAGE:-none} is not a folder under packages/" ;; esac
           case "$PACKAGE" in *[!a-z0-9/-]*) fail "the package ${PACKAGE} is not a plain folder under packages/" ;; esac
           [ -d "$PACKAGE" ] || fail "the package folder $PACKAGE does not exist"
-          if [ "${MODE:-stage}" = stage ]; then
+          if [ "${MODE:-stage}" != confirm ]; then
             head_rev="${HEAD_REV:-$(git rev-parse HEAD)}"
             [ "$head_rev" = "${GITHUB_SHA:-none}" ] || fail "the checkout $head_rev is not the dispatched revision ${GITHUB_SHA:-none}"
             [ -n "${AUTHORIZATION:-}" ] && [ -f "$AUTHORIZATION" ] || fail "the authorization file ${AUTHORIZATION:-none} does not exist at this revision"
@@ -78,7 +88,7 @@ jobs:
           fi
           # guard-end
           name=$(jq -r .name "$PACKAGE/package.json")
-          if [ "$MODE" = stage ]; then
+          if [ "$MODE" != confirm ]; then
             version=$(jq -r .version "$PACKAGE/package.json")
             core="${version%%-*}"; pre=""; case "$version" in *-*) pre="${version#*-}" ;; esac
             release_folder="$PACKAGE/02-releases/${core//./\/}${pre:+/$pre}"
@@ -136,11 +146,11 @@ jobs:
           [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
           # tag-protection-end
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
-        if: inputs.mode == 'stage'
+        if: inputs.mode != 'confirm'
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
       - name: Preflight, before Pick and before anything can stage; a fact that is not PASS blocks
         id: preflight
-        if: inputs.mode == 'stage'
+        if: inputs.mode != 'confirm'
         env:
           DECISION: ${{ steps.guard.outputs.decision }}
           GUARD_PASSED: "1"
@@ -158,7 +168,7 @@ jobs:
             " 2>&1 || true
           # preflight-begin
           # Each public fact has its own outcome. FAIL and UNKNOWN block staging before Pick; the trusted publisher is never PASS here, because npmjs offers no read of it.
-          [ "${MODE:-stage}" = stage ] || exit 0
+          [ "${MODE:-stage}" != confirm ] || exit 0
           cfg=engineering/.kaal/config/publishing.json
           auth_ok=0; [ -f "${AUTHORIZATION:-}" ] && jq -e . "$AUTHORIZATION" > /dev/null 2>&1 && auth_ok=1
           obs_ok=0; [ -f "${REGISTRY_OBSERVATION:-}" ] && jq -e . "$REGISTRY_OBSERVATION" > /dev/null 2>&1 && obs_ok=1
@@ -203,7 +213,7 @@ jobs:
           # preflight-end
       - name: Pick and Pack once, and check the protection evidence; Ship verifies and stages in the stage job
         id: pack
-        if: inputs.mode == 'stage'
+        if: inputs.mode != 'confirm'
         run: |
           set -euo pipefail
           bash .github/scripts/packages-tool.sh pick "$PACKAGE" > "$RUNNER_TEMP/pick.json"
@@ -241,6 +251,7 @@ jobs:
           result=$(jq -nc --arg digest "$INTEGRITY" --arg name "$NAME" --arg version "$VERSION" --arg tag "$DIST_TAG" --arg sha "$GITHUB_SHA" \
             '{row: "prepare publishing", outcome: "PASS", counts: {packed: 1}, failed: [], os: "Linux", artifact: $digest, package: $name, version: $version, distTag: $tag, verified: $sha}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
+          { echo "integrity=$INTEGRITY"; echo "registry=$REGISTRY"; echo "dist_tag=$DIST_TAG"; echo "name=$NAME"; echo "version=$VERSION"; echo "source=$(jq -r .sourceRevision "$AUTHORIZATION")"; } >> "$GITHUB_OUTPUT"
           {
             echo "### prepare publishing: PASS"
             echo "Picked and packed $NAME $VERSION for \`$DIST_TAG\`. Integrity: \`$INTEGRITY\`. Ship verifies the authorization and stages in the next row. Release folder: \`${{ steps.guard.outputs.release_folder }}\`."
@@ -248,11 +259,116 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: inputs.mode == 'stage'
+        if: inputs.mode != 'confirm'
         with:
           name: kaal-publishing-handoff
           path: kaal-publishing-handoff
           if-no-files-found: error
+
+  handoff-publishing:
+    name: handoff publishing
+    needs: prepare-publishing
+    if: inputs.mode == 'handoff'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      AUTHORIZATION: ${{ inputs.authorization }}
+      PACKAGE: ${{ inputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: kaal-publishing-handoff
+          path: kaal-publishing-handoff
+      - name: Record the identity of the exact tarball; no registry operation happens in this job
+        run: |
+          # handoff-record-begin
+          [ -s "$TARBALL" ] || { echo "ERROR: no tarball to hand off" >&2; exit 3; }
+          integrity="sha512-$(openssl dgst -sha512 -binary "$TARBALL" | base64 -w0)"
+          [ "$integrity" = "$AUTHORIZED_INTEGRITY" ] || { echo "FAIL: the tarball is $integrity, the authorized artifact is $AUTHORIZED_INTEGRITY" >&2; exit 1; }
+          jq -n --arg n "$PKG_NAME" --arg v "$PKG_VERSION" --arg i "$integrity" --arg g "$AUTHORIZED_REGISTRY" --arg x "$AUTHORIZED_DIST_TAG" --arg m "$SOURCE_REVISION" --arg t "$RELEASE_TAG" --arg d "$DISPATCH_COMMIT" --arg r "$RUN_ID" '{name:$n,version:$v,integrity:$i,registry:$g,access:"public",distTag:$x,sourceRevision:$m,releaseTag:$t,dispatchCommit:$d,runId:$r}' > "${RUNNER_TEMP:-.}/handoff.json"
+          # handoff-record-end
+        env:
+          TARBALL: kaal-publishing-handoff/package.tgz
+          AUTHORIZED_INTEGRITY: ${{ needs.prepare-publishing.outputs.integrity }}
+          AUTHORIZED_REGISTRY: ${{ needs.prepare-publishing.outputs.registry }}
+          AUTHORIZED_DIST_TAG: ${{ needs.prepare-publishing.outputs.dist_tag }}
+          PKG_NAME: ${{ needs.prepare-publishing.outputs.name }}
+          PKG_VERSION: ${{ needs.prepare-publishing.outputs.version }}
+          SOURCE_REVISION: ${{ needs.prepare-publishing.outputs.source }}
+          RELEASE_TAG: ${{ needs.prepare-publishing.outputs.name }}@${{ needs.prepare-publishing.outputs.version }}
+          DISPATCH_COMMIT: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+      - run: |
+          mkdir -p kaal-publishing-tarball
+          cp kaal-publishing-handoff/package.tgz kaal-publishing-tarball/
+          cp "$RUNNER_TEMP/handoff.json" kaal-publishing-tarball/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaal-publishing-tarball
+          path: kaal-publishing-tarball
+          if-no-files-found: error
+
+  confirm-handoff:
+    name: confirm handoff
+    if: inputs.mode == 'confirm' && inputs.handoff_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      HANDOFF_RUN: ${{ inputs.handoff_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: kaal-publishing-tarball
+          path: handoff
+          run-id: ${{ inputs.handoff_run }}
+          github-token: ${{ github.token }}
+      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
+        run: npm ci --ignore-scripts --prefix packages/kaal-packages
+      - name: Bind to the actual successful handoff run, then compare the registry with its record
+        run: |
+          set -uo pipefail
+          export HANDOFF_RECORD=handoff/handoff.json
+          # handoff-run-begin
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$HANDOFF_RUN" --jq '.path + " " + .head_branch + " " + .conclusion') || { echo "UNKNOWN: the handoff run cannot be read" >&2; exit 2; }
+          [ "$run" = ".github/workflows/kaal-publishing.yml main success" ] || { echo "FAIL: run $HANDOFF_RUN is not a successful KAAL publishing run on main ($run)" >&2; exit 1; }
+          has=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$HANDOFF_RUN/artifacts" --jq '[.artifacts[].name] | index("kaal-publishing-tarball") != null') || { echo "UNKNOWN: the artifacts of run $HANDOFF_RUN cannot be read" >&2; exit 2; }
+          [ "$has" = true ] || { echo "FAIL: run $HANDOFF_RUN is not a handoff run (it holds no kaal-publishing-tarball artifact)" >&2; exit 1; }
+          rid=$(jq -r .runId "$HANDOFF_RECORD")
+          [ "$rid" = "$HANDOFF_RUN" ] || { echo "FAIL: the record names run $rid, the supplied run is $HANDOFF_RUN" >&2; exit 1; }
+          # handoff-run-end
+          n=$(jq -r .name "$HANDOFF_RECORD"); v=$(jq -r .version "$HANDOFF_RECORD"); reg=$(jq -r .registry "$HANDOFF_RECORD")
+          export PUBLISHED_REGISTRY="$reg"
+          # The registry observation is HOSTS' (viewPackage through the installed PACKAGES dependencies): nothing here asks npm itself.
+          obs=$(cd packages/kaal-packages && PKG_NAME="$n" PKG_VERSION="$v" ASKED_REGISTRY="$reg" node --input-type=module -e "
+            import { viewPackage } from '@kaihacksai/kaal-hosts';
+            const done = await viewPackage({ name: process.env.PKG_NAME, registry: process.env.ASKED_REGISTRY });
+            const d = done.detail ?? {};
+            const ver = (d.versions ?? []).find((x) => x.version === process.env.PKG_VERSION);
+            const tag = Object.entries(d.distTags ?? {}).find(([, x]) => x === process.env.PKG_VERSION);
+            console.log(JSON.stringify({ integrity: ver?.integrity ?? '', distTag: tag ? tag[0] : '' }));
+          " 2>/dev/null) || obs='{}'
+          export PUBLISHED_INTEGRITY=$(printf '%s' "$obs" | jq -r '.integrity // empty' 2>/dev/null || true)
+          export PUBLISHED_DIST_TAG=$(printf '%s' "$obs" | jq -r '.distTag // empty' 2>/dev/null || true)
+          # handoff-confirm-begin
+          have=$(jq -r .integrity "$HANDOFF_RECORD" 2>/dev/null) || have=""
+          [ -n "$have" ] && [ -n "$PUBLISHED_INTEGRITY" ] && [ -n "$PUBLISHED_DIST_TAG" ] && [ -n "$PUBLISHED_REGISTRY" ] || { echo "UNKNOWN: the handoff record or the registry answer cannot be read" >&2; exit 2; }
+          [ "$have" = "$PUBLISHED_INTEGRITY" ] || { echo "FAIL: published $PUBLISHED_INTEGRITY, handed off $have" >&2; exit 1; }
+          [ "$(jq -r .distTag "$HANDOFF_RECORD")" = "$PUBLISHED_DIST_TAG" ] || { echo "FAIL: dist-tag $PUBLISHED_DIST_TAG, authorized $(jq -r .distTag "$HANDOFF_RECORD")" >&2; exit 1; }
+          [ "$(jq -r .registry "$HANDOFF_RECORD")" = "$PUBLISHED_REGISTRY" ] || { echo "FAIL: registry $PUBLISHED_REGISTRY, authorized $(jq -r .registry "$HANDOFF_RECORD")" >&2; exit 1; }
+          echo "PASS: published integrity, registry and dist-tag equal the handoff; provenance: not applicable (published by hand)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # handoff-confirm-end
 
   stage-publishing:
     name: stage publishing
@@ -326,7 +442,7 @@ jobs:
   confirm-publishing:
     name: confirm publishing
     needs: prepare-publishing
-    if: inputs.mode == 'confirm'
+    if: inputs.mode == 'confirm' && inputs.handoff_run == ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
