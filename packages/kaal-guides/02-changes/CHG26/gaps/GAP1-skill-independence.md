@@ -6,4 +6,4 @@ targets: [e24a06a0-2a65-4961-9e87-bc45576b589d]
 
 # GAP1 - Skill independence
 
-A Skill can reference another Skill directory or a path outside its own tree and still pass `verify skill`. KHAI PLAYS #40-#42 found such dependencies; making them explicit work-product handoffs improved collaboration.
+`verify skill` judges only the Markdown links of `SKILL.md` (`LINK_ESCAPES`). A Skill can still reference another Skill directory in its scripts, references or plain instructions, or link outside its tree from a file other than `SKILL.md`, and pass. KHAI PLAYS #40-#42 found such dependencies; making them explicit work-product handoffs improved collaboration.
