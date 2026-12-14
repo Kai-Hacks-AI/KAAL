@@ -99,7 +99,9 @@ test('the observed rows agree with their sources', () => {
   }
   // The release criterion row agrees with the lock: HOSTS resolves from the registry exactly when the record says it is met.
   const hostsLock = lock.packages?.['node_modules/@kaihacksai/kaal-hosts'];
-  const fromRegistry = /^https:\/\/registry\.npmjs\.org\//.test(hostsLock?.resolved ?? '') && !manifest.bundleDependencies?.includes('@kaihacksai/kaal-hosts');
+  // No vendored HOSTS tarball of any version may remain: the criterion says so explicitly.
+  const vendored = existsSync(join(root, 'vendor')) ? readdirSync(join(root, 'vendor')).filter((name) => name.startsWith('kaihacksai-kaal-hosts-')) : [];
+  const fromRegistry = /^https:\/\/registry\.npmjs\.org\//.test(hostsLock?.resolved ?? '') && !manifest.bundleDependencies?.includes('@kaihacksai/kaal-hosts') && vendored.length === 0;
   const criterion = row('HOSTS from npmjs')?.state ?? '';
   assert.equal(/not met/i.test(criterion), !fromRegistry, 'the HOSTS criterion row agrees with the lock and the manifest');
   // The consumer AGENTS.md row agrees with the declaration.
@@ -118,6 +120,8 @@ test('the observed rows agree with their sources', () => {
     CHG28: ['03-changes/CHG28/gaps/GAP1-confirm-through-hosts.case.test.ts'],
     CHG30: ['11-requirements/T16-publisher-correspondence.test.ts'],
     CHG31: ['11-requirements/T19-consumer-agents.test.ts'],
+    CHG33: ['11-requirements/T20-publishable-manifest.test.ts'],
+    CHG34: ['11-requirements/T21-own-consumer-agents.test.ts'],
   };
   for (const [change, cases] of Object.entries(DELIVERED)) {
     assert.match(content, new RegExp('\\b' + change + '\\b'), 'the record names ' + change);
