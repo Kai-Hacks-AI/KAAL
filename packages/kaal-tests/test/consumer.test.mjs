@@ -17,29 +17,19 @@ function command(script, args, cwd) {
   return result.stdout;
 }
 
-test('Engineering can install, discover and run one consumer test', (context) => {
+test('Engineering can build, deploy and run one consumer test', (context) => {
   const work = mkdtempSync(join(tmpdir(), 'kaal-tests-'));
   context.after(() => rmSync(work, { recursive: true, force: true }));
   const npm = process.env.npm_execpath;
-  const pack = command(npm, ['pack', '--json', '--pack-destination', work], source);
-  const [{ filename }] = JSON.parse(pack);
+  command(npm, ['run', 'build'], source);
+  const built = join(source, 'dist', 'skills', 'kaal-tests', 'scripts', 'kaal-tests.js');
 
   const consumer = join(work, 'engineering');
   mkdirSync(consumer);
   writeFileSync(join(consumer, 'package.json'), '{"name":"engineering-fixture","private":true}\n');
   writeFileSync(join(consumer, 'AGENTS.md'), 'Use the [KAAL TESTS skill](.kaal/kaal-tests/SKILL.md) when asked to run a test.\n');
   writeFileSync(join(consumer, 'fixture.test.mjs'), "import { test } from 'node:test';\ntest('Engineering fixture', () => {});\n");
-  command(npm, ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(work, filename)], consumer);
-
-  const scope = join(consumer, 'node_modules', '@kaihacksai');
-  assert.deepEqual(readdirSync(scope), ['kaal-tests']);
-  const installed = join(scope, 'kaal-tests');
-  const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
-  assert.equal(manifest.name, '@kaihacksai/kaal-tests');
-  assert.equal(manifest.version, '0.0.1-rc.0');
-  assert.match(readFileSync(join(installed, 'README.md'), 'utf8'),
-    /^# KHAIs Artificial Agent League - Tracing Enabled Smart Testing System$/m);
-  command(npm, ['exec', '--offline', '--', 'kaal-tests', 'init'], consumer);
+  command(built, ['init'], consumer);
 
   const entry = readFileSync(join(consumer, 'AGENTS.md'), 'utf8');
   const [, skillPath] = entry.match(/\[KAAL TESTS skill\]\(([^)]+)\)/) ?? [];
@@ -49,7 +39,7 @@ test('Engineering can install, discover and run one consumer test', (context) =>
   assert.ok(scriptPath, 'The deployed skill names the test command');
   const result = command(join(consumer, scriptPath), ['run', 'fixture.test.mjs'], consumer);
   assert.match(result, /Engineering fixture/);
-  // The installed script is what the Skill recommends, so help and verify work from it with SHARES installed beside it.
+  // The deployed script is what the Skill recommends, so help and verify work from it with SHARES deployed beside it.
   assert.match(command(join(consumer, scriptPath), ['help'], consumer), /kaal-tests verify/);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;

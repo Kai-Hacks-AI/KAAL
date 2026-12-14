@@ -45,6 +45,20 @@ test('REQ22: a real verifier accepts the recorded bundles; the publisher is stat
   assert.deepEqual([slsa.authentic, slsa.unverified, slsa.bound], [true, false, true]);
   assert.deepEqual(slsa.publisher, { repository: 'https://github.com/sigstore/sigstore-js', path: '.github/workflows/release.yml', ref: 'refs/heads/main', builder: 'https://github.com/actions/runner/github-hosted' });
   assert.equal(r.detail.provenance.attestations.every((a: any) => a.authentic === true), true);
+  assert.deepEqual(slsa.source, { uri: 'git+https://github.com/sigstore/sigstore-js@refs/heads/main', commit: '46e7056ff9912ebfee5298d94024895a9fea76c0', invocation: 'https://github.com/sigstore/sigstore-js/actions/runs/9116405766/attempts/1' }, 'the source is stated exactly, and from the verified statement');
+  assert.equal(r.detail.provenance.attestations.find((a: any) => a.predicateType !== SLSA).source, null, 'a statement that names no source gives null, never an invented one');
+});
+
+test('REQ22: a commit or run that is not a string is reported as null, never converted or compared', { skip }, async () => {
+  const doc = JSON.parse(text);
+  const bundle = doc.attestations.find((a: any) => a.predicateType === SLSA).bundle;
+  const statement = JSON.parse(Buffer.from(bundle.dsseEnvelope.payload, 'base64').toString('utf8'));
+  statement.predicate.buildDefinition.resolvedDependencies[0].digest.gitCommit = 12345;
+  statement.predicate.runDetails.metadata.invocationId = { not: 'a string' };
+  bundle.dsseEnvelope.payload = Buffer.from(JSON.stringify(statement)).toString('base64');
+  const r = await observe(JSON.stringify(doc));
+  assert.deepEqual(attestation(r, SLSA).source, { uri: 'git+https://github.com/sigstore/sigstore-js@refs/heads/main', commit: null, invocation: null });
+  assert.equal(attestation(r, SLSA).unverified, true, 'with no verifier everything stated is unverified');
 });
 
 test('REQ22: a bundle whose signed payload was altered is not authentic (FAIL), and its publisher is unverified', { skip }, async () => {
