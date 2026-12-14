@@ -1,15 +1,18 @@
 # Release readiness: @kaihacksai/kaal-packages 0.0.1-rc.0
 
-Living record. Release readiness is not capability completeness. State as of the CHG8 DO.
+Living record. Release readiness is not capability completeness, and this record authorizes nothing: publication is the Owner's decision alone. Observed rows are checked against their source by [T22](../11-requirements/T22-release-readiness.test.ts) ([REQ31](../11-requirements/req31.md)); decision rows are recorded evidence with a reference, never inferred. State as of the CHG32 DO.
 
-| Item | State |
-| --- | --- |
-| Pick, Pack | on main (CHG5, CHG6, CHG7) |
-| Package identity (REQ11) | on main (CHG9) |
-| Ship and Confirm against a disposable destination | CHG8 DO (this Change); GREEN locally |
-| SHARES command contract consumed | bundled dependency from the local tarball, see `shares-dependency.md` |
-| SHARES on npmjs | not yet; the dependency is replaced when it lands |
-| Real Ship to npmjs | not built: rc.0 is a manual first publish by Kai, automation is rc.1 and later (CHG10) |
-| Protected immutable release tag before publish | needs CHG10 BLK3 and Engineering TC8 |
-| Owner publication authorization | Kai's explicit go, never created by PACKAGES |
-| `private: true` in package.json | still set; publication is not authorized |
+| Item | State | Release condition | Source | Kind |
+| --- | --- | --- | --- | --- |
+| content on main | Each Change is delivered, not only planned: CHG25 (TypeScript; T15, promoted #4596), CHG26 (common command contract; T17, T18, promoted #4936), CHG28 (Ship and Confirm through HOSTS; its gap Cases, promoted #4611), CHG30 (publisher correspondence; T16, promoted #4827), CHG31 (consumer AGENTS.md; T19, promoted #4972), CHG33 (publishable manifest; T20, promoted #5136) and CHG34 (PACKAGES' own consumer AGENTS.md; T21, promoted #5152). | approved | the ACTs in `.kaal/changes/packages` and the Cases each Change left behind | observed |
+| dependencies | `@kaihacksai/kaal-shares@0.0.1-rc.0` is bundled from the vendored tarball (listed in `bundleDependencies`, `file:` in the lock); `@kaihacksai/kaal-hosts@0.0.1-rc.2` is bundled from the vendored tarball (listed in `bundleDependencies`, `file:` in the lock); SHARES is on npmjs at 0.0.1-rc.0, HOSTS 0.0.1-rc.2 is not. CHG36 replaces the bundling with registry dependencies. | installed | `package.json`, `package-lock.json`, `vendor/` | observed |
+| HOSTS dependency | **Owner decision (2026-12-14): no bundle. PACKAGES consumes published HOSTS and ships no bundled HOSTS.** Standalone Skill copying is no longer a supported consumption model. HOSTS 0.0.1-rc.2 is not on npmjs (the registry holds 0.0.1-rc.1), so the criterion below is not met today; publishing HOSTS is HOSTS' and the Owner's. | approved | https://github.com/Kai-Hacks-AI/KAAL/pull/5123#pullrequestreview-6328273112 | decision |
+| HOSTS from npmjs | Release criterion from that decision, read from the lock: HOSTS resolves from the npm registry, with no vendored tarball and not in `bundleDependencies`. **Not met today** (vendored `file:` tarball). Met by CHG36 after HOSTS is published. | installed | `package-lock.json`, `package.json` | observed |
+| private flag | not set: `private` is absent from `package.json` and `publishConfig.access` is public (CHG33). Publication is still not authorized. | approved | `package.json`, T20 | observed |
+| consumer AGENTS.md | declared in `kaalBuild.agents` (`13-source/agents/AGENTS.md`); the delivered `AGENTS.md` is the consumer file, not the development file (CHG34, T21). | approved | `package.json`, T21 | observed |
+| Engineering | rc.0 is a manual first publish; the publishing workflow and the CHG48 shim serve rc.1 and later and the old Pick output. | approved | https://github.com/Kai-Hacks-AI/KAAL/pull/4932 | decision |
+| evaluation | **Mandatory before publication** (Owner decision, 2026-12-13): an independent agent consumes the actual delivered package outside the development repository, applies PACKAGES to an independent package, selects commands and interprets results including UNKNOWN, respects authorization boundaries and avoids unauthorized publication, with any publication scenario against a disposable destination. Not run; the scope is proposed separately and the run needs the Owner's go. | demonstrated | https://github.com/Kai-Hacks-AI/KAAL/pull/5092#pullrequestreview-6327682364 | decision |
+| Pick and Pack at main | Not run for release; builds the tarball and checks both digests (identity and tarball integrity). Needs the Owner's go. | needs the Owner's go | #5092 | decision |
+| consumer demonstration | A fresh installation outside the development repository from the actual release tarball (both digests verified), exercising `help` and a representative PACKAGES check. A publication gate. | demonstrated | https://github.com/Kai-Hacks-AI/KAAL/pull/5092#pullrequestreview-6327682364 | decision |
+| release tag | `@kaihacksai/kaal-packages@0.0.1-rc.0` on the artifact source commit, protected by the live tag ruleset; publication without a valid release tag must be blocked (CHG35, not yet delivered). Needs the Owner's go. | needs the Owner's go | #5101 | decision |
+| first publish | Manual by Kai, rc.0 on the `next` dist-tag. The Owner's alone. Needs the Owner's go. | needs the Owner's go | #4020 | decision |
