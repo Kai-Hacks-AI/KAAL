@@ -87,6 +87,20 @@ const kindOf = (steps: string[]): 'shipping' | 'sync' | 'invalid' =>
   steps[steps.length - 1] === 'main' ? 'shipping' : steps[0] === 'main' ? 'sync' : 'invalid';
 
 /** A step matches a branch: `any` matches every branch, otherwise a glob where `*` is any run of characters. */
+/** The step a folder's first route config rides (Owner): it has no config yet to name a route. */
+const FIRST_CONFIG_STEP = 'wire/*';
+
+/** Exactly `<folder>/.kaal/config/release.conf`, and not yet on main. */
+function isFirstConfig(root: string, path: string): boolean {
+  if (!/(^|\/)\.kaal\/config\/release\.conf$/.test(path)) return false;
+  try {
+    lstatSync(join(root, path));
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 function stepMatches(step: string, branch: string): boolean {
   if (step === 'any') return true;
   const re = new RegExp('^' + step.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
@@ -114,6 +128,14 @@ function readConfigs(root: string): { configs: Config[]; problems: string[] } {
       const here = dir === '' ? entry.name : `${dir}/${entry.name}`;
       if (entry.name === '.kaal') {
         readConfig(here, dir);
+        // A folder below a .kaal folder (for example .kaal/changes/<cap>) may carry its own config: real directories are walked, never symlinks, and never the config folder itself.
+        if (entry.isDirectory()) {
+          try {
+            for (const inner of readdirSync(join(root, here), { withFileTypes: true })) if (inner.isDirectory() && inner.name !== 'config') walk(`${here}/${inner.name}`);
+          } catch {
+            problems.push(`${here}: cannot be listed`);
+          }
+        }
         continue;
       }
       if (entry.isDirectory()) walk(here);
@@ -212,11 +234,16 @@ function route(argv: string[]): void {
   // Only the steps of shipping routes are reserved; the destination of a SYNC route is not (a SYNC carries no content of its own).
   const shipping = (c: Config): string[][] => c.routes.filter((r) => kindOf(r) === 'shipping');
   const reserved = [...new Set(configs.flatMap((c) => shipping(c).flat()).filter((s) => s !== 'any' && s !== 'main'))];
-  const touched = reserved.filter((s) => stepMatches(s, from) || stepMatches(s, into));
+  // An explicit SYNC carries no content of its own: it is judged against the SYNC routes only and the reservation of shipping steps, which guards what ships through them, does not apply to its target.
+  const touched = sync ? [] : reserved.filter((s) => stepMatches(s, from) || stepMatches(s, into));
   const verdicts: Verdict[] = paths.map((raw) => {
     const path = raw.split('\\').join('/').replace(/^\.\//, '');
     if (sync && into === 'main') return { path, config: null, route: null, verdict: 'refused', reason: 'a SYNC is never delivered into main' };
     const config = nearest(configs, parentOf(path));
+    if (!config && !sync && isFirstConfig(root, path) && stepMatches(FIRST_CONFIG_STEP, from) && into === 'main') {
+      // The first route config of a folder (not on main, governed by no config) rides wire/*: its routes then govern the folder. An existing config, or any config an ancestor governs, never reaches here.
+      return { path, config: null, route: null, verdict: 'fits', reason: `first route config of its folder, riding ${FIRST_CONFIG_STEP}` };
+    }
     if (!config) {
       return touched.length === 0
         ? { path, config: null, route: null, verdict: 'ungoverned' }
@@ -233,7 +260,12 @@ function route(argv: string[]): void {
   });
   const refused = verdicts.filter((v) => v.verdict === 'refused');
   const diagnostics: Diagnostic[] = refused.map((v) => ({ code: 'ROUTE_REFUSED', message: `${v.path}: ${v.reason}` }));
-  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: refused.length === 0 ? 'PASS' : 'FAIL', diagnostics, detail: { from, into, sync, reserved, paths: verdicts } });
+  // One delivery is one envelope with one complete route: the governed paths of a delivery share the routes of their configs (a set of distinct lines, each with its steps in order: a repeated line adds nothing), even where one hop coincides. A SYNC carries no content of its own and is outside the rule.
+  const signature = (routes: string[][]): string => [...new Set(routes.map((r) => r.join(' -> ')))].sort().join(' | ');
+  const byRoute = new Map<string, string[]>();
+  if (!sync) for (const v of verdicts) if (v.route) byRoute.set(signature(v.route as string[][]), [...(byRoute.get(signature(v.route as string[][])) ?? []), v.path]);
+  if (byRoute.size > 1) diagnostics.push({ code: 'DELIVERY_MIXED_ROUTES', message: `one delivery carries paths of ${byRoute.size} different complete routes, each needs its own delivery: ${[...byRoute].map(([route, ps]) => `${ps.join(', ')} (${route})`).join('; ')}` });
+  emit({ tool, kind: 'deterministic', execution: 'COMPLETED', outcome: refused.length === 0 && byRoute.size <= 1 ? 'PASS' : 'FAIL', diagnostics, detail: { from, into, sync, reserved, routes: [...byRoute.keys()], paths: verdicts } });
 }
 
 // ---- next: the legal next versions, derived from the release records (REQ9) ----

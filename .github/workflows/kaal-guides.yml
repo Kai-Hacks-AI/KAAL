@@ -55,8 +55,8 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts --prefix packages/kaal-packages
           git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick "$RUNNER_TEMP/base/packages/kaal-shares" > "$RUNNER_TEMP/pick.json"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
+          bash .github/scripts/packages-tool.sh pick "$RUNNER_TEMP/base/packages/kaal-shares" > "$RUNNER_TEMP/pick.json"
+          bash .github/scripts/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick.json")" > "$RUNNER_TEMP/pack.json"
           TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack.json")"
           npm install --no-save --no-package-lock --ignore-scripts --prefix packages/kaal-guides "$TARBALL"
           mkdir "$RUNNER_TEMP/shares" && tar -xzf "$TARBALL" -C "$RUNNER_TEMP/shares"
@@ -67,20 +67,24 @@ jobs:
       - name: Observe the Test Cases of kaal-shares, which a block of kaal-guides reads
         if: steps.select.outputs.touched == 'true'
         run: |
+          kaal-tests() { local b; b=$(bash .github/scripts/tests-bin.sh) || { echo "$b" >&2; return 2; }; node "$b" "$@"; }
           # The planned debt of kaal-shares is its own business: the report is what the block reads, and a report that is missing or unreadable leaves the block UNKNOWN.
-          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-shares > kaal-reports-shares/kaal-shares.json; then echo "kaal-shares verification did not pass; its report is kept"; fi
+          if ! kaal-tests verify packages/kaal-shares > kaal-reports-shares/kaal-shares.json; then echo "kaal-shares verification did not pass; its report is kept"; fi
           node -e "JSON.parse(require('fs').readFileSync('kaal-reports-shares/kaal-shares.json','utf8'))"
       - name: Observe TC7, the requirement Case that the CHG4 block of kaal-guides reads
         if: steps.select.outputs.touched == 'true'
         run: |
+          kaal-tests() { local b; b=$(bash .github/scripts/tests-bin.sh) || { echo "$b" >&2; return 2; }; node "$b" "$@"; }
           # engineering/CHG17: the block reads a complete Observer report of TC7 next to the supplier report; the two are handed over as one array.
-          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify 24f485bc-13e0-4c6d-81c3-15f39328ab64 packages/kaal-guides > kaal-reports-shares/tc7.json; then echo "TC7 did not pass; its report is kept"; fi
+          if ! kaal-tests verify 24f485bc-13e0-4c6d-81c3-15f39328ab64 packages/kaal-guides > kaal-reports-shares/tc7.json; then echo "TC7 did not pass; its report is kept"; fi
           node -e "const fs=require('fs');fs.writeFileSync('kaal-reports-shares/observer-reports.json',JSON.stringify([JSON.parse(fs.readFileSync('kaal-reports-shares/kaal-shares.json','utf8')),JSON.parse(fs.readFileSync('kaal-reports-shares/tc7.json','utf8'))]))"
       - name: Run the Test Cases of kaal-guides
         if: steps.select.outputs.touched == 'true'
         env:
           KAAL_OBSERVER_REPORT: ${{ github.workspace }}/kaal-reports-shares/observer-reports.json
-        run: node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-guides > kaal-reports/kaal-guides.json
+        run: |
+          kaal-tests() { local b; b=$(bash .github/scripts/tests-bin.sh) || { echo "$b" >&2; return 2; }; node "$b" "$@"; }
+          kaal-tests verify packages/kaal-guides > kaal-reports/kaal-guides.json
       - name: Keep the observer report of kaal-guides
         if: always() && steps.select.outputs.touched == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -101,19 +105,20 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          kaal-tests() { local b; b=$(bash .github/scripts/tests-bin.sh) || { echo "$b" >&2; return 2; }; node "$b" "$@"; }
           # engineering/CHG20: the head of SHARES, with the same PACKAGES tool and tool tarball as the base, in a folder of its own: the base observation above is never touched.
           # A failed Pick, Pack or extraction fails the job and leaves the head evidence UNKNOWN; its Cases are observed as they are, nothing is skipped or weakened.
           set -euo pipefail
           mkdir -p kaal-reports-head
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pick packages/kaal-shares > "$RUNNER_TEMP/pick-head.json"
-          bash engineering/.kaal/wiring/workflows/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick-head.json")" > "$RUNNER_TEMP/pack-head.json"
+          bash .github/scripts/packages-tool.sh pick packages/kaal-shares > "$RUNNER_TEMP/pick-head.json"
+          bash .github/scripts/packages-tool.sh pack "$(node -p "require(process.argv[1]).handoff" "$RUNNER_TEMP/pick-head.json")" > "$RUNNER_TEMP/pack-head.json"
           HEAD_TARBALL="$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack-head.json")"
           mkdir "$RUNNER_TEMP/shares-head" && tar -xzf "$HEAD_TARBALL" -C "$RUNNER_TEMP/shares-head"
           git worktree add --detach "$RUNNER_TEMP/head" HEAD
           if test -d "$RUNNER_TEMP/shares-head/package/dist"; then cp -r "$RUNNER_TEMP/shares-head/package/dist" "$RUNNER_TEMP/head/packages/kaal-shares/dist"; else cp -r "$RUNNER_TEMP/shares-head/package" "$RUNNER_TEMP/head/packages/kaal-shares/dist"; fi
           # Evidence identity: the report is bound to the source commit and to the exact artifact it was observed on.
           node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));fs.writeFileSync('kaal-reports-head/kaal-candidate-evidence.json',JSON.stringify({head:process.env.HEAD_SHA,base:process.env.BASE_SHA,contentIntegrity:p.contentIntegrity},null,2))" "$RUNNER_TEMP/pack-head.json"
-          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify "$RUNNER_TEMP/head/packages/kaal-shares" > kaal-reports-head/kaal-shares-head.json; then echo "the head of kaal-shares did not pass; its report is kept"; fi
+          if ! kaal-tests verify "$RUNNER_TEMP/head/packages/kaal-shares" > kaal-reports-head/kaal-shares-head.json; then echo "the head of kaal-shares did not pass; its report is kept"; fi
           node -e "JSON.parse(require('fs').readFileSync('kaal-reports-head/kaal-shares-head.json','utf8'))"
       - name: Keep the observer report of the head of kaal-shares
         if: always() && steps.select.outputs.touched == 'true' && steps.select.outputs.shares_changed == 'true'
@@ -125,14 +130,15 @@ jobs:
       - name: Observe kaal-guides against the candidate SHARES
         if: always() && steps.select.outputs.touched == 'true' && steps.select.outputs.shares_changed == 'true'
         run: |
+          kaal-tests() { local b; b=$(bash .github/scripts/tests-bin.sh) || { echo "$b" >&2; return 2; }; node "$b" "$@"; }
           # engineering/CHG20, candidate compatibility: after the base guard has finished and its reports are kept, the head SHARES tarball replaces the base one as the dependency of kaal-guides. The base guard is never replaced.
           set -euo pipefail
           mkdir -p kaal-reports-candidate
           npm install --no-save --no-package-lock --ignore-scripts --prefix packages/kaal-guides "$(node -p "require(process.argv[1]).tarball" "$RUNNER_TEMP/pack-head.json")"
-          if ! node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify 24f485bc-13e0-4c6d-81c3-15f39328ab64 packages/kaal-guides > kaal-reports-candidate/tc7.json; then echo "TC7 against the candidate did not pass; its report is kept"; fi
+          if ! kaal-tests verify 24f485bc-13e0-4c6d-81c3-15f39328ab64 packages/kaal-guides > kaal-reports-candidate/tc7.json; then echo "TC7 against the candidate did not pass; its report is kept"; fi
           node -e "const fs=require('fs');fs.writeFileSync('kaal-reports-candidate/observer-reports.json',JSON.stringify([JSON.parse(fs.readFileSync('kaal-reports-head/kaal-shares-head.json','utf8')),JSON.parse(fs.readFileSync('kaal-reports-candidate/tc7.json','utf8'))]))"
           cp kaal-reports-head/kaal-candidate-evidence.json kaal-reports-candidate/kaal-candidate-evidence.json
-          KAAL_OBSERVER_REPORT="$GITHUB_WORKSPACE/kaal-reports-candidate/observer-reports.json" node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify packages/kaal-guides > kaal-reports-candidate/kaal-guides.json
+          KAAL_OBSERVER_REPORT="$GITHUB_WORKSPACE/kaal-reports-candidate/observer-reports.json" kaal-tests verify packages/kaal-guides > kaal-reports-candidate/kaal-guides.json
       - name: Keep the observer report of kaal-guides against the candidate
         if: always() && steps.select.outputs.touched == 'true' && steps.select.outputs.shares_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
