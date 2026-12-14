@@ -21,6 +21,9 @@
     "skill": {
       "name": "kaal-packages",
       "source": "13-source/skills/kaal-packages"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
     }
   },
   "engines": {
