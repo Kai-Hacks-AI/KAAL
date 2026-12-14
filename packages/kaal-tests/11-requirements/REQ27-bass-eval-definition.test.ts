@@ -45,6 +45,18 @@ function evalOk() {
     assert.ok(Array.isArray(q) && q.length >= 2, 'task ' + id + ' declares no quality');
     for (const c of q!) for (const k of ['id', 'text', 'scale', 'anchors'] as const) assert.ok(c[k], 'task ' + id + ' criterion lacks ' + k);
   }
+  for (const [id, t] of authoring) {
+    const asserts: string[] = d.evals.find((e: { id: unknown }) => String(e.id) === id).assertions;
+    const text = asserts.join('\n');
+    assert.match(text, /conforming/i, 'task ' + id + ' asserts the Case against a conforming implementation');
+    assert.match(text, /defective/i, 'task ' + id + ' asserts the Case against defective implementations');
+    assert.match(text, /GREEN/, 'task ' + id + ' expects GREEN for the conforming one');
+    assert.match(text, /RED/, 'task ' + id + ' expects RED for the defective ones');
+    const fx = join(rh, 'fixtures', id);
+    assert.ok(existsSync(join(fx, 'conforming')), 'task ' + id + ' has a conforming implementation');
+    assert.ok(readdirSync(fx).some((n) => n.startsWith('defective')), 'task ' + id + ' has a defective implementation');
+  }
+  assert.equal(d.kaal.licence, manifest.license, 'the definition states the package licence');
   for (const k of ['content', 'tarball']) assert.match(d.kaal.digests[k], /^sha512-[A-Za-z0-9+/]{86}==$/);
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
   for (const f of walk(rh)) assert.ok(!/\.(exe|dll|so|wasm|node)$/.test(f), f);
