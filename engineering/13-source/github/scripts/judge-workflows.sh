@@ -37,6 +37,12 @@ const aggregateProblem = (agg, lanes, C) => {
     const lane = j.name.replace(/^.*\((.*)\)$/, '$1');
     if (!new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}').test(call)) return 'the helper is not given the result of the lane ' + j.name;
   }
+  // The helper's verdict must decide the job: its exit status is the step's (FAIL, UNKNOWN and ERROR all exit non-zero, and the default shell of a run step stops on it).
+  if (/\bset \+e\b/.test(agg.text)) return 'errexit is switched off in the aggregate row, so the helper verdict can be ignored';
+  const cmd = call.replace(/^\s*-?\s*run:\s*\|?\s*/, '').trim();
+  if (/\|\|/.test(cmd)) return 'the exit status of the helper is discarded (||)';
+  if (/^(if|while|until)\b/.test(cmd) || /^!\s/.test(cmd)) return 'the helper is used as a condition or negated, so its verdict does not decide the job';
+  if (/\$\(|`/.test(cmd.split('derive-verdict.sh')[0]) || /\|/.test(cmd)) return { verdict: 'UNKNOWN', reason: 'the helper result is captured or piped, so it cannot be shown to decide the job' };
   return '';
 };
 const findings = [];
@@ -115,7 +121,7 @@ for (const f of files) {
   const agg = jobs.find((j) => j.name === 'verify ' + cap);
   const lanesOk = lanes.length >= 2 && lanes.every((j) => j.text.includes('KAAL_' + C + '_LANES'));
   const why = lanesOk ? aggregateProblem(agg, lanes, C) : 'the lane rows behind KAAL_' + C + '_LANES are not all present';
-  if (why) fail(f, 11, why);
+  if (why) { if (typeof why === 'string') fail(f, 11, why); else add({ workflow: f, item: 11, rule: 'item', verdict: why.verdict, reason: why.reason }); }
 }
 const items = numbered.map((n) => {
   const mine = findings.filter((f) => f.item === n);

@@ -325,6 +325,44 @@ test('item 11: an aggregate that calls the shared helper with the binding and ev
   assert.equal(code, 0);
 });
 
+const calling = (script: string) => aggregate('      - run: |\n' + script.split('\n').map((l) => '          ' + l).join('\n'));
+const helperCall = 'bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}';
+
+test('item 11: a helper whose verdict is discarded is FAIL, however it is discarded', () => {
+  for (const [say, script] of Object.entries({
+    '|| true after the call': helperCall + ' || true',
+    '|| echo after the call': helperCall + ' || echo ignored',
+    'the call as a condition that lets the job go on': 'if ' + helperCall + '; then echo ok; fi',
+    'the call negated': '! ' + helperCall,
+    'errexit switched off before the call': 'set +e\n' + helperCall,
+  })) {
+    const { result } = judge(root(tree(calling(script))));
+    assert.ok(result, 'the judge printed a result');
+    assert.equal(verdicts(result)[11], 'FAIL', say);
+  }
+});
+
+test('item 11: a helper whose result is captured or piped cannot be shown to decide the job, so item 11 is UNKNOWN, never PASS', () => {
+  for (const [say, script] of Object.entries({
+    'the verdict captured into a variable': 'v=$(' + helperCall + ')\necho "$v"',
+    'the call piped to another command': helperCall + ' | tee verdict.txt',
+  })) {
+    const { result, code } = judge(root(tree(calling(script))));
+    assert.ok(result, 'the judge printed a result');
+    assert.equal(verdicts(result)[11], 'UNKNOWN', say);
+    assert.notEqual(result.outcome, 'PASS', say);
+    assert.notEqual(code, 0, say);
+  }
+});
+
+test('item 11: a plain call of the helper decides the job (the step fails on its non-zero exit), also with commands after it', () => {
+  for (const script of [helperCall, helperCall + '\necho done']) {
+    const { result } = judge(root(tree(calling(script))));
+    assert.ok(result, 'the judge printed a result');
+    assert.equal(verdicts(result)[11], 'PASS');
+  }
+});
+
 test('the judge only reads: no step of the judged workflow is executed, and nothing under the root changes', () => {
   const d = root(tree(aggregate('      - run: touch "$GITHUB_WORKSPACE/executed" ; touch executed ; touch /tmp/chg65-executed-marker\n      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}')));
   rmSync('/tmp/chg65-executed-marker', { force: true });
