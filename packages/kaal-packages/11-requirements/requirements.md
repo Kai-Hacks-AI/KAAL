@@ -24,5 +24,6 @@
 | [REQ26](req26.md) | The evidence of a release lives in the package and is not shipped | |
 | [REQ29](req29.md) | Confirm compares a descriptive publisher declaration with the registry's publisher identity by correspondence | [T16](T16-publisher-correspondence.test.ts) |
 | [REQ30](req30.md) | A package delivers its consumer AGENTS.md, apart from its development AGENTS.md | [T19](T19-consumer-agents.test.ts) |
+| [REQ31](req31.md) | The package keeps a release readiness record | |
 | [REQ32](req32.md) | The manifest is publishable | [T20](T20-publishable-manifest.test.ts) |
 | [REQ33](req33.md) | The package delivers its own consumer AGENTS.md, picked and packed from itself | [T21](T21-own-consumer-agents.test.ts) |
