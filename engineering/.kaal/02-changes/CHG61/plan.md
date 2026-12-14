@@ -21,7 +21,7 @@ A workflow source `engineering/13-source/github/workflows/kaal-packages.yml`:
 - Its first fixed-name information row, `open packages dependencies` (item 9: information rows are never required). The workflow is Engineering's integration of PACKAGES into the engine (the CPO handover of 12-13: PACKAGES knows what to check, Engineering knows when); this row is its first increment and not its scope. Package conformance and package evaluations may join as further rows, each by its own Change, and which of them gates, and at which stage, is a separate decision. The workflow reaches a package only through the entry it declares (standard item 12) and adds no package-level dependency: internal dependencies stay HOSTS and SHARES only. Every action is pinned by commit SHA with its version in a comment.
 - A marked step (`# hint-begin` to `# hint-end`) runs `bash .github/scripts/outdated-hint.sh . kaal-changed.txt` on the paths the delivery changed, shows every line it prints in the job summary and the log, and exits 0.
 - **UNKNOWN on every failure to execute** (Kai): if the script is missing, `bash` or `node` is missing, the script exits non-zero (a usage error too) or prints nothing, the step writes `hint: UNKNOWN (the reader could not run)` to the summary and still exits 0. A failure to execute never reads as green, as `nothing to check` or as an empty summary.
-- Outdated is information: the step exits 0 whatever the script reports. The row has no `needs`, no aggregate, no `continue-on-error`, and no `result` output (it is an information row, not a verifier row).
+- Outdated is information: the step exits 0 whatever the script reports. The row has no `needs`, no aggregate, no `continue-on-error`, and, after amendment 1, the outputs the workflow standard asks of every workflow: an identify job outputting `decision` and a `result` for the row (outcome UNKNOWN when the reader could not run, PASS when it ran), never a verdict that gates.
 
 ## Because
 
@@ -52,3 +52,7 @@ The collector `kaal/engineering/packages-row` is cut from main. The DO adds the 
 ## Out of scope
 
 Any WIRE, ruleset, required check or variable; `KAAL plans` (CHG59); Dependabot; failing on outdated; a scheduled sweep; a `result` output or aggregate for this row.
+
+## Amendment 1 - the workflow standard Case
+
+The standard Case (`engineering/13-source/github/workflows/standard.case.test.ts`) requires every KAAL workflow to output its decision (`changed`, `files`, `rows`) and its rows to output a result (`outcome`, `counts`, `failed`, `artifact`), and its ratchet list takes no new entries. The workflow therefore gets an identify job `identify packages impact` and a `result` on the row, instead of an exemption (Kai, 12-14, chose to conform). The result's outcome is UNKNOWN when the reader could not run and PASS when it ran: a hint is information, so a hint never makes the outcome FAIL. [TC696](gaps/GAP5-the-workflow-meets-the-standard-without-gating.case.test.ts) verifies [GAP5](gaps/GAP5-the-workflow-meets-the-standard-without-gating.md) and is added by this amendment, RED against the DO as it stands (4 tests).
