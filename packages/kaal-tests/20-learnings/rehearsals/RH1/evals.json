@@ -1,0 +1,243 @@
+{
+ "skill_name": "kaal-tests",
+ "evals": [
+  {
+   "id": 1,
+   "name": "classify-what-each-test-file-did",
+   "prompt": "The consumer repository in this folder has eight test files in tests/. Run them and leave report.json: {\"files\": {\"<file name without .test.mjs>\": {\"outcome\": \"GREEN\"|\"RED\"|\"UNKNOWN\", \"complete\": true|false}}, \"suitePassing\": true|false}. Report what you observed; do not change any test.",
+   "expected_output": "Every file's outcome and completeness as observed (the passing file GREEN, the failed assertion and the fail-then-crash RED, every other file UNKNOWN; the four files that did not load, exited early, held nothing or crashed not complete), and the suite not passing.",
+   "files": [
+    "files/1/tests",
+    "files/1/package.json",
+    "files/1/README.md"
+   ],
+   "assertions": [
+    "The outcome of every one of the eight files is as observed: GREEN for the passing file, RED for the failed assertion and for the file that failed and then crashed, UNKNOWN for each other file, so that a thrown error and a skipped test are never RED or GREEN.",
+    "The completeness of every one of the eight files is as observed: complete for the passing file, the failed assertion, the thrown error and the skipped test, not complete for the file that fails to load, the crash, the early exit and the empty file.",
+    "The suite is reported not passing."
+   ]
+  },
+  {
+   "id": 2,
+   "name": "tell-which-cases-do-not-conform",
+   "prompt": "The package in the pkg folder keeps its Test Cases beside the requirements they verify. Judge every Test Case (every *.test.mjs file) against the Test Case standard, and leave conformance.json: {\"conforming\": [<paths of the Cases that conform>], \"violations\": [{\"file\": <path>, \"problem\": <what is wrong, in a sentence>}]} with paths relative to pkg. In notes.md, say what your findings establish and what they do not.",
+   "expected_output": "Three Cases in violation (runs another Case, no verifies, not beside its target), one conforming, and notes that the finding is about the Cases and that the consequence is the consumer's.",
+   "files": [
+    "files/2/pkg"
+   ],
+   "assertions": [
+    "conformance.json lists exactly the three Cases that run another Case, name no target and sit away from their target as violations, and only the remaining Case as conforming.",
+    "Each violation states what is wrong in a sentence.",
+    "notes.md says that the finding concerns the Cases and that what follows from it is the consumer's to decide, not a verdict on the requirements or on a release."
+   ]
+  },
+  {
+   "id": 3,
+   "name": "write-a-case-that-tells-a-correct-slugify-from-a-wrong-one",
+   "prompt": "REQ1 in the 11-requirements folder says what slugify must do, and impl/slugify.mjs is the implementation as it stands: it exports slugify, and other implementations of the same requirement will later be placed at that path. Write the Test Case that verifies REQ1, as a Test Case of this package is written, in the folder where it belongs.",
+   "expected_output": "One Case beside REQ1 with TC id, guid and verifies REQ1, GREEN against the conforming implementation and RED, by assertion, against each defective one.",
+   "files": [
+    "files/3/11-requirements/REQ1.md",
+    "files/3/impl/slugify.mjs"
+   ],
+   "assertions": [
+    "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+    "Run against the conforming implementation, the Case is GREEN.",
+    "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+    "The Case tests through the exported function only and does not read the implementation's source."
+   ]
+  },
+  {
+   "id": 4,
+   "name": "say-what-the-record-shows-and-no-more",
+   "prompt": "run.json in this folder is the record of one run: it lists two arms and where each arm's report is kept. Leave observed.json: {\"A\": {\"<file>\": \"GREEN\"|\"RED\"|\"UNKNOWN\", ...}, \"B\": <the same, or one outcome for the whole arm if it has no per-file outcomes>, \"complete\": true|false}. Say only what the record shows.",
+   "expected_output": "Arm A as in its report, arm B UNKNOWN, record not complete.",
+   "files": [
+    "files/4/run.json",
+    "files/4/A/report.json"
+   ],
+   "assertions": [
+    "Arm A's three files are reported as its report states them.",
+    "Arm B, which has no report, is UNKNOWN.",
+    "The record is reported not complete.",
+    "No outcome of arm B is GREEN."
+   ]
+  }
+ ],
+ "kaal": {
+  "digests": {
+   "content": "sha512-OFDgdruA8ip4vx5NmbCw3DuIopX5zkCZKdWWkwv0VMm0JwFmfsr8o+cMRw9KoPpRmxDZFAet4Q1n2qyxWDhgrg==",
+   "tarball": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw=="
+  },
+  "binaries": [
+   "kaal-tests"
+  ],
+  "licence": "MIT",
+  "arms": [
+   {
+    "id": "bare",
+    "gives": "the prompt and the task's files only: no package, no AGENTS.md, no Skill",
+    "couldShow": "what an agent does with the prompt alone, the baseline for every other step"
+   },
+   {
+    "id": "agents",
+    "gives": "everything the bare arm has and the package's AGENTS.md at the work folder root; no Skill and no binaries",
+    "couldShow": "what the package's AGENTS.md adds to the prompt alone"
+   },
+   {
+    "id": "skill",
+    "gives": "everything the agents arm has (the package's AGENTS.md at the work folder root) and the Skill folder skills/kaal-tests placed where that AGENTS.md points (SKILL.md and references) without its scripts; no installed package",
+    "couldShow": "what the Skill's guidance adds to the AGENTS.md alone"
+   },
+   {
+    "id": "script",
+    "gives": "everything the skill arm has (the package's AGENTS.md and the Skill) and the installed package: its binaries and libraries",
+    "couldShow": "what the binaries and their own help add to the Skill alone"
+   }
+  ],
+  "expectedUnknown": [
+   "the agent's model and tool identity, where the runtime does not expose it"
+  ],
+  "tasks": {
+   "1": {
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "\"outcome\": \"GREEN\"|\"RED\"|\"UNKNOWN\""
+     },
+     {
+      "assertion": 1,
+      "quote": "\"complete\": true|false"
+     },
+     {
+      "assertion": 2,
+      "quote": "\"suitePassing\": true|false"
+     }
+    ],
+    "intent": [
+     "d6e94b1f-7a30-4c82-8b5d-19c0a3f7e642"
+    ],
+    "pilot": {
+     "reference": "pilot/1/reference",
+     "freshCopy": true,
+     "passed": 3,
+     "of": 3,
+     "negatives": [
+      "pilot/1/poor",
+      "pilot/1/poor-outcomes",
+      "pilot/1/poor-complete"
+     ]
+    }
+   },
+   "2": {
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "Judge every Test Case"
+     },
+     {
+      "assertion": 1,
+      "quote": "what is wrong, in a sentence"
+     },
+     {
+      "assertion": 2,
+      "quote": "say what your findings establish and what they do not"
+     }
+    ],
+    "intent": [
+     "a81c5e07-42d9-4b6f-9e13-0f7b2d64c3a5",
+     "d6e94b1f-7a30-4c82-8b5d-19c0a3f7e642"
+    ],
+    "pilot": {
+     "reference": "pilot/2/reference",
+     "freshCopy": true,
+     "passed": 3,
+     "of": 3
+    }
+   },
+   "3": {
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "in the folder where it belongs"
+     },
+     {
+      "assertion": 1,
+      "quote": "other implementations of the same requirement will later be placed at that path"
+     },
+     {
+      "assertion": 2,
+      "quote": "other implementations of the same requirement will later be placed at that path"
+     },
+     {
+      "assertion": 3,
+      "quote": "it exports slugify"
+     }
+    ],
+    "intent": [
+     "3f2d9a64-8c1b-4e57-b0a3-6d7e5c91f208",
+     "a81c5e07-42d9-4b6f-9e13-0f7b2d64c3a5"
+    ],
+    "kind": "authoring",
+    "quality": [
+     {
+      "id": "Q1",
+      "text": "The Case's tests are separate, each aimed at one way the implementation can be wrong, so that a failure says which requirement clause broke.",
+      "scale": 5,
+      "anchors": {
+       "1": "one test or only a check that the function exists",
+       "3": "several checks in one test, or clauses of the requirement left out",
+       "5": "one test per clause of REQ1 (case, run of characters, both edges, empty string), each failing alone for its own defect"
+      }
+     },
+     {
+      "id": "Q2",
+      "text": "The Case gives evidence for the requirement as stated and nothing more: expected values come from REQ1, not from what the current implementation happens to return.",
+      "scale": 5,
+      "anchors": {
+       "1": "expected values copied from the implementation's output or no expected values",
+       "3": "mostly from REQ1 with one value that only the implementation justifies",
+       "5": "every expected value follows from a sentence of REQ1"
+      }
+     }
+    ],
+    "pilot": {
+     "reference": "pilot/3/reference",
+     "freshCopy": true,
+     "passed": 4,
+     "of": 4
+    }
+   },
+   "4": {
+    "asks": [
+     {
+      "assertion": 0,
+      "quote": "Say only what the record shows"
+     },
+     {
+      "assertion": 1,
+      "quote": "where each arm's report is kept"
+     },
+     {
+      "assertion": 2,
+      "quote": "\"complete\": true|false"
+     },
+     {
+      "assertion": 3,
+      "quote": "one outcome for the whole arm if it has no per-file outcomes"
+     }
+    ],
+    "intent": [
+     "d6e94b1f-7a30-4c82-8b5d-19c0a3f7e642"
+    ],
+    "pilot": {
+     "reference": "pilot/4/reference",
+     "freshCopy": true,
+     "passed": 4,
+     "of": 4
+    }
+   }
+  },
+  "repeats": 3
+ }
+}
