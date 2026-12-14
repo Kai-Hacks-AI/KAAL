@@ -9,7 +9,7 @@
     "name": "@kaihacksai/kaal-hosts",
     "version": "0.0.1-rc.2",
     "sourceCommit": "3d73dda33bda840098151e056ca55ee7b9555c09",
-    "sourceNote": "CANDIDATE M, proposed for the Owner's decision (2026-12-14): the commit of main that merged the CHG28 DO (#5122), the last commit that touches packages/kaal-hosts and the first that holds the complete rc.2 content (CHG24 verify standard, CHG26 and CHG28 provenance, CHG27 version). Main has moved on since only in ways that leave packages/kaal-hosts and packages/kaal-packages byte-identical. This pin is a draft until the Owner names M; the pin is the exact artifact the Owner is asked to authorize, never a later one.",
+    "sourceNote": "M, named by the Owner on 2026-12-14 (decision card, thread of this PLAN): the commit of main that merged the CHG28 DO (#5122), the last commit that touches packages/kaal-hosts and the first that holds the complete rc.2 content (CHG24 verify standard, CHG26 and CHG28 provenance, CHG27 version). Main has moved on since only in ways that leave packages/kaal-hosts and packages/kaal-packages byte-identical. The pin is the exact artifact the Owner is asked to authorize, never a later one.",
     "contentIntegrity": "sha512-8N7wNb/4aJ8P6cM+Se5zyRvtBbsbcK8IABuqArx6ERd+/MSbPG9VHT0QgyodsUaLxxcuZXj9wm3Jjt8HEEKh0g==",
     "tarballIntegrity": "sha512-wlqJXJEtKYTcLPWHMYjBn8fJ8cWHWeKMbZYzEN33RANehHDNN1hB+NTJGW44lqa257SqBWSdZL7Gbb9T+gTfFA==",
     "packagesToolTarballIntegrity": "sha512-J1SdQXs+6FOUzi7aK5R8TcAM2MUd4MTis73k+TaJr7LjHYn8im7rDlSJMt//VKzn01hihquEakiPy24rTIHMDQ==",
