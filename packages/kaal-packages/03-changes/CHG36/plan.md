@@ -23,7 +23,7 @@ Standalone Skill copying is no longer a supported PACKAGES consumption model: a 
 
 ## What follows from the precedent on main
 
-GUIDES already declares `@kaihacksai/kaal-shares@0.0.1-rc.0` as a plain dependency with no bundling, and Pick returns `ready-to-pack` for it: Pick keeps such a dependency in the delivered `package.json` and the consumer's install resolves it. REQ17 governs a dependency the package *bundles*; a published, unbundled dependency is outside it, so REQ17 is not changed. A Skill copied alone, without its package, does not carry an unbundled dependency: that is no longer a supported consumption model (above).
+GUIDES already declares `@kaihacksai/kaal-shares@0.0.1-rc.0` as a plain dependency with no bundling, and Pick returns `ready-to-pack` for it: Pick keeps such a dependency in the delivered `package.json` and the consumer's install resolves it. REQ17 governs a dependency the package *bundles*; a published, unbundled dependency is outside it. REQ17 is amended in this Change only where it promised that a Skill copied alone resolves and runs (above); that is the sole change to it. A Skill copied alone, without its package, does not carry an unbundled dependency: that is no longer a supported consumption model (above).
 
 ## What the DO does
 
