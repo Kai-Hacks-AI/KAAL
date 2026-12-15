@@ -7,7 +7,7 @@ verifies: [5e0a19e5-6504-465a-8994-3b9291d03d45]
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -443,5 +443,75 @@ test('the result still names the delivery revision and the revision of main whos
   const { result } = step(d);
   assert.equal(result.artifact, head(d));
   assert.equal(result.judge, head(join(d, 'main-checkout')));
+});
+}
+{
+const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, '');
+const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
+const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
+const lines = src.split('\n');
+// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
+const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
+const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
+// The environment is faked (a delivery checkout and a checkout of main, each a git repository, the two files GitHub provides for output and summary); the step script is the real one from the source workflow.
+const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } | null) => {
+  const d = mkdtempSync(join(tmpdir(), 'chg66-'));
+  mkdirSync(join(d, 'main-checkout/.github/scripts'), { recursive: true });
+  for (const p of [d, join(d, 'main-checkout')]) { git(p, 'init', '-q'); git(p, 'commit', '-q', '--allow-empty', '-m', 'x'); }
+  copyFileSync(join(repo, 'engineering/13-source/github/workflows/standard.md'), (mkdirSync(join(d, 'main-checkout/engineering/13-source/github/workflows'), { recursive: true }), join(d, 'main-checkout/engineering/13-source/github/workflows/standard.md')));
+  const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
+  if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
+  if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  return d;
+};
+const step = (d: string, env: Record<string, string> = {}) => {
+  rmSafe(join(d, 'out')); rmSafe(join(d, 'sum'));
+  const r = spawnSync('bash', ['-c', script()], { cwd: d, encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum'), ...env } });
+  const out = existsSync(join(d, 'out')) ? readFileSync(join(d, 'out'), 'utf8') : '';
+  const line = out.split('\n').find((l) => l.startsWith('result=')) ?? '';
+  let result: any = null; try { result = JSON.parse(line.slice('result='.length)); } catch { /* no result */ }
+  return { code: r.status, result, summary: existsSync(join(d, 'sum')) ? readFileSync(join(d, 'sum'), 'utf8') : '', stderr: r.stderr };
+};
+const rmSafe = (p: string) => { try { writeFileSync(p, ''); } catch { /* none */ } };
+const head = (d: string) => git(d, 'rev-parse', 'HEAD').stdout.trim();
+const withJudge = (printedJson: string, rc: number) => { const d = fixture({ stub: { rc, out: '' } }); writeFileSync(join(d, 'judged.json'), printedJson); return { d, env: { JUDGE_RC: String(rc), JUDGE_OUT: join(d, 'judged.json') } }; };
+const asError = (r: ReturnType<typeof step>) => { assert.notEqual(r.code, 0, 'the step fails'); assert.equal(r.result?.outcome, 'ERROR', 'the result says ERROR'); assert.notEqual(r.result?.outcome, 'PASS'); };
+
+test('reporting integrity: a judge that prints only an outcome, with no items and findings, is ERROR and fails the step', () => {
+  const { d, env } = withJudge('{"outcome":"PASS"}', 0);
+  asError(step(d, env));
+});
+
+test('reporting integrity: a verdict whose items or findings are malformed is ERROR', () => {
+  for (const bad of ['{"outcome":"PASS","items":[],"findings":{}}', '{"outcome":"PASS","findings":[]}', '{"outcome":"FAIL","items":[],"findings":[{"verdict":"MAYBE"}]}', '{"outcome":"FAIL","items":"x","findings":[]}', '[]', 'null']) {
+    const { d, env } = withJudge(bad, bad.includes('"FAIL"') ? 1 : 0);
+    asError(step(d, env));
+  }
+});
+
+test('reporting integrity: a tool that fails while the result is built cannot produce a successful step', () => {
+  const { d, env } = withJudge(JSON.stringify({ outcome: 'FAIL', items: [{ item: 4, verdict: 'FAIL' }], findings: [{ item: 4, workflow: 'a.yml', rule: 'item', verdict: 'FAIL', reason: 'r' }] }), 1);
+  mkdirSync(join(d, 'bin')); writeFileSync(join(d, 'bin/jq'), '#!/bin/sh\nexit 1\n'); chmodSync(join(d, 'bin/jq'), 0o755);
+  const r = step(d, { ...env, PATH: join(d, 'bin') + ':' + process.env.PATH });
+  assert.notEqual(r.code, 0, 'the step fails');
+  assert.doesNotMatch(r.summary, /### verify engineering workflows: (PASS|FAIL|UNKNOWN)/);
+});
+
+test('reporting integrity: an output or a summary that cannot be written fails the step', () => {
+  const { d, env } = withJudge('{"outcome":"PASS","items":[],"findings":[]}', 0);
+  const noOutput = step(d, { ...env, GITHUB_OUTPUT: join(d, 'no-such-folder/out') });
+  assert.notEqual(noOutput.code, 0, 'an unwritable GITHUB_OUTPUT fails the step');
+  const noSummary = step(d, { ...env, GITHUB_STEP_SUMMARY: join(d, 'no-such-folder/sum') });
+  assert.notEqual(noSummary.code, 0, 'an unwritable GITHUB_STEP_SUMMARY fails the step');
+});
+
+test('reporting integrity: a complete valid PASS, FAIL or UNKNOWN stays non-blocking', () => {
+  for (const [out, rc, outcome] of [['PASS', 0, 'PASS'], ['FAIL', 1, 'FAIL'], ['UNKNOWN', 2, 'UNKNOWN']] as const) {
+    const { d, env } = withJudge(JSON.stringify({ outcome: out, items: [{ item: 1, verdict: out }], findings: out === 'PASS' ? [] : [{ item: 1, workflow: 'a.yml', rule: 'item', verdict: out, reason: 'r' }] }), rc);
+    const r = step(d, env);
+    assert.equal(r.code, 0); assert.equal(r.result?.outcome, outcome);
+  }
 });
 }
