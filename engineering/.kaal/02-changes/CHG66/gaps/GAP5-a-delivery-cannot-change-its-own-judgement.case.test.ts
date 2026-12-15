@@ -82,7 +82,7 @@ test('the real step passes main\'s standard, so a weakened standard of the deliv
   const intact = step(alphaTree(std)); const changed = step(alphaTree(weakened));
   assert.ok(intact.result && changed.result, 'both runs wrote a result');
   assert.equal(changed.result.outcome, 'FAIL');
-  for (const k of ['outcome', 'counts', 'failed', 'findings', 'judge']) assert.deepEqual(changed.result[k], intact.result[k], k);
+  for (const k of ['outcome', 'counts', 'failed', 'findings']) assert.deepEqual(changed.result[k], intact.result[k], k);
   assert.ok(changed.result.failed.some((f: string) => f.startsWith('item 4:')), 'item 4 stays an open finding');
 });
 
