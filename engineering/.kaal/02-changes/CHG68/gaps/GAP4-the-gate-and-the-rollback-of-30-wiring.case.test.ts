@@ -21,7 +21,7 @@ const rx = (pat: string) => {
 const hit = (rs: any, name: string) => (rs.conditions.ref_name.include as string[]).some((p) => (p === '~DEFAULT_BRANCH' ? name === 'main' : rx(p).test(name))) && !(rs.conditions.ref_name.exclude ?? []).some((p: string) => rx(p).test(name));
 type Step = { n: number; action: string; ruleset?: string; from?: string; requires?: string };
 const states: Record<string, string> = { old_promotion: 'states/before-24951062.json', old_integration: 'states/before-24952357.json', '10_integrating': 'states/before-27567865.json', '30_wiring': 'states/before-27362106.json' };
-const afterOf: Record<string, string> = { '50_promoting': 'states/after-50-promoting.json', '20_collecting': 'states/after-20-collecting.json', '30_wiring': 'states/after-30-wiring.json', '40_hotfixing': 'states/after-40-hotfixing.json', '00_planning': 'states/after-00-planning.json' };
+const afterOf: Record<string, string> = { '50_promoting': 'states/after-50-promoting.json', '20_collecting': 'states/after-20-collecting.json', '30_wiring': 'states/after-30-wiring.json', '40_hotfixing': 'states/after-40-hotfixing.json', '00_planning': 'states/after-00-planning.json', '21_collector_names': 'states/after-21-collector-names.json', '41_hotfix_names': 'states/after-41-hotfix-names.json', '01_plan_names': 'states/after-01-plan-names.json' };
 const plan = load('cutover.json');
 const rulesOf = (active: Record<string, any>, branch: string) => Object.values(active).filter((r) => hit(r, branch)).flatMap((r) => r.rules.map((x: any) => x.type + (x.type === 'pull_request' ? ':' + (x.parameters?.required_approving_review_count ?? 0) : '')));
 const need = (branch: string) => (branch === 'wire/x' ? ['non_fast_forward', 'pull_request:1'] : ['pull_request:1']);
