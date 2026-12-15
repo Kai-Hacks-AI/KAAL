@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # engineering/CHG65: judges the live workflows of a repository root against the workflow standard (standard.md of that root).
-# Usage: judge-workflows.sh [--standard <file>] <root>. The standard to judge by is the given file (main's, when CI judges a delivery) or else the root's own. Prints one JSON result {outcome, items, findings}. Exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR (SHARES).
+# Usage: judge-workflows.sh [--standard <file>] <root>. The standard to judge by is the given file (main's, when CI judges a delivery) or else the root's own. Prints one JSON result {outcome, items, findings, capabilities, engineering, counts}: every finding carries the standard item and its link, where, expected, observed and owner (engineering/CHG67). Exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR (SHARES).
 # It only reads. It tolerates nothing: an existing violation is a FAIL finding, unreadable evidence is UNKNOWN, and a numbered item of the standard without a check is UNKNOWN.
 set -uo pipefail
 standard=""; args=()
@@ -157,5 +157,48 @@ const items = numbered.map((n) => {
   return { item: n, verdict };
 });
 const any = (v) => findings.some((f) => f.verdict === v) || items.some((i) => i.verdict === v);
-done({ outcome: any('FAIL') ? 'FAIL' : any('UNKNOWN') ? 'UNKNOWN' : 'PASS', items, findings });
+// CHG67: the same judgement, extended so that a table by capability can be rendered and an agent can follow a finding: the standard item and its link, where, expected, observed and the owner.
+const stdLines = fs.readFileSync(std, 'utf8').split('\n');
+const stdRel = 'engineering/13-source/github/workflows/standard.md';
+const lineOf = (n) => { const i = stdLines.findIndex((l) => l.startsWith(n + '. **')); return i < 0 ? null : i + 1; };
+const titleOf = (n) => { const l = stdLines.find((x) => x.startsWith(n + '. **')) || ''; const m = l.match(/^\d+\. \*\*(.*?)\*\*/); return m ? m[1] : 'item ' + n; };
+const ruleItem = { 'workflow-missing': 13, 'workflow-second': 13, 'workflow-owner': 13, 'workflow-drift': 13, 'conf-missing': 9 };
+const structural = ['workflow-missing', 'conf-missing', 'workflow-drift'];
+const capOf = (f) => f.capability || caps.find((c) => f.workflow === c + '.yml') || null;
+for (const f of findings) {
+  const n = f.item ?? ruleItem[f.rule] ?? null;
+  const cap = capOf(f);
+  f.standard = { item: n, link: n && lineOf(n) ? stdRel + '#L' + lineOf(n) : null };
+  const file = f.workflow ? '.github/workflows/' + f.workflow : f.rule === 'conf-missing' ? '.github/.kaal/config/' + cap.replace(/^kaal-/, '') + '.conf' : cap ? '.github/workflows/' + cap + '.yml' : null;
+  f.where = { file, job: null, step: null };
+  if (f.rule === 'workflow-missing') { f.expected = 'a wired workflow ' + cap + '.yml'; f.observed = 'none'; }
+  else if (f.rule === 'conf-missing') { f.expected = 'a conf ' + f.where.file; f.observed = 'none'; }
+  else if (f.rule === 'workflow-drift') { f.expected = 'the wired workflow is a byte-identical copy of its source copy under engineering/13-source/github/workflows'; f.observed = f.reason; }
+  else { f.expected = n ? titleOf(n) : f.reason; f.observed = f.reason; }
+  f.owner = cap || (f.workflow && owned && owned.includes(f.workflow) ? 'engineering' : null);
+}
+const worst = (vs) => vs.includes('FAIL') ? 'FAIL' : vs.includes('UNKNOWN') ? 'UNKNOWN' : vs.length ? 'PASS' : 'NOT_JUDGED';
+const unestablished = new Set(items.filter((i) => i.verdict === 'UNKNOWN' && !findings.some((f) => f.item === i.item)).map((i) => i.item));
+const capabilities = caps.map((c) => {
+  const mine = findings.filter((f) => capOf(f) === c);
+  const has = files.includes(c + '.yml');
+  // Green needs positive evidence for every applicable item: an item that is UNKNOWN with no finding at all (no check, or nothing judged) makes the column UNKNOWN, never PASS.
+  const itemIn = (list) => has ? worst(mine.filter((f) => !structural.includes(f.rule) && list.includes(f.standard.item)).map((f) => f.verdict).concat(list.some((n) => unestablished.has(n)) ? 'UNKNOWN' : 'PASS')) : 'NOT_JUDGED';
+  const workflow = has ? worst(mine.filter((f) => f.rule === 'workflow-drift').map((f) => f.verdict).concat('PASS')) : 'FAIL';
+  const conf = worst(mine.filter((f) => f.rule === 'conf-missing').map((f) => f.verdict).concat('PASS'));
+  const shape = itemIn([2, 3, 4, 8, 9]);
+  const lanes = itemIn([11]);
+  const other = itemIn(numbered.filter((n) => ![2, 3, 4, 8, 9, 11].includes(n)));
+  const overall = worst([workflow, conf, shape, lanes, other, ...mine.map((f) => f.verdict)].filter((v) => v !== 'NOT_JUDGED'));
+  return { capability: c, workflow, conf, shape, lanes, other, overall };
+});
+const engineering = files.filter((f) => !isCap(f)).map((f) => {
+  const mine = findings.filter((x) => x.workflow === f && !capOf(x));
+  const bad = mine.find((x) => x.verdict !== 'PASS') || mine[0];
+  const v = worst(mine.map((x) => x.verdict));
+  return { workflow: f, verdict: v === 'NOT_JUDGED' ? 'PASS' : v, reason: bad ? bad.reason : 'nothing found' };
+});
+const count = (v) => findings.filter((f) => f.verdict === v).length;
+const counts = { FAIL: count('FAIL'), UNKNOWN: count('UNKNOWN'), PASS: count('PASS'), findings: findings.length, capabilities: capabilities.length, green: capabilities.filter((c) => c.overall === 'PASS').length };
+done({ outcome: any('FAIL') ? 'FAIL' : any('UNKNOWN') ? 'UNKNOWN' : 'PASS', items, findings, capabilities, engineering, counts });
 JS
