@@ -59,3 +59,12 @@ test('a branch or an answer that cannot be read is UNKNOWN, and main without a c
   const missing = run({ 'before/main.json': base, 'after/main.json': base }, both);
   assert.equal(missing.code, 2);
 });
+test('all four families (main, collector, wiring, hotfixing) are compared with --all-families; a missing family is UNKNOWN, never PASS', () => {
+  assert.ok(existsSync(tool), 'ruleset-compare.sh exists');
+  const four = ['--branch', 'main', '--branch', 'kaal/engineering/x', '--branch', 'wire/x', '--branch', 'hotfix/x', '--all-families'];
+  const files = { ...same, 'before/wire__x.json': base, 'after/wire__x.json': base, 'before/hotfix__x.json': base, 'after/hotfix__x.json': base };
+  assert.equal(run(files, four).code, 0);
+  assert.equal(run(same, [...both, '--all-families']).code, 2, 'wiring and hotfixing are not compared');
+  const lost = run({ ...files, 'after/hotfix__x.json': base.filter((x) => x.type !== 'pull_request') }, four);
+  assert.equal(lost.code, 1); assert.match(JSON.stringify(lost.out), /hotfix\/x/);
+});
