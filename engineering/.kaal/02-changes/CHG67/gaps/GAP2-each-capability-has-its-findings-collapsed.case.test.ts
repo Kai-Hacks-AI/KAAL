@@ -17,7 +17,7 @@ const render = join(scripts, 'render-judgement.sh');
 const judgeSh = join(scripts, 'judge-workflows.sh');
 // A fixed judge result of the extended shape: one capability red, one green, one not judged yet, and Engineering rows.
 const result = {
-  outcome: 'FAIL', revision: 'abc1234', judge: 'def5678',
+  outcome: 'FAIL', revision: 'abc1234', judge: 'def5678', items: [{ item: 1, verdict: 'PASS' }, { item: 9, verdict: 'FAIL' }],
   counts: { FAIL: 2, UNKNOWN: 1, PASS: 3, findings: 6, capabilities: 3, green: 1 },
   capabilities: [
     { capability: 'kaal-alpha', workflow: 'PASS', conf: 'PASS', shape: 'FAIL', lanes: 'PASS', overall: 'FAIL' },

@@ -17,12 +17,14 @@ const render = join(scripts, 'render-judgement.sh');
 const judgeSh = join(scripts, 'judge-workflows.sh');
 // A fixed judge result of the extended shape: one capability red, one green, one not judged yet, and Engineering rows.
 const result = {
-  outcome: 'FAIL', revision: 'abc1234', judge: 'def5678',
-  counts: { FAIL: 2, UNKNOWN: 1, PASS: 3, findings: 6, capabilities: 3, green: 1 },
+  outcome: 'FAIL', revision: 'abc1234', judge: 'def5678', items: [{ item: 1, verdict: 'PASS' }, { item: 9, verdict: 'FAIL' }],
+  counts: { FAIL: 2, UNKNOWN: 1, PASS: 3, findings: 6, capabilities: 5, green: 1 },
   capabilities: [
-    { capability: 'kaal-alpha', workflow: 'PASS', conf: 'PASS', shape: 'FAIL', lanes: 'PASS', overall: 'FAIL' },
-    { capability: 'kaal-beta', workflow: 'PASS', conf: 'PASS', shape: 'PASS', lanes: 'PASS', overall: 'PASS' },
-    { capability: 'kaal-gamma', workflow: 'FAIL', conf: 'FAIL', shape: 'NOT_JUDGED', lanes: 'NOT_JUDGED', overall: 'FAIL' },
+    { capability: 'kaal-alpha', workflow: 'PASS', conf: 'PASS', shape: 'FAIL', lanes: 'PASS', other: 'PASS', overall: 'FAIL' },
+    { capability: 'kaal-beta', workflow: 'PASS', conf: 'PASS', shape: 'PASS', lanes: 'PASS', other: 'PASS', overall: 'PASS' },
+    { capability: 'kaal-delta', workflow: 'PASS', conf: 'PASS', shape: 'PASS', lanes: 'PASS', other: 'FAIL', overall: 'FAIL' },
+    { capability: 'kaal-epsilon', workflow: 'PASS', conf: 'PASS', shape: 'PASS', lanes: 'PASS', other: 'UNKNOWN', overall: 'UNKNOWN' },
+    { capability: 'kaal-gamma', workflow: 'FAIL', conf: 'FAIL', shape: 'NOT_JUDGED', lanes: 'NOT_JUDGED', other: 'NOT_JUDGED', overall: 'FAIL' },
   ],
   engineering: [{ workflow: 'codeql.yml', verdict: 'PASS', reason: 'owned by Engineering (engineering.conf)' }, { workflow: 'kaal-publishing.yml', verdict: 'UNKNOWN', reason: 'an || true that cannot be classified' }],
   findings: [
@@ -38,16 +40,19 @@ test('the renderer exists and the first line is the summary line with the counts
   assert.equal(code, 0);
   const first = out.split('\n').find((l) => l.trim() !== '') ?? '';
   assert.match(first, /FAIL/);
-  assert.match(first, /1 of 3/, 'how many capabilities are green');
+  assert.match(first, /1 of 5/, 'how many capabilities are green');
   assert.match(first, /2 FAIL/); assert.match(first, /1 UNKNOWN/); assert.match(first, /3 PASS/);
   assert.match(first, /abc1234/, 'the revision judged');
 });
 test('the table has one row per capability with traffic lights, and · where nothing is judged', () => {
   const { out } = run(result);
   const row = (n: string) => out.split('\n').find((l) => l.startsWith('| ' + n + ' ')) ?? '';
-  assert.match(row('kaal-alpha'), /🟢.*🟢.*🔴.*🟢.*🔴/);
-  assert.match(row('kaal-beta'), /🟢.*🟢.*🟢.*🟢.*🟢/);
-  assert.match(row('kaal-gamma'), /🔴.*🔴.*·.*·.*🔴/);
+  assert.match(row('kaal-alpha'), /🟢.*🟢.*🔴.*🟢.*🟢.*🔴/);
+  assert.match(row('kaal-beta'), /🟢.*🟢.*🟢.*🟢.*🟢.*🟢/);
+  assert.match(row('kaal-delta'), /🟢.*🟢.*🟢.*🟢.*🔴.*🔴/, 'a violation outside shape and lanes turns the capability red');
+  assert.match(row('kaal-epsilon'), /🟢.*🟢.*🟢.*🟢.*🟡.*🟡/, 'an UNKNOWN is never green');
+  assert.doesNotMatch(row('kaal-epsilon'), /🟢\s*\|\s*$/, 'the overall light of an UNKNOWN is not green');
+  assert.match(row('kaal-gamma'), /🔴.*🔴.*·.*·.*·.*🔴/);
   assert.match(out, /codeql\.yml.*🟢/); assert.match(out, /kaal-publishing\.yml.*🟡/);
 });
 test('a result without the extended fields is not rendered as a pass: the renderer fails', () => {

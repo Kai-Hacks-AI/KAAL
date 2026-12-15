@@ -17,7 +17,7 @@ const render = join(scripts, 'render-judgement.sh');
 const judgeSh = join(scripts, 'judge-workflows.sh');
 // A fixed judge result of the extended shape: one capability red, one green, one not judged yet, and Engineering rows.
 const result = {
-  outcome: 'FAIL', revision: 'abc1234', judge: 'def5678',
+  outcome: 'FAIL', revision: 'abc1234', judge: 'def5678', items: [{ item: 1, verdict: 'PASS' }, { item: 9, verdict: 'FAIL' }],
   counts: { FAIL: 2, UNKNOWN: 1, PASS: 3, findings: 6, capabilities: 3, green: 1 },
   capabilities: [
     { capability: 'kaal-alpha', workflow: 'PASS', conf: 'PASS', shape: 'FAIL', lanes: 'PASS', overall: 'FAIL' },
@@ -55,4 +55,19 @@ test('the result carries the capabilities with their columns, Engineering and th
   assert.ok(Array.isArray(j.engineering));
   assert.equal(typeof j.counts?.findings, 'number');
   assert.equal(j.counts.findings, j.findings.length);
+});
+
+const tree2 = (workflow: string) => { const d = tree(); writeFileSync(join(d, '.github/workflows/kaal-alpha.yml'), workflow); return d; };
+const alphaOf = (d: string) => JSON.parse(spawnSync('bash', [judgeSh, d], { encoding: 'utf8' }).stdout).capabilities?.find((c: any) => c.capability === 'kaal-alpha');
+test('a violation outside the shape and lanes columns (item 12) turns the capability red in the column other and in overall', () => {
+  const a = alphaOf(tree2('name: KAAL alpha\non: pull_request\njobs:\n  verify:\n    name: verify alpha\n    runs-on: ubuntu-latest\n    steps:\n      - run: node packages/kaal-alpha/skills/kaal-alpha/scripts/x.mjs\n'));
+  assert.ok(a, 'kaal-alpha is listed');
+  assert.equal(a.other, 'FAIL');
+  assert.equal(a.overall, 'FAIL');
+});
+test('an item the judge cannot establish (item 5, an unclassifiable || true) is UNKNOWN in other and never green in overall', () => {
+  const a = alphaOf(tree2('name: KAAL alpha\non: pull_request\njobs:\n  verify:\n    name: verify alpha\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done || true\n'));
+  assert.ok(a, 'kaal-alpha is listed');
+  assert.notEqual(a.overall, 'PASS');
+  assert.notEqual(a.other, 'PASS');
 });
