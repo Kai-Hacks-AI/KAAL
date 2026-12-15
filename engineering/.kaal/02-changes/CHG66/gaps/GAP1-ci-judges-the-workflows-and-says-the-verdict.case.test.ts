@@ -25,6 +25,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const d = mkdtempSync(join(tmpdir(), 'chg66-'));
   mkdirSync(join(d, 'main-checkout/.github/scripts'), { recursive: true });
   for (const p of [d, join(d, 'main-checkout')]) { git(p, 'init', '-q'); git(p, 'commit', '-q', '--allow-empty', '-m', 'x'); }
+  copyFileSync(join(repo, 'engineering/13-source/github/workflows/standard.md'), (mkdirSync(join(d, 'main-checkout/engineering/13-source/github/workflows'), { recursive: true }), join(d, 'main-checkout/engineering/13-source/github/workflows/standard.md')));
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
@@ -53,12 +54,12 @@ test('the row exists with its fixed name, waits for the decision, judges main\'s
   assert.ok(r, 'the row verify-engineering-workflows is in the source workflow');
   assert.match(r, /^ {4}name: verify engineering workflows$/m);
   assert.match(r, /needs: identify-engineering-impact/);
-  assert.match(r, /if: needs\.identify-engineering-impact\.outputs\.changed == 'true'/);
+  assert.match(r, /if: needs\.identify-engineering-impact\.outputs\.judge == 'true'/);
   assert.match(r, /^ {8}id: judge$/m);
   assert.equal((r.match(/uses: actions\/checkout@/g) ?? []).length, 2, 'the delivery and main are checked out');
   assert.equal((r.match(/persist-credentials: false/g) ?? []).length, 2);
   assert.match(r, /ref: main\n\s+path: main-checkout/);
-  assert.match(script(), /bash main-checkout\/\.github\/scripts\/judge-workflows\.sh \./);
+  assert.match(script(), /bash main-checkout\/\.github\/scripts\/judge-workflows\.sh --standard main-checkout\/engineering\/13-source\/github\/workflows\/standard\.md \./);
   for (const bad of [/secrets\./, /continue-on-error/, /\|\| *true/, /\bnpm (install|ci)\b/, /permissions:/]) assert.doesNotMatch(r, bad);
   assert.doesNotMatch(src, /pull_request_target/);
   assert.match(src, /^permissions:\n  contents: read$/m, 'the workflow grants read only');
@@ -112,5 +113,5 @@ test('the summary is written from the same value as the result: outcome, counts,
   assert.match(s.summary, /### verify engineering workflows: FAIL/);
   for (const f of s.result.failed) assert.ok(s.summary.includes(f), 'the summary names ' + f);
   assert.ok(s.summary.includes(head(d)), 'the summary names the revision judged');
-  assert.match(s.summary, /bash \.github\/scripts\/judge-workflows\.sh \./);
+  assert.match(s.summary, /judge-workflows\.sh --standard /);
 });

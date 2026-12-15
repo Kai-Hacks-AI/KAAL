@@ -25,6 +25,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const d = mkdtempSync(join(tmpdir(), 'chg66-'));
   mkdirSync(join(d, 'main-checkout/.github/scripts'), { recursive: true });
   for (const p of [d, join(d, 'main-checkout')]) { git(p, 'init', '-q'); git(p, 'commit', '-q', '--allow-empty', '-m', 'x'); }
+  copyFileSync(join(repo, 'engineering/13-source/github/workflows/standard.md'), (mkdirSync(join(d, 'main-checkout/engineering/13-source/github/workflows'), { recursive: true }), join(d, 'main-checkout/engineering/13-source/github/workflows/standard.md')));
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
