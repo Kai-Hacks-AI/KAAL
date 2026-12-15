@@ -19,13 +19,13 @@ const jobText = (id: string) => { const i = lines.findIndex((l) => l === "  " + 
 const script = (job: string, stepId: string) => { const r = jobText(job).split("\n"); const k = r.findIndex((l) => l === "        id: " + stepId); if (k < 0) return ""; const i = r.findIndex((l, x) => x > k && /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ""; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== "" && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join("\n"); };
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
 const git = (cwd: string, ...a: string[]) => spawnSync("git", ["-c", "user.email=t@example.org", "-c", "user.name=t", ...a], { cwd, encoding: "utf8" });
-type Spec = { cases: { id: string; dir: "std" | "defects"; pass: boolean; verifies?: string[] }[]; defects: { id: string; guid: string }[]; gaps?: { change: string; targets: string[] }[] };
+type Spec = { cases: { id: string; dir: "std" | "defects"; pass: boolean; verifies?: string[] }[]; defects: { id: string; guid: string; affects?: string[] }[]; gaps?: { change: string; targets: string[] }[] };
 const conf = "standard = std\ndefects = defects\nchange = changes\n";
 const caseText = (c: Spec["cases"][number]) => "/*---\nid: " + c.id + "\nguid: guid-" + c.id + "\nverifies: [" + (c.verifies ?? []).join(", ") + "]\n---*/\nimport assert from 'node:assert/strict';\nimport { test } from 'node:test';\ntest('" + c.id + "', () => { assert.equal(" + (c.pass ? "1, 1" : "1, 2") + "); });\n";
 const tree = (d: string, s: Spec) => {
   put(d, "engineering/.kaal/config/engineering.conf", conf);
   for (const c of s.cases) put(d, c.dir + "/" + c.id + ".test.ts", caseText(c));
-  for (const x of s.defects) put(d, "defects/" + x.id + "-x.md", "---\nid: " + x.id + "\nguid: " + x.guid + "\n---\n\n# " + x.id + "\n");
+  for (const x of s.defects) put(d, "defects/" + x.id + "-x.md", "---\nid: " + x.id + "\nguid: " + x.guid + "\n" + (x.affects ? "affects: [" + x.affects.join(", ") + "]\n" : "") + "---\n\n# " + x.id + "\n");
   for (const g of s.gaps ?? []) put(d, "changes/" + g.change + "/gaps/GAP1-x.md", "---\nid: GAP1\nguid: gap-" + g.change + "\ntargets: [" + g.targets.join(", ") + "]\n---\n");
 };
 // head is the delivery (the working directory), base is main (the checkout `main-checkout`).
@@ -49,6 +49,7 @@ test("D1 is a record in 15-defects, with a Case beside it that verifies it, and 
   assert.ok(existsSync(rec), "the record D1 exists"); assert.ok(existsSync(cas), "the Case beside it exists");
   const guid = /^guid: (\S+)$/m.exec(readFileSync(rec, "utf8"))?.[1] ?? ""; assert.ok(guid, "D1 has a guid");
   assert.doesNotMatch(readFileSync(rec, "utf8"), /\bTC\d+\b|CHG\d+/, "a defect names no Case and no remedy Change");
+  assert.match(readFileSync(rec, "utf8"), /^affects: \[5e0a19e5-6504-465a-8994-3b9291d03d45\]$/m, "D1 says which target it is a defect against: the workflow standard");
   assert.match(readFileSync(cas, "utf8"), new RegExp("^verifies: \\[[^\\]]*" + guid), "the Case verifies D1");
   assert.match(readFileSync(join(repo, "engineering/.kaal/config/engineering.conf"), "utf8"), /^defects *= *engineering\/\.kaal\/15-defects$/m);
 });

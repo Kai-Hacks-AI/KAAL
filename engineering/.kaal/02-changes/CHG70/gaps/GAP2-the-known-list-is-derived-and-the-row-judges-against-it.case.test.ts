@@ -19,13 +19,13 @@ const jobText = (id: string) => { const i = lines.findIndex((l) => l === "  " + 
 const script = (job: string, stepId: string) => { const r = jobText(job).split("\n"); const k = r.findIndex((l) => l === "        id: " + stepId); if (k < 0) return ""; const i = r.findIndex((l, x) => x > k && /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ""; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== "" && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join("\n"); };
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
 const git = (cwd: string, ...a: string[]) => spawnSync("git", ["-c", "user.email=t@example.org", "-c", "user.name=t", ...a], { cwd, encoding: "utf8" });
-type Spec = { cases: { id: string; dir: "std" | "defects"; pass: boolean; verifies?: string[] }[]; defects: { id: string; guid: string }[]; gaps?: { change: string; targets: string[] }[] };
+type Spec = { cases: { id: string; dir: "std" | "defects"; pass: boolean; verifies?: string[] }[]; defects: { id: string; guid: string; affects?: string[] }[]; gaps?: { change: string; targets: string[] }[] };
 const conf = "standard = std\ndefects = defects\nchange = changes\n";
 const caseText = (c: Spec["cases"][number]) => "/*---\nid: " + c.id + "\nguid: guid-" + c.id + "\nverifies: [" + (c.verifies ?? []).join(", ") + "]\n---*/\nimport assert from 'node:assert/strict';\nimport { test } from 'node:test';\ntest('" + c.id + "', () => { assert.equal(" + (c.pass ? "1, 1" : "1, 2") + "); });\n";
 const tree = (d: string, s: Spec) => {
   put(d, "engineering/.kaal/config/engineering.conf", conf);
   for (const c of s.cases) put(d, c.dir + "/" + c.id + ".test.ts", caseText(c));
-  for (const x of s.defects) put(d, "defects/" + x.id + "-x.md", "---\nid: " + x.id + "\nguid: " + x.guid + "\n---\n\n# " + x.id + "\n");
+  for (const x of s.defects) put(d, "defects/" + x.id + "-x.md", "---\nid: " + x.id + "\nguid: " + x.guid + "\n" + (x.affects ? "affects: [" + x.affects.join(", ") + "]\n" : "") + "---\n\n# " + x.id + "\n");
   for (const g of s.gaps ?? []) put(d, "changes/" + g.change + "/gaps/GAP1-x.md", "---\nid: GAP1\nguid: gap-" + g.change + "\ntargets: [" + g.targets.join(", ") + "]\n---\n");
 };
 // head is the delivery (the working directory), base is main (the checkout `main-checkout`).
@@ -71,4 +71,22 @@ test("a missing defects folder or count is ERROR, never PASS", () => {
   const d = mkdtempSync(join(tmpdir(), "chg70-")); put(d, "main-checkout/engineering/.kaal/config/engineering.conf", "standard = std\n"); git(d, "init", "-q"); git(d, "commit", "-q", "--allow-empty", "-m", "x");
   const r = spawnSync("bash", ["-c", script(...STD)], { cwd: d, encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: join(d, "out"), GITHUB_STEP_SUMMARY: join(d, "sum"), RUNNER_TEMP: d } });
   assert.notEqual(r.status, 0, "the step fails when it cannot judge");
+});
+
+test("the actual scenario: a Case of the violated target (TC725 under D1) is red, D1 and its Case are open, and the row is PASS with both known, without an exception in the script", () => {
+  const STD1 = "std1-guid";
+  const r = run(...STD, { cases: [ { id: "T725", dir: "std", pass: false, verifies: [STD1] }, { id: "T46", dir: "std", pass: true, verifies: [STD1] }, { id: "T1", dir: "std", pass: true }, { id: "D1case", dir: "defects", pass: false, verifies: [D1] } ], defects: [{ id: "D1", guid: D1, affects: [STD1] }] });
+  assert.ok(r.result, "a result is written: " + r.stderr); assert.equal(r.result.outcome, "PASS"); assert.equal(r.code, 0, r.stderr);
+  const known = r.result.known ?? [];
+  assert.ok(known.some((k: any) => k.case === "T725" && k.via === "D1"), "the Case of the violated target is known through D1");
+  assert.ok(known.some((k: any) => k.case === "D1case"), "the defect Case is known");
+  assert.ok(!known.some((k: any) => k.case === "T46"), "a green Case of the same target is not reported");
+  assert.deepEqual(r.result.mismatches ?? [], []);
+});
+test("a red Case of the violated target is not known when no defect is open, and a red unrelated Case is not known while D1 is open", () => {
+  const STD1 = "std1-guid";
+  const closed = run(...STD, { cases: [{ id: "T725", dir: "std", pass: false, verifies: [STD1] }], defects: [] });
+  assert.equal(closed.result?.outcome, "FAIL"); assert.ok(closed.result?.mismatches?.some((m: any) => m.kind === "unlisted-red" && m.case === "T725"));
+  const other = run(...STD, { cases: [{ id: "T9", dir: "std", pass: false, verifies: ["other-guid"] }, { id: "D1case", dir: "defects", pass: false, verifies: [D1] }], defects: [{ id: "D1", guid: D1, affects: [STD1] }] });
+  assert.equal(other.result?.outcome, "FAIL"); assert.ok(other.result?.mismatches?.some((m: any) => m.kind === "unlisted-red" && m.case === "T9"));
 });
