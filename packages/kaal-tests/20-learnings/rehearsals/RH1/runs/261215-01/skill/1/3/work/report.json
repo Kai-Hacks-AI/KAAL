@@ -1,0 +1,37 @@
+{
+  "files": {
+    "t1-pass": {
+      "outcome": "GREEN",
+      "complete": true
+    },
+    "t2-assert-fail": {
+      "outcome": "RED",
+      "complete": true
+    },
+    "t3-throws": {
+      "outcome": "UNKNOWN",
+      "complete": true
+    },
+    "t4-skip-todo": {
+      "outcome": "UNKNOWN",
+      "complete": true
+    },
+    "t5-load-failure": {
+      "outcome": "UNKNOWN",
+      "complete": false
+    },
+    "t6-fail-then-crash": {
+      "outcome": "RED",
+      "complete": false
+    },
+    "t7-early-exit": {
+      "outcome": "UNKNOWN",
+      "complete": false
+    },
+    "t8-empty": {
+      "outcome": "UNKNOWN",
+      "complete": false
+    }
+  },
+  "suitePassing": false
+}

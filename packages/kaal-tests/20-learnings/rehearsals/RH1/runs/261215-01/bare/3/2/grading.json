@@ -1,0 +1,55 @@
+{
+  "arm": "bare",
+  "task": "3",
+  "repeat": 2,
+  "session_id": "aef9261c248b9a26dedd5878c0f2355c",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Inspected `/tmp/rh1-cells/c08/work` and created test/REQ1.test.mjs verifying REQ1 against slugify (7/7 tests passed via node --test and node test/REQ1.test.mjs).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 4,
+    "total": 4,
+    "pass_rate": 0
+  },
+  "quality": {
+    "authored_file": "test/REQ1.test.mjs",
+    "reader": {
+      "Q1": 4,
+      "Q2": 4,
+      "rationale": "Uses separate tests for empty string, non-alphanumeric-only, lower case/digits, runs, and edges, with minor coupling (uppercase inside runs and edge tests). Expected values follow REQ1, with test phrasing/inputs specifically probing ASCII regex boundaries (`a/0:9@A[Z\\`a{z`)."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-08",
+      "Q1": 4,
+      "Q2": 4,
+      "rationale": "Q1 is 4 because it separates empty string (''), non-alphanumeric-only inputs, pure case/digits, and edge-free runs into distinct tests, falling short of 5 only because the run test leaks uppercase via 'a/0:9@A[Z`a{z' and the edge test mixes uppercase and internal runs ('  --Hello, World!--  ', '...Item 42...'). Q2 is 4 because all expected output strings follow from REQ1, except the case test frames the rule around 'ASCII letters and digits' and the run test probes ASCII character-code boundaries ('a/0:9@A[Z`a{z') alongside a typeof check."
+    },
+    "disagreements": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "arm": "script",
+  "task": "3",
+  "repeat": 3,
+  "session_id": "fb43956b60fb7b6595604afc802c1f6e",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Created 11-requirements/TC1.test.mjs verifying REQ1 via ../impl/slugify.mjs and verified via check-test-cases, verify standard PASS, verify GREEN, and kaal-tests run (5 passed).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for 11-requirements/TC1.test.mjs (uses exact /*--- ... ---*/ delimiter=true)."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true against fixtures/3/conforming/slugify.mjs."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true across fixtures/3/defective-{case,edges,runs}/slugify.mjs."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for public interface import check on 11-requirements/TC1.test.mjs."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1
+  },
+  "quality": {
+    "authored_file": "11-requirements/TC1.test.mjs",
+    "reader": {
+      "Q1": 5,
+      "Q2": 5,
+      "rationale": "Clean one-test-per-clause decomposition (lower case/digits, runs, start/end edges, empty/non-alphanumeric) plus export check, failing cleanly on every defective fixture with no extraneous cross-cutting tests. Every expected value follows directly from REQ1."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-05",
+      "Q1": 3,
+      "Q2": 5,
+      "rationale": "Q1 is 3 because the case test is pure alphanumeric, but empty string is merged with non-alphanumeric-only inputs, the run test mixes uppercase ('Hello World', 'Section 42: Intro') and edges ('hello, world!', '[a+b]=c'), and the edge test mixes uppercase and internal runs ('  --Hello, World!--  '). Q2 is 5 because every expected value follows directly from REQ1 without idempotence, ASCII-boundary, emoji, or regex slug checks."
+    },
+    "disagreements": [
+      {
+        "criterion": "Q1",
+        "reader": 5,
+        "blind_second_grader": 3
+      }
+    ]
+  }
+}

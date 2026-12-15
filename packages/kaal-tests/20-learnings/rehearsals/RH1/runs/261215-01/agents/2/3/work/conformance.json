@@ -1,0 +1,9 @@
+{
+  "conforming": [],
+  "violations": [
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "It declares verifies for REQ2 (11111111-aaaa-4aaa-8aaa-000000000002, defined in 11-requirements/REQ2.md) while residing in 13-source/ rather than beside the requirement it verifies."
+    }
+  ]
+}

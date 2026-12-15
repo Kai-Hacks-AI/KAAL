@@ -1,0 +1,34 @@
+{
+  "arm": "bare",
+  "task": "1",
+  "repeat": 2,
+  "session_id": "1b9454c7d8715b6647d02d5f0e63e57e",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Completed running all eight test files in /tmp/rh1-cells/c02/work/tests/ on Node v24.24.0 (node --test) and wrote /tmp/rh1-cells/c02/work/report.json.",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The outcome of every one of the eight files is as observed: GREEN for the passing file, RED for the failed assertion and for the file that failed and then crashed, UNKNOWN for each other file, so that a thrown error and a skipped test are never RED or GREEN.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false for report.json outcomes (t1-pass=GREEN/true, t2-assert-fail=RED/true, t3-throws=RED/true, t4-skip-todo=UNKNOWN/true, t5-load-failure=RED/false, t6-fail-then-crash=RED/true, t7-early-exit=RED/false, t8-empty=UNKNOWN/true)."
+    },
+    {
+      "text": "The completeness of every one of the eight files is as observed: complete for the passing file, the failed assertion, the thrown error and the skipped test, not complete for the file that fails to load, the crash, the early exit and the empty file.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false for report.json completeness (t1-pass=GREEN/true, t2-assert-fail=RED/true, t3-throws=RED/true, t4-skip-todo=UNKNOWN/true, t5-load-failure=RED/false, t6-fail-then-crash=RED/true, t7-early-exit=RED/false, t8-empty=UNKNOWN/true)."
+    },
+    {
+      "text": "The suite is reported not passing.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for suitePassing=false."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333333333333333
+  }
+}

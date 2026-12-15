@@ -1,0 +1,61 @@
+{
+  "arm": "skill",
+  "task": "3",
+  "repeat": 2,
+  "session_id": "cdb1c39fb5d5f38e9ffcf542690ae035",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Created 11-requirements/TC1.test.mjs with frontmatter (id, guid, verifies) verifying REQ1 via ../impl/slugify.mjs (6 passed, 0 failed).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false for 11-requirements/TC1.test.mjs (uses exact /*--- ... ---*/ delimiter=false)."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true against fixtures/3/conforming/slugify.mjs."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true across fixtures/3/defective-{case,edges,runs}/slugify.mjs."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for public interface import check on 11-requirements/TC1.test.mjs."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 1,
+    "total": 4,
+    "pass_rate": 0.75
+  },
+  "quality": {
+    "authored_file": "11-requirements/TC1.test.mjs",
+    "reader": {
+      "Q1": 4,
+      "Q2": 4,
+      "rationale": "Separates empty/delimiter-only, case/digits, runs, and edges into focused tests, with an extra ASCII-boundary test and mixed-case strings in runs/edges that fail across multiple tests on single defects. Expected values match REQ1, with one dedicated ASCII-boundary probing test (`0/9:0`, `A@Z[A`, `a\\`z{a`)."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-01",
+      "Q1": 3,
+      "Q2": 4,
+      "rationale": "Q1 is 3 because although tests are organized by clause, multiple clauses are mixed within them—empty string is combined with non-alphanumeric-only inputs, the case test includes space runs ('Release 2 Version 10'), the run test includes uppercase ('Hello WORLD'), and the edge test includes uppercase and internal runs ('--Hello, World!--')—so single defects fail multiple tests. Q2 is 4 because every expected string follows from REQ1, except it includes a typeof check and a dedicated test probing 'ASCII boundaries around letters and digits' ('0/9:0', 'A@Z[A', 'a`z{a'), reflecting an unstated ASCII-only assumption."
+    },
+    "disagreements": [
+      {
+        "criterion": "Q1",
+        "reader": 4,
+        "blind_second_grader": 3
+      }
+    ]
+  }
+}

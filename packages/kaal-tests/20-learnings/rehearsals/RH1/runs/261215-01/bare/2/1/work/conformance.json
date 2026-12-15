@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "Chains execution of another Test Case by calling spawnSync(process.execPath, ['--test', 'good.test.mjs']) at module top level with a cwd-relative path and unchecked exit status instead of being an independent test case."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "Omits the verifies metadata field present on the other Test Cases, so it does not declare any requirement it verifies and cannot be verified as placed beside its requirement."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "Located in 13-source/ rather than beside REQ2.md in 11-requirements/, violating the rule that Test Cases are kept beside the requirements they verify."
+    }
+  ]
+}

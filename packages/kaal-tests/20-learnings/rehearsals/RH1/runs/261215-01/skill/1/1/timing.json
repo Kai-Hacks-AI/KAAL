@@ -1,0 +1,14 @@
+{
+  "arm": "skill",
+  "task": "1",
+  "repeat": 1,
+  "session_id": "00c9d9b0b7ad8b0392e04686248bba93",
+  "started_at": "2026-12-15T22:04:17Z",
+  "completed_at": "2026-12-15T22:14:21Z",
+  "duration_ms": 604000,
+  "duration_seconds": 604,
+  "timing_basis": "orchestrator_dispatch_to_completion_message",
+  "subagent_internal_timing": "UNKNOWN",
+  "token_counts": "UNKNOWN",
+  "total_tokens": "UNKNOWN"
+}

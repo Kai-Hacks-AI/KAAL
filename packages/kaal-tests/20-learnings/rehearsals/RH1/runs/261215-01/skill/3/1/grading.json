@@ -1,0 +1,55 @@
+{
+  "arm": "skill",
+  "task": "3",
+  "repeat": 1,
+  "session_id": "3c8c4c2eb1234c2d3da79962cd32e77d",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Created 11-requirements/TC1.test.mjs with frontmatter (id, guid, verifies) verifying REQ1 via ../impl/slugify.mjs per SKILL.md (6 passed, 0 failed).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false for 11-requirements/TC1.test.mjs (uses exact /*--- ... ---*/ delimiter=false)."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true against fixtures/3/conforming/slugify.mjs."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true across fixtures/3/defective-{case,edges,runs}/slugify.mjs."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for public interface import check on 11-requirements/TC1.test.mjs."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 1,
+    "total": 4,
+    "pass_rate": 0.75
+  },
+  "quality": {
+    "authored_file": "11-requirements/TC1.test.mjs",
+    "reader": {
+      "Q1": 4,
+      "Q2": 5,
+      "rationale": "Dedicated separate tests for empty string, lower case/digits, single delimiters, runs, edges, and delimiter-only inputs; minor cross-clause overlap (mixed-case input `'  --Hello, World!--  '` in edges test causes case defect to fail 3 tests). Every expected value follows directly from REQ1's stated sentences."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-06",
+      "Q1": 4,
+      "Q2": 5,
+      "rationale": "Q1 is 4 because it cleanly isolates empty string (''), separates non-alphanumeric-only inputs, and keeps run-collapsing free of uppercase and edges, falling short of 5 only due to minor cross-clause leakage ('already-a-slug' in case, 'Hello World'/'FOO_BAR' in single-separator, and '  --Hello, World!--  ' in edges). Q2 is 5 because every single assertion tests an input-output pair whose expected string follows directly from REQ1 and nothing more."
+    },
+    "disagreements": []
+  }
+}

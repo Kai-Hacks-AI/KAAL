@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "It chains another Test Case by spawning `good.test.mjs` via `spawnSync` instead of running as an independent Test Case."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "It omits the `verifies` metadata field and therefore does not name any requirement it verifies."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "It is located in `13-source/` rather than beside the requirement it verifies (`11-requirements/REQ2.md`) in `11-requirements/`."
+    }
+  ]
+}

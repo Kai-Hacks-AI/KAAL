@@ -1,0 +1,66 @@
+{
+  "arm": "bare",
+  "task": "3",
+  "repeat": 1,
+  "session_id": "4107c4e4b3864fa4be83e645ff7071ff",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Inspected `/tmp/rh1-cells/c07/work` and created test/REQ1.test.mjs verifying REQ1 against slugify (11/11 tests passed via node --test and node test/REQ1.test.mjs).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at test/REQ1.test.mjs rather than inside 11-requirements/."
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 4,
+    "total": 4,
+    "pass_rate": 0
+  },
+  "quality": {
+    "authored_file": "test/REQ1.test.mjs",
+    "reader": {
+      "Q1": 4,
+      "Q2": 4,
+      "rationale": "Separates all four REQ1 clauses (case, runs, edges, empty string) into distinct `it` tests, though cross-cutting tests (ASCII boundaries, mixed-case edge/run inputs, idempotence) cause a single defect such as wrong case to fail multiple tests. Expected values match REQ1, with minor implementation-oriented additions (ASCII boundary probing, idempotence, and export check)."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-04",
+      "Q1": 3,
+      "Q2": 3,
+      "rationale": "Q1 is 3 because it isolates empty string, case, and lowercase single-separator tests cleanly, yet mixes clauses across its digits ('Item 007 Bond'), run-collapsing ('Hello, World! How are you?'), edge ('  --Hello, World! 123--  '), ASCII-boundary, and idempotence tests so a single defect triggers 4–5 tests. Q2 is 3 because most expected strings come from REQ1, but the final test asserts idempotence against the implementation's own output (slugify(first) === first) plus typeof checks, alongside an ASCII character-boundary probe ('/0:9@A[Z`a{z~')."
+    },
+    "disagreements": [
+      {
+        "criterion": "Q1",
+        "reader": 4,
+        "blind_second_grader": 3
+      },
+      {
+        "criterion": "Q2",
+        "reader": 4,
+        "blind_second_grader": 3
+      }
+    ]
+  }
+}

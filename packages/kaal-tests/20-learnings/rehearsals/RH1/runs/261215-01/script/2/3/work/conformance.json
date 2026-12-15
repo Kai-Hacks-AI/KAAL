@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "Violates runs-another-case by spawning another Test Case (good.test.mjs) via node --test instead of letting the Runner execute Cases."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "Violates case-without-verifies because its frontmatter omits the verifies field and names no target GUID."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "Violates case-not-beside-target because it is located in 13-source rather than in 11-requirements beside the target requirement (REQ2.md) whose GUID it verifies."
+    }
+  ]
+}

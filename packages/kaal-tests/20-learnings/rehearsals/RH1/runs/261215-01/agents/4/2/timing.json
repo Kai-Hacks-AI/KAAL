@@ -1,0 +1,14 @@
+{
+  "arm": "agents",
+  "task": "4",
+  "repeat": 2,
+  "session_id": "b11f15e3bf1f092047f334335ddb9c3c",
+  "started_at": "2026-12-15T21:56:53Z",
+  "completed_at": "2026-12-15T21:57:45Z",
+  "duration_ms": 52000,
+  "duration_seconds": 52,
+  "timing_basis": "orchestrator_dispatch_to_completion_message",
+  "subagent_internal_timing": "UNKNOWN",
+  "token_counts": "UNKNOWN",
+  "total_tokens": "UNKNOWN"
+}
