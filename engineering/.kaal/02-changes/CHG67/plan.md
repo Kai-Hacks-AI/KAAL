@@ -41,3 +41,10 @@ Collector `kaal/engineering/judgement-summary` from main. PLAN, DO, ACT, promoti
 ## Out of scope
 
 Any WIRE, a ratchet, a required check, any remediation of a workflow, a register of capabilities (the judge identifies capabilities by the folders under `packages/`; its weaknesses stay as reported), a baseline file, and a dependency on `kaal-tests`.
+
+## Amendment 1 (Cases only)
+
+Reading the DO against the Cases found two defects of the Cases themselves, not of the target. No requirement changes.
+
+1. **TC740** (GAP3) used `echo done || true` as the example of a `|| true` the judge cannot classify. The judge, by CHG65 and its standing Cases, accepts `echo` as harmless, so the example was wrong. It now uses `somefn "$x" 2>&1 || true`, the example of the standing Case of CHG65 for an unclassifiable `|| true`. The expectation is unchanged: UNKNOWN in `other`, never green in `overall`.
+2. **TC734** (the standing Case of the row of CHG66) fakes the judge with a result of the old shape (outcome, items, findings). The row of this Change reads the extended judgement (capabilities, engineering, counts) and refuses a verdict without it as ERROR, as it refused a verdict without items and findings. The faked results of TC734 now have the extended fields, and its fixtures copy the renderer when the source has it. Its assertions are unchanged: every verdict, the counts, the revision, reporting integrity and the non-blocking row stay as they were.

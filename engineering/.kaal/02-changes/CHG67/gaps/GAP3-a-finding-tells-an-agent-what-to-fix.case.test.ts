@@ -66,7 +66,7 @@ test('a violation outside the shape and lanes columns (item 12) turns the capabi
   assert.equal(a.overall, 'FAIL');
 });
 test('an item the judge cannot establish (item 5, an unclassifiable || true) is UNKNOWN in other and never green in overall', () => {
-  const a = alphaOf(tree2('name: KAAL alpha\non: pull_request\njobs:\n  verify:\n    name: verify alpha\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo done || true\n'));
+  const a = alphaOf(tree2('name: KAAL alpha\non: pull_request\njobs:\n  verify:\n    name: verify alpha\n    runs-on: ubuntu-latest\n    steps:\n      - run: somefn "$x" 2>&1 || true\n'));
   assert.ok(a, 'kaal-alpha is listed');
   assert.notEqual(a.overall, 'PASS');
   assert.notEqual(a.other, 'PASS');
