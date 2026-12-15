@@ -9,7 +9,7 @@ export { hostFacts, observeHost } from './host.ts';
 export type { Fact, Part, State } from './host.ts';
 export { runCommand, parse, InvalidInvocation } from './run-command.ts';
 export type { Report, Stage } from './run-command.ts';
-export { HostsError, appendLineOnce, ensureDirectory, packageResource, pathKind, placeTree, readText, realPath, relativeLink, resolveWorkspacePath, sameTree, withLock } from './files.ts';
+export { HostsError, appendLineOnce, ensureDirectory, fileName, listFiles, packageResource, pathKind, placeTree, readText, realPath, relativeLink, relativePath, resolveWorkspacePath, sameTree, withLock } from './files.ts';
 export type { PathKind } from './files.ts';
 export { fetchTarball, npmPack, observeProvenance, stagePublish, viewPackage } from './npmjs.ts';
 export type { ObservedAttestation, Provenance, ProvenanceSubject, ProvenanceVerifier, Publisher, Source, Npm, Attestations, PackageView, StageResult, TrustedPublisher, VersionView } from './npmjs.ts';
