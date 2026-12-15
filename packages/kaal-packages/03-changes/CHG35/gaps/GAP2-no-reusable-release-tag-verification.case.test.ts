@@ -52,20 +52,20 @@ test('GAP2: a lightweight tag at M is PASS', context => {
   const { command } = setup(context);
   const { origin, first } = repositories(context);
   git(origin, 'tag', NAME, first);
-  assert.equal(verify(command, origin, first).run.status, 0);
+  assert.equal(verify(command, origin, first, '--remote', origin).run.status, 0);
 });
 
 test('GAP2: an annotated tag at M is PASS, the tag object resolves to its commit', context => {
   const { command } = setup(context);
   const { origin, first } = repositories(context);
   git(origin, 'tag', '-a', NAME, first, '-m', 'release');
-  assert.equal(verify(command, origin, first).run.status, 0);
+  assert.equal(verify(command, origin, first, '--remote', origin).run.status, 0);
 });
 
 test('GAP2: a missing tag in the authoritative repository is FAIL, and the check creates no tag', context => {
   const { command } = setup(context);
   const { origin, first } = repositories(context);
-  assert.equal(verify(command, origin, first).run.status, 1);
+  assert.equal(verify(command, origin, first, '--remote', origin).run.status, 1);
   assert.equal(git(origin, 'tag', '-l'), '', 'verification never creates the tag');
 });
 
@@ -73,24 +73,41 @@ test('GAP2: a tag at another commit is FAIL and the diagnostics name the expecte
   const { command } = setup(context);
   const { origin, first, second } = repositories(context);
   git(origin, 'tag', NAME, second);
-  const light = verify(command, origin, first);
+  const light = verify(command, origin, first, '--remote', origin);
   assert.equal(light.run.status, 1);
   assert.ok(light.run.stdout.includes(first) && light.run.stdout.includes(second), 'expected and observed commit are in the result');
   git(origin, 'tag', '-d', NAME);
   git(origin, 'tag', '-a', NAME, second, '-m', 'release');
-  const annotated = verify(command, origin, first);
+  const annotated = verify(command, origin, first, '--remote', origin);
   assert.equal(annotated.run.status, 1);
   assert.ok(annotated.run.stdout.includes(second), 'the annotated tag is peeled to its commit');
 });
 
-test('GAP2: an incomplete clone is never a false FAIL: without a read of its remote a missing tag is UNKNOWN', context => {
+test('GAP2: an incomplete clone whose remote configuration was removed is UNKNOWN, never PASS and never FAIL', context => {
   const { command } = setup(context);
   const { root, origin, first } = repositories(context);
   const clone = join(root, 'clone');
   git(root, 'clone', '-q', origin, clone);
+  git(clone, 'remote', 'remove', 'origin');
+  assert.equal(verify(command, clone, first).run.status, 2, 'the tag is absent locally: not a FAIL');
+  git(clone, 'tag', NAME, first);
+  assert.equal(verify(command, clone, first).run.status, 2, 'the tag is present locally at M: not a PASS, nothing declares this clone authoritative');
+});
+
+test('GAP2: a repository with no repository of record named is UNKNOWN even when it has the tag at M', context => {
+  const { command } = setup(context);
+  const { origin, first } = repositories(context);
   git(origin, 'tag', NAME, first);
-  rmSync(origin, { recursive: true, force: true });
-  assert.equal(verify(command, clone, first).run.status, 2, 'the remote cannot be read, so the clone is not authoritative');
+  assert.equal(verify(command, origin, first).run.status, 2, 'the absence of a remote establishes no authority');
+});
+
+test('GAP2: a remote that cannot be read is UNKNOWN', context => {
+  const { command } = setup(context);
+  const { root, origin, first } = repositories(context);
+  const clone = join(root, 'clone');
+  git(root, 'clone', '-q', origin, clone);
+  git(clone, 'tag', NAME, first);
+  assert.equal(verify(command, clone, first, '--remote', join(root, 'gone')).run.status, 2);
 });
 
 test('GAP2: a clone that lacks the tag is PASS when its remote is read and has the tag at M', context => {
@@ -100,13 +117,13 @@ test('GAP2: a clone that lacks the tag is PASS when its remote is read and has t
   git(root, 'clone', '-q', origin, clone);
   git(origin, 'tag', NAME, first);
   assert.equal(git(clone, 'tag', '-l'), '', 'the clone has not fetched the tag');
-  assert.equal(verify(command, clone, first, '--remote', 'origin').run.status, 0);
+  assert.equal(verify(command, clone, first, '--remote', origin).run.status, 0);
 });
 
 test('GAP2: a repository that cannot be read is UNKNOWN', context => {
   const { command } = setup(context);
   const { root, first } = repositories(context);
-  assert.equal(verify(command, join(root, 'nothing-here'), first).run.status, 2);
+  assert.equal(verify(command, join(root, 'nothing-here'), first, '--remote', join(root, 'nothing-here')).run.status, 2);
 });
 
 test('GAP2: it takes no authorization: verifying correspondence authorizes nothing', context => {
@@ -115,8 +132,8 @@ test('GAP2: it takes no authorization: verifying correspondence authorizes nothi
   git(origin, 'tag', NAME, first);
   const authorization = join(origin, 'authorization.json');
   writeFileSync(authorization, '{}');
-  assert.equal(verify(command, origin, first).run.status, 0, 'without an authorization the correspondence is PASS');
-  assert.equal(verify(command, origin, first, '--authorization', authorization).run.status, 3, 'an authorization is not an input of this check');
+  assert.equal(verify(command, origin, first, '--remote', origin).run.status, 0, 'without an authorization the correspondence is PASS');
+  assert.equal(verify(command, origin, first, '--remote', origin, '--authorization', authorization).run.status, 3, 'an authorization is not an input of this check');
 });
 
 test('GAP2: the result speaks the SHARES command contract', { skip: !shares }, context => {
@@ -124,7 +141,7 @@ test('GAP2: the result speaks the SHARES command contract', { skip: !shares }, c
   const { origin, first, second } = repositories(context);
   git(origin, 'tag', NAME, second);
   const exits: number[] = [];
-  for (const { run, result } of [verify(command, origin, first), verify(command, origin, second)]) {
+  for (const { run, result } of [verify(command, origin, first, '--remote', origin), verify(command, origin, second, '--remote', origin)]) {
     exits.push(run.status);
     assert.ok(result, 'a result line is printed');
     assert.deepEqual(shares.problemsOf(result), [], 'it conforms to the SHARES result');
