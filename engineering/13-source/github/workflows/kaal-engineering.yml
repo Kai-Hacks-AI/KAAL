@@ -28,6 +28,7 @@ jobs:
     outputs:
       changed: ${{ steps.identify.outputs.changed }}
       change_runs: ${{ steps.identify.outputs.change_runs }}
+      judge: ${{ steps.identify.outputs.judge }}
       decision: ${{ steps.identify.outputs.decision }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,17 +55,24 @@ jobs:
           changed=$(echo "$impact" | jq -r 'if .impact == true then "true" else "false" end')
           change_runs=$(echo "$impact" | jq -r '[.rows[] | select(.name == "verify engineering change") | .runs] | any')
           verified=$(git rev-parse HEAD)
+          # The capability inventory: a folder under packages/ added or removed by the delivery changes what the workflows must follow (a capability without its workflow or conf is a finding), even when nothing of Engineering is touched.
+          now=$(git ls-tree -d --name-only HEAD:packages 2>/dev/null | sort) || now=""
+          before=$(git ls-tree -d --name-only "$base:packages" 2>/dev/null | sort) || before=""
+          added=$(comm -13 <(echo "$before") <(echo "$now") | jq -Rnc '[inputs | select(length > 0)]')
+          removed=$(comm -23 <(echo "$before") <(echo "$now") | jq -Rnc '[inputs | select(length > 0)]')
+          judge=false; { [ "$changed" = true ] || [ "$added" != '[]' ] || [ "$removed" != '[]' ]; } && judge=true
           # One value for both readers: the decision is data first, the summary is written from it.
-          decision=$(echo "$impact" | jq -c --arg scope "$EVENT_NAME" --arg verified "$verified" --arg base "$base" --slurpfile f <(jq -R . "$RUNNER_TEMP/changed.txt") '
-            . + {changed: (.impact == true), files: $f, rows: .rows, scope: $scope, verified: $verified, base: $base}
-            | .rows += [{name: "open engineering workflows", runs: (.impact == true), reason: "information only, never required"}, {name: "proto engineering", runs: (.impact == true), reason: "prototype row, never required, nothing waits for it"}]')
+          decision=$(echo "$impact" | jq -c --arg scope "$EVENT_NAME" --arg verified "$verified" --arg base "$base" --argjson judge "$judge" --argjson added "$added" --argjson removed "$removed" --slurpfile f <(jq -R . "$RUNNER_TEMP/changed.txt") '
+            . + {changed: (.impact == true), files: $f, rows: .rows, scope: $scope, verified: $verified, base: $base, inventory: {added: $added, removed: $removed}}
+            | .rows += [{name: "open engineering workflows", runs: (.impact == true), reason: "information only, never required"}, {name: "proto engineering", runs: (.impact == true), reason: "prototype row, never required, nothing waits for it"}, {name: "verify engineering workflows", runs: $judge, reason: "detective, never required: the judge of the workflow standard over the delivery; runs when Engineering is touched or the capability inventory changes"}]')
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "change_runs=$change_runs" >> "$GITHUB_OUTPUT"
+          echo "judge=$judge" >> "$GITHUB_OUTPUT"
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
           {
             if [ "$code" -eq 2 ]; then echo "### identify engineering impact: UNKNOWN"; echo "$(echo "$decision" | jq -r .reason)"
             elif [ "$changed" = true ]; then echo "### identify engineering impact: Engineering is touched ($(echo "$decision" | jq '.files | length') files changed)"; echo "$(echo "$decision" | jq -r .reason)"
-            else echo "### identify engineering impact: nothing to report"; echo "No conf of Engineering covers the changed paths, so every row after identify is skipped."; fi
+            else echo "### identify engineering impact: nothing to report"; echo "No conf of Engineering covers the changed paths, so every row after identify is skipped$([ "$judge" = true ] && echo ", except the judge of the workflows, which runs because the capability inventory changed ($(echo "$decision" | jq -c '.inventory'))")."; fi
             echo; echo "Scope: $EVENT_NAME, verified revision \`$verified\`, diffed against \`$base\`."
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
@@ -227,6 +235,51 @@ jobs:
           echo "result=$result" >> "$GITHUB_OUTPUT"
           { echo "### verify engineering standard: $outcome (Linux, $dir)"; [ -z "$reason" ] || echo "$reason"; echo; echo "$tests Cases: $pass pass, $fail fail, $skipped skipped, $todo TODO"; } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
+
+  verify-engineering-workflows:
+    name: verify engineering workflows
+    needs: identify-engineering-impact
+    if: needs.identify-engineering-impact.outputs.judge == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.judge.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
+      - name: Judge the live workflows against the workflow standard and say the verdict (detective, never required)
+        id: judge
+        run: |
+          set -uo pipefail
+          # The judge and the standard are main's; the delivery is data and nothing of it runs.
+          judgement=$(bash main-checkout/.github/scripts/judge-workflows.sh --standard main-checkout/engineering/13-source/github/workflows/standard.md .) && rc=0 || rc=$?
+          case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+          # The printed verdict and the exit status must say the same thing; anything else is an error, never a pass.
+          printed=$(echo "$judgement" | jq -r '.outcome // empty' 2>/dev/null) || printed=""
+          reason=""
+          if [ "$printed" != "$outcome" ]; then outcome=ERROR; reason="the judge did not report a verdict that agrees with its exit status ($rc)"; judgement='{"items":[],"findings":[]}'; fi
+          revision=$(git rev-parse HEAD); judge=$(git -C main-checkout rev-parse HEAD)
+          result=$(echo "$judgement" | jq -c --arg o "$outcome" --arg r "$reason" --arg rev "$revision" --arg judge "$judge" '
+            [.findings[] | select(.verdict != "PASS")] as $open
+            | {row: "verify engineering workflows", outcome: $o, reason: $r,
+               counts: {findings: (.findings | length), fail: ([.findings[] | select(.verdict == "FAIL")] | length), unknown: ([.findings[] | select(.verdict == "UNKNOWN")] | length), items: (.items | length)},
+               failed: ($open | map((if .item then "item \(.item)" else .rule end) + ": " + (.workflow // .capability // "repository"))),
+               os: "Linux", artifact: $rev, judge: $judge, findings: $open}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify engineering workflows: $(echo "$result" | jq -r .outcome) ($(echo "$result" | jq -r '"\(.counts.fail) FAIL, \(.counts.unknown) UNKNOWN of \(.counts.findings) findings"'))"
+            [ -z "$reason" ] || echo "$reason"
+            echo; echo "Delivery revision \`$revision\`, judged by the judge and the standard of main \`$judge\`. Reproduce: check both out and run \`bash <main>/.github/scripts/judge-workflows.sh --standard <main>/engineering/13-source/github/workflows/standard.md <delivery>\`."
+            echo; echo "$result" | jq -r '.findings[] | "- " + (if .item then "item \(.item)" else .rule end) + ": " + (.workflow // .capability // "repository") + " (" + .verdict + "): " + .reason'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Reporting is not blocking: the job fails only when it cannot run or cannot report.
+          [ "$outcome" != ERROR ] || { echo "ERROR: ${reason:-the judge could not be run}"; exit 1; }
 
   active-engineering-change:
     name: active engineering change

@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # engineering/CHG65: judges the live workflows of a repository root against the workflow standard (standard.md of that root).
-# Usage: judge-workflows.sh <root>. Prints one JSON result {outcome, items, findings}. Exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR (SHARES).
+# Usage: judge-workflows.sh [--standard <file>] <root>. The standard to judge by is the given file (main's, when CI judges a delivery) or else the root's own. Prints one JSON result {outcome, items, findings}. Exit 0 PASS, 1 FAIL, 2 UNKNOWN, 3 ERROR (SHARES).
 # It only reads. It tolerates nothing: an existing violation is a FAIL finding, unreadable evidence is UNKNOWN, and a numbered item of the standard without a check is UNKNOWN.
 set -uo pipefail
-root="${1:-.}"
+standard=""; args=()
+while [ $# -gt 0 ]; do case "$1" in --standard) standard="${2:-}"; shift 2 ;; *) args+=("$1"); shift ;; esac; done
+root="${args[0]:-.}"
 [ -d "$root" ] || { echo '{"outcome":"ERROR","items":[],"findings":[],"reason":"the root is not a folder"}'; exit 3; }
-node --input-type=module - "$root" <<'JS'
+node --input-type=module - "$root" "$standard" <<'JS'
 import fs from 'node:fs';
 import path from 'node:path';
 const root = process.argv[2];
 const done = (o) => { console.log(JSON.stringify(o)); process.exit({ PASS: 0, FAIL: 1, UNKNOWN: 2, ERROR: 3 }[o.outcome]); };
-const std = path.join(root, 'engineering/13-source/github/workflows/standard.md');
+const std = process.argv[3] || path.join(root, 'engineering/13-source/github/workflows/standard.md');
 const wfd = path.join(root, '.github/workflows');
 if (!fs.existsSync(std) || !fs.existsSync(wfd)) done({ outcome: 'UNKNOWN', items: [], findings: [], reason: 'the standard or the workflows folder cannot be read' });
 const numbered = fs.readFileSync(std, 'utf8').split('\n').filter((l) => /^\d+\. \*\*/.test(l)).map((l) => Number(l.split('.')[0]));
