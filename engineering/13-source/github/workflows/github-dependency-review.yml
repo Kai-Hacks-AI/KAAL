@@ -100,10 +100,12 @@ jobs:
             const parse = (s) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : null; } catch { return null; } };
             const e = process.env;
             const line = (name, rule, found) => "| " + name + " | " + (found === null ? "FAIL: the action reported no result" : found.length ? "FAIL: " + found.length + " change(s)" : "PASS") + " | " + rule + " |";
+            // The action returns the licence result as an object of three lists (unlicensed, unresolved, forbidden), not as an array. Anything else is no result.
+            const licences = (s) => { try { const v = JSON.parse(s); const k = ["unlicensed", "unresolved", "forbidden"]; return v && typeof v === "object" && !Array.isArray(v) && k.every((n) => Array.isArray(v[n])) ? k.flatMap((n) => v[n]) : null; } catch { return null; } };
             const changes = parse(e.CHANGES);
             const out = ["### check dependencies", "", "| aspect | verdict | rule |", "|---|---|---|",
               line("Vulnerabilities", "fail at " + e.SEVERITY + " or above", parse(e.VULNERABLE)),
-              line("Licenses", "allowed: " + e.ALLOW, parse(e.INVALID_LICENSE)),
+              line("Licenses", "allowed: " + e.ALLOW, licences(e.INVALID_LICENSE)),
               line("Packages", "blocked: " + (e.DENY || "none declared"), parse(e.DENIED)),
               "| OpenSSF | NOT MEASURED HERE (not a PASS): the action only warns below " + e.OPENSSF + " in its own log and gives no score output | warn below " + e.OPENSSF + " |", "",
               "| changed dependency | version |", "|---|---|"];
@@ -111,6 +113,6 @@ jobs:
             if (changes === null) out.push("| FAIL: the action reported no dependency changes | |");
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
             // Missing evidence fails the job: a result the action did not report is never accepted, whatever the summary shows.
-            const unreported = [["Vulnerabilities", e.VULNERABLE], ["Licenses", e.INVALID_LICENSE], ["Packages", e.DENIED], ["dependency changes", e.CHANGES]].filter(([, v]) => parse(v) === null).map(([n]) => n);
+            const unreported = [["Vulnerabilities", e.VULNERABLE], ["Packages", e.DENIED], ["dependency changes", e.CHANGES]].filter(([, v]) => parse(v) === null).concat(licences(e.INVALID_LICENSE) === null ? [["Licenses"]] : []).map(([n]) => n);
             if (unreported.length) { console.error("No result reported for: " + unreported.join(", ")); process.exit(1); }
           '
