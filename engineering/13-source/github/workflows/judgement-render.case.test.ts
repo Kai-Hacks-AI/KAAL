@@ -277,3 +277,54 @@ test('the judge reports item 13 PASS for them on this repository', () => {
   }
 });
 }
+
+{
+// Green needs positive evidence for every applicable item (CPO, CHG67): an applicable item that is UNKNOWN without any finding of the capability must not yield green.
+const good = [
+  'name: KAAL alpha',
+  'on: pull_request',
+  'jobs:',
+  '  identify-alpha-impact:\n    name: identify alpha impact\n    steps:\n      - run: |\n          decision=$(jq -nc \'{changed: true, files: [], rows: []}\')\n          echo "decision=$decision" >> "$GITHUB_OUTPUT"\n          echo "$decision" | jq . >> "$GITHUB_STEP_SUMMARY"',
+  '  open-alpha-releases:\n    name: open alpha releases',
+  '  open-alpha-changes:\n    name: open alpha changes',
+  '  prepare-alpha:\n    name: prepare alpha',
+  '  verify-alpha-proto:\n    name: verify alpha (proto)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-latest:\n    name: verify alpha (latest)\n    if: ${{ vars.KAAL_ALPHA_LANES }}',
+  '  verify-alpha-standard:\n    name: verify alpha standard\n    steps:\n      - run: |\n          node --test packages/kaal-alpha/*.test.ts && rc=0 || rc=$?\n          outcome=PASS\n          [ "$rc" -eq 0 ] || outcome=FAIL\n          case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome=ERROR ;; esac\n          result=$(jq -nc --arg outcome "$outcome" \'{outcome: $outcome, counts: {}, failed: [], artifact: ""}\')\n          echo "result=$result" >> "$GITHUB_OUTPUT"\n          echo "$result" | jq -r \'.outcome\' >> "$GITHUB_STEP_SUMMARY"\n          npm run test:source',
+  '  verify-alpha:\n    name: verify alpha\n    if: always()\n    needs: [verify-alpha-proto, verify-alpha-latest]\n    env:\n      BINDING: ${{ vars.KAAL_ALPHA_BINDING }}\n    steps:\n      - run: bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-alpha-proto.result }} latest=${{ needs.verify-alpha-latest.result }}',
+  '  planned-alpha-changes:\n    name: planned alpha changes\n    steps:\n      - run: npm run test:changes',
+  '  planned-alpha-releases:\n    name: planned alpha releases\n    steps:\n      - run: npm run test:releases',
+  '',
+].join('\n');
+const tree = (wfText: string, extra: Record<string, string> = {}) => ({
+  'packages/kaal-alpha/package.json': JSON.stringify({ name: '@kaihacksai/kaal-alpha' }),
+  '.github/.kaal/config/alpha.conf': '# alpha\n',
+  'engineering/.kaal/config/engineering.conf': 'workflows =\n',
+  '.github/workflows/kaal-alpha.yml': wfText,
+  ...extra,
+});
+const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, '');
+const judgeSh = join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh');
+const stdFile = join(repo, 'engineering/13-source/github/workflows/standard.md');
+const put = (files: Record<string, string>, std: string) => { const d = mkdtempSync(join(tmpdir(), 'chg67g-')); mkdirSync(join(d, 'engineering/13-source/github/workflows'), { recursive: true }); writeFileSync(join(d, 'engineering/13-source/github/workflows/standard.md'), std); for (const [p, c] of Object.entries(files)) { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); } return d; };
+const alphaOf = (d: string) => JSON.parse(spawnSync('bash', [judgeSh, d], { encoding: 'utf8' }).stdout);
+test('a conforming capability is green when every item of the standard is established', () => {
+  const j = alphaOf(put(tree(good), readFileSync(stdFile, 'utf8')));
+  const a = j.capabilities.find((c: any) => c.capability === 'kaal-alpha');
+  assert.deepEqual([a.workflow, a.conf, a.shape, a.lanes, a.other, a.overall], ['PASS', 'PASS', 'PASS', 'PASS', 'PASS', 'PASS'], JSON.stringify(j.findings));
+  assert.equal(j.counts.green, 1);
+});
+test('an applicable item that nothing establishes (no check for it) is UNKNOWN in the column and never green, though the capability has no finding', () => {
+  const std = readFileSync(stdFile, 'utf8').trimEnd() + '\n\n14. **A later item without a check.** Nothing judges it yet.\n';
+  const j = alphaOf(put(tree(good), std));
+  assert.equal(j.findings.filter((f: any) => f.capability === 'kaal-alpha' || f.workflow === 'kaal-alpha.yml').filter((f: any) => f.verdict !== 'PASS').length, 0, 'the capability has no negative finding');
+  const a = j.capabilities.find((c: any) => c.capability === 'kaal-alpha');
+  assert.equal(a.other, 'UNKNOWN'); assert.equal(a.overall, 'UNKNOWN');
+  assert.equal(j.counts.green, 0);
+});
+test('an item that is UNKNOWN only because of another workflow does not turn a conforming capability yellow', () => {
+  const j = alphaOf(put(tree(good, { '.github/workflows/kaal-other.yml': 'name: KAAL other\non: pull_request\njobs:\n  x:\n    steps:\n      - run: somefn "$x" 2>&1 || true\n', 'engineering/.kaal/config/engineering.conf': 'workflows = kaal-other.yml\n' }), readFileSync(stdFile, 'utf8')));
+  assert.ok(j.findings.some((f: any) => f.item === 5 && f.verdict === 'UNKNOWN'), 'precondition: item 5 is UNKNOWN for the other workflow');
+  assert.equal(j.capabilities.find((c: any) => c.capability === 'kaal-alpha').overall, 'PASS');
+});
+}

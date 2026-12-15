@@ -178,15 +178,17 @@ for (const f of findings) {
   f.owner = cap || (f.workflow && owned && owned.includes(f.workflow) ? 'engineering' : null);
 }
 const worst = (vs) => vs.includes('FAIL') ? 'FAIL' : vs.includes('UNKNOWN') ? 'UNKNOWN' : vs.length ? 'PASS' : 'NOT_JUDGED';
+const unestablished = new Set(items.filter((i) => i.verdict === 'UNKNOWN' && !findings.some((f) => f.item === i.item)).map((i) => i.item));
 const capabilities = caps.map((c) => {
   const mine = findings.filter((f) => capOf(f) === c);
   const has = files.includes(c + '.yml');
-  const itemIn = (list) => has ? worst(mine.filter((f) => !structural.includes(f.rule) && list.includes(f.standard.item)).map((f) => f.verdict).concat('PASS')) : 'NOT_JUDGED';
+  // Green needs positive evidence for every applicable item: an item that is UNKNOWN with no finding at all (no check, or nothing judged) makes the column UNKNOWN, never PASS.
+  const itemIn = (list) => has ? worst(mine.filter((f) => !structural.includes(f.rule) && list.includes(f.standard.item)).map((f) => f.verdict).concat(list.some((n) => unestablished.has(n)) ? 'UNKNOWN' : 'PASS')) : 'NOT_JUDGED';
   const workflow = has ? worst(mine.filter((f) => f.rule === 'workflow-drift').map((f) => f.verdict).concat('PASS')) : 'FAIL';
   const conf = worst(mine.filter((f) => f.rule === 'conf-missing').map((f) => f.verdict).concat('PASS'));
   const shape = itemIn([2, 3, 4, 8, 9]);
   const lanes = itemIn([11]);
-  const other = itemIn([1, 5, 6, 7, 10, 12, 13]);
+  const other = itemIn(numbered.filter((n) => ![2, 3, 4, 8, 9, 11].includes(n)));
   const overall = worst([workflow, conf, shape, lanes, other, ...mine.map((f) => f.verdict)].filter((v) => v !== 'NOT_JUDGED'));
   return { capability: c, workflow, conf, shape, lanes, other, overall };
 });
