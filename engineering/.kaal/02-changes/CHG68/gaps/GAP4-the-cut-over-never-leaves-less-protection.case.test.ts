@@ -41,7 +41,7 @@ const covered = (a: Rule[], b: Rule[], equiv: Record<string, string>): string[] 
 
 const plan = load('cutover.json');
 const oldPromo = load('states/before-24951062.json'), oldInteg = load('states/before-24952357.json');
-const newPromo = load('states/after-40-promoting.json'), newColl = load('states/after-20-collecting.json'), eq = load('states/equivalence.json');
+const newPromo = load('states/after-50-promoting.json'), newColl = load('states/after-20-collecting.json'), eq = load('states/equivalence.json');
 const map: Record<string, string> = Object.fromEntries((eq?.equivalents ?? []).map((e: any) => [e.old, e.new]));
 type Step = { n: number; action: string; ruleset?: string };
 // The set of active rulesets after a step; the effective rules of a class are the union of the active rulesets that target it.
@@ -49,11 +49,11 @@ const sim = (steps: Step[]) => {
   const active: Record<string, any> = { old_promotion: oldPromo, old_integration: oldInteg };
   const out: { n: number; main: string[]; collectors: string[] }[] = [];
   for (const s of steps) {
-    if (s.action === 'create-active') active[s.ruleset!] = s.ruleset === '40_promoting' ? newPromo : newColl;
+    if (s.action === 'create-active') active[s.ruleset!] = s.ruleset === '50_promoting' ? newPromo : newColl;
     if (s.action === 'disable' || s.action === 'delete') delete active[s.ruleset!];
     if (s.action === 'enable') active[s.ruleset!] = s.ruleset === 'old_promotion' ? oldPromo : s.ruleset === 'old_integration' ? oldInteg : active[s.ruleset!];
     const union = (names: string[]) => names.flatMap((n) => active[n]?.rules ?? []);
-    out.push({ n: s.n, main: covered(oldPromo.rules, union(['old_promotion', '40_promoting']), map), collectors: covered(oldInteg.rules, union(['old_integration', '20_collecting']), map) });
+    out.push({ n: s.n, main: covered(oldPromo.rules, union(['old_promotion', '50_promoting']), map), collectors: covered(oldInteg.rules, union(['old_integration', '20_collecting']), map) });
   }
   return out;
 };

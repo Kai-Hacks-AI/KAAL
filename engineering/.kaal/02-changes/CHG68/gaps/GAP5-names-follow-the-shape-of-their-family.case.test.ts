@@ -39,7 +39,7 @@ const shapes: Record<string, { ok: string[]; bad: string[] }> = {
   plan: { ok: ['plan/x'], bad: ['plan/x/y', 'plan/x/y/z'] },
   wire: { ok: ['wire/x'], bad: ['wire/x/y', 'wire/x/y/z'] },
 };
-const naming: Record<string, string> = { collector: 'states/after-21-collector-names.json', hotfix: 'states/after-11-hotfix-names.json', plan: 'states/after-12-plan-names.json', wire: 'states/before-29263915.json' };
+const naming: Record<string, string> = { collector: 'states/after-21-collector-names.json', hotfix: 'states/after-41-hotfix-names.json', plan: 'states/after-01-plan-names.json', wire: 'states/before-29263915.json' };
 test('each family has a naming ruleset that refuses creation of every off-shape name and of no name of the shape', () => {
   for (const [fam, sh] of Object.entries(shapes)) {
     const r = load(naming[fam]);
@@ -52,7 +52,7 @@ test('each family has a naming ruleset that refuses creation of every off-shape 
   }
 });
 test('every name of a shape is matched by the protection ruleset of its family, and plan/<name> has one of its own', () => {
-  const prot: Record<string, string> = { collector: 'states/after-20-collecting.json', hotfix: 'states/before-27567865.json', plan: 'states/after-13-plan.json', wire: 'states/before-27362106.json' };
+  const prot: Record<string, string> = { collector: 'states/after-20-collecting.json', hotfix: 'states/after-40-hotfixing.json', plan: 'states/after-00-planning.json', wire: 'states/after-30-wiring.json' };
   for (const [fam, sh] of Object.entries(shapes)) {
     const r = load(prot[fam]);
     assert.ok(r, fam + ': the protection ruleset is declared in ' + prot[fam]);

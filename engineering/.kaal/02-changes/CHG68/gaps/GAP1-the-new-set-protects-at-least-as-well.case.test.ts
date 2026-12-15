@@ -40,11 +40,11 @@ const covered = (a: Rule[], b: Rule[], equiv: Record<string, string>): string[] 
 };
 
 const oldPromo = load('states/before-24951062.json'), oldInteg = load('states/before-24952357.json');
-const newPromo = load('states/after-40-promoting.json'), newColl = load('states/after-20-collecting.json'), eq = load('states/equivalence.json');
+const newPromo = load('states/after-50-promoting.json'), newColl = load('states/after-20-collecting.json'), eq = load('states/equivalence.json');
 const map: Record<string, string> = Object.fromEntries((eq?.equivalents ?? []).map((e: any) => [e.old, e.new]));
-test('the new set is declared: 40 - promoting for main, 20 - collecting for kaal/**, active, no bypass actor', () => {
-  assert.ok(newPromo && newColl, 'after-40-promoting.json and after-20-collecting.json exist');
-  assert.equal(newPromo.name, '40 - promoting'); assert.equal(newColl.name, '20 - collecting');
+test('the new set is declared: 50 - promoting for main, 20 - collecting for kaal/**, active, no bypass actor', () => {
+  assert.ok(newPromo && newColl, 'after-50-promoting.json and after-20-collecting.json exist');
+  assert.equal(newPromo.name, '50 - promoting'); assert.equal(newColl.name, '20 - collecting');
   for (const r of [newPromo, newColl]) { assert.equal(r.enforcement, 'active'); assert.deepEqual(r.bypass_actors ?? [], [], 'no bypass actor'); }
   for (const p of oldPromo.conditions.ref_name.include) assert.ok(newPromo.conditions.ref_name.include.includes(p), 'main is covered: ' + p);
   for (const p of oldInteg.conditions.ref_name.include) assert.ok(newColl.conditions.ref_name.include.includes(p), 'collectors are covered: ' + p);
@@ -68,4 +68,15 @@ test('the equivalence of every new CodeQL context to the old one is declared and
   assert.ok(eq, 'equivalence.json exists');
   assert.equal(eq.equivalents.length, 2);
   for (const e of eq.equivalents) { assert.equal(typeof e.demonstrated, 'boolean'); assert.ok(e.how && e.old && e.new); }
+});
+
+test('the approval rule of 10 - integrating moves into each family: collectors, wire, hotfix (and plan has its own), none is left without it', () => {
+  const ten = load('states/before-27567865.json');
+  assert.ok(ten, 'the export of 10 - integrating exists');
+  const approval = (ten.rules as Rule[]).filter((r) => r.type === 'pull_request');
+  for (const f of ['states/after-20-collecting.json', 'states/after-30-wiring.json', 'states/after-40-hotfixing.json', 'states/after-00-planning.json']) {
+    const r = load(f);
+    assert.ok(r, f + ' exists');
+    assert.deepEqual(covered(approval, r.rules, map), [], f);
+  }
 });
