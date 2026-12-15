@@ -43,7 +43,7 @@ A Change Case of a closed Change is not a defect Case: it should die with its Ch
 ## Test Cases
 
 Change Cases, each RED now (CHG69 is not yet on main, and none of the below exists), they die with the Change:
-- [TC757](GAP1-a-defect-is-a-record-with-a-case-beside-it.case.test.ts) verifies [GAP1](GAP1-a-defect-is-a-record-with-a-case-beside-it.md); [TC758](GAP3-open-engineering-defects-lists-the-open-defects.case.test.ts) verifies [GAP2](GAP3-open-engineering-defects-lists-the-open-defects.md); [TC759](.case.test.ts) verifies [GAP3](); [TC760](.case.test.ts) verifies [GAP4]().
+- [TC757](gaps/GAP1-a-defect-is-a-record-with-a-case-beside-it.case.test.ts) verifies [GAP1](gaps/GAP1-a-defect-is-a-record-with-a-case-beside-it.md); [TC758](gaps/GAP2-the-known-list-is-derived-and-the-row-judges-against-it.case.test.ts) verifies [GAP2](gaps/GAP2-the-known-list-is-derived-and-the-row-judges-against-it.md); [TC759](gaps/GAP3-open-engineering-defects-lists-the-open-defects.case.test.ts) verifies [GAP3](gaps/GAP3-open-engineering-defects-lists-the-open-defects.md); [TC760](gaps/GAP4-a-mismatch-is-one-actionable-line.case.test.ts) verifies [GAP4](gaps/GAP4-a-mismatch-is-one-actionable-line.md).
 - The DO adds the defect Case `D1-…case.test.ts` (the standing Case that verifies D1); it adds nothing else and weakens no Case. TC725, TC46, TC45 stay as they are.
 
 ## Order
