@@ -12,10 +12,17 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: a defer
 - The Skill leads with the way of working and the executable worked example, `AGENTS.md` points to it (CHG12, REQ19).
 - The published SHARES dependency in place of the vendored tarball (CHG14, REQ21).
 - Packaged by the PACKAGES standard (CHG13, REQ20): sources under `13-source/`, the build and the consumer `AGENTS.md` declared in `kaalBuild`, the script built to `skills/kaal-tests/scripts/kaal-tests.js` and named by `bin`.
+- `verify self`, `verify standard`, the outside-in Skill with `scripts/AGENTS.md`, and a scan that judges Cases only (CHG15, REQ22 to REQ25). The retained RH0 eval runs were made with the earlier Skill text; the BASS eval (CHG16) re-evaluates the Skill as it now is.
+
+## Declared debt
+
+- **TC37 (C2 G1) is RED on purpose (Owner, 12-14).** It pins the retained RH0 eval run to the SHA-256 of SKILL.md; CHG15 rewrote the Skill, so that run describes an earlier Skill. The Case is not weakened and the RH0 evidence is kept; CHG16 re-evaluates the changed Skill. No obsolete evaluation is re-run.
+- **Legacy Cases that are not beside their targets.** `verify standard` on this package fails on the C1 Cases that sit in `test-cases/` folders. A separate Change corrects them; this record names it so it is not forgotten.
 
 ## Outstanding Changes
 
-- CHG15: `verify self`, `verify standard`, outside-in Skill. CHG16: the BASS eval definition.
+- CHG16: the BASS eval definition is written (RH1, intent INT1 to INT3 agreed by the Owner); no run is authorised. A run re-evaluates the changed Skill and so clears the TC37 debt.
+- A Change to place the legacy C1 Cases beside their targets.
 - Removing the `observe` alias before stable `0.0.1` (its own Change).
 - C1: discovery, the tracer and the shippable package (PLAN only; blocked until supplier blocks are GREEN on main).
 - Registered help (`kaal tests help` may enrich, but must not contradict or omit, the authoritative `kaal-tests help`): registered-help integration scope (BOOTS CHG6, Engineering wiring); it does not block standalone TESTS. Registration stays optional.
