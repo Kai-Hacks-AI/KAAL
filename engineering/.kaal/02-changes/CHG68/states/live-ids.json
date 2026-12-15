@@ -1,0 +1,5 @@
+{ "note": "Created 12-15 by Kai's local agent, read-back matched states/after-*.json. All active beside the old set.",
+  "new": { "50 - promoting": 29571290, "20 - collecting": 29571352, "40 - hotfixing": 29571732, "00 - planning": 29572089, "21 - collector names": 29572151, "41 - hotfix names": 29572243, "01 - plan names": 29572356 },
+  "old": { "old promotion": 24951062, "old integration": 24952357, "10 - integrating": 27567865, "40 - promoting (disabled)": 27596975 },
+  "kept": { "30 - wiring": 27362106, "31 - wiring names": 29263915, "50 - publishing": 28836930 },
+  "left alone": { "test": 28078162, "00 test": 28080279 } }
