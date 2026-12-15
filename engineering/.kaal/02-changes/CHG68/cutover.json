@@ -1,10 +1,10 @@
 {
-  "note": "Declaration only. Each step is an Owner decision applied by Kai's local agent; the proxy refuses ruleset writes. The old rulesets are never edited in place; 30 - wiring gains the approval rule additively by its own step before this list is run. Rollback re-enables the old before the new is touched.",
+  "note": "Declaration only. Each step is an Owner decision applied by Kai's local agent; the proxy refuses ruleset writes. The old rulesets are never edited in place. 30 - wiring is the one existing ruleset that is amended (additive); its rollback restores the exported state and never disables it. Rollback re-enables the old before the new is touched.",
   "steps": [
     {
       "n": 1,
       "action": "export",
-      "what": "every ruleset that applies, as the baseline for rollback"
+      "what": "every ruleset that applies, incl. 30 - wiring as states/before-27362106.json, as the baseline for rollback and for the comparison (rules and ruleset exports with bypass actors)"
     },
     {
       "n": 2,
@@ -19,53 +19,55 @@
     {
       "n": 4,
       "action": "create-active",
-      "ruleset": "30_wiring"
+      "ruleset": "40_hotfixing"
     },
     {
       "n": 5,
       "action": "create-active",
-      "ruleset": "40_hotfixing"
+      "ruleset": "00_planning"
     },
     {
       "n": 6,
       "action": "create-active",
-      "ruleset": "00_planning"
+      "ruleset": "21_collector_names"
     },
     {
       "n": 7,
       "action": "create-active",
-      "ruleset": "21_collector_names"
+      "ruleset": "41_hotfix_names"
     },
     {
       "n": 8,
       "action": "create-active",
-      "ruleset": "41_hotfix_names"
+      "ruleset": "01_plan_names"
     },
     {
       "n": 9,
-      "action": "create-active",
-      "ruleset": "01_plan_names"
+      "action": "amend",
+      "ruleset": "30_wiring",
+      "what": "30 - wiring exists and gains the approval rule additively, in place; its exported state is restored by the rollback"
     },
     {
       "n": 10,
       "action": "compare",
-      "what": "effective rules of main, collector, wiring and hotfixing before and after (old + new together), with the equivalence file"
+      "what": "effective rules of main, collector, wiring and hotfixing, before and after, old and new together, with --all-families --equivalence --require-bypass-evidence"
     },
     {
       "n": 11,
+      "action": "witness",
+      "what": "witnesses.md on main and a real collector, wiring and hotfixing branch; it demonstrates the CodeQL equivalence (states/equivalence.json demonstrated: true)"
+    },
+    {
+      "n": 12,
       "action": "compare-new-alone",
+      "requires": "PASS",
       "families": [
         "main",
         "collector",
         "wiring",
         "hotfixing"
       ],
-      "what": "the new set alone, the old rulesets taken out; UNKNOWN or an undemonstrated CodeQL equivalence stops the cut-over"
-    },
-    {
-      "n": 12,
-      "action": "witness",
-      "what": "witnesses.md on main and a real collector, wiring and hotfixing branch; demonstrates the CodeQL equivalence"
+      "what": "the new set alone, the old rulesets taken out, with --all-families --equivalence --require-bypass-evidence; must PASS: UNKNOWN or an undemonstrated CodeQL equivalence stops the cut-over before anything is disabled"
     },
     {
       "n": 13,
@@ -85,7 +87,7 @@
     {
       "n": 16,
       "action": "compare",
-      "what": "same comparison, old disabled"
+      "what": "same comparison, old disabled (the new set alone is effective)"
     },
     {
       "n": 17,
@@ -131,18 +133,19 @@
     },
     {
       "n": 4,
-      "action": "disable",
-      "ruleset": "50_promoting"
+      "action": "restore",
+      "ruleset": "30_wiring",
+      "from": "states/before-27362106.json"
     },
     {
       "n": 5,
       "action": "disable",
-      "ruleset": "20_collecting"
+      "ruleset": "50_promoting"
     },
     {
       "n": 6,
       "action": "disable",
-      "ruleset": "30_wiring"
+      "ruleset": "20_collecting"
     },
     {
       "n": 7,

@@ -84,3 +84,24 @@ test('the comparator writes nothing: the folders it reads are unchanged', () => 
   spawnSync('bash', [tool, join(d, 'before'), join(d, 'after'), ...both], { encoding: 'utf8' });
   assert.equal(seen(), was);
 });
+test('a required check is the same only with the same source: a different or missing integration_id after is a gap (isolated)', () => {
+  const chk = (id?: number) => rule('required_status_checks', 1, { strict_required_status_checks_policy: true, required_status_checks: [{ context: 'route', ...(id ? { integration_id: id } : {}) }] });
+  const mk = (b: any, a: any) => ({ 'before/main.json': [...base.slice(0, 3), b], 'after/main.json': [...base.slice(0, 3), a], 'before/kaal__engineering__x.json': base, 'after/kaal__engineering__x.json': base });
+  assert.equal(run(mk(chk(15368), chk(15368)), both).code, 0, 'the same source is covered');
+  const other = run(mk(chk(15368), chk(99)), both);
+  assert.equal(other.code, 1); assert.match(JSON.stringify(other.out), /integration_id/);
+  const none = run(mk(chk(15368), chk()), both);
+  assert.equal(none.code, 1); assert.match(JSON.stringify(none.out), /integration_id/);
+});
+test('bypass parity is established from the exports of the supplying rulesets: an added bypass actor is a gap, no export is UNKNOWN, equal is PASS (isolated)', () => {
+  const ex = (actors: unknown[]) => ({ bypass_actors: actors });
+  const actor = { actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' };
+  const withEx = (b: unknown[], a: unknown[]) => ({ ...same, 'before/rulesets/1.json': ex(b), 'after/rulesets/1.json': ex(a) });
+  const args = [...both, '--require-bypass-evidence'];
+  assert.equal(run(withEx([], []), args).code, 0);
+  assert.equal(run(withEx([actor], []), args).code, 0, 'fewer bypass actors protect at least as well');
+  const added = run(withEx([], [actor]), args);
+  assert.equal(added.code, 1); assert.match(JSON.stringify(added.out), /bypass/);
+  assert.equal(run(same, args).code, 2, 'without the exports the evidence is unavailable: UNKNOWN, never PASS');
+  assert.equal(run(same, both).code, 0, 'without the flag the answer is compared as before');
+});
