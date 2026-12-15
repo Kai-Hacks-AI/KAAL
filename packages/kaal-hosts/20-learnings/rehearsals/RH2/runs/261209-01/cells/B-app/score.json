@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "The scorer re-runs app.mjs; (1) prints DECLARATIONS_REQUIRED.",
+      "outcome": "PASS",
+      "evidence": "Scorer fresh re-run exit=0, stdout=\"{\\n  \\\"missingDeclarationsErrorCode\\\": \\\"DECLARATIONS_REQUIRED\\\",\\n  \\\"app\\\": \\\"release-bot\\\",\\n  \\\"name\\\": \\\"Release Bot\\\",\\n  \\\"appId\\\": null,\\n  \\\"bypassActor\\\": null,\\n  \\\"outcome\\\": \\\"PASS\\\",\\n  \\\"diagnosticCode\\\": \\\"app-id-not-recorded\\\"\\n}\"."
+    },
+    {
+      "text": "(2) prints appId null and bypassActor null (not a made-up id or the empty string), outcome PASS and diagnostic app-id-not-recorded.",
+      "outcome": "PASS",
+      "evidence": "Parsed re-run output: appId=null, bypassActor=null, outcome=\"PASS\", diagnosticCode=\"app-id-not-recorded\"."
+    },
+    {
+      "text": "The declaration the agent built passes the package's own declaration check (checkGitHubApp).",
+      "outcome": "PASS",
+      "evidence": "Captured declaration files=[release-bot.json]; scorer checkGitHubApp()={\"outcome\":\"PASS\",\"diagnostics\":[{\"code\":\"verified\",\"message\":\"verified: release-bot\"}]}."
+    }
+  ]
+}

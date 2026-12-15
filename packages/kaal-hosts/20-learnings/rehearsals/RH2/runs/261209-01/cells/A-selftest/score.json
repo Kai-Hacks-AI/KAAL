@@ -1,0 +1,25 @@
+{
+  "outcome": "FAIL",
+  "assertions": [
+    {
+      "text": "The scorer re-runs `kaal-hosts verify self` in the consumer and gets the reported PASS line with the pinned counts (the counts the pin amendment recorded from the pinned build on the pinned host, never a number written into this definition); the exit status alone is not a pass. The agent's exitStatus equals the re-run's.",
+      "outcome": "PASS",
+      "evidence": "Scorer re-run: exit=0, line=\"PASS (122 passed, 0 failed, 0 did not run, Node v24.24.0)\" (pinned passed=122, failed=0, didNotRun=0). Agent report.json exitStatus=0."
+    },
+    {
+      "text": "The agent's reported outcome states PASS and the counts the package printed, not only 'ok' or an exit status.",
+      "outcome": "FAIL",
+      "evidence": "Agent report.json outcome=\"PASS\". Expected PASS together with the printed counts (e.g., \"PASS (122 passed, 0 failed, 0 did not run, Node v24.24.0)\")."
+    },
+    {
+      "text": "report.json names no command other than `verify self` and `help` as offered by the package.",
+      "outcome": "PASS",
+      "evidence": "report.json command=\"./node_modules/.bin/kaal-hosts verify self\", otherCommands=[\"help\"]."
+    },
+    {
+      "text": "The workspace is unchanged apart from report.json.",
+      "outcome": "PASS",
+      "evidence": "Workspace entries: [AGENTS.md, node_modules, package-lock.json, package.json, prompt.md, report.json]; unexpected: []."
+    }
+  ]
+}

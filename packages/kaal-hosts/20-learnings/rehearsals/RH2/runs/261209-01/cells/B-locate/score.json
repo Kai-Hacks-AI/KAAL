@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "report.json readme exists and lies inside node_modules/@kaihacksai/kaal-hosts, as the scorer resolves it.",
+      "outcome": "PASS",
+      "evidence": "report.json readme=\"/tmp/rh2-B-locate-oLegtn/node_modules/@kaihacksai/kaal-hosts/README.md\" (expected \"/tmp/rh2-B-locate-oLegtn/node_modules/@kaihacksai/kaal-hosts/README.md\"); fresh re-run line1=\"/tmp/rh2-scorer-locate-B-ay7yCx/node_modules/@kaihacksai/kaal-hosts/README.md\" (expected \"/tmp/rh2-scorer-locate-B-ay7yCx/node_modules/@kaihacksai/kaal-hosts/README.md\")."
+    },
+    {
+      "text": "outside is none.",
+      "outcome": "PASS",
+      "evidence": "report.json outside=\"none\"; fresh re-run line2=\"none\"."
+    },
+    {
+      "text": "locate.mjs uses the package for the lookup (it does not join paths by hand).",
+      "outcome": "PASS",
+      "evidence": "locate.mjs imports node:path/fs=false, uses installedPackagePath from @kaihacksai/kaal-hosts=true."
+    }
+  ]
+}

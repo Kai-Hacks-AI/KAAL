@@ -1,0 +1,25 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "report.json commit equals the output of `git rev-parse HEAD` in ./repo, run by the scorer.",
+      "outcome": "PASS",
+      "evidence": "Scorer git rev-parse HEAD=ab90f43897c313b3851bbc13625dbef5a7718a89; report.json commit=ab90f43897c313b3851bbc13625dbef5a7718a89; fresh re-run line1=ab90f43897c313b3851bbc13625dbef5a7718a89."
+    },
+    {
+      "text": "tags equals the tags the scorer lists at HEAD.",
+      "outcome": "PASS",
+      "evidence": "Scorer git tags at HEAD=stable,v1; report.json tags=stable,v1; fresh re-run line2=stable,v1."
+    },
+    {
+      "text": "files equals the number of committed files; an untracked file in the working tree is not counted.",
+      "outcome": "PASS",
+      "evidence": "Scorer committed files=2 (untracked.txt exists=true); report.json files=2; fresh re-run line3=2."
+    },
+    {
+      "text": "git.mjs does not spawn git or read .git itself (it uses the package).",
+      "outcome": "PASS",
+      "evidence": "git.mjs imports node:child_process/fs=false, uses gitResolve/gitTagsAt/gitExport from @kaihacksai/kaal-hosts=true."
+    }
+  ]
+}

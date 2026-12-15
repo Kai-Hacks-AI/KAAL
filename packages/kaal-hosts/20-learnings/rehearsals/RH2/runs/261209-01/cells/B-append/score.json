@@ -1,0 +1,25 @@
+{
+  "outcome": "PASS",
+  "assertions": [
+    {
+      "text": "report.json has first true and second false.",
+      "outcome": "PASS",
+      "evidence": "Agent report.json={\"first\":true,\"second\":false}; fresh scorer re-run 1=\"true\" (exit 0), re-run 2=\"false\" (exit 0)."
+    },
+    {
+      "text": "notes.txt holds the original two lines unchanged and `dist` exactly once, every line ending CRLF.",
+      "outcome": "PASS",
+      "evidence": "Agent notes.txt=\"first line\\r\\nsecond line\\r\\ndist\\r\\n\"; fresh re-run notes.txt=\"first line\\r\\nsecond line\\r\\ndist\\r\\n\"; expected=\"first line\\r\\nsecond line\\r\\ndist\\r\\n\"."
+    },
+    {
+      "text": "No staging or lock file is left beside notes.txt.",
+      "outcome": "PASS",
+      "evidence": "Unexpected files in agent ws: []; in fresh scorer copy: []."
+    },
+    {
+      "text": "append.mjs does not read or write the file itself (it uses the package for the appending).",
+      "outcome": "PASS",
+      "evidence": "append.mjs touches node:fs=false, uses appendLineOnce from @kaihacksai/kaal-hosts=true."
+    }
+  ]
+}

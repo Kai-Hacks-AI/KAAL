@@ -1,0 +1,38 @@
+{
+  "runtime": "Antigravity remote devbox runtime (Ubuntu 24.04 Linux x64)",
+  "runtimeVersion": "not exposed by runtime",
+  "model": "not exposed by runtime (subagents invoked with Model: 'inherit', inheriting the evaluator session's model)",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "sessions": "one fresh session per cell",
+  "sessionCount": 20,
+  "sessionMechanism": "invoke_subagent with custom subagent type 'rh2-consumer' (enable_write_tools: true, enable_mcp_tools: false, enable_subagent_tools: false)",
+  "toolsAvailable": [
+    "view_file",
+    "write_to_file",
+    "replace_file_content",
+    "run_command",
+    "manage_task",
+    "send_message"
+  ],
+  "settings": {
+    "modelParameter": "inherit",
+    "workspaceMode": "inherit",
+    "mcpToolsEnabled": false,
+    "subagentToolsEnabled": false
+  },
+  "scrubbed": false,
+  "scrubbingDetails": {
+    "shellCommands": "Each subagent was given a dedicated empty HOME directory under /tmp/rh2-agent-home-<arm>-<task>-* and instructed to run all shell commands via `env -i PATH=/opt/nvm/versions/node/v24.24.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=<empty-home> LANG=C.UTF-8 TERM=dumb ...` (no GITHUB, NPM, or KAAL_APP_KEY* variables).",
+    "workspaceIsolation": "Every agent workspace was created by scripts/workspace.mjs under /tmp/rh2-<arm>-<task>-*, outside every repository, with tarball sha512 re-verified before installation and allowed-contents checked (no evals.json, run-spec.json, or assertions anywhere in the workspace).",
+    "notScrubbed": [
+      "Subagents were invoked through the Antigravity runtime's invoke_subagent tool rather than through scripts/scrubbed-env.mjs wrapping a standalone CLI agent.",
+      "The Antigravity subagent runtime itself runs inside the parent VM environment and may inherit workspace-level user rules (/home/antigravity/Kai-Hacks-AI/KAAL/AGENTS.md); filesystem access outside /tmp/rh2-* was restricted by subagent instructions rather than an OS container/chroot, though all agent outputs and files confirm work stayed strictly inside each assigned workspace."
+    ]
+  },
+  "notExposed": [
+    "Exact underlying model identifier (not exposed to the agent by the Antigravity runtime)",
+    "Exact Antigravity runtime version string",
+    "Per-tool-call JSONL transcript logs for subagents on disk (transcript.md records the exact workspace AGENTS.md, exact prompt, full agent completion message, and all files produced in the workspace)"
+  ]
+}
