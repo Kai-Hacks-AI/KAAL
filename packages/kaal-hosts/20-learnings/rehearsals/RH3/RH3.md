@@ -6,6 +6,8 @@ One eval definition ([evals.json](evals.json), agentskills.io form), the pin of 
 
 **Arms.** As RH2. P: HOSTS' own shipped Cases, no agent (`kaal-hosts verify self`, then `--abstraction os`, `github`, `npmjs`). A: a fresh agent with an AGENTS.md that only names HOSTS. B: as A, pointing at the package's own AGENTS.md and README.md (HOSTS ships no Skill; the three-arm Skill eval belongs to the rc.2 Skill reorganisation and to GUIDES, not here). N=1 per cell, scrubbed environment, UNKNOWN recorded as UNKNOWN. No expectation: the observed difference between A and B is the result, including none.
 
+The corrected `selftest` task has its own independent pilot, prepared in [PILOT-selftest.md](PILOT-selftest.md) with a mechanical scorer; RH3 does not run before that pilot has been run, reviewed and the Owner has authorized RH3 separately.
+
 ## What changes from RH2
 
 - The `selftest` prompt and assertion now agree (RH2 F1): the agent copies the whole printed line; `otherCommands` lists `help` and `verify standard`. A task that was named a known flaw is piloted before the PLAN merges.
