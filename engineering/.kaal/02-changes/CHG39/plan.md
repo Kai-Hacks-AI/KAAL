@@ -49,3 +49,17 @@ BLK1 is a block Test Case that must be GREEN before the DO starts.
 ## Out of scope
 
 Every WIRE (each needs the Owner's own go on its exact pull request), the ruleset step, the live `engineering.yml`, `ci.yml` and the other workflows, what `open engineering workflows` checks beyond the naming rule (separate Changes), the static gate, and moving Dependency Review into a required check.
+
+## Amendment 5 - the WIRE is split so that protection never has a gap (Kai, 2026-12-15)
+
+Asked by Kai, preparation only. Reading the rulesets and GitHub's documentation for the transition showed a gap in the order of this PLAN. Under "To", item 1 says one WIRE replaces `codeql.yml` and `dependency-review.yml`, and item 3 says the rulesets add the new `GitHub` checks as observed on a real run **after the WIRE** and keep the `CodeQL (…)` contexts. Both cannot hold: once the WIRE deletes `codeql.yml`, nothing produces `CodeQL (actions)` or `CodeQL (javascript-typescript)`, and a required context that no workflow produces blocks every merge on both rulesets until the ruleset is changed. Removing those contexts first (CHG22's order) is not an equivalent either: the `code_scanning` rule does not apply to merge queue groups, blocks an alert only when its line is in the pull request's diff, and its behaviour for a pull request where one of two languages reported is not established. The default branch uses a merge queue.
+
+The correction, to the order and to nothing else:
+1. **WIRE-A** adds `github.yml`, `github-codeql.yml` and `github-dependency-review.yml` and **keeps** `codeql.yml` and `dependency-review.yml`; both sets run for the transition (CodeQL twice per pull request). The ownership list of `engineering.conf` names both sets until WIRE-B.
+2. The new contexts are read from a real run (`<caller job> / <called job>`, expected `check code (Actions) / analyze` and `check code (JS/TS) / analyze`) and added beside the old: the intermediate state of this PLAN, exactly as declared, with both rulesets exported before any write.
+3. The witness of this PLAN (TC621) stands, shown as two separate facts: the new contexts are required and block while pending or red (a failing analysis cannot be provoked without changing a governed workflow, so this is shown by the merge box and the required list, with the limit stated), and the `code_scanning` rule blocks a deliberate alert in a throwaway pull request (reported as not demonstrated where the queue is the only place it would bite). Nothing is merged.
+4. Only then the `CodeQL (…)` contexts are removed (the final state of this PLAN), and **WIRE-B** deletes `codeql.yml` and `dependency-review.yml`.
+5. Rollback is the reverse order, never requiring a context that nothing produces: restore a workflow before its requirement, remove a requirement before its workflow. The saved exports, the PUT bodies, the guarded apply script and the runbook are prepared outside the repository (Engineering's project files); no ruleset write is made by this amendment.
+
+Unchanged: TC621 and its declared states, the contents of the three `github*.yml` sources, and every WIRE and every ruleset write remaining a separate Owner decision on its own exact pull request. The DO of this PLAN is not touched. "Every WIRE" in Out of scope now reads: WIRE-A, WIRE-B and the ruleset parts, each with the Owner's go.
+
