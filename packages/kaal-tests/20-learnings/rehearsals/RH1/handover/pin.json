@@ -1,0 +1,16 @@
+{
+  "purpose": "The identity the evaluator must reproduce. A different value in the evaluator's own build is UNKNOWN for the whole run. Nothing here is a tarball; the evaluator builds it from the source revision.",
+  "sourceRevision": "393e2d5a66e2a8f2d8de715bc1b26ec1b2e3f3e7",
+  "sourceNote": "origin/main when this handover was prepared (CHG17 DO). No file of packages/kaal-tests changed after the digests in evals.json were pinned, so Pick and Pack gave the same digests. If main moves a TESTS file before the run, the Owner re-pins; the evaluator never picks a revision itself.",
+  "package": "@kaihacksai/kaal-tests",
+  "version": "0.0.1-rc.0",
+  "build": "PACKAGES from the same revision: bash .github/scripts/packages-tool.sh pick packages/kaal-tests, then pack <handoff from the pick output>",
+  "contentIntegrity": "sha512-OFDgdruA8ip4vx5NmbCw3DuIopX5zkCZKdWWkwv0VMm0JwFmfsr8o+cMRw9KoPpRmxDZFAet4Q1n2qyxWDhgrg==",
+  "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+  "tarballSha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+  "skillDigest": {
+    "sha256": "c6013f42a631bae6c2250857cdf58f50e3a4116f9ad853fbbe6b518ba3e7537a",
+    "method": "sha256 over the files of package/skills/kaal-tests in the packed tarball, in sorted relative-path order, each as its relative path followed by its bytes"
+  },
+  "observed": "Pick and Pack run twice from this checkout gave the same contentIntegrity, the same tarballIntegrity and the same tarball sha256. A build that differs in any of these is UNKNOWN."
+}
