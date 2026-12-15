@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { builtCommand } from './fixtures/built.ts';
+import { approvedLicences } from './fixtures/command.ts';
 import { lastResult, run, skillDir } from './fixtures/command.ts';
 import { needValidator } from './fixtures/validator.ts';
 
@@ -43,6 +44,6 @@ test('REQ4: the command knows no target and reads no configuration', (context) =
   writeFileSync(join(root, '.kaal/config/guides.conf'), `${skillDir('invalid')}\n`);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [builtCommand(), 'verify', 'skill', skillDir('valid')], { encoding: 'utf8', cwd: root, env });
+  const r = spawnSync(process.execPath, [builtCommand(), 'verify', 'skill', skillDir('valid'), '--approved-licences', approvedLicences()], { encoding: 'utf8', cwd: root, env });
   assert.equal(lastResult(r.stdout)?.outcome, 'PASS');
 });

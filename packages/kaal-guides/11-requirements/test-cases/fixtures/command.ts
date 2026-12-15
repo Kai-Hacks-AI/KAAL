@@ -7,10 +7,18 @@ import { join } from 'node:path';
 import { builtCommand } from './built.ts';
 
 
+// The consumer's own list of approved licences (REQ21): the fixtures declare MIT and the consumer approves it. `verify skill` gets it unless the Case names its own.
+let approvedList: string | undefined;
+export function approvedLicences(): string {
+  if (!approvedList) { approvedList = join(mkdtempSync(join(tmpdir(), 'guides-approved-')), 'approved.json'); writeFileSync(approvedList, JSON.stringify({ approved: ['MIT'] })); }
+  return approvedList;
+}
+
 export function run(args: string[], env: Record<string, string> = {}): SpawnSyncReturns<string> {
   const e: NodeJS.ProcessEnv = { ...process.env, ...env };
   delete e.NODE_TEST_CONTEXT;
-  return spawnSync(process.execPath, [builtCommand(), ...args], { encoding: 'utf8', env: e });
+  const supplied = args[0] === 'verify' && args.length > 1 && args[1] !== 'self' && args[1] !== 'eval' && !(args[1] === 'skill' && args.length === 2) && !args.includes('--approved-licences') ? [...args, '--approved-licences', approvedLicences()] : args;
+  return spawnSync(process.execPath, [builtCommand(), ...supplied], { encoding: 'utf8', env: e });
 }
 
 export function skillDir(kind: 'valid' | 'invalid' | 'missing'): string {
@@ -18,7 +26,7 @@ export function skillDir(kind: 'valid' | 'invalid' | 'missing'): string {
   if (kind === 'missing') return join(root, 'absent');
   const dir = join(root, 'demo');
   mkdirSync(dir);
-  const head = kind === 'valid' ? 'name: demo\ndescription: A demo skill.' : 'name: Wrong Name';
+  const head = kind === 'valid' ? 'name: demo\ndescription: A demo skill.\nlicense: MIT' : 'name: Wrong Name\nlicense: MIT';
   writeFileSync(join(dir, 'SKILL.md'), `---\n${head}\n---\n# Demo\n`);
   return dir;
 }

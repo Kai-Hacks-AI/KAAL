@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-const FRONT = '---\nname: demo\ndescription: A demo skill for verification.\n---\n';
+const FRONT = '---\nname: demo\ndescription: A demo skill for verification.\nlicense: MIT\n---\n';
 const EVALS = JSON.stringify({ skill_name: 'demo', evals: [{ id: 1, prompt: 'Do the thing.', expected_output: 'It is done.', files: ['evals/files/in.txt'] }] });
 
 // A Skill folder named `demo`: SKILL.md (body is `body`) plus `extra` files ({relative path: content}).

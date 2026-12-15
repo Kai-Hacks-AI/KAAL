@@ -11,6 +11,7 @@
 | Relative links in `SKILL.md` exist | `LINK_BROKEN` |
 | Relative links stay inside the Skill folder, symlinks resolved | `LINK_ESCAPES` |
 | The Skill is self-contained: no text file outside `evals/` names another Skill's directory (`skills/<other>/`), and no relative path in such a file (a link, an import, a path in an instruction) climbs out of the Skill folder; the Markdown links of `SKILL.md` are `LINK_ESCAPES`'. A dependency on another Skill is a named input work product, never a path into it | `SKILL_REFERENCE` |
+| The declared `license` exists (`LICENSE_MISSING`) and is a valid SPDX license expression, or text naming a license file inside the Skill (`LICENSE_INVALID`); validity is SPDX's and never the consumer's approval. It is then in the consumer's list of approved licences (`LICENSE_NOT_APPROVED`; `OR` needs one approved side, `AND` both, a `WITH` or `+` term its own entry). No list, or one that cannot be read, is UNKNOWN (`LICENSE_APPROVAL_UNAVAILABLE`, `LICENSE_APPROVAL_UNREADABLE`) | see left |
 | In a place the Skill folder is exactly `<place>/skills/<name>`, directly under `skills/`, not nested deeper | `PLACE_LAYOUT` |
 
 Only `SKILL.md` is required. No other folder is required or forbidden. A location that does not exist is an ERROR, never PASS.
