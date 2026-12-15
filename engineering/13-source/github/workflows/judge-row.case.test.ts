@@ -31,6 +31,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  if (existsSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'))) copyFileSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'), sh.replace('judge-workflows.sh', 'render-judgement.sh'));
   return d;
 };
 const step = (d: string, env: Record<string, string> = {}) => {
@@ -49,7 +50,7 @@ const findings = [
   { workflow: 'kaal-publishing.yml', item: 5, rule: 'item', verdict: 'UNKNOWN', reason: 'an || true that cannot be classified' },
   { workflow: 'codeql.yml', item: 13, rule: 'workflow-owner', verdict: 'PASS', reason: 'owned by Engineering (engineering.conf)' },
 ];
-const printed = (outcome: string, f = findings) => JSON.stringify({ outcome, items: [{ item: 1, verdict: 'PASS' }, { item: 4, verdict: outcome }], findings: f });
+const printed = (outcome: string, f = findings) => JSON.stringify({ outcome, items: [{ item: 1, verdict: 'PASS' }, { item: 4, verdict: outcome }], findings: f, capabilities: [], engineering: [], counts: { FAIL: f.filter((x) => x.verdict === 'FAIL').length, UNKNOWN: f.filter((x) => x.verdict === 'UNKNOWN').length, PASS: f.filter((x) => x.verdict === 'PASS').length, findings: f.length, capabilities: 0, green: 0 } });
 
 test('the row exists with its fixed name, waits for the decision, judges main\'s script over the delivery as data, and has no secret, no write and no concealed failure', () => {
   const r = row();
@@ -138,6 +139,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  if (existsSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'))) copyFileSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'), sh.replace('judge-workflows.sh', 'render-judgement.sh'));
   return d;
 };
 const step = (d: string, env: Record<string, string> = {}) => {
@@ -253,6 +255,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  if (existsSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'))) copyFileSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'), sh.replace('judge-workflows.sh', 'render-judgement.sh'));
   return d;
 };
 const step = (d: string, env: Record<string, string> = {}) => {
@@ -310,6 +313,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  if (existsSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'))) copyFileSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'), sh.replace('judge-workflows.sh', 'render-judgement.sh'));
   return d;
 };
 const step = (d: string, env: Record<string, string> = {}) => {
@@ -381,6 +385,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  if (existsSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'))) copyFileSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'), sh.replace('judge-workflows.sh', 'render-judgement.sh'));
   return d;
 };
 const step = (d: string, env: Record<string, string> = {}) => {
@@ -464,6 +469,7 @@ const fixture = (judge: { stub?: { rc: number; out: string }; real?: boolean } |
   const sh = join(d, 'main-checkout/.github/scripts/judge-workflows.sh');
   if (judge?.stub) writeFileSync(sh, '#!/usr/bin/env bash\ncat "$JUDGE_OUT"\nexit "$JUDGE_RC"\n');
   if (judge?.real) copyFileSync(join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh'), sh);
+  if (existsSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'))) copyFileSync(join(repo, 'engineering/13-source/github/scripts/render-judgement.sh'), sh.replace('judge-workflows.sh', 'render-judgement.sh'));
   return d;
 };
 const step = (d: string, env: Record<string, string> = {}) => {
@@ -509,7 +515,7 @@ test('reporting integrity: an output or a summary that cannot be written fails t
 
 test('reporting integrity: a complete valid PASS, FAIL or UNKNOWN stays non-blocking', () => {
   for (const [out, rc, outcome] of [['PASS', 0, 'PASS'], ['FAIL', 1, 'FAIL'], ['UNKNOWN', 2, 'UNKNOWN']] as const) {
-    const { d, env } = withJudge(JSON.stringify({ outcome: out, items: [{ item: 1, verdict: out }], findings: out === 'PASS' ? [] : [{ item: 1, workflow: 'a.yml', rule: 'item', verdict: out, reason: 'r' }] }), rc);
+    const { d, env } = withJudge(JSON.stringify({ outcome: out, items: [{ item: 1, verdict: out }], findings: out === 'PASS' ? [] : [{ item: 1, workflow: 'a.yml', rule: 'item', verdict: out, reason: 'r' }], capabilities: [], engineering: [], counts: { FAIL: 0, UNKNOWN: 0, PASS: 0, findings: 0, capabilities: 0, green: 0 } }), rc);
     const r = step(d, env);
     assert.equal(r.code, 0); assert.equal(r.result?.outcome, outcome);
   }
