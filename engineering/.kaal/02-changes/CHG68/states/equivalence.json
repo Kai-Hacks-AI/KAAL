@@ -5,14 +5,16 @@
       "how": "Order of the gate: (1) the merge-queue witness passes under the new set, (2) only then this flag becomes true, (3) the comparison of the new set alone must PASS, (4) the Owner gives the go to disable the old set, (5) afterwards the witnesses are repeated as a subsequent gate (not a prerequisite for this flag). Until step 1 this stays false: the comparator consumes only this boolean. PR level evidence (12-15, old set still active), recorded in pr_level_demonstrated: draft PRs #5207 (collector, base kaal/engineering/witness-codeql) and #5208 (main). Only the new analysis was made to fail: `check code (Actions) / analyze` failed, `CodeQL (actions)` stayed green, and the new context is required only by the new rulesets (20 - collecting 29571352, 50 - promoting 29571290). The alert-blocking rule (code_scanning, tool CodeQL, errors, high_or_higher) is identical in old and new (w1 E1).",
       "new": "check code (Actions) / analyze",
       "old": "CodeQL (actions)",
-      "pr_level_demonstrated": true
+      "pr_level_demonstrated": true,
+      "queue_witness_recorded": "12-15: see witnesses.md row \"a merge queue group runs the required checks | main\" (#5213, #5214). demonstrated stays false until the CPO has reviewed this evidence and the PR level evidence is accepted together; then the flag is set in a separate step."
     },
     {
       "demonstrated": false,
       "how": "Order of the gate: (1) the merge-queue witness passes under the new set, (2) only then this flag becomes true, (3) the comparison of the new set alone must PASS, (4) the Owner gives the go to disable the old set, (5) afterwards the witnesses are repeated as a subsequent gate (not a prerequisite for this flag). Until step 1 this stays false: the comparator consumes only this boolean. PR level evidence (12-15, old set still active), recorded in pr_level_demonstrated: draft PRs #5207 (collector, base kaal/engineering/witness-codeql) and #5208 (main). Only the new analysis was made to fail: `check code (JS/TS) / analyze` failed, `CodeQL (javascript-typescript)` stayed green, and the new context is required only by the new rulesets (20 - collecting 29571352, 50 - promoting 29571290). The alert-blocking rule (code_scanning, tool CodeQL, errors, high_or_higher) is identical in old and new (w1 E1).",
       "new": "check code (JS/TS) / analyze",
       "old": "CodeQL (javascript-typescript)",
-      "pr_level_demonstrated": true
+      "pr_level_demonstrated": true,
+      "queue_witness_recorded": "12-15: see witnesses.md row \"a merge queue group runs the required checks | main\" (#5213, #5214). demonstrated stays false until the CPO has reviewed this evidence and the PR level evidence is accepted together; then the flag is set in a separate step."
     }
   ]
 }
