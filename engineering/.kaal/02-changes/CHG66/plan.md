@@ -47,3 +47,8 @@ Collector `kaal/engineering/workflow-baseline` from main. CHG65 is on main (prom
 ## Out of scope
 
 Any WIRE, the ratchet and any baseline file, any required check or ruleset change, remediation of a workflow, the wiring of `github.yml`, widening the trigger beyond the inventory (an ordinary change in a package stays excluded), a dependency on `kaal-tests`, and any change to the judge other than the `--standard` option.
+
+## Amendment 1 - one assertion of TC735 compared two different commits
+
+TC735 compared the `judge` field of two results made in two separate temporary fixtures. That field is the commit hash of each fixture's `main-checkout`, and two fixtures made in different seconds have different hashes, so the assertion passed only when both were made in the same second (found while implementing the DO: it failed in a combined run). The verdict fields that a delivery's standard must not change are `outcome`, `counts`, `failed` and `findings`; those stay compared. The revision fields are asserted where they belong, against the fixture's own heads, in the next test of the same Case. Nothing else of TC735 or of the PLAN changes.
+
