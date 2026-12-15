@@ -1,4 +1,5 @@
-# engineering/CHG39: Engineering's own workflow, in the shape of STD1 item 9. Layer one is this workflow, layer two its rows, layer three each row's summary.
+# engineering/CHG39, CHG69: Engineering's own workflow, in the shape of STD1 item 9, as a tree of three roots: plan (what is planned), change (does the delivery change Engineering) and observe (what Engineering's own products look like). Layer one is this workflow, layer two its rows, layer three each row's summary.
+# The logic of the rows is thin consumer logic, replaced later by capability functions (observation by TESTS, judgement by CONTROLS); Engineering only composes.
 # The checks GitHub judges (CodeQL, Dependency Review) are in `github.yml`, not here. Everything here is detective and non-required until the Owner decides a ruleset change.
 # Impact is decided by `impact.sh` from the confs of Engineering (`engineering/.kaal/config/engineering.conf`, `.github/.kaal/config/engineering.conf`), read from main and never from the delivery.
 # Every row has a fixed name and states its decision or result in a job summary for a person and in a JSON output for an agent, from one value (engineering/CHG26, standard.md).
@@ -22,14 +23,73 @@ env:
   EVENT_NAME: ${{ github.event_name }}
 
 jobs:
-  identify-engineering-impact:
-    name: identify engineering impact
+  plan-engineering:
+    name: plan engineering
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say what this root is (information only, never required)
+        run: |
+          # The root of the plan rows: it always runs and reads nothing. PLANS (the capability) will steer what its rows show.
+          echo "### plan engineering: always runs. Rows: open engineering plans (a placeholder), open engineering releases, open engineering changes. Information only, never required." >> "$GITHUB_STEP_SUMMARY"
+
+  open-engineering-plans:
+    name: open engineering plans
+    needs: plan-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.plans.outputs.result }}
+    steps:
+      - name: A placeholder that goes green and says it waits for PLANS (information only, never required, no verification evidence)
+        id: plans
+        run: |
+          # It reads nothing and decides nothing: when PLANS (the capability) exists, it steers what this row shows. Until then green means only that nothing is asserted here.
+          result=$(jq -nc '{row: "open engineering plans", outcome: "PASS", counts: {plans: 0}, failed: [], os: "Linux", artifact: "none", note: "waits for PLANS", evidence: false}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "### open engineering plans: PASS (placeholder, information only): this row waits for PLANS, the capability, to steer what it shows. It is not verification evidence." >> "$GITHUB_STEP_SUMMARY"
+
+  open-engineering-releases:
+    name: open engineering releases
+    needs: plan-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.open.outputs.result }}
+    steps:
+      - name: Say what is open (information only, never required)
+        id: open
+        run: |
+          # Engineering is not a package and has no release folder; this row only states that, so the shape is complete and nothing is claimed.
+          result=$(jq -nc '{row: "open engineering releases", outcome: "PASS", counts: {open: 0}, failed: [], os: "Linux", artifact: "none"}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "### open engineering releases: PASS (information only), no release is open: Engineering has no release folder" >> "$GITHUB_STEP_SUMMARY"
+
+  open-engineering-changes:
+    name: open engineering changes
+    needs: [plan-engineering, change-engineering]
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.open.outputs.result }}
+    env:
+      DECISION: ${{ needs.change-engineering.outputs.decision }}
+    steps:
+      - name: Say which Change contexts the delivery carries (information only, never required)
+        id: open
+        run: |
+          result=$(echo "$DECISION" | jq -c '{row: "open engineering changes", outcome: "PASS", counts: {changes: (.changes | length)}, failed: [], os: "Linux", artifact: .verified}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### open engineering changes: PASS (information only), $(echo "$DECISION" | jq '.changes | length') Change context(s) in this delivery"
+            echo "$DECISION" | jq -r '.changes[] | "- " + .id + " (" + .folder + "), " + (if .relevant then "relevant to Engineering" else "not relevant to Engineering" end)'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  change-engineering:
+    name: change engineering
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.identify.outputs.changed }}
       change_runs: ${{ steps.identify.outputs.change_runs }}
       judge: ${{ steps.identify.outputs.judge }}
       decision: ${{ steps.identify.outputs.decision }}
+      active: ${{ steps.active.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,111 +124,38 @@ jobs:
           # One value for both readers: the decision is data first, the summary is written from it.
           decision=$(echo "$impact" | jq -c --arg scope "$EVENT_NAME" --arg verified "$verified" --arg base "$base" --argjson judge "$judge" --argjson added "$added" --argjson removed "$removed" --slurpfile f <(jq -R . "$RUNNER_TEMP/changed.txt") '
             . + {changed: (.impact == true), files: $f, rows: .rows, scope: $scope, verified: $verified, base: $base, inventory: {added: $added, removed: $removed}}
-            | .rows += [{name: "open engineering workflows", runs: (.impact == true), reason: "information only, never required"}, {name: "proto engineering", runs: (.impact == true), reason: "prototype row, never required, nothing waits for it"}, {name: "verify engineering workflows", runs: $judge, reason: "detective, never required: the judge of the workflow standard over the delivery; runs when Engineering is touched or the capability inventory changes"}]')
+            | .rows |= (map(select(.name != "active engineering change") | if .name == "identify engineering impact" then (.name = "change engineering" | .reason = "always runs as a job (a job cannot decide its own skip); it decides here whether the delivery changes Engineering and why, and the rows below skip by that decision") elif .name == "verify engineering standard" then (.name = "observe engineering standard" | .runs = true | .reason = "always runs: looks at the standard on main, whatever the delivery changes") else . end) + [{name: "open engineering plans", runs: true, reason: "placeholder, never required: waits for PLANS and is no verification evidence"}, {name: "observe engineering workflows", runs: true, reason: "always runs, detective, never required: the list and the judge of the workflow standard over the delivery"}])')
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "change_runs=$change_runs" >> "$GITHUB_OUTPUT"
           echo "judge=$judge" >> "$GITHUB_OUTPUT"
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
           {
-            if [ "$code" -eq 2 ]; then echo "### identify engineering impact: UNKNOWN"; echo "$(echo "$decision" | jq -r .reason)"
-            elif [ "$changed" = true ]; then echo "### identify engineering impact: Engineering is touched ($(echo "$decision" | jq '.files | length') files changed)"; echo "$(echo "$decision" | jq -r .reason)"
-            else echo "### identify engineering impact: nothing to report"; echo "No conf of Engineering covers the changed paths, so every row after identify is skipped$([ "$judge" = true ] && echo ", except the judge of the workflows, which runs because the capability inventory changed ($(echo "$decision" | jq -c '.inventory'))")."; fi
+            if [ "$code" -eq 2 ]; then echo "### change engineering: UNKNOWN"; echo "$(echo "$decision" | jq -r .reason)"
+            elif [ "$changed" = true ]; then echo "### change engineering: Engineering is touched ($(echo "$decision" | jq '.files | length') files changed)"; echo "$(echo "$decision" | jq -r .reason)"
+            else echo "### change engineering: nothing to report"; echo "No conf of Engineering covers the changed paths, so the rows of this root (prepare, verify change) are skipped$([ "$judge" = true ] && echo " The capability inventory changed ($(echo "$decision" | jq -c '.inventory')), which the judge under observe engineering workflows reports.")."; fi
             echo; echo "Scope: $EVENT_NAME, verified revision \`$verified\`, diffed against \`$base\`."
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$code" -eq 0 ] || { echo "UNKNOWN: the impact could not be decided"; exit 1; }
-
-  open-engineering-releases:
-    name: open engineering releases
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      result: ${{ steps.open.outputs.result }}
-    steps:
-      - name: Say what is open (information only, never required)
-        id: open
+      - name: Say which Change contexts of the delivery are relevant to Engineering (information only, never required)
+        id: active
+        if: steps.identify.outputs.change_runs == 'true'
+        env:
+          DECISION: ${{ steps.identify.outputs.decision }}
         run: |
-          # Engineering is not a package and has no release folder; this row only states that, so the shape is complete and nothing is claimed.
-          result=$(jq -nc '{row: "open engineering releases", outcome: "PASS", counts: {open: 0}, failed: [], os: "Linux", artifact: "none"}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          echo "### open engineering releases: PASS (information only), no release is open: Engineering has no release folder" >> "$GITHUB_STEP_SUMMARY"
-
-  open-engineering-changes:
-    name: open engineering changes
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      result: ${{ steps.open.outputs.result }}
-    env:
-      DECISION: ${{ needs.identify-engineering-impact.outputs.decision }}
-    steps:
-      - name: Say which Change contexts the delivery carries (information only, never required)
-        id: open
-        run: |
-          result=$(echo "$DECISION" | jq -c '{row: "open engineering changes", outcome: "PASS", counts: {changes: (.changes | length)}, failed: [], os: "Linux", artifact: .verified}')
+          # One value for both readers: the JSON result is built first, the summary is written from it.
+          result=$(echo "$DECISION" | jq -c '{row: "active engineering change", outcome: "PASS", counts: {relevant: ([.changes[] | select(.relevant)] | length)}, failed: [], os: "Linux", artifact: .verified, changes: [.changes[] | select(.relevant) | {id: .id, folder: .folder}]}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
-            echo "### open engineering changes: PASS (information only), $(echo "$DECISION" | jq '.changes | length') Change context(s) in this delivery"
-            echo "$DECISION" | jq -r '.changes[] | "- " + .id + " (" + .folder + "), " + (if .relevant then "relevant to Engineering" else "not relevant to Engineering" end)'
+            echo "### change engineering, active Change: PASS (information only), $(echo "$result" | jq -r '.counts.relevant') relevant Change context(s)"
+            echo "$result" | jq -r '.changes[] | "- " + .id + " (" + .folder + ")"'
           } >> "$GITHUB_STEP_SUMMARY"
-
-  open-engineering-workflows:
-    name: open engineering workflows
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      result: ${{ steps.report.outputs.result }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Report, per workflow, whether its name follows the naming rule (information only, never fails)
-        id: report
-        run: |
-          # engineering/CHG39 item 5: `KAAL <name>` for what KAAL judges, `GitHub` or `GitHub <product>` for what GitHub judges. One line each, verdict first. It judges nothing else.
-          ok=0; off=0; found='[]'
-          for f in .github/workflows/*.yml; do
-            [ -f "$f" ] || continue
-            name=$(sed -n 's/^name: *//p' "$f" | head -1)
-            case "$(basename "$f")" in
-              kaal-*) if echo "$name" | grep -Eq '^KAAL '; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
-              github*) if echo "$name" | grep -Eq '^GitHub( [A-Za-z ]+)?$'; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
-              *) v="UNKNOWN (predates the rule)"; off=$((off+1)) ;;
-            esac
-            found=$(echo "$found" | jq -c --arg f "$(basename "$f")" --arg n "$name" --arg v "$v" '. + [{file: $f, name: $n, verdict: $v}]')
-          done
-          # One value for both readers: the JSON result carries every finding, and the summary is rendered from it.
-          result=$(jq -nc --argjson ok "$ok" --argjson off "$off" --argjson found "$found" --arg artifact "$(git rev-parse HEAD)" '{row: "open engineering workflows", outcome: "PASS", counts: {follow: $ok, not_following: $off}, failed: [], os: "Linux", artifact: $artifact, workflows: $found}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          {
-            echo "### open engineering workflows: $(echo "$result" | jq -r '.counts.follow') follow the naming rule, $(echo "$result" | jq -r '.counts.not_following') do not (information only)"
-            echo "$result" | jq -r '.workflows[] | "- " + .verdict + ": " + .file + " is named `" + .name + "`"'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  proto-engineering:
-    name: proto engineering
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      result: ${{ steps.proto.outputs.result }}
-    steps:
-      - name: A prototype row (never required, nothing waits for it)
-        id: proto
-        run: |
-          result=$(jq -nc '{row: "proto engineering", outcome: "PASS", counts: {prototypes: 0}, failed: [], os: "Linux", artifact: "none"}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          echo "### proto engineering: $(echo "$result" | jq -r '.counts.prototypes') prototypes now (a row that can hold an experiment without touching the others)" >> "$GITHUB_STEP_SUMMARY"
 
   prepare-engineering:
     name: prepare engineering
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.changed == 'true'
+    needs: change-engineering
+    if: needs.change-engineering.outputs.changed == 'true'
     runs-on: ubuntu-latest
     outputs:
       result: ${{ steps.prepare.outputs.result }}
@@ -194,10 +181,58 @@ jobs:
           echo "### prepare engineering: $outcome ($n workflow sources read, $(echo "$failed" | jq length) did not parse)" >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: the gate did not pass"; exit 1; }
 
-  verify-engineering-standard:
-    name: verify engineering standard
-    needs: [identify-engineering-impact, prepare-engineering]
-    if: needs.identify-engineering-impact.outputs.changed == 'true'
+  verify-engineering-change:
+    name: verify engineering change
+    needs: [change-engineering, prepare-engineering]
+    if: needs.change-engineering.outputs.change_runs == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.verify.outputs.result }}
+    env:
+      DECISION: ${{ needs.change-engineering.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Run the Cases of the relevant Change contexts and report them (RED by design is the expected state of an open Change)
+        id: verify
+        run: |
+          set -uo pipefail
+          folders=$(echo "$DECISION" | jq -r '.changes[] | select(.relevant) | .folder')
+          files=$(for d in $folders; do find "$d" -name '*.test.ts' 2>/dev/null; done | sort)
+          if [ -z "$files" ]; then outcome=UNKNOWN; reason="the relevant Change contexts hold no Case"; tests=0; pass=0; fail=0; skipped=0; todo=0
+          else
+            out=$(node --experimental-strip-types --test $files 2>&1) && rc=0 || rc=$?
+            n() { echo "$out" | sed -n "s/^ℹ $1 //p" | tail -1; }
+            tests=$(n tests); pass=$(n pass); fail=$(n fail); skipped=$(n skipped); todo=$(n todo)
+            outcome=PASS; reason=""
+            if [ -z "$tests" ] || [ -z "$pass" ] || [ -z "$fail" ]; then outcome=ERROR; reason="the runner reported no counts"
+            elif [ "${fail:-0}" -gt 0 ]; then outcome=FAIL; reason="a Case is RED (expected while the Change is planned)"
+            elif [ "${skipped:-0}" -gt 0 ] || [ "${todo:-0}" -gt 0 ]; then outcome=UNKNOWN; reason="a Case is skipped or TODO"; fi
+          fi
+          result=$(jq -nc --arg o "$outcome" --arg r "$reason" --argjson t "${tests:-0}" --argjson p "${pass:-0}" --argjson f "${fail:-0}" --argjson s "${skipped:-0}" --argjson d "${todo:-0}" --arg artifact "$(git rev-parse HEAD)" \
+            '{row: "verify engineering change", outcome: $o, reason: $r, counts: {tests: $t, pass: $p, fail: $f, skipped: $s, todo: $d}, failed: [], os: "Linux", artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          { echo "### verify engineering change: $outcome (Linux)"; [ -z "$reason" ] || echo "$reason"; echo; echo "$tests Cases: $pass pass, $fail fail, $skipped skipped, $todo TODO"; } >> "$GITHUB_STEP_SUMMARY"
+          # Reporting is not blocking: the job fails only when it cannot run or cannot report.
+          [ "$outcome" != ERROR ] || { echo "ERROR: $reason"; exit 1; }
+
+  observe-engineering:
+    name: observe engineering
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say what this root is (information only, never required)
+        run: |
+          # The root of the observe rows: it always runs and does not wait for the change decision. Its rows look at Engineering's products.
+          echo "### observe engineering: always runs, whatever the delivery changes. Rows: observe engineering standard, observe engineering workflows. Detective, never required." >> "$GITHUB_STEP_SUMMARY"
+
+  observe-engineering-standard:
+    name: observe engineering standard
+    needs: observe-engineering
     runs-on: ubuntu-latest
     outputs:
       result: ${{ steps.verify.outputs.result }}
@@ -231,18 +266,18 @@ jobs:
           elif [ "$rc" -ne 0 ]; then outcome=ERROR; reason="the runner exited $rc although no Case failed"; fi
           failed=$(echo "$out" | sed -n 's/^✖ \(.*\) ([0-9.]*ms)$/\1/p' | sort -u | jq -R . | jq -sc .)
           result=$(jq -nc --arg o "$outcome" --arg r "$reason" --argjson t "${tests:-0}" --argjson p "${pass:-0}" --argjson f "${fail:-0}" --argjson s "${skipped:-0}" --argjson d "${todo:-0}" --argjson failed "$failed" --arg artifact "$(git rev-parse HEAD)" \
-            '{row: "verify engineering standard", outcome: $o, reason: $r, counts: {tests: $t, pass: $p, fail: $f, skipped: $s, todo: $d}, failed: $failed, os: "Linux", artifact: $artifact}')
+            '{row: "observe engineering standard", outcome: $o, reason: $r, counts: {tests: $t, pass: $p, fail: $f, skipped: $s, todo: $d}, failed: $failed, os: "Linux", artifact: $artifact}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
-          { echo "### verify engineering standard: $outcome (Linux, $dir)"; [ -z "$reason" ] || echo "$reason"; echo; echo "$tests Cases: $pass pass, $fail fail, $skipped skipped, $todo TODO"; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### observe engineering standard: $outcome (Linux, $dir)"; [ -z "$reason" ] || echo "$reason"; echo; echo "$tests Cases: $pass pass, $fail fail, $skipped skipped, $todo TODO"; } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
 
-  verify-engineering-workflows:
-    name: verify engineering workflows
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.judge == 'true'
+  observe-engineering-workflows:
+    name: observe engineering workflows
+    needs: observe-engineering
     runs-on: ubuntu-latest
     outputs:
       result: ${{ steps.judge.outputs.result }}
+      naming: ${{ steps.naming.outputs.naming }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -274,13 +309,13 @@ jobs:
           build() {
             echo "$judgement" | jq -c --arg o "$outcome" --arg r "$reason" --arg rev "$revision" --arg judge "$judge" '
               [.findings[] | select(.verdict != "PASS")] as $open
-              | {row: "verify engineering workflows", outcome: $o, reason: $r,
+              | {row: "observe engineering workflows", outcome: $o, reason: $r,
                  counts: {findings: (.findings | length), fail: ([.findings[] | select(.verdict == "FAIL")] | length), unknown: ([.findings[] | select(.verdict == "UNKNOWN")] | length), items: (.items | length)},
                  tally: .counts,
                  failed: ($open | map((if .item then "item \(.item)" else .rule end) + ": " + (.workflow // .capability // "repository"))),
                  os: "Linux", artifact: $rev, judge: $judge, capabilities: .capabilities, engineering: .engineering, findings: $open}'
           }
-          valid='(.row == "verify engineering workflows") and (.outcome | IN("PASS", "FAIL", "UNKNOWN", "ERROR")) and (.counts | type == "object") and (.tally | type == "object") and (.failed | type == "array") and (.findings | type == "array") and (.capabilities | type == "array") and (.engineering | type == "array") and (.artifact | type == "string") and (.judge | type == "string")'
+          valid='(.row == "observe engineering workflows") and (.outcome | IN("PASS", "FAIL", "UNKNOWN", "ERROR")) and (.counts | type == "object") and (.tally | type == "object") and (.failed | type == "array") and (.findings | type == "array") and (.capabilities | type == "array") and (.engineering | type == "array") and (.artifact | type == "string") and (.judge | type == "string")'
           result=$(build) || result=""
           if ! echo "$result" | jq -e "$valid" > /dev/null 2>&1; then outcome=ERROR; reason="the result could not be built"; judgement="$placeholder"; result=$(build) || result=""; fi
           # The judgement file is the artifact workflow-judgement: the same value as the job output result. A file that cannot be written is ERROR.
@@ -288,10 +323,12 @@ jobs:
           written=true
           printf '%s\n' "$result" > "$file" 2>/dev/null || written=false
           if [ "$written" = false ]; then outcome=ERROR; reason="the judgement file could not be written"; judgement="$placeholder"; result=$(build) || result=""; fi
-          if [ "$outcome" = ERROR ]; then summary="### verify engineering workflows: ERROR ($reason)"
+          if [ "$outcome" = ERROR ]; then summary="### observe engineering workflows: ERROR ($reason)"
           else
             summary=$(bash main-checkout/.github/scripts/render-judgement.sh "$file") || summary=""
-            if [ -z "$summary" ]; then outcome=ERROR; reason="the summary could not be rendered"; judgement="$placeholder"; result=$(build) || result=""; summary="### verify engineering workflows: ERROR ($reason)"; printf '%s\n' "$result" > "$file" 2>/dev/null || written=false; fi
+            # The renderer of main still titles the summary with the old row name; until it takes the title from the row, the title is corrected here (the first occurrence only).
+            oldtitle='### verify engineering workflows:'; newtitle='### observe engineering workflows:'; summary="${summary/"$oldtitle"/$newtitle}"
+            if [ -z "$summary" ]; then outcome=ERROR; reason="the summary could not be rendered"; judgement="$placeholder"; result=$(build) || result=""; summary="### observe engineering workflows: ERROR ($reason)"; printf '%s\n' "$result" > "$file" 2>/dev/null || written=false; fi
           fi
           # Unsuccessful reporting is ERROR: a result, a file or a summary that cannot be written fails the step.
           echo "$result" | jq -e "$valid" > /dev/null 2>&1 || written=false
@@ -299,6 +336,29 @@ jobs:
           printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY" || written=false
           # Reporting a valid PASS, FAIL or UNKNOWN is not blocking: the job fails only when it cannot run or cannot report.
           { [ "$outcome" != ERROR ] && [ "$written" = true ]; } || { echo "ERROR: ${reason:-the verdict could not be reported}" >&2; exit 1; }
+      - name: Report, per workflow, whether its name follows the naming rule (information only, never fails)
+        id: naming
+        if: always()
+        run: |
+          # engineering/CHG39 item 5: `KAAL <name>` for what KAAL judges, `GitHub` or `GitHub <product>` for what GitHub judges. One line each, verdict first. It judges nothing else.
+          ok=0; off=0; found='[]'
+          for f in .github/workflows/*.yml; do
+            [ -f "$f" ] || continue
+            name=$(sed -n 's/^name: *//p' "$f" | head -1)
+            case "$(basename "$f")" in
+              kaal-*) if echo "$name" | grep -Eq '^KAAL '; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
+              github*) if echo "$name" | grep -Eq '^GitHub( [A-Za-z ]+)?$'; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
+              *) v="UNKNOWN (predates the rule)"; off=$((off+1)) ;;
+            esac
+            found=$(echo "$found" | jq -c --arg f "$(basename "$f")" --arg n "$name" --arg v "$v" '. + [{file: $f, name: $n, verdict: $v}]')
+          done
+          # One value for both readers: the JSON result carries every finding, and the summary is rendered from it.
+          result=$(jq -nc --argjson ok "$ok" --argjson off "$off" --argjson found "$found" --arg artifact "$(git rev-parse HEAD)" '{row: "observe engineering workflows", outcome: "PASS", counts: {follow: $ok, not_following: $off}, failed: [], os: "Linux", artifact: $artifact, workflows: $found}')
+          echo "naming=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### observe engineering workflows, naming: $(echo "$result" | jq -r '.counts.follow') follow the naming rule, $(echo "$result" | jq -r '.counts.not_following') do not (information only)"
+            echo "$result" | jq -r '.workflows[] | "- " + .verdict + ": " + .file + " is named `" + .name + "`"'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the judgement for agents and readers (the artifact workflow-judgement)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -306,64 +366,3 @@ jobs:
           name: workflow-judgement
           path: workflow-judgement.json
           if-no-files-found: error
-
-  active-engineering-change:
-    name: active engineering change
-    needs: identify-engineering-impact
-    if: needs.identify-engineering-impact.outputs.change_runs == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      result: ${{ steps.active.outputs.result }}
-    env:
-      DECISION: ${{ needs.identify-engineering-impact.outputs.decision }}
-    steps:
-      - name: Say which Change contexts of the delivery are relevant to Engineering (information only, never required)
-        id: active
-        run: |
-          # One value for both readers: the JSON result is built first, the summary is written from it.
-          result=$(echo "$DECISION" | jq -c '{row: "active engineering change", outcome: "PASS", counts: {relevant: ([.changes[] | select(.relevant)] | length)}, failed: [], os: "Linux", artifact: .verified, changes: [.changes[] | select(.relevant) | {id: .id, folder: .folder}]}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          {
-            echo "### active engineering change: PASS (information only), $(echo "$result" | jq -r '.counts.relevant') relevant Change context(s)"
-            echo "$result" | jq -r '.changes[] | "- " + .id + " (" + .folder + ")"'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  verify-engineering-change:
-    name: verify engineering change
-    needs: [identify-engineering-impact, prepare-engineering]
-    if: needs.identify-engineering-impact.outputs.change_runs == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      result: ${{ steps.verify.outputs.result }}
-    env:
-      DECISION: ${{ needs.identify-engineering-impact.outputs.decision }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-      - name: Run the Cases of the relevant Change contexts and report them (RED by design is the expected state of an open Change)
-        id: verify
-        run: |
-          set -uo pipefail
-          folders=$(echo "$DECISION" | jq -r '.changes[] | select(.relevant) | .folder')
-          files=$(for d in $folders; do find "$d" -name '*.test.ts' 2>/dev/null; done | sort)
-          if [ -z "$files" ]; then outcome=UNKNOWN; reason="the relevant Change contexts hold no Case"; tests=0; pass=0; fail=0; skipped=0; todo=0
-          else
-            out=$(node --experimental-strip-types --test $files 2>&1) && rc=0 || rc=$?
-            n() { echo "$out" | sed -n "s/^ℹ $1 //p" | tail -1; }
-            tests=$(n tests); pass=$(n pass); fail=$(n fail); skipped=$(n skipped); todo=$(n todo)
-            outcome=PASS; reason=""
-            if [ -z "$tests" ] || [ -z "$pass" ] || [ -z "$fail" ]; then outcome=ERROR; reason="the runner reported no counts"
-            elif [ "${fail:-0}" -gt 0 ]; then outcome=FAIL; reason="a Case is RED (expected while the Change is planned)"
-            elif [ "${skipped:-0}" -gt 0 ] || [ "${todo:-0}" -gt 0 ]; then outcome=UNKNOWN; reason="a Case is skipped or TODO"; fi
-          fi
-          result=$(jq -nc --arg o "$outcome" --arg r "$reason" --argjson t "${tests:-0}" --argjson p "${pass:-0}" --argjson f "${fail:-0}" --argjson s "${skipped:-0}" --argjson d "${todo:-0}" --arg artifact "$(git rev-parse HEAD)" \
-            '{row: "verify engineering change", outcome: $o, reason: $r, counts: {tests: $t, pass: $p, fail: $f, skipped: $s, todo: $d}, failed: [], os: "Linux", artifact: $artifact}')
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          { echo "### verify engineering change: $outcome (Linux)"; [ -z "$reason" ] || echo "$reason"; echo; echo "$tests Cases: $pass pass, $fail fail, $skipped skipped, $todo TODO"; } >> "$GITHUB_STEP_SUMMARY"
-          # Reporting is not blocking: the job fails only when it cannot run or cannot report.
-          [ "$outcome" != ERROR ] || { echo "ERROR: $reason"; exit 1; }

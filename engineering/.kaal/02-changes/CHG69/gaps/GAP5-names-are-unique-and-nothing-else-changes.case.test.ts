@@ -30,7 +30,8 @@ const jobs = jobsOf(src); const byName = (n: string) => jobs.find((j) => j.name 
 const files = () => { const out: { path: string; text: string }[] = []; for (const d of [".github/workflows", "engineering/13-source/github/workflows"]) { const dir = join(repo, d); if (!existsSync(dir)) continue; for (const f of readdirSync(dir)) if (f.endsWith(".yml")) out.push({ path: d + "/" + f, text: readFileSync(join(dir, f), "utf8") }); } return out; };
 test("every job name is unique across all workflow files, and the source and wired copy of a file count once", () => {
   const seen = new Map<string, string>();
-  for (const f of files().filter((x) => x.path.startsWith("engineering/13-source/") || !existsSync(join(repo, "engineering/13-source/github/workflows/" + x.path.split("/").pop()))) ) for (const j of jobsOf(f.text)) { if (!j.name) continue; assert.ok(!seen.has(j.name), "name " + j.name + " in " + f.path + " and in " + seen.get(j.name)); seen.set(j.name, f.path); }
+  for (const f of files().filter((x) => x.path.startsWith("engineering/13-source/") || !existsSync(join(repo, "engineering/13-source/github/workflows/" + x.path.split("/").pop()))) ) for (const j of jobsOf(f.text)) { if (!j.name || /^    uses: /m.test(j.body)) continue; // a caller of a reusable workflow is shown by GitHub as `<caller> / <called>`, so a caller may share the name of its called job
+    assert.ok(!seen.has(j.name), "name " + j.name + " in " + f.path + " and in " + seen.get(j.name)); seen.set(j.name, f.path); }
   assert.ok(seen.has("observe engineering workflows"), "the new names exist");
 });
 test("the artifact and the decision keep their fields", () => {

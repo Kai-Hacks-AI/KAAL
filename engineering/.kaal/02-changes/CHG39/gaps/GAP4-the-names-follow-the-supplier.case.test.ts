@@ -36,16 +36,14 @@ test('GAP4: a workflow is named after who supplies its judgement', () => {
   }
 });
 
-test('GAP4: the prototype row is fixed, never required and never waited for', () => {
+test('GAP4: no prototype row is in the graph (CHG69: it held nothing, the lanes belong to the packages)', () => {
   const j = jobs(read(wf + 'kaal-engineering.yml'));
-  const proto = Object.entries(j).find(([, v]) => v.name === 'proto engineering');
-  assert.ok(proto, 'proto engineering exists');
-  assert.ok(!Object.values(j).some((v) => v.needs.includes(proto![0])), 'no row waits for it');
+  assert.ok(!Object.values(j).some((v) => v.name === 'proto engineering'), 'proto engineering is gone');
 });
 
 test('GAP4: every reporting row states its result for a person and an agent from one value', () => {
   const src = read(wf + 'kaal-engineering.yml');
-  for (const row of ['open engineering releases', 'open engineering changes', 'open engineering workflows', 'proto engineering', 'active engineering change']) {
+  for (const row of ['open engineering plans', 'open engineering releases', 'open engineering changes']) {
     const at = src.indexOf('name: ' + row);
     assert.ok(at >= 0, row + ' exists');
     const rest = src.slice(at + 1);
@@ -60,10 +58,11 @@ test('GAP4: every reporting row states its result for a person and an agent from
 test('GAP4: the summary of a reporting row is rendered from its result, which carries every detail the summary shows', () => {
   const src = read(wf + 'kaal-engineering.yml');
   const jobOf = (row: string) => { const at = src.indexOf('name: ' + row); const rest = src.slice(at + 1); const next = rest.search(/\n  [a-z][a-z0-9-]*:\n/); return src.slice(at, next < 0 ? undefined : at + 1 + next); };
-  for (const [row, detail] of [['open engineering workflows', /workflows: \[|"workflows"|workflows:/], ['active engineering change', /changes: \[/]] as const) {
-    const job = jobOf(row);
-    assert.match(job, detail, row + ': the result carries the detail list its summary shows');
-    const summary = job.slice(job.indexOf('GITHUB_STEP_SUMMARY') - 600, job.indexOf('GITHUB_STEP_SUMMARY'));
-    assert.match(summary, /echo "\$result" \| jq/, row + ': the summary is rendered from the result value');
+  const stepOf = (id: string) => { const at = src.indexOf('id: ' + id + '\n'); assert.ok(at >= 0, 'step ' + id + ' exists'); const next = src.indexOf('\n      - ', at); return src.slice(at, next < 0 ? undefined : next); };
+  for (const [step, detail] of [['naming', /workflows: \$found|workflows: \[|"workflows"/], ['active', /changes: \[/]] as const) {
+    const job = stepOf(step);
+    assert.match(job, detail, step + ': the result carries the detail list its summary shows');
+    const summary = job.slice(Math.max(0, job.indexOf('GITHUB_STEP_SUMMARY') - 600), job.indexOf('GITHUB_STEP_SUMMARY'));
+    assert.match(summary, /echo "\$result" \| jq/, step + ': the summary is rendered from the result value');
   }
 });

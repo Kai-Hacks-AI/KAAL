@@ -47,13 +47,14 @@ test('GAP2: a change under engineering/ or .github/ has impact, a change in a pa
   assert.equal(impact('packages/kaal-hosts/13-source/x.ts').json?.impact, false);
 });
 
-test('GAP2: the Engineering workflow has the rows of the shape with fixed names and the gate under identify', () => {
+test('GAP2: the Engineering workflow has the rows of the shape with fixed names and the gate under change engineering (CHG69)', () => {
   const j = jobs(read(wf + 'kaal-engineering.yml'));
   const byName = (n: string) => Object.entries(j).find(([, v]) => v.name === n);
-  for (const n of ['identify engineering impact', 'open engineering releases', 'open engineering changes', 'open engineering workflows', 'prepare engineering', 'verify engineering standard', 'active engineering change', 'verify engineering change']) assert.ok(byName(n), n + ' exists');
+  for (const n of ['plan engineering', 'change engineering', 'observe engineering', 'open engineering plans', 'open engineering releases', 'open engineering changes', 'prepare engineering', 'observe engineering standard', 'observe engineering workflows', 'verify engineering change']) assert.ok(byName(n), n + ' exists');
   assert.equal(Object.values(j).filter((v) => /\$\{\{/.test(v.name)).length, 0, 'no row takes its name from an expression');
   assert.ok(!Object.values(j).some((v) => /^check (code|dependencies)/.test(v.name)), 'the GitHub-validated checks are not here');
-  const id = byName('identify engineering impact')![0], prep = byName('prepare engineering')!;
-  assert.ok(prep[1].needs.includes(id), 'prepare waits for identify');
-  assert.ok(byName('verify engineering standard')![1].needs.includes(prep[0]), 'verify waits for prepare');
+  const id = byName('change engineering')![0], prep = byName('prepare engineering')!;
+  assert.ok(prep[1].needs.includes(id), 'prepare waits for the change decision');
+  assert.ok(byName('verify engineering change')![1].needs.includes(prep[0]), 'verify change waits for prepare');
+  assert.ok(byName('observe engineering standard')![1].needs.includes(byName('observe engineering')![0]), 'the observe rows wait for their root and not for the change decision');
 });
