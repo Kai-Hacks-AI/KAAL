@@ -9,4 +9,4 @@ targets: [b9d1f124-eb97-46bb-8617-b12f277c3853]
 
 **Current (main):** RH1 defines arms, tasks, scorer and pilot, but pins no source revision and artifact identity for an evaluator to reproduce, freezes no definition file, and states no delivery contract for results.
 
-**Target:** [REQ28](../../../11-requirements/REQ28.md): `pin.json`, `freeze.json` and `HANDOVER.md` in `20-learnings/rehearsals/RH1/`.
+**Target:** [REQ28](../../../11-requirements/REQ28.md): `pin.json`, `freeze.json` and `HANDOVER.md` in `20-learnings/rehearsals/RH1/handover/`.

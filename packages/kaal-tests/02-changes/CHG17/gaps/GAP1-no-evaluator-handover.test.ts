@@ -17,8 +17,8 @@ const def = () => JSON.parse(readFileSync(join(rh, 'evals.json'), 'utf8'));
 const exists = (f: string) => existsSync(join(rh, f));
 
 test('GAP1: the handover files exist, the frozen definition is unchanged and no run exists', () => {
-  for (const f of ['pin.json', 'freeze.json', 'HANDOVER.md']) assert.ok(exists(f), f + ' is missing');
-  const freeze = JSON.parse(readFileSync(join(rh, 'freeze.json'), 'utf8'));
+  for (const f of ['handover/pin.json', 'handover/freeze.json', 'handover/HANDOVER.md']) assert.ok(exists(f), f + ' is missing');
+  const freeze = JSON.parse(readFileSync(join(rh, 'handover', 'freeze.json'), 'utf8'));
   for (const f of ['evals.json', 'RH1.md']) assert.equal(freeze.files?.[f], sha(f), f + ' was edited after the freeze');
   assert.deepEqual(readdirSync(join(rh, 'runs')).filter((n) => !n.startsWith('.')), []);
 });
