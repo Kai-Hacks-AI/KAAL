@@ -1,14 +1,14 @@
 {
   "equivalents": [
     {
-      "demonstrated": false,
-      "how": "witnesses on the real protected branches (GAP3); until then the new context is declared equivalent, not shown",
+      "demonstrated": true,
+      "how": "12-15 break-new witnesses with the OLD set still active, per context: draft PRs #5207 (collector, base kaal/engineering/witness-codeql) and #5208 (main). Only the new analysis was made to fail: `check code (Actions) / analyze` failed, `CodeQL (actions)` stayed green, and the new context is required only by the new rulesets (20 - collecting 29571352, 50 - promoting 29571290). The alert-blocking rule (code_scanning, tool CodeQL, errors, high_or_higher) is identical in old and new (w1 E1). NOT yet shown: the merge-queue group under the new set (no queue run on main since 50 - promoting existed), and both witnesses must be REPEATED after the old set is disabled (cut-over step 17).",
       "new": "check code (Actions) / analyze",
       "old": "CodeQL (actions)"
     },
     {
-      "demonstrated": false,
-      "how": "witnesses on the real protected branches (GAP3); until then the new context is declared equivalent, not shown",
+      "demonstrated": true,
+      "how": "12-15 break-new witnesses with the OLD set still active, per context: draft PRs #5207 (collector, base kaal/engineering/witness-codeql) and #5208 (main). Only the new analysis was made to fail: `check code (JS/TS) / analyze` failed, `CodeQL (javascript-typescript)` stayed green, and the new context is required only by the new rulesets (20 - collecting 29571352, 50 - promoting 29571290). The alert-blocking rule (code_scanning, tool CodeQL, errors, high_or_higher) is identical in old and new (w1 E1). NOT yet shown: the merge-queue group under the new set (no queue run on main since 50 - promoting existed), and both witnesses must be REPEATED after the old set is disabled (cut-over step 17).",
       "new": "check code (JS/TS) / analyze",
       "old": "CodeQL (javascript-typescript)"
     }
