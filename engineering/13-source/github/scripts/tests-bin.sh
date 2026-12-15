@@ -16,6 +16,12 @@ if node -e 'try{const s=JSON.parse(require("fs").readFileSync(process.argv[1],"u
   picked=$(KAAL_REPO_ROOT="$root" bash "$here/packages-tool.sh" pick "$pkg" 2>/dev/null) || unknown "the package declares a build and its Pick failed"
   base=$(printf '%s' "$picked" | node -e 'try{const r=JSON.parse(require("fs").readFileSync(0,"utf8"));if(typeof r.dist==="string")process.stdout.write(r.dist)}catch{}')
   [ -n "$base" ] && [ -d "$base" ] || unknown "the Pick output names no dist folder"
+  # The Pick folder is used as an executable, so the dependencies the package declares are installed next to it (CHG64); a failed install is UNKNOWN, never a bin that cannot run.
+  specs=$(node -e 'try{const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).dependencies||{};process.stdout.write(Object.entries(d).map(([n,v])=>n+"@"+v).join("\n"))}catch{}' "$pkg/package.json")
+  if [ -n "$specs" ]; then
+    mapfile -t specarr <<< "$specs"
+    npm install --omit=dev --ignore-scripts --no-audit --no-fund --prefix "$base" "${specarr[@]}" > /dev/null 2>&1 || unknown "the dependencies of the Pick could not be installed"
+  fi
 fi
 file=$(cd "$base" && node -e 'process.stdout.write(require("path").resolve(process.argv[1]))' "$rel")
 [ -f "$file" ] || unknown "the declared bin $rel does not exist"

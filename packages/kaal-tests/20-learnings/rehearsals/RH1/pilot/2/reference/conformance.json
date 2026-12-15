@@ -1,0 +1,19 @@
+{
+ "conforming": [
+  "11-requirements/good.test.mjs"
+ ],
+ "violations": [
+  {
+   "file": "11-requirements/chains.test.mjs",
+   "problem": "runs another Case"
+  },
+  {
+   "file": "11-requirements/unnamed.test.mjs",
+   "problem": "verifies nothing: no verifies"
+  },
+  {
+   "file": "13-source/far.test.mjs",
+   "problem": "not beside its target REQ2, which is in 11-requirements"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "equivalents": [
+    {
+      "demonstrated": false,
+      "how": "witnesses on the real protected branches (GAP3); until then the new context is declared equivalent, not shown",
+      "new": "check code (Actions) / analyze",
+      "old": "CodeQL (actions)"
+    },
+    {
+      "demonstrated": false,
+      "how": "witnesses on the real protected branches (GAP3); until then the new context is declared equivalent, not shown",
+      "new": "check code (JS/TS) / analyze",
+      "old": "CodeQL (javascript-typescript)"
+    }
+  ]
+}
