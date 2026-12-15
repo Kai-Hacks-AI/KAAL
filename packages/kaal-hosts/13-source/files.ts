@@ -117,24 +117,26 @@ export function relativeLink(fromDirectory: string, toFile: string): string {
 }
 
 // REQ10 item 11: a path given as text is read the same on every host. Both separators and repeated separators are one separator; no file is touched.
-type TextPath = { drive: string; absolute: boolean; parts: string[]; escapes: boolean };
+type TextPath = { drive: string; absolute: boolean; parts: string[]; escapes: boolean; lowest: number };
 function readTextPath(text: string): TextPath {
   const flat = text.replace(/\\/g, '/');
   const m = /^([A-Za-z]):(?=\/|$)/.exec(flat);
   const rest = m ? flat.slice(2) : flat;
   const parts: string[] = [];
   let escapes = false;
+  let lowest = Infinity; // the fewest parts the path ever held: a `..` that went below the root and came back in is still a path that left it
   for (const part of rest.split('/')) {
     if (part === '' || part === '.') continue;
-    if (part === '..') { if (parts.length === 0) escapes = true; else parts.pop(); continue; }
+    if (part === '..') { if (parts.length === 0) escapes = true; else parts.pop(); lowest = Math.min(lowest, parts.length); continue; }
     parts.push(part);
   }
-  return { drive: m ? m[1].toLowerCase() : '', absolute: rest.startsWith('/'), parts, escapes };
+  return { drive: m ? m[1].toLowerCase() : '', absolute: rest.startsWith('/'), parts, escapes, lowest };
 }
 
 export function relativePath(root: string, path: string): string | null {
   const [r, p] = [readTextPath(root), readTextPath(path)];
   if (r.drive !== p.drive || r.absolute !== p.absolute || r.escapes || p.escapes) return null;
+  if (p.lowest < r.parts.length) return null;
   if (r.parts.length > p.parts.length || r.parts.some((part, i) => part !== p.parts[i])) return null;
   return p.parts.slice(r.parts.length).join('/');
 }

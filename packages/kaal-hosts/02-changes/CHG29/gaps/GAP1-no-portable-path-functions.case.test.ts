@@ -28,6 +28,8 @@ test('TC101 verifies GAP1: relativePath and fileName give one answer for / and \
 test('TC101 verifies GAP1: a path that is not below the root is null, never a guess', () => {
   assert.equal(h.relativePath('/work/repo', '/work/other/x'), null);
   assert.equal(h.relativePath('/work/repo', '/work/repo/../x'), null);
+  assert.equal(h.relativePath('/work/repo', '/work/repo/../repo/x'), null, 'a path that left the root and came back in is not below it');
+  assert.equal(h.relativePath('/work/repo', '/work/repo/a/../b'), 'b');
   assert.equal(h.relativePath('C:\\work', 'D:\\work\\x'), null);
 });
 

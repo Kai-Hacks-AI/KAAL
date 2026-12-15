@@ -31,6 +31,8 @@ test('TC102 verifies REQ10: the same relative path and file name for every spell
 test('TC102 verifies REQ10: a path not below the root is null', () => {
   assert.equal(relativePath('/work/repo', '/work/other/x'), null);
   assert.equal(relativePath('/work/repo', '/work/repo/../x'), null);
+  assert.equal(relativePath('/work/repo', '/work/repo/../repo/x'), null, 'a path that left the root and came back in is not below it');
+  assert.equal(relativePath('/work/repo', '/work/repo/a/../b'), 'b');
   assert.equal(relativePath('C:\\work', 'D:\\work\\x'), null);
   assert.equal(relativePath('work', '/work/x'), null);
   assert.equal(relativePath('a', '../a/x'), null);
