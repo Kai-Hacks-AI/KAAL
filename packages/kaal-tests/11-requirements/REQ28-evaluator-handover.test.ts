@@ -17,8 +17,8 @@ const def = () => JSON.parse(readFileSync(join(rh, 'evals.json'), 'utf8'));
 const exists = (f: string) => existsSync(join(rh, f));
 
 test('REQ28: the pin names the revision and the artifact and agrees with the definition', () => {
-  assert.ok(exists('pin.json'), 'pin.json exists');
-  const pin = JSON.parse(readFileSync(join(rh, 'pin.json'), 'utf8'));
+  assert.ok(exists('handover/pin.json'), 'pin.json exists');
+  const pin = JSON.parse(readFileSync(join(rh, 'handover', 'pin.json'), 'utf8'));
   assert.match(pin.sourceRevision, /^[0-9a-f]{40}$/);
   assert.equal(pin.package, '@kaihacksai/kaal-tests');
   assert.match(pin.version, /^\d+\.\d+\.\d+/);
@@ -30,14 +30,14 @@ test('REQ28: the pin names the revision and the artifact and agrees with the def
 });
 
 test('REQ28: the freeze equals the committed bytes', () => {
-  assert.ok(exists('freeze.json'), 'freeze.json exists');
-  const freeze = JSON.parse(readFileSync(join(rh, 'freeze.json'), 'utf8'));
-  for (const f of ['evals.json', 'RH1.md', 'pin.json']) assert.equal(freeze.files?.[f], sha(f), f + ' differs from its frozen hash');
+  assert.ok(exists('handover/freeze.json'), 'freeze.json exists');
+  const freeze = JSON.parse(readFileSync(join(rh, 'handover', 'freeze.json'), 'utf8'));
+  for (const f of ['evals.json', 'RH1.md', 'handover/pin.json']) assert.equal(freeze.files?.[f], sha(f), f + ' differs from its frozen hash');
 });
 
 test('REQ28: the handover states the evaluator contract and names no evaluator', () => {
-  assert.ok(exists('HANDOVER.md'), 'HANDOVER.md exists');
-  const text = readFileSync(join(rh, 'HANDOVER.md'), 'utf8');
+  assert.ok(exists('handover/HANDOVER.md'), 'HANDOVER.md exists');
+  const text = readFileSync(join(rh, 'handover', 'HANDOVER.md'), 'utf8');
   for (const [name, re] of [['build from the pinned revision', /Pick[\s\S]*Pack|PACKAGES/], ['compare the artifact', /compare/i], ['freeze', /freeze/i], ['cumulative arms', /cumulative/i], ['repeats', /repeat/i], ['the scorer', /score\.ts/], ['quality by a reader', /quality/i], ['identity or UNKNOWN', /UNKNOWN/], ['manifest of sha256', /manifest[\s\S]*sha256|sha256[\s\S]*manifest/i], ['findings classified', /release-blocking[\s\S]*non-blocking[\s\S]*informational/], ['never accepts', /never accept/i], ['never re-pins', /never re-pin/i]] as const) assert.match(text, re, name);
   assert.doesNotMatch(text, /Owner has (chosen|selected)|evaluator is (Antigravity|Codex|Claude)/i, 'no evaluator is named');
   assert.deepEqual(readdirSync(join(rh, 'runs')).filter((n) => !n.startsWith('.')), [], 'no run yet');
