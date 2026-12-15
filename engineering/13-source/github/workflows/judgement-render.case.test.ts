@@ -184,7 +184,7 @@ const run = (r: unknown) => { const d = mkdtempSync(join(tmpdir(), 'chg67-')); w
 
 const src = readFileSync(join(repo, 'engineering/13-source/github/workflows/kaal-engineering.yml'), 'utf8');
 test('the row uploads the JSON as the artifact workflow-judgement, with a pinned action', () => {
-  const row = src.split('  verify-engineering-workflows:')[1]?.split(/\n  [A-Za-z0-9-]+:\s*\n/)[0] ?? '';
+  const row = src.split('  observe-engineering-workflows:')[1]?.split(/\n  [A-Za-z0-9-]+:\s*\n/)[0] ?? '';
   assert.match(row, /actions\/upload-artifact@[0-9a-f]{40}/);
   assert.match(row, /name:\s*workflow-judgement/);
 });
@@ -200,7 +200,7 @@ test('the summary ends with the fixed For agents line: artifact, how to fetch it
 
 // The row's step is run for real with a stub judge; the artifact file, the job output and the summary must be one judgement.
 const lines = src.split('\n');
-const rowText = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+const rowText = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const stepScript = () => { const r = rowText().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const fx = () => {

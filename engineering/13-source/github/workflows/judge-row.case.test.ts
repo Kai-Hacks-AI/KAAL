@@ -3,7 +3,7 @@ id: TC734
 guid: c5c8e6c9-8fb1-472c-a73c-e60cc3da9a54
 verifies: [5e0a19e5-6504-465a-8994-3b9291d03d45]
 ---*/
-// Standing Test Case of the workflow standard (STD1), from engineering/CHG66: it stays after the Change. It holds the behaviour of the row `verify engineering workflows` (its verdicts, exit status and summary, the trigger by Engineering impact and by the capability inventory, the ownership of the workflow, the reproducibility of the result at a revision, and that a delivery cannot change the standard it is judged by). The step scripts are the real ones, extracted from the source workflow; the environment around them is faked.
+// Standing Test Case of the workflow standard (STD1), from engineering/CHG66: it stays after the Change. It holds the behaviour of the row `observe engineering workflows` (its verdicts, exit status and summary, the trigger by Engineering impact and by the capability inventory, the ownership of the workflow, the reproducibility of the result at a revision, and that a delivery cannot change the standard it is judged by). The step scripts are the real ones, extracted from the source workflow; the environment around them is faked.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -17,8 +17,8 @@ const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, ''
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -54,10 +54,10 @@ const printed = (outcome: string, f = findings) => JSON.stringify({ outcome, ite
 
 test('the row exists with its fixed name, waits for the decision, judges main\'s script over the delivery as data, and has no secret, no write and no concealed failure', () => {
   const r = row();
-  assert.ok(r, 'the row verify-engineering-workflows is in the source workflow');
-  assert.match(r, /^ {4}name: verify engineering workflows$/m);
-  assert.match(r, /needs: identify-engineering-impact/);
-  assert.match(r, /if: needs\.identify-engineering-impact\.outputs\.judge == 'true'/);
+  assert.ok(r, 'the row observe-engineering-workflows is in the source workflow');
+  assert.match(r, /^ {4}name: observe engineering workflows$/m);
+  assert.match(r, /needs: observe-engineering\b/);
+  assert.doesNotMatch(r, /^ {4}if:/m); // the row always runs (CHG69)
   assert.match(r, /^ {8}id: judge$/m);
   assert.equal((r.match(/uses: actions\/checkout@/g) ?? []).length, 2, 'the delivery and main are checked out');
   assert.equal((r.match(/persist-credentials: false/g) ?? []).length, 2);
@@ -74,7 +74,7 @@ test('a FAIL of the judge is reported as FAIL with its counts, the open findings
   const s = step(d, { JUDGE_RC: '1', JUDGE_OUT: join(d, 'judged.json') });
   assert.equal(s.code, 0, 'reporting a FAIL is not a failed job: ' + s.stderr);
   assert.ok(s.result, 'a result is written');
-  assert.equal(s.result.row, 'verify engineering workflows');
+  assert.equal(s.result.row, 'observe engineering workflows');
   assert.equal(s.result.outcome, 'FAIL');
   assert.deepEqual(s.result.counts, { findings: 4, fail: 2, unknown: 1, items: 2 });
   assert.deepEqual(s.result.failed, ['item 4: kaal-hosts.yml', 'workflow-missing: boots', 'item 5: kaal-publishing.yml']);
@@ -113,7 +113,7 @@ test('the summary is written from the same value as the result: outcome, counts,
   writeFileSync(join(d, 'judged.json'), printed('FAIL'));
   const s = step(d, { JUDGE_RC: '1', JUDGE_OUT: join(d, 'judged.json') });
   assert.ok(s.result, 'a result is written');
-  assert.match(s.summary, /### verify engineering workflows: FAIL/);
+  assert.match(s.summary, /### observe engineering workflows: FAIL/);
   for (const f of s.result.failed) assert.ok(s.summary.includes(f), 'the summary names ' + f);
   assert.ok(s.summary.includes(head(d)), 'the summary names the revision judged');
   assert.match(s.summary, /judge-workflows\.sh --standard /);
@@ -125,8 +125,8 @@ const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, ''
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -179,7 +179,7 @@ const delivery = (base: Record<string, string>, head: Record<string, string | nu
   return d;
 };
 const identify = (d: string) => {
-  const r = spawnSync('bash', ['-c', stepScript('identify-engineering-impact', 'identify')], { cwd: d, encoding: 'utf8', env: { ...process.env, EVENT_NAME: 'pull_request', BASE_SHA: '', RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum') } });
+  const r = spawnSync('bash', ['-c', stepScript('change-engineering', 'identify')], { cwd: d, encoding: 'utf8', env: { ...process.env, EVENT_NAME: 'pull_request', BASE_SHA: '', RUNNER_TEMP: d, GITHUB_OUTPUT: join(d, 'out'), GITHUB_STEP_SUMMARY: join(d, 'sum') } });
   const out = existsSync(join(d, 'out')) ? readFileSync(join(d, 'out'), 'utf8') : '';
   const o = (k: string) => out.split('\n').find((l) => l.startsWith(k + '='))?.slice(k.length + 1);
   const decision = JSON.parse(o('decision') ?? 'null');
@@ -188,10 +188,10 @@ const identify = (d: string) => {
 const pkg = (n: string) => JSON.stringify({ name: '@kaihacksai/' + n });
 const rowRuns = (decision: any, name: string) => decision?.rows.find((r: any) => r.name === name)?.runs;
 
-test('the identify decision lists verify engineering workflows, and the row waits for the judge output of identify', () => {
-  assert.match(src, /name: "verify engineering workflows", runs: \$judge/);
-  assert.match(row(), /needs: identify-engineering-impact/);
-  assert.match(row(), /if: needs\.identify-engineering-impact\.outputs\.judge == 'true'/);
+test('the identify decision lists observe engineering workflows, and the row waits for the judge output of identify', () => {
+  assert.match(src, /name: "observe engineering workflows", runs: true/);
+  assert.match(row(), /needs: observe-engineering\b/);
+  assert.doesNotMatch(row(), /^ {4}if:/m); // the row always runs (CHG69)
 });
 
 test('the real impact.sh says Engineering is touched for the workflows, the confs and the judge, and not for a package alone', () => {
@@ -209,8 +209,8 @@ test('trigger: a capability added under packages/ runs the judge row and nothing
   assert.equal(r.code, 0, r.stderr);
   assert.equal(r.judge, 'true'); assert.equal(r.changed, 'false');
   assert.deepEqual(r.decision.inventory, { added: ['kaal-new'], removed: [] });
-  assert.equal(rowRuns(r.decision, 'verify engineering workflows'), true);
-  assert.equal(rowRuns(r.decision, 'verify engineering standard'), false);
+  assert.equal(rowRuns(r.decision, 'observe engineering workflows'), true);
+  assert.equal(rowRuns(r.decision, 'observe engineering standard'), true);
 });
 
 test('trigger: a capability removed from packages/ runs the judge row, a renamed one lists both names', () => {
@@ -220,19 +220,19 @@ test('trigger: a capability removed from packages/ runs the judge row, a renamed
   assert.equal(renamed.judge, 'true'); assert.deepEqual(renamed.decision.inventory, { added: ['kaal-renamed'], removed: ['kaal-old'] });
 });
 
-test('trigger: an ordinary change inside an existing package does not run the judge row', () => {
+test('trigger: an ordinary change inside an existing package does not set the judge output, and the observe rows run anyway', () => {
   const r = identify(delivery({ 'packages/kaal-old/package.json': pkg('kaal-old') }, { 'packages/kaal-old/src/index.ts': 'export {};\n' }));
   assert.equal(r.code, 0, r.stderr);
   assert.equal(r.judge, 'false'); assert.equal(r.changed, 'false');
   assert.deepEqual(r.decision.inventory, { added: [], removed: [] });
-  assert.equal(rowRuns(r.decision, 'verify engineering workflows'), false);
+  assert.equal(rowRuns(r.decision, 'observe engineering workflows'), true);
 });
 
 test('trigger: a change under .github/ or engineering/ runs the judge row and the other Engineering rows, as before', () => {
   const r = identify(delivery({ 'packages/kaal-old/package.json': pkg('kaal-old') }, { '.github/workflows/kaal-hosts.yml': 'name: KAAL hosts\n' }));
   assert.equal(r.judge, 'true'); assert.equal(r.changed, 'true');
-  assert.equal(rowRuns(r.decision, 'verify engineering workflows'), true);
-  assert.equal(rowRuns(r.decision, 'verify engineering standard'), true);
+  assert.equal(rowRuns(r.decision, 'observe engineering workflows'), true);
+  assert.equal(rowRuns(r.decision, 'observe engineering standard'), true);
 });
 }
 
@@ -241,8 +241,8 @@ const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, ''
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -299,8 +299,8 @@ const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, ''
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -371,8 +371,8 @@ const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, ''
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -455,8 +455,8 @@ const repo = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, ''
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -502,7 +502,7 @@ test('reporting integrity: a tool that fails while the result is built cannot pr
   mkdirSync(join(d, 'bin')); writeFileSync(join(d, 'bin/jq'), '#!/bin/sh\nexit 1\n'); chmodSync(join(d, 'bin/jq'), 0o755);
   const r = step(d, { ...env, PATH: join(d, 'bin') + ':' + process.env.PATH });
   assert.notEqual(r.code, 0, 'the step fails');
-  assert.doesNotMatch(r.summary, /### verify engineering workflows: (PASS|FAIL|UNKNOWN)/);
+  assert.doesNotMatch(r.summary, /### observe engineering workflows: (PASS|FAIL|UNKNOWN)/);
 });
 
 test('reporting integrity: an output or a summary that cannot be written fails the step', () => {
