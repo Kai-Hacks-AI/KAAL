@@ -15,8 +15,8 @@ const repo = new URL('../../../../../', import.meta.url).pathname.replace(/\/$/,
 const sourcePath = 'engineering/13-source/github/workflows/kaal-engineering.yml';
 const src = existsSync(join(repo, sourcePath)) ? readFileSync(join(repo, sourcePath), 'utf8') : '';
 const lines = src.split('\n');
-// The row `verify engineering workflows` of the source workflow, and the script of its step `judge`.
-const row = () => { const i = lines.findIndex((l) => l === '  verify-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
+// The row `observe engineering workflows` of the source workflow, and the script of its step `judge`.
+const row = () => { const i = lines.findIndex((l) => l === '  observe-engineering-workflows:'); if (i < 0) return ''; let j = i + 1; while (j < lines.length && !/^  [A-Za-z0-9-]+:\s*$/.test(lines[j])) j++; return lines.slice(i, j).join('\n'); };
 const script = () => { const r = row().split('\n'); const i = r.findIndex((l) => /^ {8}run: \|\s*$/.test(l)); if (i < 0) return ''; const out: string[] = []; for (const l of r.slice(i + 1)) { if (l.trim() !== '' && !/^ {10}/.test(l)) break; out.push(l.slice(10)); } return out.join('\n'); };
 const git = (cwd: string, ...a: string[]) => spawnSync('git', ['-c', 'user.email=t@example.org', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
 const put = (d: string, p: string, c: string) => { mkdirSync(join(d, dirname(p)), { recursive: true }); writeFileSync(join(d, p), c); };
@@ -51,10 +51,10 @@ const printed = (outcome: string, f = findings) => JSON.stringify({ outcome, ite
 
 test('the row exists with its fixed name, waits for the decision, judges main\'s script over the delivery as data, and has no secret, no write and no concealed failure', () => {
   const r = row();
-  assert.ok(r, 'the row verify-engineering-workflows is in the source workflow');
-  assert.match(r, /^ {4}name: verify engineering workflows$/m);
-  assert.match(r, /needs: identify-engineering-impact/);
-  assert.match(r, /if: needs\.identify-engineering-impact\.outputs\.judge == 'true'/);
+  assert.ok(r, 'the row observe-engineering-workflows is in the source workflow');
+  assert.match(r, /^ {4}name: observe engineering workflows$/m);
+  assert.match(r, /needs: observe-engineering\b/);
+  assert.doesNotMatch(r, /^ {4}if:/m); // the row always runs (CHG69)
   assert.match(r, /^ {8}id: judge$/m);
   assert.equal((r.match(/uses: actions\/checkout@/g) ?? []).length, 2, 'the delivery and main are checked out');
   assert.equal((r.match(/persist-credentials: false/g) ?? []).length, 2);
@@ -71,7 +71,7 @@ test('a FAIL of the judge is reported as FAIL with its counts, the open findings
   const s = step(d, { JUDGE_RC: '1', JUDGE_OUT: join(d, 'judged.json') });
   assert.equal(s.code, 0, 'reporting a FAIL is not a failed job: ' + s.stderr);
   assert.ok(s.result, 'a result is written');
-  assert.equal(s.result.row, 'verify engineering workflows');
+  assert.equal(s.result.row, 'observe engineering workflows');
   assert.equal(s.result.outcome, 'FAIL');
   assert.deepEqual(s.result.counts, { findings: 4, fail: 2, unknown: 1, items: 2 });
   assert.deepEqual(s.result.failed, ['item 4: kaal-hosts.yml', 'workflow-missing: boots', 'item 5: kaal-publishing.yml']);
@@ -110,7 +110,7 @@ test('the summary is written from the same value as the result: outcome, counts,
   writeFileSync(join(d, 'judged.json'), printed('FAIL'));
   const s = step(d, { JUDGE_RC: '1', JUDGE_OUT: join(d, 'judged.json') });
   assert.ok(s.result, 'a result is written');
-  assert.match(s.summary, /### verify engineering workflows: FAIL/);
+  assert.match(s.summary, /### observe engineering workflows: FAIL/);
   for (const f of s.result.failed) assert.ok(s.summary.includes(f), 'the summary names ' + f);
   assert.ok(s.summary.includes(head(d)), 'the summary names the revision judged');
   assert.match(s.summary, /judge-workflows\.sh --standard /);
