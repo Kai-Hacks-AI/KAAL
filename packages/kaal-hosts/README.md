@@ -1,6 +1,6 @@
 # @kaihacksai/kaal-hosts
 
-KAAL HOSTS abstracts the operating system, Git, GitHub and npmjs. It is a library with one command, `kaal-hosts verify self`, which runs the Cases the package ships against the installed copy. The installed self test covers operating-system compatibility (TC14 commands, TC17 host facts, TC42 files and paths) the GitHub logic against a local fake (TC2, TC3, TC6, TC7, TC8) and the npmjs logic against a local fake registry and a fake npm (TC80, TC89). `kaal-hosts verify self --abstraction os|github|npmjs` runs only the shipped Cases that carry that label (REQ12); the Cases that touch neither run only without it. It does not verify a real GitHub and it does not verify the repository (requirements, changes, release blocks). A pass says HOSTS works on this machine and its GitHub logic holds up to the local wire, nothing more (exit 0 pass, 1 fail, 2 UNKNOWN, 3 wrong invocation; `kaal-hosts help`). It has no dependency on another KAAL package.
+KAAL HOSTS abstracts the operating system, Git, GitHub and npmjs. It is a library with one command, `kaal-hosts verify self`, which runs the Cases the package ships against the installed copy. The installed self test covers operating-system compatibility (TC14 commands, TC17 host facts, TC42 files and paths, TC102 portable paths) the GitHub logic against a local fake (TC2, TC3, TC6, TC7, TC8) and the npmjs logic against a local fake registry and a fake npm (TC80, TC89). `kaal-hosts verify self --abstraction os|github|npmjs` runs only the shipped Cases that carry that label (REQ12); the Cases that touch neither run only without it. It does not verify a real GitHub and it does not verify the repository (requirements, changes, release blocks). A pass says HOSTS works on this machine and its GitHub logic holds up to the local wire, nothing more (exit 0 pass, 1 fail, 2 UNKNOWN, 3 wrong invocation; `kaal-hosts help`). It has no dependency on another KAAL package.
 
 Every function behaves the same on Linux, Windows and macOS. What differs between hosts is decided here and never by the caller.
 
@@ -8,7 +8,7 @@ Every function behaves the same on Linux, Windows and macOS. What differs betwee
 - GitHub App: `checkGitHubApp`, `appIdentity`, `createReleaseTag` (the caller passes `declarations`; HOSTS ships none).
 - Self test: `verifySelf`.
 - Host: `observeHost`, `hostFacts`, `runCommand`.
-- Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
+- Files and paths: `resolveWorkspacePath`, `pathKind`, `sameTree`, `placeTree`, `readText` (empty text when the file is absent), `appendLineOnce`, `withLock`, `relativeLink`, `relativePath`, `fileName`, `listFiles` (portable: `/` and `\\` read alike), `ensureDirectory`, `realPath`, `packageResource`. A named failure is a `HostsError` with a `code`.
 - npmjs provenance: `observeProvenance({ name, version, integrity, registry?, verifier? })` reads the attestations a published version states and reports, per attestation, its subjects, whether one names your artifact digest (`bound`), the publisher it states, the source it states (`source`: the address, the commit and the run, exactly as the statement names them, never compared) and `authentic`. HOSTS ships no verifier and no dependency: you inject `verifier(bundle)`, which HOSTS applies to the very bundle it read. No verifier, or one that cannot run, is UNKNOWN (REQ22, TC96).
 - Machinery only through HOSTS: `findMachinery(folder | folders)` and `kaal-hosts verify standard <subject-folder>...` read the JavaScript and TypeScript source of the folders you name and report every direct use of the operating system, Git, GitHub, npm or tar (kind, file, line). Any finding is FAIL; a folder or file that cannot be read, no source, or a module loaded by a computed name is UNKNOWN. The folders come only from the caller (REQ20, TC98).
 - Programs: `runArgv(program, args, {cwd, env, input})` (no shell; stdout and stderr as bytes; a missing program is `started: false`), `runNode(script, args, opts)`, `npmEntry()`.
@@ -152,12 +152,15 @@ export declare class HostsError extends Error {
 }
 export declare function appendLineOnce(path: string, line: string): boolean;
 export declare function ensureDirectory(path: string): void;
+export declare function fileName(path: string): string;
+export declare function listFiles(directory: string): string[];
 export declare function packageResource(moduleUrl: string, relativePath: string): string;
 export declare function pathKind(path: string): PathKind;
 export declare function placeTree(source: string, target: string): void;
 export declare function readText(path: string): string;
 export declare function realPath(path: string): string;
 export declare function relativeLink(fromDirectory: string, toFile: string): string;
+export declare function relativePath(root: string, path: string): string | null;
 export declare function resolveWorkspacePath(workspace: string, relativePath: string): string;
 export declare function sameTree(left: string, right: string): boolean;
 export declare function withLock<T>(path: string, action: () => T | Promise<T>): Promise<T>;
