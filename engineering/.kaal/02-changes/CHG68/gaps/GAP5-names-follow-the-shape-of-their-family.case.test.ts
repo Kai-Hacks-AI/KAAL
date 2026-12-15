@@ -61,11 +61,9 @@ test('every name of a shape is matched by the protection ruleset of its family, 
   const plan = load(prot.plan);
   assert.ok(plan.rules.some((x: any) => x.type === 'non_fast_forward') && plan.rules.some((x: any) => x.type === 'deletion'), 'a plan branch cannot be rewritten or deleted');
 });
-test('an unknown capability is refused where it can be expressed: the collector naming ruleset excludes exactly the known capabilities', () => {
+test('the collector naming ruleset judges the shape only: any capability name is allowed, none is listed or excluded', () => {
   const r = load(naming.collector);
   assert.ok(r, 'declared');
-  const exc: string[] = r.conditions.ref_name.exclude ?? [];
-  for (const cap of ['kaal-boots', 'kaal-changes', 'kaal-guards', 'kaal-guides', 'kaal-hosts', 'kaal-packages', 'kaal-plans', 'kaal-releases', 'kaal-reviews', 'kaal-shares', 'kaal-tests', 'engineering'])
-    assert.ok(matches(r.conditions.ref_name.include, 'kaal/' + cap.replace(/^kaal-/, '') + '/x', exc) === false, cap + ' is allowed');
-  assert.ok(matches(r.conditions.ref_name.include, 'kaal/nonsense/x', exc), 'an unknown capability is refused');
+  assert.deepEqual(r.conditions.ref_name.exclude ?? [], [], 'no capability list in the ruleset');
+  for (const n of ['kaal/engineering/x', 'kaal/hosts/x', 'kaal/anything-new/x']) assert.ok(!matches(r.conditions.ref_name.include, n, []), n + ' is allowed');
 });
