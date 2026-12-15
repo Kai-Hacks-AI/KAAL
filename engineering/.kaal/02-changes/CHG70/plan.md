@@ -28,17 +28,19 @@ A defect is a comment in a Case. The row has two states: all Cases green, or red
 
 A red that a person has declared is information; a red that nobody has declared is a failure; and a defect that is fixed by accident, or by a Change that forgot to remove its record, must not stay invisible. The derived list cannot drift from the Cases, and the lines tell the reader what to do next.
 
-## The red Cases that exist today (recorded as the CPO asked; no defect is declared here except D1)
+## The red Cases that exist today: product defects and test debt (Owner decision, CPO review of 2026-12-15)
 
-| Case | Where | Why red | Proposal (a later decision, not this Change) |
+Product defects are registered as defects (D1 only: TC725). **Test debt** is not registered as a known product defect: Change Cases die with their Change, enduring verification survives. For each Case the DO shows the enduring coverage before it retires anything, in a table in the DO description and in the ACT; a Case whose coverage is not demonstrated stays and is reported, and a Case is never retired to make a row green.
+
+| Case | Where | Why red | Decision of the Owner, and what the DO shows |
 |---|---|---|---|
-| TC725 | `engineering/13-source/github/workflows/live.case.test.ts` | the live workflows violate the workflow standard | D1 in this Change |
-| CHG39 GAP3 | `02-changes/CHG39/gaps/GAP3-…` | the replacement protection of the CodeQL contexts is not witnessed (ruleset step) | stays a Change Case of CHG39 until CHG68 closes the ruleset step |
-| CHG66 GAP1 (3 tests) and GAP2 (2 tests) | `02-changes/CHG66/gaps/` | fixtures of the faked judge predate the extended judge shape of CHG67 | fix the fixtures (the standing Cases TC734 already cover the behaviour) or retire the Change Cases |
-| CHG26 GAP1 | `02-changes/CHG26/gaps/GAP1-…` | expects the old check names of `kaal-engineering.yml` | retire: the names are covered by TC45 and CHG69 |
-| CHG46 GAP2 (test 10) | `02-changes/CHG46/gaps/GAP2-…` | expects the old script paths byte-identical to the new home | retire or update after the follow-up Change of CHG46 |
+| TC725 | `engineering/13-source/github/workflows/live.case.test.ts` | the live workflows violate the workflow standard | product defect: D1, TC725 known through D1 (above) |
+| CHG39 GAP3 | `02-changes/CHG39/gaps/GAP3-…` | the replacement protection of the CodeQL contexts is not witnessed | retained until CHG68 resolves the protection gap |
+| CHG66 GAP1 (3 tests), GAP2 (2 tests) | `02-changes/CHG66/gaps/` | fixtures of the faked judge predate the extended judge shape of CHG67 | retired only after the DO demonstrates that the standing TC734 (`judge-row.case.test.ts`) covers each obligation (verdicts and exit status, the one value, the revision and the judge named, standard of main, trigger rules) |
+| CHG26 GAP1 | `02-changes/CHG26/gaps/GAP1-…` | expects the old check names of `kaal-engineering.yml` | retired only after the DO demonstrates that TC45 and the CHG69 Cases (TC752 to TC756) preserve its obligations (fixed names, no name from an expression, positive evidence) |
+| CHG46 GAP2 (test 10) | `02-changes/CHG46/gaps/GAP2-…` | the old-path copies of the scripts differ from their new home (route-line.sh changed in CHG56) | its obligation (no drift between the kept copy and the home) is read first: if it remains valid the DO updates what it checks (the copy), if not it is retired with the coverage rationale |
 
-A Change Case of a closed Change is not a defect Case: it should die with its Change or be fixed. The proposal column is for Kai's decision.
+The DO names these Cases and changes only them (this PLAN names them, so the DO adds nothing unnamed); nothing is weakened: a Case is either kept as it is, updated to a valid obligation, or retired with its coverage shown.
 
 ## Test Cases
 
@@ -54,4 +56,4 @@ PLAN, then DO after CHG69 is on main (the Cases read the job `observe-engineerin
 
 - The finding-count ceiling (ratchet).
 - `observe engineering rulesets` and `observe engineering installation`: CHG71.
-- Triaging the Change Cases in the table above (a decision of Kai).
+- Any retirement or update of the Cases in the table without the coverage shown (the Owner's condition), and CHG39 GAP3 (retained).
