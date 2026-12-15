@@ -18,7 +18,8 @@
     "test:github": "node --test engineering/github/lineage.test.ts"
   },
   "devDependencies": {
-    "@kaihacksai/kaal-guard": "file:legacy/packages/kaal-guard"
+    "@kaihacksai/kaal-guard": "file:legacy/packages/kaal-guard",
+    "is-odd": "^3.0.1"
   },
   "engines": {
     "node": ">=24"
