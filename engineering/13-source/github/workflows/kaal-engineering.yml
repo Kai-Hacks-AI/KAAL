@@ -264,38 +264,48 @@ jobs:
           # The printed verdict agrees with the exit status and has the structure the report needs; anything else is an error, never a pass.
           printed=$(echo "$judgement" | jq -r '.outcome // empty' 2>/dev/null) || printed=""
           if [ "$printed" != "$outcome" ]; then outcome=ERROR; reason="the judge did not report a verdict that agrees with its exit status ($rc)"
-          elif ! echo "$judgement" | jq -e '(.items | type == "array") and (.findings | type == "array") and all(.findings[]; (.verdict | IN("PASS", "FAIL", "UNKNOWN")))' > /dev/null 2>&1; then outcome=ERROR; reason="the verdict of the judge has no items and findings in the form the report needs"; fi
-          [ "$outcome" != ERROR ] || judgement='{"items":[],"findings":[]}'
+          elif ! echo "$judgement" | jq -e '(.items | type == "array") and (.findings | type == "array") and (.capabilities | type == "array") and (.engineering | type == "array") and (.counts | type == "object") and all(.findings[]; (.verdict | IN("PASS", "FAIL", "UNKNOWN")))' > /dev/null 2>&1; then outcome=ERROR; reason="the verdict of the judge has no items, findings, capabilities, engineering and counts in the form the report needs"; fi
+          placeholder='{"items":[],"findings":[],"capabilities":[],"engineering":[],"counts":{}}'
+          [ "$outcome" != ERROR ] || judgement="$placeholder"
           revision=$(git rev-parse HEAD 2>/dev/null) || revision=""
           judge=$(git -C main-checkout rev-parse HEAD 2>/dev/null) || judge=""
           if [ -z "$revision" ] || [ -z "$judge" ]; then outcome=ERROR; reason="the revisions of the delivery and of the judge could not be read"; fi
-          # One value for both readers: the result is built and checked first, the summary is written from it.
+          # One value for all readers: the result is built and checked first; the judgement file, the job output and the summary are written from it.
           build() {
             echo "$judgement" | jq -c --arg o "$outcome" --arg r "$reason" --arg rev "$revision" --arg judge "$judge" '
               [.findings[] | select(.verdict != "PASS")] as $open
               | {row: "verify engineering workflows", outcome: $o, reason: $r,
                  counts: {findings: (.findings | length), fail: ([.findings[] | select(.verdict == "FAIL")] | length), unknown: ([.findings[] | select(.verdict == "UNKNOWN")] | length), items: (.items | length)},
+                 tally: .counts,
                  failed: ($open | map((if .item then "item \(.item)" else .rule end) + ": " + (.workflow // .capability // "repository"))),
-                 os: "Linux", artifact: $rev, judge: $judge, findings: $open}'
+                 os: "Linux", artifact: $rev, judge: $judge, capabilities: .capabilities, engineering: .engineering, findings: $open}'
           }
-          valid='(.row == "verify engineering workflows") and (.outcome | IN("PASS", "FAIL", "UNKNOWN", "ERROR")) and (.counts | type == "object") and (.failed | type == "array") and (.findings | type == "array") and (.artifact | type == "string") and (.judge | type == "string")'
+          valid='(.row == "verify engineering workflows") and (.outcome | IN("PASS", "FAIL", "UNKNOWN", "ERROR")) and (.counts | type == "object") and (.tally | type == "object") and (.failed | type == "array") and (.findings | type == "array") and (.capabilities | type == "array") and (.engineering | type == "array") and (.artifact | type == "string") and (.judge | type == "string")'
           result=$(build) || result=""
-          if ! echo "$result" | jq -e "$valid" > /dev/null 2>&1; then outcome=ERROR; reason="the result could not be built"; judgement='{"items":[],"findings":[]}'; result=$(build) || result=""; fi
-          summary=$(
-            set -e
-            echo "### verify engineering workflows: $(echo "$result" | jq -r .outcome) ($(echo "$result" | jq -r '"\(.counts.fail) FAIL, \(.counts.unknown) UNKNOWN of \(.counts.findings) findings"'))"
-            [ -z "$reason" ] || echo "$reason"
-            echo; echo "Delivery revision \`$revision\`, judged by the judge and the standard of main \`$judge\`. Reproduce: check both out and run \`bash <main>/.github/scripts/judge-workflows.sh --standard <main>/engineering/13-source/github/workflows/standard.md <delivery>\`."
-            echo; echo "$result" | jq -r '.findings[] | "- " + (if .item then "item \(.item)" else .rule end) + ": " + (.workflow // .capability // "repository") + " (" + .verdict + "): " + .reason'
-          ) || summary=""
-          if [ -z "$summary" ]; then outcome=ERROR; reason="the summary could not be written"; judgement='{"items":[],"findings":[]}'; result=$(build) || result=""; summary="### verify engineering workflows: ERROR ($reason)"; fi
-          # Unsuccessful reporting is ERROR: a result or a summary that cannot be written fails the step.
+          if ! echo "$result" | jq -e "$valid" > /dev/null 2>&1; then outcome=ERROR; reason="the result could not be built"; judgement="$placeholder"; result=$(build) || result=""; fi
+          # The judgement file is the artifact workflow-judgement: the same value as the job output result. A file that cannot be written is ERROR.
+          file=workflow-judgement.json
           written=true
+          printf '%s\n' "$result" > "$file" 2>/dev/null || written=false
+          if [ "$written" = false ]; then outcome=ERROR; reason="the judgement file could not be written"; judgement="$placeholder"; result=$(build) || result=""; fi
+          if [ "$outcome" = ERROR ]; then summary="### verify engineering workflows: ERROR ($reason)"
+          else
+            summary=$(bash main-checkout/.github/scripts/render-judgement.sh "$file") || summary=""
+            if [ -z "$summary" ]; then outcome=ERROR; reason="the summary could not be rendered"; judgement="$placeholder"; result=$(build) || result=""; summary="### verify engineering workflows: ERROR ($reason)"; printf '%s\n' "$result" > "$file" 2>/dev/null || written=false; fi
+          fi
+          # Unsuccessful reporting is ERROR: a result, a file or a summary that cannot be written fails the step.
           echo "$result" | jq -e "$valid" > /dev/null 2>&1 || written=false
           echo "result=$result" >> "$GITHUB_OUTPUT" || written=false
           printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY" || written=false
           # Reporting a valid PASS, FAIL or UNKNOWN is not blocking: the job fails only when it cannot run or cannot report.
-          { [ "$outcome" != ERROR ] && [ "$written" = true ]; } || { echo "ERROR: ${reason:-the verdict could not be reported}"; exit 1; }
+          { [ "$outcome" != ERROR ] && [ "$written" = true ]; } || { echo "ERROR: ${reason:-the verdict could not be reported}" >&2; exit 1; }
+      - name: Keep the judgement for agents and readers (the artifact workflow-judgement)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workflow-judgement
+          path: workflow-judgement.json
+          if-no-files-found: error
 
   active-engineering-change:
     name: active engineering change
