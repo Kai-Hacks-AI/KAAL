@@ -1,0 +1,23 @@
+{
+  "run_id": "261215-01",
+  "date_utc": "2026-12-15",
+  "complete": false,
+  "status": "in_progress",
+  "definition": {
+    "id": "RH1",
+    "guid": "6c9e1f3a-b205-4d7e-8a41-c3d0e57f9b82",
+    "digest": "sha512-vlYiQynOKy6WLunmWlbN9wGU4CHqWMbqyV5ZVOHJiii7wp9AQTzNE4S0tUfEj3CKUGDx/XAMXJ1E8O5fSbc4gA==",
+    "sha256": "42924b480f7bd66cb60adba8c429f7fae194220a744cf24ec9dab4c1471f68b7"
+  },
+  "digests": {
+    "content": "sha512-OFDgdruA8ip4vx5NmbCw3DuIopX5zkCZKdWWkwv0VMm0JwFmfsr8o+cMRw9KoPpRmxDZFAet4Q1n2qyxWDhgrg==",
+    "tarball": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw=="
+  },
+  "prechecks": {
+    "freeze_verified": true,
+    "pin_verified": true,
+    "verify_eval_definition_outcome": "PASS",
+    "pilot_ok": true,
+    "verify_self_outcome": "PASS"
+  }
+}
