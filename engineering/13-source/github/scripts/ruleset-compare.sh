@@ -32,8 +32,10 @@ const effective = (rules) => {
       for (const k of ['dismiss_stale_reviews_on_push', 'require_code_owner_review', 'require_extra_approval_for_unattributed_changes', 'required_review_thread_resolution']) o[k] = !!(o[k] || p[k]);
       o.allowed_merge_methods = o.allowed_merge_methods.filter((m) => (p.allowed_merge_methods ?? []).includes(m));
     } else if (t === 'required_status_checks') {
-      const have = new Set(o.required_status_checks.map((c) => c.context));
-      for (const c of p.required_status_checks ?? []) if (!have.has(c.context)) o.required_status_checks.push(c);
+      // An obligation is a context AND its source: two rulesets requiring the same context from different sources are two obligations, and none is dropped whatever the order.
+      const key = (c) => c.context + '\u0000' + (c.integration_id ?? '');
+      const have = new Set(o.required_status_checks.map(key));
+      for (const c of p.required_status_checks ?? []) if (!have.has(key(c))) { o.required_status_checks.push(c); have.add(key(c)); }
       o.strict_required_status_checks_policy = !!(o.strict_required_status_checks_policy || p.strict_required_status_checks_policy);
     }
   }

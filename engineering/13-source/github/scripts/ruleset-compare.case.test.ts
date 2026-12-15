@@ -105,3 +105,15 @@ test('bypass parity is established from the exports of the supplying rulesets: a
   assert.equal(run(same, args).code, 2, 'without the exports the evidence is unavailable: UNKNOWN, never PASS');
   assert.equal(run(same, both).code, 0, 'without the flag the answer is compared as before');
 });
+test('an overlap of two rulesets requiring the same context from different sources keeps both obligations: dropping one source is never PASS, in any order (isolated)', () => {
+  const chk = (id: number, rs: number) => rule('required_status_checks', rs, { strict_required_status_checks_policy: true, required_status_checks: [{ context: 'route', integration_id: id }] });
+  const a = chk(15368, 1), b = chk(99, 2);
+  const mk = (before: any[], after: any[]) => ({ 'before/main.json': [...base.slice(0, 3), ...before], 'after/main.json': [...base.slice(0, 3), ...after], 'before/kaal__engineering__x.json': base, 'after/kaal__engineering__x.json': base });
+  for (const before of [[a, b], [b, a]]) {
+    const dropped = run(mk(before, [a]), both);
+    assert.equal(dropped.code, 1, 'one source dropped'); assert.match(JSON.stringify(dropped.out), /integration_id|counterpart/);
+    const droppedOther = run(mk(before, [b]), both);
+    assert.equal(droppedOther.code, 1, 'the other source dropped');
+    for (const after of [[a, b], [b, a]]) assert.equal(run(mk(before, after), both).code, 0, 'both kept, any order');
+  }
+});
