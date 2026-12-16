@@ -5,7 +5,7 @@
 // kaal-releases status --root <package> --report <file>: where does each release stand? Derived from the observed results (a supplied Observer report) of the Cases that verify the release.
 // kaal-releases check <tag|referenced|outstanding> --root <package> --release <guid> [--tags <file>|--report <file>]: one Release Case's verdict from its explicit evidence. Files only.
 // The result, exit codes and help are the common KAAL command contract of SHARES; nothing else is imported.
-import { lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { createResult, exitCodeOf, helpText, isHelpRequest, serialize } from '@kaihacksai/kaal-shares';
 
@@ -21,9 +21,21 @@ const SPEC = {
 type Deliverable = { name: string; version: string };
 type Problem = { deliverable: string; reason: string };
 
+// Writes the whole text to stdout before returning: a pipe takes 64 KiB at a time, and exiting with output still buffered cuts the result (CHG14).
+const writeAll = (text: string): void => {
+  const bytes = Buffer.from(text);
+  for (let done = 0; done < bytes.length; ) {
+    try {
+      done += writeSync(1, bytes, done);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EAGAIN') throw error;
+    }
+  }
+};
+
 const emit = (input: Parameters<typeof createResult>[0]): never => {
   const result = createResult(input);
-  process.stdout.write(serialize(result) + '\n');
+  writeAll(serialize(result) + '\n');
   process.exit(exitCodeOf(result));
 };
 
