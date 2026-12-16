@@ -7,9 +7,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
+// The report PLANS gives as the detail of the one result it prints: the last line of standard output (SHARES result@1).
+export const reported = (stdout: string) => JSON.parse(stdout.trim().split('\n').at(-1)!).detail.report;
 export const own = join(import.meta.dirname, '..');
 export const target = process.env.KAAL_PLANS_TARGET ?? own;
-export const standard = join(own, '13-source', 'skill', 'references', 'plan.md');
+export const standard = join(own, '13-source', 'skills', 'kaal-plans', 'references', 'plan.md');
 
 export type Meta = Record<string, string | string[]>;
 export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'case' | 'other' }

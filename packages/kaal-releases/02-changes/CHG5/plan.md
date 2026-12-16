@@ -65,7 +65,7 @@ Closure is permanent: missing or inconsistent work evidence is a finding on `clo
 ## Acceptance evidence
 
 - A fixture for every row of the state table, and for each check outcome (GREEN, RED, UNKNOWN), with missing or incomplete evidence never GREEN and never RED.
-- Each check run alone, in either order, with the same verdict; `status` over a report with a role missing answers `unknown`.
+- Each check run alone, in either order, with the same verdict; `status` over a report with a work role missing answers `closed` with a finding when the tag is proven, and `unknown` otherwise.
 - Renumbering the release id (guid unchanged) changes no state; a Change that points at the old `REL<n>` text resolves to nothing.
 - Standalone deployment: the package built and installed alone with only its permitted dependency (SHARES), the checks and `status` run from another directory.
 - One real run on kaal-releases REL1 with its Cases: no tag yet and no Change referencing it, so `not-started` or `unknown` as the evidence stands.

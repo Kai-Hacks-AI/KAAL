@@ -22,4 +22,8 @@ RELEASES does not implement generic plan readiness and depends on no peer. A con
 
 RELEASES is embryonic. First consumer: KAAL's own package release planning (BOOTS CHG9, PLANS CHG4).
 
+## Why a delivery is independently governable (Owner/CPO, 12-12)
+
+What travels together has one owner, one route and one review, so a delivery is one envelope with one complete route: its rules and stations can change, and be judged, without carrying or hiding another route's content. A SYNC brings main in and carries no content of its own, so it is a separate operation. The envelope is platform independent (RELEASES calls it a delivery; on GitHub it is a pull request); RELEASES judges it and the consumer presents it.
+
 **Verified by:** the target Case of REQ1 once delivered.
