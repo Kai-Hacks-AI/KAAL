@@ -27,7 +27,7 @@ Engineering (issue #5226, reproduced read-only on main): `emit` in `13-source/sk
 
 ## Test Cases
 
-[TC763](gaps/GAP1-emit-cuts-large-result.case.test.ts) verifies [GAP1](gaps/GAP1-emit-cuts-large-result.md), RED today: 700 long paths on a governed route give a result over 64 KiB, read through a pipe, which stops at 65,536 bytes and does not parse. It stays in this package and reads only the built command.
+[TC766](gaps/GAP1-emit-cuts-large-result.case.test.ts) verifies [GAP1](gaps/GAP1-emit-cuts-large-result.md), RED today: 700 long paths on a governed route give a result over 64 KiB, read through a pipe, which stops at 65,536 bytes and does not parse. It stays in this package and reads only the built command.
 
 ## Needs (stated, not placed)
 
