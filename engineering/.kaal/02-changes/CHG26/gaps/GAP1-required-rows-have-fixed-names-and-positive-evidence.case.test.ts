@@ -20,13 +20,13 @@ test('GAP1: the OS rows have fixed names, not a matrix name', () => {
   assert.doesNotMatch(hosts, /name:[^\n]*\$\{\{ *matrix\./, 'no row name is taken from a matrix');
 });
 
-test('GAP1: kaal-engineering.yml, once on main, has fixed names too', () => {
-  const f = new URL('kaal-engineering.yml', dir);
-  if (!existsSync(f)) return; // The engineering part of the DO waits for the CHG22 promotion; until then this assertion has nothing to read.
-  const e = readFileSync(f, 'utf8');
-  assert.match(e, /name: check code \(GitHub Actions\)$/m);
-  assert.match(e, /name: check code \(JS\/TS\)$/m);
-  assert.doesNotMatch(e, /name:[^\n]*\$\{\{ *matrix\./);
+// Updated by engineering/CHG70 (the obligation stays valid, its place moved): the checks GitHub judges moved to github.yml with CHG39 and were renamed `check code (Actions)` / `check code (JS/TS)`, and kaal-engineering.yml became a tree of three roots (CHG69). The obligation is the same: names are fixed, never taken from an expression or a matrix.
+test('GAP1: kaal-engineering.yml has fixed names, and the GitHub-validated code checks have fixed names in github.yml', () => {
+  const e = readFileSync(new URL('kaal-engineering.yml', dir), 'utf8'), g = readFileSync(new URL('github.yml', dir), 'utf8');
+  assert.match(g, /name: check code \(Actions\)$/m);
+  assert.match(g, /name: check code \(JS\/TS\)$/m);
+  for (const text of [e, g]) assert.doesNotMatch(text, /name:[^\n]*\$\{\{/, 'no job name is taken from an expression or a matrix');
+  assert.match(e, /^    name: observe engineering standard$/m);
 });
 
 const cut = (w, from, to) => {

@@ -65,30 +65,11 @@ test('the row exists with its fixed name, waits for the decision, judges main\'s
   assert.match(src, /^permissions:\n  contents: read$/m, 'the workflow grants read only');
 });
 
-test('a FAIL of the judge is reported as FAIL with its counts, the open findings, the revision and the judge, and the step succeeds (the row blocks nothing)', () => {
-  const d = fixture({ stub: { rc: 1, out: '' } });
-  writeFileSync(join(d, 'judged.json'), printed('FAIL'));
-  const s = step(d, { JUDGE_RC: '1', JUDGE_OUT: join(d, 'judged.json') });
-  assert.equal(s.code, 0, 'reporting a FAIL is not a failed job: ' + s.stderr);
-  assert.ok(s.result, 'a result is written');
-  assert.equal(s.result.row, 'observe engineering workflows');
-  assert.equal(s.result.outcome, 'FAIL');
-  assert.deepEqual(s.result.counts, { findings: 4, fail: 2, unknown: 1, items: 2 });
-  assert.deepEqual(s.result.failed, ['item 4: kaal-hosts.yml', 'workflow-missing: boots', 'item 5: kaal-publishing.yml']);
-  assert.equal(s.result.artifact, head(d));
-  assert.equal(s.result.judge, head(join(d, 'main-checkout')));
-  assert.equal(s.result.os, 'Linux');
-});
+// Retired (CHG70): "a FAIL of the judge is reported as FAIL with its counts, the open find" is covered by the enduring Case judge-row.case.test.ts (TC734),
+// which holds the same-named test with the same assertions and passes.
 
-test('PASS and UNKNOWN of the judge are reported as they are, and neither fails the step', () => {
-  const d = fixture({ stub: { rc: 0, out: '' } });
-  writeFileSync(join(d, 'judged.json'), printed('PASS', [findings[3]]));
-  const pass = step(d, { JUDGE_RC: '0', JUDGE_OUT: join(d, 'judged.json') });
-  assert.equal(pass.result?.outcome, 'PASS'); assert.equal(pass.code, 0); assert.deepEqual(pass.result?.failed, []);
-  writeFileSync(join(d, 'judged.json'), printed('UNKNOWN', [findings[2]]));
-  const unknown = step(d, { JUDGE_RC: '2', JUDGE_OUT: join(d, 'judged.json') });
-  assert.equal(unknown.result?.outcome, 'UNKNOWN'); assert.equal(unknown.code, 0);
-});
+// Retired (CHG70): "PASS and UNKNOWN of the judge are reported as they are, and neither fa" is covered by the enduring Case judge-row.case.test.ts (TC734),
+// which holds the same-named test with the same assertions and passes.
 
 test('a judge that cannot run or cannot be read is ERROR and fails the step, never a PASS', () => {
   const missing = fixture(null);
@@ -105,13 +86,5 @@ test('a judge that cannot run or cannot be read is ERROR and fails the step, nev
   assert.equal(crash.result?.outcome, 'ERROR'); assert.notEqual(crash.code, 0);
 });
 
-test('the summary is written from the same value as the result: outcome, counts, every open finding, the revision and the way to reproduce', () => {
-  const d = fixture({ stub: { rc: 1, out: '' } });
-  writeFileSync(join(d, 'judged.json'), printed('FAIL'));
-  const s = step(d, { JUDGE_RC: '1', JUDGE_OUT: join(d, 'judged.json') });
-  assert.ok(s.result, 'a result is written');
-  assert.match(s.summary, /### observe engineering workflows: FAIL/);
-  for (const f of s.result.failed) assert.ok(s.summary.includes(f), 'the summary names ' + f);
-  assert.ok(s.summary.includes(head(d)), 'the summary names the revision judged');
-  assert.match(s.summary, /judge-workflows\.sh --standard /);
-});
+// Retired (CHG70): "the summary is written from the same value as the result: outcome, cou" is covered by the enduring Case judge-row.case.test.ts (TC734),
+// which holds the same-named test with the same assertions and passes.
