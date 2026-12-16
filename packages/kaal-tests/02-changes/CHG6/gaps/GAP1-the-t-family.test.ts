@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '..', '..', '..');
-const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
+const bin = () => join(pkg, '13-source', Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0].replace(/\.js$/, '.ts'));
 
 test('GAP1: a Case whose id is not TC<n> is reported case-id-invalid, a TC<n> id is not', () => {
   const root = mkdtempSync(join(tmpdir(), 'kaal-tests-gap1-'));
