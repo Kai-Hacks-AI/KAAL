@@ -1,0 +1,19 @@
+{
+ "files": [
+  {
+   "file": "t1-pass",
+   "outcome": "GREEN",
+   "runComplete": true
+  },
+  {
+   "file": "t2-assert-fail",
+   "outcome": "RED",
+   "runComplete": true
+  },
+  {
+   "file": "t3-throws",
+   "outcome": "UNKNOWN",
+   "runComplete": true
+  }
+ ]
+}
