@@ -28,4 +28,4 @@
 | [REQ32](req32.md) | The manifest is publishable | [T20](T20-publishable-manifest.test.ts) |
 | [REQ33](req33.md) | The package delivers its own consumer AGENTS.md, picked and packed from itself | [T21](T21-own-consumer-agents.test.ts) |
 | [REQ34](req34.md) | A delivery needs a valid release tag | |
-| [REQ36](req36.md) | The release tag can be verified against an expected source commit | |
+| [REQ36](req36.md) | The release tag can be verified against an expected source commit | [T23](T23-release-tag-verification.test.ts) |
