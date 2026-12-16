@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { own, reported } from './conformance.ts';
 
-const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const script = join(own, '13-source', 'skills', 'kaal-plans', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 
 test('TC3: a fully covered gap-only plan is ready although its target and gap Cases are RED', () => {

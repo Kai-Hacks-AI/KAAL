@@ -11,7 +11,7 @@ import { join, relative } from 'node:path';
 export const reported = (stdout: string) => JSON.parse(stdout.trim().split('\n').at(-1)!).detail.report;
 export const own = join(import.meta.dirname, '..');
 export const target = process.env.KAAL_PLANS_TARGET ?? own;
-export const standard = join(own, '13-source', 'skill', 'references', 'plan.md');
+export const standard = join(own, '13-source', 'skills', 'kaal-plans', 'references', 'plan.md');
 
 export type Meta = Record<string, string | string[]>;
 export interface Element { path: string; rel: string; meta: Meta; body: string; kind: 'gap' | 'block' | 'case' | 'other' }

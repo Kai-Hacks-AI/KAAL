@@ -46,6 +46,34 @@ BLK1 is a block Test Case that must be GREEN before the DO starts.
 
 [TC625](gaps/GAP5-what-chg22-held-still-holds.case.test.ts) verifies [GAP5](gaps/GAP5-what-chg22-held-still-holds.md). RED today: the new sources, the permanent Case and its protection do not exist. It holds on the new sources what CHG22's TC41 held (item 4), and it verifies the replacement: `github.case.test.ts` exists beside the sources and holds each of those assertions, and TC41 is gone. It is the Change Case: it dies with this Change, and the permanent Case stays.
 
+[TC736](gaps/GAP6-the-licence-verdict-reads-the-real-action-response.case.test.ts) verifies [GAP6](gaps/GAP6-the-licence-verdict-reads-the-real-action-response.md) (**Amendment 6**). RED today: the Licenses row of the summary step reads the action's object as an array and reports "no result" on the response the action really returned. A standing Case, TC737 (`github-dependency-summary.case.test.ts` beside the sources, verifying STD1), is added by the DO and holds the same rules after the Change is gone.
+
 ## Out of scope
 
 Every WIRE (each needs the Owner's own go on its exact pull request), the ruleset step, the live `engineering.yml`, `ci.yml` and the other workflows, what `open engineering workflows` checks beyond the naming rule (separate Changes), the static gate, and moving Dependency Review into a required check.
+
+## Amendment 5 - the WIRE is split so that protection never has a gap (Kai, 2026-12-15)
+
+Asked by Kai, preparation only. Reading the rulesets and GitHub's documentation for the transition showed a gap in the order of this PLAN. Under "To", item 1 says one WIRE replaces `codeql.yml` and `dependency-review.yml`, and item 3 says the rulesets add the new `GitHub` checks as observed on a real run **after the WIRE** and keep the `CodeQL (…)` contexts. Both cannot hold: once the WIRE deletes `codeql.yml`, nothing produces `CodeQL (actions)` or `CodeQL (javascript-typescript)`, and a required context that no workflow produces blocks every merge on both rulesets until the ruleset is changed. Removing those contexts first (CHG22's order) is not an equivalent either: the `code_scanning` rule does not apply to merge queue groups, blocks an alert only when its line is in the pull request's diff, and its behaviour for a pull request where one of two languages reported is not established. The default branch uses a merge queue.
+
+The correction, to the order and to nothing else:
+1. **WIRE-A** adds `github.yml`, `github-codeql.yml` and `github-dependency-review.yml` and **keeps** `codeql.yml` and `dependency-review.yml`; both sets run for the transition (CodeQL twice per pull request). The ownership list of `engineering.conf` names both sets until WIRE-B.
+2. The new contexts are read from a real run (`<caller job> / <called job>`, expected `check code (Actions) / analyze` and `check code (JS/TS) / analyze`) and added beside the old: the intermediate state of this PLAN, exactly as declared, with both rulesets exported before any write.
+3. The witness of this PLAN (TC621) stands, shown as two separate facts: the new contexts are required and block while pending or red (a failing analysis cannot be provoked without changing a governed workflow, so this is shown by the merge box and the required list, with the limit stated), and the `code_scanning` rule blocks a deliberate alert in a throwaway pull request (reported as not demonstrated where the queue is the only place it would bite). Nothing is merged.
+4. Only then the `CodeQL (…)` contexts are removed (the final state of this PLAN), and **WIRE-B** deletes `codeql.yml` and `dependency-review.yml`.
+5. Rollback is the reverse order, never requiring a context that nothing produces: restore a workflow before its requirement, remove a requirement before its workflow. The saved exports, the PUT bodies, the guarded apply script and the runbook are prepared outside the repository (Engineering's project files); no ruleset write is made by this amendment.
+
+Unchanged: TC621 and its declared states, the contents of the three `github*.yml` sources, and every WIRE and every ruleset write remaining a separate Owner decision on its own exact pull request. The DO of this PLAN is not touched. "Every WIRE" in Out of scope now reads: WIRE-A, WIRE-B and the ruleset parts, each with the Owner's go.
+
+## Amendment 6 - the licence verdict reads the real response of the dependency review action (Kai, 2026-12-15)
+
+**Found by:** the first real run of WIRE-A (#5186). `check dependencies / check dependencies` failed with "No result reported for: Licenses" on a pull request that changes workflow `uses:` lines. The review action itself passed. Its output `invalid-license-changes` is an object, `{"unlicensed":[],"unresolved":[],"forbidden":[]}` (the log line of that run), and the summary step of `github-dependency-review.yml` accepts only an array, so a clear response is read as "no result". The overlapping transition did what it was meant to do: it exposed the defect with the old `Dependency Review` still protecting.
+
+**The correction**, to the summary step and nothing else:
+1. The Licenses verdict is read from the object: PASS when `unlicensed`, `unresolved` and `forbidden` are all empty arrays, FAIL with the number of changes when any holds one, so the licence verdict is the same as intended before.
+2. A response that is missing or not of that shape (not JSON, a missing array, a non-array member) stays "no result" and fails the job: missing evidence is never accepted.
+3. The verdicts of Vulnerabilities, Packages and the dependency changes, the policy file, the triggers and everything else in the three `github*.yml` sources are unchanged. This is the single exception to "the contents of the three `github*.yml` sources" in Amendment 5.
+
+**Test Cases.** TC736 (Change Test Case, GAP6) runs the real step script with the response the action really returned and with the shapes around it, RED today. The DO adds one standing Case, TC737 (`github-dependency-summary.case.test.ts`, verifies STD1), with the same scenarios, so the protection stays when the Change is gone. TC630 is not changed.
+
+**Order (Kai):** this amendment, the DO, the ACT, the promotion, then a re-WIRE of the corrected `github-dependency-review.yml` with the Owner's go requested right after the promotion. The ruleset transition stays on hold; the observed names are evidence, and the new contexts are added beside the old only after successful witnesses on a pull request and on the merge queue. No WIRE and no ruleset write is made by this amendment.
