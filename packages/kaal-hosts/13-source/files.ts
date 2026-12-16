@@ -116,6 +116,53 @@ export function relativeLink(fromDirectory: string, toFile: string): string {
   return relative(fromDirectory, toFile).split(sep).join('/');
 }
 
+// REQ10 item 11: a path given as text is read the same on every host. Both separators and repeated separators are one separator; no file is touched.
+type TextPath = { drive: string; absolute: boolean; parts: string[]; escapes: boolean; lowest: number };
+function readTextPath(text: string): TextPath {
+  const flat = text.replace(/\\/g, '/');
+  const m = /^([A-Za-z]):(?=\/|$)/.exec(flat);
+  const rest = m ? flat.slice(2) : flat;
+  const parts: string[] = [];
+  let escapes = false;
+  let lowest = Infinity; // the fewest parts the path ever held: a `..` that went below the root and came back in is still a path that left it
+  for (const part of rest.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') { if (parts.length === 0) escapes = true; else parts.pop(); lowest = Math.min(lowest, parts.length); continue; }
+    parts.push(part);
+  }
+  return { drive: m ? m[1].toLowerCase() : '', absolute: rest.startsWith('/'), parts, escapes, lowest };
+}
+
+export function relativePath(root: string, path: string): string | null {
+  const [r, p] = [readTextPath(root), readTextPath(path)];
+  if (r.drive !== p.drive || r.absolute !== p.absolute || r.escapes || p.escapes) return null;
+  if (p.lowest < r.parts.length) return null;
+  if (r.parts.length > p.parts.length || r.parts.some((part, i) => part !== p.parts[i])) return null;
+  return p.parts.slice(r.parts.length).join('/');
+}
+
+export function fileName(path: string): string {
+  const parts = readTextPath(path).parts;
+  return parts.length === 0 ? '' : parts[parts.length - 1];
+}
+
+export function listFiles(directory: string): string[] {
+  if (pathKind(directory) !== 'directory') throw new HostsError('NOT_A_DIRECTORY', `Not a directory: ${directory}`);
+  const found: string[] = [];
+  const walk = (dir: string, prefix: string): void => {
+    for (const name of readdirSync(dir)) {
+      if (name.includes('\\')) throw new HostsError('INVALID_PATH', `A name holds a backslash, which is a separator on some hosts: ${JSON.stringify(prefix + name)}`);
+      const full = join(dir, name);
+      const kind = pathKind(full);
+      if (kind === 'directory') walk(full, `${prefix}${name}/`);
+      else if (kind === 'file') found.push(`${prefix}${name}`);
+      else throw new HostsError('UNSUPPORTED_ENTRY', `Only files and directories can be listed: ${full}`);
+    }
+  };
+  walk(directory, '');
+  return found.sort();
+}
+
 export function ensureDirectory(path: string): void { mkdirSync(path, { recursive: true }); }
 
 // The real path of the deepest part that exists, followed by the part that does not exist yet.

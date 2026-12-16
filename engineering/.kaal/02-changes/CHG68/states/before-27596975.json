@@ -1,0 +1,15 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH"
+      ]
+    }
+  },
+  "enforcement": "disabled",
+  "name": "40 - promoting",
+  "rules": [],
+  "target": "branch"
+}

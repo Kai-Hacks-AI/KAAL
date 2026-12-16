@@ -1,0 +1,18 @@
+---
+id: RH3
+guid: 9b0ba99c-7f1f-45a2-b6b0-2758e724792e
+---
+
+This re-evaluates the exact release artifact of `@kaihacksai/kaal-guides`, 0.0.1-rc.0, against what RH2 evaluated, in a targeted way: the same three authoring tasks, the same four arms (BASS), the same scorer, once per cell.
+It shows whether an agent still does the work through the delivered artifact and whether the artifact installs and resolves as a published package, which RH2 could not show for this artifact.
+A targeted result is not equivalent to a full evaluation: it qualifies one artifact against an earlier accepted evaluation, and it estimates no new effect.
+
+## Evaluator
+
+Everything in RH2's Evaluator chapter applies unchanged (the work folders, the four arms, the scorer and its pilot, the blind second grader, retained `work/`, no binary in git), except that every cell is run once (`kaal.repeats` is 1, twelve cells) and the definition declares itself targeted (`kaal.targeted`: the earlier evaluation RH2, what changed, the Owner's approval).
+
+**Target and instrument are pinned apart.** The target is the artifact that is evaluated: the packed release tarball built at the release commit `M`, pinned by `kaal.digests.content` and `kaal.digests.tarball`. Build it yourself (Pick and Pack at `M`), check both digests, and rehash the tarball before every installation. The instrument is the version of GUIDES that judges this definition and the runs (`kaal-guides verify eval`), and it is not part of the target: it is the development GUIDES that carries the targeted standard, and `run.json` records its commit as `instrument.commit`. The evaluator changes neither. **The evaluator never re-pins.** GUIDES pins the digests with the Owner's authorization, at `M`, before any run; until then they are the placeholder `sha512-AAAA...`, which no artifact has, so a run before the pin stops. If the artifact you rebuild differs from the pinned digests, stop and report to GUIDES. The run records only the digests and the instrument commit it observed, and `targeted: { against, equivalentToFull: false }`.
+
+**Delivery checks, recorded separately from the cells.** No agent performs them. In a fresh consumer outside the repository, install the exact tarball and the published SHARES, and read the registry origin from the consumer's lockfile (never from `npm ls`); the delivered files equal the Pick list; compare file by file with the RH2 artifact and state the difference (only `package.json` and `identity.json` may differ; any other file an agent reads or runs stops the run and returns to the Owner); `kaal-guides help`, a valid Skill (PASS, exit 0), an invalid Skill (FAIL, exit 1) and a missing path (not PASS). These share one execution with the consumer demonstration of the release readiness record, and each outcome is recorded for the demonstration and for RH3 separately in `delivery.json` beside `run.json`.
+
+**Qualification, declared before the run.** The artifact qualifies when every delivery check passes, every cell is scorable, and, for each of `agents`, `skill` and `script` on each task, the cell's functional score is not below the lowest RH2 cell of that arm and task and the blind grading shows no new fitness failure class. `bare` is the contemporary control: record it against RH2's `bare` range, it neither qualifies nor disqualifies the artifact. Also report each of `agents`, `skill` and `script` against the `bare` cell of the same task as evidence of whether GUIDES is useful at all; an arm that shows no gain over `bare` goes to the Owner and is never silently passed. A missed criterion is a HOLD, pending the Owner's explicit decision: never an automatic rejection and never an automatic acceptance. Qualification is the Owner's to decide.
