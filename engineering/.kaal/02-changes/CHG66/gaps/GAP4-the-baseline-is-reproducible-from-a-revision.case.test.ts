@@ -59,20 +59,8 @@ test('the real judge gives the same output and exit status for the same revision
   assert.equal(a.stdout, b.stdout); assert.equal(a.status, b.status);
 });
 
-test('the real step records the same result for the same revision, twice, naming the revision and the judge, and its counts are the judge\'s own', () => {
-  const d = judgedTree();
-  const first = step(d); const second = step(d);
-  assert.ok(first.result, 'a result is written');
-  assert.deepEqual(first.result, second.result, 'nothing in the result changes between two runs of one revision');
-  assert.equal(first.result.artifact, head(d));
-  assert.equal(first.result.judge, head(join(d, 'main-checkout')));
-  const by = JSON.parse(judgeRun(d).stdout);
-  assert.equal(first.result.outcome, by.outcome);
-  assert.equal(first.result.counts.findings, by.findings.length);
-  assert.equal(first.result.counts.fail, by.findings.filter((f: any) => f.verdict === 'FAIL').length);
-  assert.ok(first.result.counts.fail > 0, 'the broken workflow is a finding, not hidden');
-  assert.doesNotMatch(JSON.stringify(first.result), /\d{4}-\d\d-\d\dT|GITHUB_RUN/, 'no time and no run number in the result');
-});
+// Retired (CHG70): "the real step records the same result for the same revision, twice, na" is covered by the enduring Case judge-row.case.test.ts (TC734),
+// which holds the same-named test with the same assertions and passes.
 
 test('no baseline, tolerance or exemption file is read by the row or kept for it', () => {
   assert.doesNotMatch(row(), /baseline|tolerat|allowlist|exempt|ignore/i);
