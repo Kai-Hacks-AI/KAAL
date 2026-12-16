@@ -6,11 +6,10 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "kaal-plans": "dist/kaal-plans.js"
+    "kaal-plans": "skills/kaal-plans/scripts/kaal-plans.js"
   },
   "files": [
     "AGENTS.md",
-    "dist/",
     "skills/kaal-plans/"
   ],
   "kaalBuild": {
@@ -19,7 +18,7 @@
     "output": "dist",
     "skill": {
       "name": "kaal-plans",
-      "source": "13-source/skill"
+      "source": "13-source/skills/kaal-plans"
     },
     "agents": {
       "source": "13-source/agents/AGENTS.md"
@@ -29,7 +28,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test:source": "node --test \"11-requirements/*.test.ts\"",
+    "test:source": "node --test \"11-requirements/*.test.ts\" \"13-source/skills/*/cases/*.test.ts\"",
     "test:changes": "node --test \"02-changes/**/*.test.ts\""
   },
   "dependencies": {

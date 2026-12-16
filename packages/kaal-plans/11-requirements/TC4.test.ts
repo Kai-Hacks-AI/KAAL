@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { own, reported } from './conformance.ts';
 
-const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const script = join(own, '13-source', 'skills', 'kaal-plans', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 
 for (const name of ['failedexec', 'incomplete', 'noexecution', 'nocomplete']) {

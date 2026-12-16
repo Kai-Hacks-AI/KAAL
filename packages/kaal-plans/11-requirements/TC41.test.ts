@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { own } from './conformance.ts';
 
-const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const script = join(own, '13-source', 'skills', 'kaal-plans', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 const cases: [string, string, number][] = [['ready', 'PASS', 0], ['red', 'FAIL', 1], ['malformed', 'FAIL', 1], ['unknown', 'UNKNOWN', 2]];
 

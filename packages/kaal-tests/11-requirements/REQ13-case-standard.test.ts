@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '..');
-const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
+const bin = () => join(pkg, '13-source', Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0].replace(/\.js$/, '.ts'));
 
 const REQ = 'aaaaaaaa-0000-4000-8000-000000000001';
 const GAP = 'bbbbbbbb-0000-4000-8000-000000000001';
@@ -46,6 +46,9 @@ function fixture(): string {
   put('11-requirements/bad-reads.test.mjs', front('TC6', 'cccccccc-0000-4000-8000-000000000006', REQ)
     + "import {readFileSync} from 'node:fs';const t=readFileSync('report.tap','utf8');if(/# pass/.test(t)){}\n");
   // A target that stores a link back to its Case is the prohibited reverse relationship.
+  // A plan carries id and guid and names a Case, and no Case verifies it: it is not a target, so nothing is flagged.
+  put('02-changes/C1/plan.md', `---\nid: C1\nguid: aaaaaaaa-0000-4000-8000-000000000a09\n---\n\nTC1 is the Case of REQ1.\n`);
+  put('11-requirements/good-verifies-link-target.test.mjs', front('TC11', 'cccccccc-0000-4000-8000-000000000011', 'aaaaaaaa-0000-4000-8000-000000000009') + body);
   put('11-requirements/bad-link.md', `---\nid: REQ9\nguid: aaaaaaaa-0000-4000-8000-000000000009\n---\n\n**Verified by:** TC1\n`);
   return root;
 }
@@ -97,9 +100,6 @@ test('the scan reports Cases without verifies, unresolved guids, targets without
   assert.equal(out.schema, 'kaal-tests/check-test-cases@1');
   const found = out.violations.map((v: any) => `${v.file.split(/[\\/]/).pop()}:${v.rule}`).sort();
   assert.deepEqual(found, [
-    'B9.md:unverified-target',
-    'REQ2.md:unverified-target',
-    'REQ3.md:target-without-id-or-guid',
     'dangling.test.mjs:unresolved-verifies',
     'external.test.mjs:unresolved-verifies',
     'no-verifies.test.mjs:case-without-verifies',

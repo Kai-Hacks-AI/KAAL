@@ -1,0 +1,19 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/plan/*/**/*"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "01 - plan names",
+  "rules": [
+    {
+      "type": "creation"
+    }
+  ],
+  "target": "branch"
+}
