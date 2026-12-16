@@ -73,20 +73,22 @@ test("a missing defects folder or count is ERROR, never PASS", () => {
   assert.notEqual(r.status, 0, "the step fails when it cannot judge");
 });
 
-test("the actual scenario: a Case of the violated target (TC725 under D1) is red, D1 and its Case are open, and the row is PASS with both known, without an exception in the script", () => {
+test("the suite of STD1: green Cases of the target plus the red defect Case is PASS with known defect, never an unqualified PASS", () => {
   const STD1 = "std1-guid";
-  const r = run(...STD, { cases: [ { id: "T725", dir: "std", pass: false, verifies: [STD1] }, { id: "T46", dir: "std", pass: true, verifies: [STD1] }, { id: "T1", dir: "std", pass: true }, { id: "D1case", dir: "defects", pass: false, verifies: [D1] } ], defects: [{ id: "D1", guid: D1, affects: [STD1] }] });
+  const r = run(...STD, { cases: [ { id: "T725", dir: "std", pass: true, verifies: [STD1] }, { id: "T46", dir: "std", pass: true, verifies: [STD1] }, { id: "D1case", dir: "defects", pass: false, verifies: [D1] } ], defects: [{ id: "D1", guid: D1, affects: [STD1] }] });
   assert.ok(r.result, "a result is written: " + r.stderr); assert.equal(r.result.outcome, "PASS"); assert.equal(r.code, 0, r.stderr);
-  const known = r.result.known ?? [];
-  assert.ok(known.some((k: any) => k.case === "T725" && k.via === "D1"), "the Case of the violated target is known through D1");
-  assert.ok(known.some((k: any) => k.case === "D1case"), "the defect Case is known");
-  assert.ok(!known.some((k: any) => k.case === "T46"), "a green Case of the same target is not reported");
-  assert.deepEqual(r.result.mismatches ?? [], []);
+  const s = r.result.suites?.find((x: any) => x.target === STD1); assert.ok(s, "the suite of the target is reported");
+  assert.equal(s.outcome, "PASS with known defect"); assert.deepEqual(s.cases.map((c: any) => c.case).sort(), ["D1case", "T46", "T725"]); assert.deepEqual(r.result.qualified, ["D1"]);
+  assert.match(r.summary, /PASS with known defect/); assert.deepEqual(r.result.mismatches ?? [], []);
 });
-test("a red Case of the violated target is not known when no defect is open, and a red unrelated Case is not known while D1 is open", () => {
+test("a Case of the target that is red is a new violation outside the known defect: the suite FAILs", () => {
   const STD1 = "std1-guid";
-  const closed = run(...STD, { cases: [{ id: "T725", dir: "std", pass: false, verifies: [STD1] }], defects: [] });
-  assert.equal(closed.result?.outcome, "FAIL"); assert.ok(closed.result?.mismatches?.some((m: any) => m.kind === "unlisted-red" && m.case === "T725"));
-  const other = run(...STD, { cases: [{ id: "T9", dir: "std", pass: false, verifies: ["other-guid"] }, { id: "D1case", dir: "defects", pass: false, verifies: [D1] }], defects: [{ id: "D1", guid: D1, affects: [STD1] }] });
-  assert.equal(other.result?.outcome, "FAIL"); assert.ok(other.result?.mismatches?.some((m: any) => m.kind === "unlisted-red" && m.case === "T9"));
+  const r = run(...STD, { cases: [ { id: "T725", dir: "std", pass: false, verifies: [STD1] }, { id: "D1case", dir: "defects", pass: false, verifies: [D1] } ], defects: [{ id: "D1", guid: D1, affects: [STD1] }] });
+  assert.equal(r.result?.outcome, "FAIL"); assert.equal(r.result?.suites?.find((x: any) => x.target === STD1)?.outcome, "FAIL");
+  assert.ok(r.result?.mismatches?.some((m: any) => m.kind === "unlisted-red" && m.case === "T725"));
+});
+test("when D1 is closed (its record removed) the suite has no known defect, and a green suite is an unqualified PASS", () => {
+  const STD1 = "std1-guid";
+  const r = run(...STD, { cases: [{ id: "T725", dir: "std", pass: true, verifies: [STD1] }], defects: [] });
+  assert.equal(r.result?.outcome, "PASS"); assert.ok(!(r.result?.qualified ?? []).length);
 });

@@ -53,7 +53,8 @@ test("D1 is a record in 15-defects, with a Case beside it that verifies it, and 
   assert.match(readFileSync(cas, "utf8"), new RegExp("^verifies: \\[[^\\]]*" + guid), "the Case verifies D1");
   assert.match(readFileSync(join(repo, "engineering/.kaal/config/engineering.conf"), "utf8"), /^defects *= *engineering\/\.kaal\/15-defects$/m);
 });
-test("TC725 stays unchanged and keeps verifying the workflow standard", () => {
+test("TC725 keeps verifying the workflow standard and judges Engineering's own workflows; the D1 Case holds the rest", () => {
   const t = readFileSync(join(repo, "engineering/13-source/github/workflows/live.case.test.ts"), "utf8");
-  assert.match(t, /^id: TC725$/m); assert.match(t, /verifies: \[5e0a19e5-6504-465a-8994-3b9291d03d45\]/);
+  assert.match(t, /^id: TC725$/m); assert.match(t, /verifies: \[5e0a19e5-6504-465a-8994-3b9291d03d45\]/); assert.match(t, /judge-scope/, "TC725 judges the Engineering scope of judge-scope.ts");
+  assert.match(readFileSync(join(repo, "engineering/.kaal/15-defects/D1-live-workflows-violate-the-standard.case.test.ts"), "utf8"), /judge-scope/, "the D1 Case judges the capability scope");
 });
