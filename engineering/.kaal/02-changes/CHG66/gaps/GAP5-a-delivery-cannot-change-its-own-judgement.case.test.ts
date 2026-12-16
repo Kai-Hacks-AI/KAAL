@@ -78,13 +78,8 @@ test('the same findings come out whether the delivery weakens its standard or no
   assert.deepEqual(changed, intact);
 });
 
-test('the real step passes main\'s standard, so a weakened standard of the delivery cannot turn the recorded verdict', () => {
-  const intact = step(alphaTree(std)); const changed = step(alphaTree(weakened));
-  assert.ok(intact.result && changed.result, 'both runs wrote a result');
-  assert.equal(changed.result.outcome, 'FAIL');
-  for (const k of ['outcome', 'counts', 'failed', 'findings']) assert.deepEqual(changed.result[k], intact.result[k], k);
-  assert.ok(changed.result.failed.some((f: string) => f.startsWith('item 4:')), 'item 4 stays an open finding');
-});
+// Retired (CHG70): "the real step passes main's standard, so a weakened standard of the de" is covered by the enduring Case judge-row.case.test.ts (TC734),
+// which holds the same-named test with the same assertions and passes.
 
 test('the result still names the delivery revision and the revision of main whose judge and standard decided it', () => {
   const d = alphaTree(weakened);
