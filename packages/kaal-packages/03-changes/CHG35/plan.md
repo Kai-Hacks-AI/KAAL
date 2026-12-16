@@ -9,6 +9,7 @@ Kai (2026-12-13, release-control ruling): publication must be blocked without a 
 | Gap | Current | Target |
 | --- | --- | --- |
 | [GAP1](gaps/GAP1-ship-needs-a-valid-release-tag.md) | Ship never reads the release tag. `bind` can compare the tag with the receipt, but nothing requires it before delivery; the authorization's `sourceRevision` is optional and not a gate. | [REQ34](../../11-requirements/req34.md): Ship refuses (FAIL when contradicted, UNKNOWN when the evidence cannot be obtained) unless the tag `<name>@<version>` exists, resolves to the authorization's `sourceRevision`, stands for the receipt's identity, name, version and integrity match the authorization, and the tag is protected. |
+| [GAP2](gaps/GAP2-no-reusable-release-tag-verification.md) | Nothing verifies the release tag apart from a delivery. `bind` is internal, needs a Pack receipt and takes no expected commit. | [REQ36](../../11-requirements/req36.md): a verification of correspondence between a release tag and an expected source commit M, reusable by Ship, by Engineering's workflow and by whoever judges readiness. |
 
 Change Case: [TC85](gaps/GAP1-ship-needs-a-valid-release-tag.case.test.ts), RED today: without the check Ship stages. It covers the repository missing, the tag missing, the tag at another commit and an authorization without `sourceRevision`, each refused before npm is asked. The positive (every condition holds, Ship stages) and the protection condition are added by the amendment below; the DO promotes the enduring Case that verifies REQ34.
 
@@ -49,6 +50,34 @@ The Cases for this condition (the observation missing, covering another ref, a m
   **What this means for PACKAGES:** the preconditions of this PLAN are one function, used twice and never duplicated: by Ship before it delivers, and by Engineering's workflow before it releases the tarball for the manual publish. The DO therefore implements the preconditions as a library function (the same style as the `ship` and `confirm` entries) that Ship calls, and exports it. Whether the workflow reaches it through a command form, and which one, is settled with Engineering in their handoff PLAN; this PLAN adds no verb, and any command form is a narrow amendment. The handoff itself (what the workflow builds, releases and records) is Engineering's.
 - **Provenance before publication.** Showing that provenance verification works before publication, on controlled evidence, is HOSTS and Engineering's with PACKAGES' Confirm; it is a separate Change. This PLAN touches no provenance logic.
 - The workflow that supplies `--repository` and enforces the order is Engineering's composition; a WIRE needs the Owner's go.
+
+## Amendment 1: the release-tag check apart from delivery (Kai, 2026-12-14)
+
+The Owner agreed the separation of responsibilities: PACKAGES owns the verification capability and its enduring Cases; Engineering supplies the context and runs the check at the right lifecycle gate; PLANS consumes the reported outcome. It was raised by a release prerequisite that is objectively verifiable (the tag exists and points at the authorized source commit) yet depended on a worker establishing it by hand. This amendment is product design, not approval of an implementation, and the DO stays held (below).
+
+**The check.** One function verifies the correspondence between a release tag and an expected source commit M, and nothing else. It is the function the PLAN above already names ("one function, used twice"), now also a check of its own: Ship calls it for its tag gate (GAP1), and anyone can call it without a delivery, a Pack receipt or an authorization. It is generic: it knows nothing about GUIDES or any one package.
+
+| Situation | Outcome |
+| --- | --- |
+| the tag exists and resolves to M | PASS |
+| the repository of record was read and has no such tag | FAIL |
+| the tag resolves to another commit than M | FAIL, with the expected and the observed commit in the result |
+| the repository of record is not named, cannot be read, or the local clone is all there is | UNKNOWN |
+| a misuse (an unknown option, a missing argument) | ERROR |
+
+**Acceptance conditions (Kai, 2026-12-14).**
+
+1. **Tag semantics.** A lightweight tag and an annotated tag both resolve to the commit they point at (an annotated tag is peeled to its commit); either must equal M.
+2. **Evidence authority (corrected on the CPO's review of #5168).** Both PASS and FAIL need authoritative evidence, and the absence of a configured remote does not establish it: a repository with no remote, a clone whose remote configuration was removed and an incomplete clone are exactly the cases a missing tag could be a false FAIL, and a stale local tag a false PASS. Authority is stated, never inferred: the caller names the repository of record with `--remote <name, url or path>` (the new input; a path names a repository that is its own authority) and the check reads the tags there with `git ls-remote`, so a clone that has not fetched the tag still gives the right answer. A successful read that shows the tag at M is PASS, one that shows no tag or another commit is FAIL. Without `--remote`, or when the read fails, the answer is UNKNOWN, whatever the local clone holds. Where HOSTS offers a git read that fits, the check uses it, since HOSTS abstracts git; where it does not, the check says so and reads git itself, as `bind` does today.
+3. **Result contract.** The check speaks the SHARES command contract (result, statuses and exit codes 0, 1, 2, 3), and its diagnostics identify the expected and the observed commit. The check defines no vocabulary of its own.
+
+**Correspondence, not authorization.** The check verifies that the tag stands for M. It does not decide whether M was authorized or whether publication may proceed; it reads no authorization (an authorization is not an input, and offering one is a misuse), creates no tag, and implies no go. Authorization is the Owner's and stays Ship's input (GAP1); a PASS here is evidence that the readiness judgement may use, nothing more.
+
+**Command form (the one decision this amendment asks for).** Nothing on main fits: `bind` is internal and takes a receipt (CHG26). The PLAN of CHG29, merged on its collector, already fixes the family `verify package <what>` for checks apart from delivery. This amendment proposes `kaal-packages verify package tag <repository> <name@version> --commit <M> --remote <name, url or path>`, so PLANS and Engineering can run it without a new verb. If the Owner prefers another form, only the one line `FORM` of the Case changes. The check is a public command only through that form; `bind` stays internal and Ship reuses the same function.
+
+**Cases.** [TC91](gaps/GAP2-no-reusable-release-tag-verification.case.test.ts), RED today (the command does not exist): a lightweight tag at M is PASS; an annotated tag at M is PASS; a missing tag in the repository of record is FAIL and no tag is created; a tag at another commit is FAIL with both commits in the result, lightweight and annotated; an incomplete clone with its remote configuration removed gives UNKNOWN whether the tag is present locally or not, never PASS and never FAIL; a repository with no `--remote` is UNKNOWN even when it has the tag at M; an unreachable remote is UNKNOWN; a clone that lacks the tag is PASS when `--remote` names the repository of record and it has the tag at M; an unreadable repository is UNKNOWN; an authorization offered is a misuse; the result conforms to the SHARES contract. The DO promotes an enduring Case that verifies REQ36.
+
+**Needs.** None for this check. BLK1 and BLK2 concern the protection and provenance conditions of Ship, not correspondence between tag and commit. Ship passes the same `--remote` to the same function, so the Ship Cases (TC85, TC69, the CHG30 and T4 Cases) name the repository of record in their fixtures; TC85 is amended below accordingly. The DO of this check may therefore be raised separately from the Ship gate, and it counts as ready when this amendment is merged and the Owner has settled the command form.
 
 ## Needs and order
 

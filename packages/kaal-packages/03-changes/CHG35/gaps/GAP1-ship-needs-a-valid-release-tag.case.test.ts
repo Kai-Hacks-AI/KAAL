@@ -40,7 +40,7 @@ function packed(context: any) {
     '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', sourceRevision: first, ...changes.authorization }),
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
-    ...(changes.repository === null ? [] : ['--repository', changes.repository ?? repository]),
+    ...(changes.repository === null ? [] : ['--repository', changes.repository ?? repository, '--remote', changes.repository ?? repository]),
   ];
   return { work, receiptFile, repository, first, second, tag, args };
 }
