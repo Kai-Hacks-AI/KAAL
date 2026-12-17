@@ -38,6 +38,15 @@ The standard is one for all capabilities (items 2, 8, 9). A workflow that follow
 
 [TC767](gaps/GAP1-the-conf-source-decides-impact.case.test.ts) verifies [GAP1](gaps/GAP1-the-conf-source-decides-impact.md); [TC768](gaps/GAP2-identify-states-its-decision.case.test.ts) verifies [GAP2](gaps/GAP2-identify-states-its-decision.md); [TC769](gaps/GAP3-the-judge-finds-the-shape.case.test.ts) verifies [GAP3](gaps/GAP3-the-judge-finds-the-shape.md).
 
+## Amendment 1 - the Cases that pin the old names are updated, not weakened
+
+Found at the start of the DO: three existing Cases pin the names this Change replaces, so renaming the rows would turn them RED for the wrong reason. They are named here so that the DO may change them, and only by the new names:
+
+- TC47 (permanent, `engineering/13-source/github/workflows/kaal-hosts.case.test.ts`) and the same assertions of the closed Change CHG26 (`CHG26/gaps/GAP1-required-rows-have-fixed-names-and-positive-evidence.case.test.ts`): `name: planned hosts changes` / `planned hosts releases` become `open hosts changes` / `open hosts releases`; the rows of the decision and the `result.row` values follow; the call count of `planned-check.sh` (2) stays.
+- CHG27 GAP1 (`CHG27/gaps/GAP1-identify-judges-the-change-not-the-lag.case.test.ts`): it runs the old identify step (a path filter, no main-checkout). It is re-pointed at the new identify step with a fixture main; the property it proves stays (the decision is taken on the verified revision, never the submitted head; a merge group is judged against its base) and every assertion of it is kept.
+
+No assertion is removed or loosened: the same properties are proven under the new names. The new Cases TC767-769 are unchanged.
+
 ## Order
 
 The collector `kaal/engineering/hosts-workflow-shape` is cut from main. PLAN, then DO (source files under `engineering/13-source/github/` only, nothing wired), then ACT. The WIRE (kaal-hosts.yml and hosts.conf, one WIRE for the Change) is a separate PR that waits for the package conf of HOSTS on main and for the Owner's own go. Nothing is published and no ruleset changes.
