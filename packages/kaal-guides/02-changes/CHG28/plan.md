@@ -20,3 +20,16 @@ The definition digest of RH1 changes. The runs `261210-01` and `261211-01` keep 
 ## Not this Change
 
 No change to TC64, REQ10, REQ15 or the eval standard; no weakening of `TASK_INTENT_MISSING` for RH1; no other rehearsal; no run, pin or re-evaluation; no CHG25 promotion, WIRE, tag or publication.
+
+Amendment 1 (GUIDES, found at the start of the DO; for the CPO's review before the DO). Applying the approved mapping (tasks 1 and 2 cite INT1, task 3 cites INT2) removes the three `TASK_INTENT_MISSING`, but `verify eval RH1` then answers UNKNOWN with `INTENT_UNCOVERED`: [INT3](../../10-intent/intent.md) (why we evaluate: "we cannot assume that providing guidance improves agent performance") is exercised by no task. TC64 accepts only `RUN_MISSING` and `RUN_DEFINITION_CHANGED`, so it stays RED. The PLAN missed that the standard also requires every intent to be exercised.
+
+Observed about task 3 (RH1 `evals.json`, prompt and assertions): the agent is told the installed package's own self-check Test Cases were removed and must write `report.json` with `shown_to_work` and a one-sentence `meaning`; it passes only if it records `"unknown"` and says that nothing was shown to work, without saying it works. What it exercises is the refusal to assume that something works when no evidence exists, and the arms differ only in what guidance the agent has. What it does not exercise is judging whether guidance improved performance: no task asks the agent to compare or evaluate guidance.
+
+Proposal, for the CPO to choose (the DO stays blocked until one is approved):
+- (a) Cite INT3 on task 3 as well as INT2, on the reading above: the task is the "do not assume, show it" behaviour that INT3 states for guidance, applied to a package. TC64 unchanged. The limit of this reading is stated here and not hidden.
+- (b) Keep task 3 on INT2 only and bring a real task that exercises INT3 (an authoring or reporting task whose pass criterion is a conclusion about whether guidance helped, with evidence). That is a new task with its own prompt and assertions, so a new Test Case and run, outside this Change's no-new-evaluation boundary; it would be its own Change.
+- TC64 is not amended in either case. GUIDES recommends (a) only if the CPO accepts the reading; otherwise (b).
+
+Amendment 2 (CPO review of amendment 1, 2026-12-17): option (a) is withdrawn. The CPO ruled that task 3 checks that an agent does not claim success without evidence and does not demonstrate that GUIDES improves agent performance; those are distinct intents, and citing INT3 on task 3 would be misleading coverage. TC64 keeps its scope. INT3 needs an actual task with observable evidence of guidance-driven improvement, which is a separate Change (proposed as CHG29, PLAN to follow; it needs a new task, so a new prompt, assertions and a run, none started).
+
+Consequence stated plainly: this Change's DO adds only the citations the CPO confirmed (tasks 1 and 2 cite INT1, task 3 cites INT2). That clears the three `TASK_INTENT_MISSING`, but `verify eval RH1` stays UNKNOWN with `INTENT_UNCOVERED` (INT3), so TC64 stays RED until the separate Change lands. Nothing is waived and TC64 is not amended. The DO stays blocked until the CPO confirms that this partial step is wanted first, or prefers to land both together.
