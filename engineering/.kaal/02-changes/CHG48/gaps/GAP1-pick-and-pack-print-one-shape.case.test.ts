@@ -12,7 +12,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const script = join(repo, 'engineering/.kaal/wiring/workflows/packages-tool.sh');
+// engineering/CHG74 (amendment 1): the same bytes at their one home since CHG46; the copy at the old path is removed.
+const script = join(repo, 'engineering/13-source/github/scripts/packages-tool.sh');
 
 const report = { verdict: 'PASS', findings: [], handoff: '/tmp/handoff-x', dist: '' };
 const wrap = (r: object, outcome: string) => ({ schema: 'kaal-shares/result@1', tool: 'kaal-packages', kind: 'deterministic', execution: 'COMPLETED', diagnostics: [], outcome, detail: { report: r } });

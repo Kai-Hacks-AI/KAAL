@@ -24,15 +24,14 @@ test('GAP2: every source, script, Case and conf source is in its folder of engin
   for (const [dir, files] of Object.entries(expected)) for (const f of files) assert.ok(existsSync(join(home, dir, f)), 'engineering/13-source/github/' + dir + '/' + f + ' exists');
 });
 
-test('GAP2: under the old paths only the six scripts remain, byte-identical to the new home (kept for the installed workflows until the follow-up Change)', () => {
+test('GAP2: under the old paths only the six scripts remain, byte-identical to the new home (kept for the installed workflows until the follow-up Change): none remain, because no installed workflow calls them', () => {
+  // engineering/CHG74 (row 7, agreed by the CPO): the old paths were kept exactly as long as an installed workflow called a script there. None does any more (the last caller moved with the kaal-publishing.yml WIRE), so the transition this Case guarded is finished.
+  // It now says so: nothing is left under the old paths, and nothing installed reaches them. A workflow or script that calls the old path again turns this Case RED.
   const left = ['engineering/.kaal/wiring', 'engineering/.kaal/config/rulesets'].flatMap((d) => (existsSync(at(d)) ? readdirSync(at(d), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(repo.length)) : []));
-  const kept = expected.scripts.filter((f) => f.endsWith('.sh')).map((f) => 'engineering/.kaal/wiring/workflows/' + f).sort();
-  assert.deepEqual(left.sort(), kept, 'exactly the six scripts remain');
-  // Updated by engineering/CHG70 (the obligation stays valid, narrowed to its reason): the old paths are kept for the installed workflows, so what an installed workflow still calls there must not drift from the home. A copy that no installed workflow calls is a leftover for the follow-up Change and is not required to match (route-line.sh moved on in CHG49 and CHG56 and nothing installed calls its old copy).
-  const installed = readdirSync(at('.github/workflows')).filter((w) => w.endsWith('.yml')).map((w) => text(at('.github/workflows', w))).join('\n');
-  const called = kept.filter((f) => installed.includes(f));
-  assert.ok(called.length > 0, 'an installed workflow still calls a script at the old path (otherwise the old paths can go)');
-  for (const f of called) assert.equal(text(at(f)), text(join(home, 'scripts', f.split('/').pop() as string)), f + ' is called by an installed workflow and has not drifted from its copy');
+  assert.deepEqual(left.sort(), [], 'nothing remains under the old paths');
+  const installed = [...readdirSync(at('.github/workflows')).filter((w) => w.endsWith('.yml')).map((w) => at('.github/workflows', w)), ...(existsSync(at('.github/scripts')) ? readdirSync(at('.github/scripts')).map((w) => at('.github/scripts', w)) : [])].map((f) => text(f)).join('\n');
+  assert.doesNotMatch(installed, /engineering\/\.kaal\/wiring|engineering\/\.kaal\/config\/rulesets/, 'no installed workflow or script calls the old paths');
+  for (const f of expected.scripts.filter((x) => x.endsWith('.sh'))) assert.ok(existsSync(join(home, 'scripts', f)), f + ' exists at its one home');
 });
 
 test('GAP2: engineering.conf names the standard folder at the new home', () => {
