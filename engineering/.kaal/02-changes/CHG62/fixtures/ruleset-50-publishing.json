@@ -1,0 +1,44 @@
+{
+  "id": 28836930,
+  "name": "50 - publishing",
+  "target": "tag",
+  "source_type": "Repository",
+  "source": "Kai-Hacks-AI/KAAL",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [
+
+      ],
+      "include": [
+        "refs/tags/@kaihacksai/kaal-*@*"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "update"
+    },
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    }
+  ],
+  "node_id": "RRS_lACqUmVwb3NpdG9yec5UZmTdzgG4BEI",
+  "created_at": "2026-12-05T23:31:38.295+01:00",
+  "updated_at": "2026-12-06T08:46:37.897+01:00",
+  "bypass_actors": [
+
+  ],
+  "current_user_can_bypass": "never",
+  "_links": {
+    "self": {
+      "href": "https://api.github.com/repos/Kai-Hacks-AI/KAAL/rulesets/28836930"
+    },
+    "html": {
+      "href": "https://github.com/Kai-Hacks-AI/KAAL/rules/28836930"
+    }
+  }
+}
