@@ -73,6 +73,7 @@
     ],
     "tasks": {
       "1": {
+        "intent": ["42a8168d-da67-473b-bcb5-2ec4f0b8c458"],
         "asks": [
           {
             "assertion": 0,
@@ -95,6 +96,7 @@
         }
       },
       "2": {
+        "intent": ["42a8168d-da67-473b-bcb5-2ec4f0b8c458"],
         "asks": [
           {
             "assertion": 0,
@@ -117,6 +119,7 @@
         }
       },
       "3": {
+        "intent": ["464def6e-3631-4130-911c-c1d1db258e24"],
         "asks": [
           {
             "assertion": 0,
