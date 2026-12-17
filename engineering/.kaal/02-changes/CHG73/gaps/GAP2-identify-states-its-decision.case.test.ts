@@ -38,7 +38,7 @@ const delivery = (path: string, conf: string) => {
 };
 const run = (d: string) => {
   const out = join(d, "..", "out-" + Math.random().toString(36).slice(2)); const sum = out + ".md"; writeFileSync(out, ""); writeFileSync(sum, "");
-  const r = spawnSync("bash", ["-c", identifyScript()], { cwd: d, encoding: "utf8", env: { ...cleanEnv(), GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: sum, EVENT_NAME: "pull_request", BASE_SHA: "", SUBMITTED_SHA: "" } });
+  const r = spawnSync("bash", ["-c", identifyScript()], { cwd: d, encoding: "utf8", env: { ...cleanEnv(), RUNNER_TEMP: d, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: sum, EVENT_NAME: "pull_request", BASE_SHA: "", SUBMITTED_SHA: "" } });
   const o = Object.fromEntries(readFileSync(out, "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
   return { code: r.status, out: o, summary: readFileSync(sum, "utf8"), err: r.stderr };
 };
