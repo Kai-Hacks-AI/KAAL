@@ -1,0 +1,19 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/hotfix/*/**/*"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "41 - hotfix names",
+  "rules": [
+    {
+      "type": "creation"
+    }
+  ],
+  "target": "branch"
+}

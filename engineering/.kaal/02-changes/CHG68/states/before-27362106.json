@@ -1,0 +1,20 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/wire/**",
+        "refs/heads/wire/*/**/*"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "30 - wiring",
+  "rules": [
+    {
+      "type": "non_fast_forward"
+    }
+  ],
+  "target": "branch"
+}

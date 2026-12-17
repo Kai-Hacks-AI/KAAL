@@ -1,0 +1,20 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/kaal/*",
+        "refs/heads/kaal/*/*/**/*"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "21 - collector names",
+  "rules": [
+    {
+      "type": "creation"
+    }
+  ],
+  "target": "branch"
+}
