@@ -6,7 +6,7 @@ Read-only. Taken on main at f023bb8 (after the harvest, #4672), by searching the
 
 | Consumer | What it uses | Kind |
 |---|---|---|
-| `.github/workflows/kaal-guides.yml` (and its copy in `engineering/.kaal/wiring/workflows/`) | `npm ci --prefix packages/kaal-tests`, then `kaal-tests.mjs verify <package-dir>` and `verify <guid> <package-dir>` | Live CI row (WIRE) |
+| `.github/workflows/kaal-guides.yml` (and its copy in `engineering/.kaal/wiring/workflows/`) | `npm ci --prefix packages/kaal-tests`, then the packaged `kaal-tests` (found by Engineering's `tests-bin.sh`) `verify <package-dir>` and `verify <guid> <package-dir>` | Live CI row (WIRE) |
 | `engineering/.kaal/wiring/workflows/kaal-tests.yml` | `npm ci` of kaal-tests, then `verify packages/<pkg>` per package; uploads the Observer reports | Live CI row (WIRE) |
 | `engineering/.kaal/ci/tests-gate.mjs` | Reads `kaal-tests/observer@1` reports and judges them | Report schema, not the binary |
 | Engineering CHG1, CHG3 to CHG5, CHG8, CHG12, CHG16, CHG21, CHG26 Cases and `support.ts` | Run `verify` or read its report as evidence of the gate | Cases (executable) |
@@ -14,7 +14,7 @@ Read-only. Taken on main at f023bb8 (after the harvest, #4672), by searching the
 | SHARES `CHG5/blocks` (TC417 to TC429, `observer-report.ts`), REQ2 and REQ18 Cases | Same pattern; SHARES `verify self` identifies Cases by guid "as in an `observer@1` report" | Report schema |
 | CHANGES C1 to C3, REVIEWS C1 and CHG2, RELEASES CHG1 GAP1, GUIDES CHG4 BLK1 Cases | Run or read kaal-tests output as block or gap evidence | Cases (executable) |
 | BOOTS RH2 `arm-p.mjs`, PACKAGES RH1 runs | Eval arms that run kaal-tests | Rehearsal evidence |
-| `packages/kaal-tests/package.json` bundles `@kaihacksai/kaal-shares` | kaal-tests consumes SHARES | Outbound |
+| `packages/kaal-tests/package.json` depends on the published `@kaihacksai/kaal-shares` | kaal-tests consumes SHARES | Outbound |
 
 ## Documentation only (no breakage)
 

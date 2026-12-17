@@ -31,6 +31,7 @@ jobs:
           echo "Affected packages:"; cat "$RUNNER_TEMP/affected.txt"
       - name: Verify each affected package
         run: |
+          kaal-tests() { local b; b=$(bash .github/scripts/tests-bin.sh) || { echo "$b" >&2; return 2; }; node "$b" "$@"; }
           while read -r pkg; do
             [ -n "$pkg" ] || continue
             # engineering/CHG5: a package is verified with its own locked dependencies; a failed install is the runner's, not the package's verdict.
@@ -41,7 +42,7 @@ jobs:
                 continue
               fi
             fi
-            node packages/kaal-tests/skills/kaal-tests/scripts/kaal-tests.mjs verify "packages/$pkg" > "$RUNNER_TEMP/reports/$pkg.json" || true
+            kaal-tests verify "packages/$pkg" > "$RUNNER_TEMP/reports/$pkg.json" || true
           done < "$RUNNER_TEMP/affected.txt"
       - name: Keep the observer reports
         if: always()

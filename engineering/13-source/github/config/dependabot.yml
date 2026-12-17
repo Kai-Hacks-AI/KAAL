@@ -1,0 +1,22 @@
+# Dependabot version updates for KAAL, driven by scope, not by a list: a new
+# package folder under packages/ is picked up without editing this file.
+# Updates go to main like any other PR; no collector, no target-branch.
+#
+# Covered: every packages/* folder with an npm manifest.
+# Not covered on purpose: GitHub Actions (their pins are a separate decision),
+# the repository root (its workspaces are legacy/), legacy/, fixtures and
+# rehearsal folders. Our own packages (@kaihacksai/kaal-*) are vendored
+# tarballs or not on npmjs yet: their versions are a release decision.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /packages/*
+    versioning-strategy: increase
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "@kaihacksai/kaal-*"
+    groups:
+      packages-npm:
+        patterns: ["*"]

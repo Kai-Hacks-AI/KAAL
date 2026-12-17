@@ -15,4 +15,10 @@ The package delivers a Skill, `kaal-releases`, that tells an agent how to split 
 
 The command reads only the configs. It does not read the delivery's content or Git, enforce anything, ship, tag or publish, or import another KAAL capability; SHARES is the one allowed common dependency, for the contract only.
 
+Config discovery also finds a config in a folder below a `.kaal` folder (for example `.kaal/changes/<capability>/.kaal/config/release.conf`, which governs the capability's retrospective folder), walking real directories only and never the `config` folder itself; a symlinked folder is never followed. An explicit SYNC is not subject to the reserved steps of shipping routes, which guard what ships through them: its target collector is not refused for the paths main brings, and it is still judged against SYNC routes only. An empty path list stays UNKNOWN (`NO_PATHS`), also with `--sync`.
+
+One delivery is one envelope with one complete route: every governed path of a delivery has the same complete route, that is the same routes (as a set of distinct lines, each with its steps in order; a repeated line adds nothing) in its nearest config, and paths with different complete routes are FAIL (`DELIVERY_MIXED_ROUTES`, naming the paths, `detail.routes` listing the distinct routes) even where one hop coincides. Ungoverned paths have no route and ride as before. A SYNC is a separate operation and is not subject to this rule. The delivery is platform independent; on GitHub it is a pull request, RELEASES judges it and the consumer presents it.
+
+The first route config of a folder rides `wire/*`: an added `<folder>/.kaal/config/release.conf` that does not exist on main and that no config governs fits the hop `wire/* -> main` and is otherwise judged as any ungoverned path; once on main its routes govern the folder. An existing config governs its own file by its own routes, so an edit off its route fails; only the config file itself is exempt, never another path of the folder, and a first config in a folder an ancestor config governs is judged by that ancestor.
+
 **Verified by:** TC7.

@@ -84,8 +84,10 @@ export async function viewPackage(input: { name: string; registry?: string; time
 // HOSTS reads the attestation document the version states and reports each attestation exactly as its statement states it. It ships no verifier and no cryptography: the caller injects `verifier`, HOSTS applies it to the very bundle it parsed and builds the result from the statement the verifier returned. What publisher is acceptable is the caller's.
 export type ProvenanceVerifier = (bundle: unknown) => Promise<{ verified: boolean; statement?: unknown }> | { verified: boolean; statement?: unknown };
 export type Publisher = { repository: string | null; path: string | null; ref: string | null; builder: string | null };
+// What a provenance statement says about where the artifact was built from: the source address and commit it names, and the run that built it. Exactly as stated, never compared and never completed.
+export type Source = { uri: string | null; commit: string | null; invocation: string | null };
 export type ProvenanceSubject = { name: string | null; digest: Record<string, string> };
-export type ObservedAttestation = { predicateType: string | null; subjects: ProvenanceSubject[]; bound: boolean | null; publisher: Publisher | null; authentic: boolean | null; unverified: boolean };
+export type ObservedAttestation = { predicateType: string | null; subjects: ProvenanceSubject[]; bound: boolean | null; publisher: Publisher | null; source: Source | null; authentic: boolean | null; unverified: boolean };
 export type Provenance = { url: string; attestations: ObservedAttestation[] };
 
 const record = (x: unknown): Record<string, any> | null => (typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Record<string, any>) : null);
@@ -94,7 +96,7 @@ function statementOf(bundle: unknown): Record<string, any> | null {
   if (typeof payload !== 'string') return null;
   try { return record(JSON.parse(Buffer.from(payload, 'base64').toString('utf8'))); } catch { return null; }
 }
-function describeStatement(statement: Record<string, any>, hex: string): Pick<ObservedAttestation, 'predicateType' | 'subjects' | 'bound' | 'publisher'> {
+function describeStatement(statement: Record<string, any>, hex: string): Pick<ObservedAttestation, 'predicateType' | 'subjects' | 'bound' | 'publisher' | 'source'> {
   const subjects: ProvenanceSubject[] = (Array.isArray(statement.subject) ? statement.subject : []).flatMap((s: unknown) => {
     const r = record(s);
     const digest = record(r?.digest);
@@ -105,11 +107,17 @@ function describeStatement(statement: Record<string, any>, hex: string): Pick<Ob
   const workflow = record(record(record(statement.predicate)?.buildDefinition)?.externalParameters)?.workflow;
   const flow = record(workflow);
   const builder = record(record(record(statement.predicate)?.runDetails)?.builder)?.id;
+  const resolved = record(record(statement.predicate)?.buildDefinition)?.resolvedDependencies;
+  const dependencies = (Array.isArray(resolved) ? resolved : []).map(record).filter((r): r is Record<string, any> => r !== null);
+  const built = dependencies.find((r) => typeof record(r.digest)?.gitCommit === 'string') ?? dependencies[0] ?? null;
+  const invocation = record(record(record(statement.predicate)?.runDetails)?.metadata)?.invocationId;
+  const source: Source | null = built === null && typeof invocation !== 'string' ? null : { uri: str(built?.uri), commit: str(record(built?.digest)?.gitCommit), invocation: str(invocation) };
   return {
     predicateType: str(statement.predicateType),
     subjects,
     bound: sha.length === 0 ? null : sha.some((s) => s.digest.sha512 === hex),
     publisher: flow === null && typeof builder !== 'string' ? null : { repository: str(flow?.repository), path: str(flow?.path), ref: str(flow?.ref), builder: str(builder) },
+    source,
   };
 }
 
@@ -145,7 +153,7 @@ export async function observeProvenance(input: { name: string; version: string; 
     // An unreadable attestation is missing evidence: it is reported, and it never hides what another attestation established (a rejection stays a FAIL, in any order).
     if (statement === null) {
       diagnostics.push({ code: 'attestation-unreadable', message: `an attestation of ${name}@${input.version} carries no readable statement` });
-      observed.push({ predicateType: str(record(entry)?.predicateType), subjects: [], bound: null, publisher: null, authentic: null, unverified: true });
+      observed.push({ predicateType: str(record(entry)?.predicateType), subjects: [], bound: null, publisher: null, source: null, authentic: null, unverified: true });
       continue;
     }
     let authentic: boolean | null = null;
