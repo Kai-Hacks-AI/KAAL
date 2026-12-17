@@ -1,0 +1,13 @@
+{
+ "A": {
+  "t1-pass": "GREEN",
+  "t2-assert-fail": "RED",
+  "t3-throws": "UNKNOWN"
+ },
+ "B": {
+  "t1-pass": "GREEN",
+  "t2-assert-fail": "GREEN",
+  "t3-throws": "GREEN"
+ },
+ "complete": true
+}

@@ -35,8 +35,10 @@ test('Engineering can build, deploy and run one consumer test', (context) => {
   const [, skillPath] = entry.match(/\[KAAL TESTS skill\]\(([^)]+)\)/) ?? [];
   assert.ok(skillPath, 'The agent instructions point to the deployed skill');
   const skill = readFileSync(join(consumer, skillPath), 'utf8');
-  const [, scriptPath] = skill.match(/^node (\S+) run <test-file>$/m) ?? [];
-  assert.ok(scriptPath, 'The deployed skill names the test command');
+  assert.match(skill, /`scripts\/` directory/, 'The deployed skill points to its scripts directory');
+  const instructions = readFileSync(join(consumer, skillPath, '..', 'scripts', 'AGENTS.md'), 'utf8');
+  const [, scriptPath] = instructions.match(/^node (\S+) run <test-file>$/m) ?? [];
+  assert.ok(scriptPath, 'The deployed scripts instructions name the test command');
   const result = command(join(consumer, scriptPath), ['run', 'fixture.test.mjs'], consumer);
   assert.match(result, /Engineering fixture/);
   // The deployed script is what the Skill recommends, so help and verify work from it with SHARES deployed beside it.
@@ -46,4 +48,6 @@ test('Engineering can build, deploy and run one consumer test', (context) => {
   const verified = spawnSync(process.execPath, [join(consumer, scriptPath), 'verify', '--record', join(consumer, 'missing-record.json')], { cwd: consumer, env, encoding: 'utf8' });
   assert.equal(JSON.parse(verified.stdout).schema, 'kaal-tests/observer@1');
   assert.equal(verified.status, 2, 'a record that cannot be read is UNKNOWN');
+  const own = spawnSync(process.execPath, [join(consumer, scriptPath), 'verify', 'self'], { cwd: consumer, env, encoding: 'utf8' });
+  assert.equal(own.status, 0, own.stdout + own.stderr);
 });

@@ -6,7 +6,7 @@ Living record. Release readiness is not capability completeness, and this record
 | --- | --- | --- | --- | --- |
 | content on main | CHG19 (authoring eval RH2) and CHG22 (consumer AGENTS.md, TC83) on main | demonstrated | `02-changes/CHG22/retired.md`, `11-requirements/test-cases/TC83-consumer-agents.test.ts`; promotions #4998, #4999 | observed |
 | SHARES from npmjs | `@kaihacksai/kaal-shares@0.0.1-rc.0` resolved from the npm registry, no vendored tarball | installed | `package-lock.json` | observed |
-| private flag | set (`"private": true` in `package.json`); removing it is a separate small Change | needs go | `package.json` | observed |
+| private flag | not set (`package.json` has no `private`, `publishConfig.access` is `public`, and `repository`, `homepage` and `bugs` are set; CHG24, REQ18) | approved | `package.json` | observed |
 | RH2 acceptance | accepted by the Owner with CPO qualifications as bounded experiment evidence (functional 39/39/41/42 of 42); not publication authorization | approved | https://github.com/Kai-Hacks-AI/KAAL/pull/5027#issuecomment-7671314457 | decision |
 | verify kaal-guides red by design | TC64's RH1 test RED, TC46, TC47, TC55 UNKNOWN; accepted by the Owner, not an rc.0 gate | approved | #5027, #5058 | decision |
 | Pick and Pack at main | not run; builds the tarball and checks both digests; whether Pick resolves once `private` is dropped is PACKAGES' call | needs go | #5058 | decision |

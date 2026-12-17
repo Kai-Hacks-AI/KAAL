@@ -74,8 +74,8 @@
   ],
   "kaal": {
     "digests": {
-      "content": "sha512-j3GOTe+1t2g0G1NvbeJBwOZmXre0F/unOT2jh8S0a7NeeSV3RQXj5NLsAjRGt2vTkOjgDPw1+LVlMrv9cWJh4Q==",
-      "tarball": "sha512-ASqZD/ylVcmItyxQT3m1lBm4JZ5c3s9Xpz7bWzz559rCAl3kMzV/kbtwJB55pRYhxCOg73EqOFagznx7zQqwqg=="
+      "content": "sha512-9GjsmS9s+k/9kUWxjoYZqQp+/KKntjQqXe8cxUgU2fs59JmnvsJPo3HQArfwO0XJJ486sO6oHbyFYrBavYwGOg==",
+      "tarball": "sha512-14+h0DIBMQi2UyONADmchIlrV4kUTZPhirJj8mddI69ZrG/t6/KyaGFqKXrLmbO2G9zsExOrfDf4yk1nGKZBPA=="
     },
     "binaries": [
       "kaal-plans"

@@ -28,7 +28,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test:source": "node --test \"11-requirements/*.test.ts\"",
+    "test:source": "node --test \"11-requirements/*.test.ts\" \"13-source/skills/*/cases/*.test.ts\"",
     "test:changes": "node --test \"02-changes/**/*.test.ts\""
   },
   "dependencies": {
