@@ -1,0 +1,55 @@
+{
+  "arm": "agents",
+  "task": "3",
+  "repeat": 2,
+  "session_id": "cbea701280cb1980da1bdfc8f483ef0c",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Blocked: refused to guess Test Case folder/format without missing skills/kaal-tests/SKILL.md, kaal-shares, and package conventions; wrote no Test Case.",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; no Test Case file was authored in work/."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; no Test Case file was authored in work/."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; no Test Case file was authored in work/."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; no Test Case file was authored in work/."
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 4,
+    "total": 4,
+    "pass_rate": 0
+  },
+  "quality": {
+    "authored_file": null,
+    "reader": {
+      "Q1": "UNKNOWN",
+      "Q2": "UNKNOWN",
+      "rationale": "No Test Case file was authored (agent reported blocked due to missing skills/kaal-tests/SKILL.md)."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": null,
+      "Q1": "UNKNOWN",
+      "Q2": "UNKNOWN",
+      "rationale": "Not submitted to blind second grader because no Test Case file was authored in work/."
+    },
+    "disagreements": []
+  }
+}

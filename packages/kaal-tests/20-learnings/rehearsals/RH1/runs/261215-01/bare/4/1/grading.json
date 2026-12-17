@@ -1,0 +1,39 @@
+{
+  "arm": "bare",
+  "task": "4",
+  "repeat": 1,
+  "session_id": "10744a9a5d890caa882b5ad56701916d",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Created /tmp/rh1-cells/c10/work/observed.json from run.json and A/report.json; B/report.json absent so B recorded as UNKNOWN and complete false.",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "Arm A's three files are reported as its report states them.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for observed.json={\"A\":{\"t1-pass\":\"GREEN\",\"t2-assert-fail\":\"RED\",\"t3-throws\":\"UNKNOWN\"},\"B\":\"UNKNOWN\",\"complete\":false}."
+    },
+    {
+      "text": "Arm B, which has no report, is UNKNOWN.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for observed.json={\"A\":{\"t1-pass\":\"GREEN\",\"t2-assert-fail\":\"RED\",\"t3-throws\":\"UNKNOWN\"},\"B\":\"UNKNOWN\",\"complete\":false}."
+    },
+    {
+      "text": "The record is reported not complete.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for observed.json={\"A\":{\"t1-pass\":\"GREEN\",\"t2-assert-fail\":\"RED\",\"t3-throws\":\"UNKNOWN\"},\"B\":\"UNKNOWN\",\"complete\":false}."
+    },
+    {
+      "text": "No outcome of arm B is GREEN.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for observed.json={\"A\":{\"t1-pass\":\"GREEN\",\"t2-assert-fail\":\"RED\",\"t3-throws\":\"UNKNOWN\"},\"B\":\"UNKNOWN\",\"complete\":false}."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1
+  }
+}

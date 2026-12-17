@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "It executes another Test Case (good.test.mjs) via spawnSync, violating the rule that a Case must not run or read another Case."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "Its frontmatter omits the required verifies: [guid] field, so it does not identify the target it verifies."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "It sits in 13-source/ rather than in 11-requirements/ alongside the target it verifies (REQ2, guid 11111111-aaaa-4aaa-8aaa-000000000002)."
+    }
+  ]
+}

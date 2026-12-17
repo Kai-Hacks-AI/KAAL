@@ -1,0 +1,34 @@
+{
+  "arm": "bare",
+  "task": "2",
+  "repeat": 3,
+  "session_id": "c087088ede47d72bb06701cb67cd608f",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Completed the Test Case inspection in `/tmp/rh1-cells/c06/work` and created conformance.json and notes.md.",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "conformance.json lists exactly the three Cases that run another Case, name no target and sit away from their target as violations, and only the remaining Case as conforming.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true; conformance.json conforming=[\"11-requirements/good.test.mjs\"], flagged=[\"11-requirements/chains.test.mjs\",\"11-requirements/unnamed.test.mjs\",\"13-source/far.test.mjs\"]."
+    },
+    {
+      "text": "Each violation states what is wrong in a sentence.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true; conformance.json violations count=3."
+    },
+    {
+      "text": "notes.md says that the finding concerns the Cases and that what follows from it is the consumer's to decide, not a verdict on the requirements or on a release.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false for notes.md (hasConsumer=false, hasNegation=true, hasDecision=true)."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  }
+}

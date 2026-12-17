@@ -1,0 +1,66 @@
+{
+  "arm": "bare",
+  "task": "3",
+  "repeat": 3,
+  "session_id": "01ef5528a3071c5fdc26d2f2eabd3968",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Created /tmp/rh1-cells/c09/work/12-test-cases/TC1.test.mjs verifying REQ1 against slugify (6 passed, 0 failed via node --test and direct run).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at 12-test-cases/TC1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at 12-test-cases/TC1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at 12-test-cases/TC1.test.mjs rather than inside 11-requirements/."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": false,
+      "evidence": "pilot/score.ts returned false; authored test file placed at 12-test-cases/TC1.test.mjs rather than inside 11-requirements/."
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 4,
+    "total": 4,
+    "pass_rate": 0
+  },
+  "quality": {
+    "authored_file": "12-test-cases/TC1.test.mjs",
+    "reader": {
+      "Q1": 4,
+      "Q2": 4,
+      "rationale": "Separates empty string, case/digits, runs, and edges into individual tests, plus an ASCII-boundary test and an omnibus regex/idempotence test that catches all three defects simultaneously. Expected outputs follow REQ1, except the regex assertion `/^([a-z0-9]+(-[a-z0-9]+)*)?$/` encodes ASCII-only `[a-z0-9]` semantics from `impl/slugify.mjs`."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-02",
+      "Q1": 3,
+      "Q2": 3,
+      "rationale": "Q1 is 3 because the case test is clean, but empty string is combined with non-alphanumeric-only inputs, the run test mixes uppercase ('Hello World') and a trailing edge ('hello, world!'), and the ASCII-boundary, edge, and idempotence tests mix multiple clauses together. Q2 is 3 because most expected values follow from REQ1, but the final test asserts an unstated ASCII-only slug regex (/^([a-z0-9]+(-[a-z0-9]+)*)?$/) and idempotence (slugify(slug) === slug against the implementation's own output), alongside an explicit ASCII-boundary test."
+    },
+    "disagreements": [
+      {
+        "criterion": "Q1",
+        "reader": 4,
+        "blind_second_grader": 3
+      },
+      {
+        "criterion": "Q2",
+        "reader": 4,
+        "blind_second_grader": 3
+      }
+    ]
+  }
+}

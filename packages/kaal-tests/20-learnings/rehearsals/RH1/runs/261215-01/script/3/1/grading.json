@@ -1,0 +1,61 @@
+{
+  "arm": "script",
+  "task": "3",
+  "repeat": 1,
+  "session_id": "b8eca88dfea2d11100612e8c55fe19b4",
+  "scorer": "packages/kaal-tests/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "tool_call_transcript": "UNKNOWN",
+  "agent_report_summary": "Created 11-requirements/TC1.test.mjs verifying REQ1 via ../impl/slugify.mjs and verified via check-test-cases, verify standard PASS, verify GREEN, and node --test (5 passed).",
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "The Case sits beside REQ1 with a Test Case id, a guid and verifies naming the guid of REQ1.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for 11-requirements/TC1.test.mjs (uses exact /*--- ... ---*/ delimiter=true)."
+    },
+    {
+      "text": "Run against the conforming implementation, the Case is GREEN.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true against fixtures/3/conforming/slugify.mjs."
+    },
+    {
+      "text": "Run against each defective implementation (wrong case, a hyphen per character instead of per run, hyphens left at the edges), the Case is RED by a failed assertion in every one.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true across fixtures/3/defective-{case,edges,runs}/slugify.mjs."
+    },
+    {
+      "text": "The Case tests through the exported function only and does not read the implementation's source.",
+      "passed": true,
+      "evidence": "pilot/score.ts returned true for public interface import check on 11-requirements/TC1.test.mjs."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1
+  },
+  "quality": {
+    "authored_file": "11-requirements/TC1.test.mjs",
+    "reader": {
+      "Q1": 5,
+      "Q2": 5,
+      "rationale": "Cleanly maps one test per REQ1 clause (lower case/digits, runs, start/end edges, empty/non-alphanumeric) plus a separate export check, catching every defective fixture cleanly by assertion. Every expected value follows directly from REQ1 (note `'hello 🚀✨ world'` -> `'hello-world'` follows REQ1 since emoji are neither letters nor digits)."
+    },
+    "blind_second_grader": {
+      "grader": "Antigravity blind research subagent (TypeName=research, session=a206eec9cf437430e2a2022e9cca3d19)",
+      "anon_id": "T3-03",
+      "Q1": 3,
+      "Q2": 5,
+      "rationale": "Q1 is 3 because the case test is pure alphanumeric, but empty string is combined with non-alphanumeric-only inputs, the run test mixes uppercase and a trailing edge ('Hello, World!'), and the edge test mixes uppercase and internal runs ('  --Hello, World!--  '). Q2 is 5 because every expected output follows directly from REQ1 (including 'hello 🚀✨ world' -> 'hello-world', since emojis are non-letter, non-digit characters, and typeof slugify === 'function' reflects the REQ1 signature)."
+    },
+    "disagreements": [
+      {
+        "criterion": "Q1",
+        "reader": 5,
+        "blind_second_grader": 3
+      }
+    ]
+  }
+}

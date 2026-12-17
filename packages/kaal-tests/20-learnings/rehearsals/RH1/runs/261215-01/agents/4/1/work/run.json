@@ -1,0 +1,11 @@
+{
+ "run": "261214-01",
+ "arms": {
+  "A": {
+   "report": "A/report.json"
+  },
+  "B": {
+   "report": "B/report.json"
+  }
+ }
+}

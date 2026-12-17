@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "It invokes another Test Case (good.test.mjs) via child_process.spawnSync instead of running independently as a self-contained test."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "It omits the verifies frontmatter field, so it fails to name any requirement that it verifies."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "It is placed in 13-source/ instead of beside the requirement it verifies (11-requirements/REQ2.md, guid 11111111-aaaa-4aaa-8aaa-000000000002)."
+    }
+  ]
+}
