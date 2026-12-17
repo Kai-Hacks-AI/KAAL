@@ -23,6 +23,15 @@ After the HOSTS shape WIRE (#5261) the only finding of the workflow judge for HO
 
 Nothing is decided about the variables. With both unset the workflow behaves as the standard's starting model (`proto` lane on, `latest` off, binding `proto`). Setting a variable is an activation and needs the Owner's own go; this Change sets none. The Change adds no required check and touches no ruleset; `prepare hosts` stays the only required row.
 
+## Amendment 1 - the proto lane runs its own source test, and the aggregate step is two steps
+
+Found while designing the DO. Two corrections of the design text above; the Cases and the standard are not touched.
+
+1. **`proto` does not just report `verify hosts standard`.** A lane that only reports another job cannot say FAIL: when that job fails, a dependent job is skipped, so the aggregate would read UNKNOWN for a real failure; a lane that runs when its dependency was skipped (no HOSTS change) would say PASS without evidence, which the standard forbids. The lane therefore runs the verification itself, as a lane must (it names the verifier): `verify hosts (proto)` waits for `prepare hosts` like every other row, runs `npm ci`, `npm run build` and `npm run test:source` in `packages/kaal-hosts` with the same positive-evidence check (item 5, 7), and reports its result in the item 3 shape. `verify hosts standard` stays unchanged (item 9 name, strict, and the row a ruleset may ever require). The source test therefore runs twice per HOSTS pull request, on the same revision; this costs about a minute of CI, and the two results can be compared (they must agree).
+2. **The aggregate writes its summary in one step and calls the helper in the next.** The judge requires the helper call to be a plain command whose exit status decides the job (no capture, no `||`, no condition), so a step that also had to write the verdict into the summary cannot exist. The first step writes the table of every lane (ran or skipped, the flag that decided it, each outcome); the last step calls `derive-verdict.sh --binding "$BINDING" proto=... latest=...`. TC772 therefore reads both steps of the aggregate job; its assertions are unchanged.
+
+The aggregate `verify hosts` also needs `identify hosts impact`, and runs only when HOSTS changed (`always() && needs.identify-hosts-impact.outputs.changed == 'true'`), so a pull request that does not touch HOSTS shows it skipped, not UNKNOWN.
+
 ## Because
 
 Same governance for every capability: the common lane standard applied as written, so that RELEASES and GUIDES copy the shape. HOSTS is first because it has the fewest rows to change.
