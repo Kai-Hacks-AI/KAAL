@@ -15,11 +15,14 @@ const text = readFileSync(new URL("../../../../13-source/github/workflows/kaal-h
 const helper = new URL("../../../../13-source/github/scripts/derive-verdict.sh", import.meta.url).pathname;
 const cleanEnv = () => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; return e; };
 
-// The run script of the step that calls the helper, with the expressions of GitHub replaced by the values of the fake run.
+// The run scripts of the steps of the aggregate job (the lane table, then the call of the helper), with the expressions of GitHub replaced by the values of the fake run.
 const script = (res: { proto: string; latest: string }): string => {
-  const i = text.indexOf("derive-verdict.sh"); assert.ok(i >= 0, "the aggregate calls the shared helper");
-  const a = text.lastIndexOf("run: |\n", i); const b = text.indexOf("\n      - ", i); const body = text.slice(a + 7, b < 0 ? undefined : b);
-  return body.split("\n").map((l) => l.replace(/^ {10}/, "")).join("\n")
+  const i = text.indexOf("name: verify hosts\n"); assert.ok(i >= 0, "the aggregate row exists"); assert.ok(text.indexOf("derive-verdict.sh", i) >= 0, "the aggregate calls the shared helper");
+  const j = text.indexOf("\n  open-hosts-changes:", i); const job = text.slice(i, j < 0 ? undefined : j);
+  const bodies: string[] = []; const re = /^ {8}run: \|\n((?: {10}.*\n?|\n)+)/gm; let m: RegExpExecArray | null;
+  while ((m = re.exec(job))) bodies.push(m[1].split("\n").map((l) => l.replace(/^ {10}/, "")).join("\n"));
+  assert.ok(bodies.length >= 2, "the aggregate writes its table in one step and calls the helper in the last");
+  return bodies.join("\n")
     .replace(/\.github\/scripts\/derive-verdict\.sh/g, helper)
     .replace(/\$\{\{ *needs\.verify-hosts-proto\.result *\}\}/g, res.proto).replace(/\$\{\{ *needs\.verify-hosts-latest\.result *\}\}/g, res.latest);
 };
