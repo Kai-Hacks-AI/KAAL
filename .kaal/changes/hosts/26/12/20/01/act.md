@@ -1,6 +1,6 @@
 # ACT - HOSTS CHG30: Node's test runner and the file functions GUIDES needs
 
-This retrospective covers [CHG30](../../../../../../../packages/kaal-hosts/02-changes/CHG30/plan.md): PLAN [#5274](https://github.com/Kai-Hacks-AI/KAAL/pull/5274) and DO [#5275](https://github.com/Kai-Hacks-AI/KAAL/pull/5275), merged as `81cbf521`. It was raised from [#5272](https://github.com/Kai-Hacks-AI/KAAL/issues/5272): on Windows, GUIDES passed a reporter as a bare `C:\` path to `node --test`, Node's module loader read `c:` as a URL scheme, and `verify skill` always ended in ERROR. The public library now has `runNodeTests(files, options)` (REQ16), which gives a reporter by name or by module path and turns a path into a `file:` URL itself, and `readBytes`, `listEntries`, `joinPath`, `parentPath`, `absolutePath` and `writeText` (REQ10 items 12 to 15). TC103 and TC104 (Change Test Cases) and TC105 and TC106 (shipped, label os) are GREEN; the `verify OS` rows on Linux, macOS and Windows each ran 81 passed, 0 did not run. It was raised for GUIDES CHG30 BLK1, so that GUIDES does no OS work of its own.
+This retrospective covers [CHG30](../../../../../../../packages/kaal-hosts/02-changes/CHG30/plan.md): PLAN [#5274](https://github.com/Kai-Hacks-AI/KAAL/pull/5274) and DO [#5275](https://github.com/Kai-Hacks-AI/KAAL/pull/5275), merged as `81cbf521`. It was raised from [#5272](https://github.com/Kai-Hacks-AI/KAAL/issues/5272): on Windows, GUIDES passed a reporter as a bare `C:\` path to `node --test`, Node's module loader read `c:` as a URL scheme, and `verify skill` always ended in ERROR. The public library now has `runNodeTests(files, options)` (REQ16), which gives a reporter by name or by module path and turns a path into a `file:` URL itself, and `readBytes`, `listEntries`, `joinPath`, `parentPath`, `absolutePath` and `writeText` (REQ10 items 12 to 15). TC103 and TC104 (Change Test Cases) and TC105 and TC106 (shipped, label os) are GREEN; in the final DO run (50619783037) the `verify OS` rows on Linux, macOS and Windows each gave PASS with 82 passed, 0 failed, 0 did not run. It was raised for GUIDES CHG30 BLK1, so that GUIDES does no OS work of its own.
 
 ## Liked
 
@@ -12,12 +12,12 @@ This retrospective covers [CHG30](../../../../../../../packages/kaal-hosts/02-ch
 
 - A nested `node --test` reports nothing unless `NODE_TEST_CONTEXT` is removed from its environment; `runNodeTests` removes it.
 - A hook that marks every run unsuccessful, as TC57's `NODE_OPTIONS` hook did, also reaches the test runs a Case starts itself. The hook now acts only on the self-test runner, outside a nested test context.
-- Hosts that fold case make `A.txt` and `a.txt` one file; a sort test needs names that differ in more than case.
+- Hosts that fold case make `A.txt` and `a.txt` one file, so test fixtures that must be two files need names that differ in more than case.
 
 ## Lacked
 
 - GUIDES cannot use any of this until a HOSTS version carrying CHG30 resolves from npmjs; GUIDES CHG30 BLK1 stays blocked.
-- Case-insensitive file names are still not handled, only avoided in the Cases.
+- TC106 originally named its fixtures `A.txt` and `a.txt`, which are one file on a host that folds case; the fixtures now use `Z.txt` and `a.txt`. This was a constraint on naming test fixtures, not a defect in how HOSTS handles files: HOSTS leaves case to the host, and CHG30 does not change that.
 
 ## Longed For
 
@@ -25,4 +25,4 @@ This retrospective covers [CHG30](../../../../../../../packages/kaal-hosts/02-ch
 
 ## Closed
 
-The Change is closed on main by its DO. The rc.1 artifact and the RH3 pin are unchanged: the pin names the source commit `3d73dda3`, which contains neither CHG29 nor CHG30, so they are not in the pinned evaluation. This ACT grants no release authorization: no source commit, tag, staging, WIRE, evaluation run or publication is given, and rc.2 stays on HOLD. GUIDES CHG30 BLK1 stays blocked.
+The Change is closed on main by its DO. The rc.1 artifact is unchanged, and the RH3 pin is still empty. The proposed RH3 source candidate, `3d73dda3` (#5141), contains neither CHG29 nor CHG30, so an RH3 run at that candidate would not evaluate them. This ACT grants no release authorization: no source commit, tag, staging, WIRE, evaluation run or publication is given, and rc.2 stays on HOLD. GUIDES CHG30 BLK1 stays blocked.
