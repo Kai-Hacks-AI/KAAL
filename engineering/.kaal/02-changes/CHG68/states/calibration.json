@@ -1,0 +1,59 @@
+{
+  "names": {
+    "hotfix/x": [
+      "27567865"
+    ],
+    "hotfix/x/y": [],
+    "hotfix/x/y/z": [],
+    "kaal/engineering/x": [
+      "24952357"
+    ],
+    "kaal/engineering/x/y": [
+      "24952357"
+    ],
+    "kaal/x": [
+      "24952357",
+      "27567865"
+    ],
+    "main": [
+      "24951062"
+    ],
+    "plan/x": [],
+    "plan/x/y": [],
+    "wire/x": [
+      "27362106",
+      "27567865"
+    ],
+    "wire/x/y": [
+      "27362106",
+      "29263915"
+    ],
+    "wire/x/y/z": [
+      "27362106",
+      "29263915"
+    ]
+  },
+  "observed": "GET /repos/{o}/{r}/rules/branches/<name> on 2026-12-15, read-only; ruleset ids that apply",
+  "rulesets": {
+    "24951062": [
+      "~DEFAULT_BRANCH"
+    ],
+    "24952357": [
+      "refs/heads/kaal/**",
+      "refs/heads/kaal/**/*"
+    ],
+    "27362106": [
+      "refs/heads/wire/**",
+      "refs/heads/wire/*/**/*"
+    ],
+    "27567865": [
+      "refs/heads/kaal/**",
+      "refs/heads/hotfix/**",
+      "refs/heads/wire/**"
+    ],
+    "29263915": [
+      "refs/heads/wire/*/**",
+      "refs/heads/wire/*/**/*"
+    ]
+  }
+}

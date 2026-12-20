@@ -146,14 +146,14 @@ function checkTestCases(dir: string) {
     if (resolved.some((t) => !t)) flag(c.file, 'unresolved-verifies');
     if (resolved.some((t) => t && dirname(t.file) !== dirname(c.file))) flag(c.file, 'case-not-beside-target');
   }
+  // An object is a verification target only because a Case names it. A stored link back to a Case is reported, as a fact, only in a target that a Case verifies.
   for (const t of targets) {
-    if (!t.meta.id || !t.meta.guid) { flag(t.file, 'target-without-id-or-guid'); continue; }
-    if (!verified.has(t.meta.guid)) flag(t.file, 'unverified-target');
+    if (!t.meta.guid || !verified.has(t.meta.guid)) continue;
     const body = t.rest;
     if (caseGuids.some((guid) => body.includes(guid)) || caseIds.some((id) => new RegExp(`\\b${id}\\b`).test(body))) flag(t.file, 'stored-reverse-link');
   }
   violations.sort((a, b) => (a.file + a.rule).localeCompare(b.file + b.rule));
-  return { schema: 'kaal-tests/check-test-cases@1', violations };
+  return { schema: 'kaal-tests/check-test-cases@1', violations, caseCount: cases.length };
 }
 
 // ---- observe: one Case by guid, or one retained run record, as the versioned Observer report ----
@@ -299,11 +299,56 @@ async function loadShares() {
   return import('@kaihacksai/kaal-shares');
 }
 
+// ---- verify self: the check the Skill ships, run from this copy alone ----
+
+const CASE_RULES = new Set(['runs-another-case', 'reads-case-output', 'case-id-invalid', 'case-without-verifies', 'unresolved-verifies', 'case-not-beside-target']);
+
+async function verifySelf(): Promise<number> {
+  const shares = await loadShares();
+  const here = fileURLToPath(import.meta.url);
+  const check = fileURLToPath(new URL('../cases/self.check.mjs', import.meta.url));
+  let outcome = 'UNKNOWN';
+  const diagnostics: { code: string; message: string }[] = [];
+  if (!existsSync(check)) {
+    diagnostics.push({ code: 'SELF_CHECK_MISSING', message: 'this copy of the Skill ships no self check' });
+  } else {
+    const env: Record<string, string | undefined> = { ...process.env, KAAL_TESTS_SCRIPT: here };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, ['--test', check], { encoding: 'utf8', env });
+    if (result.error || result.signal) diagnostics.push({ code: 'SELF_CHECK_DID_NOT_RUN', message: String(result.error?.message ?? result.signal) });
+    else if (result.status === 0) outcome = 'PASS';
+    else { outcome = 'FAIL'; diagnostics.push({ code: 'SELF_CHECK_FAILED', message: 'the check this Skill ships failed' }); }
+  }
+  const result = shares.createResult({ tool: 'kaal-tests verify self', kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics });
+  console.log(JSON.stringify(result, null, 2));
+  return shares.exitCodeOf(result);
+}
+
+// ---- verify standard <dir>: do the Cases conform to the Test Case standard ----
+
+async function verifyStandard(dir: string): Promise<number> {
+  const shares = await loadShares();
+  const root = resolve(dir);
+  let result;
+  if (!existsSync(root) || !statSync(root).isDirectory()) {
+    result = shares.createResult({ tool: 'kaal-tests verify standard', kind: 'deterministic', execution: 'COMPLETED', outcome: 'UNKNOWN', diagnostics: [{ code: 'DIRECTORY_UNREADABLE', message: `${dir} is not a directory that can be read` }] });
+  } else {
+    const scan = checkTestCases(root);
+    const violations = scan.violations.filter((v) => CASE_RULES.has(v.rule));
+    const diagnostics = violations.map((v) => ({ code: v.rule, message: v.file }));
+    if (scan.caseCount === 0) diagnostics.push({ code: 'NO_CASE', message: 'there is no Case to judge' });
+    const outcome = violations.length > 0 ? 'FAIL' : scan.caseCount === 0 ? 'UNKNOWN' : 'PASS';
+    result = shares.createResult({ tool: 'kaal-tests verify standard', kind: 'deterministic', execution: 'COMPLETED', outcome, diagnostics });
+  }
+  console.log(JSON.stringify(result, null, 2));
+  return shares.exitCodeOf(result);
+}
+
 const HELP_SPEC = {
   command: 'kaal-tests',
   purpose: 'observe tests and report GREEN, RED or UNKNOWN as facts',
-  usage: 'kaal-tests verify <guid> [<package-dir>] | verify <package-dir> | verify --record <file> | run <test-file> | check-test-cases <package-dir> | observe (deprecated alias of verify, removed before stable 0.0.1)',
-  examples: ['kaal-tests verify <guid> .', 'kaal-tests verify packages/kaal-tests', 'kaal-tests check-test-cases packages/kaal-tests'],
+  usage: 'kaal-tests verify self | verify standard <package-dir> | verify <guid> [<package-dir>] | verify <package-dir> | verify --record <file> | run <test-file> | check-test-cases <package-dir> | observe (deprecated alias of verify, removed before stable 0.0.1)',
+  examples: ['kaal-tests verify self', 'kaal-tests verify standard packages/kaal-tests', 'kaal-tests verify <guid> .', 'kaal-tests verify packages/kaal-tests', 'kaal-tests check-test-cases packages/kaal-tests'],
 };
 
 // Evidence of one report as a SHARES outcome, with one precedence: FAIL when a Case was observed RED, else UNKNOWN when anything is incomplete, unknown or not run, else PASS.
@@ -338,6 +383,8 @@ async function main(args: string[]): Promise<number> {
   if (command === 'init' && args.length === 1) {
     const deployment = resolve('.kaal', 'kaal-tests');
     installFile(new URL('../SKILL.md', import.meta.url), resolve(deployment, 'SKILL.md'));
+    installFile(new URL('./AGENTS.md', import.meta.url), resolve(deployment, 'scripts', 'AGENTS.md'));
+    installFile(new URL('../cases/self.check.mjs', import.meta.url), resolve(deployment, 'cases', 'self.check.mjs'));
     installFile(new URL(import.meta.url), resolve(deployment, 'scripts', 'kaal-tests.mjs'));
     installShares(deployment);
     return 0;
@@ -354,10 +401,14 @@ async function main(args: string[]): Promise<number> {
     if (result.signal) throw new Error(`Test stopped by ${result.signal}`);
     return result.status ?? 2;
   }
+  if (command === 'verify' && args.length === 2 && testFile === 'self') return verifySelf();
+  if (command === 'verify' && args.length === 3 && testFile === 'standard') return verifyStandard(args[2]);
+  if (command === 'verify' && testFile === 'standard') return usageError('usage: kaal-tests verify standard <package-dir>');
   if (command === 'check-test-cases' && args.length === 2 && testFile) {
     const dir = resolve(testFile);
     if (!statSync(dir).isDirectory()) throw new Error(`Expected one package directory: ${testFile}`);
-    console.log(JSON.stringify(checkTestCases(dir), null, 2));
+    const { caseCount: _count, ...scan } = checkTestCases(dir);
+    console.log(JSON.stringify(scan, null, 2));
     return 0;
   }
   if (command === 'verify' && args.length === 2 && testFile && existsSync(testFile) && statSync(testFile).isDirectory()) {

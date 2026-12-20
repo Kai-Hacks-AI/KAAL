@@ -1,6 +1,6 @@
 name: KAAL hosts
 # engineering/CHG25: the domain of HOSTS, the interface to the operating system and to GitHub. Order: identify, prepare (the one artifact, the fail-fast gate), then the verify rows in parallel.
-# The package is verified twice and neither substitutes for the other: `verify hosts` is the full package test on its source; the installed rows are the self test of the one tarball that `prepare hosts` made, on each operating system and against the local fake GitHub.
+# The package is verified twice and neither substitutes for the other: `verify hosts standard` is the full package test on its source; the installed rows are the self test of the one tarball that `prepare hosts` made, on each operating system and against the local fake GitHub.
 # A skipped job counts as passed for a required check, so `prepare hosts` must be required whenever any row is. Independent and non-required: making a row required is a ruleset change that needs the Owner's go.
 # No token beyond contents: read, no secret, no privileged trigger. The merge queue is a trigger (engineering/CHG27): a required check must also be reported there. No path filter on the trigger: `identify hosts change` decides.
 # engineering/CHG26, standard.md: every row has a fixed name; every row states its decision or result in a job summary for a person and in a JSON job output for an agent, from one value.
@@ -20,8 +20,8 @@ defaults:
   run:
     shell: bash
 jobs:
-  identify-hosts-change:
-    name: identify hosts change
+  identify-hosts-impact:
+    name: identify hosts impact
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.identify.outputs.changed }}
@@ -32,45 +32,58 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.sha }}
           persist-credentials: false
+      # engineering/CHG73 (standard item 9): the impact is decided from the confs of main (`.github/.kaal/config/hosts.conf`, `packages/kaal-hosts/.kaal/config/hosts.conf`), never from the delivery.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
       - name: Decide whether the pull request touches kaal-hosts, and say so
         id: identify
         run: |
-          files=$(git diff --name-only "$([ "$EVENT_NAME" = merge_group ] && echo "$BASE_SHA" || git rev-parse HEAD^1)" HEAD)
-          # Only the filter may answer "none": a git diff that fails fails this row and states no decision (engineering/CHG27 item 17).
-          files=$(echo "$files" | grep '^packages/kaal-hosts/' || true)
+          set -uo pipefail
           # engineering/CHG27: the decision is taken on the verified revision HEAD (the merge result), never on the submitted head.
           # A pull request: what merging changes in main now (the merge result against its first parent, which is the base tip it was merged on).
           # A merge group: everything the group adds to main, own and ahead (the group's base, which is main, against the verified revision), because the queue builds each entry on the one ahead.
           verified=$(git rev-parse HEAD)
           if [ "$EVENT_NAME" = merge_group ]; then range_base="$BASE_SHA"; else range_base=$(git rev-parse HEAD^1); fi
-          if [ -n "$files" ]; then changed=true; else changed=false; fi
+          # Only the filter may answer "none": a git diff that fails fails this row and states no decision (engineering/CHG27 item 17).
+          git diff --name-only "$range_base" HEAD > "$RUNNER_TEMP/changed.txt" || { echo "ERROR: the changed paths could not be read"; exit 1; }
+          mapfile -t paths < "$RUNNER_TEMP/changed.txt"
+          impact=$(bash main-checkout/.github/scripts/impact.sh --main main-checkout --capability hosts "${paths[@]+"${paths[@]}"}") && code=0 || code=$?
+          # Only the filters may answer "no": an impact that could not be decided (exit 2) is UNKNOWN and fails this row.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then echo "ERROR: the impact script exited $code"; exit 1; fi
+          changed=$(echo "$impact" | jq -r 'if .impact == true then "true" else "false" end')
+          files=$(echo "$impact" | jq -c '[(.configs // [])[].paths[]] | unique')
           # The Change or Changes this pull request carries: the Change folders it touches (02-changes today, 03-changes later), with the title from each plan.md at the head.
           changes="[]"
-          for dir in $(echo "$files" | sed -n 's#^\(packages/kaal-hosts/0[23]-changes/CHG[0-9][0-9]*\)/.*#\1#p' | sort -u); do
+          for dir in $(echo "$files" | jq -r '.[]' | sed -n 's#^\(packages/kaal-hosts/0[23]-changes/CHG[0-9][0-9]*\)/.*#\1#p' | sort -u); do
             title=$(git show "$verified:$dir/plan.md" 2>/dev/null | sed -n 's/^# *//p' | head -n 1 || true)
             changes=$(echo "$changes" | jq -c --arg id "${dir##*/}" --arg title "$title" '. + [{id: $id, title: $title}]')
           done
           # One value for both readers: the decision is data first, the summary is written from it.
-          decision=$(jq -nc --argjson changed "$changed" --arg files "$files" --argjson changes "$changes" --arg scope "$EVENT_NAME" --arg submitted "${SUBMITTED_SHA:-}" --arg verified "$verified" --arg base "$range_base" '
-            ($files | split("\n") | map(select(length > 0))) as $f
-            | {"prepare hosts": "builds the tarball once", "verify hosts": "the solution Cases from source, Linux", "planned hosts changes": "the Cases of the Changes folder, reported per Change, Linux", "planned hosts releases": "the Cases of the releases folder, reported per release, Linux", "verify OS (Linux)": "os Cases on the installed package", "verify OS (Windows)": "os Cases on the installed package", "verify OS (macOS)": "os Cases on the installed package", "verify GitHub (fake)": "github Cases on the installed package"} as $why
-            | {changed: $changed, scope: $scope, submitted: $submitted, verified: $verified, base: $base, files: $f, changes: $changes, watched: ["packages/kaal-hosts/"],
-               rows: ($why | to_entries | map({name: .key, runs: $changed, reason: (if $changed then .value else "no HOSTS change" end)}))}')
+          decision=$(echo "$impact" | jq -c --argjson changes "$changes" --argjson files "$files" --arg scope "$EVENT_NAME" --arg submitted "${SUBMITTED_SHA:-}" --arg verified "$verified" --arg base "$range_base" '
+            {"prepare hosts": "builds the tarball once", "verify hosts standard": "the solution Cases from source (test:source), Linux", "open hosts changes": "the Cases of the Changes folder (test:changes), reported per Change, Linux", "open hosts releases": "the Cases of the releases folder (test:releases), reported per release, Linux", "verify OS (Linux)": "the installed self test, abstraction os", "verify OS (Windows)": "the installed self test, abstraction os", "verify OS (macOS)": "the installed self test, abstraction os", "verify GitHub (fake)": "the installed self test, abstraction github, against the local fake"} as $why
+            | (.impact == true) as $c
+            | {changed: $c, scope: $scope, submitted: $submitted, verified: $verified, base: $base, files: $files, changes: $changes, reason: .reason, watched: ["packages/kaal-hosts/", ".github/.kaal/config/hosts.conf"],
+               rows: ([.rows[] | select(.name == "identify hosts impact")] + ($why | to_entries | map({name: .key, runs: $c, reason: (if $c then .value else "no HOSTS change" end)})))}')
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
           {
-            if [ "$changed" = true ]; then echo "### identify hosts change: HOSTS changed ($(echo "$decision" | jq '.files | length') files)"; echo "$decision" | jq -r '.files[] | "- `" + . + "`"'
+            if [ "$code" -eq 2 ]; then echo "### identify hosts impact: UNKNOWN"; echo "$(echo "$decision" | jq -r .reason)"
+            elif [ "$changed" = true ]; then echo "### identify hosts impact: HOSTS changed ($(echo "$decision" | jq '.files | length') files)"; echo "$decision" | jq -r '.files[] | "- `" + . + "`"'
               if [ "$(echo "$decision" | jq '.changes | length')" -gt 0 ]; then echo; echo "Carries: $(echo "$decision" | jq -r '.changes | map(.id + " " + .title) | join("; ")')"; else echo; echo "Carries no Change."; fi
-            else echo "### identify hosts change: no HOSTS change"; echo "Nothing under $(echo "$decision" | jq -r '.watched | join(", ")') changed in this pull request, so every row is skipped."; fi
+            else echo "### identify hosts impact: no HOSTS change"; echo "No conf of HOSTS covers the changed paths ($(echo "$decision" | jq -r '.watched | join(", ")')), so every row is skipped."; fi
             echo; echo "Scope: $(echo "$decision" | jq -r .scope), verified revision \`$verified\` (submitted \`${SUBMITTED_SHA:-none}\`), diffed against \`$range_base\`."
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" -eq 0 ] || { echo "UNKNOWN: the impact could not be decided"; exit 1; }
 
   prepare-hosts:
     name: prepare hosts
-    needs: identify-hosts-change
-    if: needs.identify-hosts-change.outputs.changed == 'true'
+    needs: identify-hosts-impact
+    if: needs.identify-hosts-impact.outputs.changed == 'true'
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.pack.outputs.digest }}
@@ -116,7 +129,7 @@ jobs:
           if-no-files-found: error
 
   verify-hosts:
-    name: verify hosts
+    name: verify hosts standard
     needs: prepare-hosts
     runs-on: ubuntu-latest
     outputs:
@@ -169,20 +182,20 @@ jobs:
           # One value for both readers.
           result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" \
             --argjson tests "${n_tests:-0}" --argjson pass "${n_pass:-0}" --argjson fail "${n_fail:-0}" --argjson cancelled "${n_cancelled:-0}" --argjson skipped "${n_skipped:-0}" --argjson todo "${n_todo:-0}" \
-            '{row: "verify hosts", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
+            '{row: "verify hosts standard", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
           {
-            echo "### verify hosts: $outcome (the full package test on source, Linux, head ${GITHUB_SHA_HEAD:-})"
+            echo "### verify hosts standard: $outcome (the full package test on source, Linux, head ${GITHUB_SHA_HEAD:-})"
             [ -z "$reason" ] || echo "$reason"
             echo "$result" | jq -r '.counts | to_entries | map(.key + " " + (.value | tostring)) | join(", ")'
             echo "$result" | jq -r '.failed[] | "- did not pass: " + .'
-            echo; echo "Solution Cases only. The Cases of the open Changes are reported by verify hosts changes."
+            echo; echo "Solution Cases only. The Cases of the open Changes are reported by open hosts changes."
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
           # evidence-check-end
 
-  planned-hosts-changes:
-    name: planned hosts changes
+  open-hosts-changes:
+    name: open hosts changes
     needs: prepare-hosts
     runs-on: ubuntu-latest
     outputs:
@@ -212,8 +225,8 @@ jobs:
           # A planned row (standard.md, item 8): not required, never a gate. It reports where the planned changes stand; a Case that is RED or UNKNOWN by design is the expected state, so the job is green when it ran and reported, and fails only with ERROR. Successful reporting is not successful verification: the Change Cases are judged at promotion.
           bash "$GITHUB_WORKSPACE/.github/scripts/planned-check.sh" "$GITHUB_WORKSPACE/packages/kaal-hosts" changes
 
-  planned-hosts-releases:
-    name: planned hosts releases
+  open-hosts-releases:
+    name: open hosts releases
     needs: prepare-hosts
     runs-on: ubuntu-latest
     outputs:
