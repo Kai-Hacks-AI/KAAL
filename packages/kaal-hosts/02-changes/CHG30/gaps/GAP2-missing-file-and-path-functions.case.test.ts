@@ -68,3 +68,18 @@ test('TC104 verifies GAP2: writeText writes UTF-8, replaces, and needs the paren
     assert.throws(() => h.writeText(join(root, 'missing', 'f.txt'), 'x'), coded('NOT_A_DIRECTORY'));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+// CPO review of #5275: a staging entry that already exists beside the target is never written over or removed.
+test('TC104 verifies GAP2: writeText and appendLineOnce leave an existing entry beside the target untouched', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tc104-'));
+  try {
+    const file = join(root, 'f.txt');
+    const foreign = `${file}.${process.pid}.stage`;
+    writeFileSync(foreign, 'unrelated');
+    h.writeText(file, 'one\n');
+    assert.equal(h.appendLineOnce(file, 'two'), true);
+    assert.equal(readFileSync(file, 'utf8'), 'one\ntwo\n');
+    assert.equal(readFileSync(foreign, 'utf8'), 'unrelated');
+    assert.deepEqual(h.listEntries(root).map((e: any) => e.name), ['f.txt', `f.txt.${process.pid}.stage`]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

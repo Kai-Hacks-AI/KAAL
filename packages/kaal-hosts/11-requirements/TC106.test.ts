@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { test } from 'node:test';
-import { absolutePath, joinPath, listEntries, parentPath, readBytes, relativePath, writeText } from '@kaihacksai/kaal-hosts';
+import { absolutePath, appendLineOnce, joinPath, listEntries, parentPath, readBytes, relativePath, writeText } from '@kaihacksai/kaal-hosts';
 
 const code = (f: () => unknown) => { try { f(); } catch (e) { return (e as { code?: string }).code; } return undefined; };
 function inTemp(body: (root: string) => void): void {
@@ -68,4 +68,19 @@ test('TC106 verifies REQ10: writeText writes UTF-8, replaces, leaves nothing bes
   assert.equal(readFileSync(file, 'utf8'), 'two ü\r\n');
   assert.deepEqual(listEntries(root).map((e) => e.name), ['f.txt']);
   assert.equal(code(() => writeText(join(root, 'missing', 'f.txt'), 'x')), 'NOT_A_DIRECTORY');
+}));
+
+// CPO review of #5275: a staging entry that already exists beside the target is never written over or removed. The name below is the one the
+// first DO staged to; any entry there belongs to someone else.
+test('TC106 verifies REQ10: replacing a file never touches an entry that already exists beside it (writeText and appendLineOnce)', () => inTemp((root) => {
+  const file = join(root, 'f.txt');
+  const foreign = `${file}.${process.pid}.stage`;
+  writeFileSync(foreign, 'unrelated');
+  writeText(file, 'one\n');
+  assert.equal(readFileSync(file, 'utf8'), 'one\n');
+  assert.equal(readFileSync(foreign, 'utf8'), 'unrelated', 'writeText left the existing entry as it was');
+  assert.equal(appendLineOnce(file, 'two'), true);
+  assert.equal(readFileSync(file, 'utf8'), 'one\ntwo\n');
+  assert.equal(readFileSync(foreign, 'utf8'), 'unrelated', 'appendLineOnce left the existing entry as it was');
+  assert.deepEqual(listEntries(root).map((e) => e.name), ['f.txt', `f.txt.${process.pid}.stage`], 'nothing else is left beside the file');
 }));
