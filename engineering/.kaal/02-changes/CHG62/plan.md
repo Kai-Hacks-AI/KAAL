@@ -161,3 +161,54 @@ The copy of CHG62 carried into `kaal/engineering/artifact-handoff` by SYNC #5119
 - **Engineering CHG43:** the verifier the composition passes to `observeProvenance`. Until then `authentic` is `null`, so the relation is UNKNOWN.
 - **PACKAGES:** the Ship gate's BLK1, reading `tag-protection.json`, and BLK2, the provenance relationship before publication. Then CHG28's pattern-level protection read is removed.
 - **HOSTS** offers no git ancestry read. The guard's M-to-D check stays git in the workflow, as it has been since Engineering CHG30. CHG62 adds no second resolution. Moving the guard behind HOSTS would be a HOSTS need and a separate Change.
+
+## Amendment 4 - requested by the CPO (decision (a) on #5280)
+
+**Why.** I judged the DO of amendment 3 (#5280) with Engineering CHG65's workflow judge as if it were wired, by copying the source to `.github/workflows`. The judge reported **item 5 FAIL: "a failure is concealed by continue-on-error"**.
+- The cause is the relation step's `continue-on-error: true`, from amendment 2 (GAP7).
+- The collector gave the same finding before #5280, so it is older than amendment 3.
+- The live workflow is unaffected until a WIRE, but the WIRE would fail the workflow standard as things stand.
+
+The CPO chose to fix it in the Change (option (a)): amendment 4 and its DO come before the ACT.
+
+### What changes
+
+[GAP10](gaps/GAP10-the-relation-step-conceals-no-failure.md), verified by [TC775](gaps/GAP10-the-relation-step-conceals-no-failure.case.test.ts):
+1. The relation step (`id: relation`) loses `continue-on-error`.
+2. `# tag-confirm-begin` writes `verdict` and `reason` as before, then exits 0 for every verdict, including FAIL and UNKNOWN. It fails its step only when it cannot report, for example when a tool errors under `bash -e` before a verdict is written.
+3. The always-run step of GAP7 (`# relation-verdict-begin`) is unchanged. It passes only when the relation step succeeded and its verdict is PASS. FAIL and UNKNOWN fail Confirm under their own names, and a relation step that failed, or wrote no verdict, fails Confirm as UNKNOWN.
+
+So no failure is discarded: every path other than PASS ends with that step exiting non-zero, and the step has no `continue-on-error`. What Confirm decides is unchanged, and GAP9's ordered rule is unchanged. Only the place where the failure is raised moves.
+
+GAP7 and GAP9 each get an "Amendment 4:" note.
+
+### Test Cases and regression detection
+
+- **TC775 (GAP10)** runs CHG65's own judge (`engineering/13-source/github/scripts/judge-workflows.sh`) on a temporary root that holds:
+  - this repository's `standard.md`;
+  - Engineering's conf;
+  - the workflow source, placed as `.github/workflows/kaal-publishing.yml`.
+
+  It asserts that the judge reports on the workflow and finds no item-5 failure in it. It also checks:
+  - the relation step and the deciding step have no `continue-on-error`, and the deciding step always runs;
+  - the relation block reports PASS, FAIL and UNKNOWN as its verdict and exits 0 for each;
+  - the deciding step fails Confirm as FAIL for a FAIL verdict, as UNKNOWN for an UNKNOWN verdict, and as UNKNOWN for a relation step that could not report.
+- **Adjusted by the DO, with the same intent** (each asks for the old exit status):
+  - TC693's first test, which asserts `continue-on-error`, becomes: the relation step has an id, and a later step that always runs reads its outcome and its verdict.
+  - TC774's check of a FAIL or UNKNOWN verdict asks for exit 0 and the verdict output, where it asked for a non-zero exit. The verdict and the reason text are unchanged.
+  - TC684's two tests that ran the relation block ask for the verdict output (FAIL naming M, D and P; UNKNOWN) in place of a non-zero exit.
+- **Checked before this amendment (Linux, Node 24.24.0).**
+  - Against the collector at `a8ac76a9`, TC775 is RED: 5 of 9 tests pass. The 4 that fail are the judge finding, `continue-on-error` on the relation step, and the FAIL and UNKNOWN relations, which still exit non-zero.
+  - Against a throwaway implementation of items 1 and 2, TC775 is GREEN: 9 of 9. The throwaway also turns RED the tests listed above, and only those: TC684 (2 tests), TC693 (1) and TC774 (24).
+  - The throwaway was removed.
+- **The DO's mutation record** keeps M1 to M10. It replaces M11 with two mutations, each of which must turn TC775 RED: `continue-on-error: true` put back on the relation step; and the block exiting non-zero on a FAIL or UNKNOWN verdict.
+
+### Order on the collector
+
+1. This PLAN amendment.
+2. Its DO: items 1 and 2, the adjusted Cases and the mutation record. The DO of amendment 3 is merged (#5280).
+3. The ACT, then a separately reviewed promotion with the TC725 disposition and the coordinated WIRE plan.
+
+The WIRE plan no longer needs a precondition for item 5, because TC775 holds the workflow to the standard before the promotion.
+
+Nothing here authorizes a WIRE, a live run, a tag, a pin, a candidate, an evaluation, a staging or a publication.
