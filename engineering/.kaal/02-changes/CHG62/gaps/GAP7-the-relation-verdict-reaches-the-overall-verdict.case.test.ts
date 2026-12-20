@@ -54,11 +54,12 @@ const live = join(fixtures, 'ruleset-50-publishing.json');
 const variant = (change: (r: any) => void) => { const r = JSON.parse(readFileSync(live, 'utf8')); change(r); const f = join(mkdtempSync(join(tmpdir(), 'chg62r-')), 'r.json'); writeFileSync(f, JSON.stringify(r)); return f; };
 
 const confirmJob = () => { const a = y().indexOf('\n  confirm-publishing:\n'); assert.ok(a >= 0, 'the confirm job exists'); return y().slice(a); };
-test('GAP7: the relation step continues, has an id, and a later step that always runs reads its outcome', () => {
+// Amendment 4 (GAP10): the relation step no longer continues on error; it reports its verdict, which the step that always runs reads with its outcome.
+test('GAP7: the relation step has an id, and a later step that always runs reads its outcome and its verdict', () => {
   const j = confirmJob(); const rel = j.indexOf('id: relation'); const verdict = j.indexOf('# relation-verdict-begin');
   assert.ok(rel > 0 && verdict > rel, 'the relation step has the id relation and the verdict follows it');
-  assert.match(j.slice(rel - 400, rel + 400), /continue-on-error: true/);
-  assert.match(j.slice(rel, verdict), /if: always\(\)/); assert.match(j.slice(rel, verdict), /steps\.relation\.outcome/);
+  const decider = j.slice(j.lastIndexOf('      - name:', verdict), verdict);
+  assert.match(decider, /if: always\(\)/); assert.match(decider, /steps\.relation\.outcome/); assert.match(decider, /steps\.relation\.outputs\.verdict/);
 });
 // Amendment 3: the step also reads the relation step's verdict output (GAP9); a successful step passes only with the verdict PASS.
 const verdict = (outcome: string, relationVerdict?: string) => { const d = mkdtempSync(join(tmpdir(), 'chg62v-')); const r = spawnSync('bash', ['-e', '-c', cut('# relation-verdict-begin', '# relation-verdict-end')], { cwd: d, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', RELATION_OUTCOME: outcome, ...(relationVerdict === undefined ? {} : { RELATION_VERDICT: relationVerdict }), GITHUB_STEP_SUMMARY: join(d, 's.md') } }); return { status: r.status, out: r.stderr + r.stdout }; };

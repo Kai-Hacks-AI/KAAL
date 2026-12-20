@@ -55,17 +55,20 @@ const publish = { predicateType: 'https://github.com/npm/attestation/tree/main/s
 const confirm = (h: ReturnType<typeof history>, P: string | undefined, D: string) => {
   const obs = join(h.dir, 'provenance.json');
   if (P !== undefined) writeFileSync(obs, JSON.stringify({ outcome: 'PASS', diagnostics: [], detail: { provenance: { url: 'https://registry.npmjs.org/-/npm/v1/attestations/x', attestations: [publish, slsa(P)] } } }));
-  return run(h, '# tag-confirm-begin', '# tag-confirm-end', { MODE: 'confirm', DISPATCHED_REVISION: D, PROVENANCE_OBSERVATION: obs, AUTHORIZED_SOURCE: h.M, GITHUB_OUTPUT: join(h.dir, 'output.txt') });
+  const r = run(h, '# tag-confirm-begin', '# tag-confirm-end', { MODE: 'confirm', DISPATCHED_REVISION: D, PROVENANCE_OBSERVATION: obs, AUTHORIZED_SOURCE: h.M, GITHUB_OUTPUT: join(h.dir, 'output.txt') });
+  // Amendment 4 (GAP10): the block reports its verdict as a step output and exits 0; the step that always runs decides.
+  let out = ''; try { out = readFileSync(join(h.dir, 'output.txt'), 'utf8'); } catch { /* none */ }
+  return { ...r, verdict: (out.match(/^verdict=(.*)$/m) ?? [])[1] };
 };
 const guard = (h: ReturnType<typeof history>, D: string) => run(h, '# guard-begin', '# guard-end', { GITHUB_SHA: D, HEAD_REV: D });
 test('GAP2: a provenance commit equal to the recorded dispatch commit passes, though it differs from the tag commit', () => {
   const h = history(); assert.notEqual(h.M, h.D);
-  const r = confirm(h, h.D, h.D); assert.equal(r.status, 0, r.out);
+  const r = confirm(h, h.D, h.D); assert.equal(r.status, 0, r.out); assert.equal(r.verdict, 'PASS', r.out);
 });
 test('GAP2: a provenance commit that differs from the recorded dispatch commit is a FAIL naming M, D and P', () => {
   const h = history();
   writeFileSync(join(h.dir, 'other.md'), 'x'); git(h.dir, 'add', '-A'); git(h.dir, 'commit', '-q', '-m', 'later'); const P = git(h.dir, 'rev-parse', 'HEAD');
-  const r = confirm(h, P, h.D); assert.notEqual(r.status, 0); const t = r.out + r.summary; assert.ok(t.includes(h.M) && t.includes(h.D) && t.includes(P), t);
+  const r = confirm(h, P, h.D); assert.equal(r.status, 0, r.out); assert.equal(r.verdict, 'FAIL', r.out); const t = r.out + r.summary; assert.ok(t.includes(h.M) && t.includes(h.D) && t.includes(P), t);
 });
 test('GAP2: a dispatch commit that does not descend from the tag commit is refused by the guard, so no staging run and no Confirm has it', () => {
   const h = history();
@@ -79,5 +82,5 @@ test('GAP2: a package that changed between the tag commit and the dispatch commi
 });
 test('GAP2: an unreadable provenance commit is UNKNOWN, never a pass', () => {
   const h = history();
-  const r = confirm(h, undefined, h.D); assert.notEqual(r.status, 0); assert.match(r.out + r.summary, /UNKNOWN/);
+  const r = confirm(h, undefined, h.D); assert.equal(r.status, 0, r.out); assert.equal(r.verdict, 'UNKNOWN', r.out); assert.match(r.out + r.summary, /UNKNOWN/);
 });
