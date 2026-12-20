@@ -1,6 +1,6 @@
 // REQ10: the file-system and path work that differs between operating systems. Callers import none of node:fs, node:path or node:os for this.
 import { chmodSync, closeSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export class HostsError extends Error {
@@ -161,6 +161,38 @@ export function listFiles(directory: string): string[] {
   };
   walk(directory, '');
   return found.sort();
+}
+
+// REQ10 item 12: the exact bytes of a file; null when it is absent.
+export function readBytes(path: string): Uint8Array | null {
+  if (pathKind(path) === 'absent') return null;
+  if (statSync(path).isDirectory()) throw new HostsError('NOT_A_FILE', `Not a file: ${path}`);
+  return readFileSync(path);
+}
+
+// REQ10 item 13: the entries of one directory, one level, with their kind (links not followed), sorted by code unit.
+export function listEntries(directory: string): { name: string; kind: PathKind }[] {
+  if (pathKind(directory) !== 'directory') throw new HostsError('NOT_A_DIRECTORY', `Not a directory: ${directory}`);
+  return readdirSync(directory).sort().map((name) => ({ name, kind: pathKind(join(directory, name)) }));
+}
+
+// REQ10 item 14: paths in the host's own form, from input read as item 11 reads it. No file is touched.
+const hostForm = (text: string): string => (sep === '\\' ? text : text.replace(/\\/g, '/'));
+export function joinPath(base: string, ...parts: string[]): string { return join(hostForm(base), ...parts.map(hostForm)); }
+export function parentPath(path: string): string { return dirname(normalize(hostForm(path))); }
+export function absolutePath(path: string): string { return resolve(hostForm(path)); }
+
+// REQ10 item 15: writes UTF-8 text, replacing the file by staging beside it and moving it into place.
+export function writeText(path: string, text: string): void {
+  if (pathKind(dirname(resolve(path))) !== 'directory') throw new HostsError('NOT_A_DIRECTORY', `The folder of the file does not exist: ${path}`);
+  const staged = `${path}.${process.pid}.stage`;
+  try {
+    writeFileSync(staged, text, 'utf8');
+    if (pathKind(path) === 'file') chmodSync(staged, statSync(path).mode & 0o7777);
+    renameSync(staged, path);
+  } finally {
+    rmSync(staged, { force: true });
+  }
 }
 
 export function ensureDirectory(path: string): void { mkdirSync(path, { recursive: true }); }

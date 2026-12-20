@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { HostsError } from './files.ts';
 import type { Done } from './result.ts';
 
@@ -37,6 +38,24 @@ export function runArgv(program: string, args: readonly string[] = [], options: 
 export function runNode(script: string, args: readonly string[] = [], options: RunOptions = {}): Done {
   if (typeof script !== 'string' || script === '') throw new HostsError('USAGE', 'a script is required');
   return runArgv(process.execPath, [script, ...args], options);
+}
+
+// REQ16: Node's test runner on the given test files, with the Node that is running this code, through runArgv (no shell).
+// The reporter is a built-in one by name, or a module by path, which is handed to Node as a file: URL: on Windows an absolute path is
+// not a module specifier (GUIDES #5272). The run always reports on its own: NODE_TEST_CONTEXT is removed, otherwise a run started
+// inside another test run reports to the outer runner and its standard output stays empty.
+const REPORTERS = ['spec', 'tap', 'dot', 'junit', 'lcov'];
+export type NodeTestOptions = RunOptions & { reporter?: string; reporterModule?: string };
+export function runNodeTests(files: readonly string[], options: NodeTestOptions = {}): Done {
+  if (!Array.isArray(files) || files.length === 0 || files.some((f) => typeof f !== 'string' || f === '')) throw new HostsError('USAGE', 'test files are a non-empty list of paths');
+  const { reporter, reporterModule, ...run } = options;
+  if (reporter !== undefined && reporterModule !== undefined) throw new HostsError('USAGE', 'give a reporter or a reporter module, not both');
+  if (reporter !== undefined && !REPORTERS.includes(reporter)) throw new HostsError('USAGE', `unknown built-in reporter: ${reporter} (a module is given as reporterModule)`);
+  if (reporterModule !== undefined && (typeof reporterModule !== 'string' || reporterModule === '')) throw new HostsError('USAGE', 'a reporter module is a path');
+  const flag = reporter !== undefined ? [`--test-reporter=${reporter}`] : reporterModule !== undefined ? [`--test-reporter=${pathToFileURL(reporterModule).href}`] : [];
+  const env = { ...(run.env ?? process.env) };
+  delete env.NODE_TEST_CONTEXT;
+  return runArgv(process.execPath, ['--test', ...flag, ...files], { ...run, env });
 }
 
 // npm's JavaScript entry, so npm runs through `runNode` with no shell and no `npm.cmd` on any OS.
