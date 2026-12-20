@@ -60,11 +60,11 @@ test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own 
 });
 
 test('TC57 verifies REQ13: an unsuccessful or interrupted runner is never a pass, even when the counts are positive', { skip }, () => {
-  // A hook, loaded into every node the command starts, makes only the test runner (the test runner itself, not the command and not a Case) exit 1 after it has printed a clean summary.
+  // A hook, loaded into every node the command starts, makes only the self test's runner (the one given the shipped Cases under dist/11-requirements/: not the command, not a Case, and not a test run a Case starts itself, as TC105 does through runNodeTests) exit 1 after it has printed a clean summary.
   const dir = mkdtempSync(join(tmpdir(), 'hosts-runner-'));
   try {
     const hook = join(dir, 'hook.cjs');
-    writeFileSync(hook, "if (!process.env.NODE_TEST_CONTEXT && !String(process.argv[1]).endsWith('bin.js')) process.on('exit', () => { process.exitCode = 1; });\n");
+    writeFileSync(hook, "if (!process.env.NODE_TEST_CONTEXT && [...process.execArgv, ...process.argv].some((a) => String(a).replace(/\\\\/g, '/').includes('dist/11-requirements/'))) process.on('exit', () => { process.exitCode = 1; });\n");
     const r = run('verify', 'self', '--abstraction', 'os');
     assert.equal(r.status, 0, 'without the hook the same selection passes');
     const hooked = spawnSync(process.execPath, [bin, 'verify', 'self', '--abstraction', 'os'], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: '', NODE_OPTIONS: `--require=${hook}` }, timeout: 300_000 });
