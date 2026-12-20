@@ -31,3 +31,157 @@ The Owner decided the verifier is supplied by the composition as an explicit, ve
 ## Out of scope
 
 The WIRE (Owner's go), publication of any kind, trusted-publisher configuration, any change to PACKAGES or HOSTS, PACKAGES' correspondence comparison, and a verifier for any attestation other than npm's Sigstore provenance.
+
+## Amendment 1 - CPO direction and decisions on #5288 (2026-12-20)
+
+**Why.** This PLAN dates from 12-10, and four things have moved since then:
+1. **Paths.** The workflow source now lives at `engineering/13-source/github/workflows/`, and its scripts are in `engineering/13-source/github/scripts/`. Their live copies are under `.github/`.
+2. **Two consumers.** Engineering CHG62 added a second caller of HOSTS `observeProvenance`, the relation step in Confirm. It runs without a verifier, so its verdict is UNKNOWN by construction.
+3. **Two kinds of attestation.** npm records two attestations with different signers. "Require the GitHub Actions issuer" would reject npm's publish attestation, which is signed with a registry key and carries no certificate.
+4. **Trust.** `sigstore` fetches its trust root through TUF at run time.
+
+The CPO directed:
+- one verifier for two consumers, with no verification logic duplicated between PACKAGES and HOSTS;
+- the SLSA provenance kept distinct from the npm publish attestation;
+- pinned, versioned trust material, with a refresh and expiry policy;
+- missing, expired or untrusted evidence never PASS;
+- authenticity kept separate from artifact identity and commit correspondence;
+- an owner named for the verification and for the trust material.
+
+The CPO then decided D1 to D4.
+
+This amendment supersedes items 1 to 4 of **To**, and the **Test Cases** section, where they differ. **Change**, **Because** and the Owner's decision B are unchanged.
+
+### Decisions
+
+| | Decision (CPO, 2026-12-20) |
+|---|---|
+| D1, ownership | Engineering owns the verifier and the upkeep of its trust material: one verifier, two consumers |
+| D2, expiry | At most 90 days, with a refresh due once 30 days remain. An earlier authoritative expiry is never overridden |
+| D3, attestations | Both of npm's attestations are required, each authenticated independently and bound to the exact artifact |
+| D4, location | Engineering's workflow scripts, deployed through a WIRE. A trust refresh is also a controlled delivery |
+
+| Concern | Owner | What the others hold |
+|---|---|---|
+| The `ProvenanceVerifier` contract, and applying it to the bundle it parsed | HOSTS (CHG26, unchanged) | No cryptography |
+| Passing a verifier to `observeProvenance` | PACKAGES (`confirm(receipt, args, { verifier })`, unchanged) | No cryptography |
+| The verifier | Engineering | The only production code that imports `@sigstore/*` |
+| The trust material: its snapshot, refresh and expiry | Engineering | Refreshed by a reviewed Change and a WIRE, never at run time |
+
+HOSTS' `11-requirements/fixtures-provenance/sigstore-verifier.ts` remains HOSTS' test evidence of its own contract (a development dependency). Engineering never imports it. Nothing here changes HOSTS or PACKAGES or needs a release of either.
+
+### To (amended)
+
+1. **The pinned dependency** ([GAP1](gaps/GAP1-confirm-has-a-pinned-verifier.md)).
+   - `engineering/13-source/github/scripts/provenance/` holds a private `package.json` whose dependencies are exactly `@sigstore/verify`, `@sigstore/bundle`, `@sigstore/protobuf-specs` and `@kaihacksai/kaal-foundation`, each at an exact version, with its `package-lock.json`.
+   - Nothing that fetches a trust root (`sigstore`, `@sigstore/tuf`, `tuf-js`) is installed, directly or transitively.
+   - The Confirm job installs it once: `npm ci --ignore-scripts --prefix .github/scripts/provenance`.
+2. **The trust material** ([GAP2](gaps/GAP2-trust-material-is-pinned-and-expires.md)) sits in `trust/`: `trusted-root.json` (the Sigstore public-good trusted root), `npm-keys.json` (npm's registry keys) and `manifest.json`.
+   - **The manifest records:**
+     - `version`;
+     - `retrieved`;
+     - `expires`;
+     - `maxAgeDays: 90`;
+     - `refreshDueDays: 30`;
+     - `authoritativeExpiries`, the expiries of the TUF metadata the material was read under;
+     - for each file, its source address and its SHA-256, computed with Foundation.
+   - **Expiry.** `expires` is the earliest of retrieval plus 90 days and every authoritative expiry (D2).
+   - **Refusals.** The verifier refuses to judge (throws, so UNKNOWN) in each of these cases:
+     - from `expires` on;
+     - when a file is missing or does not match its digest;
+     - when the manifest claims more than 90 days, or a later expiry than an authoritative one, or records none.
+   - **Key windows.** A key's own `validFor` is judged against the time of the signature, never against today.
+   - **Status.** `node verifier.mjs status` prints the version, the days remaining, `refreshDue` and `expired`. It needs no install and always exits 0. The prepare and Confirm jobs write it to the run summary as information.
+   - **Refresh.** A refresh is due once 30 days or fewer remain, on an announced key rotation or revocation, or when a run ends UNKNOWN on a key, authority or log the snapshot lacks. Each refresh is an Engineering Change: the material is fetched through TUF and from the registry, and the new manifest is reviewed by the CPO and WIREd with the Owner's go (D4).
+3. **The verifier** (`verifier.mjs`, [GAP3](gaps/GAP3-two-attestations-two-rules.md)) follows HOSTS' contract and judges each kind by its own rule:
+   - **SLSA provenance** (`https://slsa.dev/provenance/v1`): its Fulcio chain and its Rekor entry against the pinned root, and the OIDC issuer `https://token.actions.githubusercontent.com`;
+   - **npm publish attestation** (`https://github.com/npm/attestation/tree/main/specs/publish/v0.1`): npm's pinned attestation key (`keyUsage: npm:attestations`), valid when it signed, and its Rekor entry.
+
+   Verdicts:
+   - `{ verified: false }` is evidence that contradicts:
+     - a signature, chain or Rekor entry that does not verify;
+     - an altered statement;
+     - a key used outside its window;
+     - another issuer;
+     - a statement signed with the other kind's material;
+     - something that is not a bundle.
+   - A throw is no judgement:
+     - material refused under item 2;
+     - a key, authority or Rekor log the snapshot does not hold;
+     - a kind it does not know;
+     - any error that is not one of the Sigstore library's own verification failures.
+   - `{ verified: true, statement }` is given only when everything verifies, with the statement decoded from the bundle's own payload.
+
+   The Sigstore libraries are loaded only when a bundle is judged, so a missing install reaches the consumers as a throw, never as a verdict.
+4. **The two consumers** ([GAP4](gaps/GAP4-one-verifier-two-consumers.md)) use the same module:
+   - **Confirm.** `engineering/13-source/github/scripts/confirm-with-verifier.mjs` calls the PACKAGES library entry `confirm(receipt, args, { verifier })` and that module's own `run`, so the result line and exit code are the command line's. It is reached as `packages-tool.sh confirm-with-verifier`, which names the ship module of the tool the checkout holds (CHG29), or answers UNKNOWN when the checkout holds none.
+   - **Relation.** The `stagerun` step passes `verifier: provenanceVerifier` to `observeProvenance`.
+
+   No other production file imports a Sigstore library.
+5. **Separation and D3** ([GAP5](gaps/GAP5-authenticity-identity-correspondence.md)):
+   - The verifier reads no subject, digest, source or commit.
+   - HOSTS' `bound` decides identity.
+   - CHG62's relation decides correspondence. The relation also requires both kinds: after its FAIL checks, a missing kind is UNKNOWN ("missing evidence"), so a missing attestation never hides a contradiction.
+
+   Whether PACKAGES' own Confirm requires both kinds is PACKAGES' rule, and out of scope here.
+
+### Test Cases
+
+| Case | Verifies | What it checks |
+|---|---|---|
+| [TC628](gaps/GAP1-confirm-has-a-pinned-verifier.case.test.ts) (restated) | GAP1 | The private manifest and its four exact pins, lockfile integrity on every package, no run-time trust fetcher, and one `npm ci --ignore-scripts` in the Confirm job |
+| [TC776](gaps/GAP2-trust-material-is-pinned-and-expires.case.test.ts) | GAP2 | Digests recomputed with Foundation; the 90-day and authoritative rules; refusal when expired, altered, missing, or claiming more; status at 31, 30 and 0 days; the status command with no install; both jobs reporting it |
+| [TC777](gaps/GAP3-two-attestations-two-rules.case.test.ts) | GAP3 | npm's real pair for sigstore@2.3.1 verifies offline and returns its statement. Altered, other-issuer, out-of-window and cross-material bundles give `false`. An unknown key, authority, log or kind throws |
+| [TC778](gaps/GAP4-one-verifier-two-consumers.case.test.ts) | GAP4 | Through `packages-tool.sh`, a stand-in PACKAGES module receives the very verifier, with exit 0, 1 and 2 kept. With no install, the verifier still arrives and throws when used. The workflow composes both consumers. There is no other Sigstore importer |
+| [TC779](gaps/GAP5-authenticity-identity-correspondence.case.test.ts) | GAP5 | HOSTS' own `observeProvenance` on its fake registry applies Engineering's verifier, and the real relation block judges the result: PASS for the real pair; FAIL for another artifact (authentic, not bound); FAIL for another commit; UNKNOWN on expired material; FAIL on a rejected bundle. Under D3, either kind alone is UNKNOWN, a contradiction stays FAIL, and the verifier reads nothing but authenticity |
+
+The shared `gaps/provenance.fixture.ts` copies the scripts to a temporary folder and installs the pins there from the lockfile. The checkout is never written. A failed install is RED, never a skip.
+
+`fixtures/sigstore-2.3.1-attestations.json` is HOSTS' recorded document (CHG26), copied unchanged. "Now" is always injected. No Case depends on today's date or on the network, apart from the install from the registry.
+
+**Checked before this amendment (Linux, Node 24.24.0):**
+- **Against the collector at `4939ade8`, the Cases are RED:** 2 of 49 tests pass.
+  - The 2 that pass are TC779's "a contradiction is still FAIL when an attestation is missing" and "both attestations, authentic and bound, are PASS". Both hold today and must keep holding.
+  - The other 47 fail.
+- **Against a throwaway implementation of items 1 to 5, the Cases are GREEN:** 49 of 49. The throwaway held:
+  - a snapshot from the TUF-signed seeds of `@sigstore/tuf` 5.0.2 (root v16, which expires on 2027-04-22);
+  - the verifier, the entry and the `packages-tool.sh` verb;
+  - the workflow changes.
+
+  The throwaway was not committed.
+- **Mutations of the throwaway:** each turned its Case RED, and the throwaway was GREEN again once restored:
+  - M1, the issuer check dropped;
+  - M2, the key window ignored;
+  - M3, expiry ignored;
+  - M4, a digest mismatch accepted;
+  - M5, the 90-day rule ignored;
+  - M6, the authoritative expiry ignored;
+  - M7, an unknown kind giving `false`;
+  - M8, an unknown key giving `false`;
+  - M9, a rejection thrown;
+  - M10, the verifier removed from Confirm;
+  - M11, the verifier removed from the relation;
+  - M12, the relation accepting a single kind;
+  - M13, `npm install` in place of `npm ci`;
+  - M14, a second tracked Sigstore importer.
+
+  The DO's mutation record repeats these on the delivered code.
+- **Regression.** I ran the 39 other Case files that read `kaal-publishing.yml` or `packages-tool.sh` (301 tests).
+  - The throwaway turns RED only tests whose intent this amendment changes:
+    - Engineering CHG30 GAP2 (7 tests). Its stand-in PACKAGES is the command-line `kaal-packages.ts`, and Confirm now reaches the library entry. The DO moves the stand-in to the ship module (`run` and `confirm`), with the same records and assertions.
+    - CHG62 GAP10's "a PASS relation" (1 test). It passes a single SLSA attestation, which D3 now reads as UNKNOWN. The DO adds the publish attestation.
+  - The 4 failures already on the collector are unchanged: CHG46 GAP2, CHG51 GAP1, PACKAGES CHG30 GAP1 and PACKAGES T16.
+
+### Needs, outside this Change
+
+- **PACKAGES re-vendors HOSTS with CHG28's `source`.** The HOSTS that PACKAGES installs (0.0.1-rc.2) reports no source. Until it does, the relation stays UNKNOWN ("no attestation states a source"), even with both kinds authentic. This is PACKAGES' step.
+- **PACKAGES' Confirm passes only with its own correspondence and a real attestation.** This Change makes authenticity establishable. It does not make a PASS.
+
+### Order on the collector
+
+1. This amendment.
+2. Its DO: items 1 to 5 with a snapshot fetched through TUF and from the registry at DO time, the two adjusted Case files, and the mutation record.
+3. The ACT.
+4. A separately reviewed promotion, with a coordinated WIRE proposal for the scripts and `kaal-publishing.yml`.
+
+Nothing here authorizes a DO, a WIRE, a live run, a tag, a pin, a candidate, an evaluation, a staging or a publication. The rc.2 HOLD and GUIDES CHG30's block are unchanged.
