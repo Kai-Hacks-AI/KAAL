@@ -57,7 +57,9 @@ Any WIRE, tag creation (including HOSTS rc.1), ruleset change, publication, or c
 
 (1) A ruleset answer with missing or malformed bypass actors, rules or included ref patterns is UNKNOWN, never inferred protection (GAP6, [TC692](gaps/GAP6-incomplete-ruleset-evidence-is-unknown.case.test.ts)). (2) The commit relation step keeps `continue-on-error` so its output is visible, but a later step that always runs fails Confirm unless the relation outcome is `success`, so FAIL and UNKNOWN reach the overall verdict; an empty provenance commit (until HOSTS supplies it) fails Confirm as UNKNOWN, never PASS (GAP7, [TC693](gaps/GAP7-the-relation-verdict-reaches-the-overall-verdict.case.test.ts)). Two Cases are added, RED against the collector as it stands.
 
-## Amendment 3 - requested by the CPO (#5226, comments 7888746742 and 7888934255)
+## Amendment 3 - requested by the CPO (#5226, comments 7888746742 and 7888934255; #5278 review)
+
+Revised in place after the CPO's review of #5278, because the PLAN is not merged yet. The review asked to define and test how one HOSTS observation is read: an overall FAIL or UNKNOWN that holds an apparently valid attestation, and attestations that conflict in source commit, binding or authenticity. FAIL and UNKNOWN must stay apart through GAP7. The answer is GAP9's ordered rule, TC774 and the verdict output read by GAP7.
 
 The CPO agreed the order (CHG62 amendment, DO, ACT, promotion; then CHG43) and set three conditions on this amendment:
 - reuse PACKAGES' `verify package tag` through the tool boundary;
@@ -78,7 +80,14 @@ CHG63 is not a prerequisite and does not hold up this Change. Nothing here autho
 3. **P is HOSTS' observation, and the relation is not resolved in workflow code** ([GAP9](gaps/GAP9-the-provenance-commit-is-hosts-observation.md), [TC774](gaps/GAP9-the-provenance-commit-is-hosts-observation.case.test.ts)).
    - The Confirm step that read the three commits calls `observeProvenance` through the installed PACKAGES dependencies, as the preflight calls `viewPackage`. It records the observation.
    - `# tag-confirm-begin` compares the observation's P with `stage.json`'s `dispatchedRevision`. Its `git merge-base` and `git diff` are removed: M's relation to D is the guard's verdict in the successful staging run, which Confirm already requires.
-   - The verdicts of GAP9 reach the overall verdict through GAP7, unchanged.
+   - **How one observation is read** is GAP9's ordered rule, over HOSTS' result as the contract states it (`outcome`, and per attestation `authentic`, `bound`, `source`). No attestation is ignored and no verifier is added. In short:
+     - HOSTS' FAIL, or any rejected attestation, is FAIL whatever else is there.
+     - Any outcome but PASS is UNKNOWN, even beside an apparently valid attestation, because unverified binding or source claims decide nothing.
+     - A PASS with no attestation, or with one not authentic, is UNKNOWN.
+     - Among authentic attestations, any `bound: false`, or source commits other than D (which covers commits that conflict), is FAIL. These are checked before the UNKNOWNs, which are: any `bound: null`, no source stated, or a source without a full commit.
+     - Otherwise PASS.
+   - npm's real pair is handled as it comes. The publish attestation states no source, and the SLSA provenance states the commit (HOSTS CHG26 fixture `sigstore-2.3.1`); both must be authentic and bound.
+   - **FAIL and UNKNOWN stay apart up to the overall verdict.** The block writes `verdict` (PASS, FAIL or UNKNOWN) and `reason` as step outputs. GAP7's step that always runs reads `steps.relation.outputs.verdict` beside the step outcome. It passes only on a successful step with the verdict PASS; otherwise Confirm fails naming FAIL or UNKNOWN. A missing verdict, or PASS from a step that did not succeed, is UNKNOWN. TC693's "a successful relation passes" therefore gives the verdict PASS: same intent, adjusted in the DO.
 
 ### Which evidence exists at which stage
 
@@ -108,9 +117,21 @@ Until PACKAGES vendors a HOSTS build that carries CHG28, and CHG43 supplies the 
   - GAP5's "matching identity passes" reaches the tool too, so it gets the same tool path.
   - GAP2's Cases keep their verdicts (P = D passes though P differs from M; P differs from D is FAIL naming M, D and P; an unreadable P is UNKNOWN), now fed with a recorded HOSTS observation. Its two Cases on "P does not descend from M" and "the package changed between M and P" become guard Cases on D: the guard refuses a D that does not descend from M, or with the package changed, so no successful staging run, and so no Confirm, can have them.
 - **TC773 (GAP8)** runs the tag block with a stand-in for the tool at each of PACKAGES' answers. PASS continues. FAIL and UNKNOWN stop with PACKAGES' report. An unexpected exit, or an output that is not a result, stops as ERROR. It also fails if the block holds its own tag resolution.
-- **TC774 (GAP9)** runs `# tag-confirm-begin` on recorded HOSTS observations: authentic and bound with P = D, P differing from D, `authentic: false`, not bound, `authentic: null`, no attestation, no `source.commit`, and a missing observation. It also fails if the block runs any `git` command, and if Confirm still sets P empty instead of calling `observeProvenance` before the block.
-- **Checked before this amendment (Linux, Node 24.24.0).** Against the collector as it stands, TC773 is RED (1 of 10 tests pass) and TC774 is RED (8 of 14 pass). Those 8 are UNKNOWN Cases, which pass only because the old block also answers UNKNOWN for an empty P. Against a throwaway implementation of the blocks above, both are GREEN (10 of 10, 14 of 14), and the implementation was removed. That implementation also turns the old Cases the DO adjusts RED, as expected, because they ask for the old local resolution: TC683 (4 tests), TC684 (2) and TC687 (1). TC685, TC686, TC692 and TC693 (GAP3, GAP4, GAP6, GAP7) stay GREEN.
-- **Regression detection is shown in the DO, not assumed.** For every Case file, the DO names one mutation of the workflow source and records that the Case is RED against it and GREEN against the source. The mutations: the tool's FAIL read as PASS; the UNKNOWN branch removed; the protection's bypass check removed; P compared with M; the relation step's verdict not read by the step that always runs.
+- **TC774 (GAP9)** runs `# tag-confirm-begin` on recorded HOSTS observations, step by step through GAP9's rule, and checks both the exit and the written verdict. It covers:
+  - npm's pair passing with P = D;
+  - an overall FAIL or UNKNOWN that contains an apparently valid attestation;
+  - a rejection inside an UNKNOWN observation (FAIL);
+  - unverified claims of another commit or of no binding (UNKNOWN);
+  - an ERROR outcome, or none;
+  - a PASS that is empty or holds an attestation not authentic;
+  - attestations that differ in binding (`false`, FAIL; `null`, UNKNOWN);
+  - attestations that name different commits (FAIL, also beside an unknown binding);
+  - no source, a source without a full commit, and a short commit (UNKNOWN);
+  - no observation, an unreadable observation, and no recorded D.
+
+  It also runs `# relation-verdict-begin` and checks that FAIL stays FAIL, UNKNOWN stays UNKNOWN, a missing verdict is UNKNOWN, and PASS needs a successful step. It also fails if the block runs any `git` command, and if Confirm still sets P empty instead of calling `observeProvenance` before the block.
+- **Checked before this amendment (Linux, Node 24.24.0).** Against the collector as it stands, TC773 is RED (1 of 10 tests pass) and TC774 is RED (2 of 33 pass). Against a throwaway implementation of the blocks above, both are GREEN (10 of 10, 33 of 33), and the implementation was removed. That implementation also turns the old Cases the DO adjusts RED, as expected: TC683 (4 tests), TC684 (2) and TC687 (1), which ask for the old local resolution; and TC693 (1), whose successful step now also needs the verdict PASS. TC685, TC686 and TC692 (GAP3, GAP4, GAP6) stay GREEN.
+- **Regression detection is shown in the DO, not assumed.** For every Case file, the DO names one mutation of the workflow source and records that the Case is RED against it and GREEN against the source. The mutations: the tool's FAIL read as PASS; the UNKNOWN branch removed; the protection's bypass check removed; P compared with M; an overall UNKNOWN with an apparently valid attestation read as PASS; the first attestation's commit taken instead of all; the relation step's verdict not read by the step that always runs.
 - **Where the Cases are judged.** The Cases need `bash`, `git` and `jq`. On a Windows machine without `jq` they cannot run, and that is a limit of that machine, not a PASS. The baseline of the collector at `0d8088fe` was run on Linux (Node 24.24.0): GAP1 to GAP7 pass 42 of 42. The DO is judged by the CI rows and a Linux run.
 
 ### The #5119 observation failure, established
@@ -124,7 +145,7 @@ The non-required row `observe engineering standard` on SYNC #5119 (run 500995029
 **Consequence for this Change.** Once this collector is synced with main, it shows the same TC725 drift, because its DO (#5104) already changed the source. The DO update keeps it. The promotion of CHG62 would bring it to main until the WIRE of `kaal-publishing.yml`.
 - The WIRE activates the tag gate in the live workflow, so it needs the Owner's own go.
 - Recent promotions have been followed by their WIRE the same day, as CHG71 was (#5243, then #5247). That cannot be assumed here.
-- How main carries the drift between the promotion and an authorized WIRE is decided at the promotion, by the CPO and the Owner. This amendment does not decide it.
+- How main carries the drift between the promotion and an authorized WIRE is decided at the promotion, by the CPO and the Owner. This amendment does not decide it. The CPO accepted this explanation (#5278 review). At the promotion gate, Engineering returns an explicit disposition of the drift and a coordinated WIRE plan for separate authorization. No waiver, no indefinite drift and no early activation is asked for here.
 
 ### Order on the collector
 
