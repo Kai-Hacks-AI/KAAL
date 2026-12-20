@@ -183,3 +183,14 @@ test('the first route config of a folder rides wire/* into main; an existing con
   const ancestor = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> integrating/* -> main\n' });
   assert.equal(route(ancestor, 'wire/x', 'main', ['.agents/sub/.kaal/config/release.conf']).status, 1);
 });
+
+test('a result over 64 KiB read through a shell pipe arrives whole, with the verdict as exit status', () => {
+  const root = main({ 'a/.kaal/config/release.conf': 'any -> wire/* -> main\n' });
+  const paths = Array.from({ length: 700 }, (_, i) => `a/dir${i}/file-with-a-long-name-${i}.md`);
+  const r = spawnSync('sh', ['-c', 'out=$(node "$@"); code=$?; printf %s "$out"; exit $code', 'sh', cli, 'route', '--root', root, '--from', 'wire/x', '--into', 'main', ...paths], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(Buffer.byteLength(r.stdout) > 65536);
+  assert.equal(r.status, 0);
+  const fail = spawnSync('sh', ['-c', 'out=$(node "$@"); code=$?; printf %s "$out"; exit $code', 'sh', cli, 'route', '--root', root, '--from', 'main', '--into', 'main', ...paths], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(fail.status, 1, 'a refused delivery keeps its FAIL status');
+  assert.doesNotThrow(() => JSON.parse(fail.stdout));
+});

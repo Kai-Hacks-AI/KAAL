@@ -10,6 +10,7 @@ import { prepareBuild } from './build.ts';
 import { bind } from './bind.ts';
 import { confirmCommand, run, shipCommand } from './ship.ts';
 import { list } from './list.ts';
+import { verifyTag } from './verify-tag.ts';
 
 function checkContents(manifest: Manifest, files: Set<string>, findings: string[]): void {
   for (const required of ['package.json', 'README.md', 'LICENSE']) {
@@ -245,9 +246,10 @@ const USAGE: Record<string, string> = {
   ship: 'kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file>',
   confirm: 'kaal-packages confirm <ship receipt | pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel>',
   list: 'kaal-packages list <dir>',
+  verify: 'kaal-packages verify package tag <repository> <name@version> --commit <M> --remote <repository of record>',
   bind: 'kaal-packages bind <pack.json> --repository <dir>',
 };
-const PUBLIC = ['pick', 'pack', 'ship', 'confirm', 'list'];
+const PUBLIC = ['pick', 'pack', 'ship', 'confirm', 'list', 'verify'];
 const HELP = new Set(['help', '--help', '-h']);
 
 const helpText = (command?: string): string => command
@@ -274,6 +276,11 @@ async function main(args: string[]): Promise<number> {
     return 0;
   }
   if (!target || target.startsWith('--')) return misuse(`${command} needs its argument`, command);
+  if (command === 'verify') {
+    // The family of checks apart from delivery (CHG29 names it `verify package <what>`); only the release tag is delivered here.
+    if (target !== 'package' || option !== 'tag') return misuse('verify takes `package tag`', command);
+    return run(() => verifyTag(args.slice(3)));
+  }
   if (command === 'pick' && args.length === 2) return run(() => pick(target));
   if (command === 'pick' && args.length === 4 && option === '--compiler' && toolTarball) return run(() => pick(target, toolTarball));
   const toolOption = args.length === 4 && option === '--tool-tarball' && toolTarball;
