@@ -34,14 +34,14 @@ Nothing on main yet. The CHG1 DO is in review: library, `kaal-shares` command, a
 
 | Gate | Owner | State for SHARES |
 | --- | --- | --- |
-| S Ship and Confirm | PACKAGES | open: published by hand, Confirm outstanding (see release record) |
+| S Ship and Confirm | PACKAGES | Confirm PASS for `next` and `latest` (manual publication, 2026-12-11); the authorization defect below is not waived |
 | T tag protection and operational tag creation | Engineering (Publisher declaration, ruleset, tag creation) | pending |
 | G CI evidence | Engineering | to be referenced from Engineering's record |
 | Publish go | Kai | authorization recorded after publication; defect not waived (see release record) |
 
 ## Publication status
 
-Published on npmjs as `@kaihacksai/kaal-shares@0.0.1-rc.0`, manually by Kai. See the release record below. Confirm is outstanding.
+Published on npmjs as `@kaihacksai/kaal-shares@0.0.1-rc.0`, manually by Kai. See the release record below. PACKAGES Confirm passed on 2026-12-11 (see Confirm).
 
 ## Release record (rc.0)
 
@@ -97,9 +97,11 @@ In an empty directory, `npm i @kaihacksai/kaal-shares@0.0.1-rc.0` (version fixed
 
 This is a single observation by the author of the record on one machine, not an independent evaluation; the independent evaluation is RH3 on the same tarball digest.
 
-### Confirm is outstanding
+### Confirm
 
-PACKAGES Confirm (independent retrieval and verification of version, integrity and availability, then the record in PACKAGES' form) has not been done. The observations above are an input to it, not a replacement. Gate S stays open until Confirm.
+PACKAGES re-ran Confirm on 2026-12-11 from a fresh Pack of the pinned source commit 68816c59. The reports are in `02-releases/0/0/1/rc.0/confirm.json`, verbatim: for `next` and for `latest`, execution COMPLETED, outcome PASS, `@kaihacksai/kaal-shares@0.0.1-rc.0` with integrity `sha512-9hJ9RpwX…B/E7fxQ==` (the value recorded above), `manualPublication: true`.
+
+What this shows and what it does not: PACKAGES' own words are "manual publication: no Ship evidence; the declared firstPublication is the Owner's declaration, not independent proof, and no staging is claimed". Confirm is PACKAGES' observation of the registry, not proof of how the package was published. It does not waive the authorization-after-publication defect (authorization recorded 10:48:01Z, publication 10:33:08Z), and the CHG5 blocks are not changed by this record; their Cases say whether they are met.
 
 ### Observed registry state versus unconfirmed explanations
 

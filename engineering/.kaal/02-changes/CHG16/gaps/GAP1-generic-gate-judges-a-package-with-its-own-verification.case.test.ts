@@ -47,7 +47,7 @@ test('GAP1: kaal-guides is listed and its dedicated workflow source exists and n
   assert.ok(map['kaal-guides'], 'kaal-guides is listed');
   for (const [pkg, ref] of Object.entries(map)) {
     const [workflow, job] = ref.split(' / ');
-    const src = new URL('../../../wiring/workflows/', import.meta.url);
+    const src = new URL('../../../../13-source/github/workflows/', import.meta.url);
     const file = readdirSyncNames(src).find((f) => new RegExp('^name:\\s*' + workflow + '\\s*$', 'm').test(readFileSync(new URL(f, src), 'utf8')));
     assert.ok(file, pkg + ': the workflow ' + workflow + ' exists as a source');
     assert.match(readFileSync(new URL(file!, src), 'utf8'), new RegExp('name:\\s*' + job + '\\s*$', 'm'), pkg + ': the job ' + job + ' is named in it');

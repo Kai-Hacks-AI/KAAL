@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const wf = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8').split('\n');
+const wf = readFileSync(new URL('../../../../13-source/github/workflows/kaal-publishing.yml', import.meta.url), 'utf8').split('\n');
 const publishing = new URL('../../../config/publishing.json', import.meta.url).pathname;
 // The actual HOSTS rc.1 authorization: its fields are the valid case. Only the source revision is replaced, by the commit of the temporary repository.
 const real = JSON.parse(readFileSync(new URL('../../../../../packages/kaal-hosts/02-releases/0/0/1/rc.1/authorization.json', import.meta.url), 'utf8'));

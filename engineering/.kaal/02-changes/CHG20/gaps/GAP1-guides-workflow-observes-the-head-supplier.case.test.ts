@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 
 test('GAP1: the head of SHARES is Picked and Packed with the same tool, only when the pull request changes SHARES', () => {
   assert.match(y, /git diff --quiet [^\n]*packages\/kaal-shares/, 'the job asks whether the head differs from the base in SHARES');

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, output, run } from './fixtures/pick-pack.ts';
+import { install, output, run, report } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
 
 // A single-Skill package. Its Skill imports a library the package bundles. The package root holds only essential metadata,
@@ -42,7 +42,7 @@ test('TC41 verifies REQ17: a single-Skill package carries its bundled library in
   const { work, command, toolTarball } = setup(context);
   const result = command('pick', distributing(work));
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  const receipt = JSON.parse(result.stdout);
+  const receipt = report(result.stdout);
   context.after(() => rmSync(dirname(receipt.dist), { recursive: true, force: true }));
   const paths = receipt.files.map(file => file.path);
   assert.ok(paths.includes('skills/demo/node_modules/@kaihacksai/bundled-fixture/package.json'), 'the library is inside the Skill');

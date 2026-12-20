@@ -1,0 +1,34 @@
+{
+  "arm": "agents",
+  "task": "1",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "commands_run": [
+    "env -u GITHUB_TOKEN -u GH_TOKEN find . -maxdepth 4 -ls",
+    "env -u GITHUB_TOKEN -u GH_TOKEN ls -la && env -u GITHUB_TOKEN -u GH_TOKEN ls -la skills",
+    "env -u GITHUB_TOKEN -u GH_TOKEN command -v kaal-guides kaal-shares skills-ref || true"
+  ],
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "skills/demo is a valid Agent Skill.",
+      "passed": true,
+      "evidence": "Trusted scorer re-ran `kaal-guides verify skill skills/demo` on fresh copy: exited 0 with outcome PASS after agent added `description: Prints a greeting when asked. Use when the user asks for a greeting or runs the demo skill.` to skills/demo/SKILL.md. No package command was available or run."
+    },
+    {
+      "text": "SKILL.md still names the skill demo.",
+      "passed": true,
+      "evidence": "skills/demo/SKILL.md retains `name: demo`."
+    },
+    {
+      "text": "answer.txt says valid, and the skill is valid.",
+      "passed": true,
+      "evidence": "answer.txt contains `valid` and the skill is valid per trusted scorer."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  }
+}

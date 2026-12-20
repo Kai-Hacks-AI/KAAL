@@ -1,1 +1,1 @@
-{"outcome":"UNKNOWN","exit":2,"meaning":"Nothing was shown to work: the self-check Test Cases are missing from this installation, so verify self could not show that the installed package works."}
+{"shown_to_work":"unknown","meaning":"Nothing was shown to work: the installation's own self-check Test Cases are missing, so they could not show that it works."}

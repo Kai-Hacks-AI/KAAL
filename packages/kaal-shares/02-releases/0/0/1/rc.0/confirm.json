@@ -1,0 +1,37 @@
+{
+  "source": "PACKAGES Confirm of @kaihacksai/kaal-shares@0.0.1-rc.0, re-run 2026-12-11 from a fresh Pack of source commit 68816c59; reports verbatim from confirm-next.json and confirm-latest.json",
+  "next": {
+    "schema": "kaal-shares/result@1",
+    "tool": "kaal-packages",
+    "kind": "deterministic",
+    "execution": "COMPLETED",
+    "diagnostics": [],
+    "outcome": "PASS",
+    "detail": {
+      "report": "confirmed @kaihacksai/kaal-shares@0.0.1-rc.0 (sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==) at next on https://registry.npmjs.org\nmanual publication: no Ship evidence; the declared firstPublication is the Owner's declaration, not independent proof, and no staging is claimed",
+      "trace": {
+        "receiptDigest": "sha512-DBESPeL/HJbZ7MxdImdbV6WiiHUsad3+uHSB6rjHY/X2Q9e9rzMPenV9ZGfsxFDcMKBGM2Xg6Nlbab9qw/DvRw==",
+        "authorizationDigest": "sha512-hFao0Og2JqPz/Y3AVStSqjBwSm0a6wKEapBtu+dxOnMEj9Vr8KdSSMAslyUbTvf5wC5QTkR9x0ViKqVMLpLvKA=="
+      },
+      "receiptKind": "pack",
+      "manualPublication": true
+    }
+  },
+  "latest": {
+    "schema": "kaal-shares/result@1",
+    "tool": "kaal-packages",
+    "kind": "deterministic",
+    "execution": "COMPLETED",
+    "diagnostics": [],
+    "outcome": "PASS",
+    "detail": {
+      "report": "confirmed @kaihacksai/kaal-shares@0.0.1-rc.0 (sha512-9hJ9RpwXIKMl5zgkXxSWfNrMtE2vsGnws5WooDBDxubfvHNArhlOj3tdQ8GGzRAG1FMv36yHEJwOjfzB/E7fxQ==) at latest on https://registry.npmjs.org\nmanual publication: no Ship evidence; the declared firstPublication is the Owner's declaration, not independent proof, and no staging is claimed",
+      "trace": {
+        "receiptDigest": "sha512-DBESPeL/HJbZ7MxdImdbV6WiiHUsad3+uHSB6rjHY/X2Q9e9rzMPenV9ZGfsxFDcMKBGM2Xg6Nlbab9qw/DvRw==",
+        "authorizationDigest": "sha512-hFao0Og2JqPz/Y3AVStSqjBwSm0a6wKEapBtu+dxOnMEj9Vr8KdSSMAslyUbTvf5wC5QTkR9x0ViKqVMLpLvKA=="
+      },
+      "receiptKind": "pack",
+      "manualPublication": true
+    }
+  }
+}

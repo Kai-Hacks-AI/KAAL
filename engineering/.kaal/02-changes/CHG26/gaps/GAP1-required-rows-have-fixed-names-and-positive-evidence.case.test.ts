@@ -7,12 +7,12 @@ verifies: [4affefff-4a5c-4977-9bfc-fa5d9bfd4ab7]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
 const hosts = readFileSync(new URL('kaal-hosts.yml', dir), 'utf8');
 
 test('GAP1: the OS rows have fixed names, not a matrix name', () => {
@@ -20,13 +20,13 @@ test('GAP1: the OS rows have fixed names, not a matrix name', () => {
   assert.doesNotMatch(hosts, /name:[^\n]*\$\{\{ *matrix\./, 'no row name is taken from a matrix');
 });
 
-test('GAP1: kaal-engineering.yml, once on main, has fixed names too', () => {
-  const f = new URL('kaal-engineering.yml', dir);
-  if (!existsSync(f)) return; // The engineering part of the DO waits for the CHG22 promotion; until then this assertion has nothing to read.
-  const e = readFileSync(f, 'utf8');
-  assert.match(e, /name: check code \(GitHub Actions\)$/m);
-  assert.match(e, /name: check code \(JS\/TS\)$/m);
-  assert.doesNotMatch(e, /name:[^\n]*\$\{\{ *matrix\./);
+// Updated by engineering/CHG70 (the obligation stays valid, its place moved): the checks GitHub judges moved to github.yml with CHG39 and were renamed `check code (Actions)` / `check code (JS/TS)`, and kaal-engineering.yml became a tree of three roots (CHG69). The obligation is the same: names are fixed, never taken from an expression or a matrix.
+test('GAP1: kaal-engineering.yml has fixed names, and the GitHub-validated code checks have fixed names in github.yml', () => {
+  const e = readFileSync(new URL('kaal-engineering.yml', dir), 'utf8'), g = readFileSync(new URL('github.yml', dir), 'utf8');
+  assert.match(g, /name: check code \(Actions\)$/m);
+  assert.match(g, /name: check code \(JS\/TS\)$/m);
+  for (const text of [e, g]) assert.doesNotMatch(text, /name:[^\n]*\$\{\{/, 'no job name is taken from an expression or a matrix');
+  assert.match(e, /^    name: observe engineering standard$/m);
 });
 
 const cut = (w, from, to) => {
@@ -79,12 +79,12 @@ test('GAP1: verify hosts rejects incomplete evidence, shown by running its own c
 
 test('GAP1: the planned rows report every Change and release, reconcile with the runner, and fail only when they cannot report', () => {
   // engineering/CHG31: the planned check lives in one script, planned-check.sh. It is cut out of the script and run on synthetic JUnit output of test:changes and test:releases. No workflow carries it inline; the script carries it once.
-  const script = readFileSync(new URL('planned-check.sh', dir), 'utf8');
+  const script = readFileSync(new URL('../scripts/planned-check.sh', dir), 'utf8');
   assert.equal([...hosts.matchAll(/# planned-check-begin/g)].length, 0, 'no workflow carries the planned check inline');
   assert.equal([...script.matchAll(/# planned-check-begin[\s\S]*?# planned-check-end/g)].length, 1, 'the script carries the check once');
-  assert.equal([...hosts.matchAll(/planned-check\.sh/g)].length, 2, 'planned hosts changes and planned hosts releases each call the script');
-  assert.match(hosts, /name: planned hosts changes$/m, 'planned hosts changes is a fixed name');
-  assert.match(hosts, /name: planned hosts releases$/m, 'planned hosts releases is a fixed name');
+  assert.equal([...hosts.matchAll(/planned-check\.sh/g)].length, 2, 'open hosts changes and open hosts releases each call the script');
+  assert.match(hosts, /name: open hosts changes$/m, 'open hosts changes is a fixed name');
+  assert.match(hosts, /name: open hosts releases$/m, 'open hosts releases is a fixed name');
   assert.doesNotMatch(hosts, /name: verify hosts changes/, 'the single changes row of amendment 3 is replaced');
   const block = cut(script, '# planned-check-begin', '# planned-check-end');
   const d = mkdtempSync(join(tmpdir(), 'chg26-ch-'));
@@ -142,7 +142,7 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
   noReport('files in scope but nothing printed (exit 0)', run('', { files: '3' }));
   noReport('files in scope but only a prose message (exit 0)', run('no test files found\n', { files: '3' }));
   assert.equal(run('', { has: 'false', files: '0' }).result.outcome, 'UNKNOWN', 'a missing script is still UNKNOWN, even with an empty scope');
-  const scope = readFileSync(new URL('planned-check.sh', dir), 'utf8');
+  const scope = readFileSync(new URL('../scripts/planned-check.sh', dir), 'utf8');
   assert.ok((scope.match(/scope_files=\$\(find /g) ?? []).length === 2, 'both rows count the Case files of their folder');
   const missing = run('', { has: 'false' });
   assert.equal(missing.status, 0, 'a package without the script does not fail the job');
@@ -168,7 +168,7 @@ test('GAP1: the planned rows report every Change and release, reconcile with the
 });
 
 test('GAP1: identify says what it decided, and a no-change is told apart from a change', () => {
-  const block = cut(hosts, 'files=$(git diff', '\n\n  prepare-hosts');
+  const block = cut(hosts, 'verified=$(git rev-parse HEAD)', '\n\n  prepare-hosts');
   const repo = mkdtempSync(join(tmpdir(), 'chg26-id-'));
   const git = (...a) => spawnSync('git', a, { cwd: repo, encoding: 'utf8' });
   git('init', '-q'); git('config', 'user.email', 'a@b.c'); git('config', 'user.name', 'n');
@@ -179,7 +179,13 @@ test('GAP1: identify says what it decided, and a no-change is told apart from a 
     writeFileSync(join(repo, file), String(Math.random())); git('add', '-A'); git('commit', '-qm', 'next');
     const head = git('rev-parse', 'HEAD').stdout.trim();
     writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), '');
-    const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, BASE_SHA: base, HEAD_SHA: head, GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
+    // engineering/CHG73: the impact is decided from the confs of main (a fixture main-checkout beside the delivery), never from the delivery.
+    const mc = join(repo, 'main-checkout');
+    spawnSync('mkdir', ['-p', join(mc, '.github/scripts'), join(mc, '.github/.kaal/config'), join(mc, 'packages/kaal-hosts/.kaal/config')]);
+    copyFileSync(new URL('../../../../../.github/scripts/impact.sh', import.meta.url).pathname, join(mc, '.github/scripts/impact.sh'));
+    writeFileSync(join(mc, '.github/.kaal/config/hosts.conf'), 'workflow = .github/workflows/kaal-hosts.yml\n');
+    writeFileSync(join(mc, 'packages/kaal-hosts/.kaal/config/hosts.conf'), 'change = packages/kaal-hosts/02-changes\n');
+    const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, RUNNER_TEMP: repo, BASE_SHA: base, HEAD_SHA: head, GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const o = outputs(readFileSync(join(repo, 'out'), 'utf8'));
     return { o, decision: JSON.parse(o.decision), summary: readFileSync(join(repo, 'sum'), 'utf8') };
@@ -189,13 +195,13 @@ test('GAP1: identify says what it decided, and a no-change is told apart from a 
   assert.equal(none.decision.changed, false);
   assert.deepEqual(none.decision.files, []);
   assert.ok(none.decision.watched.length > 0, 'when nothing matched, the watched paths are named');
-  assert.ok(none.decision.rows.length >= 6 && none.decision.rows.every((r) => r.runs === false && r.reason.length > 0), 'every row is listed as skipped, with a reason');
+  assert.ok(none.decision.rows.length >= 6 && none.decision.rows.filter((r) => r.name !== 'identify hosts impact').every((r) => r.runs === false && r.reason.length > 0), 'every row but the identify row (which always runs) is listed as skipped, with a reason');
   assert.ok(none.summary.includes(none.decision.watched[0]) && /skipped/.test(none.summary), 'the summary says so in words');
   assert.deepEqual(none.decision.changes, [], 'a pull request that carries no Change says so');
   const some = decide('packages/kaal-hosts/x.ts');
   assert.equal(some.decision.changed, true);
   assert.deepEqual(some.decision.files, ['packages/kaal-hosts/x.ts']);
-  assert.ok(some.decision.rows.every((r) => r.runs === true), 'every row is listed as running');
+  assert.ok(some.decision.rows.every((r) => r.runs === true), 'every row is listed as running (the identify row always runs)');
   assert.ok(some.summary.includes('packages/kaal-hosts/x.ts'), 'the summary lists the matched files');
   assert.deepEqual(some.decision.changes, [], 'a pull request with only source files carries no Change');
   assert.ok(some.summary.includes('Carries no Change'), 'the summary says so in words');
@@ -205,7 +211,7 @@ test('GAP1: identify says what it decided, and a no-change is told apart from a 
   assert.deepEqual(carried.decision.changes, [{ id: 'CHG27', title: 'PLAN - rename on a locked file' }], 'the Change the pull request carries is named, with its title');
   assert.ok(carried.summary.includes('CHG27') && carried.summary.includes('rename on a locked file'), 'the summary names it in words');
   assert.deepEqual(some.decision.rows.map((r) => r.name), none.decision.rows.map((r) => r.name), 'the same rows, named as the jobs are named');
-  assert.ok(some.decision.rows.some((r) => r.name === 'planned hosts changes') && some.decision.rows.some((r) => r.name === 'planned hosts releases'), 'the planned rows are part of the decision');
+  assert.ok(some.decision.rows.some((r) => r.name === 'open hosts changes') && some.decision.rows.some((r) => r.name === 'open hosts releases'), 'the planned rows are part of the decision');
 });
 
 // Transitional, a ratchet: a workflow on main that predates the standard is listed with the Change whose DO brings it to it. The DO removes its line; nothing may be added.

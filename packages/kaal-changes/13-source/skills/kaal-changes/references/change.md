@@ -26,3 +26,7 @@ Change Cases sit in the Change folder, beside their gap or block. A change Case 
 Target Cases sit beside their target: in the solution, in the same folder as every target they verify. A target Case verifies a requirement or other target, never a gap or a block, and outlives the Change.
 
 This reference states where a Change lives and where its Cases live. What a gap or a block states is not defined here.
+
+## Cross planning
+
+A Block is an external need on a supplier. Cross planning is negotiation, not cross-verification: a Block may reference a Gap of another capability, and neither side is committed by it. A Test Case verifies a Gap, a Block or a Plan of its own package, never a Change (local or foreign) and never the supplier's Gap; a consumer Test Case verifies its Block only. A Plan with its own identity (the `plan.md` of a Change that has a `change.md`) is a legitimate target; a legacy `plan.md` without a record carries the Change identity and is not. `check` reports each `verifies` guid outside the package as a REQ19 fact whose `element` is the Test Case path, `found` `guid outside the package <guid>` and `expected` `a guid of this package` (the guid as written, never resolved); and a guid that is a Change of the package as `found` `Change <guid> as a verification target`, `expected` `a Gap of this package`. Delivery of your own Change is derived from the evidence of its own Gaps' Test Cases, never from the supplier's Change.

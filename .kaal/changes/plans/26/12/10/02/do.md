@@ -1,0 +1,5 @@
+# DO - kaal-plans CHG6: the package declares its standard test scripts
+
+Implements the [CHG6 PLAN](../../../../../../../packages/kaal-plans/02-changes/CHG6/plan.md) ([#4776](https://github.com/Kai-Hacks-AI/KAAL/pull/4776)) with its amendment 1 ([#4797](https://github.com/Kai-Hacks-AI/KAAL/pull/4797)). `package.json` declares `test:source` (the requirement Cases) and `test:changes` (the Cases under `02-changes`), so a consumer's workflow can verify the package. The P2 check reads a gap's change Case as evidence and no longer reports a GREEN one as stale (REQ2, TC30). GAP1 and its change Case TC28 stay through the DO and are retired at the ACT, history kept. No Case text was changed in the DO.
+
+Execution evidence (Node 24): `npm run test:source`: 42 tests, 42 pass, 0 skipped, 0 fail, TC27 and TC30 among them and P2 passing with GAP1 kept. `npm run test:changes`: 28 tests, 3 pass, 5 fail, 18 skipped, 2 todo. The 5 failures are the old C1 work (G2, G3, B1, B3, B4), RED by design and unchanged; the CHG4 release blocks are UNKNOWN (skipped); TC28 passes.

@@ -8,6 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { report } from '../../../11-requirements/fixtures/pick-pack.ts';
 
 function skill(root, name) {
   mkdirSync(join(root, 'skills', name, 'scripts'), { recursive: true });
@@ -36,9 +37,9 @@ function fixture(work, name, { skills, outside, bin = 'skills/one/scripts/cli.js
 function pick(command, context, root) {
   const run = command('pick', root);
   assert.equal(run.status, 0, run.stderr || run.stdout);
-  const report = JSON.parse(run.stdout);
-  context.after(() => rmSync(dirname(report.dist), { recursive: true, force: true }));
-  return report;
+  const picked = report(run.stdout);
+  context.after(() => rmSync(dirname(picked.dist), { recursive: true, force: true }));
+  return picked;
 }
 
 test('TC39 verifies CHG19/GAP1: Pick names the content a single-Skill package keeps outside its Skill, and the verdict does not change', context => {

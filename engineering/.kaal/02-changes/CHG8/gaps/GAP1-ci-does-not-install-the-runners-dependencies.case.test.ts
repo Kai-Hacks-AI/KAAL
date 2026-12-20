@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
 
 test("GAP1: every workflow source that runs kaal-tests installs the runner's own locked dependencies first, scripts off", () => {
   const run = /kaal-tests(\.mjs)?\s+(verify|observe)/;

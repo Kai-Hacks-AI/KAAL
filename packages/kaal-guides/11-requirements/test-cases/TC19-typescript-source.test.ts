@@ -35,7 +35,8 @@ test('REQ6: the Skill source and its scripts are TypeScript', () => {
   const source = join(pkg, '13-source', 'skills', 'kaal-guides');
   assert.ok(existsSync(join(source, 'SKILL.md')), 'the Skill source is in 13-source');
   assert.ok(existsSync(join(source, 'scripts', 'kaal-guides.ts')), 'the command is TypeScript');
-  assert.deepEqual(readdirSync(join(source, 'scripts')).filter((f) => !f.endsWith('.ts')), [], 'only TypeScript in scripts');
+  assert.deepEqual(readdirSync(join(source, 'scripts')).filter((f) => !f.endsWith('.ts') && f !== 'AGENTS.md'), [], 'only TypeScript and its AGENTS.md in scripts');
+  assert.ok(existsSync(join(source, 'scripts', 'AGENTS.md')), 'scripts/AGENTS.md carries the instructions for the scripts (REQ16)');
 });
 
 test('REQ6: no hand-written JavaScript code is kept, Cases included', () => {

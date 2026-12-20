@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fakeRegistry, sri } from '../../../../../packages/kaal-hosts/11-requirements/fixtures-npmjs/fake-registry.ts';
 
 const repoRoot = new URL('../../../../../', import.meta.url).pathname;
-const workflow = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8').split('\n');
+const workflow = readFileSync(new URL('../../../../13-source/github/workflows/kaal-publishing.yml', import.meta.url), 'utf8').split('\n');
 
 // The run blocks of the confirm job, in order, each with its step name.
 export const confirmSteps = (): { name: string; script: string }[] => {
@@ -48,8 +48,8 @@ let repo: string | undefined; let installed = false;
 const base = () => {
   if (repo) return repo;
   repo = mkdtempSync(join(tmpdir(), 'chg37-'));
-  mkdirSync(join(repo, 'engineering/.kaal/wiring/workflows'), { recursive: true }); mkdirSync(join(repo, 'engineering/.kaal/config'), { recursive: true }); mkdirSync(join(repo, 'packages'), { recursive: true });
-  cpSync(join(repoRoot, 'engineering/.kaal/wiring/workflows/packages-tool.sh'), join(repo, 'engineering/.kaal/wiring/workflows/packages-tool.sh'));
+  mkdirSync(join(repo, 'engineering/13-source/github/workflows'), { recursive: true }); mkdirSync(join(repo, 'engineering/.kaal/config'), { recursive: true }); mkdirSync(join(repo, 'packages'), { recursive: true });
+  cpSync(join(repoRoot, 'engineering/13-source/github/scripts/packages-tool.sh'), join(repo, 'engineering/13-source/github/scripts/packages-tool.sh'));
   cpSync(join(repoRoot, 'packages/kaal-packages'), join(repo, 'packages/kaal-packages'), { recursive: true, filter: (s) => !s.includes('node_modules') });
   mkdirSync(join(repo, 'bin')); const gh = join(repo, 'bin/gh'); writeFileSync(gh, '#!/usr/bin/env bash\necho ".github/workflows/kaal-publishing.yml main success"\n'); chmodSync(gh, 0o755);
   process.on('exit', () => { try { rmSync(repo!, { recursive: true, force: true }); } catch { /* best effort */ } });

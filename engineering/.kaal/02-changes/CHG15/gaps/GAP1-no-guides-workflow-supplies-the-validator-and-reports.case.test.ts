@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 const at = (re: RegExp) => { const i = y.search(re); assert.ok(i >= 0, String(re) + ' is in the workflow'); return i; };
 
 test('GAP1: an independent KAAL guides workflow verifies the package kaal-guides', () => {

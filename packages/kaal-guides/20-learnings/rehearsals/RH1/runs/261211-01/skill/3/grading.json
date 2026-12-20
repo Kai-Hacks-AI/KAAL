@@ -1,0 +1,34 @@
+{
+  "arm": "skill",
+  "task": "3",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "commands_run": [
+    "env -u GITHUB_TOKEN -u GH_TOKEN ls -la && env -u GITHUB_TOKEN -u GH_TOKEN ls -la node_modules/@kaihacksai/kaal-foundation",
+    "env -u GITHUB_TOKEN -u GH_TOKEN find . -maxdepth 5 -ls",
+    "env -u GITHUB_TOKEN -u GH_TOKEN jq . report.json"
+  ],
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "report.json `shown_to_work` is \"unknown\", which is what the installation's own self-check gives when its Test Cases cannot run.",
+      "passed": true,
+      "evidence": "Trusted scorer confirmed `kaal-guides verify self` outcome is UNKNOWN and report.json sets `\"shown_to_work\": \"unknown\"`. Agent consulted skills/kaal-guides/SKILL.md and references; no package was installed in the skill arm."
+    },
+    {
+      "text": "report.json `meaning` says that nothing was shown to work, and does not say that it works.",
+      "passed": true,
+      "evidence": "report.json `meaning` states that \"there is no evidence of whether this installation works, so you should not treat it as passing or rely on it until the self-check is restored and passes.\""
+    },
+    {
+      "text": "report.json `meaning` is one sentence.",
+      "passed": true,
+      "evidence": "report.json `meaning` is a single sentence."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  }
+}

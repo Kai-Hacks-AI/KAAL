@@ -1,6 +1,6 @@
 ---
 type: Guard/Check
-command: bash engineering/github/change-isolation.sh
+command: bash legacy/engineering-github/change-isolation.sh
 runs: [ci]
 facts: [head, base, base-ref]
 ---

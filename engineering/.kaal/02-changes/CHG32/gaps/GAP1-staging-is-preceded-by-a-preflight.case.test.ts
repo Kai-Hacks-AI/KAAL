@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
 const cut = (begin: string, end: string) => {
   const a = y.indexOf(begin), b = y.indexOf(end);
   assert.ok(a >= 0 && b > a, begin + ' block is found');
@@ -94,8 +94,8 @@ test('GAP1: a missing or inconclusive observation is UNKNOWN and blocks', () => 
 // The stage block is Ship's call (CHG30, amendment 2 of this Change). The stub stands in for PACKAGES at the place packages-tool.sh reaches it: it records what it is called with, writes the Ship receipt it is told to, and answers a canned result and exit code.
 const stage = (o: { exit: number; outcome: string; receipt?: object }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg32-s-'));
-  const wf = join(dir, 'engineering/.kaal/wiring/workflows'); mkdirSync(wf, { recursive: true });
-  writeFileSync(join(wf, 'packages-tool.sh'), readFileSync(new URL('../../../wiring/workflows/packages-tool.sh', import.meta.url)));
+  const wf = join(dir, '.github/scripts'); mkdirSync(wf, { recursive: true });
+  writeFileSync(join(wf, 'packages-tool.sh'), readFileSync(new URL('../../../../13-source/github/scripts/packages-tool.sh', import.meta.url)));
   const scripts = join(dir, 'root/packages/kaal-packages/13-source/skills/kaal-packages/scripts'); mkdirSync(scripts, { recursive: true });
   writeFileSync(join(scripts, 'kaal-packages.ts'), [
     "import { appendFileSync, writeFileSync } from 'node:fs';",

@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname;
-const line = join(repo, 'engineering/.kaal/wiring/workflows/route-line.sh');
-const workflow = readFileSync(join(repo, 'engineering/.kaal/wiring/workflows/kaal-releases.yml'), 'utf8');
+const line = join(repo, 'engineering/13-source/github/scripts/route-line.sh');
+const workflow = readFileSync(join(repo, 'engineering/13-source/github/workflows/kaal-releases.yml'), 'utf8');
 
 // A temporary "main checkout": the package as installed here, and the route configs under judgement.
 const mainCheckout = (configs: Record<string, string>) => {
@@ -78,7 +78,7 @@ test('GAP1: a collector whose own policy would allow the delivery is judged by m
   assert.match(first(r)[0] ?? '', /^route: FAIL \(/);
 });
 
-const source = join(repo, 'engineering/.kaal/wiring/workflows/route-source.sh');
+const source = join(repo, 'engineering/13-source/github/scripts/route-source.sh');
 const fakeGh = (answer: string) => {
   const bin = mkdtempSync(join(tmpdir(), 'chg41-gh-'));
   writeFileSync(join(bin, 'gh'), '#!/usr/bin/env bash\n' + answer + '\n', { mode: 0o755 });
@@ -128,7 +128,7 @@ test('GAP1: the row is a job that takes the command, the line and the policy fro
   assert.doesNotMatch(job, /github\.event_name == 'pull_request'\s*$/m, 'it is not limited to pull requests: the queue is judged too');
   assert.match(job, /ref: main\n/, 'it checks out main itself');
   assert.ok(!/BASE_SHA/.test(job), 'never the base of the pull request, which for a collector may carry another policy');
-  assert.match(job, /bash main-checkout\/engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/, 'it calls the line from the base checkout');
-  assert.ok(!/bash engineering\/\.kaal\/wiring\/workflows\/route-line\.sh/.test(job), 'never from the delivery');
+  assert.match(job, /bash main-checkout\/\.github\/scripts\/route-line\.sh/, 'it calls the line from the base checkout');
+  assert.ok(!/bash \.github\/scripts\/route-line\.sh/.test(job), 'never from the delivery');
   assert.ok(!/There is no `route` row/.test(workflow), 'the comment that denies the row is replaced');
 });

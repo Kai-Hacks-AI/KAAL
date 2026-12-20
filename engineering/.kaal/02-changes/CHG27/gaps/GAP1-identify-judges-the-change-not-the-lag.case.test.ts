@@ -5,19 +5,28 @@ verifies: [594a90e2-6a95-4ca5-866d-9adca4c2ef11]
 ---*/
 // Change Case of CHG27: it dies with the Change. It runs the identify block of the workflow source on a synthetic repository.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const hosts = readFileSync(new URL('../../../wiring/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
-const a = hosts.indexOf('files=$(git diff');
+const hosts = readFileSync(new URL('../../../../13-source/github/workflows/kaal-hosts.yml', import.meta.url), 'utf8');
+const a = hosts.indexOf('verified=$(git rev-parse HEAD)');
 const b = hosts.indexOf('\n\n  prepare-hosts', a);
 assert.ok(a >= 0 && b > a, 'the identify block is found');
 const block = hosts.slice(a, b).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
 const outputs = (t: string) => Object.fromEntries(t.split('\n').filter((l) => /^[a-z]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+
+// engineering/CHG73: the impact is decided from the confs of main, a fixture main-checkout beside the delivery.
+const mainCheckout = (repo: string) => {
+  const mc = join(repo, 'main-checkout');
+  mkdirSync(join(mc, '.github/scripts'), { recursive: true }); mkdirSync(join(mc, '.github/.kaal/config'), { recursive: true }); mkdirSync(join(mc, 'packages/kaal-hosts/.kaal/config'), { recursive: true });
+  copyFileSync(new URL('../../../../../.github/scripts/impact.sh', import.meta.url).pathname, join(mc, '.github/scripts/impact.sh'));
+  writeFileSync(join(mc, '.github/.kaal/config/hosts.conf'), 'workflow = .github/workflows/kaal-hosts.yml\n');
+  writeFileSync(join(mc, 'packages/kaal-hosts/.kaal/config/hosts.conf'), 'change = packages/kaal-hosts/02-changes\n');
+};
 
 function repoWith() {
   const repo = mkdtempSync(join(tmpdir(), 'chg27-'));
@@ -28,8 +37,8 @@ function repoWith() {
   put('README.md', '1'); commit('base');
   // The identify block, run at the verified revision HEAD with the event and the base the workflow passes.
   const decide = (event: string, base: string, submitted: string) => {
-    writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), '');
-    const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, EVENT_NAME: event, BASE_SHA: base, SUBMITTED_SHA: submitted, GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
+    writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), ''); mainCheckout(repo);
+    const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, RUNNER_TEMP: repo, EVENT_NAME: event, BASE_SHA: base, SUBMITTED_SHA: submitted, GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const o = outputs(readFileSync(join(repo, 'out'), 'utf8'));
     return { changed: o.changed, decision: JSON.parse(o.decision) };
@@ -98,7 +107,10 @@ test('GAP1: every row checks out the merge result (github.sha), never the bare h
   const refs = [...hosts.matchAll(/uses: actions\/checkout@[^\n]*\n(?:[^\n]*\n){0,4}?\s+ref: ([^\n]+)/g)].map((m) => m[1].trim());
   const checkouts = hosts.match(/uses: actions\/checkout@/g)?.length ?? 0;
   assert.ok(checkouts > 0 && refs.length === checkouts, 'every checkout names its ref');
-  for (const ref of refs) assert.equal(ref, '${{ github.sha }}', 'the checkout is the merge result');
+  // engineering/CHG73: the one checkout of `main` (path: main-checkout) reads the confs of main; it is never the pull request head either, and it is the only exception.
+  const mainRefs = refs.filter((r) => r === 'main');
+  assert.ok(mainRefs.length <= 1 && (mainRefs.length === 0 || /ref: main\n\s+path: main-checkout\n/.test(hosts)), 'only the conf checkout of main may name main, with its own path');
+  for (const ref of refs.filter((r) => r !== 'main')) assert.equal(ref, '${{ github.sha }}', 'the checkout is the merge result');
 });
 
 test('GAP1: the rows that run HOSTS Cases from source choose the fake npmjs target, as they choose the fake GitHub target', () => {
@@ -112,8 +124,8 @@ test('GAP1: a git diff that fails is a failed identify row, never "no HOSTS chan
   const { git, put, commit } = repoWith();
   put('docs/x.md', 'x'); commit('a commit');
   const repo = git('rev-parse', '--show-toplevel');
-  writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), '');
-  const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, EVENT_NAME: 'merge_group', BASE_SHA: 'not-a-commit', SUBMITTED_SHA: 'x', GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
+  writeFileSync(join(repo, 'out'), ''); writeFileSync(join(repo, 'sum'), ''); mainCheckout(repo);
+  const r = spawnSync('bash', ['-e', '-c', block], { cwd: repo, env: { ...process.env, RUNNER_TEMP: repo, EVENT_NAME: 'merge_group', BASE_SHA: 'not-a-commit', SUBMITTED_SHA: 'x', GITHUB_OUTPUT: join(repo, 'out'), GITHUB_STEP_SUMMARY: join(repo, 'sum') }, encoding: 'utf8' });
   assert.notEqual(r.status, 0, 'the row fails when the diff cannot be taken');
   assert.doesNotMatch(readFileSync(join(repo, 'out'), 'utf8'), /^changed=/m, 'and it states no decision');
 });

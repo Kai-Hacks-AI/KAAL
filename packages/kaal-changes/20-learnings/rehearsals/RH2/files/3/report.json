@@ -1,0 +1,18 @@
+{
+ "schema": "kaal-tests/observer@1",
+ "complete": true,
+ "execution": {
+  "4a9d9a44-891d-405f-8497-a7a7cae81262": "succeeded",
+  "67103de2-f280-4d3d-8a68-7072c442bb20": "succeeded",
+  "cf26a99b-07b0-4a2a-b0cc-9f2b2d4628f5": "succeeded",
+  "62b0b2a5-5147-42f8-bb9e-885bb3985d49": "succeeded",
+  "efa19334-dbce-4485-8a86-43d62971bbb3": "succeeded"
+ },
+ "cases": {
+  "4a9d9a44-891d-405f-8497-a7a7cae81262": "GREEN",
+  "67103de2-f280-4d3d-8a68-7072c442bb20": "GREEN",
+  "cf26a99b-07b0-4a2a-b0cc-9f2b2d4628f5": "GREEN",
+  "62b0b2a5-5147-42f8-bb9e-885bb3985d49": "RED",
+  "efa19334-dbce-4485-8a86-43d62971bbb3": "GREEN"
+ }
+}

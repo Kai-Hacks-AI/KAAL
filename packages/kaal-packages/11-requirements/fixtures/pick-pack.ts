@@ -22,9 +22,16 @@ export function npmRun(args, cwd) {
   return run(npm, args, cwd);
 }
 
+// A command prints one conforming result (SHARES). Pick and Pack keep their own report in `detail.report`; this gives
+// the report back, and anything that is not a result as it is (npm's own output).
+export function report(text) {
+  const parsed = JSON.parse(text);
+  return parsed && typeof parsed === 'object' && parsed.schema === 'kaal-shares/result@1' && parsed.detail?.report !== undefined ? parsed.detail.report : parsed;
+}
+
 export function output(result) {
   assert.equal(result.status, 0, result.stderr);
-  return JSON.parse(result.stdout);
+  return report(result.stdout);
 }
 
 export function install(archive, destination) {

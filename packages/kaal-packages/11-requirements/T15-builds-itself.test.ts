@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { report } from './fixtures/pick-pack.ts';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const source = join(packageRoot, '13-source', 'skills', 'kaal-packages', 'scripts', 'kaal-packages.ts');
@@ -17,7 +18,7 @@ const source = join(packageRoot, '13-source', 'skills', 'kaal-packages', 'script
 function pick(tool: string, context: { after(fn: () => void): void }) {
   const result = spawnSync(process.execPath, [tool, 'pick', packageRoot], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
   assert.equal(result.status, 0, result.stderr);
-  const receipt = JSON.parse(result.stdout);
+  const receipt = report(result.stdout);
   context.after(() => rmSync(dirname(receipt.handoff), { recursive: true, force: true }));
   return receipt;
 }
@@ -44,7 +45,7 @@ test('TC67 verifies REQ21: the package Pack packs holds JavaScript and no TypeSc
   const toolTarball = join(work, JSON.parse(tool.stdout)[0].filename);
   const packed = spawnSync(process.execPath, [built, 'pack', first.handoff, '--tool-tarball', toolTarball], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
   assert.equal(packed.status, 0, packed.stderr);
-  const entries = spawnSync('tar', ['-tzf', JSON.parse(packed.stdout).tarball], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  const entries = spawnSync('tar', ['-tzf', report(packed.stdout).tarball], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
   assert.deepEqual(entries.filter(name => /\.[cm]?ts$/.test(name) && !/\.d\.[cm]?ts$/.test(name)), [], 'no TypeScript implementation source is distributed');
   assert.ok(entries.includes('package/skills/kaal-packages/scripts/kaal-packages.js'), 'the command is distributed as JavaScript');
 });

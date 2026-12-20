@@ -6,7 +6,7 @@ import { elements, target, type Element } from './conformance.ts';
 import { records } from './record.ts';
 
 export type Delivered = 'GREEN' | 'RED' | 'UNKNOWN';
-export interface ChangeFact { id: string; guid: string; folder: string; release: string | null; gaps: string[]; blocks: string[]; cases: string[]; delivered: Delivered }
+export interface ChangeFact { id: string; guid: string; folder: string; release: string | null; gaps: string[]; cases: string[]; delivered: Delivered }
 
 interface Report { complete: boolean; cases: Record<string, string>; execution: Record<string, string> }
 
@@ -23,12 +23,13 @@ function readReport(report: string | undefined): Report | undefined {
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []);
 
-/** GREEN needs every gap and block covered by a verifying Test Case, and the verifying Test Cases all GREEN with valid, complete and successful evidence. RED is an observed failure. All else, an uncovered gap or block included, is UNKNOWN. */
+/** Delivery derives from the Test Cases of the Gaps alone: GREEN needs at least one Gap, every Gap verified by a Test Case that names it, and those Test Cases all GREEN with valid, complete and successful evidence. RED is an observed failure. All else, a Change with no Gap included, is UNKNOWN. */
 function derive(cases: string[], covered: boolean, report: Report | undefined): Delivered {
   if (!report || cases.length === 0) return 'UNKNOWN';
   const observed = (g: string) => (report.execution[g] === 'succeeded' ? report.cases[g] : undefined);
-  if (cases.some((g) => observed(g) === 'RED')) return 'RED';
-  return covered && report.complete && cases.every((g) => observed(g) === 'GREEN') ? 'GREEN' : 'UNKNOWN';
+  if (cases.some((g) => observed(g) === 'RED')) return 'RED'; // an observed failure stays RED, covered or not
+  if (!covered) return 'UNKNOWN';
+  return report.complete && cases.every((g) => observed(g) === 'GREEN') ? 'GREEN' : 'UNKNOWN';
 }
 
 /** Every Change of a package (default: KAAL_CHANGES_TARGET), sorted by id, with its derived delivery. */
@@ -36,16 +37,14 @@ export function changes(pkg = target, report?: string): ChangeFact[] {
   const els: Element[] = elements(pkg);
   const observed = readReport(report);
   return records(pkg).map((r) => {
-    const inside = (kind: string) => els.filter((e) => e.rel.startsWith(r.folder + '/' + kind + '/') && e.rel.endsWith('.md'));
-    const gapEls = inside('gaps'); const blockEls = inside('blocks');
-    const verified = new Set([...gapEls, ...blockEls].map((e) => String(e.meta.guid)));
-    for (const g of gapEls) for (const t of list(g.meta.targets)) verified.add(t);
-    const verifiesOf = (e: Element) => list(e.meta.verifies);
+    const gapEls = els.filter((e) => e.rel.startsWith(r.folder + '/gaps/') && e.rel.endsWith('.md'));
+    const gapGuids = gapEls.map((e) => String(e.meta.guid));
     const testCases = els.filter((e) => e.rel.endsWith('.test.ts'));
-    const coveredBy = (guids: string[]) => testCases.some((t) => verifiesOf(t).some((v) => guids.includes(v)));
-    const covered = gapEls.every((g) => coveredBy([String(g.meta.guid), ...list(g.meta.targets)])) && blockEls.every((b) => coveredBy([String(b.meta.guid)]));
-    const cases = els.filter((e) => e.rel.endsWith('.test.ts') && list(e.meta.verifies).some((v) => verified.has(v))).map((e) => String(e.meta.guid));
-    return { id: r.id, guid: r.guid, folder: r.folder, release: r.release, gaps: gapEls.map((e) => String(e.meta.guid)), blocks: blockEls.map((e) => String(e.meta.guid)), cases, delivered: derive(cases, covered, observed) };
+    // The Test Cases of a Change are those that name one of its Gaps: not a Test Case of a target (a requirement), not a Test Case of a Block, and none names the Change.
+    const ofGap = (g: string) => testCases.filter((t) => list(t.meta.verifies).includes(g));
+    const covered = gapGuids.length > 0 && gapGuids.every((g) => ofGap(g).length > 0);
+    const cases = [...new Set(gapGuids.flatMap((g) => ofGap(g).map((t) => String(t.meta.guid))))];
+    return { id: r.id, guid: r.guid, folder: r.folder, release: r.release, gaps: gapGuids, cases, delivered: derive(cases, covered, observed) };
   });
 }
 

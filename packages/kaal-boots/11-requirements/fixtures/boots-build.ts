@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +36,9 @@ export function buildBoots(context: { after: (fn: () => void) => void }): { work
   const toolTarball = pack(packagesSource, work);
   const tool = join(work, 'tool');
   install(tool, join(work, 'tool-work'), [toolTarball]);
-  const cli = join(tool, 'node_modules', '@kaihacksai', 'kaal-packages', 'skills', 'kaal-packages', 'scripts', 'kaal-packages.mjs');
+  // The public command entry of PACKAGES is the `bin` of its installed manifest, not a path inside it.
+  const toolRoot = join(tool, 'node_modules', '@kaihacksai', 'kaal-packages');
+  const cli = join(toolRoot, JSON.parse(readFileSync(join(toolRoot, 'package.json'), 'utf8')).bin['kaal-packages']);
   const picked = JSON.parse(run(process.execPath, [cli, 'pick', packageRoot], work));
   context.after(() => rmSync(dirname(picked.handoff), { recursive: true, force: true }));
   const packed = JSON.parse(run(process.execPath, [cli, 'pack', picked.handoff, '--tool-tarball', toolTarball], work));

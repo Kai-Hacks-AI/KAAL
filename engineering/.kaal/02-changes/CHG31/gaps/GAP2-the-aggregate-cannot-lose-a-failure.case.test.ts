@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const file = new URL('../../../wiring/workflows/kaal-releases.yml', import.meta.url);
+const file = new URL('../../../../13-source/github/workflows/kaal-releases.yml', import.meta.url);
 const workflow = existsSync(file) ? readFileSync(file, 'utf8') : '';
 const a = workflow.indexOf('# aggregate-begin');
 const b = workflow.indexOf('# aggregate-end', a);
@@ -20,7 +20,7 @@ const block = a >= 0 && b > a ? workflow.slice(a, b).split('\n').map((l) => l.re
 // Each stub package behaves as its name after the dash says: pass | fail | unknown | error | crash (exit 1, no result) | liar (result PASS, exit 1) | liar2 (result ERROR, exit 0) | junk (result is not JSON, exit 0).
 const run = (names: string[]) => {
   const root = mkdtempSync(join(tmpdir(), 'chg31-agg-'));
-  mkdirSync(join(root, 'engineering/.kaal/wiring/workflows'), { recursive: true });
+  mkdirSync(join(root, '.github/scripts'), { recursive: true });
   for (const n of names) { mkdirSync(join(root, 'packages/kaal-' + n), { recursive: true }); writeFileSync(join(root, 'packages/kaal-' + n, 'package.json'), '{"name":"kaal-' + n + '"}'); }
   const stub = [
     '#!/usr/bin/env bash',
@@ -33,7 +33,7 @@ const run = (names: string[]) => {
     'esac',
     '',
   ].join('\n');
-  const script = join(root, 'engineering/.kaal/wiring/workflows/planned-check.sh');
+  const script = join(root, '.github/scripts/planned-check.sh');
   writeFileSync(script, stub); chmodSync(script, 0o755);
   const r = spawnSync('bash', ['-e', '-c', block], { cwd: root, encoding: 'utf8', env: { ...process.env, RUNNER_TEMP: root, GITHUB_WORKSPACE: root, GITHUB_OUTPUT: join(root, 'out'), GITHUB_STEP_SUMMARY: join(root, 'sum'), GITHUB_SHA_HEAD: 'h' } });
   let result: any; try { result = JSON.parse(readFileSync(join(root, 'out'), 'utf8').split('\n').find((l) => l.startsWith('result='))!.slice(7)); } catch { /* no result */ }

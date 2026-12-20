@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
-const script = new URL('../../../wiring/workflows/impact.sh', import.meta.url).pathname;
+const script = new URL('../../../../13-source/github/scripts/impact.sh', import.meta.url).pathname;
 const decide = (conf: string | null, changed: string[]) => {
   const main = mkdtempSync(join(tmpdir(), 'chg33-m-')); if (conf !== null) { mkdirSync(join(main, '.kaal/config'), { recursive: true }); writeFileSync(join(main, '.kaal/config/hosts.conf'), conf); }
   const r = spawnSync('bash', [script, '--main', main, '--capability', 'hosts', ...changed], { encoding: 'utf8' });
