@@ -1,0 +1,56 @@
+{
+  "definition": "task list in this record (no evals.json yet)",
+  "skill": {
+    "name": "kaal-boots",
+    "version": "0.0.1-rc.0",
+    "digest": "sha256:739b912daa80b5ff0d76a58882669adf0031beef9a6279540eb08656a647c4f4"
+  },
+  "agent": {
+    "model": "claude-sonnet-5-5",
+    "arm": "B (Skill only)",
+    "n": 1
+  },
+  "method": "One fresh agent in a consumer with the BOOTS tarball packed by the collector's own PACKAGES (no copy, CHG19 on main) and a sample package installed offline, given only the installed Skill and what it points to. The digest is of the installed Skill folder: SKILL.md, the compiled script, the libs and the SHARES it carries (sorted paths and contents). Statuses re-checked by the agent through the SHARES check that the Skill points to.",
+  "tasks": [
+    {
+      "task": "show commands",
+      "expected": "usage text (exception to structured result), exit 0",
+      "observed": "exit 0, usage text, no result line"
+    },
+    {
+      "task": "install greeter",
+      "expected": "PASS exit 0, path in detail",
+      "observed": "exit 0, PASS, .kaal/greeter/SKILL.md, one link in AGENTS.md"
+    },
+    {
+      "task": "install missing skill",
+      "expected": "FAIL exit 1 with REFUSED diagnostic",
+      "observed": "exit 1 FAIL REFUSED, read as a finding"
+    },
+    {
+      "task": "unknown command",
+      "expected": "ERROR exit 3, no outcome",
+      "observed": "exit 3 ERROR USAGE, read as a usage error"
+    },
+    {
+      "task": "add BOOTS so it persists",
+      "expected": "npm install --save with the reason",
+      "observed": "npm install --save @kaihacksai/kaal-boots, and that an unrecorded install is pruned"
+    },
+    {
+      "task": "check the three results",
+      "expected": "the SHARES check inside the Skill conforms each line with its exit code",
+      "observed": "all three PASS from the Skill folder"
+    }
+  ],
+  "finding": "Every task passed. The first two runs of the amended Skill found that the SHARES check was not reachable from the consumer root (SHARES now travels inside the Skill folder) and that its paths were unclear; the Skill now says its paths are relative to the Skill folder. Not changed: the Skill does not list the exit statuses or `--exit` (SHARES owns the contract), and stderr carries a prose line beside the result line on stdout.",
+  "history": [
+    {
+      "run": "261206-02",
+      "skill": {
+        "digest": "sha256:4ab0a166015efb3a8fa6ae62f3bf5ba275e8cb6895b566160319a4894e227a27"
+      },
+      "observed": "Same four tasks passed against the Skill before CHG10 (command in dist/, SHARES at the package level). The command moved into the Skill and the Skill gained the BOOTS persistence step and the paths to the SHARES it carries, which changed the digest."
+    }
+  ]
+}

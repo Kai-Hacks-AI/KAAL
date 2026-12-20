@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
-import { fakeNpm } from './double.ts';
+import { fakeNpm } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
 // Ship's library entry takes the npm program as a parameter, as HOSTS' stagePublish does, so a Case can pass the double.
 function packed(context: any) {

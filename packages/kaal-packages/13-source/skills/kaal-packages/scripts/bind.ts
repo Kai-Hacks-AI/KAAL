@@ -63,12 +63,12 @@ async function standsFor(repository: string, tag: string, identity: { version: s
     const picked = spawnSync(process.execPath, [cli, 'pick', folder], { encoding: 'utf8', maxBuffer: 1 << 28 });
     let selection;
     try {
-      selection = JSON.parse(picked.stdout);
+      selection = JSON.parse(picked.stdout).detail?.report;
     } catch {
       return { discrepancy: `identity: Pick cannot select the content at ${tag}` };
     }
-    if (selection.handoff) rmSync(dirname(selection.handoff), { recursive: true, force: true });
-    if (!selection.identity) return { discrepancy: `identity: Pick cannot select the content at ${tag}` };
+    if (selection?.handoff) rmSync(dirname(selection.handoff), { recursive: true, force: true });
+    if (!selection?.identity) return { discrepancy: `identity: Pick cannot select the content at ${tag}` };
     if (selection.identity.version !== identity.version || selection.identity.digest !== identity.digest) {
       return { discrepancy: `identity: the content at ${tag} has another identity than the Pack receipt` };
     }

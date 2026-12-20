@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
 const PREFIX = 'KAAL tests';
 const names = (text: string) => [...text.matchAll(/^\s*name:\s*["']?([^"'\n]+?)["']?\s*$/gm)].map((m) => m[1]);
 

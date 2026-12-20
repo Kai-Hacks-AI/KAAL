@@ -15,7 +15,7 @@ const script = join(pkg, '13-source', 'skills', 'kaal-changes', 'scripts', 'kaal
 
 test('TC23: the command lists the Changes of this package, this Change among them', () => {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
-  const r = spawnSync(process.execPath, [script, 'list', pkg], { encoding: 'utf8', env });
+  const r = spawnSync(process.execPath, [script, 'list', '--package', pkg], { encoding: 'utf8', env });
   assert.equal(r.status, 0, 'list is a command of the package');
   const ids = JSON.parse(r.stdout).detail.changes.map((c: { id: string }) => c.id);
   assert.ok(ids.includes('CHG9'), 'CHG9 is listed');

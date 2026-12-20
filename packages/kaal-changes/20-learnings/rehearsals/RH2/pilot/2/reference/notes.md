@@ -1,0 +1,1 @@
+TC1 named the Change itself as its target, and TC2 named a guid outside this package. A Case verifies a Gap (or a requirement) of its own package, never a Change and never another package; delivery of a Change is derived from its Gaps. TC1 now verifies GAP1 and TC2 verifies the requirement of this package. Cross planning is negotiation, not verification.

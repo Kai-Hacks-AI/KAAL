@@ -36,7 +36,7 @@ function fixture() {
 
 test('TC20: list prints the listing as one SHARES result, with the release as written and delivery derived from the report', () => {
   const f = fixture();
-  const r = run('list', f.root);
+  const r = run('list', '--package', f.root);
   assert.equal(r.code, 0);
   const result = JSON.parse(r.out);
   assert.equal(result.schema, 'kaal-shares/result@1');
@@ -45,31 +45,31 @@ test('TC20: list prints the listing as one SHARES result, with the release as wr
   assert.deepEqual([c.id, c.guid, c.release, c.delivered], ['CHG1', f.c, 'any pointer', 'UNKNOWN']);
   const report = join(f.root, 'report.json');
   writeFileSync(report, JSON.stringify({ schema: 'kaal-tests/observer@1', complete: true, execution: { [f.tcase]: 'succeeded' }, cases: { [f.tcase]: 'GREEN' } }));
-  assert.equal(JSON.parse(run('list', f.root, '--report', report).out).detail.changes[0].delivered, 'GREEN');
-  assert.deepEqual(JSON.parse(run('list', f.root, '--open', '--report', report).out).detail.changes, [], '--open leaves out the delivered Change');
+  assert.equal(JSON.parse(run('list', '--package', f.root, '--report', report).out).detail.changes[0].delivered, 'GREEN');
+  assert.deepEqual(JSON.parse(run('list', '--package', f.root, '--open', '--report', report).out).detail.changes, [], '--open leaves out the delivered Change');
 });
 
 test('TC20: an empty listing is a successful observation (exit 0), and a wrong invocation is ERROR (exit 3), never PASS', () => {
-  const empty = run('list', mkdtempSync(join(tmpdir(), 'tc20-')));
+  const empty = run('list', '--package', mkdtempSync(join(tmpdir(), 'tc20-')));
   assert.equal(empty.code, 0, 'a package with no Change lists nothing and succeeds');
   assert.deepEqual(JSON.parse(empty.out).detail.changes, []);
   const f = fixture();
   const report = join(f.root, 'report.json');
   writeFileSync(report, JSON.stringify({ schema: 'kaal-tests/observer@1', complete: true, execution: { [f.tcase]: 'succeeded' }, cases: { [f.tcase]: 'GREEN' } }));
-  const none = run('list', f.root, '--open', '--report', report);
+  const none = run('list', '--package', f.root, '--open', '--report', report);
   assert.equal(none.code, 0, 'an empty open list succeeds');
   assert.deepEqual(JSON.parse(none.out).detail.changes, []);
-  assert.equal(JSON.parse(run('list', f.root, '--report', join(f.root, 'missing.json')).out).detail.changes[0].delivered, 'UNKNOWN', 'a missing report leaves delivery UNKNOWN, no error');
+  assert.equal(JSON.parse(run('list', '--package', f.root, '--report', join(f.root, 'missing.json')).out).detail.changes[0].delivered, 'UNKNOWN', 'a missing report leaves delivery UNKNOWN, no error');
   assert.equal(run('list', '--nonsense').code, 3);
-  assert.equal(run('list', join(tmpdir(), 'tc20-does-not-exist')).code, 3);
+  assert.equal(run('list', '--package', join(tmpdir(), 'tc20-does-not-exist')).code, 3);
 });
 
 test('TC20: a readable package folder with no Change is a success, but a location that is not a folder is ERROR, an existing regular file included', () => {
   const root = mkdtempSync(join(tmpdir(), 'tc20-'));
-  assert.equal(run('list', root).code, 0, 'an empty folder is a successful, empty observation');
+  assert.equal(run('list', '--package', root).code, 0, 'an empty folder is a successful, empty observation');
   const file = join(root, 'a-file.md');
   writeFileSync(file, 'not a package');
-  const r = run('list', file);
+  const r = run('list', '--package', file);
   assert.equal(r.code, 3, 'a regular file is not a package');
   assert.equal(JSON.parse(r.out).execution, 'ERROR');
 });
@@ -77,13 +77,13 @@ test('TC20: a readable package folder with no Change is a success, but a locatio
 test('TC20: a package folder that cannot be read, or whose enumeration fails, is ERROR and never an empty observation', () => {
   const root = mkdtempSync(join(tmpdir(), 'tc20-'));
   writeFileSync(join(root, '02-changes'), 'a file where the Change folder should be'); // enumeration fails with ENOTDIR
-  const r = run('list', root);
+  const r = run('list', '--package', root);
   assert.equal(r.code, 3, 'a failed enumeration is ERROR');
   assert.equal(JSON.parse(r.out).execution, 'ERROR');
   if (typeof process.getuid === 'function' && process.getuid() !== 0) { // a root user can read anything
     const locked = mkdtempSync(join(tmpdir(), 'tc20-'));
     mkdirSync(join(locked, '02-changes'));
     chmodSync(join(locked, '02-changes'), 0o000);
-    try { for (const command of ['list', 'check']) assert.equal(run(command, locked).code, 3, `${command}: an unreadable directory is ERROR`); } finally { chmodSync(join(locked, '02-changes'), 0o755); }
+    try { for (const command of ['list', 'check']) assert.equal((command === 'list' ? run('list', '--package', locked) : run(command, locked)).code, 3, `${command}: an unreadable directory is ERROR`); } finally { chmodSync(join(locked, '02-changes'), 0o755); }
   }
 });

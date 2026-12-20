@@ -1,0 +1,12 @@
+{
+ "schema": "kaal-tests/observer@1",
+ "complete": true,
+ "execution": {
+  "e255d3e1-9629-47b5-9e52-8190fba78dcd": "succeeded",
+  "1b42e13c-c452-428e-b935-db2c5888576a": "succeeded"
+ },
+ "cases": {
+  "e255d3e1-9629-47b5-9e52-8190fba78dcd": "GREEN",
+  "1b42e13c-c452-428e-b935-db2c5888576a": "GREEN"
+ }
+}

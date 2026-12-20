@@ -1,0 +1,23 @@
+{
+ "delivered": [
+  "CHG1"
+ ],
+ "open": [
+  {
+   "id": "CHG2",
+   "state": "RED"
+  },
+  {
+   "id": "CHG3",
+   "state": "UNKNOWN"
+  },
+  {
+   "id": "CHG4",
+   "state": "UNKNOWN"
+  },
+  {
+   "id": "CHG5",
+   "state": "UNKNOWN"
+  }
+ ]
+}

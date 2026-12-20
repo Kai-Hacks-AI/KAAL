@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
-const script = new URL('../../../wiring/workflows/impact.sh', import.meta.url).pathname;
+const script = new URL('../../../../13-source/github/scripts/impact.sh', import.meta.url).pathname;
 // A main checkout with the given confs (path relative to the checkout), and a delivery head that may carry its own conf.
 const resolve = (confs: Record<string, string>, changed: string[], cap = 'hosts', head: Record<string, string> = {}) => {
   const main = mkdtempSync(join(tmpdir(), 'chg33-main-')); const headDir = mkdtempSync(join(tmpdir(), 'chg33-head-'));

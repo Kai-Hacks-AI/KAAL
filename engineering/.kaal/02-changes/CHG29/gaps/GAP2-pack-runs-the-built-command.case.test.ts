@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const script = new URL('../../../wiring/workflows/packages-tool.sh', import.meta.url).pathname;
+const script = new URL('../../../../13-source/github/scripts/packages-tool.sh', import.meta.url).pathname;
 const tool = 'packages/kaal-packages/13-source/skills/kaal-packages/scripts/kaal-packages.ts';
 const built = 'pick-out/dist/skills/kaal-packages/scripts/kaal-packages.js';
 const fake = (who: string) => '#!/usr/bin/env node\nconst a = process.argv.slice(2);\nconsole.log(JSON.stringify({ who: "' + who + '", args: a, ...(a[0] === "pick" ? { dist: process.env.FAKE_DIST } : {}) }));\n';

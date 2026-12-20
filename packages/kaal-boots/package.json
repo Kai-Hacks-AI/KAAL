@@ -14,18 +14,21 @@
   },
   "type": "module",
   "bin": {
-    "kaal": "dist/kaal.js"
+    "kaal": "skills/kaal-boots/scripts/kaal.js"
   },
   "files": [
     "AGENTS.md",
     "case/",
-    "skills/",
-    "dist/"
+    "skills/"
   ],
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-boots",
+      "source": "13-source/skills/kaal-boots"
+    }
   },
   "engines": {
     "node": ">=24"

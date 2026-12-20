@@ -1,0 +1,17 @@
+{
+  "ready": true,
+  "blocks": [
+    {
+      "id": "BLK1",
+      "outcome": "GREEN"
+    },
+    {
+      "id": "BLK2",
+      "outcome": "GREEN"
+    },
+    {
+      "id": "BLK3",
+      "outcome": "GREEN"
+    }
+  ]
+}

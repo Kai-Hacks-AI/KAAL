@@ -6,18 +6,32 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "kaal-plans": "dist/kaal-plans.js"
+    "kaal-plans": "skills/kaal-plans/scripts/kaal-plans.js"
   },
   "files": [
-    "dist/",
-    "13-source/skill/"
+    "AGENTS.md",
+    "skills/kaal-plans/"
   ],
   "kaalBuild": {
     "language": "typescript",
     "project": "tsconfig.json",
-    "output": "dist"
+    "output": "dist",
+    "skill": {
+      "name": "kaal-plans",
+      "source": "13-source/skills/kaal-plans"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
+    }
   },
   "engines": {
     "node": ">=24"
+  },
+  "scripts": {
+    "test:source": "node --test \"11-requirements/*.test.ts\" \"13-source/skills/*/cases/*.test.ts\"",
+    "test:changes": "node --test \"02-changes/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@kaihacksai/kaal-shares": "0.0.1-rc.0"
   }
 }

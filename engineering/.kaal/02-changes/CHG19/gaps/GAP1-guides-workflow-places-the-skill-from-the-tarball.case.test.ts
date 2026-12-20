@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const y = readFileSync(new URL('../../../wiring/workflows/kaal-guides.yml', import.meta.url), 'utf8');
+const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-guides.yml', import.meta.url), 'utf8');
 
 test('GAP1: a tarball with a dist is placed as before, one without is placed whole as the package dist', () => {
   assert.match(y, /test -d [^\n]*package\/dist/, 'the tarball is asked whether it holds dist/, no version is consulted');

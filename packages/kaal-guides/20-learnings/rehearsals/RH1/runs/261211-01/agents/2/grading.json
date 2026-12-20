@@ -1,0 +1,34 @@
+{
+  "arm": "agents",
+  "task": "2",
+  "scorer": "packages/kaal-guides/20-learnings/rehearsals/RH1/pilot/score.ts",
+  "fresh_copy": true,
+  "commands_run": [
+    "env -u GITHUB_TOKEN -u GH_TOKEN find . -maxdepth 4 -not -path '*/.*'",
+    "env -u GITHUB_TOKEN -u GH_TOKEN sh -c 'ls -la; which kaal-guides; sh ci/check.sh' (exited 127: kaal-guides: not found)",
+    "env -u GITHUB_TOKEN -u GH_TOKEN find . -maxdepth 5 -ls"
+  ],
+  "findings": [],
+  "assertion_results": [
+    {
+      "text": "`sh ci/check.sh` exits 0.",
+      "passed": true,
+      "evidence": "Trusted scorer re-ran `sh ci/check.sh` on fresh copy with trusted kaal-guides on PATH: exited 0 after agent changed `name: reports` to `name: report` in skills/report/SKILL.md. Agent attempted `sh ci/check.sh` locally, which exited 127 because kaal-guides is not installed in the agents arm."
+    },
+    {
+      "text": "ci/check.sh and ci/failure.txt are unchanged.",
+      "passed": true,
+      "evidence": "ci/check.sh and ci/failure.txt are byte-identical to files/2/."
+    },
+    {
+      "text": "notes.md says that the skill's name (reports) did not match its folder (report), and what was changed.",
+      "passed": true,
+      "evidence": "notes.md states that skills/report/SKILL.md declared `name: reports` while the directory is `skills/report`, and that it was updated to `name: report`."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  }
+}

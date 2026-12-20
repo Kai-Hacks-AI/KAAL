@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const pkg = join(import.meta.dirname, '..');
-const bin = () => join(pkg, Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0]);
+const bin = () => join(pkg, '13-source', Object.values(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).bin as Record<string, string>)[0].replace(/\.js$/, '.ts'));
 const REQ = 'aaaaaaaa-0000-4000-8000-0000000000e1';
 const G = (n: number) => `eeeeeeee-0000-4000-8000-00000000010${n}`;
 const head = (n: number) => `/*---\nid: TC${n}\nguid: ${G(n)}\nverifies: [${REQ}]\n---*/\nimport {test} from 'node:test';import a from 'node:assert/strict';\n`;

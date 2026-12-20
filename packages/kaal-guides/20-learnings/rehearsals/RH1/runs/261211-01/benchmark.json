@@ -1,0 +1,26 @@
+{
+  "run_id": "261211-01",
+  "arms": {
+    "bare": {
+      "passed": 8,
+      "failed": 1,
+      "total": 9
+    },
+    "agents": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    "skill": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    "script": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    }
+  },
+  "note": "N=1 per task and arm across all four BASS arms (bare: 8/9, agents: 9/9, skill: 9/9, script: 9/9). At bare/3, the agent wrote shown_to_work: false rather than \"unknown\". Only the script arm had the installed kaal-guides binary and ran local verification on Tasks 1, 2, and 3; N=1 is exploratory and does not support statistical generalisation."
+}

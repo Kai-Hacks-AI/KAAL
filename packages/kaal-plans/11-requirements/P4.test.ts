@@ -10,23 +10,23 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { own } from './conformance.ts';
+import { own, reported } from './conformance.ts';
 
-const script = join(own, '13-source', 'scripts', 'kaal-plans.ts');
+const script = join(own, '13-source', 'skills', 'kaal-plans', 'scripts', 'kaal-plans.ts');
 const fixtures = join(import.meta.dirname, 'fixtures');
 
 test('P4: the script exists', () => {
-  assert.ok(existsSync(script), '13-source/scripts/kaal-plans.ts exists');
+  assert.ok(existsSync(script), '13-source/skills/kaal-plans/scripts/kaal-plans.ts exists');
 });
 
 for (const name of ['ready', 'red', 'unknown', 'malformed']) {
   test(`P4: ${name} plan is reported line by line`, () => {
     assert.ok(existsSync(script), 'the script exists');
     const dir = join(fixtures, name);
-    const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json'), '--json'], { encoding: 'utf8' });
+    const run = spawnSync(process.execPath, [script, 'ready', join(dir, '02-changes', 'C1'), '--results', join(dir, 'results.json')], { encoding: 'utf8' });
     const expected = JSON.parse(readFileSync(join(dir, 'expected.json'), 'utf8'));
-    assert.equal(run.status, expected.exit, 'the exit code carries the verdict: 0 ready, 1 not ready, 2 tool failure');
-    const report = JSON.parse(run.stdout);
+    assert.equal(run.status, expected.exit, 'the exit code carries the verdict: 0 ready, 1 FAIL, 2 UNKNOWN, 3 tool failure');
+    const report = reported(run.stdout);
     assert.equal(report.verdict, expected.verdict);
     assert.equal(report.structure, expected.structure);
     assert.deepEqual(report.blocks.map((b: { id: string; role: string; outcome: string }) => ({ id: b.id, role: b.role, outcome: b.outcome })), expected.blocks);

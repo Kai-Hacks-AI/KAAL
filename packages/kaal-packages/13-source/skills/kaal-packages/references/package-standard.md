@@ -27,6 +27,24 @@ A package may declare a TypeScript build in its manifest:
 
 The project's configuration selects its source inputs and their relative layout. Pick places the emitted tree under the package-relative `output` directory. Declare the emitted paths in the manifest's release contents and executable entries. PACKAGES supplies its own pinned TypeScript compiler and records its name and version. Pick rewrites relative TypeScript imports to their JavaScript equivalents and qualifies the emitted JavaScript with the other selected release files. `pick --compiler <directory>` takes the whole build toolchain from a `node_modules` directory (the toolchain packages with their dependencies, as an install leaves them) instead of the bundled one: every toolchain package PACKAGES pins and bundles (today `typescript`, and `@types/node` once REQ9 lands) must be present at its pinned version, so a wrong or missing toolchain can be supplied for negative verification through the public command. PACKAGES also supplies a pinned `@types/node`, so a build can use Node's modules and globals without local typings. Pick records its name and version beside the compiler, and a project that declares its own `types` keeps them. A failed build leaves no successful receipt. A package without a build declaration uses the existing copy behavior.
 
+## The consumer AGENTS.md
+
+A package has two different `AGENTS.md`: the development one at the root of the source package guides the agents that work on it, and the consumer one guides the agents that use the delivered package. The invariant is that a development `AGENTS.md` is never delivered as consumer guidance. A package declares the source of its consumer file next to its Skill:
+
+```json
+{
+  "kaalBuild": {
+    "language": "typescript",
+    "project": "tsconfig.json",
+    "output": "runtime",
+    "skill": { "name": "kaal-example", "source": "13-source/skills/kaal-example" },
+    "agents": { "source": "13-source/agents/AGENTS.md" }
+  }
+}
+```
+
+Pick copies `agents.source` unchanged to `dist/AGENTS.md`, a sibling of `skills/`, replacing the development file, and the receipt covers it. `files` lists `AGENTS.md` so the tarball holds it. A missing source, a source that is not a regular file, one outside the package, or the root `AGENTS.md` itself yields no successful receipt. A package that delivers an `AGENTS.md` without the declaration is a legacy delivery: Pick keeps its verdict and exit code and lists an `advisories` entry in its report. Refusing it is a separate decision of the Owner.
+
 ## The evidence of a delivery
 
 A delivery leaves three evidence files in the repository, in the folder of the release, `02-releases/<major>/<minor>/<patch>/[<prerelease>/]` (for example `02-releases/0/0/1/rc.0/`), beside the `release.md` that RELEASES keeps there:

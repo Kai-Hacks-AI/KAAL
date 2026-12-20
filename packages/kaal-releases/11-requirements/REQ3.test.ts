@@ -107,3 +107,90 @@ test('TC7: the package ships a Skill that tells how to split a mixed delivery wi
   assert.match(skill, /mixed delivery/i);
   assert.match(skill, /split/i);
 });
+
+test('TC7: a config may hold a SYNC route beside its shipping route; --sync makes the source main and never falls back', () => {
+  const root = main({ [conf]: 'any -> wire/* -> main\nmain -> kaal/**\n' });
+  const governed = ['.github/workflows/a.yml'];
+  assertOutcome(route(root, 'wire/x', 'main', governed), 'PASS', 0);
+  assertOutcome(route(root, 'main', 'kaal/x', governed), 'PASS', 0);
+  assertOutcome(route(root, 'feature/x', 'kaal/x', governed), 'FAIL', 1);
+  assertOutcome(route(root, 'feature/x', 'kaal/x', ['packages/p/file.ts']), 'PASS', 0);
+  const sync = (from: string, into: string) => {
+    const r = spawnSync('node', [cli, 'route', '--root', root, '--from', from, '--into', into, '--sync', ...governed], { encoding: 'utf8' });
+    return { status: r.status, result: JSON.parse(r.stdout) };
+  };
+  const ok = sync('claude/x-sync', 'kaal/x');
+  assert.equal(ok.status, 0);
+  assert.equal(ok.result.detail.sync, true);
+  assert.equal(sync('wire/x', 'main').status, 1);
+  assertOutcome(route(main({ [conf]: 'any -> kaal/** -> wire/*\n' }), 'any', 'kaal/x', governed), 'UNKNOWN', 2);
+});
+
+test('TC7: an explicit SYNC is judged against SYNC routes only, and a nested config may not add a more permissive route', () => {
+  const root = main({ [conf]: 'any -> wire/* -> main\nmain -> kaal/**\n' });
+  const governed = ['.github/workflows/a.yml'];
+  assertOutcome(route(root, 'main', 'wire/x', governed), 'PASS', 0);
+  const sync = spawnSync('node', [cli, 'route', '--root', root, '--from', 'claude/x-sync', '--into', 'wire/x', '--sync', ...governed], { encoding: 'utf8' });
+  assert.equal(sync.status, 1);
+  const nested = main({ [conf]: 'any -> wire/* -> main\n', '.github/workflows/.kaal/config/release.conf': 'any -> wire/* -> main\nany -> main\n' });
+  assertOutcome(route(nested, 'wire/x', 'main', governed), 'UNKNOWN', 2);
+});
+
+// ---- discovery below a .kaal folder, and an explicit SYNC into a collector (CHG11) ----
+const syncRoute = (root: string, into: string, paths: string[]) => {
+  const r = spawnSync('node', [cli, 'route', '--root', root, '--from', 'x', '--into', into, '--sync', ...paths], { encoding: 'utf8' });
+  return { status: r.status, result: r.stdout.trim() ? JSON.parse(r.stdout) : undefined };
+};
+const pkgRoutes = (cap: string) => `any -> kaal/${cap}/* -> main\nmain -> kaal/*/*\n`;
+
+test('a config below a .kaal folder governs its folder; another capability stays ungoverned; a symlinked folder is never followed', () => {
+  const files = { 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), '.kaal/changes/a/.kaal/config/release.conf': pkgRoutes('a') };
+  assert.equal(route(main(files), 'feature/x', 'kaal/a/x', ['packages/kaal-a/x.md', '.kaal/changes/a/26/12/12/01/act.md']).status, 0);
+  assert.equal(route(main(files), 'feature/x', 'kaal/a/x', ['.kaal/changes/b/26/12/12/01/act.md']).status, 1);
+  const root = main({ 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), 'elsewhere/a/.kaal/config/release.conf': pkgRoutes('a') });
+  mkdirSync(join(root, '.kaal'), { recursive: true });
+  symlinkSync(join(root, 'elsewhere'), join(root, '.kaal', 'changes'));
+  assert.equal(route(root, 'feature/x', 'kaal/a/x', ['.kaal/changes/a/26/act.md']).status, 1);
+});
+
+test('an explicit SYNC into a collector carries other packages\' paths; the same delivery without --sync, and a SYNC into main, are refused', () => {
+  const files = { 'packages/kaal-a/.kaal/config/release.conf': pkgRoutes('a'), 'packages/kaal-b/.kaal/config/release.conf': pkgRoutes('b') };
+  const paths = ['packages/kaal-a/x.md', 'packages/kaal-b/x.md'];
+  assert.equal(syncRoute(main(files), 'kaal/a/x', paths).status, 0);
+  assert.equal(route(main(files), 'main', 'kaal/a/x', paths).status, 1);
+  assert.equal(syncRoute(main(files), 'main', paths).status, 1);
+  assert.equal(syncRoute(main(files), 'kaal/a/x', []).status, 2, 'an empty path list stays UNKNOWN, also with --sync');
+});
+
+test('one delivery, one complete route: different routes cannot share a delivery even on a common hop; line order does not matter; a SYNC is outside', () => {
+  const short = 'any -> wire/* -> main\n', long = 'any -> integrating/* -> wire/* -> main\n';
+  const two = (x: string, y: string) => main({ 'a/.kaal/config/release.conf': x, 'b/.kaal/config/release.conf': y });
+  assert.equal(route(two(short, long), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 1);
+  assert.equal(route(two(short, short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+  assert.equal(route(two(short + 'main -> kaal/*\n', 'main -> kaal/*\n' + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0);
+  assert.equal(route(two(short, short + short), 'wire/x', 'main', ['a/f.md', 'b/f.md']).status, 0, 'a repeated line is the same set');
+  assert.equal(syncRoute(two(short + 'main -> kaal/*\n', long + 'main -> kaal/*\n'), 'kaal/x', ['a/f.md', 'b/f.md']).status, 0);
+});
+
+test('the first route config of a folder rides wire/* into main; an existing config, another file, a collector and an ancestor-governed folder do not', () => {
+  const github = { '.github/.kaal/config/release.conf': 'any -> wire/* -> main\n' };
+  const first = ['.agents/.kaal/config/release.conf', '.claude/.kaal/config/release.conf'];
+  assert.equal(route(main(github), 'wire/x', 'main', first).status, 0);
+  const existing = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> wire/* -> main\n' });
+  assert.equal(route(existing, 'engineering/x', 'main', ['.agents/.kaal/config/release.conf']).status, 1);
+  assert.equal(route(main(github), 'wire/x', 'main', ['.agents/.kaal/config/release.conf', '.agents/a.md']).status, 1);
+  assert.equal(route(main(github), 'wire/x', 'kaal/x', first).status, 1);
+  const ancestor = main({ ...github, '.agents/.kaal/config/release.conf': 'any -> integrating/* -> main\n' });
+  assert.equal(route(ancestor, 'wire/x', 'main', ['.agents/sub/.kaal/config/release.conf']).status, 1);
+});
+
+test('a result over 64 KiB read through a shell pipe arrives whole, with the verdict as exit status', () => {
+  const root = main({ 'a/.kaal/config/release.conf': 'any -> wire/* -> main\n' });
+  const paths = Array.from({ length: 700 }, (_, i) => `a/dir${i}/file-with-a-long-name-${i}.md`);
+  const r = spawnSync('sh', ['-c', 'out=$(node "$@"); code=$?; printf %s "$out"; exit $code', 'sh', cli, 'route', '--root', root, '--from', 'wire/x', '--into', 'main', ...paths], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(Buffer.byteLength(r.stdout) > 65536);
+  assert.equal(r.status, 0);
+  const fail = spawnSync('sh', ['-c', 'out=$(node "$@"); code=$?; printf %s "$out"; exit $code', 'sh', cli, 'route', '--root', root, '--from', 'main', '--into', 'main', ...paths], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(fail.status, 1, 'a refused delivery keeps its FAIL status');
+  assert.doesNotThrow(() => JSON.parse(fail.stdout));
+});

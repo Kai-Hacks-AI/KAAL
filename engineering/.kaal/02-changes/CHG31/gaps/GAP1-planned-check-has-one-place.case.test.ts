@@ -11,8 +11,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const dir = new URL('../../../wiring/workflows/', import.meta.url);
-const script = new URL('planned-check.sh', dir).pathname;
+const dir = new URL('../../../../13-source/github/workflows/', import.meta.url);
+const script = new URL('../scripts/planned-check.sh', dir).pathname;
 
 // A package whose test:releases prints a canned JUnit report and exits as told.
 const junit = (cases: { file: string; state?: 'fail' | 'skip' | 'todo' }[]) => {

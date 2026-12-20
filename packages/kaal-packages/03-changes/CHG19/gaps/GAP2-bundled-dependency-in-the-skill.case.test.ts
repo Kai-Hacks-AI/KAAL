@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { install, output, run } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { install, output, run, report } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 
 // A single-Skill package that bundles a library its Skill imports. The library sits in the source node_modules, as npm ci puts it.
@@ -39,7 +39,7 @@ test('TC40 verifies CHG19/GAP2: a bundled dependency of a single-Skill package t
   const { work, command, toolTarball } = setup(context);
   const result = command('pick', bundling(work));
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  const receipt = JSON.parse(result.stdout);
+  const receipt = report(result.stdout);
   context.after(() => rmSync(dirname(receipt.dist), { recursive: true, force: true }));
   const paths = receipt.files.map(file => file.path);
   assert.ok(paths.includes('skills/demo/node_modules/@kaihacksai/bundled-fixture/package.json'), 'the dependency is selected inside the Skill');

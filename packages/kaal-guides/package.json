@@ -1,7 +1,6 @@
 {
   "name": "@kaihacksai/kaal-guides",
   "version": "0.0.1-rc.0",
-  "private": true,
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -24,10 +23,13 @@
     "skill": {
       "name": "kaal-guides",
       "source": "13-source/skills/kaal-guides"
+    },
+    "agents": {
+      "source": "13-source/agents/AGENTS.md"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','evals']) require('node:fs').cpSync('13-source/skills/kaal-guides/' + d, 'dist/skills/kaal-guides/' + d, { recursive: true })\"",
+    "build": "tsc -p tsconfig.check.json && tsc -p tsconfig.json --outDir dist --rewriteRelativeImportExtensions && node -e \"for (const d of ['SKILL.md','references','evals','scripts/AGENTS.md']) require('node:fs').cpSync('13-source/skills/kaal-guides/' + d, 'dist/skills/kaal-guides/' + d, { recursive: true })\"",
     "test": "node --test",
     "test:source": "node 02-changes/CHG7/blocks/run-source.ts",
     "test:changes": "node 02-changes/CHG7/blocks/run-changes.ts",
@@ -36,5 +38,17 @@
   "devDependencies": {
     "@types/node": "24.19.4",
     "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kai-Hacks-AI/KAAL.git",
+    "directory": "packages/kaal-guides"
+  },
+  "homepage": "https://github.com/Kai-Hacks-AI/KAAL/tree/main/packages/kaal-guides#readme",
+  "bugs": {
+    "url": "https://github.com/Kai-Hacks-AI/KAAL/issues"
   }
 }

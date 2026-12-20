@@ -11,7 +11,7 @@ Read the [package standard](references/package-standard.md). Select the source p
 npm exec --offline -- kaal-packages pick <package-dir>
 ```
 
-Report the candidate identity and any gaps. If Pick succeeds, retain its `pick.json` receipt and the sibling `dist/` produced by Pick.
+Every command prints one result of the common command contract. Read Pick's own report in `detail.report`: report the candidate identity and any gaps. If Pick succeeds, retain its `pick.json` receipt and the sibling `dist/` produced by Pick. Run `kaal-packages help` or `kaal-packages <command> help` for the usage. `kaal-packages list <folder>` lists the packages under a folder that declare themselves KAAL packages with the manifest key `kaal`.
 
 When asked to pack a successful selection, run `npm exec --offline -- kaal-packages pack <pick.json> --tool-tarball <installed-packages.tgz>` with `tar` on PATH. Supply the exact tarball used to install the running PACKAGES tool. Report the resulting tarball path and integrity together with the recorded tool version and tool tarball integrity.
 

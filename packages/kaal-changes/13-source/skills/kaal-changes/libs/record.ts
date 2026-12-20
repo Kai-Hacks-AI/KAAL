@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { target } from './conformance.ts';
 
-export interface ChangeRecord { id: string; guid: string; folder: string; release: string | null }
+export interface ChangeRecord { id: string; guid: string; folder: string; release: string | null; kind: string }
 
 function front(path: string): Record<string, string> {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(path, 'utf8'));
@@ -30,7 +30,7 @@ export function records(pkg = target): ChangeRecord[] {
     const source = existsSync(record) ? record : join(dir, 'plan.md');
     if (!existsSync(source)) continue;
     const meta = front(source);
-    out.push({ id: meta.id ?? '', guid: meta.guid ?? '', folder: `02-changes/${folder}`, release: source === record && meta.release ? meta.release : null });
+    out.push({ id: meta.id ?? '', guid: meta.guid ?? '', folder: `02-changes/${folder}`, release: source === record && meta.release ? meta.release : null, kind: meta.kind || 'change' });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 }

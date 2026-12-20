@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, json, npmRun, output, target } from '../../../11-requirements/fixtures/pick-pack.ts';
+import { install, json, npmRun, output, target, report } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
 
 // A declared-build package that bundles a library, as BOOTS bundles SHARES. The library is installed in the source
@@ -30,7 +30,7 @@ test('TC31 verifies CHG14/GAP1: Pick carries the dependency a declared-build pac
   const source = bundling(work, 'bundling');
   const result = command('pick', source);
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  const receipt = JSON.parse(result.stdout);
+  const receipt = report(result.stdout);
   context.after(() => rmSync(join(receipt.dist, '..'), { recursive: true, force: true }));
   const paths = receipt.files.map(file => file.path);
   for (const file of ['package.json', 'index.js', 'AGENTS.md']) {
