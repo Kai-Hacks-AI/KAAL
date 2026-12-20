@@ -105,11 +105,15 @@ jobs:
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry and the tag correspondence
+        if: inputs.mode != 'confirm'
+        run: npm ci --ignore-scripts --prefix packages/kaal-packages
       - name: Release tag precondition and its protection, before anything can stage
         if: inputs.mode != 'confirm'
         run: |
           # tag-begin
           fail() { echo "FAIL: $1" >&2; echo "release tag: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          stop() { echo "$1: $2" >&2; echo "release tag: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
           [ "${MODE:-stage}" != confirm ] || exit 0
           name=$(jq -r .name "$PACKAGE/package.json"); version=$(jq -r .version "$PACKAGE/package.json")
           [ "$(jq -r .name "$AUTHORIZATION")" = "$name" ] || fail "the authorization names $(jq -r .name "$AUTHORIZATION"), the package is $name"
@@ -118,8 +122,16 @@ jobs:
           pattern=$(jq -r .github.releaseTagPattern engineering/.kaal/config/publishing.json)
           case "refs/tags/$tag" in $pattern) ;; *) fail "the release tag $tag is outside the protected pattern $pattern" ;; esac
           m=$(jq -r .sourceRevision "$AUTHORIZATION")
-          t=$(git rev-parse -q --verify "refs/tags/$tag^{commit}") || fail "the release tag $tag does not exist"
-          [ "$t" = "$m" ] || fail "the release tag $tag is on $t, the authorization names the source revision $m"
+          record="https://github.com/$(jq -r .github.repository engineering/.kaal/config/publishing.json).git"
+          out=$(bash "${PACKAGES_TOOL_SH:-.github/scripts/packages-tool.sh}" verify package tag . "$tag" --commit "$m" --remote "$record") && rc=0 || rc=$?
+          outcome=$(printf '%s' "$out" | jq -r '.outcome // empty' 2>/dev/null || true)
+          report=$(printf '%s' "$out" | jq -r '(.detail.report // .detail.refused // ((.diagnostics // [])[0].message) // "")' 2>/dev/null || true)
+          case "$rc:$outcome" in
+            0:PASS) echo "release tag: PASS - $tag resolves to $m in $record (PACKAGES verify package tag)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}" ;;
+            1:FAIL) stop FAIL "$report" ;;
+            2:UNKNOWN) stop UNKNOWN "$report" ;;
+            *) stop ERROR "PACKAGES verify package tag answered exit $rc with ${outcome:-no readable result}" ;;
+          esac
           # tag-end
           # tag-protection-begin
           tag="$(jq -r .name "$PACKAGE/package.json")@$(jq -r .version "$PACKAGE/package.json")"
@@ -135,9 +147,6 @@ jobs:
           done
           [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
           # tag-protection-end
-      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
-        if: inputs.mode == 'stage'
-        run: npm ci --ignore-scripts --prefix packages/kaal-packages
       - name: Preflight, before Pick and before anything can stage; a fact that is not PASS blocks
         id: preflight
         if: inputs.mode == 'stage'
@@ -362,13 +371,32 @@ jobs:
           github-token: ${{ github.token }}
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
-      - name: Read the three commits of the staging run
+      - name: Read the staging run's commits, and the provenance HOSTS observes for the staged release
         id: stagerun
+        env:
+          REPO: ${{ github.repository }}
         run: |
-          echo "sha=$(gh api "repos/${{ github.repository }}/actions/runs/$STAGE_RUN" --jq .head_sha)" >> "$GITHUB_OUTPUT"
+          set -uo pipefail
+          # engineering/CHG62 GAP9: D is the dispatch commit the staging run recorded in stage.json, and only when it is that run's own head; P is read only through HOSTS observeProvenance (REQ22), never resolved here.
           echo "source=$(jq -r .sourceRevision staged/authorization.json)" >> "$GITHUB_OUTPUT"
-          # The provenance commit comes from the HOSTS observeProvenance read once it is delivered; until then it is empty and the relation is UNKNOWN.
-          echo "provenance=" >> "$GITHUB_OUTPUT"
+          head=$(gh api "repos/$REPO/actions/runs/$STAGE_RUN" --jq .head_sha) || head=""
+          d=$(jq -r '.dispatchedRevision // empty' staged/stage.json 2>/dev/null) || d=""
+          # A recorded D that is not the staging run's own head is no known dispatch commit: the relation block reads the empty value as UNKNOWN.
+          { [ -n "$d" ] && [ "$d" = "$head" ]; } || d=""
+          echo "dispatched=$d" >> "$GITHUB_OUTPUT"
+          obs="$RUNNER_TEMP/provenance.json"; rm -f "$obs"
+          echo "observation=$obs" >> "$GITHUB_OUTPUT"
+          # The observation is asked with the name, version and integrity of the original Ship receipt. No verifier is supplied until engineering/CHG43, so HOSTS states authenticity as not established and the relation stays UNKNOWN.
+          read_status=0
+          PKG_NAME=$(jq -r .name staged/receipt.json) PKG_VERSION=$(jq -r .version staged/receipt.json) PKG_INTEGRITY=$(jq -r .tarballIntegrity staged/receipt.json) ASKED_REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)" OBSERVATION_FILE="$obs" \
+            bash -c 'cd packages/kaal-packages && exec node --input-type=module -e "$0"' "
+              import { observeProvenance } from '@kaihacksai/kaal-hosts';
+              import { writeFileSync } from 'node:fs';
+              const done = await observeProvenance({ name: process.env.PKG_NAME, version: process.env.PKG_VERSION, integrity: process.env.PKG_INTEGRITY, registry: process.env.ASKED_REGISTRY });
+              writeFileSync(process.env.OBSERVATION_FILE, JSON.stringify(done));
+            " 2>&1 || read_status=$?
+          # engineering/CHG71: a reader that failed leaves nothing to be read as evidence, and its status is stated.
+          if [ "$read_status" -ne 0 ]; then rm -f "$obs"; echo "the provenance reader exited $read_status" >&2; fi
       - name: Provenance commit relation of the source, the dispatch and the provenance commit
         id: relation
         continue-on-error: true
@@ -376,17 +404,28 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           MODE: confirm
           AUTHORIZED_SOURCE: ${{ steps.stagerun.outputs.source }}
-          RECEIPT_RUN_SHA: ${{ steps.stagerun.outputs.sha }}
-          PROVENANCE_COMMIT: ${{ steps.stagerun.outputs.provenance }}
+          DISPATCHED_REVISION: ${{ steps.stagerun.outputs.dispatched }}
+          PROVENANCE_OBSERVATION: ${{ steps.stagerun.outputs.observation }}
         run: |
           # tag-confirm-begin
-          unk() { echo "UNKNOWN: $1" >&2; echo "release tag: UNKNOWN - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
-          bad() { echo "FAIL: $1" >&2; echo "release tag: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          v() { echo "verdict=$1" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "reason=$2" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "release tag relation: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; [ "$1" = PASS ] && exit 0; echo "$1: $2" >&2; exit 1; }
           [ "${MODE:-}" = confirm ] || exit 0
-          printf '%s' "${PROVENANCE_COMMIT:-}" | grep -Eq '^[0-9a-f]{40}$' || unk "the provenance commit cannot be read"
-          [ "$PROVENANCE_COMMIT" = "$RECEIPT_RUN_SHA" ] || bad "the provenance commit $PROVENANCE_COMMIT is not the recorded dispatch commit $RECEIPT_RUN_SHA (source $AUTHORIZED_SOURCE)"
-          git merge-base --is-ancestor "$AUTHORIZED_SOURCE" "$PROVENANCE_COMMIT" || bad "the source $AUTHORIZED_SOURCE is not an ancestor of the provenance commit $PROVENANCE_COMMIT (dispatch $RECEIPT_RUN_SHA)"
-          git diff --quiet "$AUTHORIZED_SOURCE" "$PROVENANCE_COMMIT" -- "$PACKAGE" ":(exclude)$PACKAGE/02-releases" || bad "the package changed between the source $AUTHORIZED_SOURCE and the provenance commit $PROVENANCE_COMMIT"
+          d="${DISPATCHED_REVISION:-}"; o="${PROVENANCE_OBSERVATION:-}"
+          printf '%s' "$d" | grep -Eq '^[0-9a-f]{40}$' || v UNKNOWN "the staging run recorded no full dispatch commit"
+          { [ -s "$o" ] && jq -e . "$o" > /dev/null 2>&1; } || v UNKNOWN "the HOSTS provenance observation is missing or unreadable"
+          A='(.detail.provenance.attestations // []) | if type == "array" then . else [] end'
+          outcome=$(jq -r '.outcome // "none"' "$o")
+          if [ "$outcome" = FAIL ] || jq -e "[$A | .[] | select(.authentic == false)] | length > 0" "$o" > /dev/null; then v FAIL "HOSTS observed $outcome, or the verifier rejected an attestation: $(jq -r '[.diagnostics[]?.message] | join("; ")' "$o")"; fi
+          [ "$outcome" = PASS ] || v UNKNOWN "HOSTS observed $outcome; authenticity is not established, so no attestation is judged"
+          [ "$(jq "$A | length" "$o")" -gt 0 ] || v UNKNOWN "no attestation is stated"
+          jq -e "$A | all(.authentic == true)" "$o" > /dev/null || v UNKNOWN "the observation says PASS but holds an attestation not established as authentic"
+          jq -e "$A | any(.bound == false)" "$o" > /dev/null && v FAIL "an authentic attestation is not bound to the integrity of the receipt"
+          others=$(jq -r --arg d "$d" "[$A | .[] | select(.source != null) | .source.commit | select(type == \"string\" and test(\"^[0-9a-f]{40}\$\") and . != \$d)] | unique | join(\" \")" "$o")
+          [ -z "$others" ] || v FAIL "the attestations name $others, not the recorded dispatch commit $d (source $AUTHORIZED_SOURCE)"
+          jq -e "$A | any(.bound != true)" "$o" > /dev/null && v UNKNOWN "the binding of an attestation to the integrity of the receipt is not known"
+          jq -e "[$A | .[] | select(.source != null)] | length > 0" "$o" > /dev/null || v UNKNOWN "no attestation states a source"
+          jq -e "[$A | .[] | select(.source != null)] | all((.source.commit // \"\") | test(\"^[0-9a-f]{40}\$\"))" "$o" > /dev/null || v UNKNOWN "an attestation states a source without a full commit"
+          v PASS "the attestations name the recorded dispatch commit $d; the guard of that staging run related it to the source $AUTHORIZED_SOURCE"
           # tag-confirm-end
       - name: Confirm the registry against the Ship receipt, the authorization and the staging run
         id: confirm
@@ -479,7 +518,12 @@ jobs:
         if: always()
         env:
           RELATION_OUTCOME: ${{ steps.relation.outcome }}
+          RELATION_VERDICT: ${{ steps.relation.outputs.verdict }}
         run: |
           # relation-verdict-begin
-          [ "${RELATION_OUTCOME:-}" = success ] || { echo "FAIL: the release tag relation (source, dispatch, provenance commit) is not established (${RELATION_OUTCOME:-missing}); FAIL and UNKNOWN both fail Confirm" >&2; echo "release tag relation: not established (${RELATION_OUTCOME:-missing})" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          v="${RELATION_VERDICT:-}"; [ -n "$v" ] || v=UNKNOWN
+          if [ "${RELATION_OUTCOME:-}" = success ] && [ "$v" = PASS ]; then exit 0; fi
+          [ "$v" != PASS ] || v=UNKNOWN
+          echo "$v: the release tag relation (source, dispatch, provenance commit) is not established (step ${RELATION_OUTCOME:-missing}); Confirm does not pass" >&2
+          echo "release tag relation: $v (step ${RELATION_OUTCOME:-missing})" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1
           # relation-verdict-end

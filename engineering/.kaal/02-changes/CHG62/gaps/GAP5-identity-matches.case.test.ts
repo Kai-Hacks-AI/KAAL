@@ -45,7 +45,26 @@ const run = (h: { dir: string; M: string; D: string; auth: string }, begin: stri
   let summary = ''; try { summary = readFileSync(join(h.dir, 'summary.md'), 'utf8'); } catch { /* none */ }
   return { status: r.status, out: r.stderr + r.stdout, calls, summary };
 };
-const tagBlock = (h: ReturnType<typeof history>, env: Record<string, string> = {}) => run(h, '# tag-begin', '# tag-end', env);
+
+// Amendment 3 (GAP8): the tag block asks PACKAGES. The tool path is a thin wrapper around PACKAGES' own verifyTag, read from this repository's
+// source, that answers as `kaal-packages verify package tag` does (a SHARES result, exit 0 PASS, 1 FAIL, 2 UNKNOWN). The repository of record is
+// a bare repository the Case builds from the history; git's insteadOf points the block's https address at it, so the block runs unchanged.
+const verifyTagSource = new URL('../../../../../packages/kaal-packages/13-source/skills/kaal-packages/scripts/verify-tag.ts', import.meta.url).pathname;
+const tagTool = (h: { dir: string }, local: (dir: string) => void = () => {}) => {
+  const aside = mkdtempSync(join(tmpdir(), 'chg62t-'));
+  const record = join(aside, 'record.git');
+  const cloned = spawnSync('git', ['clone', '-q', '--bare', h.dir, record], { encoding: 'utf8' }); assert.equal(cloned.status, 0, cloned.stderr);
+  local(h.dir);
+  writeFileSync(join(aside, 'verify.mjs'), [
+    "const { verifyTag } = await import(process.env.VERIFY_TAG_SOURCE);",
+    "let r; try { r = verifyTag(process.argv.slice(2)); } catch (e) { r = { outcome: 'ERROR', detail: { report: String(e && e.message) } }; }",
+    "process.stdout.write(JSON.stringify({ schema: 'kaal-shares/result@1', outcome: r.outcome, diagnostics: [], detail: r.detail }) + '\\n');",
+    "process.exitCode = ({ PASS: 0, FAIL: 1, UNKNOWN: 2 })[r.outcome] ?? 3;",
+  ].join("\n"));
+  writeFileSync(join(aside, 'packages-tool.sh'), `#!/bin/sh\n[ "$1 $2 $3" = "verify package tag" ] || { echo "unexpected tool call: $*" >&2; exit 3; }\nshift 3\nexec node --experimental-strip-types --no-warnings '${join(aside, 'verify.mjs')}' "$@"\n`);
+  return { PACKAGES_TOOL_SH: join(aside, 'packages-tool.sh'), VERIFY_TAG_SOURCE: verifyTagSource, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${record}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/Kai-Hacks-AI/KAAL.git' };
+};
+const tagBlock = (h: ReturnType<typeof history>, env: Record<string, string> = {}) => run(h, '# tag-begin', '# tag-end', { ...tagTool(h), ...env });
 // A fake curl that serves the recorded public answers of the GitHub API (fixtures/), as the live repository gave them.
 const fakeCurl = (list: string, one: string) => `#!/bin/sh\ncase "$*" in *rulesets/28836930*) cat '${one}' ;; *rulesets*) cat '${list}' ;; *) echo '{}' ;; esac\n`;
 test('GAP5: matching identity passes', () => { const h = history(); git(h.dir, 'tag', h.tag, h.M); assert.equal(tagBlock(h).status, 0); });

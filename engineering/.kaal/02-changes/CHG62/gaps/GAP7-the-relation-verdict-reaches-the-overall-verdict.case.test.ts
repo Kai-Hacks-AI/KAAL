@@ -60,8 +60,9 @@ test('GAP7: the relation step continues, has an id, and a later step that always
   assert.match(j.slice(rel - 400, rel + 400), /continue-on-error: true/);
   assert.match(j.slice(rel, verdict), /if: always\(\)/); assert.match(j.slice(rel, verdict), /steps\.relation\.outcome/);
 });
-const verdict = (outcome: string) => { const d = mkdtempSync(join(tmpdir(), 'chg62v-')); const r = spawnSync('bash', ['-e', '-c', cut('# relation-verdict-begin', '# relation-verdict-end')], { cwd: d, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', RELATION_OUTCOME: outcome, GITHUB_STEP_SUMMARY: join(d, 's.md') } }); return { status: r.status, out: r.stderr + r.stdout }; };
-test('GAP7: a successful relation passes the verdict', () => { assert.equal(verdict('success').status, 0); });
+// Amendment 3: the step also reads the relation step's verdict output (GAP9); a successful step passes only with the verdict PASS.
+const verdict = (outcome: string, relationVerdict?: string) => { const d = mkdtempSync(join(tmpdir(), 'chg62v-')); const r = spawnSync('bash', ['-e', '-c', cut('# relation-verdict-begin', '# relation-verdict-end')], { cwd: d, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', RELATION_OUTCOME: outcome, ...(relationVerdict === undefined ? {} : { RELATION_VERDICT: relationVerdict }), GITHUB_STEP_SUMMARY: join(d, 's.md') } }); return { status: r.status, out: r.stderr + r.stdout }; };
+test('GAP7: a successful relation with the verdict PASS passes the verdict', () => { assert.equal(verdict('success', 'PASS').status, 0); });
 for (const o of ['failure', 'cancelled', 'skipped', '']) {
   test(`GAP7: a relation outcome of "${o}" fails the overall verdict and is never PASS`, () => { const r = verdict(o); assert.notEqual(r.status, 0); assert.doesNotMatch(r.out, /PASS/); assert.match(r.out, /relation/i); });
 }

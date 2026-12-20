@@ -48,27 +48,36 @@ const run = (h: { dir: string; M: string; D: string; auth: string }, begin: stri
 const tagBlock = (h: ReturnType<typeof history>, env: Record<string, string> = {}) => run(h, '# tag-begin', '# tag-end', env);
 // A fake curl that serves the recorded public answers of the GitHub API (fixtures/), as the live repository gave them.
 const fakeCurl = (list: string, one: string) => `#!/bin/sh\ncase "$*" in *rulesets/28836930*) cat '${one}' ;; *rulesets*) cat '${list}' ;; *) echo '{}' ;; esac\n`;
-const confirm = (h: ReturnType<typeof history>, P: string, D: string) => run(h, '# tag-confirm-begin', '# tag-confirm-end', { MODE: 'confirm', RECEIPT_RUN_SHA: D, PROVENANCE_COMMIT: P, AUTHORIZED_SOURCE: h.M });
+// Amendment 3 (GAP9): P is HOSTS' observation, recorded here in the shape observeProvenance returns, and compared with the recorded D. The relation
+// of M to D is the guard's verdict in the staging run, so the two Cases on it run the guard block: no successful staging run, and so no Confirm, has them.
+const slsa = (commit: string | null) => ({ predicateType: 'https://slsa.dev/provenance/v1', subjects: [], bound: true, publisher: null, source: { uri: null, commit, invocation: null }, authentic: true, unverified: false });
+const publish = { predicateType: 'https://github.com/npm/attestation/tree/main/specs/publish/v0.1', subjects: [], bound: true, publisher: null, source: null, authentic: true, unverified: false };
+const confirm = (h: ReturnType<typeof history>, P: string | undefined, D: string) => {
+  const obs = join(h.dir, 'provenance.json');
+  if (P !== undefined) writeFileSync(obs, JSON.stringify({ outcome: 'PASS', diagnostics: [], detail: { provenance: { url: 'https://registry.npmjs.org/-/npm/v1/attestations/x', attestations: [publish, slsa(P)] } } }));
+  return run(h, '# tag-confirm-begin', '# tag-confirm-end', { MODE: 'confirm', DISPATCHED_REVISION: D, PROVENANCE_OBSERVATION: obs, AUTHORIZED_SOURCE: h.M, GITHUB_OUTPUT: join(h.dir, 'output.txt') });
+};
+const guard = (h: ReturnType<typeof history>, D: string) => run(h, '# guard-begin', '# guard-end', { GITHUB_SHA: D, HEAD_REV: D });
 test('GAP2: a provenance commit equal to the recorded dispatch commit passes, though it differs from the tag commit', () => {
-  const h = history(); git(h.dir, 'tag', h.tag, h.M); assert.notEqual(h.M, h.D);
+  const h = history(); assert.notEqual(h.M, h.D);
   const r = confirm(h, h.D, h.D); assert.equal(r.status, 0, r.out);
 });
 test('GAP2: a provenance commit that differs from the recorded dispatch commit is a FAIL naming M, D and P', () => {
-  const h = history({ mutateAfter: () => {} }); git(h.dir, 'tag', h.tag, h.M);
+  const h = history();
   writeFileSync(join(h.dir, 'other.md'), 'x'); git(h.dir, 'add', '-A'); git(h.dir, 'commit', '-q', '-m', 'later'); const P = git(h.dir, 'rev-parse', 'HEAD');
   const r = confirm(h, P, h.D); assert.notEqual(r.status, 0); const t = r.out + r.summary; assert.ok(t.includes(h.M) && t.includes(h.D) && t.includes(P), t);
 });
-test('GAP2: a provenance commit that does not descend from the tag commit is a FAIL', () => {
-  const h = history(); git(h.dir, 'tag', h.tag, h.M);
-  git(h.dir, 'checkout', '-q', '--orphan', 'other'); writeFileSync(join(h.dir, 'z.md'), 'z'); git(h.dir, 'add', '-A'); git(h.dir, 'commit', '-q', '-m', 'z'); const P = git(h.dir, 'rev-parse', 'HEAD');
-  assert.notEqual(confirm(h, P, P).status, 0);
+test('GAP2: a dispatch commit that does not descend from the tag commit is refused by the guard, so no staging run and no Confirm has it', () => {
+  const h = history();
+  git(h.dir, 'checkout', '-q', '--orphan', 'other'); writeFileSync(join(h.dir, 'z.md'), 'z'); git(h.dir, 'add', '-A'); git(h.dir, 'commit', '-q', '-m', 'z'); const D = git(h.dir, 'rev-parse', 'HEAD');
+  const r = guard(h, D); assert.notEqual(r.status, 0); assert.match(r.out + r.summary, /does not descend/);
 });
-test('GAP2: a package that changed between the tag commit and the provenance commit is a FAIL', () => {
-  const h = history(); git(h.dir, 'tag', h.tag, h.M);
-  writeFileSync(join(h.dir, 'packages/kaal-x/a.md'), 'changed\n'); git(h.dir, 'add', '-A'); git(h.dir, 'commit', '-q', '-m', 'change'); const P = git(h.dir, 'rev-parse', 'HEAD');
-  assert.notEqual(confirm(h, P, P).status, 0);
+test('GAP2: a package that changed between the tag commit and the dispatch commit is refused by the guard', () => {
+  const h = history();
+  writeFileSync(join(h.dir, 'packages/kaal-x/a.md'), 'changed\n'); git(h.dir, 'add', '-A'); git(h.dir, 'commit', '-q', '-m', 'change'); const D = git(h.dir, 'rev-parse', 'HEAD');
+  const r = guard(h, D); assert.notEqual(r.status, 0); assert.match(r.out + r.summary, /changed after the source revision/);
 });
 test('GAP2: an unreadable provenance commit is UNKNOWN, never a pass', () => {
-  const h = history(); git(h.dir, 'tag', h.tag, h.M);
-  const r = confirm(h, '', h.D); assert.notEqual(r.status, 0); assert.match(r.out + r.summary, /UNKNOWN/);
+  const h = history();
+  const r = confirm(h, undefined, h.D); assert.notEqual(r.status, 0); assert.match(r.out + r.summary, /UNKNOWN/);
 });
