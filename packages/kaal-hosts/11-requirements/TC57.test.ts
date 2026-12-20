@@ -41,7 +41,7 @@ test('TC57 verifies REQ13: kaal-hosts help says the commands and the exit codes,
 
 test('TC57 verifies REQ13: the shipped Cases are the operating-system, GitHub and npmjs Cases, and not the repository Cases', { skip }, () => {
   const shipped = readdirSync(new URL('../dist/11-requirements/', import.meta.url)).filter((n) => /^TC\d+\.test\.js$/.test(n)).sort();
-  assert.deepEqual(shipped, ['TC102', 'TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8', 'TC80', 'TC81', 'TC82', 'TC83', 'TC84', 'TC85', 'TC89'].map((n) => `${n}.test.js`).sort());
+  assert.deepEqual(shipped, ['TC102', 'TC105', 'TC106', 'TC14', 'TC17', 'TC2', 'TC3', 'TC42', 'TC6', 'TC7', 'TC8', 'TC80', 'TC81', 'TC82', 'TC83', 'TC84', 'TC85', 'TC89'].map((n) => `${n}.test.js`).sort());
 });
 
 test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own label, and a selection that cannot be made is not a pass', { skip }, () => {
@@ -60,11 +60,11 @@ test('TC57 verifies REQ13: --abstraction selects the shipped Cases by their own 
 });
 
 test('TC57 verifies REQ13: an unsuccessful or interrupted runner is never a pass, even when the counts are positive', { skip }, () => {
-  // A hook, loaded into every node the command starts, makes only the test runner (the test runner itself, not the command and not a Case) exit 1 after it has printed a clean summary.
+  // A hook, loaded into every node the command starts, makes only the self test's runner (the one given the shipped Cases under dist/11-requirements/: not the command, not a Case, and not a test run a Case starts itself, as TC105 does through runNodeTests) exit 1 after it has printed a clean summary.
   const dir = mkdtempSync(join(tmpdir(), 'hosts-runner-'));
   try {
     const hook = join(dir, 'hook.cjs');
-    writeFileSync(hook, "if (!process.env.NODE_TEST_CONTEXT && !String(process.argv[1]).endsWith('bin.js')) process.on('exit', () => { process.exitCode = 1; });\n");
+    writeFileSync(hook, "if (!process.env.NODE_TEST_CONTEXT && [...process.execArgv, ...process.argv].some((a) => String(a).replace(/\\\\/g, '/').includes('dist/11-requirements/'))) process.on('exit', () => { process.exitCode = 1; });\n");
     const r = run('verify', 'self', '--abstraction', 'os');
     assert.equal(r.status, 0, 'without the hook the same selection passes');
     const hooked = spawnSync(process.execPath, [bin, 'verify', 'self', '--abstraction', 'os'], { encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: '', NODE_OPTIONS: `--require=${hook}` }, timeout: 300_000 });
