@@ -1,6 +1,7 @@
 // REQ10: the file-system and path work that differs between operating systems. Callers import none of node:fs, node:path or node:os for this.
 import { chmodSync, closeSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export class HostsError extends Error {
@@ -84,20 +85,39 @@ export function readText(path: string): string {
   return readFileSync(path, 'utf8');
 }
 
+// Replaces a file by staging the new content beside it and moving it into place, keeping its mode where the host has one.
+// The staging file is the operation's own: created exclusively ('wx') under a name no other entry has, so an existing entry is never
+// written over, and only a file this call created is ever removed. A name that is taken is skipped, never reused.
+function replaceByStaging(path: string, content: string): void {
+  let staged: string | undefined;
+  let fd: number | undefined;
+  for (let attempt = 0; fd === undefined; attempt++) {
+    const candidate = `${path}.${process.pid}.${randomBytes(6).toString('hex')}.stage`;
+    try { fd = openSync(candidate, 'wx'); staged = candidate; } catch (e) {
+      if ((e as { code?: string }).code !== 'EEXIST' || attempt >= 16) throw e;
+    }
+  }
+  let moved = false;
+  try {
+    writeFileSync(fd, content, 'utf8');
+    closeSync(fd);
+    fd = undefined;
+    if (pathKind(path) === 'file') chmodSync(staged!, statSync(path).mode & 0o7777);
+    renameSync(staged!, path);
+    moved = true;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+    if (!moved) rmSync(staged!, { force: true });
+  }
+}
+
 export function appendLineOnce(path: string, line: string): boolean {
   const text = readText(path);
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split(/\r?\n/);
   if (lines.includes(line)) return false;
   const next = text + (text === '' || text.endsWith('\n') ? '' : eol) + line + eol;
-  const staged = `${path}.${process.pid}.stage`;
-  try {
-    writeFileSync(staged, next);
-    if (pathKind(path) === 'file') chmodSync(staged, statSync(path).mode & 0o7777);
-    renameSync(staged, path);
-  } finally {
-    rmSync(staged, { force: true });
-  }
+  replaceByStaging(path, next);
   return true;
 }
 
@@ -114,6 +134,78 @@ export async function withLock<T>(path: string, action: () => T | Promise<T>): P
 
 export function relativeLink(fromDirectory: string, toFile: string): string {
   return relative(fromDirectory, toFile).split(sep).join('/');
+}
+
+// REQ10 item 11: a path given as text is read the same on every host. Both separators and repeated separators are one separator; no file is touched.
+type TextPath = { drive: string; absolute: boolean; parts: string[]; escapes: boolean; lowest: number };
+function readTextPath(text: string): TextPath {
+  const flat = text.replace(/\\/g, '/');
+  const m = /^([A-Za-z]):(?=\/|$)/.exec(flat);
+  const rest = m ? flat.slice(2) : flat;
+  const parts: string[] = [];
+  let escapes = false;
+  let lowest = Infinity; // the fewest parts the path ever held: a `..` that went below the root and came back in is still a path that left it
+  for (const part of rest.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') { if (parts.length === 0) escapes = true; else parts.pop(); lowest = Math.min(lowest, parts.length); continue; }
+    parts.push(part);
+  }
+  return { drive: m ? m[1].toLowerCase() : '', absolute: rest.startsWith('/'), parts, escapes, lowest };
+}
+
+export function relativePath(root: string, path: string): string | null {
+  const [r, p] = [readTextPath(root), readTextPath(path)];
+  if (r.drive !== p.drive || r.absolute !== p.absolute || r.escapes || p.escapes) return null;
+  if (p.lowest < r.parts.length) return null;
+  if (r.parts.length > p.parts.length || r.parts.some((part, i) => part !== p.parts[i])) return null;
+  return p.parts.slice(r.parts.length).join('/');
+}
+
+export function fileName(path: string): string {
+  const parts = readTextPath(path).parts;
+  return parts.length === 0 ? '' : parts[parts.length - 1];
+}
+
+export function listFiles(directory: string): string[] {
+  if (pathKind(directory) !== 'directory') throw new HostsError('NOT_A_DIRECTORY', `Not a directory: ${directory}`);
+  const found: string[] = [];
+  const walk = (dir: string, prefix: string): void => {
+    for (const name of readdirSync(dir)) {
+      if (name.includes('\\')) throw new HostsError('INVALID_PATH', `A name holds a backslash, which is a separator on some hosts: ${JSON.stringify(prefix + name)}`);
+      const full = join(dir, name);
+      const kind = pathKind(full);
+      if (kind === 'directory') walk(full, `${prefix}${name}/`);
+      else if (kind === 'file') found.push(`${prefix}${name}`);
+      else throw new HostsError('UNSUPPORTED_ENTRY', `Only files and directories can be listed: ${full}`);
+    }
+  };
+  walk(directory, '');
+  return found.sort();
+}
+
+// REQ10 item 12: the exact bytes of a file; null when it is absent.
+export function readBytes(path: string): Uint8Array | null {
+  if (pathKind(path) === 'absent') return null;
+  if (statSync(path).isDirectory()) throw new HostsError('NOT_A_FILE', `Not a file: ${path}`);
+  return readFileSync(path);
+}
+
+// REQ10 item 13: the entries of one directory, one level, with their kind (links not followed), sorted by code unit.
+export function listEntries(directory: string): { name: string; kind: PathKind }[] {
+  if (pathKind(directory) !== 'directory') throw new HostsError('NOT_A_DIRECTORY', `Not a directory: ${directory}`);
+  return readdirSync(directory).sort().map((name) => ({ name, kind: pathKind(join(directory, name)) }));
+}
+
+// REQ10 item 14: paths in the host's own form, from input read as item 11 reads it. No file is touched.
+const hostForm = (text: string): string => (sep === '\\' ? text : text.replace(/\\/g, '/'));
+export function joinPath(base: string, ...parts: string[]): string { return join(hostForm(base), ...parts.map(hostForm)); }
+export function parentPath(path: string): string { return dirname(normalize(hostForm(path))); }
+export function absolutePath(path: string): string { return resolve(hostForm(path)); }
+
+// REQ10 item 15: writes UTF-8 text, replacing the file by staging beside it and moving it into place.
+export function writeText(path: string, text: string): void {
+  if (pathKind(dirname(resolve(path))) !== 'directory') throw new HostsError('NOT_A_DIRECTORY', `The folder of the file does not exist: ${path}`);
+  replaceByStaging(path, text);
 }
 
 export function ensureDirectory(path: string): void { mkdirSync(path, { recursive: true }); }

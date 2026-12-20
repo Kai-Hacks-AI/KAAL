@@ -27,8 +27,13 @@ const body = "import {test} from 'node:test';test('x',()=>{});\n";
 
 test('REQ22: the deployed Skill alone runs verify self and reports through the SHARES contract', () => {
   // A consumer's .kaal copy, run from a folder that holds nothing of the package source.
+  const env0 = { ...process.env };
+  delete env0.NODE_TEST_CONTEXT;
+  const built = spawnSync('npm', ['run', 'build'], { cwd: pkg, encoding: 'utf8', env: env0 });
+  assert.equal(built.status, 0, 'the package builds: ' + built.stderr);
   const consumer = mkdtempSync(join(tmpdir(), 'kaal-tests-self-'));
-  assert.equal(cli(['init'], consumer).status, 0, 'init deploys the Skill');
+  const init = spawnSync(process.execPath, [join(pkg, 'dist', 'skills', 'kaal-tests', 'scripts', 'kaal-tests.js'), 'init'], { cwd: consumer, encoding: 'utf8', env: env0 });
+  assert.equal(init.status, 0, 'init deploys the built Skill: ' + init.stderr);
   const deployed = join(consumer, '.kaal', 'kaal-tests', 'scripts', 'kaal-tests.mjs');
   assert.ok(existsSync(deployed), 'the deployed script exists');
   const env = { ...process.env };

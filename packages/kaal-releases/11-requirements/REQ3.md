@@ -21,4 +21,6 @@ One delivery is one envelope with one complete route: every governed path of a d
 
 The first route config of a folder rides `wire/*`: an added `<folder>/.kaal/config/release.conf` that does not exist on main and that no config governs fits the hop `wire/* -> main` and is otherwise judged as any ungoverned path; once on main its routes govern the folder. An existing config governs its own file by its own routes, so an edit off its route fails; only the config file itself is exempt, never another path of the folder, and a first config in a folder an ancestor config governs is judged by that ancestor.
 
+The whole result of the command reaches its reader whatever its size, also through a pipe: the command exits only after it has written all of it.
+
 **Verified by:** TC7.

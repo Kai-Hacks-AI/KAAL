@@ -1,0 +1,471 @@
+# engineering/CHG39, CHG69: Engineering's own workflow, in the shape of STD1 item 9, as a tree of three roots: plan (what is planned), change (does the delivery change Engineering) and observe (what Engineering's own products look like). Layer one is this workflow, layer two its rows, layer three each row's summary.
+# The logic of the rows is thin consumer logic, replaced later by capability functions (observation by TESTS, judgement by CONTROLS); Engineering only composes.
+# The checks GitHub judges (CodeQL, Dependency Review) are in `github.yml`, not here. Everything here is detective and non-required until the Owner decides a ruleset change.
+# Impact is decided by `impact.sh` from the confs of Engineering (`engineering/.kaal/config/engineering.conf`, `.github/.kaal/config/engineering.conf`), read from main and never from the delivery.
+# Every row has a fixed name and states its decision or result in a job summary for a person and in a JSON output for an agent, from one value (engineering/CHG26, standard.md).
+name: KAAL Engineering
+
+on:
+  pull_request:
+    branches: ['**']
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+  EVENT_NAME: ${{ github.event_name }}
+
+jobs:
+  plan-engineering:
+    name: plan engineering
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say what this root is (information only, never required)
+        run: |
+          # The root of the plan rows: it always runs and reads nothing. PLANS (the capability) will steer what its rows show.
+          echo "### plan engineering: always runs. Rows: open engineering plans (a placeholder), open engineering releases, open engineering changes. Information only, never required." >> "$GITHUB_STEP_SUMMARY"
+
+  open-engineering-plans:
+    name: open engineering plans
+    needs: plan-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.plans.outputs.result }}
+    steps:
+      - name: A placeholder that goes green and says it waits for PLANS (information only, never required, no verification evidence)
+        id: plans
+        run: |
+          # It reads nothing and decides nothing: when PLANS (the capability) exists, it steers what this row shows. Until then green means only that nothing is asserted here.
+          result=$(jq -nc '{row: "open engineering plans", outcome: "PASS", counts: {plans: 0}, failed: [], os: "Linux", artifact: "none", note: "waits for PLANS", evidence: false}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "### open engineering plans: PASS (placeholder, information only): this row waits for PLANS, the capability, to steer what it shows. It is not verification evidence." >> "$GITHUB_STEP_SUMMARY"
+
+  open-engineering-defects:
+    name: open engineering defects
+    needs: plan-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.defects.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
+      - name: Say which defects are open, with their Case and whether a Change plans their closure (information only, never required)
+        id: defects
+        run: |
+          set -uo pipefail
+          # The folders are named by the conf of main; a defect is open while its record is in the defects folder of the delivery.
+          conf=main-checkout/engineering/.kaal/config/engineering.conf
+          key() { sed -n "s/^$1 *= *//p" "$conf" 2>/dev/null | head -1; }
+          export DDIR=$(key defects) CDIR=$(key change) ARTIFACT="$(git rev-parse HEAD)"
+          node - <<'JS'
+          const fs = require('fs'), path = require('path');
+          const e = process.env;
+          const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
+          const list = (v) => (v || '').replace(/[\[\]]/g, '').split(',').map((x) => x.trim()).filter(Boolean);
+          const defects = e.DDIR && fs.existsSync(e.DDIR) ? fs.readdirSync(e.DDIR).filter((f) => /^D\d+-.*\.md$/.test(f)).map((f) => { const m = /^---\n([\s\S]*?)\n---/.exec(read(path.join(e.DDIR, f)))?.[1] ?? ''; return { id: /^id: (\S+)/m.exec(m)?.[1] ?? '', guid: /^guid: (\S+)/m.exec(m)?.[1] ?? '' }; }).filter((d) => d.id && d.guid) : [];
+          const cases = e.DDIR && fs.existsSync(e.DDIR) ? fs.readdirSync(e.DDIR).filter((f) => f.endsWith('.test.ts')).map((f) => { const m = /\/\*---\n([\s\S]*?)---\*\//.exec(read(path.join(e.DDIR, f)))?.[1] ?? ''; return { id: /^id: (\S+)/m.exec(m)?.[1] ?? f, verifies: list(/^verifies: (.*)$/m.exec(m)?.[1]) }; }) : [];
+          const gaps = []; if (e.CDIR && fs.existsSync(e.CDIR)) for (const c of fs.readdirSync(e.CDIR)) { const g = path.join(e.CDIR, c, 'gaps'); if (fs.existsSync(g)) for (const f of fs.readdirSync(g)) if (f.endsWith('.md')) gaps.push({ change: c, gap: f.split('-')[0], text: read(path.join(g, f)) }); }
+          const out = defects.map((d) => { const g = gaps.find((x) => x.text.includes(d.guid)); return { id: d.id, guid: d.guid, case: cases.find((c) => c.verifies.includes(d.guid))?.id ?? null, planned_by: g ? g.change + ' ' + g.gap : null }; });
+          const note = e.DDIR ? '' : 'engineering.conf of main names no defects folder';
+          const result = { row: 'open engineering defects', outcome: 'PASS', counts: { open: out.length }, failed: [], os: 'Linux', artifact: e.ARTIFACT, defects: out, note };
+          const lines = ['### open engineering defects: PASS (information only), ' + out.length + ' open defect(s)' + (note ? ' (' + note + ')' : '')];
+          for (const d of out) lines.push('- ' + d.id + ', Case ' + (d.case ?? 'none') + ', ' + (d.planned_by ? 'closure planned by ' + d.planned_by : 'no Change plans its closure'));
+          fs.appendFileSync(e.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          fs.appendFileSync(e.GITHUB_OUTPUT, 'result=' + JSON.stringify(result) + '\n');
+          JS
+
+  open-engineering-releases:
+    name: open engineering releases
+    needs: plan-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.open.outputs.result }}
+    steps:
+      - name: Say what is open (information only, never required)
+        id: open
+        run: |
+          # Engineering is not a package and has no release folder; this row only states that, so the shape is complete and nothing is claimed.
+          result=$(jq -nc '{row: "open engineering releases", outcome: "PASS", counts: {open: 0}, failed: [], os: "Linux", artifact: "none"}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "### open engineering releases: PASS (information only), no release is open: Engineering has no release folder" >> "$GITHUB_STEP_SUMMARY"
+
+  open-engineering-changes:
+    name: open engineering changes
+    needs: [plan-engineering, change-engineering]
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.open.outputs.result }}
+    env:
+      DECISION: ${{ needs.change-engineering.outputs.decision }}
+    steps:
+      - name: Say which Change contexts the delivery carries (information only, never required)
+        id: open
+        run: |
+          result=$(echo "$DECISION" | jq -c '{row: "open engineering changes", outcome: "PASS", counts: {changes: (.changes | length)}, failed: [], os: "Linux", artifact: .verified}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### open engineering changes: PASS (information only), $(echo "$DECISION" | jq '.changes | length') Change context(s) in this delivery"
+            echo "$DECISION" | jq -r '.changes[] | "- " + .id + " (" + .folder + "), " + (if .relevant then "relevant to Engineering" else "not relevant to Engineering" end)'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  change-engineering:
+    name: change engineering
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.identify.outputs.changed }}
+      change_runs: ${{ steps.identify.outputs.change_runs }}
+      judge: ${{ steps.identify.outputs.judge }}
+      decision: ${{ steps.identify.outputs.decision }}
+      active: ${{ steps.active.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      # The confs are read from main itself, never from the delivery.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
+      - name: Decide whether the delivery touches Engineering, and say so
+        id: identify
+        run: |
+          set -uo pipefail
+          base=$([ "$EVENT_NAME" = merge_group ] && echo "$BASE_SHA" || git rev-parse HEAD^1)
+          git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt" || { echo "ERROR: the changed paths could not be read"; exit 1; }
+          mapfile -t paths < "$RUNNER_TEMP/changed.txt"
+          impact=$(bash main-checkout/.github/scripts/impact.sh --main main-checkout --capability engineering "${paths[@]+"${paths[@]}"}") && code=0 || code=$?
+          # Only the filters may answer "no": an impact that could not be decided (exit 2) is UNKNOWN and fails this row.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then echo "ERROR: the impact script exited $code"; exit 1; fi
+          changed=$(echo "$impact" | jq -r 'if .impact == true then "true" else "false" end')
+          change_runs=$(echo "$impact" | jq -r '[.rows[] | select(.name == "verify engineering change") | .runs] | any')
+          verified=$(git rev-parse HEAD)
+          # The capability inventory: a folder under packages/ added or removed by the delivery changes what the workflows must follow (a capability without its workflow or conf is a finding), even when nothing of Engineering is touched.
+          now=$(git ls-tree -d --name-only HEAD:packages 2>/dev/null | sort) || now=""
+          before=$(git ls-tree -d --name-only "$base:packages" 2>/dev/null | sort) || before=""
+          added=$(comm -13 <(echo "$before") <(echo "$now") | jq -Rnc '[inputs | select(length > 0)]')
+          removed=$(comm -23 <(echo "$before") <(echo "$now") | jq -Rnc '[inputs | select(length > 0)]')
+          judge=false; { [ "$changed" = true ] || [ "$added" != '[]' ] || [ "$removed" != '[]' ]; } && judge=true
+          # One value for both readers: the decision is data first, the summary is written from it.
+          decision=$(echo "$impact" | jq -c --arg scope "$EVENT_NAME" --arg verified "$verified" --arg base "$base" --argjson judge "$judge" --argjson added "$added" --argjson removed "$removed" --slurpfile f <(jq -R . "$RUNNER_TEMP/changed.txt") '
+            . + {changed: (.impact == true), files: $f, rows: .rows, scope: $scope, verified: $verified, base: $base, inventory: {added: $added, removed: $removed}}
+            | .rows |= (map(select(.name != "active engineering change") | if .name == "identify engineering impact" then (.name = "change engineering" | .reason = "always runs as a job (a job cannot decide its own skip); it decides here whether the delivery changes Engineering and why, and the rows below skip by that decision") elif .name == "verify engineering standard" then (.name = "observe engineering standard" | .runs = true | .reason = "always runs: looks at the standard on main, whatever the delivery changes") else . end) + [{name: "open engineering plans", runs: true, reason: "placeholder, never required: waits for PLANS and is no verification evidence"}, {name: "observe engineering workflows", runs: true, reason: "always runs, detective, never required: the list and the judge of the workflow standard over the delivery"}])')
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "change_runs=$change_runs" >> "$GITHUB_OUTPUT"
+          echo "judge=$judge" >> "$GITHUB_OUTPUT"
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          {
+            if [ "$code" -eq 2 ]; then echo "### change engineering: UNKNOWN"; echo "$(echo "$decision" | jq -r .reason)"
+            elif [ "$changed" = true ]; then echo "### change engineering: Engineering is touched ($(echo "$decision" | jq '.files | length') files changed)"; echo "$(echo "$decision" | jq -r .reason)"
+            else echo "### change engineering: nothing to report"; echo "No conf of Engineering covers the changed paths, so the rows of this root (prepare, verify change) are skipped$([ "$judge" = true ] && echo " The capability inventory changed ($(echo "$decision" | jq -c '.inventory')), which the judge under observe engineering workflows reports.")."; fi
+            echo; echo "Scope: $EVENT_NAME, verified revision \`$verified\`, diffed against \`$base\`."
+            echo; echo "| row | runs | why |"; echo "|---|---|---|"
+            echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" -eq 0 ] || { echo "UNKNOWN: the impact could not be decided"; exit 1; }
+      - name: Say which Change contexts of the delivery are relevant to Engineering (information only, never required)
+        id: active
+        if: steps.identify.outputs.change_runs == 'true'
+        env:
+          DECISION: ${{ steps.identify.outputs.decision }}
+        run: |
+          # One value for both readers: the JSON result is built first, the summary is written from it.
+          result=$(echo "$DECISION" | jq -c '{row: "active engineering change", outcome: "PASS", counts: {relevant: ([.changes[] | select(.relevant)] | length)}, failed: [], os: "Linux", artifact: .verified, changes: [.changes[] | select(.relevant) | {id: .id, folder: .folder}]}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### change engineering, active Change: PASS (information only), $(echo "$result" | jq -r '.counts.relevant') relevant Change context(s)"
+            echo "$result" | jq -r '.changes[] | "- " + .id + " (" + .folder + ")"'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  prepare-engineering:
+    name: prepare engineering
+    needs: change-engineering
+    if: needs.change-engineering.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.prepare.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: The fail-fast gate, every workflow source parses
+        id: prepare
+        run: |
+          # Engineering is not a package: nothing is packed. Positive evidence: every source of the wiring folder is read as YAML.
+          set -uo pipefail
+          failed='[]'; n=0
+          for f in engineering/13-source/github/workflows/*.yml; do
+            n=$((n+1))
+            ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$f" 2>/dev/null || failed=$(echo "$failed" | jq -c --arg f "$f" '. + [$f]')
+          done
+          outcome=PASS; [ "$(echo "$failed" | jq length)" -eq 0 ] || outcome=FAIL
+          [ "$n" -gt 0 ] || outcome=ERROR
+          result=$(jq -nc --arg o "$outcome" --argjson n "$n" --argjson failed "$failed" --arg artifact "$(git rev-parse HEAD)" '{row: "prepare engineering", outcome: $o, counts: {sources: $n, unparsed: ($failed | length)}, failed: $failed, os: "Linux", artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "### prepare engineering: $outcome ($n workflow sources read, $(echo "$failed" | jq length) did not parse)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome: the gate did not pass"; exit 1; }
+
+  verify-engineering-change:
+    name: verify engineering change
+    needs: [change-engineering, prepare-engineering]
+    if: needs.change-engineering.outputs.change_runs == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.verify.outputs.result }}
+    env:
+      DECISION: ${{ needs.change-engineering.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Run the Cases of the relevant Change contexts and report them (RED by design is the expected state of an open Change)
+        id: verify
+        run: |
+          set -uo pipefail
+          folders=$(echo "$DECISION" | jq -r '.changes[] | select(.relevant) | .folder')
+          files=$(for d in $folders; do find "$d" -name '*.test.ts' 2>/dev/null; done | sort)
+          if [ -z "$files" ]; then outcome=UNKNOWN; reason="the relevant Change contexts hold no Case"; tests=0; pass=0; fail=0; skipped=0; todo=0
+          else
+            out=$(node --experimental-strip-types --test $files 2>&1) && rc=0 || rc=$?
+            n() { echo "$out" | sed -n "s/^ℹ $1 //p" | tail -1; }
+            tests=$(n tests); pass=$(n pass); fail=$(n fail); skipped=$(n skipped); todo=$(n todo)
+            outcome=PASS; reason=""
+            if [ -z "$tests" ] || [ -z "$pass" ] || [ -z "$fail" ]; then outcome=ERROR; reason="the runner reported no counts"
+            elif [ "${fail:-0}" -gt 0 ]; then outcome=FAIL; reason="a Case is RED (expected while the Change is planned)"
+            elif [ "${skipped:-0}" -gt 0 ] || [ "${todo:-0}" -gt 0 ]; then outcome=UNKNOWN; reason="a Case is skipped or TODO"; fi
+          fi
+          result=$(jq -nc --arg o "$outcome" --arg r "$reason" --argjson t "${tests:-0}" --argjson p "${pass:-0}" --argjson f "${fail:-0}" --argjson s "${skipped:-0}" --argjson d "${todo:-0}" --arg artifact "$(git rev-parse HEAD)" \
+            '{row: "verify engineering change", outcome: $o, reason: $r, counts: {tests: $t, pass: $p, fail: $f, skipped: $s, todo: $d}, failed: [], os: "Linux", artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          { echo "### verify engineering change: $outcome (Linux)"; [ -z "$reason" ] || echo "$reason"; echo; echo "$tests Cases: $pass pass, $fail fail, $skipped skipped, $todo TODO"; } >> "$GITHUB_STEP_SUMMARY"
+          # Reporting is not blocking: the job fails only when it cannot run or cannot report.
+          [ "$outcome" != ERROR ] || { echo "ERROR: $reason"; exit 1; }
+
+  observe-engineering:
+    name: observe engineering
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say what this root is (information only, never required)
+        run: |
+          # The root of the observe rows: it always runs and does not wait for the change decision. Its rows look at Engineering's products.
+          echo "### observe engineering: always runs, whatever the delivery changes. Rows: observe engineering standard, observe engineering workflows. Detective, never required." >> "$GITHUB_STEP_SUMMARY"
+
+  observe-engineering-standard:
+    name: observe engineering standard
+    needs: observe-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.verify.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Run the Test Cases of the standard and of the defects, judge them against the open defects (positive evidence, no skip, no TODO)
+        id: verify
+        run: |
+          set -uo pipefail
+          # The folders are named by the conf of main (`standard = <folder>`, `defects = <folder>`, `change = <folder>`), never by the delivery.
+          conf=main-checkout/engineering/.kaal/config/engineering.conf
+          key() { sed -n "s/^$1 *= *//p" "$conf" 2>/dev/null | head -1; }
+          dir=$(key standard); ddir=$(key defects); cdir=$(key change)
+          fail_row() { echo "$1" >&2; echo "### observe engineering standard: ERROR ($1)" >> "$GITHUB_STEP_SUMMARY"; echo "result=$(jq -nc --arg r "$1" --arg a "$(git rev-parse HEAD 2>/dev/null)" '{row: "observe engineering standard", outcome: "ERROR", reason: $r, counts: {tests: 0, pass: 0, fail: 0, skipped: 0, todo: 0}, failed: [], os: "Linux", artifact: $a}')" >> "$GITHUB_OUTPUT"; exit 1; }
+          [ -n "$dir" ] || fail_row "engineering.conf names no standard folder"
+          [ -n "$ddir" ] || fail_row "engineering.conf names no defects folder"
+          [ -d "$dir" ] || fail_row "the standard folder $dir is missing"
+          [ -d "$ddir" ] || fail_row "the defects folder $ddir is missing"
+          # One Case file at a time: every file is its own verdict. A file red on the delivery is run on main as well, to say whether it was already red there.
+          tsv="$RUNNER_TEMP/standard-runs.tsv"; : > "$tsv"
+          for f in "$dir"/*.test.ts "$ddir"/*.test.ts; do
+            [ -f "$f" ] || continue
+            out=$(node --experimental-strip-types --test --test-reporter=tap "$f" 2>&1) && rc=0 || rc=$?
+            n() { echo "$out" | sed -n "s/^# $1 //p" | tail -1; }
+            base=-
+            if [ "$rc" -ne 0 ]; then
+              if [ -f "main-checkout/$f" ]; then
+                (cd main-checkout && node --experimental-strip-types --test --test-reporter=tap "$f" > /dev/null 2>&1) && base=green || base=red
+              else base=absent; fi
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$(n tests)" "$(n pass)" "$(n fail)" "$(n skipped)" "$(n todo)" "$(n cancelled)" "$rc" "$base" >> "$tsv"
+          done
+          [ -s "$tsv" ] || fail_row "no Case file found in $dir or $ddir"
+          export TSV="$tsv" DDIR="$ddir" CDIR="$cdir" DIR="$dir" ARTIFACT="$(git rev-parse HEAD)"
+          node - <<'JS'
+          const fs = require('fs'), path = require('path');
+          const e = process.env;
+          const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
+          const list = (v) => (v || '').replace(/[\[\]]/g, '').split(',').map((x) => x.trim()).filter(Boolean);
+          const caseMeta = (f) => { const t = read(f); const m = /\/\*---\n([\s\S]*?)---\*\//.exec(t)?.[1] ?? ''; return { id: /^id: (\S+)/m.exec(m)?.[1] ?? path.basename(f), verifies: list(/^verifies: (.*)$/m.exec(m)?.[1]) }; };
+          const defectMeta = (f) => { const m = /^---\n([\s\S]*?)\n---/.exec(read(f))?.[1] ?? ''; return { id: /^id: (\S+)/m.exec(m)?.[1] ?? '', guid: /^guid: (\S+)/m.exec(m)?.[1] ?? '', affects: list(/^affects: (.*)$/m.exec(m)?.[1]) }; };
+          // Open defects: a record in the defects folder (closing a defect removes its record).
+          const defects = fs.existsSync(e.DDIR) ? fs.readdirSync(e.DDIR).filter((f) => /^D\d+-.*\.md$/.test(f)).map((f) => defectMeta(path.join(e.DDIR, f))).filter((d) => d.id && d.guid) : [];
+          // planned_by: a Gap of a Change that names the defect's guid.
+          const gapFiles = []; if (e.CDIR && fs.existsSync(e.CDIR)) for (const c of fs.readdirSync(e.CDIR)) { const g = path.join(e.CDIR, c, 'gaps'); if (fs.existsSync(g)) for (const f of fs.readdirSync(g)) if (f.endsWith('.md')) gapFiles.push({ change: c, text: read(path.join(g, f)) }); }
+          const plannedBy = (d) => gapFiles.find((g) => g.text.includes(d.guid))?.change ?? null;
+          const rows = read(e.TSV).split('\n').filter(Boolean).map((l) => { const [file, tests, pass, fail, skipped, todo, cancelled, rc, base] = l.split('\t'); return { file, tests, pass, fail, skipped, todo, cancelled, rc: Number(rc), base, ...caseMeta(file) }; });
+          const num = (x) => (x === '' || x === undefined ? NaN : Number(x));
+          let outcome = 'PASS', reason = '';
+          const tot = { tests: 0, pass: 0, fail: 0, skipped: 0, todo: 0 };
+          for (const r of rows) { for (const k of Object.keys(tot)) tot[k] += num(r[k]) || 0; if (Number.isNaN(num(r.tests)) || Number.isNaN(num(r.pass)) || Number.isNaN(num(r.fail))) { outcome = 'ERROR'; reason = 'the runner reported no counts for ' + r.file; } }
+          const red = (r) => r.rc !== 0 || num(r.fail) > 0 || num(r.cancelled) > 0;
+          const known = [], mismatches = [], suites = [];
+          const defectOf = (r) => defects.filter((d) => r.verifies.includes(d.guid));
+          for (const r of rows) {
+            const on = defectOf(r);
+            if (on.length) {
+              if (red(r)) known.push({ case: r.id, defects: on.map((d) => d.id) });
+              else for (const d of on) { const p = plannedBy(d); mismatches.push({ kind: 'green-on-open-defect', case: r.id, defect: d.id, planned: !!p, planned_by: p, line: p ? r.id + ' is green but ' + d.id + ' is still open, and a Gap of ' + p + ' targets it: remove the record ' + d.id + ' in the same delivery' : r.id + ' is green but ' + d.id + ' is still open and nothing plans its closure: find out why it is green, then remove the record ' + d.id }); }
+            } else if (red(r)) {
+              const onBase = r.base === 'red';
+              mismatches.push({ kind: 'unlisted-red', case: r.id, on_base: onBase, line: r.id + ' is red and no open defect lists it: ' + (onBase ? 'it is red on main too, so record a defect or fix the Case' : 'a regression of this delivery, fix it') });
+            }
+          }
+          // Suites: the Cases that verify a target, and the Cases that verify a defect that affects it.
+          for (const t of new Set(defects.flatMap((d) => d.affects))) {
+            const cases = rows.filter((r) => r.verifies.includes(t) || defects.some((d) => d.affects.includes(t) && r.verifies.includes(d.guid)));
+            const ds = defects.filter((d) => d.affects.includes(t));
+            const targetRed = cases.filter((r) => red(r) && !defectOf(r).length), defectGreen = cases.filter((r) => !red(r) && defectOf(r).length);
+            const s = targetRed.length || defectGreen.length ? 'FAIL' : (cases.some((r) => red(r)) ? 'PASS with known defect' : 'PASS');
+            suites.push({ target: t, outcome: s, defects: ds.map((d) => d.id), cases: cases.map((r) => ({ case: r.id, outcome: red(r) ? 'RED' : 'GREEN', defect: defectOf(r).map((d) => d.id)[0] ?? null })) });
+          }
+          if (outcome !== 'ERROR') {
+            if (mismatches.length) { outcome = 'FAIL'; reason = mismatches.length + ' mismatch(es) between the Cases and the open defects'; }
+            else if (rows.some((r) => num(r.skipped) > 0 || num(r.todo) > 0) || tot.tests === 0) { outcome = 'UNKNOWN'; reason = 'a Case is skipped or TODO, or none ran'; }
+          }
+          const qualified = outcome === 'PASS' ? [...new Set(known.flatMap((k) => k.defects))] : [];
+          const result = { row: 'observe engineering standard', outcome, reason, counts: tot, failed: mismatches.filter((m) => m.kind === 'unlisted-red').map((m) => m.case), known, qualified, suites, mismatches, os: 'Linux', artifact: e.ARTIFACT };
+          const lines = ['### observe engineering standard: ' + outcome + (qualified.length ? ' with known defect ' + qualified.join(', ') : '') + ' (Linux, ' + e.DIR + ')'];
+          if (reason) lines.push(reason);
+          lines.push('', tot.tests + ' Cases: ' + tot.pass + ' pass, ' + tot.fail + ' fail, ' + tot.skipped + ' skipped, ' + tot.todo + ' TODO');
+          for (const s of suites) lines.push('', 'Suite ' + s.target + ': ' + s.outcome + ' (' + s.cases.map((c) => c.case + ' ' + c.outcome + (c.defect ? ' [' + c.defect + ']' : '')).join(', ') + ')');
+          for (const k of known) lines.push('- known: ' + k.case + ' is red and verifies ' + k.defects.join(', '));
+          for (const m of mismatches) lines.push('- ' + m.kind + ': ' + m.line);
+          fs.appendFileSync(e.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          fs.appendFileSync(e.GITHUB_OUTPUT, 'result=' + JSON.stringify(result) + '\n');
+          process.exit(outcome === 'PASS' ? 0 : 1);
+          JS
+
+  observe-engineering-workflows:
+    name: observe engineering workflows
+    needs: observe-engineering
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.judge.outputs.result }}
+      naming: ${{ steps.naming.outputs.naming }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main-checkout
+          persist-credentials: false
+      - name: Judge the live workflows against the workflow standard and say the verdict (detective, never required)
+        id: judge
+        run: |
+          set -uo pipefail
+          # The judge and the standard are main's; the delivery is data and nothing of it runs.
+          judgement=$(bash main-checkout/.github/scripts/judge-workflows.sh --standard main-checkout/engineering/13-source/github/workflows/standard.md .) && rc=0 || rc=$?
+          case "$rc" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+          reason=""
+          # The printed verdict agrees with the exit status and has the structure the report needs; anything else is an error, never a pass.
+          printed=$(echo "$judgement" | jq -r '.outcome // empty' 2>/dev/null) || printed=""
+          if [ "$printed" != "$outcome" ]; then outcome=ERROR; reason="the judge did not report a verdict that agrees with its exit status ($rc)"
+          elif ! echo "$judgement" | jq -e '(.items | type == "array") and (.findings | type == "array") and (.capabilities | type == "array") and (.engineering | type == "array") and (.counts | type == "object") and all(.findings[]; (.verdict | IN("PASS", "FAIL", "UNKNOWN")))' > /dev/null 2>&1; then outcome=ERROR; reason="the verdict of the judge has no items, findings, capabilities, engineering and counts in the form the report needs"; fi
+          placeholder='{"items":[],"findings":[],"capabilities":[],"engineering":[],"counts":{}}'
+          [ "$outcome" != ERROR ] || judgement="$placeholder"
+          revision=$(git rev-parse HEAD 2>/dev/null) || revision=""
+          judge=$(git -C main-checkout rev-parse HEAD 2>/dev/null) || judge=""
+          if [ -z "$revision" ] || [ -z "$judge" ]; then outcome=ERROR; reason="the revisions of the delivery and of the judge could not be read"; fi
+          # One value for all readers: the result is built and checked first; the judgement file, the job output and the summary are written from it.
+          build() {
+            echo "$judgement" | jq -c --arg o "$outcome" --arg r "$reason" --arg rev "$revision" --arg judge "$judge" '
+              [.findings[] | select(.verdict != "PASS")] as $open
+              | {row: "observe engineering workflows", outcome: $o, reason: $r,
+                 counts: {findings: (.findings | length), fail: ([.findings[] | select(.verdict == "FAIL")] | length), unknown: ([.findings[] | select(.verdict == "UNKNOWN")] | length), items: (.items | length)},
+                 tally: .counts,
+                 failed: ($open | map((if .item then "item \(.item)" else .rule end) + ": " + (.workflow // .capability // "repository"))),
+                 os: "Linux", artifact: $rev, judge: $judge, capabilities: .capabilities, engineering: .engineering, findings: $open}'
+          }
+          valid='(.row == "observe engineering workflows") and (.outcome | IN("PASS", "FAIL", "UNKNOWN", "ERROR")) and (.counts | type == "object") and (.tally | type == "object") and (.failed | type == "array") and (.findings | type == "array") and (.capabilities | type == "array") and (.engineering | type == "array") and (.artifact | type == "string") and (.judge | type == "string")'
+          result=$(build) || result=""
+          if ! echo "$result" | jq -e "$valid" > /dev/null 2>&1; then outcome=ERROR; reason="the result could not be built"; judgement="$placeholder"; result=$(build) || result=""; fi
+          # The judgement file is the artifact workflow-judgement: the same value as the job output result. A file that cannot be written is ERROR.
+          file=workflow-judgement.json
+          written=true
+          printf '%s\n' "$result" > "$file" 2>/dev/null || written=false
+          if [ "$written" = false ]; then outcome=ERROR; reason="the judgement file could not be written"; judgement="$placeholder"; result=$(build) || result=""; fi
+          if [ "$outcome" = ERROR ]; then summary="### observe engineering workflows: ERROR ($reason)"
+          else
+            summary=$(bash main-checkout/.github/scripts/render-judgement.sh "$file") || summary=""
+            # The renderer of main still titles the summary with the old row name; until it takes the title from the row, the title is corrected here (the first occurrence only).
+            oldtitle='### verify engineering workflows:'; newtitle='### observe engineering workflows:'; summary="${summary/"$oldtitle"/$newtitle}"
+            if [ -z "$summary" ]; then outcome=ERROR; reason="the summary could not be rendered"; judgement="$placeholder"; result=$(build) || result=""; summary="### observe engineering workflows: ERROR ($reason)"; printf '%s\n' "$result" > "$file" 2>/dev/null || written=false; fi
+          fi
+          # Unsuccessful reporting is ERROR: a result, a file or a summary that cannot be written fails the step.
+          echo "$result" | jq -e "$valid" > /dev/null 2>&1 || written=false
+          echo "result=$result" >> "$GITHUB_OUTPUT" || written=false
+          printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY" || written=false
+          # Reporting a valid PASS, FAIL or UNKNOWN is not blocking: the job fails only when it cannot run or cannot report.
+          { [ "$outcome" != ERROR ] && [ "$written" = true ]; } || { echo "ERROR: ${reason:-the verdict could not be reported}" >&2; exit 1; }
+      - name: Report, per workflow, whether its name follows the naming rule (information only, never fails)
+        id: naming
+        if: always()
+        run: |
+          # engineering/CHG39 item 5: `KAAL <name>` for what KAAL judges, `GitHub` or `GitHub <product>` for what GitHub judges. One line each, verdict first. It judges nothing else.
+          ok=0; off=0; found='[]'
+          for f in .github/workflows/*.yml; do
+            [ -f "$f" ] || continue
+            name=$(sed -n 's/^name: *//p' "$f" | head -1)
+            case "$(basename "$f")" in
+              kaal-*) if echo "$name" | grep -Eq '^KAAL '; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
+              github*) if echo "$name" | grep -Eq '^GitHub( [A-Za-z ]+)?$'; then v=PASS; ok=$((ok+1)); else v="UNKNOWN (not the rule)"; off=$((off+1)); fi ;;
+              *) v="UNKNOWN (predates the rule)"; off=$((off+1)) ;;
+            esac
+            found=$(echo "$found" | jq -c --arg f "$(basename "$f")" --arg n "$name" --arg v "$v" '. + [{file: $f, name: $n, verdict: $v}]')
+          done
+          # One value for both readers: the JSON result carries every finding, and the summary is rendered from it.
+          result=$(jq -nc --argjson ok "$ok" --argjson off "$off" --argjson found "$found" --arg artifact "$(git rev-parse HEAD)" '{row: "observe engineering workflows", outcome: "PASS", counts: {follow: $ok, not_following: $off}, failed: [], os: "Linux", artifact: $artifact, workflows: $found}')
+          echo "naming=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### observe engineering workflows, naming: $(echo "$result" | jq -r '.counts.follow') follow the naming rule, $(echo "$result" | jq -r '.counts.not_following') do not (information only)"
+            echo "$result" | jq -r '.workflows[] | "- " + .verdict + ": " + .file + " is named `" + .name + "`"'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the judgement for agents and readers (the artifact workflow-judgement)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workflow-judgement
+          path: workflow-judgement.json
+          if-no-files-found: error

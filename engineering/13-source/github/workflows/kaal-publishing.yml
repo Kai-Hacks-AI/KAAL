@@ -148,6 +148,7 @@ jobs:
           set -euo pipefail
           # The registry observation is HOSTS' (viewPackage, reached through the installed PACKAGES dependencies): the workflow interprets it and obtains nothing itself. If HOSTS cannot read the registry, no file is written and the answer is UNKNOWN.
           export REGISTRY_OBSERVATION="$RUNNER_TEMP/registry.json"; rm -f "$REGISTRY_OBSERVATION"
+          read_status=0
           PKG_NAME=$(jq -r .name "$PACKAGE/package.json") ASKED_REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)" OBSERVATION_FILE="$REGISTRY_OBSERVATION" \
             bash -c 'cd packages/kaal-packages && exec node --input-type=module -e "$0"' "
               import { viewPackage } from '@kaihacksai/kaal-hosts';
@@ -155,7 +156,9 @@ jobs:
               const done = await viewPackage({ name: process.env.PKG_NAME, registry: process.env.ASKED_REGISTRY });
               if (done.outcome === 'PASS') writeFileSync(process.env.OBSERVATION_FILE, JSON.stringify({ exists: done.detail.exists, versions: (done.detail.versions ?? []).map((v) => v.version), distTags: done.detail.distTags ?? {}, registry: process.env.ASKED_REGISTRY, stagedVersions: null }));
               else console.error('registry observation: ' + done.outcome + ' ' + done.diagnostics.map((d) => d.message).join('; '));
-            " 2>&1 || true
+            " 2>&1 || read_status=$?
+          # engineering/CHG71: a reader that failed leaves nothing to be read as evidence, and its status is stated below, never dropped.
+          if [ "$read_status" -ne 0 ]; then rm -f "$REGISTRY_OBSERVATION"; echo "the registry reader exited $read_status" >&2; fi
           # preflight-begin
           # Each public fact has its own outcome. FAIL and UNKNOWN block staging before Pick; the trusted publisher is never PASS here, because npmjs offers no read of it.
           [ "${MODE:-stage}" = stage ] || exit 0
@@ -169,7 +172,8 @@ jobs:
           else
             version=$(jq -r '.version // empty' "$AUTHORIZATION"); tag=$(jq -r '.distTag // empty' "$AUTHORIZATION"); a_reg=$(jq -r '.registry // empty' "$AUTHORIZATION")
             if [ "$obs_ok" -eq 0 ]; then
-              unk=$(fact UNKNOWN "the registry observation is missing or unreadable: nothing established whether the package exists or what it publishes")
+              why="the registry observation is missing or unreadable"; [ "$read_status" -eq 0 ] || why="the registry reader exited $read_status"
+              unk=$(fact UNKNOWN "$why: nothing established whether the package exists or what it publishes")
               exists=$unk; published=$unk; match=$unk
             else
               if [ "$(jq -r '.exists' "$REGISTRY_OBSERVATION")" = true ]; then exists=$(fact PASS "the package exists on the registry")

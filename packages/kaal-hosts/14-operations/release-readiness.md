@@ -2,36 +2,40 @@
 id: hosts/RR
 ---
 
-# kaal-hosts: release readiness for 0.0.1-rc.0
+# kaal-hosts: release readiness
 
-A living record, not a PLAN or a backlog. Readiness is not completeness: deferred requirements do not block rc.0 if the delivered scope is coherent, verified and useful. The shared gates are referenced, not repeated: S (Ship and Confirm, PACKAGES), T (release tag protection with operational tag creation, Engineering), G (CI evidence), and Kai's publish go.
+A living record, not a PLAN or a backlog. Readiness is not completeness: deferred requirements do not block a release if the delivered scope is coherent, verified and useful. The shared gates are referenced, not repeated: S (Ship and Confirm, PACKAGES), T (release tag protection with operational tag creation, Engineering), G (CI evidence), and the Owner's publish go. This record states facts and holds; it authorizes nothing.
 
-**Next version:** `0.0.1-rc.0`, as declared in `package.json`.
+**Next version:** `0.0.1-rc.2`, as declared in `package.json` (CHG27). It is **not published and not authorized**: publication is on HOLD (Owner and CPO, 2026-12-13) until the release-tag gate is implemented and demonstrated, provenance verification is demonstrated before publication, the evaluation and the independent consumer demonstration are accepted, and the Owner authorizes the exact artifact and the tag.
 
-**Publication status:** `0.0.1-rc.0` is published on npmjs (manual first publication by the Owner, 2026-12-08), confirmed below. HOSTS is a library with one command, `kaal-hosts verify self` (REQ13), and no dependency on another KAAL package (CHG12, CHG16). Nothing is bundled. It supplies generic GitHub App identity (any declared App, the caller passes the declarations) and the file and path functions other packages call (CHG11).
+**Publication status:** `0.0.1-rc.0` (manual first publication by the Owner, 2026-12-08) and `0.0.1-rc.1` (staged through the npmjs staging workflow and approved by the Owner, 2026-12-10) are on npmjs, `next` on rc.1. HOSTS is a library with two commands, `kaal-hosts verify self` (REQ13) and `kaal-hosts verify standard` (REQ20), and no dependency on another KAAL package. Nothing is bundled.
 
-## Delivered scope (on main)
+## What rc.2 adds to rc.1 (on main)
 
-- REQ1: a Case runtime on Node 24 or later with retained evidence (HOSTS C1).
+- `observeProvenance` (CHG26, REQ22): the provenance a published version states, bound to the artifact digest, with authenticity decided by a verifier the caller injects; no verifier is UNKNOWN. CHG28 adds the `source` (address, commit, run) the statement names.
+- The standard Test "machinery only through HOSTS" (CHG24, REQ20): `findMachinery` and `verify standard <folder>...`, target agnostic. PASS holds for its declared detection scope only.
+- The removal of the legacy kaal-hosting package from the repository; the version declaration `0.0.1-rc.2` (CHG27).
+- Portable path functions (CHG29, REQ10 item 11): `relativePath`, `fileName` and `listFiles`.
+- Node's test runner and file functions (CHG30, REQ16 and REQ10 items 12 to 15): `runNodeTests`, which gives a reporter module by path as a `file:` URL, and `readBytes`, `listEntries`, `joinPath`, `parentPath`, `absolutePath` and `writeText`. GUIDES CHG30 BLK1 waits on a published version that carries them.
+- Not in rc.2: the Skill reorganisation (CTO design), which is a later release.
 
-## In flight
+## Publication record: 0.0.1-rc.1 (2026-12-10)
 
-- Delivered in the collector: the GitHub App declaration and check (CHG2), `runCommand` (CHG4), host facts (CHG5, `observeHost`), authentication and tag creation (CHG3), the library surface without commands or SHARES (CHG12), and the ten file and path functions (CHG11, in review).
-- This record, README, LICENSE and AGENTS.md (CHG10).
-- Three-operating-system evidence (`verify OS` on Linux, Windows and macOS, with Observer reports) is outstanding and mandatory before promotion.
-- HOSTS ships no App declaration (CHG13): the Publisher's declaration, logo and rule are with Engineering (CHG18), and a caller passes `declarations`.
-- TC3 is GREEN: it judges the generic identity report of an example App, and an unrecorded App id is reported as `null`, not UNKNOWN. The Publisher App id belongs to Engineering (its Case TC36 and CHG18), not to HOSTS.
+- **Authorization:** `02-releases/0/0/1/rc.1/authorization.json` (Engineering, #4662): artifact integrity `sha512-I/Z5rc6/9YkPB7VqAPPBk8KoHShUlpyDRhnPLv5l8FyybdSGz759GYtAyMfuQ2KLJddkZStnCkulxjuHo5cSAw==`, content integrity `sha512-LF+u/nn64J8p1q5Ep8UHXUo/IgxHBPq0MLkAvgtpn1yXswnZR5xrBmmHydY+cnjNwcfX/9JHOfteEBuX2T8TEg==`, dist-tag `next`, source revision `beac57bdf099c7394283f8ed1c9d34d51c7a7923`.
+- **Original publication:** staging run 48543845544 of `kaal-publishing.yml`, dispatched from `19cd53095241ddd7c53b1910f60364d56e36383b` on main, then approved on npmjs by the Owner. The registry integrity equals the authorization. The original publication had **no release tag** and did not meet a tag precondition; this record does not claim it did.
+- **Evidence assessment (2026-12-13):** the registry tarball equals the staging run's own packed tarball byte for byte; PACKAGES Pick and Pack at `beac57bd` reproduce the same tarball and content integrity; both attestations pass a real Sigstore verification and are bound to the tarball digest; the provenance names the dispatch commit `19cd5309`, a descendant of `beac57bd` that differs in the HOSTS folder only by the authorization file. One environment only; the trusted root is the pinned copy of 2026-12-10.
+- **Confirm:** the last Confirm run (48628343733, 2026-12-10) answered FAIL because the provenance could not be compared (the workflow's stopgap never read the attestation). No successful Confirm is recorded since. Whether a corrected path passes is not shown.
 
-## Outstanding Changes
+### Retrospective tag correction (2026-12-13), apart from the original publication
 
-- Reusable authentication (minting, grants).
-- Release tag creation by the Publisher, the GitHub call. The Publisher is outside the rc.0 critical path of BOOTS (CPO, review of #4040): it is not a blocker for the first governed publication.
-- More Publisher GitHub abilities, and the AID and PUSH migration. Reassessed against the minimum rc.0 scope: **deferred**. The Publisher work (CHG2 and CHG3) is not on the rc.0 critical path. Nothing in the first governed publication needs AID or PUSH to move.
+On 2026-12-13 the Owner authorized the tag `@kaihacksai/kaal-hosts@0.0.1-rc.1` at `beac57bd` as a historical correction. It was created that day from the Owner's local agent (this session's access was refused) and verified read-only: a lightweight tag at exactly `beac57bdf099c7394283f8ed1c9d34d51c7a7923`, covered by the active ruleset "50 - publishing" (no bypass actors; update, deletion and non-fast-forward blocked). It records where the artifact was built from; it does not change the artifact, the registry or the authorization, and it does not make the original publication compliant with today's controls.
 
-## Dependencies
+## Open for rc.2
 
-- Engineering: gate T (ruleset with one bypass actor, compared with the Publisher identity report), and CI evidence for the Cases, by Engineering's choice of wiring (need N1).
-- Owner: creating and installing the Publisher App and recording its App id (a WIRE, separate go), tracked by Engineering, not HOSTS.
+- Release-tag gate (Engineering and PACKAGES): publication refused without the expected tag at the source commit, with package identity, version and integrity matching the authorization; and how the provenance relates its dispatch commit to the source commit.
+- Provenance verification demonstrated before publication on controlled evidence, and the bootstrap of rc.2 providing machinery for its own verification, without waiving the control.
+- Evaluation RH3 (definition on `eval/hosts`, pin empty) and an independent consumer demonstration, each needing the Owner's go to run. The pin candidate named so far, source commit `3d73dda3` (#5141), predates CHG29 and CHG30: an RH3 run at that commit does not evaluate them, so if rc.2 is to carry them the candidate has to be a later commit of main. Which commit, and so what rc.2 carries, is the Owner's choice.
+- The Owner names the rc.2 source commit, authorizes the exact artifact and the tag, and then the staging, Owner approval on npmjs and Confirm follow.
 
 ## Publication record: 0.0.1-rc.0 (2026-12-08)
 
