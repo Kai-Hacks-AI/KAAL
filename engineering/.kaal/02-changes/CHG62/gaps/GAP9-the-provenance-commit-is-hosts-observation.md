@@ -27,3 +27,5 @@ The FAILs in step 5 are checked before the UNKNOWNs in step 6, so missing eviden
 The block writes its verdict (PASS, FAIL or UNKNOWN) and its reason as step outputs, and exits non-zero unless the verdict is PASS. The step of GAP7 that always runs reads that verdict. Confirm passes only when the step succeeded and the verdict is PASS; otherwise Confirm fails naming FAIL or UNKNOWN, and a missing verdict counts as UNKNOWN. So the distinction reaches the overall verdict.
 
 A declaration only: no status and no Test Case pointer.
+
+**Amendment 4:** the block no longer exits non-zero unless the verdict is PASS. It writes the verdict and reason, and exits 0 for every verdict. Only a block that cannot report fails its step. The always-run step of GAP7 turns FAIL and UNKNOWN into a failed Confirm ([GAP10](GAP10-the-relation-step-conceals-no-failure.md)). The ordered rule is unchanged.
