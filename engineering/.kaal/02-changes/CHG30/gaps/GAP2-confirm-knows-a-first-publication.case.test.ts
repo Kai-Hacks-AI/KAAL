@@ -35,6 +35,7 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   // PACKAGES' Confirm is stubbed at the place packages-tool.sh reaches it: the stub records what it was given and answers a canned result and exit code.
+  // engineering/CHG43: Confirm is reached through the library entry (ship module: run and confirm) with Engineering's verifier, so the stub is the ship module.
   const root = join(dir, 'root'); const scripts = join(root, 'packages/kaal-packages/13-source/skills/kaal-packages/scripts'); mkdirSync(scripts, { recursive: true });
   writeFileSync(join(scripts, 'kaal-packages.ts'), [
     "import { readFileSync, appendFileSync } from 'node:fs';",
@@ -44,6 +45,13 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
     "appendFileSync(process.env.PK_LOG, JSON.stringify({ args: a, receipt: sha(a[1]), authorization: sha(a[a.indexOf('--authorization') + 1]) }) + '\\n');",
     "console.log(readFileSync(process.env.PK_ENVELOPE, 'utf8'));",
     "process.exit(Number(process.env.PK_EXIT));",
+  ].join('\n'));
+  writeFileSync(join(scripts, 'ship.ts'), [
+    "import { readFileSync, appendFileSync } from 'node:fs';",
+    "import { createHash } from 'node:crypto';",
+    "const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');",
+    "export async function confirm(receipt, args, extra = {}) { const a = ['confirm', receipt, ...args]; appendFileSync(process.env.PK_LOG, JSON.stringify({ args: a, receipt: sha(a[1]), authorization: sha(a[a.indexOf('--authorization') + 1]), verifier: typeof extra.verifier }) + '\\n'); return null; }",
+    "export async function run(fn) { await fn(); console.log(readFileSync(process.env.PK_ENVELOPE, 'utf8')); return Number(process.env.PK_EXIT); }",
   ].join('\n'));
   const pk = opts.packages ?? { outcome: 'PASS', exit: 0 };
   writeFileSync(join(dir, 'pk-envelope.json'), pk.envelope ?? JSON.stringify({ tool: 'kaal-packages', execution: 'COMPLETED', outcome: pk.outcome, detail: { report: `${pk.outcome} from PACKAGES`, trace: { receiptDigest: 'sha512-R' } } }));
@@ -100,6 +108,7 @@ test('GAP2: Confirm is PACKAGES\' Confirm: it runs through packages-tool.sh on t
   assert.deepEqual(r.pkCalls[0].args.slice(0, 1).concat(r.pkCalls[0].args.slice(2)), ['confirm', '--registry', 'https://registry.npmjs.org/', '--dist-tag', 'next', '--authorization', r.pkCalls[0].args[r.pkCalls[0].args.indexOf('--authorization') + 1]], 'the verb, the registry, the dist-tag and the authorization');
   assert.equal(r.pkCalls[0].receipt, r.given.receipt, 'the receipt it read is the original');
   assert.equal(r.pkCalls[0].authorization, r.given.authorization, 'the authorization it read is the original');
+  assert.equal(r.pkCalls[0].verifier, 'function', 'engineering/CHG43: Confirm is given the provenance verifier of Engineering');
   assert.deepEqual(r.confirm.packages?.detail?.trace, { receiptDigest: 'sha512-R' }, 'PACKAGES\' result is kept whole, with its trace');
   assert.doesNotMatch(y, /dist\.integrity|reg_integrity/, 'the workflow no longer compares the registry-reported integrity itself');
 });

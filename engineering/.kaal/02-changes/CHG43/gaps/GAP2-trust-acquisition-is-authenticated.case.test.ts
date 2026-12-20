@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { at, installed, scriptsSource, trustTree, verifierSource, type Tree } from './provenance.fixture.ts';
+import { syntheticTrust } from './tuf-repo.fixture.ts';
 
 const check = async (trustDir: string) => (await import(pathToFileURL(join(installed().verifier, 'trust-check.mjs')).href)).checkAcquisition(trustDir);
 const record = (t: Tree) => t.read('acquisition/acquisition.json');
@@ -96,3 +97,45 @@ test('GAP2: a durable Case beside the verifier checks the acquisition, so every 
   assert.ok(existsSync(durable), 'engineering/13-source/github/scripts/provenance/trust.case.test.ts exists');
   assert.match(readFileSync(durable, 'utf8'), /checkAcquisition/);
 });
+
+// DO (CPO on #5290): the check applies the TUF client workflow by the reference client's own machinery (tuf-js). On a synthetic repository in
+// Sigstore's shape, signed with keys made in the fixture, each property is changed alone with every signature valid.
+test('GAP2 (DO): the check uses the TUF reference client\'s trusted-metadata store, pinned in the acquisition tool that no workflow installs', () => {
+  const checker = readFileSync(join(scriptsSource, 'provenance/trust-check.mjs'), 'utf8');
+  assert.match(checker, /tuf-js\/dist\/store\.js/); assert.match(checker, /TrustedMetadataStore/);
+  const tool = JSON.parse(readFileSync(join(scriptsSource, 'provenance/acquisition-tool/package.json'), 'utf8'));
+  assert.equal(tool.private, true);
+  for (const [name, version] of Object.entries<string>(tool.dependencies)) assert.match(version, /^\d+\.\d+\.\d+$/, `${name} is pinned exactly`);
+  assert.ok(tool.dependencies['tuf-js'] && tool.dependencies['@tufjs/models']);
+  const workflows = at('engineering/13-source/github/workflows');
+  for (const f of readdirSync(workflows).filter((n) => n.endsWith('.yml'))) assert.doesNotMatch(readFileSync(join(workflows, f), 'utf8'), /acquisition-tool/, `${f} does not install the acquisition tool`);
+});
+
+test('GAP2 (DO): the synthetic repository as built checks PASS, so each variant below differs in its one property only', async () => {
+  assert.deepEqual(await check(await syntheticTrust()), { outcome: 'PASS', findings: [] });
+});
+for (const [why, options] of [
+  ['snapshot hashes and length of targets.json that match', { snapshotHashes: 'match' }],
+  ['timestamp hashes and length of the snapshot that match', { timestampHashes: 'match' }],
+  ['a root rotation signed by the previous root and by the new one', { rotation: 'valid' }],
+  ['an approved previous timestamp and snapshot with lower versions', { previous: { timestamp: 4, snapshot: 2, targets: 1 } }],
+] as const) {
+  test(`GAP2 (DO): ${why} is PASS`, async () => {
+    assert.deepEqual(await check(await syntheticTrust(options as any)), { outcome: 'PASS', findings: [] });
+  });
+}
+for (const [why, options, pattern] of [
+  ['a delegated role whose paths do not cover registry.npmjs.org/keys.json (delegation boundary)', { npmPaths: ['other.example/*'] }, /no role whose delegation covers registry\.npmjs\.org\/keys\.json/],
+  ['trusted_root.json signed only by a delegated role whose paths do not cover it (delegation boundary)', { trustedRootIn: 'delegate' }, /no role whose delegation covers trusted_root\.json/],
+  ['snapshot hashes of targets.json that do not match (metadata hash where supplied)', { snapshotHashes: 'mismatch' }, /TUF targets/],
+  ['timestamp hashes of the snapshot that do not match (metadata hash where supplied)', { timestampHashes: 'mismatch' }, /TUF snapshot/],
+  ['a target length other than the pinned file\'s', { targetLength: 'off' }, /TUF target trusted_root\.json/],
+  ['a timestamp older than the approved one (rollback)', { previous: { timestamp: 6, snapshot: 2, targets: 1 } }, /TUF timestamp/],
+  ['a targets version older than the approved snapshot names (rollback)', { previous: { timestamp: 4, snapshot: 2, targets: 3 } }, /TUF snapshot/],
+  ['a root rotation the previous root did not sign', { rotation: 'unsigned-by-previous' }, /TUF root 2/],
+] as const) {
+  test(`GAP2 (DO): ${why} is FAIL`, async () => {
+    const r = await check(await syntheticTrust(options as any));
+    assert.equal(r.outcome, 'FAIL', JSON.stringify(r)); assert.ok(r.findings.some((f: string) => pattern.test(f)), JSON.stringify(r.findings));
+  });
+}

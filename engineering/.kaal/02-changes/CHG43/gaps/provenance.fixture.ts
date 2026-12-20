@@ -39,6 +39,9 @@ export function installed(): { scripts: string; verifier: string } {
   const verifier = join(scripts, 'provenance');
   const r = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', verifier], { encoding: 'utf8' });
   assert.equal(r.status, 0, `the pinned dependencies install from the lockfile: ${r.stderr}`);
+  // The acquisition tool (tuf-js), which trust-check.mjs uses, is installed beside it the same way; no workflow installs it.
+  const tool = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', join(verifier, 'acquisition-tool')], { encoding: 'utf8' });
+  assert.equal(tool.status, 0, `the acquisition tool installs from its lockfile: ${tool.stderr}`);
   cache = { scripts, verifier };
   return cache;
 }
