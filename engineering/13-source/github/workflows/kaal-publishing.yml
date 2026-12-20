@@ -399,7 +399,6 @@ jobs:
           if [ "$read_status" -ne 0 ]; then rm -f "$obs"; echo "the provenance reader exited $read_status" >&2; fi
       - name: Provenance commit relation of the source, the dispatch and the provenance commit
         id: relation
-        continue-on-error: true
         env:
           PACKAGE: ${{ inputs.package }}
           MODE: confirm
@@ -408,7 +407,8 @@ jobs:
           PROVENANCE_OBSERVATION: ${{ steps.stagerun.outputs.observation }}
         run: |
           # tag-confirm-begin
-          v() { echo "verdict=$1" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "reason=$2" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "release tag relation: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; [ "$1" = PASS ] && exit 0; echo "$1: $2" >&2; exit 1; }
+          # engineering/CHG62 GAP10: this step reports its verdict and exits 0 for every verdict; the step that always runs below alone fails Confirm. A block that cannot report fails here.
+          v() { echo "verdict=$1" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "reason=$2" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "release tag relation: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; [ "$1" = PASS ] || echo "$1: $2" >&2; exit 0; }
           [ "${MODE:-}" = confirm ] || exit 0
           d="${DISPATCHED_REVISION:-}"; o="${PROVENANCE_OBSERVATION:-}"
           printf '%s' "$d" | grep -Eq '^[0-9a-f]{40}$' || v UNKNOWN "the staging run recorded no full dispatch commit"

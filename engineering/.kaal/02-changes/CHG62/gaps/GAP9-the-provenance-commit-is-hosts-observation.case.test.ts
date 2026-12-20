@@ -39,7 +39,8 @@ const confirm = (observation: unknown | undefined, dispatched = D) => {
 };
 const expect = (r: ReturnType<typeof confirm>, v: 'PASS' | 'FAIL' | 'UNKNOWN') => {
   assert.equal(r.verdict, v, r.text);
-  if (v === 'PASS') assert.equal(r.status, 0, r.text); else { assert.notEqual(r.status, 0, r.text); assert.match(r.text, new RegExp(v)); }
+  // Amendment 4 (GAP10): the block reports every verdict and exits 0; the step that always runs decides (GAP7).
+  assert.equal(r.status, 0, r.text); if (v !== 'PASS') assert.match(r.text, new RegExp(v));
 };
 
 test("GAP9: npm's pair, both authentic and bound, with the SLSA commit equal to the recorded D, passes though D differs from M", () => {

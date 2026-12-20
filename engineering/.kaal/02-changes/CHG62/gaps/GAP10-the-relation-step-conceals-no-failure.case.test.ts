@@ -24,7 +24,7 @@ const cut = (begin: string, end: string) => {
 const confirmJob = () => { const w = y(); const a = w.indexOf('\n  confirm-publishing:\n'); assert.ok(a >= 0, 'the confirm job exists'); return w.slice(a); };
 const relationStep = () => { const j = confirmJob(); const id = j.indexOf('        id: relation\n'); assert.ok(id > 0, 'the relation step exists'); const start = j.lastIndexOf('      - name:', id), end = j.indexOf('\n      - ', id); return j.slice(start, end); };
 
-test('GAP10: judged as if wired, by the CHG65 judge, kaal-publishing.yml has no item-5 finding', () => {
+test('GAP10: judged as if wired, by the CHG65 judge, kaal-publishing.yml passes item 5 and has no item-5 finding', () => {
   const root = mkdtempSync(join(tmpdir(), 'chg62-a4j-'));
   for (const [from, to] of [
     ['engineering/13-source/github/workflows/standard.md', 'engineering/13-source/github/workflows/standard.md'],
@@ -38,6 +38,9 @@ test('GAP10: judged as if wired, by the CHG65 judge, kaal-publishing.yml has no 
   assert.ok(ours.length > 0, 'the judge reports on kaal-publishing.yml');
   const item5 = ours.filter((f: any) => f.item === 5 && f.verdict !== 'PASS');
   assert.deepEqual(item5.map((f: any) => f.reason), []);
+  // The CPO on #5281: the item-5 PASS is asserted explicitly, not inferred from the absence of a finding. The root holds only this workflow, so the item verdict is its own.
+  const verdict5 = (result.items ?? []).find((i: any) => i.item === 5);
+  assert.equal(verdict5?.verdict, 'PASS', JSON.stringify(result.items));
 });
 test('GAP10: the relation step has no continue-on-error', () => {
   assert.doesNotMatch(relationStep(), /continue-on-error/);
