@@ -21,11 +21,13 @@ const sourceManifest = () => JSON.parse(readFileSync(join(verifierSource, 'trust
 test('GAP2: the trust folder holds the Sigstore trusted root and npm\'s keys, each named with its source and its Foundation SHA-256', async () => {
   const m = sourceManifest();
   assert.equal(typeof m.version, 'string'); assert.ok(m.version.length > 0, 'the material is versioned');
-  assert.deepEqual(m.files.map((f: any) => f.name).sort(), ['npm-keys.json', 'trusted-root.json']);
-  for (const f of m.files) {
-    assert.match(f.source, /^https:\/\//, `${f.name} names where it was read`);
-    assert.equal(f.sha256, await sha256Of(readFileSync(join(verifierSource, 'trust', f.name))), `${f.name} is the file its manifest records`);
+  const names = m.files.map((f: any) => f.name);
+  for (const name of ['npm-keys.json', 'trusted-root.json']) {
+    assert.ok(names.includes(name), `${name} is pinned`);
+    assert.match(m.files.find((f: any) => f.name === name).source, /^https:\/\//, `${name} names where it was read`);
   }
+  assert.ok(names.includes('acquisition/acquisition.json'), 'the acquisition evidence is pinned with the material (TC780)');
+  for (const f of m.files) assert.equal(f.sha256, await sha256Of(readFileSync(join(verifierSource, 'trust', f.name))), `${f.name} is the file its manifest records`);
   const root = JSON.parse(readFileSync(join(verifierSource, 'trust/trusted-root.json'), 'utf8'));
   assert.ok(root.certificateAuthorities?.length > 0 && root.tlogs?.length > 0, 'the trusted root holds Fulcio authorities and Rekor logs');
   const keys = JSON.parse(readFileSync(join(verifierSource, 'trust/npm-keys.json'), 'utf8'));
@@ -43,6 +45,18 @@ test('GAP2: the expiry is at most 90 days after retrieval and never later than a
     assert.equal(typeof a.source, 'string');
     assert.ok(expires <= Date.parse(a.expires), `never later than ${a.source} (${a.expires})`);
   }
+});
+
+test('GAP2 (review of #5290): before its retrieval the material is not judged, so a future-dated manifest cannot extend its window', async () => {
+  const { createProvenanceVerifier, trustStatus } = await load();
+  const m = manifestOf();
+  const before = new Date(Date.parse(m.retrieved) - 1);
+  await assert.rejects(createProvenanceVerifier({ now: () => before })(bundleOf(SLSA)), /future/);
+  const status = trustStatus({ now: () => before });
+  assert.deepEqual([status.outcome, status.refreshDue], ['UNKNOWN', true]); assert.match(status.reason, /future/);
+  // A manifest dated a year ahead, inside its rules otherwise, is not judged today either.
+  const later = await trustVariant(({ manifest }) => { const shift = 365 * DAY; manifest.retrieved = new Date(Date.parse(manifest.retrieved) + shift).toISOString(); manifest.expires = new Date(Date.parse(manifest.retrieved) + 30 * DAY).toISOString(); manifest.authoritativeExpiries = [{ source: 'TUF root.json', expires: '2999-01-01T00:00:00Z' }]; });
+  await assert.rejects(createProvenanceVerifier({ trustDir: later, now: () => insideWindow(m) })(bundleOf(SLSA)), /future/);
 });
 
 test('GAP2: inside its window the material judges; from its expiry on, the verifier refuses to judge', async () => {

@@ -84,15 +84,42 @@ HOSTS' `11-requirements/fixtures-provenance/sigstore-verifier.ts` remains HOSTS'
      - `maxAgeDays: 90`;
      - `refreshDueDays: 30`;
      - `authoritativeExpiries`, the expiries of the TUF metadata the material was read under;
-     - for each file, its source address and its SHA-256, computed with Foundation.
-   - **Expiry.** `expires` is the earliest of retrieval plus 90 days and every authoritative expiry (D2).
+     - for each file (the two pinned files and every acquisition evidence file), its source address and its SHA-256, computed with Foundation.
+   - **Expiry.** `expires` is the earliest of retrieval plus 90 days and every authoritative expiry (D2). The authoritative expiries are those of the metadata that signs the material: the root, `targets.json` (which signs `trusted_root.json`) and the delegated `registry.npmjs.org` role (which signs npm's keys). The timestamp and snapshot expiries certify only that the repository state was current, so they must have held when the material was acquired; they do not bound how long the signed material stays valid. **The CPO may decide otherwise:** the timestamp expires within days, so making it authoritative would end every snapshot within a week.
    - **Refusals.** The verifier refuses to judge (throws, so UNKNOWN) in each of these cases:
+     - before `retrieved` (review of #5290): a manifest dated in the future cannot extend the approved window, and `status` reads UNKNOWN;
      - from `expires` on;
      - when a file is missing or does not match its digest;
      - when the manifest claims more than 90 days, or a later expiry than an authoritative one, or records none.
    - **Key windows.** A key's own `validFor` is judged against the time of the signature, never against today.
    - **Status.** `node verifier.mjs status` prints the version, the days remaining, `refreshDue` and `expired`. It needs no install and always exits 0. The prepare and Confirm jobs write it to the run summary as information.
-   - **Refresh.** A refresh is due once 30 days or fewer remain, on an announced key rotation or revocation, or when a run ends UNKNOWN on a key, authority or log the snapshot lacks. Each refresh is an Engineering Change: the material is fetched through TUF and from the registry, and the new manifest is reviewed by the CPO and WIREd with the Owner's go (D4).
+   - **Authenticated acquisition (review of #5290).** A manifest of declared digests and dates proves nothing about how the material was obtained, so the acquisition evidence is kept with the snapshot, pinned by the manifest, for the first acquisition and for every refresh. `trust/acquisition/` holds:
+     - every TUF metadata file used: the bootstrap root and each newer root, `timestamp.json`, the snapshot, `targets.json` and the delegated `registry.npmjs.org` role;
+     - `acquisition.json`: the repository (`https://tuf-repo-cdn.sigstore.dev`), the acquisition time (equal to `retrieved`), the bootstrap root (its source and SHA-256), every metadata version used, and the timestamp and snapshot expiries.
+
+     npm's keys are acquired the way the npm CLI acquires them: as the target `registry.npmjs.org/keys.json` of the Sigstore TUF repository, signed by its delegated npm role. The trusted root is the target `trusted_root.json`, signed by `targets`.
+   - **The offline check** (`trust-check.mjs`, `node:crypto` and Foundation only, no network) replays the TUF verification and fails unless all of these hold:
+     - the first root is the recorded bootstrap, and is signed by a threshold of its own root keys;
+     - each newer root follows by version and is signed by a threshold of the previous root's keys and of its own;
+     - timestamp, snapshot and targets are each signed by a threshold of their keys in the final root, and the delegated npm role by a threshold of its delegated keys;
+     - the timestamp names the snapshot, and the snapshot names the targets and npm-role versions;
+     - every one of them was unexpired at the acquisition time;
+     - the SHA-256 and length that TUF signed for each target are those of the pinned file;
+     - the manifest's authoritative expiries are exactly the signed expiries, and its expiry is the earliest of those and retrieval plus 90 days;
+     - every evidence file is pinned by the manifest with its digest.
+
+     Missing evidence is not PASS.
+   - **Acquisition tool.** `acquire.mjs` fetches, from the bootstrap root on, at refresh time only. It records the evidence, writes the material and the manifest, and keeps nothing the check does not PASS. No workflow runs it, and the verifier imports neither it nor the check: **there is no run-time trust fetcher.**
+   - **Durable check.** The DO adds a Case beside the verifier, `provenance/trust.case.test.ts`, that runs the check, so CI judges every refresh. It does not depend on today's date, so expiry never turns `main` red.
+   - **Review boundary.**
+     - *Mechanical, in CI:* everything the check verifies.
+     - *The CPO's review of the refresh Change:*
+       - the bootstrap root: for the first acquisition, the root shipped in `seeds.json` of `@sigstore/tuf` at a stated version, with that tarball's npm integrity; for a refresh, the final root of the previously approved snapshot;
+       - any root rotation in the chain, that is, new root keys;
+       - the changes to the trusted root (authorities, logs) and to npm's keys;
+       - that the acquisition time is the actual one. The signed timestamp, which expires within days, bounds it from above.
+     - *The Owner:* the WIRE that delivers it.
+   - **Refresh.** A refresh is due once 30 days or fewer remain, on an announced key rotation or revocation, or when a run ends UNKNOWN on a key, authority or log the snapshot lacks. Each refresh is an Engineering Change: `acquire.mjs` is run from the previously approved root, and the evidence is reviewed by the CPO within the boundary above and WIREd with the Owner's go (D4).
 3. **The verifier** (`verifier.mjs`, [GAP3](gaps/GAP3-two-attestations-two-rules.md)) follows HOSTS' contract and judges each kind by its own rule:
    - **SLSA provenance** (`https://slsa.dev/provenance/v1`): its Fulcio chain and its Rekor entry against the pinned root, and the OIDC issuer `https://token.actions.githubusercontent.com`;
    - **npm publish attestation** (`https://github.com/npm/attestation/tree/main/specs/publish/v0.1`): npm's pinned attestation key (`keyUsage: npm:attestations`), valid when it signed, and its Rekor entry.
@@ -130,7 +157,8 @@ HOSTS' `11-requirements/fixtures-provenance/sigstore-verifier.ts` remains HOSTS'
 | Case | Verifies | What it checks |
 |---|---|---|
 | [TC628](gaps/GAP1-confirm-has-a-pinned-verifier.case.test.ts) (restated) | GAP1 | The private manifest and its four exact pins, lockfile integrity on every package, no run-time trust fetcher, and one `npm ci --ignore-scripts` in the Confirm job |
-| [TC776](gaps/GAP2-trust-material-is-pinned-and-expires.case.test.ts) | GAP2 | Digests recomputed with Foundation; the 90-day and authoritative rules; refusal when expired, altered, missing, or claiming more; status at 31, 30 and 0 days; the status command with no install; both jobs reporting it |
+| [TC776](gaps/GAP2-trust-material-is-pinned-and-expires.case.test.ts) | GAP2 | Digests recomputed with Foundation; the 90-day and authoritative rules; refusal before retrieval (a future-dated manifest) and when expired, altered, missing, or claiming more; status at 31, 30 and 0 days and before retrieval; the status command with no install; both jobs reporting it |
+| [TC780](gaps/GAP2-trust-acquisition-is-authenticated.case.test.ts) | GAP2 | The recorded acquisition checks offline (PASS, exit 0), and the record names the repository, the bootstrap and every version. Each of 13 single-change variants is FAIL and never PASS: other targets (including one of the same length), invalid or removed signatures, acquisition after the timestamp expired, a retrieval that is not the acquisition time, omitted or later expiries, a bootstrap mismatch, an unsigned newer root, unpinned evidence. Missing evidence is not PASS. No workflow acquires, and the check uses no network. The durable Case exists |
 | [TC777](gaps/GAP3-two-attestations-two-rules.case.test.ts) | GAP3 | npm's real pair for sigstore@2.3.1 verifies offline and returns its statement. Altered, other-issuer, out-of-window and cross-material bundles give `false`. An unknown key, authority, log or kind throws |
 | [TC778](gaps/GAP4-one-verifier-two-consumers.case.test.ts) | GAP4 | Through `packages-tool.sh`, a stand-in PACKAGES module receives the very verifier, with exit 0, 1 and 2 kept. With no install, the verifier still arrives and throws when used. The workflow composes both consumers. There is no other Sigstore importer |
 | [TC779](gaps/GAP5-authenticity-identity-correspondence.case.test.ts) | GAP5 | HOSTS' own `observeProvenance` on its fake registry applies Engineering's verifier, and the real relation block judges the result: PASS for the real pair; FAIL for another artifact (authentic, not bound); FAIL for another commit; UNKNOWN on expired material; FAIL on a rejected bundle. Under D3, either kind alone is UNKNOWN, a contradiction stays FAIL, and the verifier reads nothing but authenticity |
@@ -140,11 +168,11 @@ The shared `gaps/provenance.fixture.ts` copies the scripts to a temporary folder
 `fixtures/sigstore-2.3.1-attestations.json` is HOSTS' recorded document (CHG26), copied unchanged. "Now" is always injected. No Case depends on today's date or on the network, apart from the install from the registry.
 
 **Checked before this amendment (Linux, Node 24.24.0):**
-- **Against the collector at `4939ade8`, the Cases are RED:** 2 of 49 tests pass.
+- **Against the collector at `4939ade8`, the Cases are RED:** 2 of 68 tests pass.
   - The 2 that pass are TC779's "a contradiction is still FAIL when an attestation is missing" and "both attestations, authentic and bound, are PASS". Both hold today and must keep holding.
-  - The other 47 fail.
-- **Against a throwaway implementation of items 1 to 5, the Cases are GREEN:** 49 of 49. The throwaway held:
-  - a snapshot from the TUF-signed seeds of `@sigstore/tuf` 5.0.2 (root v16, which expires on 2027-04-22);
+  - The other 66 fail.
+- **Against a throwaway implementation of items 1 to 5, the Cases are GREEN:** 68 of 68, and its durable check passes. The throwaway held:
+  - a real acquisition by its `acquire.mjs` on 2026-12-20, bootstrapped from the root in `@sigstore/tuf` 5.0.2's seeds: root v16, timestamp, snapshot 166, targets 14, npm role 9. Its expiry is **2027-03-14**, the signed expiry of the npm role, which is earlier than retrieval plus 90 days. D2's "never override an earlier authoritative expiry" applies at once;
   - the verifier, the entry and the `packages-tool.sh` verb;
   - the workflow changes.
 
@@ -163,7 +191,14 @@ The shared `gaps/provenance.fixture.ts` copies the scripts to a temporary folder
   - M11, the verifier removed from the relation;
   - M12, the relation accepting a single kind;
   - M13, `npm install` in place of `npm ci`;
-  - M14, a second tracked Sigstore importer.
+  - M14, a second tracked Sigstore importer;
+  - M15, a future retrieval accepted;
+  - M16, the TUF hash binding not checked;
+  - M17, signature thresholds not checked;
+  - M18, freshness at acquisition not checked;
+  - M19, declared expiries accepted;
+  - M20, evidence not pinned;
+  - M21, the bootstrap not checked.
 
   The DO's mutation record repeats these on the delivered code.
 - **Regression.** I ran the 39 other Case files that read `kaal-publishing.yml` or `packages-tool.sh` (301 tests).
@@ -172,15 +207,25 @@ The shared `gaps/provenance.fixture.ts` copies the scripts to a temporary folder
     - CHG62 GAP10's "a PASS relation" (1 test). It passes a single SLSA attestation, which D3 now reads as UNKNOWN. The DO adds the publish attestation.
   - The 4 failures already on the collector are unchanged: CHG46 GAP2, CHG51 GAP1, PACKAGES CHG30 GAP1 and PACKAGES T16.
 
+### Expected publisher identity: an existing control, not this Change's (review of #5290)
+
+Which repository, workflow and ref may publish is neither authenticity (CHG43) nor artifact binding (HOSTS `bound`). It is established today by:
+- **The expected values:** the Owner's authorization, whose `trustedPublisher` declaration names the provider, repository, workflow and ref. Engineering's `engineering/.kaal/config/publishing.json` names the repository.
+- **The comparison:** PACKAGES' Confirm (CHG30, REQ29, `publisher.ts` `correspond`). It compares the declared repository, ref and workflow with the publisher that HOSTS reports from the bound attestation. Once this Change supplies the verifier, HOSTS reports that publisher from the authenticated statement. Owner: PACKAGES.
+- **A second comparison:** the workflow's own STOPGAP comparison in Confirm (repository against `publishing.json`, workflow against `kaal-publishing.yml`, commit against `stage.json`). It reads unauthenticated registry fields (`npm view`), so it is a cross-check, never authenticity evidence. Owner: Engineering.
+
+**Gap, recorded and not filled here:** nothing requires the authorization to declare the repository and the workflow. `correspond` compares only the parts that are declared, so an authorization without them yields no identity comparison from PACKAGES. The fix belongs to whoever owns the authorization's shape: the Owner's authorization rules and PACKAGES REQ29. It needs its own Change. The verifier stays out of it, and its issuer check proves only that the certificate was issued for GitHub Actions.
+
 ### Needs, outside this Change
 
 - **PACKAGES re-vendors HOSTS with CHG28's `source`.** The HOSTS that PACKAGES installs (0.0.1-rc.2) reports no source. Until it does, the relation stays UNKNOWN ("no attestation states a source"), even with both kinds authentic. This is PACKAGES' step.
+- **The authorization declares the expected repository and workflow.** Today nothing requires this (see Expected publisher identity). It needs its own Change, by the owners of the authorization's shape.
 - **PACKAGES' Confirm passes only with its own correspondence and a real attestation.** This Change makes authenticity establishable. It does not make a PASS.
 
 ### Order on the collector
 
 1. This amendment.
-2. Its DO: items 1 to 5 with a snapshot fetched through TUF and from the registry at DO time, the two adjusted Case files, and the mutation record.
+2. Its DO: items 1 to 5, with the snapshot and its evidence acquired by `acquire.mjs` at DO time and the durable check, the two adjusted Case files, and the mutation record.
 3. The ACT.
 4. A separately reviewed promotion, with a coordinated WIRE proposal for the scripts and `kaal-publishing.yml`.
 

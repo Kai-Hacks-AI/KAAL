@@ -4,7 +4,7 @@
 // Nothing is written into the checkout. An install that fails is an assertion failure (RED), never a skip.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -45,16 +45,30 @@ export function installed(): { scripts: string; verifier: string } {
 export const load = async () => import(pathToFileURL(join(installed().verifier, 'verifier.mjs')).href);
 export const sha256Of = async (bytes: Uint8Array): Promise<string> => (await import(pathToFileURL(join(installed().verifier, 'node_modules/@kaihacksai/kaal-foundation/lib/sha256.mjs')).href)).sha256(bytes);
 
-// A copy of the recorded trust material with one change, its manifest digests recomputed with Foundation, so that only the change differs.
-export async function trustVariant(change: (files: { root: any; keys: any; manifest: any }) => void, rehash = true): Promise<string> {
-  const source = join(installed().verifier, 'trust');
-  const dir = mkdtempSync(join(tmpdir(), 'chg43-trust-'));
-  const files = { root: JSON.parse(readFileSync(join(source, 'trusted-root.json'), 'utf8')), keys: JSON.parse(readFileSync(join(source, 'npm-keys.json'), 'utf8')), manifest: JSON.parse(readFileSync(join(source, 'manifest.json'), 'utf8')) };
-  change(files);
-  writeFileSync(join(dir, 'trusted-root.json'), JSON.stringify(files.root));
-  writeFileSync(join(dir, 'npm-keys.json'), JSON.stringify(files.keys));
-  if (rehash) for (const f of files.manifest.files) f.sha256 = await sha256Of(readFileSync(join(dir, f.name)));
-  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(files.manifest));
+// A copy of the whole recorded trust folder (the pinned files, the manifest and the acquisition evidence) with one change. With `rehash`, the
+// manifest pins are recomputed with Foundation after the change, so that only the change itself differs.
+export type Tree = { raw: (name: string) => string; read: (name: string) => any; write: (name: string, value: unknown) => void; remove: (name: string) => void };
+export async function trustTree(change: (t: Tree) => void, rehash = true): Promise<string> {
+  const dir = join(mkdtempSync(join(tmpdir(), 'chg43-trust-')), 'trust');
+  cpSync(join(installed().verifier, 'trust'), dir, { recursive: true });
+  const t: Tree = {
+    raw: (name) => readFileSync(join(dir, name), 'utf8'),
+    read: (name) => JSON.parse(readFileSync(join(dir, name), 'utf8')),
+    write: (name, value) => writeFileSync(join(dir, name), typeof value === 'string' ? value : JSON.stringify(value, null, 2)),
+    remove: (name) => rmSync(join(dir, name)),
+  };
+  change(t);
+  if (rehash) {
+    const manifest = t.read('manifest.json');
+    for (const f of manifest.files) if (existsSync(join(dir, f.name))) f.sha256 = await sha256Of(readFileSync(join(dir, f.name)));
+    t.write('manifest.json', manifest);
+  }
   return dir;
 }
+// The same, for the three files the verifier reads at run time.
+export const trustVariant = (change: (files: { root: any; keys: any; manifest: any }) => void, rehash = true) => trustTree((t) => {
+  const files = { root: t.read('trusted-root.json'), keys: t.read('npm-keys.json'), manifest: t.read('manifest.json') };
+  change(files);
+  t.write('trusted-root.json', JSON.stringify(files.root)); t.write('npm-keys.json', JSON.stringify(files.keys)); t.write('manifest.json', files.manifest);
+}, rehash);
 export const manifestOf = () => JSON.parse(readFileSync(join(installed().verifier, 'trust/manifest.json'), 'utf8'));
