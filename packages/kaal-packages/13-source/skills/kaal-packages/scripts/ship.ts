@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, s
 import { basename, dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fetchTarball, observeProvenance, stagePublish, viewPackage, type Npm, type ObservedAttestation, type PackageView, type ProvenanceVerifier } from '@kaihacksai/kaal-hosts';
-import { correspond, type Part } from './publisher.ts';
+import { correspond, EXPECTED, meaningful, undeclared, type Part } from './publisher.ts';
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest, type Manifest, type Outcome } from './content.ts';
 
@@ -113,6 +113,11 @@ async function deliver(receiptPath: string, args: string[], extra: Extra): Promi
     (field === 'destination' && typeof authorization[field] === 'string' && registry === undefined ? resolve(authorization[field]) : authorization[field]) !== expected[field]);
   if (mismatched.length) {
     throw new Refusal(`The authorization does not match the Pack receipt and the requested delivery: ${mismatched.map(field => (field === 'distTag' ? 'dist-tag' : field)).join(', ')}`, 'FAIL');
+  }
+  // A release staged on a registry declares the publisher it expects (REQ37), before npm is asked.
+  if (registry !== undefined) {
+    const missing = undeclared(authorization.trustedPublisher);
+    if (missing.length) throw new Refusal(`The authorization does not declare the publisher a staged release expects: ${missing.join('; ')}`, 'FAIL');
   }
   // The consumer policy names where, how and under which protections the delivery happens. The protection evidence shows
   // the destination meets each of them. Ship checks both and produces neither.
@@ -343,17 +348,22 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
         rmSync(folder, { recursive: true, force: true });
       }
       for (const identity of IDENTITIES) {
-        const declared = authorization?.[identity];
+        // A staged release (a Ship receipt) is always compared with the publisher it must declare (REQ37).
+        const declared = identity === 'trustedPublisher' && kind === 'ship' && authorization && authorization[identity] === undefined ? {} : authorization?.[identity];
         const shown = version[identity];
         if (identity === 'trustedPublisher' && declared !== undefined) {
           // The declaration is descriptive; the registry states identifiers (CHG30, REQ29): each part is compared by correspondence, and
           // PASS needs authentic provenance bound to the artifact whatever the declaration names, so it is always observed.
-          const wanted = typeof declared === 'object' && declared !== null && !Array.isArray(declared) ? declared as Record<string, unknown> : {};
+          const stated = typeof declared === 'object' && declared !== null && !Array.isArray(declared) ? declared as Record<string, unknown> : {};
+          // For a staged release a part that is absent or only whitespace declares nothing: it is UNKNOWN, never compared (REQ37).
+          const blank: string[] = kind === 'ship' ? EXPECTED.filter(key => meaningful(stated[key]) === null) : [];
+          const wanted = blank.length ? Object.fromEntries(Object.entries(stated).filter(([key]) => !blank.includes(key))) : stated;
           const observed = await observeProvenance({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, ...(extra.verifier !== undefined && { verifier: extra.verifier }) });
           const detail = observed.detail as { provenance?: { attestations?: ObservedAttestation[] } | null } | undefined;
           const provenance = { outcome: observed.outcome, attestations: detail?.provenance?.attestations ?? null, reason: observed.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'the version states no provenance' };
           publisher = correspond(wanted, { npmUser: typeof version.npmUser === 'string' ? version.npmUser : null, trustedPublisher: version.trustedPublisher ?? null, provenance });
-          if (wanted !== declared) publisher.unshift({ part: 'declaration', declared, observed: null, verdict: 'UNKNOWN', reason: 'the trusted publisher is not declared as a description, so it cannot be compared' });
+          for (const key of blank) publisher.push({ part: key, declared: stated[key] ?? null, observed: null, verdict: 'UNKNOWN', reason: 'not declared: a staged release declares it as meaningful text (REQ37)' });
+          if (stated !== declared && authorization?.[identity] !== undefined) publisher.unshift({ part: 'declaration', declared, observed: null, verdict: 'UNKNOWN', reason: 'the trusted publisher is not declared as a description, so it cannot be compared' });
           for (const part of publisher) {
             const line = `trustedPublisher.${part.part}: declared ${JSON.stringify(part.declared)}, observed ${JSON.stringify(part.observed)}: ${part.reason}`;
             if (part.verdict === 'FAIL') found.push(line);

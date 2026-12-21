@@ -13,6 +13,10 @@ import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm, startRegistry } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
+// CHG38 (REQ37): a staged release declares the publisher it expects. Every authorization here declares it, so each test still meets the
+// gate it is about, and never a refusal for a missing declaration.
+const PUBLISHER = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', ref: 'refs/heads/main' };
+
 const revision = 'a'.repeat(40);
 
 function packed(context: any, declared: object) {
@@ -22,7 +26,7 @@ function packed(context: any, declared: object) {
   writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
   const registry = 'http://127.0.0.1:9';
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', ...declared });
+  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, ...declared });
   const args = (policy: object = {}) => ['--registry', registry, '--dist-tag', 'next', '--authorization', authorizationFile,
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'], ...policy }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
