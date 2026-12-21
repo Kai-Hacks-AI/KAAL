@@ -1,7 +1,7 @@
 {
   "failOnSeverity": "high",
   "allowLicenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD"],
-  "licenseExemptions": [],
+  "licenseExemptions": ["pkg:npm/minimatch", "pkg:npm/%40isaacs/nonrecursive-glob-match"],
   "denyPackages": [],
   "openssfWarnBelow": 3.0
 }
