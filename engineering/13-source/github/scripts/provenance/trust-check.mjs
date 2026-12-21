@@ -8,7 +8,7 @@
 // - signature thresholds for timestamp, snapshot, targets and each delegated role;
 // - the hashes and lengths of metadata where the delegating metadata supplies them, and the versions timestamp and snapshot state;
 // - rollback against the previously approved timestamp and snapshot, when the record names them;
-//   with options.approved (the trust folder approved before; null for none), that history is anchored to it: a refresh must name it, and its
+//   with options.approved (the trust folder approved before; null, and only null, for none), that history is anchored to it: a refresh must name it, and its
 //   previous timestamp, previous snapshot and bootstrap root must be the approved folder's own timestamp, snapshot and final root, byte for
 //   byte. Without options.approved the history is the record's own word, and anchoring it is the reviewer's.
 // - freeze: nothing expired at the reference time.
@@ -46,7 +46,9 @@ export async function checkAcquisition(trustDir, options = {}) {
   // The rollback history anchored to the trust material approved before, which the record cannot declare for itself.
   const anchor = (approved) => {
     const read = (f) => readFileSync(`${approved}/${f}`);
-    if (!approved || !existsSync(`${approved}/manifest.json`)) { if (record.previous) fail('the record names a previous approval, but no trust material was approved before'); return; }
+    // Only null says that nothing was approved before; a folder that was given but cannot be read is never taken for a first acquisition.
+    if (approved === null) { if (record.previous) fail('the record names a previous approval, but no trust material was approved before'); return; }
+    if (typeof approved !== 'string' || !existsSync(`${approved}/manifest.json`)) { fail(`the approved trust material that was given (${approved}) has no readable manifest, so the history cannot be anchored`); return; }
     if (read('manifest.json').equals(bytes('manifest.json'))) return;   // the approved material itself
     if (!record.previous) { fail('a refresh omits the history of the approved trust material: the record names no previous approval'); return; }
     let prior;

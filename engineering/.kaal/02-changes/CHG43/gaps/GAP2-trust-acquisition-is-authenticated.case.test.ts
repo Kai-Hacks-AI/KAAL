@@ -173,3 +173,12 @@ for (const [change, pattern] of [
     assert.equal(r.outcome, 'FAIL'); assert.ok(r.findings.some((f: string) => pattern.test(f)), JSON.stringify(r.findings));
   });
 }
+test('GAP2 (DO): an approved folder that was given but is missing or has no readable manifest is FAIL, never a first acquisition', async () => {
+  const { mkdtempSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  for (const trust of [await syntheticTrust(), await syntheticTrust(REFRESH as any)]) {
+    for (const approved of [join(tmpdir(), 'chg43-no-such-approved-folder'), mkdtempSync(join(tmpdir(), 'chg43-empty-approved-'))]) {
+      const r = await check(trust, { approved });
+      assert.equal(r.outcome, 'FAIL', JSON.stringify(r)); assert.ok(r.findings.some((f: string) => /has no readable manifest, so the history cannot be anchored/.test(f)), JSON.stringify(r.findings));
+    }
+  }
+});

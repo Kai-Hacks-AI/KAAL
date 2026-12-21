@@ -2,7 +2,7 @@
 
 This folder declares the acquisition tool: tuf-js, the TUF reference client, pinned with its lockfile. It is installed only to acquire or check the trust material, never by a workflow, and its packages are not committed or redistributed. `npm ci` installs each package with its own license file.
 
-Two of its packages are licensed under the Blue Oak Model License 1.0.0 (https://blueoakcouncil.org/license/1.0.0). They come in through `@tufjs/models`, which matches delegation paths with `minimatch`. The CPO accepted this license on #5291, and the repository's dependency policy exempts these two packages by name:
+Two of its packages are licensed under the Blue Oak Model License 1.0.0 (https://blueoakcouncil.org/license/1.0.0). They come in through `@tufjs/models`, which matches delegation paths with `minimatch`. The Owner accepted the license on #5291 and #5292, and the repository's dependency policy allows it by its SPDX identifier, BlueOak-1.0.0. No package is exempted by name.
 
 | Package | Version | License | Source |
 |---|---|---|---|
