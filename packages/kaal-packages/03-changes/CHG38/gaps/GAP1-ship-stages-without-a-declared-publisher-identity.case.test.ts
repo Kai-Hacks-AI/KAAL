@@ -64,6 +64,13 @@ test('TC95 verifies CHG38/GAP1: an authorization that names no publisher, or mis
     ['an empty repository', { ...complete, repository: '' }, [/repository/]],
     ['a workflow that is not text', { ...complete, workflow: ['kaal-publishing.yml'] }, [/workflow/]],
     ['a provider the correspondence does not know (the rc.1 spelling)', { ...complete, provider: 'GitHub Actions' }, [/provider/]],
+    // Meaningful text only (CPO review of #5302): a part that is only whitespace declares nothing.
+    ['a whitespace-only provider', { ...complete, provider: '   ' }, [/provider/]],
+    ['a whitespace-only repository', { ...complete, repository: ' \t ' }, [/repository/]],
+    ['a whitespace-only workflow', { ...complete, workflow: '\n' }, [/workflow/]],
+    ['a whitespace-only ref', { ...complete, ref: '  ' }, [/\bref\b/]],
+    // The table's own entries only (CPO review of #5302): a name every object inherits is not a provider.
+    ...['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__'].map(name => [`the inherited name ${name} as the provider`, { ...complete, provider: name }, [/provider/]] as [string, unknown, RegExp[]]),
   ];
   for (const [what, declared, named] of refused) {
     const { outcome, asked } = await stageUnder(context, declared);

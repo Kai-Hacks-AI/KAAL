@@ -12,6 +12,10 @@ targets: [877c1fbf-15b8-46ca-a5b9-6c456b1b264f]
 
 Either way, PASS establishes nothing about which repository and workflow published the release.
 
-**Target.** For a Ship receipt, each of `provider`, `repository`, `workflow` and `ref` that the authorization does not declare is UNKNOWN and named, so Confirm is never PASS without all four. Declared parts are compared as before (REQ29), and a contradicting part is FAIL. A manual first publication, from its Pack receipt, is unchanged.
+The table lookup also reads inherited names. A declared provider `constructor` selects `Object` as a table entry, and Confirm throws `table.workflow is not a function`. This happens for a staged release and for a manual first publication alike.
+
+**Target.** For a Ship receipt, each of `provider`, `repository`, `workflow` and `ref` that the authorization does not declare or declares only as whitespace, is UNKNOWN and named and is not compared, so Confirm is never PASS without all four. Declared parts are compared as before (REQ29), and a contradicting part is FAIL.
+
+The provider is looked up among the table's own entries only, so an inherited name is a provider the table does not know. Against observations that establish `github-actions`, it is FAIL, as REQ29 states, and Confirm answers on both paths. Apart from that, a manual first publication, from its Pack receipt, is unchanged.
 
 Origin: as GAP1. A declaration only: no status and no Case pointer.

@@ -72,6 +72,9 @@ test('TC96 verifies CHG38/GAP2: a staged release whose authorization leaves a pa
     ['a provider only', { provider: 'github-actions' }, ['repository', 'workflow', 'ref']],
     ['no workflow and no ref', noWorkflow, ['workflow', 'ref']],
     ['no ref', noRef, ['ref']],
+    // Meaningful text only (CPO review of #5302): a whitespace-only part declares nothing, so it is UNKNOWN, not a contradiction.
+    ['a whitespace-only repository', { ...complete, repository: '   ' }, ['repository']],
+    ['a whitespace-only workflow and ref', { ...complete, workflow: '\t', ref: ' ' }, ['workflow', 'ref']],
   ];
   for (const [what, declared, missing] of undeclared) {
     const result = await confirmUnder(declared);
@@ -80,5 +83,40 @@ test('TC96 verifies CHG38/GAP2: a staged release whose authorization leaves a pa
       assert.ok((result.detail.publisher ?? []).some((entry: any) => entry.part === part && entry.verdict === 'UNKNOWN'), `${what}: ${part} is listed as UNKNOWN`);
       assert.match(result.detail.report, new RegExp(`trustedPublisher\\.${part}\\b`), `${what}: the report names ${part}`);
     }
+  }
+});
+
+// The table's own entries only (CPO review of #5302). A name every object inherits is not a provider the correspondence knows: the
+// observations establish github-actions, so the declaration contradicts them (FAIL, REQ29), and Confirm neither passes nor crashes. This
+// holds for a staged release and for a manual first publication, which reach the same correspondence.
+const INHERITED = ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__'];
+
+test('TC96 verifies CHG38/GAP2: an inherited name as the provider is not a provider the correspondence knows, and Confirm of a staged release neither passes nor crashes', async context => {
+  const { confirmUnder } = await staged(context);
+  for (const name of INHERITED) {
+    let result: any;
+    await assert.doesNotReject(async () => { result = await confirmUnder({ ...complete, provider: name }); }, `${name}: Confirm answers`);
+    assert.equal(result.outcome, 'FAIL', `${name}: ${result.detail?.report}`);
+    assert.ok(result.detail.publisher.some((entry: any) => entry.part === 'provider' && entry.verdict === 'FAIL'), `${name}: the provider part contradicts the observations`);
+  }
+});
+
+test('TC96 verifies CHG38/GAP2: an inherited name as the provider of a manual first publication neither passes nor crashes Confirm', async context => {
+  const { work, toolTarball, command, pick } = setup(context);
+  const receipt = output(command('pack', pick('publisher-identity-manual').handoff, '--tool-tarball', toolTarball));
+  const receiptFile = join(work, 'pack.json');
+  writeFileSync(receiptFile, JSON.stringify(receipt));
+  const registry = await startRegistry(work, receipt.tarball, {
+    name: receipt.name, distTags: { next: receipt.version },
+    versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, npmUser: { name: 'GitHub Actions' },
+      provenance: { subject: receipt.tarballIntegrity, publisher: { repository: 'Kai-Hacks-AI/KAAL', path: '.github/workflows/kaal-publishing.yml', ref: 'refs/heads/main', builder: 'https://github.com/actions/runner' } } }],
+  });
+  context.after(() => registry.stop());
+  for (const name of INHERITED) {
+    const authorization = join(work, `manual-${name}.json`);
+    writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', firstPublication: true, npmUser: 'GitHub Actions', trustedPublisher: { ...complete, provider: name } }));
+    let result: any;
+    await assert.doesNotReject(async () => { result = await confirm(receiptFile, ['--registry', registry.url, '--dist-tag', 'next', '--authorization', authorization], { verifier }); }, `${name}: Confirm answers`);
+    assert.equal(result.outcome, 'FAIL', `${name}: ${result.detail?.report}`);
   }
 });
