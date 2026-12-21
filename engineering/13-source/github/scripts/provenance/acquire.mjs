@@ -70,6 +70,7 @@ const sources = { 'acquisition/acquisition.json': 'recorded by acquire.mjs', 'ac
 const manifest = { version: arg('--version') ?? `${acquiredAt.slice(0, 10)}.1`, retrieved: acquiredAt, expires, maxAgeDays: 90, refreshDueDays: 30, authoritativeExpiries,
   files: Object.entries(files).map(([name, bytes]) => ({ name, source: sources[name] ?? `${REPO} (TUF metadata)`, sha256: sha256(bytes) })) };
 writeFileSync(`${out}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
-const result = await checkAcquisition(out);
+// A refresh is checked against the approved material it starts from; a first acquisition has none.
+const result = await checkAcquisition(out, { approved: previousDir ?? null });
 console.log(JSON.stringify(result));
 if (result.outcome !== 'PASS') { rmSync(out, { recursive: true, force: true }); process.exit(1); }

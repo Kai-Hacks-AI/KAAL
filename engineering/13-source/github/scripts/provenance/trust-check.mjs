@@ -1,12 +1,16 @@
 // engineering/CHG43 GAP2: the offline check of how the pinned trust material was acquired. No network: it replays the recorded TUF metadata in
 // trust/acquisition/ through the TUF reference client's own trusted-metadata store (tuf-js, pinned in ./acquisition-tool), at the time of the
 // acquisition, and binds what TUF signed to the pinned files.
-//   node trust-check.mjs [trustDir]   prints one JSON line { outcome: PASS | FAIL | UNKNOWN, findings }; exit 0, 1 or 2.
+//   node trust-check.mjs [trustDir] [--approved <approved trustDir | none>]   prints one JSON line { outcome: PASS | FAIL | UNKNOWN, findings };
+//   exit 0, 1 or 2.
 // tuf-js applies the TUF client workflow:
 // - the root chain from the recorded bootstrap, each root signed by a threshold of the previous root's keys and of its own;
 // - signature thresholds for timestamp, snapshot, targets and each delegated role;
 // - the hashes and lengths of metadata where the delegating metadata supplies them, and the versions timestamp and snapshot state;
 // - rollback against the previously approved timestamp and snapshot, when the record names them;
+//   with options.approved (the trust folder approved before; null for none), that history is anchored to it: a refresh must name it, and its
+//   previous timestamp, previous snapshot and bootstrap root must be the approved folder's own timestamp, snapshot and final root, byte for
+//   byte. Without options.approved the history is the record's own word, and anchoring it is the reviewer's.
 // - freeze: nothing expired at the reference time.
 // Engineering's own rules:
 // - each pinned file is the target TUF signs, found by the client's delegation walk (paths and terminating delegations respected) and checked
@@ -39,6 +43,20 @@ export async function checkAcquisition(trustDir, options = {}) {
   const path = (f) => `${trustDir}/${f}`;
   const bytes = (f) => readFileSync(path(f));
   const json = (f) => { if (!existsSync(path(f))) { missing.push(`${f} is missing`); return undefined; } try { return JSON.parse(bytes(f).toString('utf8')); } catch { fail(`${f} is not JSON`); return undefined; } };
+  // The rollback history anchored to the trust material approved before, which the record cannot declare for itself.
+  const anchor = (approved) => {
+    const read = (f) => readFileSync(`${approved}/${f}`);
+    if (!approved || !existsSync(`${approved}/manifest.json`)) { if (record.previous) fail('the record names a previous approval, but no trust material was approved before'); return; }
+    if (read('manifest.json').equals(bytes('manifest.json'))) return;   // the approved material itself
+    if (!record.previous) { fail('a refresh omits the history of the approved trust material: the record names no previous approval'); return; }
+    let prior;
+    try { prior = { manifest: JSON.parse(read('manifest.json')), record: JSON.parse(read('acquisition/acquisition.json')) }; } catch (e) { fail(`the approved trust material cannot be read: ${e.message}`); return; }
+    if (record.previous.version !== prior.manifest.version) fail(`the record names the previous approval ${record.previous.version}, not the approved ${prior.manifest.version}`);
+    const same = (mine, theirs, what) => { try { if (!bytes(mine).equals(read(theirs))) fail(`the ${what} is not the approved one`); } catch { fail(`the ${what} cannot be compared with the approved one`); } };
+    same('acquisition/previous/timestamp.json', 'acquisition/timestamp.json', 'previous timestamp');
+    same('acquisition/previous/snapshot.json', `acquisition/${prior.record.snapshot}.snapshot.json`, 'previous snapshot');
+    same(`acquisition/${record.roots[0]}.root.json`, `acquisition/${prior.record.roots.at(-1)}.root.json`, 'bootstrap root (the approved final root)');
+  };
   const end = () => ({ outcome: findings.length ? 'FAIL' : missing.length ? 'UNKNOWN' : 'PASS', findings: [...findings, ...missing] });
 
   const manifest = json('manifest.json'), record = json('acquisition/acquisition.json');
@@ -58,6 +76,7 @@ export async function checkAcquisition(trustDir, options = {}) {
   }
   if (missing.length) return end();
   if (sha256(bytes(`acquisition/${record.roots[0]}.root.json`)) !== record.bootstrap?.sha256) fail('the first root is not the recorded bootstrap root');
+  if (options.approved !== undefined) anchor(options.approved);
 
   // The TUF client workflow, by the reference client's trusted-metadata store, at the time of the acquisition.
   const tuf = (step, fn) => { try { return fn(); } catch (e) { fail(`TUF ${step}: ${e.message}`); return undefined; } };
@@ -120,8 +139,11 @@ export async function checkAcquisition(trustDir, options = {}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const dir = process.argv[2] ?? fileURLToPath(new URL('./trust', import.meta.url));
-  const result = await checkAcquisition(dir);
+  const args = process.argv.slice(2), i = args.indexOf('--approved');
+  const approved = i < 0 ? undefined : args[i + 1] === 'none' ? null : args[i + 1];
+  if (i >= 0) args.splice(i, 2);
+  const dir = args[0] ?? fileURLToPath(new URL('./trust', import.meta.url));
+  const result = await checkAcquisition(dir, { approved });
   console.log(JSON.stringify(result));
   process.exitCode = result.outcome === 'PASS' ? 0 : result.outcome === 'FAIL' ? 1 : 2;
 }

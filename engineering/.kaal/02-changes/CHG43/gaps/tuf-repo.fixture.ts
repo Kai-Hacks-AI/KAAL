@@ -86,3 +86,17 @@ export async function syntheticTrust(o: Synthetic = {}): Promise<string> {
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
   return dir;
 }
+
+// The trust folder approved before a synthetic refresh: its final root is the refresh's bootstrap root, and its timestamp and snapshot are the
+// refresh's previous timestamp and snapshot. `change` alters one of them, as a refresh that substitutes its history would show.
+export function approvedOf(refresh: string, change?: 'timestamp' | 'snapshot' | 'root' | 'version'): string {
+  const dir = join(mkdtempSync(join(tmpdir(), 'chg43-approved-')), 'trust');
+  mkdirSync(join(dir, 'acquisition'), { recursive: true });
+  const altered = (b: Buffer, what: string) => change === what ? Buffer.concat([b, Buffer.from('\n')]) : b;
+  writeFileSync(join(dir, 'acquisition/1.root.json'), altered(readFileSync(join(refresh, 'acquisition/1.root.json')), 'root'));
+  writeFileSync(join(dir, 'acquisition/timestamp.json'), altered(readFileSync(join(refresh, 'acquisition/previous/timestamp.json')), 'timestamp'));
+  writeFileSync(join(dir, 'acquisition/2.snapshot.json'), altered(readFileSync(join(refresh, 'acquisition/previous/snapshot.json')), 'snapshot'));
+  writeFileSync(join(dir, 'acquisition/acquisition.json'), JSON.stringify({ roots: [1], snapshot: 2 }));
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ version: change === 'version' ? 'another approval' : 'synthetic previous' }));
+  return dir;
+}

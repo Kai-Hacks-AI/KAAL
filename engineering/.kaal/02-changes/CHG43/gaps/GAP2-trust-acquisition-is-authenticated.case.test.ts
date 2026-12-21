@@ -19,9 +19,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { at, installed, scriptsSource, trustTree, verifierSource, type Tree } from './provenance.fixture.ts';
-import { syntheticTrust } from './tuf-repo.fixture.ts';
+import { approvedOf, syntheticTrust } from './tuf-repo.fixture.ts';
 
-const check = async (trustDir: string) => (await import(pathToFileURL(join(installed().verifier, 'trust-check.mjs')).href)).checkAcquisition(trustDir);
+const check = async (trustDir: string, options?: object) => (await import(pathToFileURL(join(installed().verifier, 'trust-check.mjs')).href)).checkAcquisition(trustDir, options);
 const record = (t: Tree) => t.read('acquisition/acquisition.json');
 const targetsFile = (t: Tree) => `acquisition/${record(t).targets}.targets.json`;
 const npmFile = (t: Tree) => `acquisition/${record(t).npm}.registry.npmjs.org.json`;
@@ -92,10 +92,13 @@ test('GAP2: acquisition is never a run-time step: no workflow runs it, the verif
   assert.ok(existsSync(join(scriptsSource, 'provenance/acquire.mjs')), 'acquisition is scripted, so a refresh can be repeated and reviewed');
 });
 
-test('GAP2: a durable Case beside the verifier checks the acquisition, so every refresh is judged by CI', () => {
+// DO: no CI row runs Case files under scripts/ today (the standard row runs workflows/*.test.ts): the durable Case is run by the reviewer of a refresh,
+// and making it a CI row is a follow-up with the owner of the workflow standard.
+test('GAP2: a durable Case beside the verifier checks the acquisition against the material approved on main', () => {
   const durable = join(scriptsSource, 'provenance/trust.case.test.ts');
   assert.ok(existsSync(durable), 'engineering/13-source/github/scripts/provenance/trust.case.test.ts exists');
   assert.match(readFileSync(durable, 'utf8'), /checkAcquisition/);
+  assert.match(readFileSync(durable, 'utf8'), /approved: approvedOnMain\(\)/, 'the durable Case anchors the history to the approved material on main');
 });
 
 // DO (CPO on #5290): the check applies the TUF client workflow by the reference client's own machinery (tuf-js). On a synthetic repository in
@@ -137,5 +140,36 @@ for (const [why, options, pattern] of [
   test(`GAP2 (DO): ${why} is FAIL`, async () => {
     const r = await check(await syntheticTrust(options as any));
     assert.equal(r.outcome, 'FAIL', JSON.stringify(r)); assert.ok(r.findings.some((f: string) => pattern.test(f)), JSON.stringify(r.findings));
+  });
+}
+
+// DO (CPO review of #5291): the rollback history of a refresh is anchored to the trust material approved before it, not to what the new record
+// declares. The approved folder is given to the check (acquire.mjs gives it on a refresh; the durable Case reads it from main).
+const REFRESH = { previous: { timestamp: 4, snapshot: 2, targets: 1 } } as const;
+test('GAP2 (DO): a refresh whose history is the approved material is PASS, and so is the approved material checked against itself', async () => {
+  const refresh = await syntheticTrust(REFRESH as any);
+  assert.deepEqual(await check(refresh, { approved: approvedOf(refresh) }), { outcome: 'PASS', findings: [] });
+  assert.deepEqual(await check(refresh, { approved: refresh }), { outcome: 'PASS', findings: [] });
+});
+test('GAP2 (DO): a first acquisition, with nothing approved before it, is PASS; one that claims a previous approval is FAIL', async () => {
+  assert.deepEqual(await check(await syntheticTrust(), { approved: null }), { outcome: 'PASS', findings: [] });
+  const r = await check(await syntheticTrust(REFRESH as any), { approved: null });
+  assert.equal(r.outcome, 'FAIL'); assert.ok(r.findings.some((f: string) => /no trust material was approved before/.test(f)), JSON.stringify(r.findings));
+});
+test('GAP2 (DO): a refresh that omits the approved history is FAIL', async () => {
+  const approved = approvedOf(await syntheticTrust(REFRESH as any));
+  const r = await check(await syntheticTrust(), { approved });
+  assert.equal(r.outcome, 'FAIL'); assert.ok(r.findings.some((f: string) => /omits the history of the approved trust material/.test(f)), JSON.stringify(r.findings));
+});
+for (const [change, pattern] of [
+  ['timestamp', /previous timestamp is not the approved one/],
+  ['snapshot', /previous snapshot is not the approved one/],
+  ['root', /bootstrap root \(the approved final root\) is not the approved one/],
+  ['version', /names the previous approval synthetic previous, not the approved another approval/],
+] as const) {
+  test(`GAP2 (DO): a refresh whose ${change === 'root' ? 'bootstrap root' : change === 'version' ? 'previous approval' : `previous ${change}`} is not the approved one (substitution) is FAIL`, async () => {
+    const refresh = await syntheticTrust(REFRESH as any);
+    const r = await check(refresh, { approved: approvedOf(refresh, change) });
+    assert.equal(r.outcome, 'FAIL'); assert.ok(r.findings.some((f: string) => pattern.test(f)), JSON.stringify(r.findings));
   });
 }
