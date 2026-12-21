@@ -147,6 +147,11 @@ jobs:
           done
           [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
           # tag-protection-end
+      - name: Say the days that remain on the provenance trust material (information only)
+        run: |
+          # engineering/CHG43: the trust material of Engineering's verifier expires (at most 90 days); the status needs no install and prints UNKNOWN when it cannot read the material.
+          status=$(node .github/scripts/provenance/verifier.mjs status)
+          echo "### provenance trust material: $(echo "$status" | jq -r '.outcome + " - " + .reason')" >> "$GITHUB_STEP_SUMMARY"
       - name: Preflight, before Pick and before anything can stage; a fact that is not PASS blocks
         id: preflight
         if: inputs.mode == 'stage'
@@ -371,6 +376,10 @@ jobs:
           github-token: ${{ github.token }}
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
+      - name: Install Engineering's provenance verifier from its lockfile, and say the days that remain on its trust material
+        run: |
+          npm ci --ignore-scripts --prefix .github/scripts/provenance
+          echo "### provenance trust material: $(node .github/scripts/provenance/verifier.mjs status | jq -r '.outcome + " - " + .reason')" >> "$GITHUB_STEP_SUMMARY"
       - name: Read the staging run's commits, and the provenance HOSTS observes for the staged release
         id: stagerun
         env:
@@ -386,13 +395,14 @@ jobs:
           echo "dispatched=$d" >> "$GITHUB_OUTPUT"
           obs="$RUNNER_TEMP/provenance.json"; rm -f "$obs"
           echo "observation=$obs" >> "$GITHUB_OUTPUT"
-          # The observation is asked with the name, version and integrity of the original Ship receipt. No verifier is supplied until engineering/CHG43, so HOSTS states authenticity as not established and the relation stays UNKNOWN.
+          # The observation is asked with the name, version and integrity of the original Ship receipt, with Engineering's one provenance verifier (engineering/CHG43): HOSTS applies it to each attestation it parsed.
           read_status=0
           PKG_NAME=$(jq -r .name staged/receipt.json) PKG_VERSION=$(jq -r .version staged/receipt.json) PKG_INTEGRITY=$(jq -r .tarballIntegrity staged/receipt.json) ASKED_REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)" OBSERVATION_FILE="$obs" \
             bash -c 'cd packages/kaal-packages && exec node --input-type=module -e "$0"' "
               import { observeProvenance } from '@kaihacksai/kaal-hosts';
+              import { provenanceVerifier } from '$GITHUB_WORKSPACE/.github/scripts/provenance/verifier.mjs';
               import { writeFileSync } from 'node:fs';
-              const done = await observeProvenance({ name: process.env.PKG_NAME, version: process.env.PKG_VERSION, integrity: process.env.PKG_INTEGRITY, registry: process.env.ASKED_REGISTRY });
+              const done = await observeProvenance({ name: process.env.PKG_NAME, version: process.env.PKG_VERSION, integrity: process.env.PKG_INTEGRITY, registry: process.env.ASKED_REGISTRY, verifier: provenanceVerifier });
               writeFileSync(process.env.OBSERVATION_FILE, JSON.stringify(done));
             " 2>&1 || read_status=$?
           # engineering/CHG71: a reader that failed leaves nothing to be read as evidence, and its status is stated.
@@ -422,6 +432,10 @@ jobs:
           jq -e "$A | any(.bound == false)" "$o" > /dev/null && v FAIL "an authentic attestation is not bound to the integrity of the receipt"
           others=$(jq -r --arg d "$d" "[$A | .[] | select(.source != null) | .source.commit | select(type == \"string\" and test(\"^[0-9a-f]{40}\$\") and . != \$d)] | unique | join(\" \")" "$o")
           [ -z "$others" ] || v FAIL "the attestations name $others, not the recorded dispatch commit $d (source $AUTHORIZED_SOURCE)"
+          # engineering/CHG43 D3: npm's SLSA provenance and its publish attestation are both required, each authentic and bound; a missing one is missing evidence.
+          for kind in https://slsa.dev/provenance/v1 https://github.com/npm/attestation/tree/main/specs/publish/v0.1; do
+            jq -e --arg k "$kind" "[$A | .[] | select(.predicateType == \$k)] | length > 0" "$o" > /dev/null || v UNKNOWN "missing evidence: no $kind attestation is stated; both of npm's attestations are required"
+          done
           jq -e "$A | any(.bound != true)" "$o" > /dev/null && v UNKNOWN "the binding of an attestation to the integrity of the receipt is not known"
           jq -e "[$A | .[] | select(.source != null)] | length > 0" "$o" > /dev/null || v UNKNOWN "no attestation states a source"
           jq -e "[$A | .[] | select(.source != null)] | all((.source.commit // \"\") | test(\"^[0-9a-f]{40}\$\"))" "$o" > /dev/null || v UNKNOWN "an attestation states a source without a full commit"
@@ -461,10 +475,10 @@ jobs:
           [ "$(jq -r .distTag "$STAGED/receipt.json")" = "$(jq -r .distTag "$STAGED/authorization.json")" ] || fail "the receipt and the authorization name another dist-tag"
           # confirm-check-end
           FIRST=$(jq -r '.firstPublication // false' "$STAGED/authorization.json")
-          # PACKAGES' Confirm, on the original receipt and authorization, unchanged.
+          # PACKAGES' Confirm, on the original receipt and authorization, through its library entry with Engineering's provenance verifier (engineering/CHG43).
           packages_sh="${PACKAGES_TOOL_SH:-.github/scripts/packages-tool.sh}"
           tmp="${RUNNER_TEMP:-/tmp}"
-          prc=0; bash "$packages_sh" confirm "$STAGED/receipt.json" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization "$STAGED/authorization.json" > "$tmp/packages-confirm.json" 2> "$tmp/packages-confirm.err" || prc=$?
+          prc=0; bash "$packages_sh" confirm-with-verifier "$STAGED/receipt.json" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization "$STAGED/authorization.json" > "$tmp/packages-confirm.json" 2> "$tmp/packages-confirm.err" || prc=$?
           PACKAGES_RESULT=$(jq -c . "$tmp/packages-confirm.json" 2>/dev/null || echo null)
           pk_outcome=$(echo "$PACKAGES_RESULT" | jq -r '.outcome // empty' 2>/dev/null || true)
           pk_report=$(echo "$PACKAGES_RESULT" | jq -r '(.detail.report // .detail.refused // ((.diagnostics // [])[0].message) // "")' 2>/dev/null || true)
