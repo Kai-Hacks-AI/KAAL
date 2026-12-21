@@ -56,9 +56,11 @@ const relation = (observation: unknown) => {
   return { status: r.status, verdict: (out.match(/^verdict=(.*)$/m) ?? [])[1], text: r.stderr + r.stdout };
 };
 const att = (commit: string) => ({ predicateType: 'https://slsa.dev/provenance/v1', subjects: [], bound: true, publisher: null, source: { uri: null, commit, invocation: null }, authentic: true, unverified: false });
+// engineering/CHG43 D3: a relation PASS needs npm's publish attestation beside the SLSA provenance.
+const pub = { predicateType: 'https://github.com/npm/attestation/tree/main/specs/publish/v0.1', subjects: [], bound: true, publisher: null, source: null, authentic: true, unverified: false };
 const obs = (outcome: string, attestations: unknown[]) => ({ outcome, diagnostics: [], detail: { provenance: { url: 'https://registry.npmjs.org/-/npm/v1/attestations/x', attestations } } });
 for (const [why, o, v] of [
-  ['a PASS relation', obs('PASS', [att(D)]), 'PASS'],
+  ['a PASS relation', obs('PASS', [pub, att(D)]), 'PASS'],
   ['a FAIL relation', obs('PASS', [att('e'.repeat(40))]), 'FAIL'],
   ['an UNKNOWN relation', obs('UNKNOWN', [att(D)]), 'UNKNOWN'],
 ] as const) {
