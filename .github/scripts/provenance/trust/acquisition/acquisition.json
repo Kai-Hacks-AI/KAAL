@@ -1,0 +1,20 @@
+{
+  "repository": "https://tuf-repo-cdn.sigstore.dev",
+  "acquiredAt": "2026-12-20T23:17:57.438Z",
+  "bootstrap": {
+    "source": "root.json of https://tuf-repo-cdn.sigstore.dev in seeds.json of @sigstore/tuf 5.0.2 (npm integrity sha512-mGXsLzJyzm2fq7q7nM9BqISes8kPZpuGvheQ7QEgGb+G0h8+rNyzMAEqxlLy3vYv7Xdf1+Pp9myRVoz+wNxLiQ==)",
+    "version": 16,
+    "sha256": "27aea7e372aa7864065174f0661784fcf8b0e28b1dbfebeada31a0f1fb19167f"
+  },
+  "roots": [
+    16
+  ],
+  "snapshot": 166,
+  "targets": 14,
+  "npm": 9,
+  "freshness": {
+    "timestamp": "2026-12-27T01:19:25Z",
+    "snapshot": "2036-10-04T08:51:19Z"
+  },
+  "previous": null
+}
