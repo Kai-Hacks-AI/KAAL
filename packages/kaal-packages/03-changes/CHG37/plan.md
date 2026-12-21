@@ -18,11 +18,11 @@ This Change is only the re-bundle. It is the interim step until CHG36 replaces t
 
 | Gap | Current | Target |
 | --- | --- | --- |
-| [GAP1](gaps/GAP1-the-bundled-hosts-predates-its-provenance-source.md) | The bundle is built from `2176ac7a`, before CHG28. The record has no tree and says nothing about release. | Built from `002888f7` (tree `5affad43`), with Pick and Pack. Commit, tree and both integrities are recorded and agree with the lock and the tarball. The bundle can be rebuilt from a Git archive. The declared version is kept, and the record says that bundling it implies no release and no candidate selection. |
+| [GAP1](gaps/GAP1-the-bundled-hosts-predates-its-provenance-source.md) | The bundle is built from `2176ac7a`, before CHG28. The record has no tree and says nothing about release. | Built from `002888f7` (tree `5affad43`), with Pick and Pack. Commit, tree and both integrities are recorded and agree with the lock and the tarball. The tarball holds exactly the content Pick rebuilds from a Git archive of the commit. The declared version is kept, and the record says that bundling it implies no release and no candidate selection. |
 | [GAP2](gaps/GAP2-packages-cannot-read-the-provenance-source.md) | Through PACKAGES, `observeProvenance` has no `source`. | Through PACKAGES' installed HOSTS it states the source a bound SLSA provenance names. PACKAGES verifies nothing itself. |
 
 **Change Cases.** Both are RED today and die with the Change.
-- [TC93](gaps/GAP1-the-bundled-hosts-predates-its-provenance-source.case.test.ts) reads the record, the lock, the tarball and Git, and runs PACKAGES' own Pick on a Git archive of the recorded commit.
+- [TC93](gaps/GAP1-the-bundled-hosts-predates-its-provenance-source.case.test.ts) reads the record, the lock, the tarball and Git. It runs PACKAGES' own Pick on a Git archive of the source commit. It then binds the **actual vendored tarball** to that rebuilt content, file by file: each file with the integrity Pick lists for it, no file Pick does not list, and the same content integrity. It uses PACKAGES' own `digest` and `contentDigest`, so no packaging logic is repeated. A negative test takes the bundle from before this Change and makes the lock and the recorded tarball integrity match it, keeping the newly declared source and content integrity. The correspondence must reject it (CPO review of #5297).
 - [TC94](gaps/GAP2-packages-cannot-read-the-provenance-source.case.test.ts) imports HOSTS from PACKAGES' installed dependencies. It runs `observeProvenance` on HOSTS' fake registry with HOSTS' recorded sigstore@2.3.1 attestations, and checks statically that PACKAGES holds no provenance verification.
 
 No requirement changes. Both gaps target REQ5 (Confirm needs observed identity), and the record is operations documentation. No other Case reads the record, the tarball name or the bundle's digests: I searched the whole repository, and only the record and the lock name them. Cases that install PACKAGES get the new bundle through the lock.
@@ -58,9 +58,10 @@ Re-bundling **does not release `0.0.1-rc.2` and does not select the rc.2 release
 - Every PACKAGES Case that installs or reads the bundle shows the same results as before the DO, with PACKAGES installed (`npm ci` in `packages/kaal-packages`).
 - Engineering CHG43's TC779 and CHG62's Cases are unchanged.
 - One mutation per Case file is caught:
-  - the old tarball back with the new record;
+  - the old tarball back, with the lock and the recorded tarball integrity made to match it (the correspondence test, and TC93's own negative test);
   - a record naming another commit;
   - a lock integrity that is not the tarball's.
+- Pack was found reproducible while this was planned: two builds from the source commit gave the same tarball integrity, `sha512-FM6Y…`. The binding still compares content rather than relying on that.
 
 ## Does not break current plans
 
