@@ -105,6 +105,73 @@ jobs:
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: The publisher the authorization declares is the one publishing.json states and this run is, before anything is installed or staged
+        id: publisher
+        if: inputs.mode == 'stage'
+        run: |
+          # publisher-begin
+          # engineering/CHG76: npm accepts a staging only from the trusted publisher it is configured with. Before anything is installed, read or staged, the publisher the authorization declares
+          # (PACKAGES REQ37: provider, repository, workflow, ref) must be the one publishing.json states and the one this run is. This compares and judges nothing of PACKAGES' own.
+          # Every comparison is made by jq on the JSON values themselves; no value passes through a shell command substitution, which drops trailing newlines and NULs (review of #5307).
+          [ "${MODE:-stage}" = stage ] || exit 0
+          cfg=engineering/.kaal/config/publishing.json
+          fails=(); unknowns=()
+          for v in GITHUB_REPOSITORY GITHUB_REF GITHUB_WORKFLOW_REF; do [ -n "${!v:-}" ] || unknowns+=("$v is not set, so this run's publisher cannot be read"); done
+          [ "${GITHUB_ACTIONS:-}" = true ] || unknowns+=("GITHUB_ACTIONS is ${GITHUB_ACTIONS:-not set}, so this is not a GitHub Actions run whose publisher can be read")
+          run_repository="${GITHUB_REPOSITORY:-}"; run_ref="${GITHUB_REF:-}"; run_workflow=""
+          if [ -n "${GITHUB_WORKFLOW_REF:-}" ]; then
+            if [[ "$GITHUB_WORKFLOW_REF" =~ ^([^/@]+/[^/@]+)/\.github/workflows/([^/@]+)@(refs/.+)$ ]]; then
+              run_workflow="${BASH_REMATCH[2]}"
+              [ -z "$run_repository" ] || [ "${BASH_REMATCH[1]}" = "$run_repository" ] || fails+=("this run contradicts itself: GITHUB_WORKFLOW_REF names the repository ${BASH_REMATCH[1]}, GITHUB_REPOSITORY is ${run_repository:-not set}")
+              [ -z "$run_ref" ] || [ "${BASH_REMATCH[3]}" = "$run_ref" ] || fails+=("this run contradicts itself: GITHUB_WORKFLOW_REF names the ref ${BASH_REMATCH[3]}, GITHUB_REF is ${run_ref:-not set}")
+            else
+              unknowns+=("GITHUB_WORKFLOW_REF ($GITHUB_WORKFLOW_REF) is not <owner>/<repository>/.github/workflows/<file>@<ref>, so this run's workflow cannot be read")
+            fi
+          fi
+          run_provider=""; [ "${GITHUB_ACTIONS:-}" = true ] && run_provider=github-actions
+          # Each document is exactly one JSON object: an empty file, a stream of values or concatenated objects is not a declaration.
+          one_object() { jq -e -s 'length == 1 and (.[0] | type == "object")' "$1" > /dev/null 2>&1; }
+          cfg_ok=0; one_object "$cfg" && cfg_ok=1
+          auth_ok=0; [ -n "${AUTHORIZATION:-}" ] && one_object "$AUTHORIZATION" && auth_ok=1
+          [ "$cfg_ok" -eq 1 ] || fails+=("publishing.json is not exactly one JSON object, so the configured publisher is not stated")
+          [ "$auth_ok" -eq 1 ] || fails+=("the authorization ${AUTHORIZATION:-none} is not exactly one JSON object, so it declares no publisher")
+          declared_ok=0
+          if [ "$auth_ok" -eq 1 ]; then
+            if jq -e '.trustedPublisher | type == "object"' "$AUTHORIZATION" > /dev/null; then declared_ok=1
+            else fails+=("the authorization declares no trustedPublisher object of provider, repository, workflow and ref (it is $(jq -c '.trustedPublisher // "absent"' "$AUTHORIZATION")): a staged release declares it (PACKAGES REQ37)"); fi
+          fi
+          # A configured part is plain text: not empty, no whitespace, no control character (C0, DEL, C1).
+          plain='type == "string" and length > 0 and (test("\\s") | not) and (explode | all(. > 32 and (. < 127 or . > 159)))'
+          rows=""
+          for part in provider repository workflow ref; do
+            case $part in provider) run_value=$run_provider ;; repository) run_value=$run_repository ;; workflow) run_value=$run_workflow ;; ref) run_value=$run_ref ;; esac
+            configured_ok=0; shown_configured="not stated"
+            if [ "$cfg_ok" -eq 1 ]; then
+              shown_configured=$(jq -c --arg p "$part" 'if (.github | type) == "object" and (.github | has($p)) then .github[$p] else "not stated" end' "$cfg")
+              if jq -e --arg p "$part" "(.github | type) == \"object\" and (.github[\$p] | $plain)" "$cfg" > /dev/null 2>&1; then configured_ok=1
+              else fails+=("publishing.json does not state github.$part as plain text (it is $shown_configured), so the configured publisher is incomplete"); fi
+            fi
+            shown_declared="-"
+            if [ "$declared_ok" -eq 1 ]; then
+              shown_declared=$(jq -c --arg p "$part" 'if .trustedPublisher | has($p) then .trustedPublisher[$p] else "not declared" end' "$AUTHORIZATION")
+              if ! jq -e --arg p "$part" '.trustedPublisher | has($p)' "$AUTHORIZATION" > /dev/null; then fails+=("the authorization declares no trustedPublisher.$part: a staged release declares it (PACKAGES REQ37)")
+              elif [ "$configured_ok" -eq 1 ] && ! jq -n -e --arg p "$part" --slurpfile a "$AUTHORIZATION" --slurpfile c "$cfg" '$a[0].trustedPublisher[$p] == $c[0].github[$p]' > /dev/null; then fails+=("the authorization declares trustedPublisher.$part as $shown_declared; publishing.json states $shown_configured")
+              fi
+            fi
+            if [ "$configured_ok" -eq 1 ] && [ -n "$run_value" ] && ! jq -e --arg p "$part" --arg r "$run_value" '.github[$p] == $r' "$cfg" > /dev/null; then fails+=("this run's $part is $(jq -nc --arg r "$run_value" '$r'); publishing.json states $shown_configured, so this run is not the configured publisher"); fi
+            rows+="| $part | $shown_declared | $shown_configured | ${run_value:-cannot be read} |"$'\n'
+          done
+          if [ "${#fails[@]}" -gt 0 ]; then outcome=FAIL; code=1; elif [ "${#unknowns[@]}" -gt 0 ]; then outcome=UNKNOWN; code=2; else outcome=PASS; code=0; fi
+          reasons=$(printf '%s\n' "${fails[@]}" "${unknowns[@]}" | jq -R . | jq -sc 'map(select(. != ""))')
+          echo "publisher=$(jq -nc --arg o "$outcome" --argjson r "$reasons" '{outcome: $o, reasons: $r}')" >> "${GITHUB_OUTPUT:-/dev/null}"
+          {
+            echo "### publisher identity: $outcome"
+            echo "| part | the authorization declares | publishing.json states | this run is |"; echo "|---|---|---|---|"
+            printf '%s' "$rows"
+            echo "$reasons" | jq -r '.[] | "- " + .'
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          [ "$code" -eq 0 ] || { echo "$outcome: the publisher identity does not hold, so nothing is staged" >&2; echo "$reasons" | jq -r '.[]' >&2; exit "$code"; }
+          # publisher-end
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry and the tag correspondence
         if: inputs.mode != 'confirm'
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
