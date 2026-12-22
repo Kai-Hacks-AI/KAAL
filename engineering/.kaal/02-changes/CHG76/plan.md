@@ -147,3 +147,17 @@ The collector is `kaal/engineering/stage-publisher-identity`, cut from main at `
 - The rc.2 authorization or any candidate.
 - The publication gate and demonstration.
 - Any staging, tag or publication, and the WIRE itself.
+
+## Amendment 1 - the CPO's refinements on the PLAN approval (#5306), made in the DO
+
+The CPO approved the PLAN with D1 to D4 accepted, and asked for three refinements in the DO:
+
+1. **Precedence of FAIL over UNKNOWN is exercised, not only stated.** TC781 adds runs where a FAIL and an UNKNOWN hold at once. In each, the verdict is FAIL (exit 1) and both reasons are kept:
+   - a different declaration with no GitHub Actions run;
+   - an undeclared part with no workflow ref;
+   - an incomplete `publishing.json` with a malformed workflow ref;
+   - a malformed authorization with no repository.
+
+   Each UNKNOWN run also asserts that nothing else is held against it.
+2. **Unreadable or malformed configuration and authorization are exactly FAIL** (exit 1, verdict FAIL, named), never only "not PASS". For the authorization this covers invalid JSON, an empty file, an array, text, `null` and a number. For `publishing.json` it covers invalid JSON, an empty file, an array, `github` as text, `github` as `null`, and no `github` at all.
+3. **The regression figures are reconciled by name.** Of the 328 tests in the 47 Engineering Case files, 318 pass, 8 fail and 2 are skipped. The two skips are CHG1's, whose reasons start with UNKNOWN: "the policy names no authorized Publisher identity yet" and "no rulesets export was passed". The eight failures are listed by file in the DO. They are identical on main, against the throwaway, and against this DO.
