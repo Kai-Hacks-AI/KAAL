@@ -13,6 +13,10 @@ import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { fakeNpm } from '../../../11-requirements/fixtures/npmjs-double.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 
+// CHG38 (REQ37): a staged release declares the publisher it expects. Every authorization here declares it, so each test still meets the
+// gate it is about, and never a refusal for a missing declaration.
+const PUBLISHER = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', ref: 'refs/heads/main' };
+
 const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], { cwd, encoding: 'utf8' }).trim();
 
 // Ship with every other gate satisfied (as TC69), so only the release tag decides. The repository is a throwaway git repository.
@@ -37,7 +41,7 @@ function packed(context: any) {
   const tag = `${receipt.name}@${receipt.version}`;
   const args = (changes: { authorization?: object; repository?: string | null } = {}) => [
     '--registry', registry, '--dist-tag', 'next',
-    '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', sourceRevision: first, ...changes.authorization }),
+    '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', sourceRevision: first, trustedPublisher: PUBLISHER, ...changes.authorization }),
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
     ...(changes.repository === null ? [] : ['--repository', changes.repository ?? repository, '--remote', changes.repository ?? repository]),

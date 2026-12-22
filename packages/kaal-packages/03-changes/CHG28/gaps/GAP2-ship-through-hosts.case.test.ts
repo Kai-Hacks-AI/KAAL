@@ -12,6 +12,10 @@ import { setup } from '../../../11-requirements/fixtures/source.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
+// CHG38 (REQ37): a staged release declares the publisher it expects. Every authorization here declares it, so each test still meets the
+// gate it is about, and never a refusal for a missing declaration.
+const PUBLISHER = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', ref: 'refs/heads/main' };
+
 // Ship's library entry takes the npm program as a parameter, as HOSTS' stagePublish does, so a Case can pass the double.
 function packed(context: any) {
   const { work, toolTarball, command, pick } = setup(context);
@@ -22,7 +26,7 @@ function packed(context: any) {
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const args = (changes: { authorization?: object; policy?: object; protection?: object } = {}) => [
     '--registry', registry, '--dist-tag', 'next',
-    '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', ...changes.authorization }),
+    '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, ...changes.authorization }),
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'], ...changes.policy }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true, ...changes.protection }),
   ];
