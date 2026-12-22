@@ -38,6 +38,7 @@ const aggregateProblem = (agg, lanes, C, wfText = '') => {
   for (const j of lanes) {
     const lane = j.name.replace(/^.*\((.*)\)$/, '$1');
     if (!new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}').test(call)) return 'the helper is not given the result of the lane ' + j.name;
+    if (/^ {4}outputs:[ \t]*\n(?: {6}.*\n)*? {6}outcome:/m.test(j.text) && !new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}/\\$\\{\\{ *needs\\.' + j.id + '\\.outputs\\.outcome *\\}\\}').test(call)) return 'the helper is not given the own outcome of the lane ' + j.name + ' (needs.' + j.id + '.outputs.outcome), which the lane exports';
   }
   // The helper's verdict must decide the job: its exit status is the step's (FAIL, UNKNOWN and ERROR all exit non-zero, and the default shell of a run step stops on it).
   if (/\bset \+e\b/.test(agg.text)) return 'errexit is switched off in the aggregate row, so the helper verdict can be ignored';

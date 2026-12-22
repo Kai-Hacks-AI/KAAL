@@ -11,15 +11,27 @@ for a in "$@"; do
   case "$a" in *=*) res["${a%%=*}"]="${a#*=}" ;; *) echo "ERROR: not a lane=result pair: $a" >&2; exit 3 ;; esac
 done
 fail=0; unknown=0; bound=0
+# verdict_of <raw>: a legacy pair (no slash) reads the GitHub result alone; an outcome-aware pair (result/OUTCOME) reads both, and an empty or invalid outcome is absent evidence.
+verdict_of() {
+  local raw="$1" result outcome
+  case "$raw" in
+    */*) result="${raw%%/*}"; outcome="${raw#*/}"
+      case "$outcome" in PASS|FAIL|UNKNOWN|ERROR) ;; *) outcome="" ;; esac
+      case "$result:$outcome" in
+        success:PASS) echo PASS ;;
+        success:FAIL|failure:FAIL|cancelled:FAIL) echo FAIL ;;
+        *) echo UNKNOWN ;;
+      esac ;;
+    success) echo PASS ;;
+    failure|cancelled) echo FAIL ;;
+    *) echo UNKNOWN ;;
+  esac
+}
 IFS=',' read -r -a lanes <<< "$binding"
 for lane in "${lanes[@]}"; do
   [ -n "$lane" ] || continue
   bound=1
-  case "${res[$lane]:-}" in
-    success) ;;
-    failure|cancelled) fail=1 ;;
-    *) unknown=1 ;;
-  esac
+  case "$(verdict_of "${res[$lane]:-}")" in PASS) ;; FAIL) fail=1 ;; *) unknown=1 ;; esac
 done
 if [ "$fail" = 1 ]; then echo "outcome=FAIL"; exit 1
 elif [ "$unknown" = 1 ] || [ "$bound" = 0 ]; then echo "outcome=UNKNOWN"; exit 2
