@@ -26,12 +26,12 @@ test('GAP3: the gate is exported on its own and gives Ship\'s verdict without de
   let n = 0;
   const write = (value: unknown) => { const path = join(p.work, `gate-${++n}.json`); writeFileSync(path, JSON.stringify(value)); return path; };
   const authorization = { name: r.receipt.name, version: r.receipt.version, sourceRevision: r.M };
-  const pass = await releaseGate(r.receipt, authorization, { ...input, tagProtection: write(observation(r.ref)) });
+  const pass = await releaseGate(r.receipt, authorization, { ...input, tagProtection: write(observation(r)) });
   assert.equal(pass.outcome, 'PASS', pass.detail?.report);
-  const fail = await releaseGate(r.receipt, authorization, { ...input, tagProtection: write(observation(r.ref, { enforcement: 'disabled' })) });
+  const fail = await releaseGate(r.receipt, authorization, { ...input, tagProtection: write(observation(r, { enforcement: 'disabled' })) });
   assert.equal(fail.outcome, 'FAIL', fail.detail?.report);
   const npm = fakeNpm(p.work);
-  const shipped = await ship(r.receiptFile, shipArgs(p.work, r, { tagProtection: observation(r.ref, { enforcement: 'disabled' }) }), { npm: npm.npm });
+  const shipped = await ship(r.receiptFile, shipArgs(p.work, r, { tagProtection: observation(r, { enforcement: 'disabled' }) }), { npm: npm.npm });
   assert.equal(shipped.outcome, fail.outcome, 'Ship gives the gate\'s verdict');
   assert.ok(String(shipped.detail?.refused).includes('release tag gate'), String(shipped.detail?.refused));
 });

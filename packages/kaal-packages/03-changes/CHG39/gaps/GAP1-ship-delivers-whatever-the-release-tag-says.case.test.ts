@@ -5,11 +5,13 @@ verifies: [84e71034-b7c3-4652-bfa6-4d28c6eb0d42]
 ---*/
 // Change Case of CHG39: it dies with the Change. Ship runs with every other gate satisfied, so only the release tag decides.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
-import { fakeNpm, git, packedPackage, shipArgs } from './release.fixture.ts';
+import { fakeNpm, git, observation, packedPackage, shipArgs } from './release.fixture.ts';
 
 const refused = (o: { outcome: string; detail?: any }) => `${o.outcome} ${o.detail?.refused ?? o.detail?.report ?? ''}`;
 
@@ -103,4 +105,42 @@ test('GAP1: a contradiction is FAIL even when other evidence is missing, and bot
   assert.ok(refused(done).includes('has no tag') && refused(done).includes('--tag-protection'), refused(done));
   assert.ok(!existsSync(join(p.work, 'nothing')));
   assert.deepEqual(npm.calls(), []);
+});
+
+// Review of the PLAN (#5311), D3: the identity at M does not establish that the package is unchanged at the delivering revision A.
+// That is the dispatch guard's (Engineering CHG30, TC601), which refuses in the first step of prepare publishing, before Pick, Pack,
+// any registry read and Ship. The Case reuses the guard's own block from the workflow source; nothing of it is copied here.
+const gateModule = fileURLToPath(new URL('../../../13-source/skills/kaal-packages/scripts/release-gate.ts', import.meta.url));
+const workflow = fileURLToPath(new URL('../../../../../engineering/13-source/github/workflows/kaal-publishing.yml', import.meta.url));
+const guardBlock = () => {
+  const y = readFileSync(workflow, 'utf8'); const a = y.indexOf('# guard-begin'), b = y.indexOf('# guard-end');
+  assert.ok(a >= 0 && b > a, 'the guard block is in the workflow source');
+  return y.slice(y.indexOf('\n', a) + 1, b).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n');
+};
+const runGuard = (r: { root: string; M: string; A: string }) => {
+  const authorization = join(r.root, 'authorization.json');
+  writeFileSync(authorization, JSON.stringify({ sourceRevision: r.M }));
+  const out = spawnSync('bash', ['-e', '-c', guardBlock()], { cwd: r.root, encoding: 'utf8', env: { ...process.env, GITHUB_REF: 'refs/heads/main', GITHUB_SHA: r.A, HEAD_REV: r.A, MODE: 'stage', PACKAGE: 'packages/kaal-x', AUTHORIZATION: authorization, GITHUB_STEP_SUMMARY: '/dev/null' } });
+  return { status: out.status, out: out.stderr + out.stdout };
+};
+
+test('GAP1 (D3): a package changed at the delivering revision, with M an ancestor that matches the receipt, is refused by the dispatch guard before anything is picked or asked; the gate does not claim to judge it', async context => {
+  const p = packedPackage(context);
+  const same = p.release({ layout: 'monorepo' });
+  assert.equal(runGuard(same).status, 0, 'unchanged since M, the guard lets the run go on');
+  const npm = fakeNpm(p.work);
+  const clean = await ship(same.receiptFile, shipArgs(p.work, same), { npm: npm.npm });
+  assert.equal(clean.outcome, 'PASS', `the gate reads the package inside a larger repository: ${refused(clean)}`);
+  for (const changedAtA of ['shipped', 'unshipped'] as const) {
+    const r = p.release({ layout: 'monorepo', changedAtA });
+    const guarded = runGuard(r);
+    assert.notEqual(guarded.status, 0, `${changedAtA}: the guard refuses`);
+    assert.match(guarded.out, /changed after the source revision/, `${changedAtA}: ${guarded.out}`);
+    // What the gate establishes is that the artifact is M's content. It states that the M to A condition is the guard's.
+    const { releaseGate } = await import(gateModule);
+    const observed = join(p.work, `observation-${changedAtA}.json`); writeFileSync(observed, JSON.stringify(observation(r)));
+    const gate = await releaseGate(r.receipt, { sourceRevision: r.M }, { repository: r.source, remote: r.record, tagProtection: observed });
+    assert.equal(gate.outcome, 'PASS', `${changedAtA}: the artifact is exactly M's content: ${gate.detail?.report}`);
+    assert.match(String(gate.detail?.report), /not judged here: that is the dispatch guard's/, 'the gate names the boundary');
+  }
 });
