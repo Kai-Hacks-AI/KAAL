@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { output } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
+import { released } from './fixtures/release.ts';
 import { confirm, ship } from '../13-source/skills/kaal-packages/scripts/ship.ts';
 import { digest } from '../13-source/skills/kaal-packages/scripts/content.ts';
 import { fakeNpm, startRegistry } from './fixtures/npmjs-double.ts';
@@ -28,21 +29,22 @@ function environment(context: any) {
     const receipt = output(command('pack', pick('publisher-identity').handoff, '--tool-tarball', toolTarball));
     const receiptFile = join(work, 'pack.json');
     writeFileSync(receiptFile, JSON.stringify(receipt));
-    packed.set(context, { work, receipt, receiptFile });
+    // The release tag stands for the source (REQ34), so the publisher declaration decides.
+    packed.set(context, { work, receipt, receiptFile, release: released(join(work, 'publisher-identity'), receipt) });
   }
   return packed.get(context);
 }
 
 let staging = 0;
 async function stageUnder(context: any, trustedPublisher: unknown) {
-  const { work, receipt, receiptFile } = environment(context);
+  const { work, receipt, receiptFile, release } = environment(context);
   const file = (name: string, value: unknown) => { const path = join(work, `${name}-${++staging}.json`); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorization = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: stagingRegistry, distTag: 'next', ...(trustedPublisher !== undefined && { trustedPublisher }) };
+  const authorization = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: stagingRegistry, distTag: 'next', sourceRevision: release.sourceRevision, ...(trustedPublisher !== undefined && { trustedPublisher }) };
   const npm = fakeNpm(work);
   const outcome: any = await ship(receiptFile, ['--registry', stagingRegistry, '--dist-tag', 'next', '--authorization', file('authorization', authorization),
     '--policy', file('policy', { destination: stagingRegistry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection', { destination: stagingRegistry, protection: 'trusted-publisher', verified: true }),
-    '--receipt', join(work, `receipt-${++staging}.json`)], { npm: npm.npm });
+    '--receipt', join(work, `receipt-${++staging}.json`), ...release.args], { npm: npm.npm });
   return { outcome, asked: npm.calls().length };
 }
 
@@ -93,6 +95,8 @@ async function staged(context: any) {
   const receipt = output(command('pack', pick('publisher-identity').handoff, '--tool-tarball', toolTarball));
   const packFile = join(work, 'pack.json');
   writeFileSync(packFile, JSON.stringify(receipt));
+  // The release tag stands for the source (REQ34, CHG39), so Ship stages and Confirm is what this Case is about.
+  const release = released(join(work, 'publisher-identity'), receipt);
   const registry = await startRegistry(work, receipt.tarball, {
     name: receipt.name, distTags: { next: receipt.version },
     versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, npmUser: { name: 'GitHub Actions' },
@@ -100,13 +104,13 @@ async function staged(context: any) {
   });
   context.after(() => registry.stop());
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorizationOf = (trustedPublisher: unknown) => ({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', npmUser: 'GitHub Actions', ...(trustedPublisher !== undefined && { trustedPublisher }) });
+  const authorizationOf = (trustedPublisher: unknown) => ({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry.url, distTag: 'next', npmUser: 'GitHub Actions', sourceRevision: release.sourceRevision, ...(trustedPublisher !== undefined && { trustedPublisher }) });
   // One real staging under the complete declaration gives the Ship receipt; npm is a double.
   const shipReceipt = join(work, 'receipt.json');
   const shipped: any = await ship(packFile, ['--registry', registry.url, '--dist-tag', 'next', '--authorization', file('authorization.json', authorizationOf(complete)),
     '--policy', file('policy.json', { destination: registry.url, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection.json', { destination: registry.url, protection: 'trusted-publisher', verified: true }),
-    '--receipt', shipReceipt], { npm: fakeNpm(work).npm });
+    '--receipt', shipReceipt, ...release.args], { npm: fakeNpm(work).npm });
   assert.equal(shipped.outcome, 'PASS', JSON.stringify(shipped.detail));
   // Confirm under another declaration: the Ship receipt names that authorization by its digest, as a receipt Ship wrote before REQ37 would.
   let n = 0;

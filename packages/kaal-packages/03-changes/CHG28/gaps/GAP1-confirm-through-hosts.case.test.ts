@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm, startRegistry, type State } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
@@ -76,15 +77,17 @@ test('TC68 verifies CHG28/GAP1: a registry that is down is UNKNOWN, and a staged
 });
 
 // The staged-release lifecycle consumes the Ship receipt: Ship runs under the authorization (npm is a double), and Confirm is given what it wrote.
+// The release tag stands for the picked source (REQ34, CHG39), so Ship delivers and Confirm is what this Case is about.
 async function shipped(work: string, receipt: any, receiptFile: string, authorization: object) {
   const registry = 'http://127.0.0.1:9';
+  const release = released(join(work, 'registry-confirm'), receipt);
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, ...authorization });
+  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, sourceRevision: release.sourceRevision, ...authorization });
   const shipReceipt = join(work, 'receipt.json');
   const outcome = await ship(receiptFile, ['--registry', registry, '--dist-tag', 'next', '--authorization', authorizationFile,
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
-    '--receipt', shipReceipt], { npm: fakeNpm(work).npm });
+    '--receipt', shipReceipt, ...release.args], { npm: fakeNpm(work).npm });
   assert.equal(outcome.outcome, 'PASS');
   return { authorizationFile, shipReceipt };
 }

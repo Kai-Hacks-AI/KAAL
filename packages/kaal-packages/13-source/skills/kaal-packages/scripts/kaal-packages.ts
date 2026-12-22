@@ -243,7 +243,7 @@ async function pick(candidate: string, toolchain?: string): Promise<Outcome> {
 const USAGE: Record<string, string> = {
   pick: 'kaal-packages pick <package-dir> [--compiler <toolchain-dir>]',
   pack: 'kaal-packages pack <pick.json> --tool-tarball <file>',
-  ship: 'kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file>',
+  ship: 'kaal-packages ship <pack.json> (--destination <dir> | --registry <url> [--receipt <file>]) --dist-tag <tag> --authorization <file> --policy <file> --protection <file> --repository <dir> --remote <repository of record> --tag-protection <file>',
   confirm: 'kaal-packages confirm <ship receipt | pack.json> (--destination <dir> | --registry <url> [--authorization <file>]) --dist-tag <tag> [--expect staged|published] | kaal-packages confirm <pack.json> --policy <file> --observation <file>... --channel <channel>',
   list: 'kaal-packages list <dir>',
   verify: 'kaal-packages verify package tag <repository> <name@version> --commit <M> --remote <repository of record>',

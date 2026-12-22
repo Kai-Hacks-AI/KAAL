@@ -11,6 +11,7 @@ import { approve, probeNoOverwrite } from '../../../11-requirements/fixtures/des
 import { exitOf } from '../../../11-requirements/fixtures/shares.ts';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 
 // The Pack receipt is Ship's only input about the artifact. Ship never repacks: the receipt names the tarball Pack verified.
 function packed(context, folder) {
@@ -19,11 +20,13 @@ function packed(context, folder) {
   const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, `${folder}-pack.json`);
   writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
+  // The release tag stands for the source (REQ34, CHG39), so the gates below are the ones this Case is about.
+  const release = released(join(work, folder), receipt);
   const destination = join(work, `${folder}-destination`);
   mkdirSync(destination);
   const authorize = (changes = {}) => {
     const file = join(work, `authorization-${written++}.json`);
-    writeFileSync(file, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', ...changes }));
+    writeFileSync(file, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', sourceRevision: release.sourceRevision, ...changes }));
     return file;
   };
   // The consumer policy names the destination, the local delivery mechanism and the protection it requires. The protection
@@ -40,7 +43,7 @@ function packed(context, folder) {
     return file;
   };
   const ship = (authorization, { policyFile = policy(), protectionFile = protection() } = {}) => command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next',
-    ...(authorization ? ['--authorization', authorization] : []), ...(policyFile ? ['--policy', policyFile] : []), ...(protectionFile ? ['--protection', protectionFile] : []));
+    ...(authorization ? ['--authorization', authorization] : []), ...(policyFile ? ['--policy', policyFile] : []), ...(protectionFile ? ['--protection', protectionFile] : []), ...release.args);
   return { work, command, receipt, destination, authorize, policy, protection, ship };
 }
 
