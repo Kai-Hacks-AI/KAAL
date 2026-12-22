@@ -27,7 +27,7 @@ This PLAN proposes only. It authorizes no DO, WIRE, live dispatch, staging, tag 
 | The repository | | no `--repository`, or it is not a git work tree |
 | M and the delivering revision A | M is not an ancestor of `HEAD` | M is not in the repository |
 | The content at M | its identity differs from the Pack receipt's | Pick cannot select the content at M (see D4) |
-| Tag protection | the observation states FAIL, or a field contradicts: another ref, not `tag`, not `active`, a rule missing, a bypass actor | no observation, not exactly one JSON object, an outcome other than PASS or FAIL, or `covers`, `rules` or `bypassActors` missing or malformed |
+| Tag protection | the observation states FAIL, or a field contradicts: another repository of record, another ref, a target other than `tag`, an enforcement other than `active`, a rule missing, a bypass actor | no observation, not exactly one JSON object, an outcome other than PASS or FAIL, or `repository`, `rulesetId`, `target`, `enforcement`, `covers`, `rules` or `bypassActors` missing or malformed (D5) |
 
 The tag is read from the repository of record, never from the local clone (CHG35 amendment 1). The content is read at M itself, not at a local tag. Ship asks no destination when the gate is not PASS.
 
@@ -49,27 +49,64 @@ The tag is read from the repository of record, never from the local clone (CHG35
   > - the content at M has the Pack receipt's identity.
   >
   > The provenance of the published artifact is verified afterwards by Confirm. That the verifier works is shown on controlled evidence before a release, apart from Ship. The protection of the tag is read from the consumer's observation of the live ruleset (`--tag-protection`), judged field by field.
-- **D3. The delivering revision A is the repository's `HEAD`.** That is the revision the workflow checked out and dispatched from (D in CHG62). M must be an ancestor of it. "Package unchanged since M" is not checked again: the identity at M equal to the receipt's is the stronger fact. Engineering's guard keeps its own check of the dispatch, which is the workflow's refusal before anything runs.
+- **D3. The delivering revision A is the repository's `HEAD`, and the gate does not judge whether the package changed between M and A (revised on the CPO's review).**
+  - A is the revision the workflow checked out and dispatched from (D in CHG62). The gate requires M to be an ancestor of it.
+  - **The evidence boundary.** The gate establishes that the artifact is exactly M's content: the identity at M equals the Pack receipt's. It does **not** establish that the package is unchanged at A, and it does not claim to.
+    - A file changed at A that the package does not ship leaves the identity at M equal to the receipt's.
+    - So does a receipt packed from M's content while A differs.
+  - **The control that refuses a change between M and A is the dispatch guard** (Engineering CHG30, Case TC601). It is the first step of prepare publishing: `git diff` from M to the dispatched revision, over the package with `02-releases` excluded. It refuses before the PACKAGES install, the tag, the preflight, Pick, Pack and Ship, so before any registry read or write.
+  - The guard is preserved as it is. The gate neither duplicates it nor replaces it, and its PASS report names the boundary ("not judged here: that is the dispatch guard's").
+  - When the workflow packs from A, as it does, a shipped file changed at A also makes the identity at M differ from the receipt. The gate then refuses FAIL as well, as a second line, not as the control.
 - **D4. When Pick cannot select the content at M, the gate gives UNKNOWN, not FAIL.** Nothing contradicts the artifact; the evidence just cannot be obtained.
   - Checked on main: Pick of `packages/kaal-hosts` exported from git, with no `node_modules`, gives the checkout's identity exactly (`sha512-EpHt…`, the content CHG37 bundled), so HOSTS rc.2 is unaffected.
   - Pick of `packages/kaal-guides` fails in both places, because its declared build needs `@kaihacksai/kaal-shares` installed. A GUIDES delivery through this gate would be UNKNOWN until the identity at M can be computed with its dependencies. That is GUIDES' later concern, stated here and not solved.
   - `bind` keeps its own reading (a Pick that cannot select is a discrepancy there).
 - **D5. The observation is one more input file, `--tag-protection`,** as CHG35 named it, beside the unchanged `--protection`. Ship judges each field and never trusts the stated outcome alone: a stated PASS beside a bypass actor is FAIL.
+  - **Bound to what Ship verified (revised on the CPO's review).** The observation names the repository of record it read, in one added field, `repository`. Ship requires it to equal, exactly, the `--remote` it verified the tag in. `covers` must equal the tag's ref. So an observation of a same-named ref in another repository cannot stand in.
+    - There is no normalization of spellings: Engineering writes both values from one variable.
+    - A different repository is FAIL, naming both. No repository stated, or no `--remote` to bind to, is UNKNOWN.
+  - **Each field's handling:**
+
+    | Field | UNKNOWN (missing or malformed) | FAIL (contradicts) |
+    | --- | --- | --- |
+    | `outcome` | missing, or anything but PASS or FAIL | FAIL |
+    | `repository` | missing, empty or not text | not the `--remote` Ship verified |
+    | `rulesetId` | missing, not a positive integer | |
+    | `target` | missing or not text | text other than `tag` |
+    | `enforcement` | missing or not text | text other than `active`, case included |
+    | `covers` | missing or not text | another ref |
+    | `rules` | missing or not a list | `update`, `deletion` or `non_fast_forward` absent |
+    | `bypassActors` | missing or not a list | not empty |
+    | the document | not exactly one JSON object | |
+
+  - **Coordination with Engineering.** The contract CHG35 settled with CHG62 (`rulesetId, target, enforcement, covers, rules, bypassActors`, with a verdict) gains only `repository`. Engineering's tag-protection block already reads the rulesets of one repository, `github.repository` of `publishing.json`. From that one value it derives both the repository of record it passes to Ship as `--remote` (`https://github.com/<repository>.git`, as its tag block does today) and the observation's `repository`, so the two are the same string. It is the Engineering follow-on Change's to produce; this Change only reads it.
+
+## Found while amending: bind cannot export a package that sits in a subfolder
+
+- **The defect.** bind's `standsFor` (C10, on main) runs `git archive <tag>:<prefix>` inside the package folder. git limits an archive run in a subdirectory to that subdirectory, so the prefix is applied twice and the archive is empty.
+- **Its effect.** On a repository where the package is at `packages/kaal-x`, which is the real layout, Pick finds no `package.json` and bind reports "identity: Pick cannot select the content at <tag>". It fails closed, but it never confirms.
+- **Why it was not seen.** C10's Case (GAP2, pre-publication binding) builds its repository with the package at the root.
+- **What this Change does.** The gate reuses this helper (D1, GAP3), so the DO fixes it once, for bind and the gate alike: the export runs from the repository's top level (`git rev-parse --show-toplevel`), with the same `<revision>:<prefix>`. That one line was checked by hand: from the subfolder the archive is empty; from the top it holds `package.json`.
+- **The Case.** TC98's D3 test delivers a package inside a larger repository. It is RED on main and GREEN with the fix.
+- **Not done here.** Confirm's own behaviour on the real layout is not rerun live; that belongs to the readiness revisit after this Change.
 
 ## Test Cases
 
-- [TC98](gaps/GAP1-ship-delivers-whatever-the-release-tag-says.case.test.ts) verifies GAP1 with 7 tests:
+- [TC98](gaps/GAP1-ship-delivers-whatever-the-release-tag-says.case.test.ts) verifies GAP1 with 8 tests:
   - a lightweight and an annotated tag at M stage, with npm asked once;
   - a local delivery passes, and without the tag is refused with the destination untouched;
   - no tag in the repository of record (also when only the local clone has it), or the tag at A, is FAIL naming the tag, M and A;
   - a missing, empty, short, uppercase or non-text `sourceRevision` is FAIL;
   - other content at M, or M not an ancestor of `HEAD`, is FAIL;
   - no `--repository`, a missing one, no `--remote`, an unreachable one, and M absent are each UNKNOWN, named;
-  - FAIL wins over a concurrent UNKNOWN, with both reasons named.
-- [TC99](gaps/GAP2-ship-reads-no-tag-protection-observation.case.test.ts) verifies GAP2 with 3 tests:
+  - FAIL wins over a concurrent UNKNOWN, with both reasons named;
+  - **D3:** a package inside a larger repository, as on main, delivers. Where M is an ancestor that matches the receipt but the package changed at A (a shipped file, and an unshipped one), Engineering's own guard block, cut from the workflow source and not copied, refuses with "changed after the source revision". The gate, given the receipt packed from M, gives PASS in both, because that artifact is M's content, and its report names the boundary.
+- [TC99](gaps/GAP2-ship-reads-no-tag-protection-observation.case.test.ts) verifies GAP2 with 5 tests:
   - ten contradictions are FAIL, including a stated PASS beside a bypass actor;
   - eleven missing or malformed observations are UNKNOWN, including two concatenated objects;
-  - a contradiction wins over a concurrent gap.
+  - a contradiction wins over a concurrent gap;
+  - **D5:** an observation of another repository of record, of the same record spelled otherwise, or under a GitHub name for a local record is FAIL naming both; the record's observation of another tag is FAIL;
+  - **D5:** eleven missing or malformed `repository`, `rulesetId`, `target` and `enforcement` are UNKNOWN, naming the field; a well-formed `push` target and `Active` enforcement are FAIL.
 - [TC100](gaps/GAP3-the-precondition-is-not-one-reusable-function.case.test.ts) verifies GAP3 with 2 tests:
   - `releaseGate` gives PASS and FAIL on its own, and Ship gives the same verdict, naming the gate;
   - the gate imports `verify-tag.ts` and `bind.ts`, holds no `ls-remote` or tag peeling of its own, and no PACKAGES script reads the rulesets API.
@@ -79,8 +116,9 @@ The tag is read from the repository of record, never from the local clone (CHG35
 
 | Run | Result |
 | --- | --- |
-| The CHG39 Cases on main | RED, 0 of 12 pass |
-| The same Cases against a throwaway implementation of the gate (`release-gate.ts`, three Ship options and the call, bind's helper exported as `identityAt`) | GREEN, 12 of 12. The throwaway was removed. |
+| The CHG39 Cases on main | RED, 0 of 15 pass (12 before the review, plus D3's one and D5's two) |
+| The same Cases against a throwaway implementation of the gate (`release-gate.ts`, three Ship options and the call, bind's helper exported as `identityAt`) | GREEN, 15 of 15. With the export not yet run from the top, D3's test is UNKNOWN ("Pick cannot select the content"), which is how the bind defect was found. The throwaway was removed. |
+| C10's bind Case with the throwaway, the export fix included | 4 of 4, unchanged |
 
 **Ripple.** I ran the 15 PACKAGES Case files that call Ship or bind (Linux, one file at a time).
 - **On main**, all pass except CHG35's TC85 (0 of 4).
@@ -119,7 +157,7 @@ The tag is read from the repository of record, never from the local clone (CHG35
 ## Needs (stated, not solved here)
 
 **Engineering, a separate Change with its own WIRE**, after this one is promoted, as CHG76 followed CHG38:
-- The `# tag-protection` block writes its observation in the shape above.
+- The `# tag-protection` block writes its observation in the shape above, with `repository` equal to the `--remote` it passes.
 - The stage job checks out with full history, so M is present (`fetch-depth: 0`; it is depth 1 today).
 - The stage job passes `--repository "$PACKAGE" --remote https://github.com/<repository>.git --tag-protection <file>` to Ship.
 - CHG28's pattern-level `# protection-begin` second read of the rulesets is retired, as CHG62 amendment 3 recorded.

@@ -14,6 +14,8 @@ targets: [4e0a3564-38d8-40d7-8080-effd638dd127]
 - M is in the repository (`--repository`) and is an ancestor of the revision that carries the delivery;
 - the content at M has the Pack receipt's identity, by bind's own helper.
 
+Whether the package changed between M and the delivering revision is not judged here. The dispatch guard (Engineering CHG30) refuses it before anything is picked or asked, and the gate's report names that boundary (D3).
+
 A contradiction is FAIL. Evidence that cannot be obtained is UNKNOWN: no repository, no repository of record, an unreadable one, M absent, or Pick unable to select the content at M. FAIL takes precedence, and every reason is named.
 
 A declaration only: no status and no Test Case pointer.
