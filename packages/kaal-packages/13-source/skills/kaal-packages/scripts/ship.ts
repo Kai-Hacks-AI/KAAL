@@ -5,8 +5,9 @@ import { fetchTarball, observeProvenance, stagePublish, viewPackage, type Npm, t
 import { correspond, EXPECTED, meaningful, undeclared, type Part } from './publisher.ts';
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest, type Manifest, type Outcome } from './content.ts';
+import { releaseGate } from './release-gate.ts';
 
-const OPTIONS = ['--registry', '--receipt', '--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation'];
+const OPTIONS = ['--registry', '--receipt', '--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation', '--repository', '--remote', '--tag-protection'];
 const REPEATED = ['observation'];
 
 type Options = Record<string, any>;
@@ -119,6 +120,9 @@ async function deliver(receiptPath: string, args: string[], extra: Extra): Promi
     const missing = undeclared(authorization.trustedPublisher);
     if (missing.length) throw new Refusal(`The authorization does not declare the publisher a staged release expects: ${missing.join('; ')}`, 'FAIL');
   }
+  // REQ34: the release tag stands for the authorized artifact and is protected, before any destination is asked.
+  const gate = await releaseGate(receipt, authorization, { repository: given.repository, remote: given.remote, tagProtection: given['tag-protection'] });
+  if (gate.outcome !== 'PASS') throw new Refusal(String(gate.detail?.report), gate.outcome);
   // The consumer policy names where, how and under which protections the delivery happens. The protection evidence shows
   // the destination meets each of them. Ship checks both and produces neither.
   if (!given.policy) throw new Error('Ship requires the consumer policy of the delivery');
