@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
@@ -24,21 +25,22 @@ function environment(context: any) {
     const receipt = output(command('pack', pick('publisher-identity').handoff, '--tool-tarball', toolTarball));
     const receiptFile = join(work, 'pack.json');
     writeFileSync(receiptFile, JSON.stringify(receipt));
-    packed.set(context, { work, receipt, receiptFile });
+    // The release tag stands for the source (REQ34, CHG39), so the publisher declaration decides.
+    packed.set(context, { work, receipt, receiptFile, release: released(join(work, 'publisher-identity'), receipt) });
   }
   return packed.get(context);
 }
 
 let n = 0;
 async function stageUnder(context: any, trustedPublisher: unknown) {
-  const { work, receipt, receiptFile } = environment(context);
+  const { work, receipt, receiptFile, release } = environment(context);
   const file = (name: string, value: unknown) => { const path = join(work, `${name}-${++n}.json`); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorization = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', ...(trustedPublisher !== undefined && { trustedPublisher }) };
+  const authorization = { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', sourceRevision: release.sourceRevision, ...(trustedPublisher !== undefined && { trustedPublisher }) };
   const npm = fakeNpm(work);
   const outcome: any = await ship(receiptFile, ['--registry', registry, '--dist-tag', 'next', '--authorization', file('authorization', authorization),
     '--policy', file('policy', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection', { destination: registry, protection: 'trusted-publisher', verified: true }),
-    '--receipt', join(work, `receipt-${++n}.json`)], { npm: npm.npm });
+    '--receipt', join(work, `receipt-${++n}.json`), ...release.args], { npm: npm.npm });
   return { outcome, asked: npm.calls().length };
 }
 

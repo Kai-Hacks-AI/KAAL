@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
@@ -22,13 +23,16 @@ function packed(context: any) {
   const receipt = output(command('pack', pick('registry-ship').handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, 'pack.json');
   writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
+  // The release tag stands for the source (REQ34, CHG39), so each gate below is refused for its own reason.
+  const release = released(join(work, 'registry-ship'), receipt);
   const registry = 'http://127.0.0.1:9';
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const args = (changes: { authorization?: object; policy?: object; protection?: object } = {}) => [
     '--registry', registry, '--dist-tag', 'next',
-    '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, ...changes.authorization }),
+    '--authorization', file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, sourceRevision: release.sourceRevision, ...changes.authorization }),
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'], ...changes.policy }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true, ...changes.protection }),
+    ...release.args,
   ];
   return { work, receipt, receiptFile, args };
 }
