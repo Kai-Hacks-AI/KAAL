@@ -310,6 +310,9 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
   const found: string[] = [];
   const unknown: string[] = [];
   if (kind === 'ship' && receipt.shipIntegrity !== receipt.tarballIntegrity) found.push('integrity: the Ship receipt records another digest of the tarball than the packed one');
+  // A Ship receipt names the authorization it was staged under. Without it, nothing binds the release to a declaration, and the publisher a
+  // staged release must declare cannot be compared (REQ37): never PASS.
+  if (kind === 'ship' && !authorization) unknown.push('authorization: the Ship receipt names the authorization it was staged under and none is given, so the declaration cannot be bound and the publisher it declares cannot be compared');
   if (kind === 'pack' && authorization && !manual) unknown.push('receipt: an authorization is given and the receipt is a Pack receipt; only the Ship receipt shows that Ship acted under that authorization, so the chain from authorization through staging to publication cannot be established');
   // The receipt and the authorization must agree with each other, whatever the registry holds.
   if (authorization) {
@@ -348,8 +351,8 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
         rmSync(folder, { recursive: true, force: true });
       }
       for (const identity of IDENTITIES) {
-        // A staged release (a Ship receipt) is always compared with the publisher it must declare (REQ37).
-        const declared = identity === 'trustedPublisher' && kind === 'ship' && authorization && authorization[identity] === undefined ? {} : authorization?.[identity];
+        // A staged release (a Ship receipt) is always compared with the publisher it must declare (REQ37), with or without an authorization.
+        const declared = identity === 'trustedPublisher' && kind === 'ship' && authorization?.[identity] === undefined ? {} : authorization?.[identity];
         const shown = version[identity];
         if (identity === 'trustedPublisher' && declared !== undefined) {
           // The declaration is descriptive; the registry states identifiers (CHG30, REQ29): each part is compared by correspondence, and

@@ -49,8 +49,16 @@ async function staged(context: any) {
     const receiptFile = file(`receipt-${n}.json`, written);
     return await confirm(receiptFile, ['--registry', registry.url, '--dist-tag', 'next', '--authorization', authorization], { verifier });
   };
-  return { confirmUnder };
+  // Confirm of the Ship receipt with no authorization given at all (CPO review of #5303).
+  const confirmWithout = async (): Promise<any> => await confirm(shipReceipt, ['--registry', registry.url, '--dist-tag', 'next'], { verifier });
+  return { confirmUnder, confirmWithout, registry, receipt };
 }
+
+const parts = ['provider', 'repository', 'workflow', 'ref'];
+const named = (result: any, part: string, what: string) => {
+  assert.ok((result.detail.publisher ?? []).some((entry: any) => entry.part === part && entry.verdict !== 'AGREE'), `${what}: ${part} is listed and not agreement`);
+  assert.match(result.detail.report, new RegExp(`trustedPublisher\\.${part}\\b`), `${what}: the report names ${part}`);
+};
 
 test('TC96 verifies CHG38/GAP2: a complete declaration that the authentic, bound provenance establishes is PASS, and a contradicting part is FAIL', async context => {
   const { confirmUnder } = await staged(context);
@@ -118,5 +126,42 @@ test('TC96 verifies CHG38/GAP2: an inherited name as the provider of a manual fi
     let result: any;
     await assert.doesNotReject(async () => { result = await confirm(receiptFile, ['--registry', registry.url, '--dist-tag', 'next', '--authorization', authorization], { verifier }); }, `${name}: Confirm answers`);
     assert.equal(result.outcome, 'FAIL', `${name}: ${result.detail?.report}`);
+  }
+});
+
+test('TC96 verifies CHG38/GAP2: a Ship receipt confirmed with no authorization is never PASS: the binding is UNKNOWN and every mandatory part is named', async context => {
+  const { confirmWithout, registry, receipt } = await staged(context);
+  // A registry that states no identity at all: the artifact and the dist-tag match, and nothing else is observed.
+  registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity }] });
+  const bare = await confirmWithout();
+  assert.equal(bare.outcome, 'UNKNOWN', bare.detail?.report);
+  assert.match(bare.detail.report, /authorization: the Ship receipt names the authorization it was staged under and none is given/);
+  for (const part of parts) named(bare, part, 'no identity observed');
+  // The registry states the publisher, bound and authentic: still no PASS, because nothing declares what it must be.
+  registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, npmUser: { name: 'GitHub Actions' },
+    provenance: { subject: receipt.tarballIntegrity, publisher: { repository: 'Kai-Hacks-AI/KAAL', path: '.github/workflows/kaal-publishing.yml', ref: 'refs/heads/main', builder: 'https://github.com/actions/runner' } } }] });
+  const observed = await confirmWithout();
+  assert.equal(observed.outcome, 'UNKNOWN', observed.detail?.report);
+  for (const part of parts) named(observed, part, 'the publisher observed, none declared');
+});
+
+test('TC96 verifies CHG38/GAP2: a malformed trusted publisher or a part that is not text is never PASS on Confirm of a staged release, is named, and never crashes', async context => {
+  const { confirmUnder } = await staged(context);
+  const malformed: [string, unknown, string[]][] = [
+    ['a trustedPublisher that is text', 'github-actions', parts],
+    ['a trustedPublisher that is null', null, parts],
+    ['a trustedPublisher that is an array', [complete], parts],
+    ['a trustedPublisher that is a number', 42, parts],
+    ['a numeric repository', { ...complete, repository: 42 }, ['repository']],
+    ['a workflow that is a list', { ...complete, workflow: ['kaal-publishing.yml'] }, ['workflow']],
+    ['a ref that is an object', { ...complete, ref: { name: 'main' } }, ['ref']],
+    ['a provider that is null', { ...complete, provider: null }, ['provider']],
+    ['a provider that is a boolean', { ...complete, provider: true }, ['provider']],
+  ];
+  for (const [what, declared, missing] of malformed) {
+    let result: any;
+    await assert.doesNotReject(async () => { result = await confirmUnder(declared); }, `${what}: Confirm answers`);
+    assert.equal(result.outcome, 'UNKNOWN', `${what}: a malformed declaration is a missing declaration: ${result.detail?.report}`);
+    for (const part of missing) named(result, part, what);
   }
 });
