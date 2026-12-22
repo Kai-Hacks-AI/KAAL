@@ -202,17 +202,22 @@ jobs:
           # tag-end
           # tag-protection-begin
           tag="$(jq -r .name "$PACKAGE/package.json")@$(jq -r .version "$PACKAGE/package.json")"
-          unk() { echo "UNKNOWN: $1" >&2; echo "release tag protection: UNKNOWN - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
-          bad() { echo "FAIL: $1" >&2; echo "release tag protection: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          pattern=$(jq -r .github.releaseTagPattern engineering/.kaal/config/publishing.json)
+          obs="$RUNNER_TEMP/tag-protection.json"
+          write() { jq -nc --arg o "$1" --arg repo "$record" --arg ref "refs/tags/$tag" --argjson id "${2:-null}" --argjson target "${3:-null}" --argjson enf "${4:-null}" --argjson rules "${5:-null}" --argjson bypass "${6:-null}" --arg why "$7" '{outcome: $o, repository: $repo, rulesetId: $id, target: $target, enforcement: $enf, covers: $ref, rules: $rules, bypassActors: $bypass, reason: $why}' > "$obs"; }
+          unk() { write UNKNOWN null null null null null "$1"; echo "UNKNOWN: $1" >&2; echo "release tag protection: UNKNOWN - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          bad() { write FAIL null null null null null "$1"; echo "FAIL: $1" >&2; echo "release tag protection: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
           list=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets") || unk "the rulesets cannot be read"
           ids=$(printf '%s' "$list" | jq -r '.[] | select(.target == "tag" and .enforcement == "active") | .id') || unk "the rulesets answer is unreadable"
-          ok=0
+          found=""
           for id in $ids; do
             r=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets/$id") || unk "ruleset $id cannot be read"
             printf '%s' "$r" | jq -e '(.bypass_actors | type) == "array" and (.rules | type) == "array" and (.conditions.ref_name.include | type) == "array"' > /dev/null 2>&1 || unk "ruleset $id has no complete bypass actors, rules and ref patterns; protection is not inferred"
-            printf '%s' "$r" | jq -e --arg tag "refs/tags/$tag" '.enforcement == "active" and .target == "tag" and ((.bypass_actors // []) | length) == 0 and ([.rules[].type] | (index("update") != null and index("deletion") != null and index("non_fast_forward") != null)) and ((.conditions.ref_name.include // []) | any(. as $p | $tag | test("^" + ($p | gsub("\\*"; ".*")) + "$"))) and ((.conditions.ref_name.exclude // []) | all(. as $p | ($tag | test("^" + ($p | gsub("\\*"; ".*")) + "$")) | not))' > /dev/null 2>&1 && ok=1
+            # Both predicates of the base workflow hold on the one ruleset: it covers the configured pattern with no exclusions, and it protects this tag.
+            printf '%s' "$r" | jq -e --arg tag "refs/tags/$tag" --arg p "$pattern" '.enforcement == "active" and .target == "tag" and ((.bypass_actors // []) | length) == 0 and ([.rules[].type] | (index("update") != null and index("deletion") != null and index("non_fast_forward") != null)) and ((.conditions.ref_name.include // []) | index($p) != null) and ((.conditions.ref_name.exclude // []) | length == 0) and ((.conditions.ref_name.include // []) | any(. as $q | $tag | test("^" + ($q | gsub("\\*"; ".*")) + "$")))' > /dev/null 2>&1 && { found=$r; break; }
           done
-          [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
+          [ -n "$found" ] || bad "no active tag ruleset covers the configured pattern $pattern without exclusions and protects $tag against update, deletion and force-push without a bypass actor"
+          jq -nc --arg repo "$record" --arg ref "refs/tags/$tag" --argjson r "$found" '{outcome: "PASS", repository: $repo, rulesetId: $r.id, target: $r.target, enforcement: $r.enforcement, covers: $ref, rules: [$r.rules[].type], bypassActors: $r.bypass_actors}' > "$obs"
           # tag-protection-end
       - name: Say the days that remain on the provenance trust material (information only)
         run: |
@@ -299,30 +304,17 @@ jobs:
           REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)"
           # Fail fast, before the job that can write an identity token: the authorization must name the artifact Pack made.
           [ "$(jq -r .integrity "$AUTHORIZATION")" = "$INTEGRITY" ] || { echo "FAIL: the authorization names another artifact than the one Pack made" >&2; exit 1; }
-          # The protection evidence is read from the live tag ruleset that covers the release tags, and must establish coverage and immutability, not only an active ruleset.
-          export RELEASE_TAG_PATTERN="$(jq -r .github.releaseTagPattern engineering/.kaal/config/publishing.json)"
-          export RULESET_FILE="$RUNNER_TEMP/ruleset.json"; rm -f "$RULESET_FILE"
-          for id in $(gh api "repos/${{ github.repository }}/rulesets" --jq '.[] | select(.target == "tag") | .id'); do
-            gh api "repos/${{ github.repository }}/rulesets/$id" > "$RUNNER_TEMP/candidate.json"
-            if jq -e --arg p "$RELEASE_TAG_PATTERN" '(.conditions.ref_name.include // []) | index($p) != null' "$RUNNER_TEMP/candidate.json" > /dev/null; then cp "$RUNNER_TEMP/candidate.json" "$RULESET_FILE"; fi
-          done
-          # protection-begin
-          [ -f "${RULESET_FILE:-}" ] || { echo "UNKNOWN: no readable tag ruleset covers the release tags" >&2; exit 2; }
-          jq -e --arg p "$RELEASE_TAG_PATTERN" '
-            .target == "tag" and .enforcement == "active"
-            and ((.bypass_actors // []) | length == 0)
-            and ((.conditions.ref_name.exclude // []) | length == 0)
-            and ((.conditions.ref_name.include // []) | index($p) != null)
-            and ([.rules[].type] as $t | (["update", "deletion", "non_fast_forward"] | all(. as $r | $t | index($r) != null)))' "$RULESET_FILE" > /dev/null || { echo "FAIL: the tag ruleset does not establish coverage and immutability of the release tags" >&2; exit 1; }
-          # protection-end
           NAME=$(jq -r .name "$PACKAGE/package.json"); VERSION=$(jq -r .version "$PACKAGE/package.json")
           # What Ship (PACKAGES) needs in the stage job: the Pack receipt, the tarball it names, the consumer policy, the protection evidence and the authorization.
           mkdir -p kaal-publishing-handoff
           cp "$TARBALL" kaal-publishing-handoff/package.tgz
           cp "$RUNNER_TEMP/pack.json" kaal-publishing-handoff/pack.json
           cp "$AUTHORIZATION" kaal-publishing-handoff/authorization.json
+          # protection-json-begin
+          cp "$RUNNER_TEMP/tag-protection.json" kaal-publishing-handoff/tag-protection.json
           jq -nc --arg r "$REGISTRY" '{destination: $r, mechanism: "npmjs", release: "staged", protections: ["release-tag-immutability"]}' > kaal-publishing-handoff/policy.json
-          jq -nc --arg r "$REGISTRY" '{destination: $r, protection: "release-tag-immutability", verified: true}' > kaal-publishing-handoff/protection.json
+          jq -nc --arg r "$REGISTRY" --slurpfile o "$RUNNER_TEMP/tag-protection.json" '{destination: $r, protection: "release-tag-immutability", verified: ($o[0].outcome == "PASS")}' > kaal-publishing-handoff/protection.json
+          # protection-json-end
           result=$(jq -nc --arg digest "$INTEGRITY" --arg name "$NAME" --arg version "$VERSION" --arg tag "$DIST_TAG" --arg sha "$GITHUB_SHA" \
             '{row: "prepare publishing", outcome: "PASS", counts: {packed: 1}, failed: [], os: "Linux", artifact: $digest, package: $name, version: $version, distTag: $tag, verified: $sha}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
@@ -351,11 +343,13 @@ jobs:
       result: ${{ steps.stage.outputs.result }}
     env:
       AUTHORIZATION: ${{ inputs.authorization }}
+      PACKAGE: ${{ inputs.package }}
       RELEASE_FOLDER: ${{ needs.prepare-publishing.outputs.release_folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -381,8 +375,19 @@ jobs:
           export NPM_CONFIG_PROVENANCE=true
           # stage-begin
           # Ship (PACKAGES) verifies the authorization, the policy and the protection evidence, then stages through HOSTS, and writes the Ship receipt as soon as npm has answered. Whether npmjs accepts or refuses, npm's raw output is kept; a refusal is FAIL, and no other way to publish is tried.
+          # stage-inputs-begin
+          fail() { echo "$1: $2" >&2; echo "ship inputs: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          record="https://github.com/$(jq -r .github.repository engineering/.kaal/config/publishing.json).git"
+          obs="$HANDOFF/tag-protection.json"
+          [ -f "$obs" ] || fail UNKNOWN "the handoff carries no observation of the release tag protection"
+          [ "$(jq -r .repository "$obs" 2>/dev/null)" = "$record" ] || fail FAIL "the observation names another repository of record than $record"
+          [ "$(jq -r .name "$PACKAGE/package.json" 2>/dev/null)" = "$(jq -r .name "$HANDOFF/pack.json")" ] && [ "$(jq -r .version "$PACKAGE/package.json")" = "$(jq -r .version "$HANDOFF/pack.json")" ] || fail FAIL "the package folder $PACKAGE is not the package Pack made"
+          [ "$(git -C "$PACKAGE" rev-parse --is-inside-work-tree 2>/dev/null)" = true ] || fail UNKNOWN "$PACKAGE is not a git work tree"
+          [ "$(git -C "$PACKAGE" rev-parse --is-shallow-repository 2>/dev/null)" = false ] || fail UNKNOWN "the checkout of $PACKAGE is shallow: the ancestry of the source commit cannot be read"
+          SHIP_ARGS=(--repository "$PACKAGE" --remote "$record" --tag-protection "$obs")
+          # stage-inputs-end
           status=0
-          bash .github/scripts/packages-tool.sh ship "$PACK_JSON" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization kaal-publishing-handoff/authorization.json --policy kaal-publishing-handoff/policy.json --protection kaal-publishing-handoff/protection.json --receipt kaal-publishing-release/receipt.json > "$RUNNER_TEMP/ship.json" || status=$?
+          bash .github/scripts/packages-tool.sh ship "$PACK_JSON" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization kaal-publishing-handoff/authorization.json --policy kaal-publishing-handoff/policy.json --protection kaal-publishing-handoff/protection.json "${SHIP_ARGS[@]}" --receipt kaal-publishing-release/receipt.json > "$RUNNER_TEMP/ship.json" || status=$?
           outcome=$(jq -r '.outcome // "ERROR"' "$RUNNER_TEMP/ship.json" 2>/dev/null || echo ERROR)
           # The facts only this workflow knows are its own metadata, beside the receipt and never inside it. A staging that wrote no receipt has no stage.json and never counts as a pass.
           if [ -f "$RELEASE_OUT/receipt.json" ]; then
