@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const repo = new URL('../../../../../', import.meta.url).pathname.replace(/\/$/, '');
-const script = join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh');
+const script = process.env.KAAL_JUDGE_UNDER_TEST ?? join(repo, 'engineering/13-source/github/scripts/judge-workflows.sh');
 const standardMd = join(repo, 'engineering/13-source/github/workflows/standard.md');
 const root = (files: Record<string, string>) => {
   const d = mkdtempSync(join(tmpdir(), 'chg78-'));
@@ -70,4 +70,13 @@ test('GAP2: dropping the outcome of one exporting lane is enough', () => {
   const one = good.replace(proto, proto + '\n    outputs:\n      outcome: ${{ steps.v.outputs.outcome }}');
   assert.equal(item11(one), 'FAIL');
   assert.equal(item11(one.replace(resultOnly, 'proto=${{ needs.verify-alpha-proto.result }}/${{ needs.verify-alpha-proto.outputs.outcome }} latest=${{ needs.verify-alpha-latest.result }}')), 'PASS');
+});
+
+test('GAP2: each exporting lane is tied to its own outcome: another lane\'s expression, a missing slash or a missing result is an item 11 FAIL', () => {
+  const swapped = 'proto=${{ needs.verify-alpha-proto.result }}/${{ needs.verify-alpha-latest.outputs.outcome }} latest=${{ needs.verify-alpha-latest.result }}/${{ needs.verify-alpha-proto.outputs.outcome }}';
+  assert.equal(item11(exporting(good).replace(resultOnly, swapped)), 'FAIL', 'the outcomes of the two lanes are swapped');
+  const noSlash = 'proto=${{ needs.verify-alpha-proto.result }}${{ needs.verify-alpha-proto.outputs.outcome }} latest=${{ needs.verify-alpha-latest.result }}${{ needs.verify-alpha-latest.outputs.outcome }}';
+  assert.equal(item11(exporting(good).replace(resultOnly, noSlash)), 'FAIL', 'the outcome is not the part after a slash');
+  const onlyOutcome = 'proto=${{ needs.verify-alpha-proto.outputs.outcome }} latest=${{ needs.verify-alpha-latest.outputs.outcome }}';
+  assert.equal(item11(exporting(good).replace(resultOnly, onlyOutcome)), 'FAIL', 'the GitHub result is dropped');
 });
