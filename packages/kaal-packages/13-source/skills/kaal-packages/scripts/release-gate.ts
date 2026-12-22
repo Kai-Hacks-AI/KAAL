@@ -24,8 +24,11 @@ export async function releaseGate(receipt: Manifest, authorization: Manifest, in
   const named = typeof m === 'string' && COMMIT.test(m);
   if (!named) fails.push(`source: the authorization names no source commit as a full commit id (sourceRevision is ${JSON.stringify(m ?? null)})`);
   const repository = input.repository === undefined ? undefined : resolve(input.repository);
-  const readable = repository !== undefined && existsSync(repository) && git(repository, 'rev-parse', '--is-inside-work-tree').stdout.trim() === 'true';
+  // A git that cannot be started (absent, not executable) is evidence that cannot be obtained: UNKNOWN, never an ERROR.
+  const inside = repository !== undefined && existsSync(repository) ? git(repository, 'rev-parse', '--is-inside-work-tree') : undefined;
+  const readable = inside !== undefined && !inside.error && inside.status === 0 && (inside.stdout ?? '').trim() === 'true';
   if (repository === undefined) unknowns.push('repository: no repository was given (--repository) to read the release tag and the source commit from');
+  else if (inside?.error) unknowns.push(`repository: git cannot be run to read ${input.repository} (${inside.error.message})`);
   else if (!readable) unknowns.push(`repository: ${input.repository} cannot be read as a git work tree`);
   if (input.remote === undefined) unknowns.push('tag: no repository of record was given (--remote): the tag is never judged from the local clone alone');
   if (named && readable) {
@@ -39,7 +42,7 @@ export async function releaseGate(receipt: Manifest, authorization: Manifest, in
       unknowns.push(`source: the source commit ${m} is not in the repository, so its content and ancestry cannot be read`);
     } else {
       const ancestor = git(repository!, 'merge-base', '--is-ancestor', m, 'HEAD');
-      if (ancestor.status === 1) fails.push(`source: the source commit ${m} is not an ancestor of the revision ${git(repository!, 'rev-parse', 'HEAD').stdout.trim()} that carries the delivery`);
+      if (ancestor.status === 1) fails.push(`source: the source commit ${m} is not an ancestor of the revision ${(git(repository!, 'rev-parse', 'HEAD').stdout ?? '').trim() || 'HEAD'} that carries the delivery`);
       else if (ancestor.status !== 0) unknowns.push(`source: whether ${m} is an ancestor of the delivering revision cannot be read`);
       const identity = await identityAt(repository!, m, receipt.identity);
       if (identity.discrepancy) fails.push(identity.discrepancy);

@@ -4,7 +4,8 @@ guid: ee67e62f-5dba-4bd0-a3ae-e12ec0584236
 verifies: [4e0a3564-38d8-40d7-8080-effd638dd127]
 ---*/
 import assert from 'node:assert/strict';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { probeNoOverwrite } from './fixtures/destination.ts';
@@ -12,6 +13,8 @@ import { output } from './fixtures/pick-pack.ts';
 import { reportOf, resultOf } from './fixtures/shares.ts';
 import { setup } from './fixtures/source.ts';
 import { git, observation, released, within } from './fixtures/release.ts';
+import { releaseGate } from '../13-source/skills/kaal-packages/scripts/release-gate.ts';
+import { identityAt } from '../13-source/skills/kaal-packages/scripts/bind.ts';
 
 // REQ34: Ship delivers only when the release tag <name>@<version> resolves to the authorized source commit M in the repository of
 // record, M is an ancestor of the delivering revision, the content at M is the artifact, and Engineering's observation of the tag
@@ -80,6 +83,29 @@ test('TC101 verifies REQ34: a tag that is not in the repository of record or tha
   git(release.remote, 'tag', '-d', tag);
   const absent = ship();
   assert.notEqual(absent.result.status, 0, 'a tag only the local clone has is refused');
-  assert.match(absent.result.stderr + absent.result.stdout, new RegExp(tag.replace(/[.@/]/g, '\\$&')));
+  assert.ok((absent.result.stderr + absent.result.stdout).includes(tag), 'the refusal names the tag');
   assert.deepEqual(absent.delivered, []);
+});
+
+// Review of #5315: evidence git cannot give, because git cannot be started, is UNKNOWN and never an ERROR, and a contradiction
+// established without git is still FAIL. The gate and the shared export helper are called in process with no git on the PATH.
+test('TC101 verifies REQ34: when git cannot be run the gate is UNKNOWN and says so, a contradiction is still FAIL, and the content export is unavailable, never an error', async context => {
+  const { receipt, release, file } = delivery(context, 'inside');
+  const contradicted = file('observation', observation(release.remote, release.ref, { bypassActors: [{ actor: 'admin' }] }));
+  const path = process.env.PATH;
+  process.env.PATH = mkdtempSync(join(tmpdir(), 'no-git-'));
+  try {
+    const input = { repository: release.repository, remote: release.remote, tagProtection: release.tagProtection };
+    const unknown = await releaseGate(receipt, { sourceRevision: release.sourceRevision }, input);
+    assert.equal(unknown.outcome, 'UNKNOWN', String(unknown.detail?.report));
+    assert.match(String(unknown.detail?.report), /git cannot be run/);
+    const failed = await releaseGate(receipt, { sourceRevision: release.sourceRevision }, { ...input, tagProtection: contradicted });
+    assert.equal(failed.outcome, 'FAIL', 'FAIL takes precedence over the evidence git could not give');
+    assert.match(String(failed.detail?.report), /bypass actor/);
+    assert.match(String(failed.detail?.report), /git cannot be run/, 'and the missing evidence is still named');
+    const exported = await identityAt(release.repository, release.sourceRevision, receipt.identity);
+    assert.ok(exported.unavailable && !exported.discrepancy, JSON.stringify(exported));
+  } finally {
+    process.env.PATH = path;
+  }
 });

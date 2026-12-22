@@ -53,11 +53,13 @@ async function check(receiptPath: string, args: string[]): Promise<Outcome> {
 // git archive run inside a subfolder limits itself to that subfolder again, so a package at packages/<name> exported nothing.
 // Content Pick cannot select is `unselectable`: bind counts it a discrepancy, the gate counts it missing evidence (CHG39 D4).
 export async function identityAt(repository: string, revision: string, identity: { version: string; digest: string }, label = revision): Promise<{ discrepancy?: string; unavailable?: string; unselectable?: string }> {
-  const prefix = git(repository, 'rev-parse', '--show-prefix').stdout.trim();
+  // Where the package sits in its work tree. A git that cannot be started or read leaves the content unavailable, never an ERROR.
+  const shown = git(repository, 'rev-parse', '--show-prefix', '--show-toplevel');
+  if (shown.error || shown.status !== 0) return { unavailable: `the content at ${label} cannot be exported: git cannot read the repository${shown.error ? ` (${shown.error.message})` : ''}` };
+  const [prefix, top] = shown.stdout.split('\n').map(line => line.trim());
   const work = mkdtempSync(join(tmpdir(), 'kaal-bind-'));
   try {
     const archive = join(work, 'source.tar');
-    const top = git(repository, 'rev-parse', '--show-toplevel').stdout.trim();
     const exported = git(top || repository, 'archive', '--format=tar', '-o', archive, prefix ? `${revision}:${prefix}` : revision);
     const folder = join(work, 'source');
     mkdirSync(folder);
