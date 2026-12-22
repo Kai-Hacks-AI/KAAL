@@ -139,6 +139,48 @@ test('GAP1: an unreadable or malformed publishing.json is FAIL, exactly: the con
   }
 });
 
+// Review of the DO (#5307), finding 1: the configured value is compared as JSON, never carried through a shell command substitution that drops trailing newlines or NULs.
+test('GAP1: a configured part with a trailing newline, whitespace or a control character is FAIL naming publishing.json, even when the authorization repeats it', () => {
+  for (const bad of ['kaal-publishing.yml\n', 'kaal-publishing.yml\n\n', ' kaal-publishing.yml', 'kaal-publishing.yml\t', 'kaal-publishing.yml\u0000', 'kaal\u0007publishing.yml', 'kaal-publishing.yml\u007f']) {
+    for (const declared of ['kaal-publishing.yml', bad]) {
+      const r = run({ config: { ...CONFIG, github: { ...CONFIG.github, workflow: bad } }, auth: authorization({ ...PUBLISHER, workflow: declared }) });
+      failsNaming(r, 1, 'publishing.json', 'github.workflow');
+      assert.equal(r.result?.outcome, 'FAIL', `${JSON.stringify(bad)} configured, ${JSON.stringify(declared)} declared`);
+    }
+  }
+});
+
+test('GAP1: a run value with a trailing newline is not the configured value: compared exactly, it is FAIL naming this run', () => {
+  const r = run({ context: { GITHUB_REPOSITORY: 'Kai-Hacks-AI/KAAL\n', GITHUB_WORKFLOW_REF: 'Kai-Hacks-AI/KAAL\n/.github/workflows/kaal-publishing.yml@refs/heads/main' } });
+  assert.notEqual(r.status, 0, r.out); assert.notEqual(r.result?.outcome, 'PASS'); assert.equal(r.calls, '');
+});
+
+// Review of the DO (#5307), finding 2: each document is exactly one JSON object, never a stream of values.
+test('GAP1: an authorization that is not exactly one JSON object is FAIL naming the authorization: concatenated objects, an object then another value', () => {
+  const one = JSON.stringify(authorization(PUBLISHER));
+  for (const auth of [one + one, one + '\n' + one, one + ' 7', one + '\n[]', '7 ' + one, one + ' null', '[] ' + one]) {
+    const r = run({ auth });
+    failsNaming(r, 1, 'authorization', 'one JSON object');
+    assert.equal(r.result?.outcome, 'FAIL', auth.slice(-12));
+  }
+});
+
+test('GAP1: a publishing.json that is not exactly one JSON object is FAIL naming publishing.json', () => {
+  const one = JSON.stringify(CONFIG);
+  for (const config of [one + one, one + '\n' + one, one + ' 7', one + '\n[]', '7 ' + one, one + ' "x"']) {
+    const r = run({ config });
+    failsNaming(r, 1, 'publishing.json', 'one JSON object');
+    assert.equal(r.result?.outcome, 'FAIL', config.slice(-12));
+  }
+});
+
+test('GAP1: a stream of objects keeps FAIL ahead of an UNKNOWN context, and both reasons are named', () => {
+  const one = JSON.stringify(authorization(PUBLISHER));
+  const r = run({ auth: one + one, context: { GITHUB_WORKFLOW_REF: undefined } });
+  failsNaming(r, 1, 'one JSON object', 'GITHUB_WORKFLOW_REF');
+  assert.equal(r.result?.outcome, 'FAIL');
+});
+
 test('GAP1: FAIL takes precedence over UNKNOWN when both hold in one run, and both reasons are named', () => {
   for (const [why, o, failWord, unknownWord] of [
     ['a different declaration, and no GitHub Actions run', { auth: authorization({ ...PUBLISHER, repository: 'someone/KAAL' }), context: { GITHUB_ACTIONS: undefined } }, 'someone/KAAL', 'GITHUB_ACTIONS'],
