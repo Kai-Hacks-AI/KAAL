@@ -52,3 +52,12 @@ Checked before this PLAN: against a throwaway implementation of the workflow (no
 ## Order
 
 The collector `kaal/engineering/ship-gate-evidence` is cut from main. PLAN, then DO (the source `engineering/13-source/github/workflows/kaal-publishing.yml` only, nothing wired), then ACT, then promotion by Promoting. The WIRE (`kaal-publishing.yml`, a copy of main) is a separate PR on the Owner's own go after the DO. A live demonstration of Ship's gate is the separate controlled-provenance Change and needs its own authorization.
+
+## Amendment 1 - a genuinely shallow checkout cannot establish ancestry
+
+The CPO approved the PLAN with one more demonstration for the DO: *"demonstrate a genuinely shallow checkout (not merely a non-worktree) cannot establish unavailable ancestry, without invoking npm."* This amendment names the Case, as the rules ask before a DO adds one, and nothing else changes.
+
+- [TC789](gaps/GAP4-a-shallow-checkout-cannot-stage.case.test.ts) verifies [GAP4](gaps/GAP4-the-stage-job-binds-its-inputs.md). In a real `git clone --depth 1` of the fixture repository (a work tree whose history stops before the source commit M):
+  - the `stage-inputs` block refuses with UNKNOWN (missing evidence), so Ship is not reached;
+  - and when PACKAGES' own `ship` is given that shallow checkout anyway, its gate answers UNKNOWN (the source commit is not in the repository) and npm is never asked.
+- To make the first refusal come from the checkout itself rather than from a missing work tree, the `stage-inputs` block also refuses a repository that reports itself shallow (`git rev-parse --is-shallow-repository`), as UNKNOWN. The rows of the PLAN's GAP4 are otherwise unchanged: UNKNOWN is missing evidence, FAIL is contradiction.
