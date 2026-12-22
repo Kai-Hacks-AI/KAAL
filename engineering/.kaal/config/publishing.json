@@ -2,7 +2,10 @@
   "registry": "https://registry.npmjs.org/",
   "prereleaseDistTag": "next",
   "github": {
+    "provider": "github-actions",
     "repository": "Kai-Hacks-AI/KAAL",
+    "workflow": "kaal-publishing.yml",
+    "ref": "refs/heads/main",
     "releaseTagPattern": "refs/tags/@kaihacksai/kaal-*@*"
   },
   "firstPublication": {

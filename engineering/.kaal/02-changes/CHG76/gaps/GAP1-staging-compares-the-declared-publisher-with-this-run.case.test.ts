@@ -119,13 +119,37 @@ test('GAP1: an execution context that cannot be read is UNKNOWN and stops stagin
     const r = run({ context });
     failsNaming(r, 2, missing);
     assert.equal(r.result?.outcome, 'UNKNOWN', missing);
+    assert.ok(!(r.result?.reasons ?? []).some((x: string) => /^this run('s| contradicts)|declares|publishing\.json/.test(x)), `${missing}: nothing else is held against it`);
   }
 });
 
-test('GAP1: an unreadable authorization or publishing.json stops staging and is never PASS', () => {
-  for (const o of [{ auth: '{ not json' }, { config: '{ not json' }] as Run[]) {
-    const r = run(o);
-    assert.notEqual(r.status, 0, r.out); assert.notEqual(r.result?.outcome, 'PASS'); assert.equal(r.calls, '');
+test('GAP1: an unreadable or malformed authorization is FAIL, exactly: it is not a declaration of the publisher', () => {
+  for (const auth of ['{ not json', '', '[]', '"text"', 'null', '7']) {
+    const r = run({ auth });
+    failsNaming(r, 1, 'authorization');
+    assert.equal(r.result?.outcome, 'FAIL', JSON.stringify(auth));
+  }
+});
+
+test('GAP1: an unreadable or malformed publishing.json is FAIL, exactly: the configured publisher is not stated', () => {
+  for (const config of ['{ not json', '', '[]', JSON.stringify({ ...CONFIG, github: 'Kai-Hacks-AI/KAAL' }), JSON.stringify({ ...CONFIG, github: null }), JSON.stringify({ registry: CONFIG.registry })]) {
+    const r = run({ config });
+    failsNaming(r, 1, 'publishing.json');
+    assert.equal(r.result?.outcome, 'FAIL', config);
+  }
+});
+
+test('GAP1: FAIL takes precedence over UNKNOWN when both hold in one run, and both reasons are named', () => {
+  for (const [why, o, failWord, unknownWord] of [
+    ['a different declaration, and no GitHub Actions run', { auth: authorization({ ...PUBLISHER, repository: 'someone/KAAL' }), context: { GITHUB_ACTIONS: undefined } }, 'someone/KAAL', 'GITHUB_ACTIONS'],
+    ['an undeclared part, and no workflow ref', { auth: authorization({ ...PUBLISHER, ref: undefined }), context: { GITHUB_WORKFLOW_REF: undefined } }, 'trustedPublisher.ref', 'GITHUB_WORKFLOW_REF'],
+    ['an incomplete publishing.json, and a malformed workflow ref', { config: { ...CONFIG, github: { ...CONFIG.github, workflow: undefined } }, context: { GITHUB_WORKFLOW_REF: 'not a workflow ref' } }, 'publishing.json', 'GITHUB_WORKFLOW_REF'],
+    ['a malformed authorization, and no repository', { auth: '[]', context: { GITHUB_REPOSITORY: undefined } }, 'authorization', 'GITHUB_REPOSITORY'],
+  ] as const) {
+    const r = run(o as Run);
+    failsNaming(r, 1, failWord, unknownWord);
+    assert.equal(r.result?.outcome, 'FAIL', why);
+    assert.ok(r.result.reasons.length >= 2, `${why}: both reasons are kept`);
   }
 });
 
