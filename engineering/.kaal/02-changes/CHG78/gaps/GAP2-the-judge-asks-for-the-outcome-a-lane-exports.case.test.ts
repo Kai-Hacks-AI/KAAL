@@ -80,3 +80,18 @@ test('GAP2: each exporting lane is tied to its own outcome: another lane\'s expr
   const onlyOutcome = 'proto=${{ needs.verify-alpha-proto.outputs.outcome }} latest=${{ needs.verify-alpha-latest.outputs.outcome }}';
   assert.equal(item11(exporting(good).replace(resultOnly, onlyOutcome)), 'FAIL', 'the GitHub result is dropped');
 });
+
+test('GAP2: an inline outputs mapping that exports outcome is recognised: dropping it is FAIL, passing it is PASS', () => {
+  const inline = (w: string) => w.replace(proto, proto + '\n    outputs: { outcome: ${{ steps.v.outputs.outcome }} }').replace(latest, latest + '\n    outputs: {outcome: ${{ steps.v.outputs.outcome }}, other: x}');
+  assert.equal(item11(inline(good)), 'FAIL', 'result-only aggregate with inline exports');
+  assert.equal(item11(inline(good).replace(resultOnly, withOutcome)), 'PASS');
+});
+
+test('GAP2: an outputs declaration the judge cannot read is UNKNOWN, never read as exporting nothing', () => {
+  for (const [what, decl] of [['an alias', '\n    outputs: *shared'], ['an expression', '\n    outputs: ${{ fromJSON(vars.OUT) }}']] as Array<[string, string]>) {
+    const w = good.replace(proto, proto + decl);
+    assert.equal(item11(w), 'UNKNOWN', what);
+    assert.equal(item11(w.replace(resultOnly, withOutcome)), 'UNKNOWN', what + ' (even with the outcome passed)');
+  }
+  assert.equal(item11(good.replace(proto, proto + '\n    outputs:\n      other: x')), 'PASS', 'outputs without an outcome stay result-only');
+});

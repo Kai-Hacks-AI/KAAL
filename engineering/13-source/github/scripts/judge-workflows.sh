@@ -27,6 +27,16 @@ if (fs.existsSync(confPath)) { const m = fs.readFileSync(confPath, 'utf8').match
 
 // Item 11: the aggregate row derives its verdict from the binding lanes by calling the one shared helper (derive-verdict.sh) with the binding and the result of every lane.
 // The judge only reads: it runs no step of the judged workflow.
+// true: the job declares an `outputs` key `outcome`; false: it declares no outputs or none named outcome; null: the declaration cannot be read.
+const exportsOutcome = (text) => {
+  const lines = text.split('\n'); const i = lines.findIndex((l) => /^ {4}outputs:/.test(l));
+  if (i < 0) return false;
+  const rest = lines[i].replace(/^ {4}outputs:/, '').replace(/\s+#.*$/, '').trim();
+  const key = /^["']?outcome["']?\s*:/;
+  if (rest === '') { const keys = []; for (const l of lines.slice(i + 1)) { if (l.trim() === '' || /^\s*#/.test(l)) continue; if (/^ {5}\S/.test(l) === false && !/^ {6}/.test(l)) break; const m = l.match(/^ {6}(\S.*)$/); if (m) keys.push(m[1]); } return keys.some((k) => key.test(k)); }
+  if (/^\{.*\}$/.test(rest)) return /[{,]\s*["']?outcome["']?\s*:/.test(rest);
+  return null;
+};
 const aggregateProblem = (agg, lanes, C, wfText = '') => {
   if (!agg) return 'there is no aggregate row named verify <capability>';
   if (!/always\(\)/.test(agg.text)) return 'the aggregate row does not always run';
@@ -38,7 +48,10 @@ const aggregateProblem = (agg, lanes, C, wfText = '') => {
   for (const j of lanes) {
     const lane = j.name.replace(/^.*\((.*)\)$/, '$1');
     if (!new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}').test(call)) return 'the helper is not given the result of the lane ' + j.name;
-    if (/^ {4}outputs:[ \t]*\n(?: {6}.*\n)*? {6}outcome:/m.test(j.text) && !new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}/\\$\\{\\{ *needs\\.' + j.id + '\\.outputs\\.outcome *\\}\\}').test(call)) return 'the helper is not given the own outcome of the lane ' + j.name + ' (needs.' + j.id + '.outputs.outcome), which the lane exports';
+    // Whether the lane exports `outcome` must be established; a declaration this judge cannot read (an alias, an expression, a flow mapping that is not a plain map) is not read as "exports nothing".
+    const ex = exportsOutcome(j.text);
+    if (ex === null) return { verdict: 'UNKNOWN', reason: 'it cannot be established whether the lane ' + j.name + ' exports its outcome: its outputs declaration is not a plain block or inline mapping' };
+    if (ex && !new RegExp('\\b' + lane + '=\\$\\{\\{ *needs\\.' + j.id + '\\.result *\\}\\}/\\$\\{\\{ *needs\\.' + j.id + '\\.outputs\\.outcome *\\}\\}').test(call)) return 'the helper is not given the own outcome of the lane ' + j.name + ' (needs.' + j.id + '.outputs.outcome), which the lane exports';
   }
   // The helper's verdict must decide the job: its exit status is the step's (FAIL, UNKNOWN and ERROR all exit non-zero, and the default shell of a run step stops on it).
   if (/\bset \+e\b/.test(agg.text)) return 'errexit is switched off in the aggregate row, so the helper verdict can be ignored';

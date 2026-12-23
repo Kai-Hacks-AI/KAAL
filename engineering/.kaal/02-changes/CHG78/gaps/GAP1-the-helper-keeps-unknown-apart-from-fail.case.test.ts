@@ -45,6 +45,15 @@ test('GAP1: across lanes FAIL beats UNKNOWN beats PASS, only binding lanes decid
   assert.deepEqual(ask('--binding', '', 'proto=success/PASS'), UNKNOWN, 'an empty binding is UNKNOWN');
 });
 
+test('GAP1: a lane given twice, or an empty lane name, is a malformed call (ERROR), and an established FAIL is never overwritten', () => {
+  assert.equal(ask('--binding', 'proto', 'proto=failure/FAIL', 'proto=success/PASS').code, 3, 'conflicting duplicates, FAIL first');
+  assert.equal(ask('--binding', 'proto', 'proto=success/PASS', 'proto=failure/FAIL').code, 3, 'conflicting duplicates, FAIL last');
+  assert.equal(ask('--binding', 'proto', 'proto=success', 'proto=success').code, 3, 'even identical duplicates');
+  assert.equal(ask('--binding', 'proto', '=success', 'proto=success').code, 3, 'an empty lane name');
+  assert.equal(ask('--binding', 'proto', '=success/PASS').code, 3, 'an empty lane name alone');
+  assert.deepEqual(ask('--binding', 'proto,latest', 'proto=success', 'latest=failure'), FAIL, 'valid legacy calls are unchanged');
+});
+
 test('GAP1: a malformed call is still ERROR, not a verdict', () => {
   assert.equal(ask('--binding', 'proto', 'proto').code, 3);
   assert.equal(ask('proto=success/PASS').code, 3);

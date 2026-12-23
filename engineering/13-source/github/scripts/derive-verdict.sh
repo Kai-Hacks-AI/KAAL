@@ -8,7 +8,13 @@ set -uo pipefail
 binding="$2"; shift 2
 declare -A res=()
 for a in "$@"; do
-  case "$a" in *=*) res["${a%%=*}"]="${a#*=}" ;; *) echo "ERROR: not a lane=result pair: $a" >&2; exit 3 ;; esac
+  case "$a" in
+    *=*) k="${a%%=*}"
+      [ -n "$k" ] || { echo "ERROR: an empty lane name: $a" >&2; exit 3; }
+      [ -z "${res[$k]+set}" ] || { echo "ERROR: lane $k is given twice; earlier evidence is never overwritten" >&2; exit 3; }
+      res["$k"]="${a#*=}" ;;
+    *) echo "ERROR: not a lane=result pair: $a" >&2; exit 3 ;;
+  esac
 done
 fail=0; unknown=0; bound=0
 # verdict_of <raw>: a legacy pair (no slash) reads the GitHub result alone; an outcome-aware pair (result/OUTCOME) reads both, and an empty or invalid outcome is absent evidence.
