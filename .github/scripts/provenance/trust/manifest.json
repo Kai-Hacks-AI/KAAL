@@ -1,0 +1,63 @@
+{
+  "version": "2026-12-20.1",
+  "retrieved": "2026-12-20T23:17:57.438Z",
+  "expires": "2027-03-14T01:38:58.000Z",
+  "maxAgeDays": 90,
+  "refreshDueDays": 30,
+  "authoritativeExpiries": [
+    {
+      "source": "TUF root.json v16",
+      "expires": "2027-04-22T19:27:31Z"
+    },
+    {
+      "source": "TUF targets.json v14",
+      "expires": "2036-05-09T09:00:52Z"
+    },
+    {
+      "source": "TUF registry.npmjs.org.json v9",
+      "expires": "2027-03-14T01:38:58Z"
+    }
+  ],
+  "files": [
+    {
+      "name": "acquisition/16.root.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev (TUF metadata)",
+      "sha256": "27aea7e372aa7864065174f0661784fcf8b0e28b1dbfebeada31a0f1fb19167f"
+    },
+    {
+      "name": "acquisition/timestamp.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev (TUF metadata)",
+      "sha256": "a202f14a8972817027b3bdbe38b5daddb512d5449f9c9e4570cef63a1f83119c"
+    },
+    {
+      "name": "acquisition/166.snapshot.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev (TUF metadata)",
+      "sha256": "6d61405faa993ba3d07556b79d1e319627cdc06ff879a7b5700967dc25d1d224"
+    },
+    {
+      "name": "acquisition/14.targets.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev (TUF metadata)",
+      "sha256": "6a697f7f8908c8ab26c11786ecb490b54acec97fa8c802e399f065f8a0cc1acd"
+    },
+    {
+      "name": "acquisition/9.registry.npmjs.org.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev (TUF metadata)",
+      "sha256": "24841fad1149f2e08663421d699f7d4c0e07d87b3dc4ed052db48cf2bafb129e"
+    },
+    {
+      "name": "trusted-root.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev/targets/6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66.trusted_root.json",
+      "sha256": "6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66"
+    },
+    {
+      "name": "npm-keys.json",
+      "source": "https://tuf-repo-cdn.sigstore.dev/targets/registry.npmjs.org/160677eb6e1c7083c89b166b20f8fe4e837fb71181506aff1991b80b89184f7d.keys.json",
+      "sha256": "160677eb6e1c7083c89b166b20f8fe4e837fb71181506aff1991b80b89184f7d"
+    },
+    {
+      "name": "acquisition/acquisition.json",
+      "source": "recorded by acquire.mjs",
+      "sha256": "4ac73fa572e44479b9540ba3e72fe08ed072d9bf95a0d3e97d0290d88e39beaf"
+    }
+  ]
+}

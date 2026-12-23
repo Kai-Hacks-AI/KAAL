@@ -1,6 +1,6 @@
 {
   "failOnSeverity": "high",
-  "allowLicenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD"],
+  "allowLicenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "BlueOak-1.0.0"],
   "licenseExemptions": [],
   "denyPackages": [],
   "openssfWarnBelow": 3.0

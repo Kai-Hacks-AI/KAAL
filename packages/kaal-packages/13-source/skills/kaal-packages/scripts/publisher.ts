@@ -22,7 +22,23 @@ export type Evidence = {
   provenance?: { outcome: string; attestations: ObservedAttestation[] | null; reason: string };
 };
 
-const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+// Meaningful text: a string that is not empty and not only whitespace (REQ37). Whitespace declares nothing and observes nothing.
+export const meaningful = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null);
+const text = meaningful;
+// The table's own entries only: a name every object inherits (constructor, toString, __proto__) is not a provider (REQ37).
+const providerOf = (name: unknown): Provider | undefined => (typeof name === 'string' && Object.hasOwn(PROVIDERS, name) ? PROVIDERS[name] : undefined);
+
+// A staged release declares the publisher it expects (REQ37): these four parts, each meaningful text, and the provider one of the table's
+// own entries. Ship refuses any other declaration before npm is asked, and Confirm of a Ship receipt names every part it lacks UNKNOWN.
+export const EXPECTED = ['provider', 'repository', 'workflow', 'ref'] as const;
+export function undeclared(declared: unknown): string[] {
+  if (declared === undefined || declared === null) return ['trustedPublisher is not declared'];
+  if (typeof declared !== 'object' || Array.isArray(declared)) return ['trustedPublisher is not a description of the publisher'];
+  const parts = declared as Record<string, unknown>;
+  const missing = EXPECTED.filter(key => text(parts[key]) === null).map(key => `trustedPublisher.${key} is not declared as meaningful text`);
+  if (text(parts.provider) !== null && providerOf(parts.provider) === undefined) missing.push(`trustedPublisher.provider ${JSON.stringify(parts.provider)} is not a provider the correspondence knows (${Object.keys(PROVIDERS).join(', ')})`);
+  return missing;
+}
 
 function providerPart(declared: string, evidence: Evidence, builder: string | null): Part {
   const present = [['npmUser', evidence.npmUser], ['builder', builder]].filter((item): item is [string, string] => item[1] !== null);
@@ -30,7 +46,7 @@ function providerPart(declared: string, evidence: Evidence, builder: string | nu
   const base = { part: 'provider', declared, observed: shown === '' ? null : shown };
   if (present.length === 0) return { ...base, verdict: 'UNKNOWN', reason: 'no observation states who published it' };
   const identify = (source: string, value: string) => Object.entries(PROVIDERS).filter(([, entry]) => (source === 'npmUser' ? entry.npmUser === value : entry.builder(value))).map(([name]) => name);
-  const entry = PROVIDERS[declared];
+  const entry = providerOf(declared);
   if (entry !== undefined) {
     const off = present.filter(([source, value]) => !identify(source, value).includes(declared));
     return off.length === 0
@@ -71,7 +87,7 @@ export function correspond(declared: Record<string, unknown>, evidence: Evidence
   const rejected = provenance?.outcome === 'FAIL' || attestations.some(attestation => attestation.authentic === false);
   parts.push({ part: 'authenticity', declared: 'established by a verifier the caller supplies', observed: authentic ? 'established' : rejected ? 'rejected' : null, verdict: authentic ? 'AGREE' : rejected ? 'FAIL' : 'UNKNOWN', reason: authentic ? 'the verifier verified every attestation' : rejected ? 'the verifier rejected the attestation' : 'no verifier established it (none was given, or it could not run), or no provenance is stated' });
   const publisher = chosen?.publisher;
-  const table = typeof declared.provider === 'string' ? PROVIDERS[declared.provider] : undefined;
+  const table = providerOf(declared.provider);
   const compare = (key: 'repository' | 'workflow' | 'ref', observed: string | null, agrees: (observed: string) => boolean) => {
     if (declared[key] === undefined) return;
     if (observed === null) parts.push({ part: key, declared: declared[key], observed: null, verdict: 'UNKNOWN', reason: 'no observation states it' });

@@ -1,0 +1,2 @@
+# engineering/CHG43: the trust material is pinned by its SHA-256 digests; its bytes are never converted.
+* -text

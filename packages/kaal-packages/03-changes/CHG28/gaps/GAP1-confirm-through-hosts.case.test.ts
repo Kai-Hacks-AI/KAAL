@@ -9,8 +9,13 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm, startRegistry, type State } from '../../../11-requirements/fixtures/npmjs-double.ts';
+
+// CHG38 (REQ37): a staged release declares the publisher it expects. Every authorization here declares it, so each test still meets the
+// gate it is about, and never a refusal for a missing declaration.
+const PUBLISHER = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', ref: 'refs/heads/main' };
 
 // The contract belongs to SHARES; without the library this observation is UNKNOWN (skipped), never GREEN.
 let shares: any;
@@ -72,22 +77,24 @@ test('TC68 verifies CHG28/GAP1: a registry that is down is UNKNOWN, and a staged
 });
 
 // The staged-release lifecycle consumes the Ship receipt: Ship runs under the authorization (npm is a double), and Confirm is given what it wrote.
+// The release tag stands for the picked source (REQ34, CHG39), so Ship delivers and Confirm is what this Case is about.
 async function shipped(work: string, receipt: any, receiptFile: string, authorization: object) {
   const registry = 'http://127.0.0.1:9';
+  const release = released(join(work, 'registry-confirm'), receipt);
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', ...authorization });
+  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, sourceRevision: release.sourceRevision, ...authorization });
   const shipReceipt = join(work, 'receipt.json');
   const outcome = await ship(receiptFile, ['--registry', registry, '--dist-tag', 'next', '--authorization', authorizationFile,
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'] }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
-    '--receipt', shipReceipt], { npm: fakeNpm(work).npm });
+    '--receipt', shipReceipt, ...release.args], { npm: fakeNpm(work).npm });
   assert.equal(outcome.outcome, 'PASS');
   return { authorizationFile, shipReceipt };
 }
 
 test('TC68 verifies CHG28/GAP1: the identities the registry shows must agree with the authorization, and presence alone is not agreement', { skip: !shares }, async context => {
   const { work, receipt, receiptFile, registry, command } = await published(context);
-  const declared = { npmUser: 'GitHub Actions', trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, approver: { name: 'owner', email: 'owner@example.com' } };
+  const declared = { npmUser: 'GitHub Actions', trustedPublisher: { ...PUBLISHER, id: 'github', oidcConfigId: 'oidc:1' }, approver: { name: 'owner', email: 'owner@example.com' } };
   const { authorizationFile: authorization, shipReceipt } = await shipped(work, receipt, receiptFile, declared);
   const confirm = (...extra: string[]) => command('confirm', shipReceipt, '--registry', registry.url, '--dist-tag', 'next', ...extra);
   const serve = (shown: Record<string, unknown>) => registry.serve({ name: receipt.name, distTags: { next: receipt.version }, versions: [{ version: receipt.version, integrity: receipt.tarballIntegrity, ...shown, ...(typeof shown.npmUser === 'string' && { npmUser: { name: shown.npmUser } }) }] });
@@ -97,7 +104,7 @@ test('TC68 verifies CHG28/GAP1: the identities the registry shows must agree wit
   assert.equal(passed.outcome, 'UNKNOWN', 'every declared identity is shown and equal, but no authentic provenance establishes the publisher');
   assert.equal(passed.detail.receiptKind, 'ship');
   for (const [what, shown, outcome] of [
-    ['another trusted publisher', { ...declared, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:2' } }, 'FAIL'],
+    ['another trusted publisher', { ...declared, trustedPublisher: { ...PUBLISHER, id: 'github', oidcConfigId: 'oidc:2' } }, 'FAIL'],
     ['another approver', { ...declared, approver: { name: 'someone else', email: 'x@example.com' } }, 'FAIL'],
     ['another npm user', { ...declared, npmUser: 'someone else' }, 'FAIL'],
     ['a declared identity that is not shown', { npmUser: declared.npmUser }, 'UNKNOWN'],
@@ -124,7 +131,9 @@ test('TC68 verifies CHG28/GAP1: the lifecycle cannot pass on a Pack receipt alon
   assert.equal(packOnly.detail.receiptKind, 'pack');
   // A first publication made by hand has no Ship receipt: the authorization declares it, and the declaration is marked, not proof.
   const manualAuthorization = join(work, 'manual-authorization.json');
-  writeFileSync(manualAuthorization, JSON.stringify({ ...JSON.parse(readFileSync(authorizationFile, 'utf8')), firstPublication: true }));
+  // A first publication made by hand has no workflow run to name, so it declares no trusted publisher (REQ37 covers staged releases only).
+  const { trustedPublisher: _staged, ...byHand } = JSON.parse(readFileSync(authorizationFile, 'utf8'));
+  writeFileSync(manualAuthorization, JSON.stringify({ ...byHand, firstPublication: true }));
   const manual = resultOf(confirm(receiptFile, '--authorization', manualAuthorization));
   assert.equal(manual.outcome, 'PASS', 'the manual path: the declared identity agrees');
   assert.equal(manual.detail.manualPublication, true);

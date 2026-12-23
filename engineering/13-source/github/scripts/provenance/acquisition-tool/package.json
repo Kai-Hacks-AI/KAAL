@@ -1,0 +1,10 @@
+{
+  "name": "kaal-engineering-trust-acquisition",
+  "private": true,
+  "description": "The TUF reference client machinery that acquires and checks the provenance verifier's trust material (engineering/CHG43). Installed only to acquire or check, never by a workflow.",
+  "dependencies": {
+    "@kaihacksai/kaal-foundation": "0.0.1",
+    "@tufjs/models": "5.0.3",
+    "tuf-js": "6.0.3"
+  }
+}
