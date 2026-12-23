@@ -29,11 +29,25 @@ if (fs.existsSync(confPath)) { const m = fs.readFileSync(confPath, 'utf8').match
 // The judge only reads: it runs no step of the judged workflow.
 // true: the job declares an `outputs` key `outcome`; false: it declares no outputs or none named outcome; null: the declaration cannot be read.
 const exportsOutcome = (text) => {
-  const lines = text.split('\n'); const i = lines.findIndex((l) => /^ {4}outputs:/.test(l));
+  const lines = text.split('\n'); const i = lines.findIndex((l) => /^ {4}(outputs|"outputs"|'outputs'):/.test(l));
   if (i < 0) return false;
-  const rest = lines[i].replace(/^ {4}outputs:/, '').replace(/\s+#.*$/, '').trim();
+  const rest = lines[i].replace(/^ {4}(outputs|"outputs"|'outputs'):/, '').replace(/\s+#.*$/, '').trim();
   const key = /^["']?outcome["']?\s*:/;
-  if (rest === '') { const keys = []; for (const l of lines.slice(i + 1)) { if (l.trim() === '' || /^\s*#/.test(l)) continue; if (/^ {5}\S/.test(l) === false && !/^ {6}/.test(l)) break; const m = l.match(/^ {6}(\S.*)$/); if (m) keys.push(m[1]); } return keys.some((k) => key.test(k)); }
+  if (rest === '') {
+    // A block mapping: its keys sit at the indentation of its first line, whatever that is; a line indented otherwise (a mix, a tab) cannot be read.
+    let n = 0; const keys = [];
+    for (const l of lines.slice(i + 1)) {
+      if (l.trim() === '' || /^\s*#/.test(l)) continue;
+      const ind = l.match(/^( *)/)[1].length;
+      if (/^\t/.test(l)) return null;
+      if (ind <= 4) break;
+      if (n === 0) n = ind;
+      if (ind < n) return null;
+      if (ind === n) keys.push(l.slice(n));
+    }
+    if (n === 0) return null;
+    return keys.some((k) => key.test(k));
+  }
   if (/^\{.*\}$/.test(rest)) return /[{,]\s*["']?outcome["']?\s*:/.test(rest);
   return null;
 };

@@ -95,3 +95,29 @@ test('GAP2: an outputs declaration the judge cannot read is UNKNOWN, never read 
   }
   assert.equal(item11(good.replace(proto, proto + '\n    outputs:\n      other: x')), 'PASS', 'outputs without an outcome stay result-only');
 });
+
+test('GAP2: a quoted outputs key and any consistent block indentation are read, never taken for "exports nothing"', () => {
+  const outcomeLine = (indent: number) => ' '.repeat(indent) + 'outcome: ${{ steps.v.outputs.outcome }}';
+  for (const [what, decl] of [
+    ['a double-quoted outputs key', '\n    "outputs":\n      outcome: ${{ steps.v.outputs.outcome }}'],
+    ['a single-quoted outputs key', "\n    'outputs':\n      outcome: ${{ steps.v.outputs.outcome }}"],
+    ['a quoted outcome key', '\n    outputs:\n      "outcome": ${{ steps.v.outputs.outcome }}'],
+    ['seven spaces of indentation', '\n    outputs:\n' + outcomeLine(7)],
+    ['eight spaces of indentation', '\n    outputs:\n' + outcomeLine(8)],
+    ['outcome after another key', '\n    outputs:\n      other: x\n      outcome: ${{ steps.v.outputs.outcome }}'],
+  ] as Array<[string, string]>) {
+    const w = good.replace(proto, proto + decl);
+    assert.equal(item11(w), 'FAIL', what + ': a result-only aggregate drops the exported outcome');
+    assert.equal(item11(w.replace(resultOnly, withOutcome)), 'PASS', what + ': passing the outcome is accepted');
+  }
+});
+
+test('GAP2: a block whose keys are indented inconsistently or with a tab cannot be read: UNKNOWN', () => {
+  for (const [what, decl] of [
+    ['a mix of indentations', '\n    outputs:\n        other: x\n      outcome: y'],
+    ['a tab', '\n    outputs:\n\toutcome: y'],
+    ['an empty block', '\n    outputs:'],
+  ] as Array<[string, string]>) {
+    assert.equal(item11(good.replace(proto, proto + decl)), 'UNKNOWN', what);
+  }
+});
