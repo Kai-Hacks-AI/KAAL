@@ -56,16 +56,26 @@ test('GAP4: with the intended inputs the arguments the workflow builds are usabl
 
 test('GAP4: a missing observation, another repository of record, another package folder or no history each stop the block, and Ship is never reached', context => {
   const p = packedPackage(context);
-  const attempts: Array<[string, (root: string) => void, string?]> = [
-    ['no observation in the handoff', (root) => rmSync(join(root, 'kaal-publishing-handoff/tag-protection.json'))],
-    ['an observation of another repository', (root) => { const f = join(root, 'kaal-publishing-handoff/tag-protection.json'); writeFileSync(f, JSON.stringify({ ...JSON.parse(readFileSync(f, 'utf8')), repository: 'https://github.com/Other/Repo.git' })); }],
-    ['a package folder that is not the package Pack made', (root) => { cpSync(join(root, 'packages/kaal-x'), join(root, 'packages/other'), { recursive: true }); writeFileSync(join(root, 'packages/other/package.json'), JSON.stringify({ name: 'other', version: '1.0.0' })); }, 'packages/other'],
-    ['a folder that is no git work tree', () => {}, '/nonexistent/package'],
+  const obsFile = (root: string) => join(root, 'kaal-publishing-handoff/tag-protection.json');
+  // [what, mutation, package folder, the exact outcome the block names]: missing or unreadable evidence is UNKNOWN, only a demonstrated contradiction is FAIL.
+  const attempts: Array<[string, (root: string) => void, string | undefined, 'UNKNOWN' | 'FAIL']> = [
+    ['no observation in the handoff', (root) => rmSync(obsFile(root)), undefined, 'UNKNOWN'],
+    ['an observation that is not JSON', (root) => writeFileSync(obsFile(root), 'not json'), undefined, 'UNKNOWN'],
+    ['an observation without a repository', (root) => writeFileSync(obsFile(root), JSON.stringify({ outcome: 'PASS' })), undefined, 'UNKNOWN'],
+    ['an observation whose repository is not text', (root) => writeFileSync(obsFile(root), JSON.stringify({ outcome: 'PASS', repository: 7 })), undefined, 'UNKNOWN'],
+    ['an observation of another repository', (root) => writeFileSync(obsFile(root), JSON.stringify({ ...JSON.parse(readFileSync(obsFile(root), 'utf8')), repository: 'https://github.com/Other/Repo.git' })), undefined, 'FAIL'],
+    ['a package folder that is not the package Pack made', (root) => { cpSync(join(root, 'packages/kaal-x'), join(root, 'packages/other'), { recursive: true }); writeFileSync(join(root, 'packages/other/package.json'), JSON.stringify({ name: 'other', version: '1.0.0' })); }, 'packages/other', 'FAIL'],
+    ['a package folder whose package.json is unreadable', (root) => { cpSync(join(root, 'packages/kaal-x'), join(root, 'packages/broken'), { recursive: true }); writeFileSync(join(root, 'packages/broken/package.json'), '{'); }, 'packages/broken', 'UNKNOWN'],
+    ['a package folder without a version', (root) => { cpSync(join(root, 'packages/kaal-x'), join(root, 'packages/nover'), { recursive: true }); writeFileSync(join(root, 'packages/nover/package.json'), JSON.stringify({ name: 'kaal-x' })); }, 'packages/nover', 'UNKNOWN'],
+    ['a Pack receipt that is unreadable', (root) => writeFileSync(join(root, 'kaal-publishing-handoff/pack.json'), '{'), undefined, 'UNKNOWN'],
+    ['a Pack receipt without a name', (root) => writeFileSync(join(root, 'kaal-publishing-handoff/pack.json'), JSON.stringify({ version: '1.0.0' })), undefined, 'UNKNOWN'],
+    ['a folder that does not exist (no work tree)', () => {}, '/nonexistent/package', 'UNKNOWN'],
   ];
-  for (const [what, mutate, folder] of attempts) {
+  for (const [what, mutate, folder, expected] of attempts) {
     const fresh = p.release({ layout: 'monorepo' }); const u = withRecordRewritten(fresh); context.after(u);
     const r2 = handoff(fresh, p.work, mutate, folder);
     assert.notEqual(r2.stage.status, 0, what); assert.equal(r2.args, null, what);
+    assert.match(r2.stage.stderr, new RegExp('^' + expected + ': '), `${what}: the block names ${expected}`);
   }
 });
 
