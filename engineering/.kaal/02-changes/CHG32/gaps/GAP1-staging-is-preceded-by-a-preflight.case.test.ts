@@ -12,6 +12,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const y = readFileSync(new URL('../../../../13-source/github/workflows/kaal-publishing.yml', import.meta.url), 'utf8');
+  // CHG77: the region now holds the stage-inputs block, which TC783, TC786 and TC789 judge; this Case judges Ship's call, so the block is replaced by the arguments it would build.
+  const withoutInputs = (s: string) => { const a = s.indexOf('# stage-inputs-begin'), b = s.indexOf('# stage-inputs-end'); assert.ok(a >= 0 && b > a, 'the stage-inputs block is found'); return s.slice(0, a) + 'SHIP_ARGS=(--repository packages/kaal-x --remote https://github.com/Kai-Hacks-AI/KAAL.git --tag-protection obs.json)\n' + s.slice(s.indexOf('\n', b) + 1); };
 const cut = (begin: string, end: string) => {
   const a = y.indexOf(begin), b = y.indexOf(end);
   assert.ok(a >= 0 && b > a, begin + ' block is found');
@@ -108,7 +110,7 @@ const stage = (o: { exit: number; outcome: string; receipt?: object }) => {
   for (const d of ['kaal-publishing-handoff', 'kaal-publishing-release']) mkdirSync(join(dir, d));
   writeFileSync(join(dir, 'kaal-publishing-handoff/pack.json'), JSON.stringify({ name: '@kaihacksai/kaal-x', version: '0.0.1-rc.1', tarballIntegrity: 'sha512-A' }));
   for (const f of ['authorization', 'policy', 'protection']) writeFileSync(join(dir, `kaal-publishing-handoff/${f}.json`), '{}');
-  const r = spawnSync('bash', ['-e', '-c', cut('# stage-begin', '# stage-end')], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', KAAL_REPO_ROOT: join(dir, 'root'), PK_LOG: join(dir, 'pk.log'), PK_EXIT: String(o.exit), PK_OUTCOME: o.outcome, ...(o.receipt ? { PK_RECEIPT: JSON.stringify(o.receipt) } : {}), RUNNER_TEMP: dir, PACK_JSON: join(dir, 'kaal-publishing-handoff/pack.json'), HANDOFF: 'kaal-publishing-handoff', RELEASE_OUT: 'kaal-publishing-release', REGISTRY: 'https://registry.npmjs.org/', DIST_TAG: 'next', GITHUB_RUN_ID: '777', GITHUB_SHA: 'b'.repeat(40), GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum') } });
+  const r = spawnSync('bash', ['-e', '-c', withoutInputs(cut('# stage-begin', '# stage-end'))], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', KAAL_REPO_ROOT: join(dir, 'root'), PK_LOG: join(dir, 'pk.log'), PK_EXIT: String(o.exit), PK_OUTCOME: o.outcome, ...(o.receipt ? { PK_RECEIPT: JSON.stringify(o.receipt) } : {}), RUNNER_TEMP: dir, PACK_JSON: join(dir, 'kaal-publishing-handoff/pack.json'), HANDOFF: 'kaal-publishing-handoff', RELEASE_OUT: 'kaal-publishing-release', REGISTRY: 'https://registry.npmjs.org/', DIST_TAG: 'next', GITHUB_RUN_ID: '777', GITHUB_SHA: 'b'.repeat(40), GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum') } });
   let stageJson: any; try { stageJson = JSON.parse(readFileSync(join(dir, 'kaal-publishing-release/stage.json'), 'utf8')); } catch { /* none */ }
   const calls = readFileSync(join(dir, 'pk.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   return { status: r.status, stageJson, calls, out: r.stderr + r.stdout };
