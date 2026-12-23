@@ -11,6 +11,7 @@ import { approve, probeNoOverwrite } from '../../../11-requirements/fixtures/des
 import { exitOf, reportOf } from '../../../11-requirements/fixtures/shares.ts';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 
 // Confirm reads the Pack receipt and the destination only. It never repacks and it needs no local artifact.
 function delivered(context, folder, approved = true) {
@@ -19,15 +20,17 @@ function delivered(context, folder, approved = true) {
   const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, `${folder}-pack.json`);
   writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
+  // The release tag stands for the source (REQ34, CHG39): Ship delivers, and Confirm is what this Case is about.
+  const release = released(join(work, folder), receipt);
   const destination = join(work, `${folder}-destination`);
   mkdirSync(destination);
   const authorization = join(work, 'authorization.json');
-  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }));
+  writeFileSync(authorization, JSON.stringify({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', sourceRevision: release.sourceRevision }));
   const policy = join(work, 'policy.json');
   writeFileSync(policy, JSON.stringify({ destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'] }));
   const protection = join(work, 'protection.json');
   writeFileSync(protection, JSON.stringify(probeNoOverwrite(destination)));
-  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection);
+  const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', '--authorization', authorization, '--policy', policy, '--protection', protection, ...release.args);
   assert.equal(shipped.status, 0, shipped.stderr);
   if (approved) approve(destination);
   rmSync(receipt.tarball);

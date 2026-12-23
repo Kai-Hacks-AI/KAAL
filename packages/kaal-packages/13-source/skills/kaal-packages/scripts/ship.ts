@@ -2,11 +2,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, s
 import { basename, dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fetchTarball, observeProvenance, stagePublish, viewPackage, type Npm, type ObservedAttestation, type PackageView, type ProvenanceVerifier } from '@kaihacksai/kaal-hosts';
-import { correspond, type Part } from './publisher.ts';
+import { correspond, EXPECTED, meaningful, undeclared, type Part } from './publisher.ts';
 import { createResult, exitCodeOf, serialize } from '@kaihacksai/kaal-shares';
 import { digest, type Manifest, type Outcome } from './content.ts';
+import { releaseGate } from './release-gate.ts';
 
-const OPTIONS = ['--registry', '--receipt', '--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation'];
+const OPTIONS = ['--registry', '--receipt', '--destination', '--dist-tag', '--authorization', '--policy', '--protection', '--expect', '--channel', '--observation', '--repository', '--remote', '--tag-protection'];
 const REPEATED = ['observation'];
 
 type Options = Record<string, any>;
@@ -114,6 +115,14 @@ async function deliver(receiptPath: string, args: string[], extra: Extra): Promi
   if (mismatched.length) {
     throw new Refusal(`The authorization does not match the Pack receipt and the requested delivery: ${mismatched.map(field => (field === 'distTag' ? 'dist-tag' : field)).join(', ')}`, 'FAIL');
   }
+  // A release staged on a registry declares the publisher it expects (REQ37), before npm is asked.
+  if (registry !== undefined) {
+    const missing = undeclared(authorization.trustedPublisher);
+    if (missing.length) throw new Refusal(`The authorization does not declare the publisher a staged release expects: ${missing.join('; ')}`, 'FAIL');
+  }
+  // REQ34: the release tag stands for the authorized artifact and is protected, before any destination is asked.
+  const gate = await releaseGate(receipt, authorization, { repository: given.repository, remote: given.remote, tagProtection: given['tag-protection'] });
+  if (gate.outcome !== 'PASS') throw new Refusal(String(gate.detail?.report), gate.outcome);
   // The consumer policy names where, how and under which protections the delivery happens. The protection evidence shows
   // the destination meets each of them. Ship checks both and produces neither.
   if (!given.policy) throw new Error('Ship requires the consumer policy of the delivery');
@@ -305,6 +314,9 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
   const found: string[] = [];
   const unknown: string[] = [];
   if (kind === 'ship' && receipt.shipIntegrity !== receipt.tarballIntegrity) found.push('integrity: the Ship receipt records another digest of the tarball than the packed one');
+  // A Ship receipt names the authorization it was staged under. Without it, nothing binds the release to a declaration, and the publisher a
+  // staged release must declare cannot be compared (REQ37): never PASS.
+  if (kind === 'ship' && !authorization) unknown.push('authorization: the Ship receipt names the authorization it was staged under and none is given, so the declaration cannot be bound and the publisher it declares cannot be compared');
   if (kind === 'pack' && authorization && !manual) unknown.push('receipt: an authorization is given and the receipt is a Pack receipt; only the Ship receipt shows that Ship acted under that authorization, so the chain from authorization through staging to publication cannot be established');
   // The receipt and the authorization must agree with each other, whatever the registry holds.
   if (authorization) {
@@ -343,17 +355,22 @@ async function verifyRegistry(receiptPath: string, receipt: Manifest, given: Opt
         rmSync(folder, { recursive: true, force: true });
       }
       for (const identity of IDENTITIES) {
-        const declared = authorization?.[identity];
+        // A staged release (a Ship receipt) is always compared with the publisher it must declare (REQ37), with or without an authorization.
+        const declared = identity === 'trustedPublisher' && kind === 'ship' && authorization?.[identity] === undefined ? {} : authorization?.[identity];
         const shown = version[identity];
         if (identity === 'trustedPublisher' && declared !== undefined) {
           // The declaration is descriptive; the registry states identifiers (CHG30, REQ29): each part is compared by correspondence, and
           // PASS needs authentic provenance bound to the artifact whatever the declaration names, so it is always observed.
-          const wanted = typeof declared === 'object' && declared !== null && !Array.isArray(declared) ? declared as Record<string, unknown> : {};
+          const stated = typeof declared === 'object' && declared !== null && !Array.isArray(declared) ? declared as Record<string, unknown> : {};
+          // For a staged release a part that is absent or only whitespace declares nothing: it is UNKNOWN, never compared (REQ37).
+          const blank: string[] = kind === 'ship' ? EXPECTED.filter(key => meaningful(stated[key]) === null) : [];
+          const wanted = blank.length ? Object.fromEntries(Object.entries(stated).filter(([key]) => !blank.includes(key))) : stated;
           const observed = await observeProvenance({ name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, registry, ...(extra.verifier !== undefined && { verifier: extra.verifier }) });
           const detail = observed.detail as { provenance?: { attestations?: ObservedAttestation[] } | null } | undefined;
           const provenance = { outcome: observed.outcome, attestations: detail?.provenance?.attestations ?? null, reason: observed.diagnostics.map(diagnostic => diagnostic.message).join('; ') || 'the version states no provenance' };
           publisher = correspond(wanted, { npmUser: typeof version.npmUser === 'string' ? version.npmUser : null, trustedPublisher: version.trustedPublisher ?? null, provenance });
-          if (wanted !== declared) publisher.unshift({ part: 'declaration', declared, observed: null, verdict: 'UNKNOWN', reason: 'the trusted publisher is not declared as a description, so it cannot be compared' });
+          for (const key of blank) publisher.push({ part: key, declared: stated[key] ?? null, observed: null, verdict: 'UNKNOWN', reason: 'not declared: a staged release declares it as meaningful text (REQ37)' });
+          if (stated !== declared && authorization?.[identity] !== undefined) publisher.unshift({ part: 'declaration', declared, observed: null, verdict: 'UNKNOWN', reason: 'the trusted publisher is not declared as a description, so it cannot be compared' });
           for (const part of publisher) {
             const line = `trustedPublisher.${part.part}: declared ${JSON.stringify(part.declared)}, observed ${JSON.stringify(part.observed)}: ${part.reason}`;
             if (part.verdict === 'FAIL') found.push(line);
