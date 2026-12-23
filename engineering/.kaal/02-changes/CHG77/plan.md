@@ -61,3 +61,20 @@ The CPO approved the PLAN with one more demonstration for the DO: *"demonstrate 
   - the `stage-inputs` block refuses with UNKNOWN (missing evidence), so Ship is not reached;
   - and when PACKAGES' own `ship` is given that shallow checkout anyway, its gate answers UNKNOWN (the source commit is not in the repository) and npm is never asked.
 - To make the first refusal come from the checkout itself rather than from a missing work tree, the `stage-inputs` block also refuses a repository that reports itself shallow (`git rev-parse --is-shallow-repository`), as UNKNOWN. The rows of the PLAN's GAP4 are otherwise unchanged: UNKNOWN is missing evidence, FAIL is contradiction.
+
+## Amendment 2 - three standing Cases cut the old shape of the stage and protection blocks
+
+The DO (#5327, merged) was reviewed with the standing publishing Cases reported as passing. That report came from a run cut short at twenty files; the complete run of the 49 Case files that read the publishing workflow, its scripts or `publishing.json` shows that the DO made **four tests in three standing Cases fail** that pass on the collector before it. They are not in the PLAN, which said the second read is retired "not any check", so this amendment names them before any change to them (a Test Case change in a DO needs the PLAN to name it):
+
+| Case | Test | Why it fails now |
+|---|---|---|
+| TC49 (CHG28 GAP1) | the protection evidence needs the release-tag coverage and the immutability rules | it cuts the retired `protection-begin`/`protection-end` block and feeds it `RULESET_FILE`. |
+| TC604 (CHG32 GAP1) | two tests of staging as Ship's call | they run the whole `stage-begin` to `stage-end` region, which now holds the `stage-inputs` block, in a sandbox with no observation, repository or package folder. |
+| TC764 (CHG71 GAP2) | Ship answering PASS with status 0 is the only way the stage step passes | the same region, in a sandbox with no `engineering/.kaal/config/publishing.json` and no observation. |
+
+The restatement keeps what each Case judged and changes only where it looks:
+- **TC49:** the same discriminations (coverage of the configured pattern, no exclusion, no bypass actor, the three immutability rules, an inactive or other-target ruleset, nothing inferred) run against the `tag-protection` block, with the fake `curl` fixture of CHG77, asserting the same FAIL for each defect. None is dropped; the exclusion discriminations of TC784 stay.
+- **TC604 and TC764:** their sandboxes also give the block what it now needs (the observation naming the repository of record, `publishing.json`, a package folder matching the Pack receipt, a work tree with full history), or cut `stage-inputs` out of the region so that each keeps judging Ship's call. Every assertion about Ship's status, the receipt, `stage.json` and "no other way to publish" stays.
+- **No assertion is weakened.** Each restated test is shown RED against a deliberately broken block (the mutation named in its original Case), as in CHG74.
+
+The DO is a second, Cases-only change to these three files; the source workflow does not change. Nothing is wired or activated.
