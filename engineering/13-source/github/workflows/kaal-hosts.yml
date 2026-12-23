@@ -201,6 +201,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       result: ${{ steps.test.outputs.result }}
+      outcome: ${{ steps.test.outputs.outcome }}
     defaults:
       run:
         working-directory: packages/kaal-hosts
@@ -251,6 +252,7 @@ jobs:
             --argjson tests "${n_tests:-0}" --argjson pass "${n_pass:-0}" --argjson fail "${n_fail:-0}" --argjson cancelled "${n_cancelled:-0}" --argjson skipped "${n_skipped:-0}" --argjson todo "${n_todo:-0}" \
             '{row: "verify hosts (proto)", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
           {
             echo "### verify hosts (proto): $outcome (the lane of the current development in packages/, Linux, head ${GITHUB_SHA_HEAD:-})"
             [ -z "$reason" ] || echo "$reason"
@@ -269,6 +271,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       result: ${{ steps.self.outputs.result }}
+      outcome: ${{ steps.self.outputs.outcome }}
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -294,6 +297,7 @@ jobs:
           result=$(jq -nc --arg outcome "$outcome" --arg artifact "$artifact" --arg evidence "$evidence" --argjson rc "$exit_code" \
             '{row: "verify hosts (latest)", outcome: $outcome, counts: null, failed: null, exit: $rc, evidence: $evidence, os: "Linux", artifact: $artifact}')
           echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
           {
             echo "### verify hosts (latest): $outcome (the published latest, installed self test, abstraction os)"
             echo "Artifact: \`$artifact\`. $evidence."
@@ -328,7 +332,7 @@ jobs:
           BINDING: ${{ vars.KAAL_HOSTS_BINDING }}
         run: |
           BINDING="${BINDING:-proto}"
-          bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-hosts-proto.result }} latest=${{ needs.verify-hosts-latest.result }}
+          bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-hosts-proto.result }}/${{ needs.verify-hosts-proto.outputs.outcome }} latest=${{ needs.verify-hosts-latest.result }}/${{ needs.verify-hosts-latest.outputs.outcome }}
 
   open-hosts-changes:
     name: open hosts changes
