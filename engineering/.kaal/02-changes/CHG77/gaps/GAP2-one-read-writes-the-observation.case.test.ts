@@ -52,7 +52,17 @@ test('GAP2: the policy of the base workflow is kept whole: each of its two predi
 });
 
 test('GAP2: rulesets that cannot be read, or lack the fields to judge, are UNKNOWN in the observation, never PASS', () => {
-  for (const [what, served] of [['unreadable', null], ['no bypass actors field', [{ ...ruleset(), bypass_actors: undefined }]]] as Array<[string, unknown]>) {
+  for (const [what, served] of [
+    ['unreadable', null],
+    ['no bypass actors field', [{ ...ruleset(), bypass_actors: undefined }]],
+    ['no exclusion list (not read as an empty one)', [ruleset({ conditions: { ref_name: { include: [PATTERN] } } })]],
+    ['an exclusion list that is not a list', [ruleset({ conditions: { ref_name: { include: [PATTERN], exclude: 'none' } } })]],
+    ['no include list', [ruleset({ conditions: { ref_name: { exclude: [] } } })]],
+    ['no conditions at all', [ruleset({ conditions: undefined })]],
+    ['bypass actors that are not a list', [ruleset({ bypass_actors: 'none' })]],
+    ['a rule without a type', [ruleset({ rules: [{ type: 'update' }, {}, { type: 'non_fast_forward' }] })]],
+    ['no ruleset id', [ruleset({ id: undefined })]],
+  ] as Array<[string, unknown]>) {
     const r = run(served);
     assert.notEqual(r.code, 0, what);
     assert.equal(r.obs?.outcome, 'UNKNOWN', what);
