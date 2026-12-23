@@ -139,23 +139,36 @@ test('GAP1: confirm does not require the current revision to be the authorized o
 });
 
 test('GAP1: the protection evidence needs the release-tag coverage and the immutability rules, not only an active ruleset', () => {
-  const block = cut('# protection-begin', '# protection-end');
+  // CHG77 retired the second ruleset read: the same policy is now judged by the one read of the tag-protection block (a fake curl serves the rulesets).
+  const block = cut('# tag-protection-begin', '# tag-protection-end');
   const { dir, run } = sandbox();
   const pattern = 'refs/tags/@kaihacksai/kaal-*@*';
-  const good = { target: 'tag', enforcement: 'active', bypass_actors: [], conditions: { ref_name: { include: [pattern], exclude: [] } }, rules: [{ type: 'update' }, { type: 'deletion' }, { type: 'non_fast_forward' }] };
-  const env = { RELEASE_TAG_PATTERN: pattern, RULESET_FILE: 'ruleset.json' };
-  const put = (r: object) => writeFileSync(join(dir, 'ruleset.json'), JSON.stringify(r));
-  put(good);
-  assert.equal(run(block, env).status, 0, 'a ruleset that covers the pattern and is immutable is evidence');
+  const good = { id: 77, target: 'tag', enforcement: 'active', bypass_actors: [], conditions: { ref_name: { include: [pattern], exclude: [] } }, rules: [{ type: 'update' }, { type: 'deletion' }, { type: 'non_fast_forward' }] };
+  mkdirSync(join(dir, 'engineering/.kaal/config'), { recursive: true });
+  writeFileSync(join(dir, 'engineering/.kaal/config/publishing.json'), JSON.stringify({ github: { repository: 'Kai-Hacks-AI/KAAL', releaseTagPattern: pattern } }));
+  writeFileSync(join(dir, 'packages/kaal-x/package.json'), JSON.stringify({ name: '@kaihacksai/kaal-x', version: '0.0.1-rc.1' }));
+  writeFileSync(join(dir, 'bin/curl'), [
+    '#!/usr/bin/env bash',
+    'url="${@: -1}"',
+    'node -e \'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const m=process.argv[2].match(/rulesets\\/(\\d+)$/);if(s===null)process.exit(22);process.stdout.write(JSON.stringify(m?s.find(x=>String(x.id)===m[1]):s.map(x=>({id:x.id,...(x._list||{target:x.target,enforcement:x.enforcement})}))))\' "$(dirname "$0")/../served.json" "$url"',
+  ].join('\n') + '\n'); chmodSync(join(dir, 'bin/curl'), 0o755);
+  const env = { PACKAGE: 'packages/kaal-x', GITHUB_REPOSITORY: 'Kai-Hacks-AI/KAAL', RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: join(dir, 'sum') };
+  const script = `record=https://github.com/Kai-Hacks-AI/KAAL.git; ${block}`;
+  const put = (served: unknown) => writeFileSync(join(dir, 'served.json'), JSON.stringify(served));
+  put([good]);
+  assert.equal(run(script, env).status, 0, 'a ruleset that covers the pattern and is immutable is evidence');
   for (const [why, bad] of [
     ['an inactive ruleset', { ...good, enforcement: 'disabled' }],
     ['a branch ruleset', { ...good, target: 'branch' }],
     ['a bypass actor', { ...good, bypass_actors: [{ actor_id: 1 }] }],
     ['an exclusion', { ...good, conditions: { ref_name: { include: [pattern], exclude: ['refs/tags/@kaihacksai/kaal-x@*'] } } }],
     ['a pattern that does not cover the release tags', { ...good, conditions: { ref_name: { include: ['refs/tags/v*'], exclude: [] } } }],
+    ['a ruleset listed as active but read as disabled', { ...good, enforcement: 'disabled', _list: { target: 'tag', enforcement: 'active' } }],
+    ['a ruleset listed as a tag ruleset but read as a branch ruleset', { ...good, target: 'branch', _list: { target: 'tag', enforcement: 'active' } }],
     ['no update rule', { ...good, rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }] }],
     ['no deletion rule', { ...good, rules: [{ type: 'update' }, { type: 'non_fast_forward' }] }],
     ['no non_fast_forward rule', { ...good, rules: [{ type: 'update' }, { type: 'deletion' }] }],
-  ] as const) { put(bad); assert.notEqual(run(block, env).status, 0, `${why} is not evidence`); }
-  assert.notEqual(run(block, { ...env, RULESET_FILE: 'none.json' }).status, 0, 'an unreadable ruleset is not evidence');
+  ] as const) { put([bad]); assert.notEqual(run(script, env).status, 0, `${why} is not evidence`); }
+  put(null);
+  assert.notEqual(run(script, env).status, 0, 'unreadable rulesets are not evidence');
 });
