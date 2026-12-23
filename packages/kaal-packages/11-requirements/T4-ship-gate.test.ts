@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { probeNoOverwrite } from './fixtures/destination.ts';
 import { output } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
+import { released } from './fixtures/release.ts';
 
 // A trial delivery to a local directory. The consumer policy and the authorization are fixture evidence for the trial.
 // The protection result is established by probing a disposable copy of the destination boundary with a second write to an
@@ -20,6 +21,8 @@ test('TC4 verifies REQ4: Ship delivers the exact Pack bytes only when every prer
   const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, 'pack.json');
   writeFileSync(receiptFile, JSON.stringify(receipt));
+  // The release tag stands for the source (REQ34), so the prerequisites below are the ones this Case is about.
+  const release = released(join(work, 'ship-gate'), receipt);
   let count = 0;
   const record = (name, content) => {
     const file = join(work, `${name}-${count++}.json`);
@@ -30,12 +33,12 @@ test('TC4 verifies REQ4: Ship delivers the exact Pack bytes only when every prer
     const destination = join(work, `destination-${count++}`);
     mkdirSync(destination);
     const records = {
-      authorization: { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', ...changes.authorization },
+      authorization: { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', sourceRevision: release.sourceRevision, ...changes.authorization },
       policy: { destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'], ...changes.policy },
       protection: { ...probeNoOverwrite(destination, changes.probe), ...changes.protection },
     };
     const args = Object.entries(records).filter(([name]) => name !== missing).flatMap(([name, content]) => [`--${name}`, record(name, content)]);
-    return { destination, result: command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', ...args) };
+    return { destination, result: command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next', ...args, ...release.args) };
   };
 
   const good = attempt();

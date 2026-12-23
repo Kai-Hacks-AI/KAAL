@@ -11,6 +11,7 @@ import { approve, probeNoOverwrite } from './fixtures/destination.ts';
 import { reportOf } from './fixtures/shares.ts';
 import { output } from './fixtures/pick-pack.ts';
 import { setup } from './fixtures/source.ts';
+import { released } from './fixtures/release.ts';
 
 test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and names a missing version, a wrong integrity and a wrong channel', context => {
   const { work, toolTarball, command, pick } = setup(context);
@@ -18,6 +19,8 @@ test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and
   const receipt = output(command('pack', picked.handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, 'pack.json');
   writeFileSync(receiptFile, JSON.stringify(receipt));
+  // The release tag stands for the source (REQ34), so Ship delivers and Confirm is what this Case is about.
+  const release = released(join(work, 'confirm-delivery'), receipt);
   const destination = join(work, 'destination');
   mkdirSync(destination);
   const record = (name, content) => {
@@ -26,9 +29,9 @@ test('TC5 verifies REQ5: Confirm reports confirmed for the matching delivery and
     return file;
   };
   const shipped = command('ship', receiptFile, '--destination', destination, '--dist-tag', 'next',
-    '--authorization', record('authorization', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next' }),
+    '--authorization', record('authorization', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination, distTag: 'next', sourceRevision: release.sourceRevision }),
     '--policy', record('policy', { destination, mechanism: 'local', release: 'staged', protections: ['no-overwrite'] }),
-    '--protection', record('protection', probeNoOverwrite(destination)));
+    '--protection', record('protection', probeNoOverwrite(destination)), ...release.args);
   assert.equal(shipped.status, 0, shipped.stderr);
   approve(destination);
   const confirm = tag => command('confirm', receiptFile, '--destination', destination, '--dist-tag', tag);

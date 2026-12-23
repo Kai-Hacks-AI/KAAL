@@ -15,6 +15,8 @@ A living record, not a PLAN or a backlog. Readiness is not completeness: deferre
 - `observeProvenance` (CHG26, REQ22): the provenance a published version states, bound to the artifact digest, with authenticity decided by a verifier the caller injects; no verifier is UNKNOWN. CHG28 adds the `source` (address, commit, run) the statement names.
 - The standard Test "machinery only through HOSTS" (CHG24, REQ20): `findMachinery` and `verify standard <folder>...`, target agnostic. PASS holds for its declared detection scope only.
 - The removal of the legacy kaal-hosting package from the repository; the version declaration `0.0.1-rc.2` (CHG27).
+- Portable path functions (CHG29, REQ10 item 11): `relativePath`, `fileName` and `listFiles`.
+- Node's test runner and file functions (CHG30, REQ16 and REQ10 items 12 to 15): `runNodeTests`, which gives a reporter module by path as a `file:` URL, and `readBytes`, `listEntries`, `joinPath`, `parentPath`, `absolutePath` and `writeText`. GUIDES CHG30 BLK1 waits on a published version that carries them.
 - Not in rc.2: the Skill reorganisation (CTO design), which is a later release.
 
 ## Publication record: 0.0.1-rc.1 (2026-12-10)
@@ -32,7 +34,7 @@ On 2026-12-13 the Owner authorized the tag `@kaihacksai/kaal-hosts@0.0.1-rc.1` a
 
 - Release-tag gate (Engineering and PACKAGES): publication refused without the expected tag at the source commit, with package identity, version and integrity matching the authorization; and how the provenance relates its dispatch commit to the source commit.
 - Provenance verification demonstrated before publication on controlled evidence, and the bootstrap of rc.2 providing machinery for its own verification, without waiving the control.
-- Evaluation RH3 (definition on `eval/hosts`, pin empty) and an independent consumer demonstration, each needing the Owner's go to run.
+- Evaluation RH3 (definition on `eval/hosts`, pin empty) and an independent consumer demonstration, each needing the Owner's go to run. The pin candidate named so far, source commit `3d73dda3` (#5141), predates CHG29 and CHG30: an RH3 run at that commit does not evaluate them, so if rc.2 is to carry them the candidate has to be a later commit of main. Which commit, and so what rc.2 carries, is the Owner's choice.
 - The Owner names the rc.2 source commit, authorizes the exact artifact and the tag, and then the staging, Owner approval on npmjs and Confirm follow.
 
 ## Publication record: 0.0.1-rc.0 (2026-12-08)

@@ -10,28 +10,33 @@ import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { output } from '../../../11-requirements/fixtures/pick-pack.ts';
 import { setup } from '../../../11-requirements/fixtures/source.ts';
+import { released } from '../../../11-requirements/fixtures/release.ts';
 import { ship } from '../../../13-source/skills/kaal-packages/scripts/ship.ts';
 import { fakeNpm, startRegistry } from '../../../11-requirements/fixtures/npmjs-double.ts';
 
-const revision = 'a'.repeat(40);
+// CHG38 (REQ37): a staged release declares the publisher it expects. Every authorization here declares it, so each test still meets the
+// gate it is about, and never a refusal for a missing declaration.
+const PUBLISHER = { provider: 'github-actions', repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', ref: 'refs/heads/main' };
 
 function packed(context: any, declared: object) {
   const { work, toolTarball, command, pick } = setup(context);
   const receipt = output(command('pack', pick('registry-receipt').handoff, '--tool-tarball', toolTarball));
   const receiptFile = join(work, 'pack.json');
   writeFileSync(receiptFile, JSON.stringify(receipt, null, 2));
+  // The authorization names the real source commit, which the release tag stands for (REQ34, CHG39), so Ship delivers.
+  const release = released(join(work, 'registry-receipt'), receipt);
   const registry = 'http://127.0.0.1:9';
   const file = (name: string, value: unknown) => { const path = join(work, name); writeFileSync(path, JSON.stringify(value)); return path; };
-  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', ...declared });
+  const authorizationFile = file('authorization.json', { name: receipt.name, version: receipt.version, integrity: receipt.tarballIntegrity, destination: registry, distTag: 'next', trustedPublisher: PUBLISHER, sourceRevision: release.sourceRevision, ...declared });
   const args = (policy: object = {}) => ['--registry', registry, '--dist-tag', 'next', '--authorization', authorizationFile,
     '--policy', file('policy.json', { destination: registry, mechanism: 'npmjs', release: 'staged', protections: ['trusted-publisher'], ...policy }),
     '--protection', file('protection.json', { destination: registry, protection: 'trusted-publisher', verified: true }),
-    '--receipt', join(work, 'receipt.json')];
-  return { work, receipt, authorizationFile, args, shipReceipt: join(work, 'receipt.json') };
+    '--receipt', join(work, 'receipt.json'), ...release.args];
+  return { work, receipt, authorizationFile, args, shipReceipt: join(work, 'receipt.json'), sourceRevision: release.sourceRevision };
 }
 
 test('TC70 verifies CHG28/GAP3: the receipt names the artifact, the authorization and its declarations as given, and what npm answered', async context => {
-  const { work, receipt, authorizationFile, args, shipReceipt } = packed(context, { firstPublication: true, sourceRevision: revision });
+  const { work, receipt, authorizationFile, args, shipReceipt, sourceRevision } = packed(context, { firstPublication: true });
   assert.equal((await ship(join(work, 'pack.json'), args(), { npm: fakeNpm(work).npm })).outcome, 'PASS');
   const written = JSON.parse(readFileSync(shipReceipt, 'utf8'));
   assert.equal(written.name, receipt.name);
@@ -43,7 +48,7 @@ test('TC70 verifies CHG28/GAP3: the receipt names the artifact, the authorizatio
   assert.equal(written.tarball, basename(receipt.tarball), 'the file name, no folder');
   assert.equal(written.authorization.digest, `sha512-${createHash('sha512').update(readFileSync(authorizationFile)).digest('base64')}`);
   assert.equal(written.authorization.firstPublication, true, 'declared, copied as given');
-  assert.equal(written.authorization.sourceRevision, revision);
+  assert.equal(written.authorization.sourceRevision, sourceRevision);
   assert.equal(written.npm.outcome, 'PASS');
   assert.equal(written.shipIntegrity, receipt.tarballIntegrity, 'Ship\'s own digest of the tarball, because npm masks the integrity in its log');
   assert.deepEqual(Object.keys(written.npm).sort(), ['exitCode', 'npmVersion', 'outcome', 'stageId', 'stderr', 'stdout', 'tag'], 'the whole answer HOSTS gave');

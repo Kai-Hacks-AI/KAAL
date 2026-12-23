@@ -47,6 +47,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -104,9 +105,120 @@ jobs:
             echo; echo "| row | runs | why |"; echo "|---|---|---|"
             echo "$decision" | jq -r '.rows[] | "| " + .name + " | " + (if .runs then "yes" else "skipped" end) + " | " + .reason + " |"'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
+      - name: The publisher the authorization declares is the one publishing.json states and this run is, before anything is installed or staged
+        id: publisher
         if: inputs.mode == 'stage'
+        run: |
+          # publisher-begin
+          # engineering/CHG76: npm accepts a staging only from the trusted publisher it is configured with. Before anything is installed, read or staged, the publisher the authorization declares
+          # (PACKAGES REQ37: provider, repository, workflow, ref) must be the one publishing.json states and the one this run is. This compares and judges nothing of PACKAGES' own.
+          # Every comparison is made by jq on the JSON values themselves; no value passes through a shell command substitution, which drops trailing newlines and NULs (review of #5307).
+          [ "${MODE:-stage}" = stage ] || exit 0
+          cfg=engineering/.kaal/config/publishing.json
+          fails=(); unknowns=()
+          for v in GITHUB_REPOSITORY GITHUB_REF GITHUB_WORKFLOW_REF; do [ -n "${!v:-}" ] || unknowns+=("$v is not set, so this run's publisher cannot be read"); done
+          [ "${GITHUB_ACTIONS:-}" = true ] || unknowns+=("GITHUB_ACTIONS is ${GITHUB_ACTIONS:-not set}, so this is not a GitHub Actions run whose publisher can be read")
+          run_repository="${GITHUB_REPOSITORY:-}"; run_ref="${GITHUB_REF:-}"; run_workflow=""
+          if [ -n "${GITHUB_WORKFLOW_REF:-}" ]; then
+            if [[ "$GITHUB_WORKFLOW_REF" =~ ^([^/@]+/[^/@]+)/\.github/workflows/([^/@]+)@(refs/.+)$ ]]; then
+              run_workflow="${BASH_REMATCH[2]}"
+              [ -z "$run_repository" ] || [ "${BASH_REMATCH[1]}" = "$run_repository" ] || fails+=("this run contradicts itself: GITHUB_WORKFLOW_REF names the repository ${BASH_REMATCH[1]}, GITHUB_REPOSITORY is ${run_repository:-not set}")
+              [ -z "$run_ref" ] || [ "${BASH_REMATCH[3]}" = "$run_ref" ] || fails+=("this run contradicts itself: GITHUB_WORKFLOW_REF names the ref ${BASH_REMATCH[3]}, GITHUB_REF is ${run_ref:-not set}")
+            else
+              unknowns+=("GITHUB_WORKFLOW_REF ($GITHUB_WORKFLOW_REF) is not <owner>/<repository>/.github/workflows/<file>@<ref>, so this run's workflow cannot be read")
+            fi
+          fi
+          run_provider=""; [ "${GITHUB_ACTIONS:-}" = true ] && run_provider=github-actions
+          # Each document is exactly one JSON object: an empty file, a stream of values or concatenated objects is not a declaration.
+          one_object() { jq -e -s 'length == 1 and (.[0] | type == "object")' "$1" > /dev/null 2>&1; }
+          cfg_ok=0; one_object "$cfg" && cfg_ok=1
+          auth_ok=0; [ -n "${AUTHORIZATION:-}" ] && one_object "$AUTHORIZATION" && auth_ok=1
+          [ "$cfg_ok" -eq 1 ] || fails+=("publishing.json is not exactly one JSON object, so the configured publisher is not stated")
+          [ "$auth_ok" -eq 1 ] || fails+=("the authorization ${AUTHORIZATION:-none} is not exactly one JSON object, so it declares no publisher")
+          declared_ok=0
+          if [ "$auth_ok" -eq 1 ]; then
+            if jq -e '.trustedPublisher | type == "object"' "$AUTHORIZATION" > /dev/null; then declared_ok=1
+            else fails+=("the authorization declares no trustedPublisher object of provider, repository, workflow and ref (it is $(jq -c '.trustedPublisher // "absent"' "$AUTHORIZATION")): a staged release declares it (PACKAGES REQ37)"); fi
+          fi
+          # A configured part is plain text: not empty, no whitespace, no control character (C0, DEL, C1).
+          plain='type == "string" and length > 0 and (test("\\s") | not) and (explode | all(. > 32 and (. < 127 or . > 159)))'
+          rows=""
+          for part in provider repository workflow ref; do
+            case $part in provider) run_value=$run_provider ;; repository) run_value=$run_repository ;; workflow) run_value=$run_workflow ;; ref) run_value=$run_ref ;; esac
+            configured_ok=0; shown_configured="not stated"
+            if [ "$cfg_ok" -eq 1 ]; then
+              shown_configured=$(jq -c --arg p "$part" 'if (.github | type) == "object" and (.github | has($p)) then .github[$p] else "not stated" end' "$cfg")
+              if jq -e --arg p "$part" "(.github | type) == \"object\" and (.github[\$p] | $plain)" "$cfg" > /dev/null 2>&1; then configured_ok=1
+              else fails+=("publishing.json does not state github.$part as plain text (it is $shown_configured), so the configured publisher is incomplete"); fi
+            fi
+            shown_declared="-"
+            if [ "$declared_ok" -eq 1 ]; then
+              shown_declared=$(jq -c --arg p "$part" 'if .trustedPublisher | has($p) then .trustedPublisher[$p] else "not declared" end' "$AUTHORIZATION")
+              if ! jq -e --arg p "$part" '.trustedPublisher | has($p)' "$AUTHORIZATION" > /dev/null; then fails+=("the authorization declares no trustedPublisher.$part: a staged release declares it (PACKAGES REQ37)")
+              elif [ "$configured_ok" -eq 1 ] && ! jq -n -e --arg p "$part" --slurpfile a "$AUTHORIZATION" --slurpfile c "$cfg" '$a[0].trustedPublisher[$p] == $c[0].github[$p]' > /dev/null; then fails+=("the authorization declares trustedPublisher.$part as $shown_declared; publishing.json states $shown_configured")
+              fi
+            fi
+            if [ "$configured_ok" -eq 1 ] && [ -n "$run_value" ] && ! jq -e --arg p "$part" --arg r "$run_value" '.github[$p] == $r' "$cfg" > /dev/null; then fails+=("this run's $part is $(jq -nc --arg r "$run_value" '$r'); publishing.json states $shown_configured, so this run is not the configured publisher"); fi
+            rows+="| $part | $shown_declared | $shown_configured | ${run_value:-cannot be read} |"$'\n'
+          done
+          if [ "${#fails[@]}" -gt 0 ]; then outcome=FAIL; code=1; elif [ "${#unknowns[@]}" -gt 0 ]; then outcome=UNKNOWN; code=2; else outcome=PASS; code=0; fi
+          reasons=$(printf '%s\n' "${fails[@]}" "${unknowns[@]}" | jq -R . | jq -sc 'map(select(. != ""))')
+          echo "publisher=$(jq -nc --arg o "$outcome" --argjson r "$reasons" '{outcome: $o, reasons: $r}')" >> "${GITHUB_OUTPUT:-/dev/null}"
+          {
+            echo "### publisher identity: $outcome"
+            echo "| part | the authorization declares | publishing.json states | this run is |"; echo "|---|---|---|---|"
+            printf '%s' "$rows"
+            echo "$reasons" | jq -r '.[] | "- " + .'
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          [ "$code" -eq 0 ] || { echo "$outcome: the publisher identity does not hold, so nothing is staged" >&2; echo "$reasons" | jq -r '.[]' >&2; exit "$code"; }
+          # publisher-end
+      - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry and the tag correspondence
+        if: inputs.mode != 'confirm'
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
+      - name: Release tag precondition and its protection, before anything can stage
+        if: inputs.mode != 'confirm'
+        run: |
+          # tag-begin
+          fail() { echo "FAIL: $1" >&2; echo "release tag: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          stop() { echo "$1: $2" >&2; echo "release tag: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          [ "${MODE:-stage}" != confirm ] || exit 0
+          name=$(jq -r .name "$PACKAGE/package.json"); version=$(jq -r .version "$PACKAGE/package.json")
+          [ "$(jq -r .name "$AUTHORIZATION")" = "$name" ] || fail "the authorization names $(jq -r .name "$AUTHORIZATION"), the package is $name"
+          [ "$(jq -r .version "$AUTHORIZATION")" = "$version" ] || fail "the authorization names version $(jq -r .version "$AUTHORIZATION"), the package is $version"
+          tag="$name@$version"
+          pattern=$(jq -r .github.releaseTagPattern engineering/.kaal/config/publishing.json)
+          case "refs/tags/$tag" in $pattern) ;; *) fail "the release tag $tag is outside the protected pattern $pattern" ;; esac
+          m=$(jq -r .sourceRevision "$AUTHORIZATION")
+          record="https://github.com/$(jq -r .github.repository engineering/.kaal/config/publishing.json).git"
+          out=$(bash "${PACKAGES_TOOL_SH:-.github/scripts/packages-tool.sh}" verify package tag . "$tag" --commit "$m" --remote "$record") && rc=0 || rc=$?
+          outcome=$(printf '%s' "$out" | jq -r '.outcome // empty' 2>/dev/null || true)
+          report=$(printf '%s' "$out" | jq -r '(.detail.report // .detail.refused // ((.diagnostics // [])[0].message) // "")' 2>/dev/null || true)
+          case "$rc:$outcome" in
+            0:PASS) echo "release tag: PASS - $tag resolves to $m in $record (PACKAGES verify package tag)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}" ;;
+            1:FAIL) stop FAIL "$report" ;;
+            2:UNKNOWN) stop UNKNOWN "$report" ;;
+            *) stop ERROR "PACKAGES verify package tag answered exit $rc with ${outcome:-no readable result}" ;;
+          esac
+          # tag-end
+          # tag-protection-begin
+          tag="$(jq -r .name "$PACKAGE/package.json")@$(jq -r .version "$PACKAGE/package.json")"
+          unk() { echo "UNKNOWN: $1" >&2; echo "release tag protection: UNKNOWN - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          bad() { echo "FAIL: $1" >&2; echo "release tag protection: FAIL - $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1; }
+          list=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets") || unk "the rulesets cannot be read"
+          ids=$(printf '%s' "$list" | jq -r '.[] | select(.target == "tag" and .enforcement == "active") | .id') || unk "the rulesets answer is unreadable"
+          ok=0
+          for id in $ids; do
+            r=$(curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets/$id") || unk "ruleset $id cannot be read"
+            printf '%s' "$r" | jq -e '(.bypass_actors | type) == "array" and (.rules | type) == "array" and (.conditions.ref_name.include | type) == "array"' > /dev/null 2>&1 || unk "ruleset $id has no complete bypass actors, rules and ref patterns; protection is not inferred"
+            printf '%s' "$r" | jq -e --arg tag "refs/tags/$tag" '.enforcement == "active" and .target == "tag" and ((.bypass_actors // []) | length) == 0 and ([.rules[].type] | (index("update") != null and index("deletion") != null and index("non_fast_forward") != null)) and ((.conditions.ref_name.include // []) | any(. as $p | $tag | test("^" + ($p | gsub("\\*"; ".*")) + "$"))) and ((.conditions.ref_name.exclude // []) | all(. as $p | ($tag | test("^" + ($p | gsub("\\*"; ".*")) + "$")) | not))' > /dev/null 2>&1 && ok=1
+          done
+          [ "$ok" = 1 ] || bad "no active tag ruleset protects $tag against update, deletion and force-push without a bypass actor"
+          # tag-protection-end
+      - name: Say the days that remain on the provenance trust material (information only)
+        run: |
+          # engineering/CHG43: the trust material of Engineering's verifier expires (at most 90 days); the status needs no install and prints UNKNOWN when it cannot read the material.
+          status=$(node .github/scripts/provenance/verifier.mjs status)
+          echo "### provenance trust material: $(echo "$status" | jq -r '.outcome + " - " + .reason')" >> "$GITHUB_STEP_SUMMARY"
       - name: Preflight, before Pick and before anything can stage; a fact that is not PASS blocks
         id: preflight
         if: inputs.mode == 'stage'
@@ -313,6 +425,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -330,6 +443,71 @@ jobs:
           github-token: ${{ github.token }}
       - name: Install the PACKAGES tool dependencies, which also bring the HOSTS read of the registry
         run: npm ci --ignore-scripts --prefix packages/kaal-packages
+      - name: Install Engineering's provenance verifier from its lockfile, and say the days that remain on its trust material
+        run: |
+          npm ci --ignore-scripts --prefix .github/scripts/provenance
+          echo "### provenance trust material: $(node .github/scripts/provenance/verifier.mjs status | jq -r '.outcome + " - " + .reason')" >> "$GITHUB_STEP_SUMMARY"
+      - name: Read the staging run's commits, and the provenance HOSTS observes for the staged release
+        id: stagerun
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          # engineering/CHG62 GAP9: D is the dispatch commit the staging run recorded in stage.json, and only when it is that run's own head; P is read only through HOSTS observeProvenance (REQ22), never resolved here.
+          echo "source=$(jq -r .sourceRevision staged/authorization.json)" >> "$GITHUB_OUTPUT"
+          head=$(gh api "repos/$REPO/actions/runs/$STAGE_RUN" --jq .head_sha) || head=""
+          d=$(jq -r '.dispatchedRevision // empty' staged/stage.json 2>/dev/null) || d=""
+          # A recorded D that is not the staging run's own head is no known dispatch commit: the relation block reads the empty value as UNKNOWN.
+          { [ -n "$d" ] && [ "$d" = "$head" ]; } || d=""
+          echo "dispatched=$d" >> "$GITHUB_OUTPUT"
+          obs="$RUNNER_TEMP/provenance.json"; rm -f "$obs"
+          echo "observation=$obs" >> "$GITHUB_OUTPUT"
+          # The observation is asked with the name, version and integrity of the original Ship receipt, with Engineering's one provenance verifier (engineering/CHG43): HOSTS applies it to each attestation it parsed.
+          read_status=0
+          PKG_NAME=$(jq -r .name staged/receipt.json) PKG_VERSION=$(jq -r .version staged/receipt.json) PKG_INTEGRITY=$(jq -r .tarballIntegrity staged/receipt.json) ASKED_REGISTRY="$(jq -r .registry engineering/.kaal/config/publishing.json)" OBSERVATION_FILE="$obs" \
+            bash -c 'cd packages/kaal-packages && exec node --input-type=module -e "$0"' "
+              import { observeProvenance } from '@kaihacksai/kaal-hosts';
+              import { provenanceVerifier } from '$GITHUB_WORKSPACE/.github/scripts/provenance/verifier.mjs';
+              import { writeFileSync } from 'node:fs';
+              const done = await observeProvenance({ name: process.env.PKG_NAME, version: process.env.PKG_VERSION, integrity: process.env.PKG_INTEGRITY, registry: process.env.ASKED_REGISTRY, verifier: provenanceVerifier });
+              writeFileSync(process.env.OBSERVATION_FILE, JSON.stringify(done));
+            " 2>&1 || read_status=$?
+          # engineering/CHG71: a reader that failed leaves nothing to be read as evidence, and its status is stated.
+          if [ "$read_status" -ne 0 ]; then rm -f "$obs"; echo "the provenance reader exited $read_status" >&2; fi
+      - name: Provenance commit relation of the source, the dispatch and the provenance commit
+        id: relation
+        env:
+          PACKAGE: ${{ inputs.package }}
+          MODE: confirm
+          AUTHORIZED_SOURCE: ${{ steps.stagerun.outputs.source }}
+          DISPATCHED_REVISION: ${{ steps.stagerun.outputs.dispatched }}
+          PROVENANCE_OBSERVATION: ${{ steps.stagerun.outputs.observation }}
+        run: |
+          # tag-confirm-begin
+          # engineering/CHG62 GAP10: this step reports its verdict and exits 0 for every verdict; the step that always runs below alone fails Confirm. A block that cannot report fails here.
+          v() { echo "verdict=$1" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "reason=$2" >> "${GITHUB_OUTPUT:-/dev/null}"; echo "release tag relation: $1 - $2" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; [ "$1" = PASS ] || echo "$1: $2" >&2; exit 0; }
+          [ "${MODE:-}" = confirm ] || exit 0
+          d="${DISPATCHED_REVISION:-}"; o="${PROVENANCE_OBSERVATION:-}"
+          printf '%s' "$d" | grep -Eq '^[0-9a-f]{40}$' || v UNKNOWN "the staging run recorded no full dispatch commit"
+          { [ -s "$o" ] && jq -e . "$o" > /dev/null 2>&1; } || v UNKNOWN "the HOSTS provenance observation is missing or unreadable"
+          A='(.detail.provenance.attestations // []) | if type == "array" then . else [] end'
+          outcome=$(jq -r '.outcome // "none"' "$o")
+          if [ "$outcome" = FAIL ] || jq -e "[$A | .[] | select(.authentic == false)] | length > 0" "$o" > /dev/null; then v FAIL "HOSTS observed $outcome, or the verifier rejected an attestation: $(jq -r '[.diagnostics[]?.message] | join("; ")' "$o")"; fi
+          [ "$outcome" = PASS ] || v UNKNOWN "HOSTS observed $outcome; authenticity is not established, so no attestation is judged"
+          [ "$(jq "$A | length" "$o")" -gt 0 ] || v UNKNOWN "no attestation is stated"
+          jq -e "$A | all(.authentic == true)" "$o" > /dev/null || v UNKNOWN "the observation says PASS but holds an attestation not established as authentic"
+          jq -e "$A | any(.bound == false)" "$o" > /dev/null && v FAIL "an authentic attestation is not bound to the integrity of the receipt"
+          others=$(jq -r --arg d "$d" "[$A | .[] | select(.source != null) | .source.commit | select(type == \"string\" and test(\"^[0-9a-f]{40}\$\") and . != \$d)] | unique | join(\" \")" "$o")
+          [ -z "$others" ] || v FAIL "the attestations name $others, not the recorded dispatch commit $d (source $AUTHORIZED_SOURCE)"
+          # engineering/CHG43 D3: npm's SLSA provenance and its publish attestation are both required, each authentic and bound; a missing one is missing evidence.
+          for kind in https://slsa.dev/provenance/v1 https://github.com/npm/attestation/tree/main/specs/publish/v0.1; do
+            jq -e --arg k "$kind" "[$A | .[] | select(.predicateType == \$k)] | length > 0" "$o" > /dev/null || v UNKNOWN "missing evidence: no $kind attestation is stated; both of npm's attestations are required"
+          done
+          jq -e "$A | any(.bound != true)" "$o" > /dev/null && v UNKNOWN "the binding of an attestation to the integrity of the receipt is not known"
+          jq -e "[$A | .[] | select(.source != null)] | length > 0" "$o" > /dev/null || v UNKNOWN "no attestation states a source"
+          jq -e "[$A | .[] | select(.source != null)] | all((.source.commit // \"\") | test(\"^[0-9a-f]{40}\$\"))" "$o" > /dev/null || v UNKNOWN "an attestation states a source without a full commit"
+          v PASS "the attestations name the recorded dispatch commit $d; the guard of that staging run related it to the source $AUTHORIZED_SOURCE"
+          # tag-confirm-end
       - name: Confirm the registry against the Ship receipt, the authorization and the staging run
         id: confirm
         run: |
@@ -364,10 +542,10 @@ jobs:
           [ "$(jq -r .distTag "$STAGED/receipt.json")" = "$(jq -r .distTag "$STAGED/authorization.json")" ] || fail "the receipt and the authorization name another dist-tag"
           # confirm-check-end
           FIRST=$(jq -r '.firstPublication // false' "$STAGED/authorization.json")
-          # PACKAGES' Confirm, on the original receipt and authorization, unchanged.
+          # PACKAGES' Confirm, on the original receipt and authorization, through its library entry with Engineering's provenance verifier (engineering/CHG43).
           packages_sh="${PACKAGES_TOOL_SH:-.github/scripts/packages-tool.sh}"
           tmp="${RUNNER_TEMP:-/tmp}"
-          prc=0; bash "$packages_sh" confirm "$STAGED/receipt.json" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization "$STAGED/authorization.json" > "$tmp/packages-confirm.json" 2> "$tmp/packages-confirm.err" || prc=$?
+          prc=0; bash "$packages_sh" confirm-with-verifier "$STAGED/receipt.json" --registry "$REGISTRY" --dist-tag "$DIST_TAG" --authorization "$STAGED/authorization.json" > "$tmp/packages-confirm.json" 2> "$tmp/packages-confirm.err" || prc=$?
           PACKAGES_RESULT=$(jq -c . "$tmp/packages-confirm.json" 2>/dev/null || echo null)
           pk_outcome=$(echo "$PACKAGES_RESULT" | jq -r '.outcome // empty' 2>/dev/null || true)
           pk_report=$(echo "$PACKAGES_RESULT" | jq -r '(.detail.report // .detail.refused // ((.diagnostics // [])[0].message) // "")' 2>/dev/null || true)
@@ -417,3 +595,16 @@ jobs:
           name: kaal-publishing-confirm
           path: confirm.json
           if-no-files-found: ignore
+      - name: The relation verdict reaches the overall verdict
+        if: always()
+        env:
+          RELATION_OUTCOME: ${{ steps.relation.outcome }}
+          RELATION_VERDICT: ${{ steps.relation.outputs.verdict }}
+        run: |
+          # relation-verdict-begin
+          v="${RELATION_VERDICT:-}"; [ -n "$v" ] || v=UNKNOWN
+          if [ "${RELATION_OUTCOME:-}" = success ] && [ "$v" = PASS ]; then exit 0; fi
+          [ "$v" != PASS ] || v=UNKNOWN
+          echo "$v: the release tag relation (source, dispatch, provenance commit) is not established (step ${RELATION_OUTCOME:-missing}); Confirm does not pass" >&2
+          echo "release tag relation: $v (step ${RELATION_OUTCOME:-missing})" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 1
+          # relation-verdict-end

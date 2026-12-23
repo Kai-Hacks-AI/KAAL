@@ -3,6 +3,7 @@
 #   packages-tool.sh which                  print the tool the checkout holds
 #   packages-tool.sh tool-tarball           make the tool tarball once per run; print "<path> <digest>"
 #   packages-tool.sh pack <handoff> [...]   Pack, with --tool-tarball of this run added
+#   packages-tool.sh confirm-with-verifier <receipt> [...]   PACKAGES Confirm with Engineering's provenance verifier (CHG43)
 #   packages-tool.sh <verb> [...]           any other verb: pass through (stdout and exit status unchanged)
 #   pick and pack print the bare report whichever shape PACKAGES emits (CHG48): a kaal-shares/result@1 with an object at
 #   detail.report prints that object; anything else is printed byte for byte. The exit status is always PACKAGES' own.
@@ -56,7 +57,12 @@ case "$cmd" in
       unwrapped node "$built" pack "$handoff" --tool-tarball "$tarball" "$@"; exit $?
     fi
     unwrapped node "$tool" pack "$handoff" --tool-tarball "$tarball" "$@"; exit $? ;;
+  confirm-with-verifier)
+    # engineering/CHG43: Confirm through the PACKAGES library entry, with Engineering's one provenance verifier; result and exit code as the command line Confirm.
+    ship="$(dirname "$tool")/ship.$([ "$layout" = ts ] && echo ts || echo mjs)"
+    [ -f "$ship" ] || { echo "UNKNOWN: the PACKAGES tool of this checkout holds no ship module ($ship)" >&2; exit 2; }
+    exec node "$(dirname "$0")/confirm-with-verifier.mjs" "$ship" "$@" ;;
   pick) unwrapped node "$tool" pick "$@"; exit $? ;;
-  "") echo "usage: packages-tool.sh which|tool-tarball|pick|pack|ship|confirm|bind ..." >&2; exit 2 ;;
+  "") echo "usage: packages-tool.sh which|tool-tarball|pick|pack|ship|confirm|confirm-with-verifier|bind ..." >&2; exit 2 ;;
   *) exec node "$tool" "$cmd" "$@" ;;
 esac
