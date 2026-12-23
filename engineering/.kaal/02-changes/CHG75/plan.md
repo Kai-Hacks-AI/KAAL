@@ -55,3 +55,15 @@ The CPO did not approve the DO #5270 as first reviewed: *"preserve the semantic 
    - [TC772](gaps/GAP3-only-the-binding-lanes-decide.case.test.ts), named already, is **restated**: its fake aggregate gives the new expressions their values (the outcome that matches the fake result: `success` is PASS, `failure` is FAIL, `skipped` is none). Every assertion stays as it is.
    - TC770 (the real judge on the workflow) and TC771 (the flags) are unchanged; TC770 is expected to stay green because the lanes now satisfy the judge's new item 11 check.
 4. **Nothing else.** The source `kaal-hosts.yml` only; nothing is wired. The WIRE (`kaal-hosts.yml`, `derive-verdict.sh` and, with it, the CHG78 helper and judge at `.github/scripts/`) remains a separate PR with the Owner's own go, and the variables `KAAL_HOSTS_LANES` and `KAAL_HOSTS_BINDING` stay unset. The DO #5270 is updated on its own branch after this amendment merges; the collector is first brought level with main by a SYNC, since the judge and helper Cases need CHG78.
+
+## Amendment 3 - TC48 names the rows that run HOSTS Cases from source and checks each
+
+The PLAN's Order paragraph said the Cases it keeps alive (TC47, TC45, TC48 and CHG74's) are named by an amendment if the DO has to touch one, and that none was expected to be touched. Running the complete set of 58 Case files that read `kaal-hosts.yml`, the judge or the helper shows that **one is**: TC48 (CHG27 GAP1), the test "the rows that run HOSTS Cases from source choose the fake npmjs target, as they choose the fake GitHub target". It asserts **exactly three** occurrences of `HOSTS_TARGET_GITHUB: fake`, and the same number of `HOSTS_TARGET_NPMJS: fake`. The `proto` lane runs the package's own source test (amendment 1), so it is a fourth row that runs HOSTS Cases from source and chooses both fake targets.
+
+Restating only the number would keep a weakness: equal overall counts do not prove that both targets are paired in each row, because one row with the GitHub target only and another with the npmjs target only cancel numerically. The CPO asked that the restated test name the rows and verify each. The restatement therefore:
+
+- names the **four** rows that run HOSTS Cases from source: `verify hosts (proto)`, `verify hosts standard`, `open hosts changes` and `open hosts releases`, and asserts that **each** of them chooses the fake GitHub target and the fake npmjs target in its own text;
+- keeps the overall counts as a guard (four of each), so that no other row chooses either target;
+- changes nothing else in TC48, and not the rule itself: a row that runs HOSTS Cases from source chooses both fake targets.
+
+It is shown RED against a **balanced mismatch**: the npmjs choice removed from one named row and a second GitHub choice put in another, so that the overall counts stay four and four (the old assertion would read green) and the per-row check reports the row whose pairing is broken.
