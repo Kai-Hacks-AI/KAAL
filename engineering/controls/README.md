@@ -109,15 +109,15 @@ The bracket traces are the form every PLAN in this repository uses today. When R
   - It is verifiable later, from observed records: a detective case reading each merged pull request's completed review through GitHub's API, as the Lineage audit already reads GitHub. That case is a later Change, not this one.
   - Whether a review was sound is a matter of judgment. It is validated by the reviewer, and no test decides it. Mechanism level: Human.
 
-### One promotion at a time (`one-promotion`)
+### Promotions are validated against the main they land on (`one-promotion`)
 
-- **I1.** Promotions into `main` go up one pair at a time, in queue order, so each is validated against the `main` it lands on.
-- **F1** [I1]. At most one promotion pair, a synchronization and its promotion, is open at a time.
-- **A1** [F1]. It is directive today and kept by hand, as `branching:One promotion at a time` says. engineering/C2's Test Cases realize it once they are GREEN.
+- **I1.** Each promotion into `main` is validated against the `main` it lands on. Independent promotions may run in parallel. A promotion that depends on or conflicts with another open one is sequenced after it.
+- **F1** [I1]. A dependent or conflicting promotion waits for the one it depends on and is validated afresh once that one has landed. Independent promotions do not hold each other back.
+- **A1** [F1]. It is directive today and kept by hand. The Owner decided on 23 December to lift the earlier blanket restriction of one promotion at a time; every verification, validation and approval gate is unchanged. engineering/C2's Test Cases realize it once they are GREEN.
 - **Assurance.**
-  - I1 is validated by the Owner's review of this PLAN.
-  - F1 is unresolved as a verification until engineering/C2's Test Cases are GREEN. Until then, the queue is kept by people and Agents.
-  - Each promotion's go is the Owner's validation of that decision, recorded on its pull request. It is a design judgment, and it is not evidence that only one pair was open. That operation claim stays unresolved until a case reads it from observed pull request records.
+  - I1 is validated by the Owner's decision of 23 December and the review of the PLAN that states it.
+  - F1 is unresolved as a verification until engineering/C2's Test Cases are GREEN. Until then, the sequencing is kept by people and Agents.
+  - Each promotion's go is the Owner's validation of that decision, recorded on its pull request. It is a design judgment, and it is not evidence that dependent promotions were sequenced. That operation claim stays unresolved until a case reads it from observed pull request records.
   - Mechanism level: Human today, Program once engineering/C2 lands. In HAPTIC's terms, that is the control moving up the ladder.
 
 ## Coverage: a bounded first delivery
