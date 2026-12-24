@@ -37,3 +37,12 @@ Both new Cases are RED on main. The DO shows each RED against a restored old wor
 ## Order
 
 The collector `kaal/engineering/promotion-wording` is cut from main. PLAN, then DO (two small text edits and the T653 list), ACT, promotion. It is independent of the HOSTS lanes Change (CHG75) and of every WIRE.
+
+## Amendment 1 - T650 holds the template equal to its draft, so the draft moves with it
+
+Running the Cases that read the SYNC template (release-management C45, C46, C53, C54, C63 and C27, compared before and after the DO edit) shows one more standing Case the DO reaches: **T650** (`release-management/00-changes/C45-sync-template/T650.test.mjs`) asserts that `05-src/wiring/templates/sync.md` equals its draft, which is the fenced draft in `release-management/00-changes/C45-sync-template/interface.md`. The PLAN said old Change files stay untouched; this one cannot, because the draft is what T650 compares the template with.
+
+- The DO changes the same sentence in the draft in `interface.md` (the `preferring one promotion at a time` text) to the identical new wording, and nothing else in that file.
+- **T650 itself is not changed.** It stays as it is and is green before and after. It is the Case that proves the two copies stay equal.
+- T653 is restated as the PLAN says. Every other Case in those six Changes gives the same result before and after the DO edit (the two that fail on main, T284 and a missing-source case of C27, fail before and after, unrelated).
+- Nothing else in the PLAN changes: the legacy `branching` text, other old Change files, A106, I63 and CTL32 stay untouched.
