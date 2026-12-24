@@ -25,6 +25,8 @@ const stepScript = (stepId: string) => {
 // A test run inside this test must not inherit the context of the outer runner.
 const cleanEnv = () => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; return e; };
 
+  // CHG77: the region now holds the stage-inputs block, which TC783, TC786 and TC789 judge; this Case judges Ship's call, so the block is replaced by the arguments it would build.
+  const withoutInputs = (s: string) => { const a = s.indexOf('# stage-inputs-begin'), b = s.indexOf('# stage-inputs-end'); assert.ok(a >= 0 && b > a, 'the stage-inputs block is found'); return s.slice(0, a) + 'SHIP_ARGS=(--repository packages/kaal-x --remote https://github.com/Kai-Hacks-AI/KAAL.git --tag-protection obs.json)\n' + s.slice(s.indexOf('\n', b) + 1); };
 const cut = (begin: string, end: string) => {
   const a = y.indexOf(begin), b = y.indexOf(end);
   assert.ok(a >= 0 && b > a, begin + " block is found");
@@ -37,7 +39,7 @@ const stage = (status: number, stdout: string) => {
   put(".github/scripts/packages-tool.sh", "cat <<'JSON'\n" + stdout + "\nJSON\nexit " + status + "\n");
   put("kaal-publishing-handoff/pack.json", JSON.stringify({ name: "@kaihacksai/kaal-x", version: "0.0.1-rc.1", tarballIntegrity: "sha512-x" }));
   put("kaal-publishing-handoff/authorization.json", "{}");
-  const script = "set -uo pipefail\nexport REGISTRY=https://registry.npmjs.org/ HANDOFF=kaal-publishing-handoff RELEASE_OUT=kaal-publishing-release DIST_TAG=next PACK_JSON=pack.json RELEASE_FOLDER=r\nmkdir -p kaal-publishing-release\n" + cut("# stage-begin", "# stage-end");
+  const script = "set -uo pipefail\nexport REGISTRY=https://registry.npmjs.org/ HANDOFF=kaal-publishing-handoff RELEASE_OUT=kaal-publishing-release DIST_TAG=next PACK_JSON=pack.json RELEASE_FOLDER=r\nmkdir -p kaal-publishing-release\n" + withoutInputs(cut("# stage-begin", "# stage-end"));
   const r = spawnSync("bash", ["-c", script], { cwd: dir, encoding: "utf8", env: { ...cleanEnv(), RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, "out"), GITHUB_STEP_SUMMARY: join(dir, "sum") } });
   return { code: r.status, text: r.stdout + r.stderr };
 };
