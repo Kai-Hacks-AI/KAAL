@@ -4,7 +4,7 @@
 
 ## Reason
 
-<!-- Why this Change needs the synchronization now. Start with the purpose, exactly one of: `for PROMOTION` or `to unblock development`. A SYNC is never routine branch maintenance. For PROMOTION: the collector is ready for promotion and must take in current main; name the promotion candidate and its place in the promotion queue, preferring one promotion at a time. To unblock development: the branch is blocked because it lacks specific changes of main; name the concrete blocker and why a SYNC is necessary, and use it only for an otherwise blocked branch. One short paragraph. If several Changes would benefit, say why this one is the primary driver and name another only with its relationship. If it decides something itself at a conflict, say what here. -->
+<!-- Why this Change needs the synchronization now. Start with the purpose, exactly one of: `for PROMOTION` or `to unblock development`. A SYNC is never routine branch maintenance. For PROMOTION: the collector is ready for promotion and must take in current main; name the promotion candidate and its place in the promotion queue. Independent promotions may run in parallel; if this promotion depends on or conflicts with another open one, say which, and it is sequenced after that one. To unblock development: the branch is blocked because it lacks specific changes of main; name the concrete blocker and why a SYNC is necessary, and use it only for an otherwise blocked branch. One short paragraph. If several Changes would benefit, say why this one is the primary driver and name another only with its relationship. If it decides something itself at a conflict, say what here. -->
 
 ## HOW TO WORK
 
