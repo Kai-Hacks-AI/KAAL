@@ -63,7 +63,7 @@ jobs:
           done
           # One value for both readers: the decision is data first, the summary is written from it.
           decision=$(echo "$impact" | jq -c --argjson changes "$changes" --argjson files "$files" --arg scope "$EVENT_NAME" --arg submitted "${SUBMITTED_SHA:-}" --arg verified "$verified" --arg base "$range_base" '
-            {"prepare hosts": "builds the tarball once", "verify hosts standard": "the solution Cases from source (test:source), Linux", "open hosts changes": "the Cases of the Changes folder (test:changes), reported per Change, Linux", "open hosts releases": "the Cases of the releases folder (test:releases), reported per release, Linux", "verify OS (Linux)": "the installed self test, abstraction os", "verify OS (Windows)": "the installed self test, abstraction os", "verify OS (macOS)": "the installed self test, abstraction os", "verify GitHub (fake)": "the installed self test, abstraction github, against the local fake"} as $why
+            {"prepare hosts": "builds the tarball once", "verify hosts standard": "the solution Cases from source (test:source), Linux", "verify hosts (proto)": "lane proto: the development in packages/ verified by its own source test, Linux (runs when KAAL_HOSTS_LANES is empty or names proto)", "verify hosts (latest)": "lane latest: the published latest dist-tag and its installed self test (runs only when KAAL_HOSTS_LANES names latest; UNKNOWN while none exists)", "verify hosts": "the verdict derived from the binding lanes (KAAL_HOSTS_BINDING, default proto)", "open hosts changes": "the Cases of the Changes folder (test:changes), reported per Change, Linux", "open hosts releases": "the Cases of the releases folder (test:releases), reported per release, Linux", "verify OS (Linux)": "the installed self test, abstraction os", "verify OS (Windows)": "the installed self test, abstraction os", "verify OS (macOS)": "the installed self test, abstraction os", "verify GitHub (fake)": "the installed self test, abstraction github, against the local fake"} as $why
             | (.impact == true) as $c
             | {changed: $c, scope: $scope, submitted: $submitted, verified: $verified, base: $base, files: $files, changes: $changes, reason: .reason, watched: ["packages/kaal-hosts/", ".github/.kaal/config/hosts.conf"],
                rows: ([.rows[] | select(.name == "identify hosts impact")] + ($why | to_entries | map({name: .key, runs: $c, reason: (if $c then .value else "no HOSTS change" end)})))}')
@@ -193,6 +193,146 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
           # evidence-check-end
+
+  verify-hosts-proto:
+    name: verify hosts (proto)
+    needs: prepare-hosts
+    if: ${{ vars.KAAL_HOSTS_LANES == '' || contains(format(',{0},', vars.KAAL_HOSTS_LANES), ',proto,') }}
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.test.outputs.result }}
+      outcome: ${{ steps.test.outputs.outcome }}
+    defaults:
+      run:
+        working-directory: packages/kaal-hosts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install the package's own locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Build the package with its own build
+        run: npm run build
+      - name: Run every Test Case of the package on its source, with the fake GitHub chosen
+        id: test
+        env:
+          HOSTS_TARGET_GITHUB: fake
+          HOSTS_TARGET_NPMJS: fake
+          GITHUB_SHA_HEAD: ${{ github.sha }}
+        run: |
+          # The proto lane (item 11): the capability as developed in packages/, verified by its own source test here, never by reporting another row. Without evidence this lane cannot say PASS.
+          # test:source is the package test without anything under the changes or releases folders (standard.md, solution scope); the change scope is reported by `verify hosts changes`. This file names no Case.
+          rc=0; npm run test:source -- --test-reporter=tap > "$RUNNER_TEMP/test.out" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/test.out"
+          # evidence-check-begin
+          # Positive, complete evidence: the summary must exist, at least one test must have run, and every test must have passed. Anything else is UNKNOWN, FAIL or ERROR, never a pass.
+          outcome=PASS; reason=""
+          for k in tests pass fail cancelled skipped todo; do
+            v=$(sed -n "s/^# $k \([0-9][0-9]*\)\$/\1/p" "$RUNNER_TEMP/test.out" | tail -n 1)
+            if [ -z "$v" ]; then
+              if [ "${rc:-0}" -ne 0 ]; then outcome=ERROR; reason="the test run did not complete: no '# $k' line and exit code ${rc}"; else outcome=UNKNOWN; reason="the test summary has no '# $k' line (incomplete evidence)"; fi
+              break
+            fi
+            eval "n_$k=$v"
+          done
+          if [ "$outcome" = PASS ] && [ "$n_tests" -lt 1 ]; then outcome=UNKNOWN; reason="no test ran (an empty run is not a pass)"; fi
+          if [ "$outcome" = PASS ] && { [ "$n_skipped" -gt 0 ] || [ "$n_todo" -gt 0 ] || [ "$n_cancelled" -gt 0 ] || [ "$n_fail" -gt 0 ] || [ "$n_pass" -ne "$n_tests" ]; }; then
+            outcome=FAIL; reason="tests=$n_tests pass=$n_pass fail=$n_fail cancelled=$n_cancelled skipped=$n_skipped todo=$n_todo (every test must pass; none failed, skipped, TODO or cancelled)"
+          fi
+          if [ "$outcome" = PASS ] && [ "${rc:-0}" -ne 0 ]; then
+            outcome=FAIL; reason="the runner exited with ${rc} although the counts look complete (a passing summary with a failing runner is not a pass)"
+          fi
+          failed=$(sed -n 's/^not ok [0-9]* - //p' "$RUNNER_TEMP/test.out" | jq -R . | jq -sc .)
+          # One value for both readers.
+          result=$(jq -nc --arg outcome "$outcome" --arg reason "$reason" --argjson failed "$failed" --arg head "${GITHUB_SHA_HEAD:-}" \
+            --argjson tests "${n_tests:-0}" --argjson pass "${n_pass:-0}" --argjson fail "${n_fail:-0}" --argjson cancelled "${n_cancelled:-0}" --argjson skipped "${n_skipped:-0}" --argjson todo "${n_todo:-0}" \
+            '{row: "verify hosts (proto)", outcome: $outcome, reason: $reason, counts: {tests: $tests, pass: $pass, fail: $fail, cancelled: $cancelled, skipped: $skipped, todo: $todo}, failed: $failed, os: "Linux", artifact: $head}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify hosts (proto): $outcome (the lane of the current development in packages/, Linux, head ${GITHUB_SHA_HEAD:-})"
+            [ -z "$reason" ] || echo "$reason"
+            echo "$result" | jq -r '.counts | to_entries | map(.key + " " + (.value | tostring)) | join(", ")'
+            echo "$result" | jq -r '.failed[] | "- did not pass: " + .'
+            echo; echo "Lane proto of the flag KAAL_HOSTS_LANES. Solution Cases only."
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome: $reason"; exit 1; }
+          # evidence-check-end
+
+
+  verify-hosts-latest:
+    name: verify hosts (latest)
+    needs: prepare-hosts
+    if: ${{ contains(format(',{0},', vars.KAAL_HOSTS_LANES), ',latest,') }}
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.self.outputs.result }}
+      outcome: ${{ steps.self.outputs.outcome }}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install what npmjs publishes under the latest dist-tag and run its self test
+        id: self
+        run: |
+          # The latest lane (item 11): the capability as published. It only reads the registry. Where no latest dist-tag exists the artifact does not exist: the outcome is UNKNOWN, never PASS.
+          rc=0; version=$(npm view @kaihacksai/kaal-hosts dist-tags.latest 2> "$RUNNER_TEMP/view.err") || rc=$?
+          if [ "$rc" -ne 0 ] || [ -z "$version" ]; then
+            outcome=UNKNOWN; artifact=none; exit_code=2
+            evidence="no latest dist-tag on npmjs for @kaihacksai/kaal-hosts: the artifact does not exist (UNKNOWN, never PASS)"
+          else
+            artifact="@kaihacksai/kaal-hosts@$version"
+            mkdir "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst" && npm init -y > /dev/null
+            npm install --ignore-scripts "$artifact"
+            exit_code=0; npx --no-install kaal-hosts verify self --abstraction os > "$RUNNER_TEMP/self.out" 2>&1 || exit_code=$?
+            cat "$RUNNER_TEMP/self.out"
+            # The exit code is the contract: 0 PASS, 1 FAIL, 2 UNKNOWN, anything else ERROR.
+            case "$exit_code" in 0) outcome=PASS ;; 1) outcome=FAIL ;; 2) outcome=UNKNOWN ;; *) outcome=ERROR ;; esac
+            evidence="exit code only: the installed self test does not yet report Case counts or failed Cases (unavailable, not zero)"
+          fi
+          result=$(jq -nc --arg outcome "$outcome" --arg artifact "$artifact" --arg evidence "$evidence" --argjson rc "$exit_code" \
+            '{row: "verify hosts (latest)", outcome: $outcome, counts: null, failed: null, exit: $rc, evidence: $evidence, os: "Linux", artifact: $artifact}')
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+          {
+            echo "### verify hosts (latest): $outcome (the published latest, installed self test, abstraction os)"
+            echo "Artifact: \`$artifact\`. $evidence."
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$outcome" = PASS ] || { echo "$outcome: $evidence"; exit 1; }
+
+  verify-hosts-aggregate:
+    name: verify hosts
+    needs: [identify-hosts-impact, verify-hosts-proto, verify-hosts-latest]
+    if: ${{ always() && needs.identify-hosts-impact.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Show every lane, whether it ran or was skipped, and what decided
+        env:
+          LANES: ${{ vars.KAAL_HOSTS_LANES }}
+          BINDING: ${{ vars.KAAL_HOSTS_BINDING }}
+        run: |
+          {
+            echo "### verify hosts: the lanes of the common standard (item 11)"
+            echo "Lane flag KAAL_HOSTS_LANES: \`${LANES:-unset}\` (unset or empty runs proto only). Binding KAAL_HOSTS_BINDING: \`${BINDING:-unset}\` (unset or empty means proto). Only a binding lane decides; the others are advisory."
+            echo; echo "| lane | result |"; echo "|---|---|"
+            echo "| proto | ${{ needs.verify-hosts-proto.result }} |"
+            echo "| latest | ${{ needs.verify-hosts-latest.result }} |"
+            echo; echo "A lane that is skipped did not run, and a bound lane that did not run is UNKNOWN, never PASS."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Derive the verdict from the binding lanes
+        env:
+          BINDING: ${{ vars.KAAL_HOSTS_BINDING }}
+        run: |
+          BINDING="${BINDING:-proto}"
+          bash .github/scripts/derive-verdict.sh --binding "$BINDING" proto=${{ needs.verify-hosts-proto.result }}/${{ needs.verify-hosts-proto.outputs.outcome }} latest=${{ needs.verify-hosts-latest.result }}/${{ needs.verify-hosts-latest.outputs.outcome }}
 
   open-hosts-changes:
     name: open hosts changes

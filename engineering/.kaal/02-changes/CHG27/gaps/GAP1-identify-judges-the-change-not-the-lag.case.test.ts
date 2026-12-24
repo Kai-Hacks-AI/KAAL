@@ -114,10 +114,19 @@ test('GAP1: every row checks out the merge result (github.sha), never the bare h
 });
 
 test('GAP1: the rows that run HOSTS Cases from source choose the fake npmjs target, as they choose the fake GitHub target', () => {
+  // CHG75 amendment 3: four rows run HOSTS Cases from source; each names both fake targets itself (equal overall counts would let one row with GitHub only and another with npmjs only cancel).
+  const rows = ['verify hosts (proto)', 'verify hosts standard', 'open hosts changes', 'open hosts releases'];
+  const jobs = hosts.split(/\n(?=  [a-z][A-Za-z0-9_-]*:\n)/);
+  for (const name of rows) {
+    const job = jobs.find((j) => j.includes(`\n    name: ${name}\n`));
+    assert.ok(job, `the row ${name} exists`);
+    assert.match(job, /HOSTS_TARGET_GITHUB: fake/, `${name} chooses the GitHub target`);
+    assert.match(job, /HOSTS_TARGET_NPMJS: fake/, `${name} chooses the npmjs target beside it`);
+  }
   const github = hosts.match(/HOSTS_TARGET_GITHUB: fake/g)?.length ?? 0;
   const npmjs = hosts.match(/HOSTS_TARGET_NPMJS: fake/g)?.length ?? 0;
-  assert.equal(github, 3, 'verify hosts, planned hosts changes and planned hosts releases choose the GitHub target');
-  assert.equal(npmjs, github, 'and each of them chooses the npmjs target beside it');
+  assert.equal(github, rows.length, 'no other row chooses the GitHub target');
+  assert.equal(npmjs, rows.length, 'and no other row chooses the npmjs target');
 });
 
 test('GAP1: a git diff that fails is a failed identify row, never "no HOSTS change"', () => {
