@@ -77,7 +77,7 @@ function judgeIds(kind: string, ids: unknown[], fail: Diagnostic[]): void {
   });
 }
 
-type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number; targeted?: string };
+type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number; targeted?: string; equivalent: Set<string> };
 
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -206,6 +206,39 @@ function judgeTargeted(directory: string, targeted: unknown, facts: Facts, fail:
   if (basis && !same) fail.push({ code: 'TARGETED_BASIS_MISMATCH', message: `kaal.targeted.basis.from is not the digests that ${facts.targeted} pinned` });
 }
 
+// An exploratory definition says what it observes and what it does not claim (REQ27). It is legitimate, bounded and never a qualification.
+// An arm it leaves out is declared equivalent to an earlier arm that is itself executed: no chain, no repeat, no self-reference.
+function judgeExploratory(exploratory: unknown, targeted: unknown, facts: Facts, fail: Diagnostic[], notes: Diagnostic[]): boolean {
+  notes.push({ code: 'EXPLORATORY_NOT_QUALIFYING', message: 'this result is exploratory: a PASS means the definition and the evidence are structurally consistent, it is not a qualification, supports no claim of statistical generalisation and must not be read as one' });
+  const before = fail.length;
+  const invalid = (message: string) => void fail.push({ code: 'EXPLORATORY_INVALID', message });
+  if (!isObject(exploratory)) { invalid('kaal.exploratory is an object: question, limits, basis, and optionally equivalent'); return false; }
+  for (const field of ['question', 'limits', 'basis']) {
+    if (!nonEmpty(exploratory[field])) invalid(`kaal.exploratory.${field} is missing or empty`);
+  }
+  if (targeted !== undefined) invalid('kaal.exploratory and kaal.targeted answer different questions: declare one');
+  if (exploratory.equivalent !== undefined) {
+    if (!Array.isArray(exploratory.equivalent)) invalid('kaal.exploratory.equivalent is a list of { arm, to, reason }');
+    else {
+      const entries = exploratory.equivalent;
+      const declared = new Set(entries.filter(isObject).map((entry) => String(entry.arm)));
+      const seen = new Set<string>();
+      for (const entry of entries) {
+        if (!isObject(entry) || !nonEmpty(entry.arm) || !nonEmpty(entry.to) || !nonEmpty(entry.reason)) { invalid('each kaal.exploratory.equivalent entry is an object with a non-empty arm, to and reason'); continue; }
+        const arm = String(entry.arm);
+        const to = String(entry.to);
+        if (seen.has(arm)) invalid(`kaal.exploratory.equivalent lists ${arm} more than once`);
+        seen.add(arm);
+        if (arm === BASS[0] || !BASS.includes(arm)) invalid(`kaal.exploratory.equivalent: ${arm} cannot be left out: only agents, skill or script can be equivalent to an earlier arm`);
+        else if (!BASS.includes(to) || BASS.indexOf(to) >= BASS.indexOf(arm)) invalid(`kaal.exploratory.equivalent: ${arm} is equivalent to ${to}, which is not an earlier arm`);
+        else if (declared.has(to)) invalid(`kaal.exploratory.equivalent: ${arm} is equivalent to ${to}, which is itself declared equivalent: an equivalence stands on an executed arm`);
+        else facts.equivalent.add(arm);
+      }
+    }
+  }
+  return fail.length === before;
+}
+
 function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnostic[], notes: Diagnostic[], facts: Facts): void {
   const definition = readJson(join(directory, 'evals.json'));
   if (!isObject(definition) || !Array.isArray(definition.evals) || definition.evals.length === 0) {
@@ -235,8 +268,9 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnos
   if (!Number.isInteger(repeats) || (repeats as number) < 1) fail.push({ code: 'REPEATS_TOO_FEW', message: 'kaal.repeats is a whole number of at least 1' });
   else facts.repeats = repeats as number;
   const authoring = Object.values(tasks).some((task) => isObject(task) && task.kind === 'authoring');
+  const exploratory = kaal.exploratory !== undefined ? judgeExploratory(kaal.exploratory, kaal.targeted, facts, fail, notes) : false;
   if (kaal.targeted !== undefined) judgeTargeted(directory, kaal.targeted, facts, fail, notes);
-  else if (authoring && facts.repeats < 3) fail.push({ code: 'REPEATS_TOO_FEW', message: 'an authoring eval repeats each cell at least 3 times (kaal.repeats)' });
+  else if (!exploratory && authoring && facts.repeats < 3) fail.push({ code: 'REPEATS_TOO_FEW', message: 'an authoring eval repeats each cell at least 3 times (kaal.repeats)' });
   for (const item of definition.evals as unknown[]) {
     if (!isObject(item)) continue;
     const id = String(item.id);
@@ -320,6 +354,12 @@ function judgeSnapshot(base: string, name: string, run: Record<string, unknown>,
   return true;
 }
 
+// The benchmark's per-arm entries, read only to see whether an arm declared equivalent has results; unreadable is empty here and judged elsewhere.
+function benchmark0(base: string): Record<string, unknown> {
+  const benchmark = readJson(join(base, 'benchmark.json'));
+  return isObject(benchmark) && isObject(benchmark.arms) ? benchmark.arms : {};
+}
+
 function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
   const runsDirectory = join(directory, 'runs');
   const runs = existsSync(runsDirectory) ? readdirSync(runsDirectory).filter((name) => statSync(join(runsDirectory, name)).isDirectory()) : [];
@@ -359,6 +399,14 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
     const totals = new Map<string, { passed: number; failed: number }>();
     const broken = new Set<string>();
     for (const arm of facts.arms) {
+      if (facts.equivalent.has(arm)) {
+        // Declared equivalent: not executed, no cell is required, nothing is counted. Results for it contradict the declaration.
+        const stated = benchmark0(base)[arm];
+        if ((existsSync(join(base, arm)) && files(join(base, arm)).length > 0) || stated !== undefined) {
+          fail.push({ code: 'EQUIVALENT_ARM_HAS_RESULTS', message: `runs/${name}: ${arm} is declared equivalent to an earlier arm and was not executed, yet the run holds results for it` });
+        }
+        continue;
+      }
       totals.set(arm, { passed: 0, failed: 0 });
       for (const task of facts.tasks) {
         // A cell is <arm>/<task>/ when each runs once, and <arm>/<task>/<k>/ for every declared repeat.
@@ -402,7 +450,7 @@ export function judgeEval(directory: string, options: { definitionOnly?: boolean
   }
   if (!existsSync(join(directory, 'evals.json'))) out.fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing' });
   judgeMarker(directory, out.fail, out);
-  const facts: Facts = { digests: {}, arms: [], tasks: [], repeats: 1 };
+  const facts: Facts = { digests: {}, arms: [], tasks: [], repeats: 1, equivalent: new Set() };
   if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, out.unknown, out.notes, facts);
   // The definition check reads no run: runs/ is not even enumerated.
   for (const file of files(directory, options.definitionOnly ? ['runs'] : [])) {
