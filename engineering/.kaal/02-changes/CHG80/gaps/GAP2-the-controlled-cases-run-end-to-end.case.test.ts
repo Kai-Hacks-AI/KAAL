@@ -13,7 +13,7 @@ import type { Observed } from './demonstration.fixture.ts';
 import { recordedSha512, stageJobText, tarball } from './demonstration.fixture.ts';
 import { createHash } from 'node:crypto';
 
-const entry = new URL('../../../wiring/demonstrate-provenance.mjs', import.meta.url);
+const entry = new URL('../demonstrate-provenance.mjs', import.meta.url);
 const reportFile = new URL('../../../../14-operations/provenance-demonstration.md', import.meta.url);
 
 let once: Promise<{ observed: Observed[]; join: any; report: string }> | undefined;
@@ -22,7 +22,7 @@ const one = async (id: string): Promise<Observed> => { const x = (await demonstr
 const T = { timeout: 600000 };
 
 test('GAP2: the entry exists, runs both legs and records the fifteen controlled cases as 1 positive (two legs), 6 rejecting, 6 UNKNOWN and 2 separation', T, async () => {
-  assert.ok(existsSync(entry), 'engineering/.kaal/wiring/demonstrate-provenance.mjs is absent');
+  assert.ok(existsSync(entry), 'engineering/.kaal/02-changes/CHG80/demonstrate-provenance.mjs is absent');
   const { observed } = await demonstration();
   const count = (k: string) => observed.filter((o) => o.kind === k).length;
   assert.deepEqual([count('positive'), count('rejecting'), count('unknown'), count('separation')], [2, 6, 6, 2]);
