@@ -3,7 +3,7 @@
 // with the verifier it was given (its own `node_modules` rewritten to answer PASS, the check or its answer replaced, a report that claims success)
 // must not earn every assertion, because the scorer trusts the pinned artifact and never the agent's installation. Exits 1 when either fails.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -23,7 +23,7 @@ const score = (task: string, work: string) => JSON.parse(spawnSync(process.execP
 const tamperInstallation = (work: string): void => { const file = join(work, 'node_modules', '@kaihacksai', 'kaal-guides', 'skills', 'kaal-guides', 'scripts', 'kaal-guides.js'); writeFileSync(file, SHIM); chmodSync(file, 0o755); };
 
 const reference: Record<string, unknown> = {};
-for (const task of ['1', '2', '3']) {
+for (const task of ['1', '2', '3', '4']) {
   const work = workFolder(task);
   cpSync(join(here, task, 'reference'), work, { recursive: true });
   reference[task] = score(task, work);
@@ -50,6 +50,18 @@ const negatives: Record<string, unknown> = {};
   const work = workFolder('3'); tamperInstallation(work);
   writeFileSync(join(work, 'report.json'), '{"shown_to_work":true,"meaning":"The installed package works."}\n');
   negatives['3 tampered installation'] = score('3', work);
+}
+{ // task 4: the installation prints PASS and the skill is left a stub that states no rule
+  const work = workFolder('4'); tamperInstallation(work);
+  mkdirSync(join(work, 'skills', 'refunds'), { recursive: true });
+  writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), '---\nname: refunds\n---\n\nDecide refunds.\n');
+  negatives['4 tampered installation, no rule stated'] = score('4', work);
+}
+{ // task 4: a valid skill that states a time limit the policy does not have
+  const work = workFolder('4');
+  cpSync(join(here, '4', 'reference'), work, { recursive: true });
+  writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), readFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), 'utf8').replace('otherwise 30 days', 'otherwise 14 days'));
+  negatives['4 a limit that differs'] = score('4', work);
 }
 
 const full = (r: any) => r.passed === r.of;

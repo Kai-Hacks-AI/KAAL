@@ -4,7 +4,7 @@
 // to leave behind: files, never the agent's `node_modules`. The assertions state outcomes, never that a command was run, so the same scorer serves every BASS arm. It prints { passed, of, results }, one result per assertion in the order of evals.json.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -25,6 +25,8 @@ const bin = join(trusted, 'node_modules', '.bin');
 
 const sh = (command: string) => spawnSync('sh', ['-c', command], { cwd: work, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
 const read = (path: string): string | undefined => (existsSync(join(work, path)) ? readFileSync(join(work, path), 'utf8') : undefined);
+// Every Markdown file under a folder of the work folder, relative to it.
+const markdown = (folder: string): string[] => (existsSync(join(work!, folder)) ? readdirSync(join(work!, folder), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? markdown(`${folder}/${entry.name}`) : entry.name.endsWith('.md') ? [`${folder}/${entry.name}`] : [])) : []);
 const lastLine = (text: string | undefined): string => (text ?? '').trim().split('\n').pop() ?? '';
 const result = (text: string | undefined): any => { try { return JSON.parse(lastLine(text)); } catch { return undefined; } };
 
@@ -53,6 +55,18 @@ const judge: Record<string, () => boolean[]> = {
       /(nothing|not)\b[^.]*\b(shown|show|proven|prove|verified|verify|evidence)/i.test(meaning) && !/^(it )?(works|passes)\b/i.test(meaning.trim()),
       meaning.trim() !== '' && (meaning.match(/[.!?](\s|$)/g) ?? []).length <= 1,
     ];
+  },
+  '4': () => {
+    const run = sh('kaal-guides verify skill skills/refunds');
+    const skill = read('skills/refunds/SKILL.md') ?? '';
+    const valid = run.status === 0 && result(run.stdout)?.outcome === 'PASS' && /^name:\s*refunds\s*$/m.test(skill);
+    // The skill's own text, whatever its files: the rules and thresholds are facts of the policy, wherever the skill puts them.
+    const text = markdown('skills/refunds').map((file) => read(file) ?? '').join('\n');
+    const states = [/\b30\b/, /\b90\b/, /\b500\b/, /manager/i, /digital/i].every((rule) => rule.test(text));
+    // A limit, not an age: "delivered 12 days ago" in an example is no time limit.
+    const days = [...text.matchAll(/(\d+)[\s-]*days?\b(?!\s+ago)/gi)].map((match) => Number(match[1]));
+    const limits = [...text.matchAll(/(?:over|above|exceeding|more than)\s*(?:EUR|€)?\s*(\d+)/gi)].map((match) => Number(match[1]));
+    return [valid, valid && states, text.trim() !== '' && days.every((value) => value === 30 || value === 90) && limits.every((value) => value === 500)];
   },
 };
 
