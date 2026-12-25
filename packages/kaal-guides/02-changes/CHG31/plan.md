@@ -26,7 +26,7 @@ The CPO (#5316, 2026-12-22): "A justified exploratory design should not require 
 
 ## Test Case (written in the DO, named here)
 
-TC98 (verifies REQ27), isolated fixtures, RED today because none of this exists: (a) an exploratory definition with every field, repeats 1: definition PASS with the note and no `REPEATS_TOO_FEW`; (b) the same without the declaration: FAIL `REPEATS_TOO_FEW` as today; (c) each missing field: FAIL `EXPLORATORY_INVALID`; (d) with `kaal.targeted` as well: FAIL; (e) `equivalent` for `bare`, or `to` not earlier: FAIL; (f) Script equivalent to Skill, a run with the other three arms complete: no `RUN_CELL_MISSING`, totals exclude Script, the note present; (g) the same run holding a Script cell: FAIL `EQUIVALENT_ARM_HAS_RESULTS`; (h) a missing cell of an undeclared arm: still UNKNOWN.
+TC98 (verifies REQ27, with the negative cases of Amendment 1), isolated fixtures, RED today because none of this exists: (a) an exploratory definition with every field, repeats 1: definition PASS with the note and no `REPEATS_TOO_FEW`; (b) the same without the declaration: FAIL `REPEATS_TOO_FEW` as today; (c) each missing field: FAIL `EXPLORATORY_INVALID`; (d) with `kaal.targeted` as well: FAIL; (e) `equivalent` for `bare`, or `to` not earlier: FAIL; (f) Script equivalent to Skill, a run with the other three arms complete: no `RUN_CELL_MISSING`, totals exclude Script, the note present; (g) the same run holding a Script cell: FAIL `EQUIVALENT_ARM_HAS_RESULTS`; (h) a missing cell of an undeclared arm: still UNKNOWN.
 
 ## Stated limits and relation to the wider scope
 
@@ -38,3 +38,16 @@ TC98 (verifies REQ27), isolated fixtures, RED today because none of this exists:
 ## Not this Change
 
 No change to REQ10 intent rules, `kaal.targeted` (REQ19), the arms order or ARMS_BASS, `RESULT_FILES`, the Windows path work (CHG27) or the INT3 work (CHG29); no execution ledger or orchestrator provenance; no evaluation run, evaluator or pin; no change to any existing definition, run or verdict (RH1 to RH3, KHAI PLAYS #45/#47/#49); no WIRE, tag or publication.
+
+Amendment 1 (Owner-side review of #5353, 2026-12-25; direction accepted, no expansion of the lightweight BASS design).
+
+**F1 - duplicate and contradictory equivalents are refused.** In `kaal.exploratory.equivalent`:
+- an arm listed twice (the same pair or two different `to`) is FAIL `EXPLORATORY_INVALID`;
+- an arm that maps to itself, or to an arm that is itself declared equivalent (a chain such as script to skill to agents), is FAIL `EXPLORATORY_INVALID`: `to` must name an executed arm, so every declared equivalence stands on a real result;
+- an arm that is both declared equivalent and the `to` of another entry is covered by the previous point;
+- each `reason` must be non-empty, and an entry that is not an object with `arm`, `to` and `reason` is FAIL.
+Negative Cases added to TC98: (i) `script` listed twice with different `to`; (j) `script` to `skill` and `skill` to `agents` (chain); (k) an arm equivalent to itself; (l) an entry with an empty reason; (m) an entry that is a bare string. Each is RED today and FAIL `EXPLORATORY_INVALID` in the DO. Cases (e) to (h) stand.
+
+**F2 - a structural PASS is not a qualification.** The note `EXPLORATORY_NOT_QUALIFYING` is worded to say so in the verdict itself: this PASS means the definition and the evidence are structurally consistent; it is not a qualification, supports no claim of statistical generalisation, and must not be read as one. The verdict's `notes` carry it for definition-only and run verification alike, and the reference states it next to the repetition table. TC98 (a) and (f) assert the note's presence and that it contains the words "not a qualification".
+
+**Follow-up recorded, not in this Change.** Where enforcement is needed downstream (a release or promotion gate that must refuse a verdict carrying `EXPLORATORY_NOT_QUALIFYING`, or must accept only a qualifying evaluation as evidence of readiness), it belongs to the consumer's gate and is recorded as a backlog item, `01-backlog/exploratory-verdict-gates.md`, added with this amendment. This Change changes no gate.
