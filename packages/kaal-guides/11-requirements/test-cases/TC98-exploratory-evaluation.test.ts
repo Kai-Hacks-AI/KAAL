@@ -4,6 +4,8 @@ guid: ea2c33d7-d86d-40fb-bcd4-88eb12e360fa
 verifies: [01d5e7d6-bfae-4eff-ad3f-f4723dd13436]
 ---*/
 import assert from 'node:assert/strict';
+import { cpSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { lastResult, run } from './fixtures/command.ts';
 import { ARMS, DIGESTS, GUID, RUN, definition, evalFolder, gradingJson, sri, timingJson, withKaal } from './fixtures/eval-folder.ts';
@@ -128,4 +130,18 @@ test('a missing cell of an arm that was not declared equivalent stays UNKNOWN RU
   const v = runOf(SCRIPT_EQUIVALENT, ['bare', 'agents']);
   assert.ok(v.diagnostics.some((d) => d.code === 'RUN_CELL_MISSING' && d.message.includes('/skill/')), JSON.stringify(v.diagnostics));
   assert.equal(v.outcome, 'UNKNOWN', JSON.stringify(v));
+});
+
+// An exploratory result is never a qualifying baseline: a targeted definition may narrow only an earlier evaluation that passes the full standard.
+test('a targeted definition whose earlier baseline is exploratory is FAIL TARGETED_AGAINST_INVALID, with or without a retained-run reference', () => {
+  const TARGET = { against: 'RH0', reason: 'only package.json differs', basis: { from: DIGESTS, changed: ['package.json'] }, approval: { by: 'Owner', ref: 'scope approved before execution' } };
+  for (const retained of [false, true]) {
+    const target = { ...TARGET, basis: { ...TARGET.basis, ...(retained ? { run: { ref: 'retained run of RH0' } } : {}) } };
+    const folder = evalFolder(withKaal({ repeats: 1, tasks: { 1: { ...(base.kaal as any).tasks[1], kind: 'authoring', quality: QUALITY } }, targeted: target }), false);
+    // The baseline is otherwise valid: it declares itself exploratory, pins the same digests and holds a run.
+    cpSync(evalFolder({ 'evals.json': JSON.stringify(definition({ digests: DIGESTS, ...kaalOf(exploratory()) })) }, true), join(dirname(folder), 'RH0'), { recursive: true });
+    const v = verify(folder, '--definition');
+    assert.ok(v.codes.includes('TARGETED_AGAINST_INVALID'), `retained ${retained}: ${v.codes}`);
+    assert.equal(v.exit, 1, `retained ${retained}: ${JSON.stringify(v)}`);
+  }
 });

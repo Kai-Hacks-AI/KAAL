@@ -197,6 +197,8 @@ function judgeTargeted(directory: string, targeted: unknown, facts: Facts, fail:
   const kept = basis && isObject(basis.run) && nonEmpty(basis.run.ref);
   if (!earlier || !kaal || (runs.length === 0 && !kept)) return void fail.push({ code: 'TARGETED_AGAINST_UNKNOWN', message: `${facts.targeted} is not an earlier rehearsal of this package that has been run` });
   if (kaal.targeted !== undefined) return void fail.push({ code: 'TARGETED_AGAINST_UNKNOWN', message: `${facts.targeted} is itself targeted: narrowing does not chain` });
+  // An exploratory result is never a qualifying baseline, however it passes its own gate and whatever run it retains.
+  if (kaal.exploratory !== undefined) return void fail.push({ code: 'TARGETED_AGAINST_INVALID', message: `${facts.targeted} is exploratory: an exploratory evaluation is not a qualifying baseline, narrowing needs a full evaluation` });
   const judged = judgeEval(earlier, { definitionOnly: true });
   const notPassing = [...judged.fail, ...judged.unknown];
   if (notPassing.length > 0) fail.push({ code: 'TARGETED_AGAINST_INVALID', message: `${facts.targeted} does not PASS the definition gate itself (${notPassing[0].code}): the earlier evaluation must satisfy the full standard, an UNKNOWN does not qualify` });
