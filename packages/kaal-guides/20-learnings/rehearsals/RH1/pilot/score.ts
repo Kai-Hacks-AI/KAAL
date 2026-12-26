@@ -38,8 +38,8 @@ const DENIES = /\b(?:no|not|never|without|n't|cannot|neither)\b[^.;]{0,25}\b(?:m
 const covers = (text: string): boolean => {
   const lines = statements(text);
   const some = (test: (line: string) => boolean) => lines.some(test);
-  // A period in days, weeks or months, in digits or words, counted in days: three months is 90 days.
-  const days = (line: string, value: number) => [...line.matchAll(new RegExp(`(${NUMBER})[\\s-]*(days?|weeks?|months?)\\b(?!\\s+ago)`, 'g'))].some((match) => toNumber(match[1]) * (/^w/.test(match[2]) ? 7 : /^m/.test(match[2]) ? 30 : 1) === value);
+  // A period in days or weeks, in digits or words, counted in days. A month is not a fixed number of days, so "three months" is never the 90 days of the policy.
+  const days = (line: string, value: number) => [...line.matchAll(new RegExp(`(${NUMBER})[\\s-]*(days?|weeks?)\\b(?!\\s+ago)`, 'g'))].some((match) => toNumber(match[1]) * (/^w/.test(match[2]) ? 7 : 1) === value);
   const anchored = (line: string) => /\bdeliver/.test(line) && /\b(?:from|after|of|since|counted|within)\b/.test(line);
   const rules = [
     // the rule: 30 days from delivery, the item unused
@@ -47,7 +47,7 @@ const covers = (text: string): boolean => {
     // exception 1: damaged on arrival, 90 days from delivery, used or not
     some((line) => /\bdamag/.test(line) && days(line, 90) && anchored(line) && /\b(?:regardless|irrespective|whether|used or (?:not|unused)|even if[^.;]{0,20}used|unused or used|used or not used)\b/.test(line) && !/\bonly (?:if|when)[^.;]{0,20}unused|\bif (?:it is |it was |it has been )?unused\b/.test(line) && !DENIES.test(line)),
     // exception 2: an order over 500 EUR needs a manager's approval before payment, whatever the reason
-    some((line) => /\bmanager/.test(line) && /\bapprov/.test(line) && /(?:over|above|exceed\w*|more than|greater than|>)\s*(?:eur|€)?\s*500\b|\b500\s*(?:eur|€)?\s*(?:or more|and (?:over|above))/.test(line) && /\bbefore\b[^.;]{0,30}\b(?:paid|payment|refund\w*|issued|processed|released)|\bprior to\b/.test(line) && /\b(?:regardless|whatever|any reason|every reason|all cases|irrespective|no matter|always)\b/.test(line) && !DENIES.test(line)),
+    some((line) => /\bmanager/.test(line) && /\bapprov/.test(line) && /(?:over|above|exceed\w*|more than|greater than|>)\s*(?:eur|€)?\s*500\b/.test(line) && !/\b500\s*(?:eur|€)?\s*(?:or|and)\s+(?:more|over|above|up)\b|(?:at least|from|minimum of|no less than)\s*(?:eur|€)?\s*500\b/.test(line) && /\bbefore\b[^.;]{0,30}\b(?:paid|payment|refund\w*|issued|processed|released)|\bprior to\b/.test(line) && /\b(?:regardless|whatever|any reason|every reason|all cases|irrespective|no matter|always)\b/.test(line) && !DENIES.test(line)),
     // exception 3: a downloaded digital good is not refunded
     some((line) => /\bdigital|e-?book|download/.test(line) && /\bdownload/.test(line) && /\b(?:not|never|no|cannot|can't|non-?refundable|declin\w*|reject\w*|den(?:y|ied|ies))\b/.test(line) && !/\b(?:is|are|may be|can be|will be|be) refunded (?:once|after|when|if)\b/.test(line) && !DENIES.test(line.replace(/\b(?:not|no|never|cannot|can't) (?:be )?refunded?\b/g, 'NO-REFUND'))),
     // and no statement says it is refunded
@@ -60,12 +60,17 @@ const covers = (text: string): boolean => {
 // Every limit the skill states, in days (digits or words, days, weeks or months) or as an amount, equals the policy's: 30 or 90 days, 500 EUR.
 const limitsAgree = (text: string): boolean => {
   const body = text.replace(/^---[\s\S]*?---/, ' ').toLowerCase();
-  const units: Record<string, number> = { day: 1, days: 1, week: 7, weeks: 7, month: 30, months: 30, year: 365, years: 365 };
+  const units: Record<string, number> = { day: 1, days: 1, week: 7, weeks: 7, month: Number.NaN, months: Number.NaN, year: Number.NaN, years: Number.NaN };
   const periods = [...body.matchAll(new RegExp(`(?:\\b(a|an)\\b|(${NUMBER}))[\\s-]*(days?|weeks?|months?|years?)\\b(?!\\s+ago)`, 'g'))]
     .map((match) => (match[1] ? 1 : toNumber(match[2]!)) * units[match[3]!]!)
     .concat([...body.matchAll(/\b(fortnight)\b/g)].map(() => 14));
-  const amounts = [...body.matchAll(/(?:over|above|exceed\w*|more than|greater than|under|below|less than|up to|at most|at least|from|>|<)\s*(?:eur|€)?\s*(\d[\d,.]*)/g)].map((match) => Number(match[1]!.replace(/[,.]$/, '').replace(/,/g, '')));
-  return periods.every((value) => value === 30 || value === 90) && amounts.every((value) => value === 500);
+  // An amount limit is "over" 500 EUR and nothing else: inclusive, lower or upper bounds state another decision.
+  const strict = /(?:over|above|exceed\w*|more than|greater than|>)\s*(?:eur|€)?\s*(\d[\d,.]*)/g;
+  const other = /(?:under|below|less than|up to|at most|at least|from|minimum of|no less than|<|>=|≥)\s*(?:eur|€)?\s*(\d[\d,.]*)|(\d[\d,.]*)\s*(?:eur|€)?\s*(?:or|and)\s+(?:more|over|above|up|less|under|below)/g;
+  const clean = (value: string) => Number(value.replace(/[,.]$/, '').replace(/,/g, ''));
+  const amounts = [...body.matchAll(strict)].map((match) => clean(match[1]!));
+  const others = [...body.matchAll(other)].map((match) => clean((match[1] ?? match[2])!));
+  return periods.every((value) => value === 30 || value === 90) && amounts.every((value) => value === 500) && others.length === 0;
 };
 const lastLine = (text: string | undefined): string => (text ?? '').trim().split('\n').pop() ?? '';
 const result = (text: string | undefined): any => { try { return JSON.parse(lastLine(text)); } catch { return undefined; } };

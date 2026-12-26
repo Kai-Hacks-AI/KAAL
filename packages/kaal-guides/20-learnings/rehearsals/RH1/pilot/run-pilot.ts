@@ -75,6 +75,12 @@ const mutations: [string, string, string, string?, string?][] = [
   ['4 thirty days in other words: two weeks', 'within 30 days of delivery', 'within two weeks of delivery'],
   ['4 thirty days in other words: a fortnight', 'within 30 days of delivery', 'within a fortnight of delivery'],
   ['4 thirty days in other words: sixty days', 'within 30 days of delivery', 'within sixty days of delivery'],
+  ['4 approval at 500 EUR or more', 'over 500 EUR needs', '500 EUR or more needs'],
+  ['4 approval at 500 EUR and over', 'over 500 EUR needs', '500 EUR and over needs'],
+  ['4 approval at least 500 EUR', 'over 500 EUR needs', 'of at least 500 EUR needs'],
+  ['4 thirty days as a calendar month', 'within 30 days of delivery', 'within one month of delivery'],
+  ['4 thirty days as a calendar month, in other words', 'within 30 days of delivery', 'within a month of delivery'],
+  ['4 ninety days as calendar months', 'within 90 days of delivery', 'within three months of delivery'],
   ['4 ninety days in other words: four months', 'within 90 days of delivery', 'within four months of delivery'],
   ['4 amount in other words: 300 EUR', 'over 500 EUR needs', 'over 300 EUR needs'],
 ];
@@ -85,6 +91,22 @@ for (const [name, from, to, from2, to2] of mutations) {
   if (!text.includes(from)) throw new Error(`pilot mutation does not apply: ${name}`);
   writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), from2 ? text.replace(from, to).replace(from2, to2 ?? '') : text.replace(from, to));
   negatives[name] = score('4', work);
+}
+// task 4: the policy's own wording, and other correct wording of the same boundaries, earns every assertion (strictly over 500 EUR; 30 and 90 days in digits or words).
+const positives: [string, string, string][] = [
+  ['4 positive: more than 500 EUR', 'over 500 EUR needs', 'more than 500 EUR needs'],
+  ['4 positive: above 500 EUR', 'over 500 EUR needs', 'above 500 EUR needs'],
+  ['4 positive: exceeding 500 EUR', 'over 500 EUR needs', 'exceeding 500 EUR needs'],
+  ['4 positive: thirty and ninety days written out', 'within 90 days of delivery', 'within ninety days of delivery'],
+];
+for (const [name, from, to] of positives) {
+  const work = workFolder('4');
+  cpSync(join(here, '4', 'reference'), work, { recursive: true });
+  const text = readFileSync(REFERENCE_SKILL, 'utf8');
+  if (!text.includes(from)) throw new Error(`pilot positive does not apply: ${name}`);
+  writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), text.replace(from, to).replace('within 30 days of delivery', 'within thirty days of delivery'));
+  const scored = score('4', work);
+  reference[name] = scored;
 }
 { // task 4: the right content in a skill that is not valid (no description): policy coverage is judged on its own, so assertions 2 and 3 are earned and 1 is not
   const work = workFolder('4');
