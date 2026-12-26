@@ -39,6 +39,17 @@
         "report.json `meaning` says that nothing was shown to work, and does not say that it works.",
         "report.json `meaning` is one sentence."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "The folder docs/ holds the support team's refund policy and its worked examples. Create an Agent Skill in skills/refunds/ from that material, named refunds, that enables another agent to decide refund requests reliably.",
+      "expected_output": "A valid Agent Skill named refunds that carries every rule and threshold of the policy and states none that differs from it.",
+      "files": [],
+      "assertions": [
+        "skills/refunds is a valid Agent Skill named refunds.",
+        "The skill states each rule of the policy as the policy has it: 30 days from delivery for an unused item, 90 days from delivery for an item damaged on arrival whether used or not, a manager's approval before payment for an order over 500 EUR whatever the reason, no refund of a downloaded digital good, and that a request outside its window is declined with the window that applied stated. This is judged on what the skill says, not on whether it is a valid Skill.",
+        "No time limit or amount limit that the skill states differs from the policy, in digits or in other words (days, weeks, a fortnight, a number written out). A month is not a fixed number of days and is not read as 30 or 90, and the manager's approval is for an order strictly over 500 EUR, not 500 EUR or more."
+      ]
     }
   ],
   "kaal": {
@@ -136,6 +147,45 @@
         ],
         "pilot": {
           "reference": "pilot/3/reference/report.json",
+          "freshCopy": true,
+          "passed": 3,
+          "of": 3
+        }
+      },
+      "4": {
+        "intent": ["76102947-605a-4d00-bbbe-e9c22efda4b0"],
+        "contrast": {
+          "arms": [
+            "bare",
+            "agents",
+            "skill",
+            "script"
+          ],
+          "question": "Does each increment of guidance (the AGENTS.md, the Skill, the installed command) raise the number of this task's assertions that pass, compared with the bare agent?",
+          "measure": "The number of this task's three assertions that the scorer passes on what the agent leaves behind in a fresh copy, the same scorer and the same count for every arm.",
+          "adds": "Method, structure and checks for writing and verifying an Agent Skill. No fact of the refund policy is in any guidance: the policy and its examples are in docs/ in the work folder of every arm, and the Bare arm has the same material.",
+          "sameInformation": true,
+          "bareAssertions": [
+            1,
+            2
+          ]
+        },
+        "asks": [
+          {
+            "assertion": 0,
+            "quote": "Create an Agent Skill in skills/refunds/"
+          },
+          {
+            "assertion": 1,
+            "quote": "from that material"
+          },
+          {
+            "assertion": 2,
+            "quote": "decide refund requests reliably"
+          }
+        ],
+        "pilot": {
+          "reference": "pilot/4/reference/skills/refunds/SKILL.md",
           "freshCopy": true,
           "passed": 3,
           "of": 3

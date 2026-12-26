@@ -77,7 +77,7 @@ function judgeIds(kind: string, ids: unknown[], fail: Diagnostic[]): void {
   });
 }
 
-type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number; targeted?: string; equivalent: Set<string> };
+type Facts = { digests: Record<string, unknown>; arms: string[]; tasks: { id: string; assertions: string[]; authoring: boolean }[]; repeats: number; targeted?: string; equivalent: Set<string>; assertions?: Record<string, number>; contrasts: { task: string; arms: string[] }[] };
 
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -108,7 +108,36 @@ function guidsIn(directory: string | undefined): Set<string> {
 const list = (value: unknown): unknown[] | undefined => (value === undefined ? [] : Array.isArray(value) ? value : undefined);
 
 // REQ10: a task is derived from the capability's intent (WHY it exists), may cite requirements (WHAT), and never anything below.
-function judgeSources(directory: string, tasks: Record<string, unknown>, ids: string[], evalLevel: unknown, fail: Diagnostic[], unknown: Diagnostic[]): void {
+// INT3 of this package is about whether guidance improves agent performance. A citation cannot cover it (REQ24): the task declares what is contrasted
+// and the run records the measurement. Gain, no gain and loss are all findings; the standard never requires a gain. This governs a task's citation only:
+// an evaluation-level `kaal.intent` statement is another mechanism and is left as it is, so the accepted RH2 and RH3 keep their verdicts.
+const IMPROVEMENT_INTENT = '76102947-605a-4d00-bbbe-e9c22efda4b0';
+
+// A contrast is fair when it is declared before any run and cannot predetermine the winner (CPO, #5263): the same information in every arm,
+// a measure that is the scorer's count of passed assertions, and at least one assertion that the Bare arm can pass.
+function judgeContrast(id: string, task: Record<string, unknown>, assertions: number, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): boolean {
+  const invalid = (message: string) => void fail.push({ code: 'CONTRAST_INVALID', message: `eval ${id}: ${message}` });
+  if (task.contrast === undefined) {
+    unknown.push({ code: 'INTENT_UNEVIDENCED', message: `eval ${id}: cites the intent about improvement (${IMPROVEMENT_INTENT}) without kaal.tasks.${id}.contrast: a citation is no evidence that guidance improves performance` });
+    return false;
+  }
+  const contrast = task.contrast;
+  if (!isObject(contrast)) { invalid('kaal.tasks.<id>.contrast is an object: arms, question, measure, adds, sameInformation, bareAssertions'); return false; }
+  const before = fail.length;
+  const arms = Array.isArray(contrast.arms) ? contrast.arms.map(String) : [];
+  if (!arms.includes(BASS[0]) || arms.length < 2 || arms.some((arm) => !BASS.includes(arm)) || new Set(arms).size !== arms.length) invalid('contrast.arms names bare and at least one guided arm (agents, skill or script), each once');
+  if (!nonEmpty(contrast.question)) invalid('contrast.question states what is asked: does the guidance improve the outcome');
+  if (!nonEmpty(contrast.measure)) invalid('contrast.measure states the outcome measure, the same for every arm');
+  if (!nonEmpty(contrast.adds)) invalid('contrast.adds states what the guided arms add (method, structure, checks, tooling)');
+  if (contrast.sameInformation !== true) invalid('contrast.sameInformation is true: every fact the task needs is in the prompt or the shared files of every arm, guidance adds none');
+  const bare = Array.isArray(contrast.bareAssertions) ? contrast.bareAssertions : [];
+  if (bare.length === 0 || bare.some((index) => !Number.isInteger(index) || (index as number) < 0 || (index as number) >= assertions)) invalid('contrast.bareAssertions lists the assertions (by index) that the Bare arm can plausibly pass: the measure does not predetermine the winner');
+  if (fail.length > before) return false;
+  facts.contrasts.push({ task: id, arms });
+  return true;
+}
+
+function judgeSources(directory: string, tasks: Record<string, unknown>, ids: string[], evalLevel: unknown, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
   const intentFolder = nearest(directory, '10-intent');
   const root = intentFolder ? dirname(intentFolder) : undefined;
   const requirementFolder = root && existsSync(join(root, '11-requirements')) ? join(root, '11-requirements') : nearest(directory, '11-requirements');
@@ -129,9 +158,14 @@ function judgeSources(directory: string, tasks: Record<string, unknown>, ids: st
     const intent = list(task.intent), asked = list(task.requirements);
     if (intent === undefined || asked === undefined) { fail.push({ code: 'INTENT_INVALID', message: `eval ${id}: intent and requirements are lists of guids` }); continue; }
     if (intent.length === 0) fail.push({ code: 'TASK_INTENT_MISSING', message: `eval ${id}: the task cites no intent (kaal.tasks.${id}.intent); a task is derived from why the capability exists` });
+    let evidenced = true;
+    if (intent.includes(IMPROVEMENT_INTENT)) {
+      const own = (facts.assertions ?? {})[id] ?? 0;
+      evidenced = judgeContrast(id, task, own, facts, fail, unknown);
+    }
     for (const value of intent) {
       if (typeof value !== 'string' || !GUID.test(value)) { fail.push({ code: 'INTENT_INVALID', message: `eval ${id}: "${String(value)}" is not an intent guid` }); continue; }
-      cited.add(value);
+      if (value !== IMPROVEMENT_INTENT || evidenced) cited.add(value);
       if (below.has(value)) fail.push({ code: 'TASK_SOURCE', message: `eval ${id}: ${value} lives in architecture or source, which is never a task source` });
       else if (!intentFolder) unreadable = true;
       else if (!intents.has(value)) fail.push({ code: 'INTENT_UNKNOWN', message: `eval ${id}: intent ${value} is in no file of 10-intent` });
@@ -280,6 +314,7 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnos
     const assertions = Array.isArray(item.assertions) ? item.assertions : [];
     const own = isObject(tasks[id]) ? tasks[id] : {};
     facts.tasks.push({ id, assertions: assertions.map(String), authoring: own.kind === 'authoring' });
+    (facts.assertions ??= {})[id] = assertions.length;
     if (own.kind === 'authoring') judgeQuality(id, own, fail);
     // A task states an outcome, never the route: no prompt or assertion names a command that the first arms do not have.
     for (const text of [prompt, ...assertions.map(String)]) {
@@ -299,7 +334,7 @@ function judgeDefinition(directory: string, fail: Diagnostic[], unknown: Diagnos
       fail.push({ code: 'PILOT_INCOMPLETE', message: `eval ${id}: the pilot passes every assertion (${assertions.length}) in a fresh copy` });
     }
   }
-  judgeSources(directory, tasks, facts.tasks.map((task) => task.id), kaal.intent, fail, unknown);
+  judgeSources(directory, tasks, facts.tasks.map((task) => task.id), kaal.intent, facts, fail, unknown);
 }
 
 // A readable, non-empty JSON object, or undefined: missing evidence is UNKNOWN, never a pass.
@@ -365,7 +400,9 @@ function benchmark0(base: string): Record<string, unknown> {
 function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fail: Diagnostic[], unknown: Diagnostic[]): void {
   const runsDirectory = join(directory, 'runs');
   const runs = existsSync(runsDirectory) ? readdirSync(runsDirectory).filter((name) => statSync(join(runsDirectory, name)).isDirectory()) : [];
-  if (runs.length === 0) return void unknown.push({ code: 'RUN_MISSING', message: 'no run is recorded under runs/' });
+  // A declared contrast is evidence only once a run made under the current definition records its measurement (REQ24).
+  const unmeasured = (why: string) => { for (const { task } of facts.contrasts) unknown.push({ code: 'INTENT_UNEVIDENCED', message: `the contrast of eval ${task} has no recorded measurement: ${why}` }); };
+  if (runs.length === 0) { unmeasured('no run is recorded'); return void unknown.push({ code: 'RUN_MISSING', message: 'no run is recorded under runs/' }); }
   const current = existsSync(join(directory, 'evals.json')) ? sri(readFileSync(join(directory, 'evals.json'))) : undefined;
   const newest = [...runs].sort().at(-1);
   for (const name of [...runs].sort()) {
@@ -378,7 +415,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
       }
     }
     const run = readJson(join(base, 'run.json'));
-    if (!isObject(run)) { if (latest) unknown.push({ code: 'RUN_MISSING', message: `runs/${name} has no readable run.json` }); continue; }
+    if (!isObject(run)) { if (latest) { unmeasured(`runs/${name} has no readable run.json`); unknown.push({ code: 'RUN_MISSING', message: `runs/${name} has no readable run.json` }); } continue; }
     if (!latest) {
       // History: attributable to its own definition, and not judged against the current one.
       judgeSnapshot(base, name, run, current, false, fail, unknown);
@@ -386,7 +423,7 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
     }
     if (!isObject(run.definition) || run.definition.guid !== guid) fail.push({ code: 'RUN_DEFINITION', message: `runs/${name} does not point at the marker's guid` });
     // A latest run that is not attributable to the current definition is UNKNOWN: it is not compared with the current pins or assertions.
-    if (!judgeSnapshot(base, name, run, current, true, fail, unknown)) continue;
+    if (!judgeSnapshot(base, name, run, current, true, fail, unknown)) { unmeasured(`runs/${name} is not attributable to the current definition`); continue; }
     // Identity is the digest value the run observed, equal to the pinned one; a word like MATCH is not a digest.
     const observed = isObject(run.digests) ? run.digests : {};
     for (const [key, pinned] of Object.entries(facts.digests)) {
@@ -429,6 +466,12 @@ function judgeRuns(directory: string, guid: string | undefined, facts: Facts, fa
         }
       }
     }
+    // The measurement of a declared contrast: the grading of every contrasted arm for that task, in every declared repeat.
+    for (const { task, arms } of facts.contrasts) {
+      const missing = arms.filter((arm) => !facts.equivalent.has(arm)).flatMap((arm) => Array.from({ length: facts.repeats }, (_, index) => join(base, arm, task, ...(facts.repeats > 1 ? [String(index + 1)] : []), 'grading.json')))
+        .filter((path) => !isObject(readJson(path)));
+      if (missing.length > 0) unknown.push({ code: 'INTENT_UNEVIDENCED', message: `runs/${name} records no measurement of the contrast of eval ${task} for ${missing.length} cell(s) (${relative(base, missing[0])}): the intent about improvement is not evidenced` });
+    }
     const benchmark = evidence(join(base, 'benchmark.json'), `runs/${name}/benchmark.json`, unknown);
     const benchmarkArms = isObject(benchmark?.arms) ? benchmark.arms : {};
     if (benchmark) for (const [arm, total] of totals) {
@@ -452,7 +495,7 @@ export function judgeEval(directory: string, options: { definitionOnly?: boolean
   }
   if (!existsSync(join(directory, 'evals.json'))) out.fail.push({ code: 'EVAL_FILES', message: 'evals.json is missing' });
   judgeMarker(directory, out.fail, out);
-  const facts: Facts = { digests: {}, arms: [], tasks: [], repeats: 1, equivalent: new Set() };
+  const facts: Facts = { digests: {}, arms: [], tasks: [], repeats: 1, equivalent: new Set(), contrasts: [] };
   if (existsSync(join(directory, 'evals.json'))) judgeDefinition(directory, out.fail, out.unknown, out.notes, facts);
   // The definition check reads no run: runs/ is not even enumerated.
   for (const file of files(directory, options.definitionOnly ? ['runs'] : [])) {
