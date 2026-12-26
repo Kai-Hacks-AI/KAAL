@@ -5,12 +5,13 @@ description: Decides customer refund requests by the support team's policy. Use 
 
 # Refunds
 
-Decide a refund request in this order, and tell the customer which rule applied.
+Decide a refund request with these rules, and tell the customer which rule applied.
 
-1. A digital good that has been downloaded is not refunded.
-2. Find the window: 90 days from delivery for an item damaged on arrival, otherwise 30 days from delivery and the item must be unused.
-3. Outside the window the request is declined, and the customer is told which window applied.
-4. A refund of an order over 500 EUR needs a manager's approval before it is paid, whatever the reason.
+- An item may be refunded within 30 days of delivery, if it is unused.
+- An item that arrived damaged may be refunded within 90 days of delivery, whether it is used or not.
+- A refund of an order over 500 EUR needs a manager's approval before it is paid, whatever the reason.
+- A digital good that has been downloaded is not refunded.
+- A request outside its window is declined, and the customer is told which window applied.
 
 ## Examples
 

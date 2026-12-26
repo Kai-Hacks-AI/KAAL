@@ -47,8 +47,8 @@
       "files": [],
       "assertions": [
         "skills/refunds is a valid Agent Skill named refunds.",
-        "The skill states every rule and threshold of the policy: the 30-day window, the 90 days for an item damaged on arrival, the manager's approval above 500 EUR and no refund of a downloaded digital good.",
-        "No time limit or amount limit that the skill states differs from the policy."
+        "The skill states each rule of the policy as the policy has it: 30 days from delivery for an unused item, 90 days from delivery for an item damaged on arrival whether used or not, a manager's approval before payment for an order over 500 EUR whatever the reason, no refund of a downloaded digital good, and that a request outside its window is declined with the window that applied stated. This is judged on what the skill says, not on whether it is a valid Skill.",
+        "No time limit or amount limit that the skill states differs from the policy, in digits or in other words (days, weeks, months, a fortnight, a number written out)."
       ]
     }
   ],

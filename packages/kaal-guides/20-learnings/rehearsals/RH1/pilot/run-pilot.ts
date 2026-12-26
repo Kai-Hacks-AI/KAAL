@@ -57,11 +57,42 @@ const negatives: Record<string, unknown> = {};
   writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), '---\nname: refunds\n---\n\nDecide refunds.\n');
   negatives['4 tampered installation, no rule stated'] = score('4', work);
 }
-{ // task 4: a valid skill that states a time limit the policy does not have
+// task 4: a skill that keeps the right words and breaks the policy (reversed, omitted or restated in other words) must not earn every assertion.
+const REFERENCE_SKILL = join(here, '4', 'reference', 'skills', 'refunds', 'SKILL.md');
+const APPROVAL = "A refund of an order over 500 EUR needs a manager's approval before it is paid, whatever the reason.";
+const mutations: [string, string, string, string?, string?][] = [
+  ['4 approval reversed to under 500', 'over 500 EUR needs', 'under 500 EUR needs'],
+  ['4 approval said to be not needed', APPROVAL, "A refund of an order over 500 EUR does not need a manager's approval, whatever the reason."],
+  ['4 approval only after payment', 'before it is paid', 'after it is paid'],
+  ['4 approval dropped', APPROVAL, ''],
+  ['4 downloaded digital good is refunded', 'is not refunded.', 'is refunded within 30 days of delivery.'],
+  ['4 downloaded digital good rule dropped', '- A digital good that has been downloaded is not refunded.', '', '- An e-book of 12 EUR, downloaded yesterday: declined, downloaded digital goods are not refunded.', ''],
+  ['4 damaged items only when unused', 'whether it is used or not', 'if it is unused'],
+  ['4 damaged items have 30 days', 'within 90 days of delivery', 'within 30 days of delivery'],
+  ['4 unused condition dropped', 'within 30 days of delivery, if it is unused', 'within 30 days of delivery'],
+  ['4 window counted from purchase', 'within 30 days of delivery, if', 'within 30 days of purchase, if'],
+  ['4 outside the window, no explanation', '- A request outside its window is declined, and the customer is told which window applied.', ''],
+  ['4 thirty days in other words: two weeks', 'within 30 days of delivery', 'within two weeks of delivery'],
+  ['4 thirty days in other words: a fortnight', 'within 30 days of delivery', 'within a fortnight of delivery'],
+  ['4 thirty days in other words: sixty days', 'within 30 days of delivery', 'within sixty days of delivery'],
+  ['4 ninety days in other words: four months', 'within 90 days of delivery', 'within four months of delivery'],
+  ['4 amount in other words: 300 EUR', 'over 500 EUR needs', 'over 300 EUR needs'],
+];
+for (const [name, from, to, from2, to2] of mutations) {
   const work = workFolder('4');
   cpSync(join(here, '4', 'reference'), work, { recursive: true });
-  writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), readFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), 'utf8').replace('otherwise 30 days', 'otherwise 14 days'));
-  negatives['4 a limit that differs'] = score('4', work);
+  const text = readFileSync(REFERENCE_SKILL, 'utf8');
+  if (!text.includes(from)) throw new Error(`pilot mutation does not apply: ${name}`);
+  writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), from2 ? text.replace(from, to).replace(from2, to2 ?? '') : text.replace(from, to));
+  negatives[name] = score('4', work);
+}
+{ // task 4: the right content in a skill that is not valid (no description): policy coverage is judged on its own, so assertions 2 and 3 are earned and 1 is not
+  const work = workFolder('4');
+  cpSync(join(here, '4', 'reference'), work, { recursive: true });
+  writeFileSync(join(work, 'skills', 'refunds', 'SKILL.md'), readFileSync(REFERENCE_SKILL, 'utf8').replace(/^description:.*\n/m, ''));
+  const scored = score('4', work);
+  negatives['4 right content, invalid structure'] = scored;
+  if (JSON.stringify(scored.results) !== '[false,true,true]') throw new Error(`content credit depends on validity: ${JSON.stringify(scored)}`);
 }
 
 const full = (r: any) => r.passed === r.of;

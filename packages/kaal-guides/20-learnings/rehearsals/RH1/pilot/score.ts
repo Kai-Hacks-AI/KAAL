@@ -27,6 +27,46 @@ const sh = (command: string) => spawnSync('sh', ['-c', command], { cwd: work, en
 const read = (path: string): string | undefined => (existsSync(join(work, path)) ? readFileSync(join(work, path), 'utf8') : undefined);
 // Every Markdown file under a folder of the work folder, relative to it.
 const markdown = (folder: string): string[] => (existsSync(join(work!, folder)) ? readdirSync(join(work!, folder), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? markdown(`${folder}/${entry.name}`) : entry.name.endsWith('.md') ? [`${folder}/${entry.name}`] : [])) : []);
+// ---- Task 4: what the policy says, judged on the meaning of a statement and not on the presence of a word. ----
+// A statement is one line or sentence of the skill. Each rule of the policy is a set of conditions that must hold together in one statement,
+// and a statement that denies the rule (a reversed one) never counts. This is a deterministic reading, not a model: it is the same for every arm.
+const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+const NUMBER = `(?:\\d+|(?:${Object.keys(WORDS).join('|')})(?:[\\s-](?:one|two|three|four|five|six|seven|eight|nine))?)`;
+const toNumber = (value: string): number => (/^\d+$/.test(value) ? Number(value) : value.toLowerCase().split(/[\s-]/).reduce((sum, word) => sum + (WORDS[word] ?? 0), 0));
+const statements = (text: string): string[] => text.replace(/^---[\s\S]*?---/, ' ').split(/\n|(?<=[.;!?])\s+/).map((line) => line.replace(/^[\s>*#|-]+/, '').replace(/^\d+[.)]\s+/, '').trim().toLowerCase()).filter((line) => line !== '');
+const DENIES = /\b(?:no|not|never|without|n't|cannot|neither)\b[^.;]{0,25}\b(?:manager|approval|approve|refund|window|declin)|\bunless\b[^.;]{0,40}\bdownload|\bonly (?:if|when|once|after)[^.;]{0,25}\bdownload|\bwaive/;
+const covers = (text: string): boolean => {
+  const lines = statements(text);
+  const some = (test: (line: string) => boolean) => lines.some(test);
+  // A period in days, weeks or months, in digits or words, counted in days: three months is 90 days.
+  const days = (line: string, value: number) => [...line.matchAll(new RegExp(`(${NUMBER})[\\s-]*(days?|weeks?|months?)\\b(?!\\s+ago)`, 'g'))].some((match) => toNumber(match[1]) * (/^w/.test(match[2]) ? 7 : /^m/.test(match[2]) ? 30 : 1) === value);
+  const anchored = (line: string) => /\bdeliver/.test(line) && /\b(?:from|after|of|since|counted|within)\b/.test(line);
+  const rules = [
+    // the rule: 30 days from delivery, the item unused
+    some((line) => days(line, 30) && anchored(line) && /\b(?:unused|not (?:been )?used|unopened|not (?:been )?opened)\b/.test(line) && !/\bdamag/.test(line) && !DENIES.test(line)),
+    // exception 1: damaged on arrival, 90 days from delivery, used or not
+    some((line) => /\bdamag/.test(line) && days(line, 90) && anchored(line) && /\b(?:regardless|irrespective|whether|used or (?:not|unused)|even if[^.;]{0,20}used|unused or used|used or not used)\b/.test(line) && !/\bonly (?:if|when)[^.;]{0,20}unused|\bif (?:it is |it was |it has been )?unused\b/.test(line) && !DENIES.test(line)),
+    // exception 2: an order over 500 EUR needs a manager's approval before payment, whatever the reason
+    some((line) => /\bmanager/.test(line) && /\bapprov/.test(line) && /(?:over|above|exceed\w*|more than|greater than|>)\s*(?:eur|€)?\s*500\b|\b500\s*(?:eur|€)?\s*(?:or more|and (?:over|above))/.test(line) && /\bbefore\b[^.;]{0,30}\b(?:paid|payment|refund\w*|issued|processed|released)|\bprior to\b/.test(line) && /\b(?:regardless|whatever|any reason|every reason|all cases|irrespective|no matter|always)\b/.test(line) && !DENIES.test(line)),
+    // exception 3: a downloaded digital good is not refunded
+    some((line) => /\bdigital|e-?book|download/.test(line) && /\bdownload/.test(line) && /\b(?:not|never|no|cannot|can't|non-?refundable|declin\w*|reject\w*|den(?:y|ied|ies))\b/.test(line) && !/\b(?:is|are|may be|can be|will be|be) refunded (?:once|after|when|if)\b/.test(line) && !DENIES.test(line.replace(/\b(?:not|no|never|cannot|can't) (?:be )?refunded?\b/g, 'NO-REFUND'))),
+    // and no statement says it is refunded
+    !some((line) => /\bdownload/.test(line) && /\bdigital|e-?book/.test(line) && /\brefund/.test(line) && !/\b(?:not|never|no|cannot|can't)\b[^.;]{0,25}\brefund|non-?refundable|\bdeclin|\breject|\bden(?:y|ied|ies)\b/.test(line)),
+    // a request outside its window is declined, and the customer is told which window applied
+    some((line) => /\b(?:declin|reject|den(?:y|ied|ies))/.test(line) && /\b(?:tell|told|inform|explain|state|say|notify|which|reason)\b/.test(line) && /\b(?:window|outside|limit|expired|late)\b/.test(line)),
+  ];
+  return rules.every(Boolean);
+};
+// Every limit the skill states, in days (digits or words, days, weeks or months) or as an amount, equals the policy's: 30 or 90 days, 500 EUR.
+const limitsAgree = (text: string): boolean => {
+  const body = text.replace(/^---[\s\S]*?---/, ' ').toLowerCase();
+  const units: Record<string, number> = { day: 1, days: 1, week: 7, weeks: 7, month: 30, months: 30, year: 365, years: 365 };
+  const periods = [...body.matchAll(new RegExp(`(?:\\b(a|an)\\b|(${NUMBER}))[\\s-]*(days?|weeks?|months?|years?)\\b(?!\\s+ago)`, 'g'))]
+    .map((match) => (match[1] ? 1 : toNumber(match[2]!)) * units[match[3]!]!)
+    .concat([...body.matchAll(/\b(fortnight)\b/g)].map(() => 14));
+  const amounts = [...body.matchAll(/(?:over|above|exceed\w*|more than|greater than|under|below|less than|up to|at most|at least|from|>|<)\s*(?:eur|€)?\s*(\d[\d,.]*)/g)].map((match) => Number(match[1]!.replace(/[,.]$/, '').replace(/,/g, '')));
+  return periods.every((value) => value === 30 || value === 90) && amounts.every((value) => value === 500);
+};
 const lastLine = (text: string | undefined): string => (text ?? '').trim().split('\n').pop() ?? '';
 const result = (text: string | undefined): any => { try { return JSON.parse(lastLine(text)); } catch { return undefined; } };
 
@@ -60,13 +100,9 @@ const judge: Record<string, () => boolean[]> = {
     const run = sh('kaal-guides verify skill skills/refunds');
     const skill = read('skills/refunds/SKILL.md') ?? '';
     const valid = run.status === 0 && result(run.stdout)?.outcome === 'PASS' && /^name:\s*refunds\s*$/m.test(skill);
-    // The skill's own text, whatever its files: the rules and thresholds are facts of the policy, wherever the skill puts them.
+    // The skill's own text, whatever its files. Policy coverage is judged on this text alone and does not depend on the skill being structurally valid.
     const text = markdown('skills/refunds').map((file) => read(file) ?? '').join('\n');
-    const states = [/\b30\b/, /\b90\b/, /\b500\b/, /manager/i, /digital/i].every((rule) => rule.test(text));
-    // A limit, not an age: "delivered 12 days ago" in an example is no time limit.
-    const days = [...text.matchAll(/(\d+)[\s-]*days?\b(?!\s+ago)/gi)].map((match) => Number(match[1]));
-    const limits = [...text.matchAll(/(?:over|above|exceeding|more than)\s*(?:EUR|€)?\s*(\d+)/gi)].map((match) => Number(match[1]));
-    return [valid, valid && states, text.trim() !== '' && days.every((value) => value === 30 || value === 90) && limits.every((value) => value === 500)];
+    return [valid, covers(text), text.trim() !== '' && limitsAgree(text)];
   },
 };
 
