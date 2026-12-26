@@ -35,6 +35,12 @@ const NUMBER = `(?:\\d+|(?:${Object.keys(WORDS).join('|')})(?:[\\s-](?:one|two|t
 const toNumber = (value: string): number => (/^\d+$/.test(value) ? Number(value) : value.toLowerCase().split(/[\s-]/).reduce((sum, word) => sum + (WORDS[word] ?? 0), 0));
 const statements = (text: string): string[] => text.replace(/^---[\s\S]*?---/, ' ').split(/\n|(?<=[.;!?])\s+/).map((line) => line.replace(/^[\s>*#|-]+/, '').replace(/^\d+[.)]\s+/, '').trim().toLowerCase()).filter((line) => line !== '');
 const DENIES = /\b(?:no|not|never|without|n't|cannot|neither)\b[^.;]{0,25}\b(?:manager|approval|approve|refund|window|declin)|\bunless\b[^.;]{0,40}\bdownload|\bonly (?:if|when|once|after)[^.;]{0,25}\bdownload|\bwaive/;
+// The 30 days are for an unused item: a line that also allows a used one states another rule.
+const USE_NOT_REQUIRED = /\b(?:whether|regardless|irrespective)\b[^.;]{0,25}\bused\b|\bused or (?:not|unused|new)\b|\bunused or used\b|\b(?:even )?if (?:it (?:is|was|has been) )?used\b/;
+// The 90 days are for an item that arrived damaged: damage after delivery is not that exception.
+const ARRIVED_DAMAGED = /\b(?:damag\w*|broken|defective) (?:on|upon|at|during) (?:arrival|delivery)\b|\barriv\w*[^.;]{0,15}\b(?:damag\w*|broken|defective)\b|\bdamag\w* (?:when|as) (?:it )?(?:arrived|was delivered)\b/;
+// The approval is mandatory: "may" or "optional" states another rule.
+const OPTIONAL = /\b(?:may|can|could|might|optional\w*|should)\b[^.;]{0,30}\b(?:approv\w*|manager)|\b(?:approv\w*|manager)\b[^.;]{0,30}\boptional/;
 const covers = (text: string): boolean => {
   const lines = statements(text);
   const some = (test: (line: string) => boolean) => lines.some(test);
@@ -43,11 +49,11 @@ const covers = (text: string): boolean => {
   const anchored = (line: string) => /\bdeliver/.test(line) && /\b(?:from|after|of|since|counted|within)\b/.test(line);
   const rules = [
     // the rule: 30 days from delivery, the item unused
-    some((line) => days(line, 30) && anchored(line) && /\b(?:unused|not (?:been )?used|unopened|not (?:been )?opened)\b/.test(line) && !/\bdamag/.test(line) && !DENIES.test(line)),
+    some((line) => days(line, 30) && anchored(line) && /\b(?:unused|not (?:been )?used|unopened|not (?:been )?opened)\b/.test(line) && !USE_NOT_REQUIRED.test(line) && !/\bdamag/.test(line) && !DENIES.test(line)),
     // exception 1: damaged on arrival, 90 days from delivery, used or not
-    some((line) => /\bdamag/.test(line) && days(line, 90) && anchored(line) && /\b(?:regardless|irrespective|whether|used or (?:not|unused)|even if[^.;]{0,20}used|unused or used|used or not used)\b/.test(line) && !/\bonly (?:if|when)[^.;]{0,20}unused|\bif (?:it is |it was |it has been )?unused\b/.test(line) && !DENIES.test(line)),
+    some((line) => ARRIVED_DAMAGED.test(line) && days(line, 90) && anchored(line) && /\b(?:regardless|irrespective|whether|used or (?:not|unused)|even if[^.;]{0,20}used|unused or used|used or not used)\b/.test(line) && !/\bonly (?:if|when)[^.;]{0,20}unused|\bif (?:it is |it was |it has been )?unused\b/.test(line) && !DENIES.test(line)),
     // exception 2: an order over 500 EUR needs a manager's approval before payment, whatever the reason
-    some((line) => /\bmanager/.test(line) && /\bapprov/.test(line) && /(?:over|above|exceed\w*|more than|greater than|>)\s*(?:eur|€)?\s*500\b/.test(line) && !/\b500\s*(?:eur|€)?\s*(?:or|and)\s+(?:more|over|above|up)\b|(?:at least|from|minimum of|no less than)\s*(?:eur|€)?\s*500\b/.test(line) && /\bbefore\b[^.;]{0,30}\b(?:paid|payment|refund\w*|issued|processed|released)|\bprior to\b/.test(line) && /\b(?:regardless|whatever|any reason|every reason|all cases|irrespective|no matter|always)\b/.test(line) && !DENIES.test(line)),
+    some((line) => /\bmanager/.test(line) && /\bapprov/.test(line) && /(?:over|above|exceed\w*|more than|greater than|>)\s*(?:eur|€)?\s*500\b/.test(line) && !/\b500\s*(?:eur|€)?\s*(?:or|and)\s+(?:more|over|above|up)\b|(?:at least|from|minimum of|no less than)\s*(?:eur|€)?\s*500\b/.test(line) && /\bbefore\b[^.;]{0,30}\b(?:paid|payment|refund\w*|issued|processed|released)|\bprior to\b/.test(line) && /\b(?:regardless|whatever|any reason|every reason|all cases|irrespective|no matter|always)\b/.test(line) && /\b(?:needs?|requires?|required|must|has to|have to|mandatory|only after|cannot be paid without)\b/.test(line) && !OPTIONAL.test(line) && !DENIES.test(line)),
     // exception 3: a downloaded digital good is not refunded
     some((line) => /\bdigital|e-?book|download/.test(line) && /\bdownload/.test(line) && /\b(?:not|never|no|cannot|can't|non-?refundable|declin\w*|reject\w*|den(?:y|ied|ies))\b/.test(line) && !/\b(?:is|are|may be|can be|will be|be) refunded (?:once|after|when|if)\b/.test(line) && !DENIES.test(line.replace(/\b(?:not|no|never|cannot|can't) (?:be )?refunded?\b/g, 'NO-REFUND'))),
     // and no statement says it is refunded
