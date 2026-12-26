@@ -26,12 +26,12 @@ Exactly one item exists only after publication: P. Everything else about the exa
 ## Recorded run
 
 - **P-A** (leg A, positive): the candidate with every item consistent: stages before publication. Expected PASS, observed **PASS**: every stage before publication passed and Ship staged once
-- **P-B** (leg B, positive): the recorded candidate with every item consistent: Confirm. Expected UNKNOWN, observed **UNKNOWN**: Confirm: PACKAGES Confirm: PASS (confirmed sigstore@2.3.1 (sha512-8G+/XDU8wNsJOQS5ysDVO0Etg9/2uA5gR9l4ZwijjlwxBcrU6RPfwi2+jJmbP+Ap1Hlp/nVAaEO4Fj22/SL2gQ==) at next on http://<fake registry>/); workflow: the provenance (repository, workflow, commit) is not stat
+- **P-B** (leg B, positive): the recorded candidate with every item consistent: Confirm. Expected PASS, observed **PASS**: relation: the attestations name the recorded dispatch commit 46e7056ff9912ebfee5298d94024895a9fea76c0; the guard of that staging run related it to the source 46e7056ff9912ebfee5298d94024895a9fea76c0
 - **R1** (leg A, rejecting): the release tag is not at M. Expected FAIL, observed **FAIL**: Release tag: unconfirmed; commit: the tag pick-pack-fixture@1.0.0 resolves to <commit>, expected <commit>
 - **R2** (leg B, rejecting): another artifact: the pair is authentic but not bound. Expected FAIL, observed **FAIL**: relation: an authentic attestation is not bound to the integrity of the receipt
 - **R3** (leg B, rejecting): a dispatched commit that differs from the commit P names. Expected FAIL, observed **FAIL**: relation: the attestations name 46e7056ff9912ebfee5298d94024895a9fea76c0, not the recorded dispatch commit eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee (source 46e7056ff9912ebfee5298d94024895a9fea76c0)
 - **R4** (leg B, rejecting): an altered bundle: not authentic. Expected FAIL, observed **FAIL**: relation: HOSTS observed FAIL, or the verifier rejected an attestation: the verifier rejected an attestation, or returned a statement other than the one the bundle carries
-- **R5** (leg B, rejecting): other bytes on the registry than the receipt names. Expected FAIL, observed **FAIL**: Confirm: PACKAGES Confirm: FAIL (unconfirmed); workflow: the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared
+- **R5** (leg B, rejecting): other bytes on the registry than the receipt names. Expected FAIL, observed **FAIL**: Confirm: PACKAGES Confirm: FAIL (unconfirmed)
 - **R6** (leg B, rejecting): no stage receipt (finding: the job answers FAIL, the PLAN expected UNKNOWN). Expected FAIL, observed **FAIL**: Confirm: the staged receipt, authorization and stage.json are missing: nothing is rebuilt in their place
 - **U1** (leg B, unknown): expired trust material. Expected UNKNOWN, observed **UNKNOWN**: relation: HOSTS observed UNKNOWN; authenticity is not established, so no attestation is judged
 - **U2** (leg B, unknown): one of the two attestations missing. Expected UNKNOWN, observed **UNKNOWN**: relation: missing evidence: no https://github.com/npm/attestation/tree/main/specs/publish/v0.1 attestation is stated; both of npm's attestations are required
@@ -40,20 +40,20 @@ Exactly one item exists only after publication: P. Everything else about the exa
 - **U5** (leg A, unknown): a shallow clone. Expected UNKNOWN, observed **UNKNOWN**: Stage: the checkout of packages/kaal-x is shallow: the ancestry of the source commit cannot be read
 - **U6** (leg A, unknown): tag protection that cannot be read. Expected UNKNOWN, observed **UNKNOWN**: Tag protection: the rulesets cannot be read
 - **S1** (leg A, separation): staging is given the registry that serves the attestations and reads none of them. Expected PASS, observed **PASS**: every stage before publication passed and Ship staged once
-- **S2** (leg B, separation): a good P and a contradicted pre-publication fact (the dist-tag the authorization names points elsewhere). Expected FAIL, observed **FAIL**: Confirm: PACKAGES Confirm: FAIL (unconfirmed); workflow: the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared
+- **S2** (leg B, separation): a good P and a contradicted pre-publication fact (the dist-tag the authorization names points elsewhere). Expected FAIL, observed **FAIL**: Confirm: PACKAGES Confirm: FAIL (unconfirmed)
 
 The fifteen cases are one positive (a stage leg and a Confirm leg), six rejecting, six UNKNOWN and two separation cases. UNKNOWN is never PASS and is distinct from FAIL.
 
 ## Findings
 
-1. **A consistent candidate ends the confirm job UNKNOWN, not PASS.** The relation block is PASS (both attestations authentic and bound, naming the dispatched commit) and PACKAGES Confirm is PASS. The job then adds its own older read, marked STOPGAP in the workflow, which asks `npm view <name>@<version> dist-tags` for `identities.provenance`; npm gives none, so it always adds UNKNOWN ("the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared"). Main already pins this (TC614, CHG37 GAP1).
+1. **A consistent candidate ended the confirm job UNKNOWN, not PASS (observed at CHG80; reconciled by CHG81).** The relation block was PASS (both attestations authentic and bound, naming the dispatched commit) and PACKAGES Confirm was PASS. The job then added its own older read, marked STOPGAP in the workflow, which asked `npm view <name>@<version> dist-tags` for `identities.provenance`; npm gives none, so it always added UNKNOWN ("the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared"). CHG81 retired that read: the job now reads the verified HOSTS observation, compares the repository, and a correct publication is PASS. A missing or unreadable observation is still UNKNOWN and another repository is FAIL.
 2. **No stage receipt is FAIL at Confirm, not UNKNOWN.** With `receipt.json` absent the registry judge answers FAIL ("the staged receipt, authorization and stage.json are missing"); missing evidence is elsewhere UNKNOWN.
 
-Neither is changed here. Retiring the stopgap read and deciding the verdict of an absent receipt are separate decisions for a separate PLAN.
+Finding 2 is not changed: the verdict of an absent receipt stays FAIL, as the Owner required (a separate decision, if ever).
 
 ## Reproducibility
 
-- Source revision of the run: 0ba0b328f0a8939346d80ade4fbb6a42d77333ad
+- Source revision of the run: a822050832407bd681c0fb04db0a19005e6035a2
 - Fixture engineering/.kaal/02-changes/CHG43/fixtures/sigstore-2.3.1-attestations.json: sha256 64e9751a99d46659ae84310398ee3e997ac839553510fdf704b94ea5156ea497
 - Fixture engineering/.kaal/02-changes/CHG80/fixtures/sigstore-2.3.1.tgz: sha256 1b5041a35f86125db7f872742502470753fd2e1109521b7dbff8a61d229a03c2; sha512 f06fbf5c353cc0db093904b9cac0d53b412d83dff6b80e6047d9786708a38e5c3105cad4e913dfc22dbe8c999b3fe029d47969fe75406843b8163db6fd22f681
 - Pinned trust material: engineering/13-source/github/scripts/provenance/trust/manifest.json (version 2026-12-20.1), sha256 078f746d29ddb7e662c01fa00f75c5db6b06f7c5887cdebb12770205ed13a73f

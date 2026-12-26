@@ -519,6 +519,8 @@ jobs:
           # tag-confirm-end
       - name: Confirm the registry against the Ship receipt, the authorization and the staging run
         id: confirm
+        env:
+          PROVENANCE_OBSERVATION: ${{ steps.stagerun.outputs.observation }}
         run: |
           set -uo pipefail
           export STAGED=staged
@@ -581,13 +583,17 @@ jobs:
             else
               case "$latest" in *-*) core="${latest%%-*}"; [ "$core" != "$policy_from" ] && [ "$(printf '%s\n%s\n' "$core" "$policy_from" | sort -V | head -n1)" = "$policy_from" ] && add FAIL "latest points at the prerelease $latest and no first publication was declared" ;; esac
             fi
-            # The repository, the workflow and the commit are public only through a provenance attestation: without one they are unobserved (UNKNOWN), never PASS.
-            pv=$(echo "$seen" | jq -c '(.identities.provenance // null)')
-            if [ "$pv" = null ]; then unobserved='["provenance"]'; add UNKNOWN "the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared"
+            # engineering/CHG81: the provenance is read only from the verified observation HOSTS made with Engineering's pinned verifier (the file the relation block judges), never from the dist-tags.
+            # Authenticity, binding, both attestations and the dispatch commit are the relation block's, and the workflow is compared by PACKAGES' Confirm with the declared publisher: neither is repeated here.
+            # An observation that is missing, unreadable or not PASS leaves the provenance unobserved (UNKNOWN), never PASS. A verified one is compared for the repository only.
+            pv=null; obs="${PROVENANCE_OBSERVATION:-}"
+            if [ -s "$obs" ] && jq -e '.outcome == "PASS"' "$obs" > /dev/null 2>&1; then
+              pv=$(jq -c '[(.detail.provenance.attestations // []) | if type == "array" then . else [] end | .[] | select(.authentic == true and .predicateType == "https://slsa.dev/provenance/v1")] | (.[0] // null) | if . == null then null else {repository: (.publisher.repository // null), workflow: (.publisher.path // null), commit: (.source.commit // null)} end' "$obs" 2>/dev/null || echo null)
+            fi
+            if [ "$pv" = null ] || [ -z "$pv" ]; then pv=null; unobserved='["provenance"]'; add UNKNOWN "the HOSTS provenance observation is missing or unreadable, so the provenance (repository, workflow, commit) cannot be compared"
+            elif [ "$(echo "$pv" | jq -r '.repository // empty')" = "" ]; then unobserved='["provenance"]'; add UNKNOWN "the verified provenance names no repository, so it cannot be compared"
             else
-              [ "$(echo "$pv" | jq -r .repository)" = "${EXPECTED_REPOSITORY:-${GITHUB_REPOSITORY:-Kai-Hacks-AI/KAAL}}" ] || add FAIL "the provenance names another repository"
-              [ "$(echo "$pv" | jq -r .workflow)" = kaal-publishing.yml ] || add FAIL "the provenance names another workflow"
-              [ "$(echo "$pv" | jq -r .commit)" = "$(jq -r .dispatchedRevision "$STAGED/stage.json")" ] || add FAIL "the provenance names another commit than the staging run"
+              [ "$(echo "$pv" | jq -r .repository)" = "https://github.com/${EXPECTED_REPOSITORY:-${GITHUB_REPOSITORY:-Kai-Hacks-AI/KAAL}}" ] || add FAIL "the verified provenance names another repository"
             fi
             ids=$(jq -nc --argjson pv "$pv" '{provenance: $pv}')
           fi

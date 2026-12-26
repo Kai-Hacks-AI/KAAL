@@ -76,7 +76,10 @@ export type ConfirmScenario = {
   verifierInstalled?: boolean;   // false: Engineering's verifier folder without its installed dependencies
   unreachable?: boolean;         // the registry cannot be read
   distTags?: Record<string, string>;
-  noReceipt?: boolean;           // the staging run left no receipt
+  noReceipt?: boolean;
+  repository?: string;           // CHG81: the repository publishing.json names (default: the recorded candidate's)
+  declaredWorkflow?: string;     // CHG81: the workflow the authorization's declared publisher names (default: the recorded candidate's)
+  noObservation?: boolean;       // CHG81: the confirm step is given no readable HOSTS observation           // the staging run left no receipt
 };
 export type ConfirmRun = { relation: { verdict: string; reason: string }; confirm?: { outcome: string; reason: string; packages: string; findings: string[] }; verdictStep: number | null; overall: Verdict; reason: string; requests: string[] };
 
@@ -104,9 +107,9 @@ export async function confirmRun(s: ConfirmScenario = {}): Promise<ConfirmRun> {
     options.packages.sigstore = { versions: { '2.3.1': { bytes, extra: { _npmUser: { name: 'GitHub Actions', approver: identities.approver, trustedPublisher: publisher } }, attestations: { url: `${reg.origin}${path}`, provenance: { predicateType: SLSA } } } }, distTags: s.distTags ?? { next: '2.3.1' } };
     for (const d of ['engineering/.kaal/config', '.github', 'packages', 'bin', 'staged']) mkdirSync(join(root, d), { recursive: true });
     symlinkSync(scripts, join(root, '.github/scripts')); symlinkSync(join(repoRoot, 'packages/kaal-packages'), join(root, 'packages/kaal-packages'));
-    const cfg = JSON.parse(readFileSync(join(repoRoot, 'engineering/.kaal/config/publishing.json'), 'utf8')); cfg.registry = origin; cfg.github = { ...cfg.github, repository: 'sigstore/sigstore-js' };
+    const cfg = JSON.parse(readFileSync(join(repoRoot, 'engineering/.kaal/config/publishing.json'), 'utf8')); cfg.registry = origin; cfg.github = { ...cfg.github, repository: s.repository ?? 'sigstore/sigstore-js' };
     writeFileSync(join(root, 'engineering/.kaal/config/publishing.json'), JSON.stringify(cfg));
-    const auth = { ...identities, npmUser: 'GitHub Actions', name: 'sigstore', version: '2.3.1', trustedPublisher: { ...declaredPublisher, ...publisher }, registry: origin, destination: origin, integrity, sourceRevision: recordedCommit, distTag: 'next', firstPublication: false };
+    const auth = { ...identities, npmUser: 'GitHub Actions', name: 'sigstore', version: '2.3.1', trustedPublisher: { ...declaredPublisher, ...(s.declaredWorkflow ? { workflow: s.declaredWorkflow } : {}), ...publisher }, registry: origin, destination: origin, integrity, sourceRevision: recordedCommit, distTag: 'next', firstPublication: false };
     const authText = JSON.stringify(auth); writeFileSync(join(root, 'staged/authorization.json'), authText);
     writeFileSync(join(root, 'staged/stage.json'), JSON.stringify({ stageRun: '1', dispatchedRevision: dispatched }));
     writeFileSync(join(root, 'staged/receipt.json'), JSON.stringify({ name: 'sigstore', version: '2.3.1', tarball: 'package.tgz', tarballIntegrity: integrity, shipIntegrity: integrity, registry: origin, distTag: 'next', authorization: { digest: sha512(authText), sourceRevision: recordedCommit, firstPublication: false }, npm: { outcome: 'PASS', stageId: 'fake' } }));
@@ -122,7 +125,7 @@ export async function confirmRun(s: ConfirmScenario = {}): Promise<ConfirmRun> {
     const relationRun = await run(stepNamed('Provenance commit relation'), root, { ...env, PACKAGE: 'packages/sigstore', MODE: 'confirm', AUTHORIZED_SOURCE: o.source ?? '', DISPATCHED_REVISION: o.dispatched ?? '', PROVENANCE_OBSERVATION: o.observation ?? '' });
     const o2 = outputs(out);
     const relation = { verdict: o2.verdict ?? 'UNKNOWN', reason: o2.reason ?? (relationRun.status === 0 ? 'the relation block stated no verdict' : relationRun.stderr.trim().split('\n')[0] ?? '') };
-    const confirmRun = await run(stepNamed('Confirm the registry'), root, env);
+    const confirmRun = await run(stepNamed('Confirm the registry'), root, { ...env, PROVENANCE_OBSERVATION: s.noObservation ? '' : o.observation ?? '' });
     const result = existsSync(join(root, 'confirm.json')) ? JSON.parse(readFileSync(join(root, 'confirm.json'), 'utf8')) : undefined;
     const confirm = result ? { outcome: String(result.outcome), reason: String(result.reason), packages: String(result.packages?.outcome ?? 'none'), findings: (result.findings ?? []) as string[] } : undefined;
     const last = await run(stepNamed('The relation verdict'), root, { ...env, RELATION_OUTCOME: relationRun.status === 0 ? 'success' : 'failure', RELATION_VERDICT: relation.verdict });
@@ -237,7 +240,7 @@ export const confirmReads = (): Reads => {
   for (const m of text.matchAll(/(?:\$STAGED|staged)\/(receipt|stage|authorization)\.json/g)) {
     const before = text.slice(0, m.index); const call = before.slice(before.lastIndexOf('jq ')); if (!before.includes('jq ')) continue;
     if (call.includes('\n')) continue; // a path handed to a command, not a field read
-    const field = call.match(/\.([A-Za-z]\w*)/)?.[1]; if (!field || call.includes('// ')) continue; // a read with a default is optional, never required
+    const field = call.match(/\.([A-Za-z]\w*)/)?.[1]; if (!field || (call.includes('// ') && !call.includes('// empty'))) continue; // a read with a default value is optional; one that defaults to empty is still required for a PASS (the job answers UNKNOWN without it): CHG81 moved the dispatch commit's read into the step that reads `// empty`
     found[m[1]].add(field);
   }
   return { receipt: [...found.receipt].sort(), stage: [...found.stage].sort(), authorization: [...found.authorization].sort() };
@@ -265,7 +268,7 @@ export async function demonstrate(context: any): Promise<{ observed: Observed[];
   const one = { ...document, attestations: document.attestations.filter((x: any) => x.predicateType === SLSA) };
   const another = Buffer.from('another artifact than the recorded candidate');
   const staged = await a('P-A', 'positive', 'the candidate with every item consistent: stages before publication', 'PASS');
-  await b('P-B', 'positive', 'the recorded candidate with every item consistent: Confirm', 'UNKNOWN');
+  await b('P-B', 'positive', 'the recorded candidate with every item consistent: Confirm', 'PASS');
   await a('R1', 'rejecting', 'the release tag is not at M', 'FAIL', { tagging: 'at-A' });
   await b('R2', 'rejecting', 'another artifact: the pair is authentic but not bound', 'FAIL', { integrity: sri(another), registryBytes: another });
   await b('R3', 'rejecting', 'a dispatched commit that differs from the commit P names', 'FAIL', { dispatched: 'e'.repeat(40) });
@@ -328,9 +331,9 @@ export const renderReport = (o: Observed[], join: { reads: Reads; written: Stage
   for (const x of o) lines.push(`- **${x.id}** (leg ${x.leg}, ${x.kind}): ${cell(x.what)}. Expected ${x.expected}, observed **${x.verdict}**${x.verdict === x.expected ? '' : ' (differs from expected)'}: ${cell(x.reason).slice(0, 260)}`);
   lines.push('', 'The fifteen cases are one positive (a stage leg and a Confirm leg), six rejecting, six UNKNOWN and two separation cases. UNKNOWN is never PASS and is distinct from FAIL.', '');
   lines.push('## Findings', '');
-  lines.push('1. **A consistent candidate ends the confirm job UNKNOWN, not PASS.** The relation block is PASS (both attestations authentic and bound, naming the dispatched commit) and PACKAGES Confirm is PASS. The job then adds its own older read, marked STOPGAP in the workflow, which asks `npm view <name>@<version> dist-tags` for `identities.provenance`; npm gives none, so it always adds UNKNOWN ("the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared"). Main already pins this (TC614, CHG37 GAP1).');
+  lines.push('1. **A consistent candidate ended the confirm job UNKNOWN, not PASS (observed at CHG80; reconciled by CHG81).** The relation block was PASS (both attestations authentic and bound, naming the dispatched commit) and PACKAGES Confirm was PASS. The job then added its own older read, marked STOPGAP in the workflow, which asked `npm view <name>@<version> dist-tags` for `identities.provenance`; npm gives none, so it always added UNKNOWN ("the provenance (repository, workflow, commit) is not stated by the registry, so it cannot be compared"). CHG81 retired that read: the job now reads the verified HOSTS observation, compares the repository, and a correct publication is PASS. A missing or unreadable observation is still UNKNOWN and another repository is FAIL.');
   lines.push('2. **No stage receipt is FAIL at Confirm, not UNKNOWN.** With `receipt.json` absent the registry judge answers FAIL ("the staged receipt, authorization and stage.json are missing"); missing evidence is elsewhere UNKNOWN.', '');
-  lines.push('Neither is changed here. Retiring the stopgap read and deciding the verdict of an absent receipt are separate decisions for a separate PLAN.', '');
+  lines.push('Finding 2 is not changed: the verdict of an absent receipt stays FAIL, as the Owner required (a separate decision, if ever).', '');
   lines.push('## Reproducibility', '');
   lines.push(`- Source revision of the run: ${repro.sourceRevision}`);
   for (const f of repro.fixtures) lines.push(`- Fixture ${f.path}: sha256 ${f.sha256}${'sha512' in f ? `; sha512 ${(f as any).sha512}` : ''}`);

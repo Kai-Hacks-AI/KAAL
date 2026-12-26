@@ -5,7 +5,7 @@ verifies: [8f2efabe-2159-438a-ac0c-50a9238bc7fa]
 ---*/
 // Change Test Case of CHG80: it dies with the Change. It runs the demonstration entry, which runs the real pieces of both legs (see demonstration.fixture.ts), and asserts the exact verdict
 // and reason of each controlled case: the positive, the six rejecting, the six UNKNOWN and the two separation cases, the join of the two legs, and that the committed report is that run's table.
-// The two cases PLAN amendment 2 records as findings (the positive at the job, and no stage receipt) assert what the pieces answer; neither turns UNKNOWN into PASS.
+// The two cases PLAN amendment 2 recorded as findings: the positive at the job was UNKNOWN and is PASS since CHG81 (restated by name in its PLAN amendment 1); no stage receipt stays FAIL. Neither turns UNKNOWN into PASS.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -37,11 +37,11 @@ test('GAP2 positive, leg A: every stage before publication is PASS and Ship stag
   assert.equal(x.detail?.npmCalls, 1);
 });
 
-test('GAP2 positive, leg B (finding 1): the relation and PACKAGES Confirm are PASS with both attestations, and the job is UNKNOWN because of the stopgap read, never PASS', T, async () => {
+test('GAP2 positive, leg B (finding 1, reconciled by CHG81): the relation, PACKAGES Confirm and the job are all PASS with both attestations, with no finding', T, async () => {
   const x = await one('P-B');
-  assert.deepEqual([x.detail?.relation, x.detail?.packages, x.verdict], ['PASS', 'PASS', 'UNKNOWN']);
-  assert.match(String(x.reason), /provenance \(repository, workflow, commit\) is not stated by the registry/);
-  assert.ok((x.detail?.findings as string[]).some((f) => /not stated by the registry/.test(f)), 'the job names the stopgap finding');
+  assert.deepEqual([x.detail?.relation, x.detail?.packages, x.verdict], ['PASS', 'PASS', 'PASS']);
+  assert.deepEqual(x.detail?.findings, [], 'the job adds no finding of its own');
+  assert.doesNotMatch(String(x.reason), /not stated by the registry/);
 });
 
 const rejecting: [string, RegExp, Record<string, string>?][] = [
