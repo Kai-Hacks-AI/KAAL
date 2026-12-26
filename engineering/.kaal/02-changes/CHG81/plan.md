@@ -71,3 +71,17 @@ The Owner approved this PLAN (#5362) and CHG80 is on main (#5369, SYNC #5370). I
 ### Evidence the DO owes
 
 TC795 and TC797 RED before the change and GREEN after; each shown RED against a broken copy of the workflow (the dist-tags read reinstated; the repository comparison removed; an absent observation passed); the same Case file set at baseline and final, reasons compared, failed, skipped and unexecuted counted separately.
+
+## Amendment 2 - CHG30 GAP2 also pins the retired read: five tests named, restated only in how provenance is supplied
+
+Found by the DO's full run (the same 74 Case files at the collector head and with the change): `engineering/.kaal/02-changes/CHG30/gaps/GAP2-confirm-knows-a-first-publication.case.test.ts` runs only the `registry-judge` block against a fake `npm`, and supplies the provenance through the fake `npm view` answer (`identities.provenance`, the retired read). Amendment 1 named TC614 and CHG80's records but not this file; my pre-DO search for the old text did not look for the field name. Five of its twelve tests turn red when the read is retired: 1 (declared first publication), 4 (ordinary release), 5 (confirm.json), 7 (Confirm through packages-tool.sh) and 11 (provenance compared). Nothing was edited in that file; the DO waits for this amendment for it.
+
+### What changes, by name
+
+- **Tests 1, 4, 5 and 7: the harness only.** `judge()` supplies the default provenance as the HOSTS observation file the job now reads (`PROVENANCE_OBSERVATION`, a PASS observation with one authentic SLSA attestation naming repository `https://github.com/Kai-Hacks-AI/KAAL`, path `.github/workflows/kaal-publishing.yml`, and the dispatch commit) instead of `identities` in the `npm view` answer. `identities: null` means no observation file. No assertion of those four tests changes.
+- **Test 11 ("provenance is compared where the registry states it, and is UNKNOWN, never PASS, where it does not"):** restated over the observation file, with the same three outcomes at the job: a provenance that agrees PASSes; **another repository is FAIL**; **no observation is UNKNOWN and names the provenance**. Its two other sub-assertions, **another workflow** and **another commit** FAIL at the job, are not kept at the job: the job no longer repeats what is judged elsewhere, as the PLAN says ("dropped, not weakened"). They are replaced, not deleted: the workflow by TC797 test 3 (another workflow is FAIL by PACKAGES' Confirm, through the real steps) and the commit by CHG80's R3 (a dispatch commit that differs from the one the attestation names is FAIL by the relation block), which TC796 guards. The test's title is updated to say so.
+- Nothing else in the file changes, and no Case outside the five tests is touched.
+
+### Order
+
+This amendment merges, then the DO restates those five tests in the same DO PR, shows each of the five RED against the retired read and GREEN after, and reports the full Case set at baseline and final with the failure reasons compared. At baseline (collector head, 74 files, 539 tests): 534 pass, 5 fail, 0 skipped. The five failures there are TC795 (the RED this Change is for), CHG37 TC614's three tests (red at baseline for another reason: the harness of CHG37 GAP1 lacks `REPO` and `GITHUB_WORKSPACE`, so amendment 1's expectation that TC614's first test is GREEN was wrong; it stays red for that same reason before and after, is not restated here, and is reported as a finding) and CHG46 GAP2 (`EISDIR`).
