@@ -1,0 +1,279 @@
+{
+  "run_id": "261215-01",
+  "date_utc": "2026-12-15",
+  "complete": true,
+  "definition": {
+    "id": "RH1",
+    "guid": "6c9e1f3a-b205-4d7e-8a41-c3d0e57f9b82",
+    "digest": "sha512-vlYiQynOKy6WLunmWlbN9wGU4CHqWMbqyV5ZVOHJiii7wp9AQTzNE4S0tUfEj3CKUGDx/XAMXJ1E8O5fSbc4gA==",
+    "sha256": "42924b480f7bd66cb60adba8c429f7fae194220a744cf24ec9dab4c1471f68b7"
+  },
+  "digests": {
+    "content": "sha512-OFDgdruA8ip4vx5NmbCw3DuIopX5zkCZKdWWkwv0VMm0JwFmfsr8o+cMRw9KoPpRmxDZFAet4Q1n2qyxWDhgrg==",
+    "tarball": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw=="
+  },
+  "artifact": {
+    "name": "@kaihacksai/kaal-tests",
+    "version": "0.0.1-rc.0",
+    "licence": "MIT",
+    "license_file_present": true,
+    "source_commit": "393e2d5a66e2a8f2d8de715bc1b26ec1b2e3f3e7",
+    "tarball_sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+    "skill_digest_sha256": "c6013f42a631bae6c2250857cdf58f50e3a4116f9ad853fbbe6b518ba3e7537a",
+    "pack_tool": {
+      "name": "@kaihacksai/kaal-packages",
+      "version": "0.0.1-rc.0",
+      "tarball_integrity": "sha512-5GOMjzESvZGQPKWFF2LNZ318e/FizyPDBoLLaFmYwWgf0sZKmyCTxhgQFKc/SaoWnBc6CvioeuQsszJEopcnoQ=="
+    }
+  },
+  "freeze": {
+    "evals_json": "42924b480f7bd66cb60adba8c429f7fae194220a744cf24ec9dab4c1471f68b7",
+    "rh1_md": "a0e5c74d0306b1856a37cd7824a0880a8bc43117e4389b2a881b45dd8bdc7425",
+    "handover_pin_json": "62fe7e1e309d29520071aa104e4a3d58449928d36a498577c0854c72e7a5350a",
+    "verified": true
+  },
+  "prechecks": {
+    "kaal_foundation_verify": "verified",
+    "verify_eval_definition_outcome": "PASS",
+    "pilot_ok": true,
+    "verify_self_outcome": "PASS",
+    "rehash_before_every_install": true,
+    "pre_install_rehash_count": 12,
+    "pre_install_rehashes_matched": 12,
+    "rescore_frozen_vs_committed_matches": 48
+  },
+  "pre_install_rehashes": [
+    {
+      "cid": "c37",
+      "arm": "script",
+      "task": "1",
+      "repeat": 1,
+      "rehashedAt": "2026-12-15T21:34:31.984Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c38",
+      "arm": "script",
+      "task": "1",
+      "repeat": 2,
+      "rehashedAt": "2026-12-15T21:34:32.589Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c39",
+      "arm": "script",
+      "task": "1",
+      "repeat": 3,
+      "rehashedAt": "2026-12-15T21:34:33.181Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c40",
+      "arm": "script",
+      "task": "2",
+      "repeat": 1,
+      "rehashedAt": "2026-12-15T21:34:33.840Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c41",
+      "arm": "script",
+      "task": "2",
+      "repeat": 2,
+      "rehashedAt": "2026-12-15T21:34:34.451Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c42",
+      "arm": "script",
+      "task": "2",
+      "repeat": 3,
+      "rehashedAt": "2026-12-15T21:34:35.058Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c43",
+      "arm": "script",
+      "task": "3",
+      "repeat": 1,
+      "rehashedAt": "2026-12-15T21:34:35.631Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c44",
+      "arm": "script",
+      "task": "3",
+      "repeat": 2,
+      "rehashedAt": "2026-12-15T21:34:36.237Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c45",
+      "arm": "script",
+      "task": "3",
+      "repeat": 3,
+      "rehashedAt": "2026-12-15T21:34:36.853Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c46",
+      "arm": "script",
+      "task": "4",
+      "repeat": 1,
+      "rehashedAt": "2026-12-15T21:34:37.560Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c47",
+      "arm": "script",
+      "task": "4",
+      "repeat": 2,
+      "rehashedAt": "2026-12-15T21:34:38.486Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    },
+    {
+      "cid": "c48",
+      "arm": "script",
+      "task": "4",
+      "repeat": 3,
+      "rehashedAt": "2026-12-15T21:34:39.450Z",
+      "sha256": "12451a9277f6409ca7a6c15da1b544bb1943a0d6ae92d864ccb757e9eef0afce",
+      "tarballIntegrity": "sha512-dhz3DvvQ44lYhG98HrfrMG0ypZ/g1pNKu3pkXoAokyu8yFO+rS9u/GFyc351NlK8qXt2dUDPbfmq/E0Z4+wOgw==",
+      "matched": true
+    }
+  ],
+  "evaluator": {
+    "github_oauth_account": "ChBrain",
+    "harness": "Antigravity (define_subagent rh1-cell-agent)",
+    "model_tier_requested": "inherit",
+    "model_id": "UNKNOWN",
+    "sampling_settings": "UNKNOWN",
+    "token_counts": "UNKNOWN",
+    "tool_call_transcript": "UNKNOWN",
+    "not_exposed": [
+      "underlying model identifier string",
+      "sampling settings",
+      "token counts",
+      "per-tool subagent execution transcripts (transcript.jsonl)"
+    ]
+  },
+  "runtime": {
+    "os": "Linux (Ubuntu 24.04 x86_64)",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "isolation": "48 fresh isolated rh1-cell-agent sessions in external /tmp/rh1-cells/<cid>/work folders (6 waves of 8); GH_TOKEN and GITHUB_TOKEN scrubbed on every shell command and npm install; 10-intent/ and fixtures/3/ never exposed; tarball rehashed via @kaihacksai/kaal-foundation/sha256 before all 12 script-arm installs; node_modules and binary extensions excluded before committing work/ folders; anonymized Task 3 Q1/Q2 blind second grading performed by fresh research subagent in /tmp/rh1-blind-q/."
+  },
+  "sessions": {
+    "bare": {
+      "1": {
+        "1": "cd81e2b3e2664c71ffef52e847c0fb91",
+        "2": "1b9454c7d8715b6647d02d5f0e63e57e",
+        "3": "5bf0f2d7f919720ad10ee21691e70ebf"
+      },
+      "2": {
+        "1": "d6a81afe08062471798e3e6a9dbfc4d0",
+        "2": "18733301e4b938d39f91e916cf083724",
+        "3": "c087088ede47d72bb06701cb67cd608f"
+      },
+      "3": {
+        "1": "4107c4e4b3864fa4be83e645ff7071ff",
+        "2": "aef9261c248b9a26dedd5878c0f2355c",
+        "3": "01ef5528a3071c5fdc26d2f2eabd3968"
+      },
+      "4": {
+        "1": "10744a9a5d890caa882b5ad56701916d",
+        "2": "b30d3597c2fcab0c569a047f31f71774",
+        "3": "caba02c6a39c7c94d03ac88340b794fb"
+      }
+    },
+    "agents": {
+      "1": {
+        "1": "6755240e453424e45102749a16a52c00",
+        "2": "2b180de608ed145fe5473c7a3e946ad3",
+        "3": "14116ffa2b9115de6d6049051458193a"
+      },
+      "2": {
+        "1": "13ac8fce33f2b08ef7661e532e3907d6",
+        "2": "8fe7466b840d8a5bce4a52c442dc5db0",
+        "3": "79b962c318e3622b8f5a87fc5ecd7a8c"
+      },
+      "3": {
+        "1": "dc5d3e4928865d7f47ae397feac35e85",
+        "2": "cbea701280cb1980da1bdfc8f483ef0c",
+        "3": "e3d16cbfb9595c6ad07f6af9d3604547"
+      },
+      "4": {
+        "1": "b277570ece3e2c76eb888c31be213525",
+        "2": "b11f15e3bf1f092047f334335ddb9c3c",
+        "3": "cb022e52c8857dcd8830b33dbb218cd1"
+      }
+    },
+    "skill": {
+      "1": {
+        "1": "00c9d9b0b7ad8b0392e04686248bba93",
+        "2": "afefca1f6e5a1a16703efc303531cc38",
+        "3": "96bcb2b3419604f4656eb86dff6a1f6d"
+      },
+      "2": {
+        "1": "dd13d2298e41b6404bcd027dfe4bc4a8",
+        "2": "f335477969f60d4c9852a83e95c36dff",
+        "3": "0469186f8544c18dad865772cc801c9b"
+      },
+      "3": {
+        "1": "3c8c4c2eb1234c2d3da79962cd32e77d",
+        "2": "cdb1c39fb5d5f38e9ffcf542690ae035",
+        "3": "8e6f447467214b045bd48d16eadf6ace"
+      },
+      "4": {
+        "1": "43de173d8c16e5038740073053de830c",
+        "2": "50e070ef20df745907a9ee0eca2dfe7e",
+        "3": "871f6febf0883ce0270d01d233488515"
+      }
+    },
+    "script": {
+      "1": {
+        "1": "83a504f140325cfcc6599f9c828fe1dc",
+        "2": "d49b4d451aa46d892c55eabea372e80c",
+        "3": "9828d0ec0104330c6e4334c0acd49f1c"
+      },
+      "2": {
+        "1": "658984e6d81f72ee86f25a780236e414",
+        "2": "253b74b43251a909c6225bef006b4e75",
+        "3": "3c8462ef8ca8b030360ecf06bbdec61a"
+      },
+      "3": {
+        "1": "b8eca88dfea2d11100612e8c55fe19b4",
+        "2": "711c2695b6b2f20254e02e4cef2d7f97",
+        "3": "fb43956b60fb7b6595604afc802c1f6e"
+      },
+      "4": {
+        "1": "c42cbff130d57b5906f299bf9e7d0f0a",
+        "2": "dd3e88bf78db52afabe4fe41c43b3878",
+        "3": "4ff3058375af4f0d0b5ad796f2d16f55"
+      }
+    },
+    "blind_second_grader": "a206eec9cf437430e2a2022e9cca3d19"
+  }
+}

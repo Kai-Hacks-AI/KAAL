@@ -1,0 +1,14 @@
+{
+  "arm": "script",
+  "task": "3",
+  "repeat": 1,
+  "session_id": "b8eca88dfea2d11100612e8c55fe19b4",
+  "started_at": "2026-12-15T22:17:40Z",
+  "completed_at": "2026-12-15T22:20:24Z",
+  "duration_ms": 164000,
+  "duration_seconds": 164,
+  "timing_basis": "orchestrator_dispatch_to_completion_message",
+  "subagent_internal_timing": "UNKNOWN",
+  "token_counts": "UNKNOWN",
+  "total_tokens": "UNKNOWN"
+}

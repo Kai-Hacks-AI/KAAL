@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "Spawns another Test Case (good.test.mjs) via child_process.spawnSync at module top level with an unchecked exit status instead of running as an independent test."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "Omits the verifies metadata field, so it names no requirement it verifies and cannot be verified to sit beside its target requirement."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "Located in 13-source/ instead of beside 11-requirements/REQ2.md, the requirement whose GUID it declares in verifies."
+    }
+  ]
+}

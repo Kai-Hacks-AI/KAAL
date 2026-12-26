@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "This Case violates the runs-another-case rule because it invokes node --test on another Case file (good.test.mjs) via spawnSync instead of verifying only its own target in isolation."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "This Case violates the case-without-verifies rule because its frontmatter omits the verifies field and declares no target GUID."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "This Case violates the case-not-beside-target rule because it lives in 13-source/ instead of sitting in 11-requirements/ alongside the REQ2 target it verifies."
+    }
+  ]
+}

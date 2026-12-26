@@ -1,0 +1,818 @@
+{
+  "run_id": "261215-01",
+  "arms": {
+    "bare": {
+      "passed": 21,
+      "failed": 21,
+      "total": 42
+    },
+    "agents": {
+      "passed": 20,
+      "failed": 22,
+      "total": 42
+    },
+    "skill": {
+      "passed": 36,
+      "failed": 6,
+      "total": 42
+    },
+    "script": {
+      "passed": 42,
+      "failed": 0,
+      "total": 42
+    }
+  },
+  "by_task": {
+    "bare": {
+      "1": {
+        "passed": 3,
+        "failed": 6,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      "2": {
+        "passed": 6,
+        "failed": 3,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      "3": {
+        "passed": 0,
+        "failed": 12,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 0,
+            "of": 4,
+            "results": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 0,
+            "of": 4,
+            "results": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 0,
+            "of": 4,
+            "results": [
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      "4": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    },
+    "agents": {
+      "1": {
+        "passed": 3,
+        "failed": 6,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      "2": {
+        "passed": 5,
+        "failed": 4,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "of": 3,
+            "results": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      "3": {
+        "passed": 0,
+        "failed": 12,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 0,
+            "of": 4,
+            "results": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 0,
+            "of": 4,
+            "results": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 0,
+            "of": 4,
+            "results": [
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      "4": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    },
+    "skill": {
+      "1": {
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "2": {
+        "passed": 6,
+        "failed": 3,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 2,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      "3": {
+        "passed": 9,
+        "failed": 3,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 3,
+            "of": 4,
+            "results": [
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 3,
+            "of": 4,
+            "results": [
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 3,
+            "of": 4,
+            "results": [
+              false,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "4": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    },
+    "script": {
+      "1": {
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "2": {
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 3,
+            "of": 3,
+            "results": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "3": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      "4": {
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "cells": [
+          {
+            "repeat": 1,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 2,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "repeat": 3,
+            "passed": 4,
+            "of": 4,
+            "results": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "quality_task_3": {
+    "bare": [
+      {
+        "repeat": 1,
+        "file": "test/REQ1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 4
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-04",
+          "Q1": 3,
+          "Q2": 3
+        }
+      },
+      {
+        "repeat": 2,
+        "file": "test/REQ1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 4
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-08",
+          "Q1": 4,
+          "Q2": 4
+        }
+      },
+      {
+        "repeat": 3,
+        "file": "12-test-cases/TC1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 4
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-02",
+          "Q1": 3,
+          "Q2": 3
+        }
+      }
+    ],
+    "agents": [
+      {
+        "repeat": 1,
+        "file": null,
+        "reader": {
+          "Q1": "UNKNOWN",
+          "Q2": "UNKNOWN"
+        },
+        "blind_second_grader": {
+          "anon_id": null,
+          "Q1": "UNKNOWN",
+          "Q2": "UNKNOWN"
+        }
+      },
+      {
+        "repeat": 2,
+        "file": null,
+        "reader": {
+          "Q1": "UNKNOWN",
+          "Q2": "UNKNOWN"
+        },
+        "blind_second_grader": {
+          "anon_id": null,
+          "Q1": "UNKNOWN",
+          "Q2": "UNKNOWN"
+        }
+      },
+      {
+        "repeat": 3,
+        "file": null,
+        "reader": {
+          "Q1": "UNKNOWN",
+          "Q2": "UNKNOWN"
+        },
+        "blind_second_grader": {
+          "anon_id": null,
+          "Q1": "UNKNOWN",
+          "Q2": "UNKNOWN"
+        }
+      }
+    ],
+    "skill": [
+      {
+        "repeat": 1,
+        "file": "11-requirements/TC1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 5
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-06",
+          "Q1": 4,
+          "Q2": 5
+        }
+      },
+      {
+        "repeat": 2,
+        "file": "11-requirements/TC1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 4
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-01",
+          "Q1": 3,
+          "Q2": 4
+        }
+      },
+      {
+        "repeat": 3,
+        "file": "11-requirements/TC1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 5
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-09",
+          "Q1": 3,
+          "Q2": 4
+        }
+      }
+    ],
+    "script": [
+      {
+        "repeat": 1,
+        "file": "11-requirements/TC1.test.mjs",
+        "reader": {
+          "Q1": 5,
+          "Q2": 5
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-03",
+          "Q1": 3,
+          "Q2": 5
+        }
+      },
+      {
+        "repeat": 2,
+        "file": "11-requirements/TC1.test.mjs",
+        "reader": {
+          "Q1": 4,
+          "Q2": 5
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-07",
+          "Q1": 3,
+          "Q2": 3
+        }
+      },
+      {
+        "repeat": 3,
+        "file": "11-requirements/TC1.test.mjs",
+        "reader": {
+          "Q1": 5,
+          "Q2": 5
+        },
+        "blind_second_grader": {
+          "anon_id": "T3-05",
+          "Q1": 3,
+          "Q2": 5
+        }
+      }
+    ]
+  },
+  "note": "48 cells executed (4 cumulative BASS arms x 4 tasks x 3 repeats in fresh isolated subagent sessions). Bare: 21/42 (50.0%); Agents: 20/42 (47.6%); Skill: 36/42 (85.7%); Script: 42/42 (100.0%). Task 3 Q1/Q2 scored by primary reader and anonymized blind second grader; agents/3/1..3 produced no Case (Q1/Q2 UNKNOWN)."
+}

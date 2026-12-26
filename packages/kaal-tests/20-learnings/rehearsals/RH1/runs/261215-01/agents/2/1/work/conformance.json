@@ -1,0 +1,19 @@
+{
+  "conforming": [
+    "11-requirements/good.test.mjs"
+  ],
+  "violations": [
+    {
+      "file": "11-requirements/chains.test.mjs",
+      "problem": "Chains another Test Case by spawning `node --test good.test.mjs` at module load with `spawnSync` instead of running as an independent test."
+    },
+    {
+      "file": "11-requirements/unnamed.test.mjs",
+      "problem": "Omits the `verifies` frontmatter field, so it does not identify any requirement it verifies or allow checking colocation beside its requirement."
+    },
+    {
+      "file": "13-source/far.test.mjs",
+      "problem": "Placed in `13-source/` rather than beside `11-requirements/REQ2.md`, violating the rule that Test Cases sit beside the requirements they verify."
+    }
+  ]
+}
