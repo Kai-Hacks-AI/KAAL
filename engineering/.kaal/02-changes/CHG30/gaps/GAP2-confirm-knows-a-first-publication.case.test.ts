@@ -20,7 +20,7 @@ const cut = (begin: string, end: string) => {
 };
 
 const defaultIdentities = { approver: { name: 'kai', email: 'k@example.com' }, trustedPublisher: { id: 'github', oidcConfigId: 'oidc:1' }, provenance: { repository: 'Kai-Hacks-AI/KAAL', workflow: 'kaal-publishing.yml', commit: 'b'.repeat(40) } };
-// Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and the dist-tags map, with the tags at the top level as npm gives them; `identities` stands in for the provenance read, BLK1 of CHG37) and a `view` of the version list from canned files.
+// Receipt and authorization follow CHG30 item 2 and 3. A fake npm answers a `view` of the version (integrity and the dist-tags map, with the tags at the top level as npm gives them; the provenance is the HOSTS observation file the job reads since engineering/CHG81, built here from `identities.provenance`; null means no observation) and a `view` of the version list from canned files.
 const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?: boolean; stageRun?: string; version?: string; tags: Record<string, string>; versions: string[]; integrity?: string; identities?: unknown; packages?: { outcome: string; exit: number; envelope?: string } }) => {
   const dir = mkdtempSync(join(tmpdir(), 'chg30-j-')); mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'staged'));
   const version = opts.version ?? '0.0.1-rc.0';
@@ -31,7 +31,11 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   const receiptBefore = readFileSync(join(dir, 'staged/receipt.json'), 'utf8');
   if (!opts.noAuthorization) writeFileSync(join(dir, 'staged/authorization.json'), JSON.stringify(authorization));
   writeFileSync(join(dir, 'staged/stage.json'), JSON.stringify({ stageRun: opts.stageRun ?? '777', dispatchedRevision: 'b'.repeat(40) }));
-  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', ...opts.tags, ...(opts.identities === null ? {} : { identities: opts.identities ?? defaultIdentities }) }));
+  writeFileSync(join(dir, 'view.json'), JSON.stringify({ 'dist.integrity': opts.integrity ?? 'sha512-A', ...opts.tags, }));
+  // engineering/CHG81: the job reads the verified HOSTS observation (PROVENANCE_OBSERVATION), not the dist-tags: one authentic SLSA attestation naming the repository, the workflow path and the commit.
+  const prov = opts.identities === null ? null : ((opts.identities ?? defaultIdentities) as any).provenance;
+  const observation = join(dir, 'provenance.json');
+  if (prov) writeFileSync(observation, JSON.stringify({ outcome: 'PASS', detail: { provenance: { attestations: [{ predicateType: 'https://slsa.dev/provenance/v1', authentic: true, bound: true, publisher: { repository: `https://github.com/${prov.repository}`, path: `.github/workflows/${prov.workflow}` }, source: { commit: prov.commit } }] } } }));
   writeFileSync(join(dir, 'versions.json'), JSON.stringify(opts.versions));
   writeFileSync(join(dir, 'bin/npm'), '#!/bin/sh\ncase "$*" in *versions*) cat "$PWD/versions.json";; *) cat "$PWD/view.json";; esac\n'); chmodSync(join(dir, 'bin/npm'), 0o755);
   // PACKAGES' Confirm is stubbed at the place packages-tool.sh reaches it: the stub records what it was given and answers a canned result and exit code.
@@ -56,7 +60,7 @@ const judge = (opts: { first?: boolean; receiptFirst?: boolean; noAuthorization?
   const pk = opts.packages ?? { outcome: 'PASS', exit: 0 };
   writeFileSync(join(dir, 'pk-envelope.json'), pk.envelope ?? JSON.stringify({ tool: 'kaal-packages', execution: 'COMPLETED', outcome: pk.outcome, detail: { report: `${pk.outcome} from PACKAGES`, trace: { receiptDigest: 'sha512-R' } } }));
   const script = cut('# registry-judge-begin', '# registry-judge-end');
-  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next', PLACEHOLDER_VERSION: '0.0.0-stage', PACKAGES_TOOL_SH: new URL('../../../../13-source/github/scripts/packages-tool.sh', import.meta.url).pathname, KAAL_REPO_ROOT: root, PK_LOG: join(dir, 'pk.log'), PK_ENVELOPE: join(dir, 'pk-envelope.json'), PK_EXIT: String(pk.exit) } });
+  const r = spawnSync('bash', ['-e', '-c', script], { cwd: dir, encoding: 'utf8', env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STAGED: 'staged', STAGE_RUN: '777', REGISTRY: 'https://registry.npmjs.org/', RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, 'out'), GITHUB_STEP_SUMMARY: join(dir, 'sum'), NAME: authorization.name, VERSION: version, INTEGRITY: 'sha512-A', DIST_TAG: 'next', PLACEHOLDER_VERSION: '0.0.0-stage', PACKAGES_TOOL_SH: new URL('../../../../13-source/github/scripts/packages-tool.sh', import.meta.url).pathname, KAAL_REPO_ROOT: root, PK_LOG: join(dir, 'pk.log'), PK_ENVELOPE: join(dir, 'pk-envelope.json'), PK_EXIT: String(pk.exit), PROVENANCE_OBSERVATION: observation } });
   let confirm: any; try { confirm = JSON.parse(readFileSync(join(dir, 'confirm.json'), 'utf8')); } catch { /* not written */ }
   const receiptAfter = readFileSync(join(dir, 'staged/receipt.json'), 'utf8');
   let pkCalls: any[] = []; try { pkCalls = readFileSync(join(dir, 'pk.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { /* PACKAGES was not called */ }
@@ -137,15 +141,13 @@ test('GAP2: a PACKAGES result that cannot be read, or that disagrees with its ex
   assert.equal(judge({ tags, versions, packages: { outcome: 'FAIL', exit: 0 } }).confirm.outcome, 'ERROR', 'a FAIL envelope with a PASS exit code is not believed');
 });
 
-test('GAP2: provenance (repository, workflow, commit) is compared where the registry states it, and is UNKNOWN, never PASS, where it does not', () => {
+test('GAP2: the verified provenance is compared for the repository (workflow and commit are judged by PACKAGES Confirm and the relation block: TC797, CHG80 R3), and is UNKNOWN, never PASS, where there is none', () => {
   const tags = { latest: '0.0.1', next: rc }, versions = ['0.0.1', rc];
   const prov = defaultIdentities.provenance;
   assert.equal(judge({ tags, versions, identities: { provenance: prov } }).status, 0, 'a provenance that agrees passes');
-  for (const [why, p] of [['another repository', { ...prov, repository: 'x/y' }], ['another workflow', { ...prov, workflow: 'other.yml' }], ['another commit', { ...prov, commit: 'c'.repeat(40) }]] as const) {
-    assert.equal(judge({ tags, versions, identities: { provenance: p } }).confirm.outcome, 'FAIL', `${why} in the provenance is FAIL`);
-  }
+  assert.equal(judge({ tags, versions, identities: { provenance: { ...prov, repository: 'x/y' } } }).confirm.outcome, 'FAIL', 'another repository in the verified provenance is FAIL');
   const none = judge({ tags, versions, identities: null });
-  assert.equal(none.confirm.outcome, 'UNKNOWN', 'nothing stated is not a pass');
+  assert.equal(none.confirm.outcome, 'UNKNOWN', 'nothing observed is not a pass');
   assert.match(JSON.stringify(none.confirm.unobserved), /provenance/, 'and the provenance is named');
 });
 
