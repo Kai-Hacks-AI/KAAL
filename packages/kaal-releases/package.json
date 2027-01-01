@@ -36,7 +36,7 @@
     "build": "tsc -p tsconfig.json && node -e \"const fs=require('node:fs');fs.cpSync('13-source/skills/kaal-releases','dist/skills/kaal-releases',{recursive:true,filter:s=>!/\\\\.ts$/.test(s)});fs.cpSync('node_modules/@kaihacksai/kaal-shares','dist/skills/kaal-releases/node_modules/@kaihacksai/kaal-shares',{recursive:true})\""
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
-    "typescript": "5.9.3"
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
   }
 }

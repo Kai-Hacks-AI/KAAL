@@ -36,8 +36,8 @@
     "test:releases": "node 02-changes/CHG7/blocks/run-releases.ts"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
-    "typescript": "5.9.3"
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
   },
   "publishConfig": {
     "access": "public"
